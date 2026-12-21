@@ -67,3 +67,24 @@ and permission notice:
           :expand 'removal-equals-unify-expand
           :documentation "(#$equals <term> <term>), where at most one side has variables"
           :example "(#$equals ?X #$Dog)")))
+
+;; Two closed terms that do not unify are taken to be unequal, as the OpenCyc
+;; 4.0 server does for (#$not (#$equals #$Dog #$Cat)). Terms that could still be
+;; shown equal by a #$rewriteOf assertion are not checked for.
+(defun removal-not-equals-expand (asent &optional sense)
+  (declare (ignore sense))
+  (let ((arg1 (atomic-sentence-arg1 asent))
+        (arg2 (atomic-sentence-arg2 asent)))
+    (unless (term-unify arg1 arg2 t t)
+      (removal-add-node (make-hl-support :equality (make-negation asent)))))
+  nil)
+
+(toplevel
+  (inference-removal-module :removal-not-equals
+    (list :sense :neg
+          :predicate #$equals
+          :required-pattern (list #$equals :fully-bound :fully-bound)
+          :cost-expression '*default-equals-cost*
+          :expand 'removal-not-equals-expand
+          :documentation "(#$not (#$equals <closed term> <closed term>))"
+          :example "(#$not (#$equals #$Dog #$Cat))")))

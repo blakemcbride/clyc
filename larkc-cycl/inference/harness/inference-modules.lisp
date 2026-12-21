@@ -697,8 +697,10 @@ to a boolean."
   "[Cyc] Return the removal modules declared specific to PREDICATE in SENSE literals.
 @note destructible"
   (declare (type (satisfies fort-p) predicate))
+  ;; [Clyc] Callers NCONC onto the result. REMOVE may return its argument or a
+  ;; tail of it, which made the stored list circular; hence the copy.
   (remove (inverse-sense sense)
-          (gethash predicate *removal-modules-specific* nil)
+          (copy-list (gethash predicate *removal-modules-specific* nil))
           :key #'hl-module-sense :test #'eq))
 
 (defun removal-modules-universal-for-predicate-and-sense (predicate sense)

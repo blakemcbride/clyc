@@ -43,6 +43,58 @@ new-cyc-trivial-query-int for trivial queries. Eventually should stay T.")
 ;; (defun new-browsable-cyc-query (sentence &optional mt query-properties) ...) -- active declareFunction, no body
 ;; (defun new-browsable-cyc-query-from-dnf (dnf mt &optional scoped-vars query-properties) ...) -- active declareFunction, no body
 
+;;; [Clyc] Disjunctive queries. In Cyc a query in several DNF clauses becomes one
+;;; problem worked through union links, and LarKC stripped the whole union
+;;; worker (inference-worker-union.lisp). This is NEW and much simpler: the
+;;; query is put into disjunctive normal form at the EL level, each disjunct is
+;;; run as its own query, and the answers are merged. It gives the same
+;;; answers for a top-level query. It does not share work between the
+;;; disjuncts, apply :max-time across them, or keep one inference object, so
+;;; :continuable? and :browsable? queries are not supported this way.
+
+(defun query-top-level-disjuncts (sentence mt)
+  "The disjuncts of SENTENCE in disjunctive normal form, when there are at least
+two and normalizing introduced no new variables; otherwise NIL."
+  (when (and (consp sentence)
+             (tree-find-if (lambda (x) (member x (list #$or #$implies #$equiv #$xor)))
+                           sentence))
+    (let ((dnf (ignore-errors
+                (let ((*el-symbol-suffix-table* (make-hash-table :size 32 :test #'eql))
+                      (*standardize-variables-memory* nil))
+                  (el-dnf-int (copy-tree sentence) (or mt *mt*) nil)))))
+      (when (and (el-disjunction-p dnf)
+                 (rest (formula-args dnf)))
+        (let ((original-vars (tree-gather sentence #'el-var?)))
+          (when (subsetp (tree-gather dnf #'el-var?) original-vars)
+            (formula-args dnf)))))))
+
+(defun new-cyc-query-via-disjuncts (disjuncts mt query-properties)
+  (let ((results nil)
+        (halt-reasons nil)
+        (max-number (getf query-properties :max-number)))
+    ;; The OpenCyc 4.0 server rejects a disjunction whose disjuncts do not all
+    ;; have the same free variables (tested).
+    (let ((vars (tree-gather (first disjuncts) #'el-var?)))
+      (dolist (disjunct (rest disjuncts))
+        (when (set-exclusive-or vars (tree-gather disjunct #'el-var?))
+          (return-from new-cyc-query-via-disjuncts
+            (values nil :ill-formed nil nil)))))
+    (dolist (disjunct disjuncts)
+      (multiple-value-bind (result halt-reason)
+          (new-cyc-query disjunct mt query-properties)
+        (push halt-reason halt-reasons)
+        (dolist (answer result)
+          (pushnew answer results :test #'equal))))
+    (setf results (nreverse results))
+    (when (and (integerp max-number) (> (length results) max-number))
+      (setf results (subseq results 0 max-number))
+      (push :max-number halt-reasons))
+    (values results
+            (or (find :exhaust-total halt-reasons :test-not #'eq)
+                :exhaust-total)
+            nil
+            nil)))
+
 (defun new-cyc-query (sentence &optional mt query-properties)
   "[Cyc] Creates, runs, and destroys an inference.  Returns the results,
 whose format is specified by the :return property of QUERY-PROPERTIES.
@@ -61,6 +113,12 @@ one can extract the problem store from the inference
 in the :problem-store property with the value you got from the first
 inference.  Don't forget to @xref destroy-problem-store when you're done.
 @return 3 metrics, format specified by :metrics property"
+  ;; [Clyc] A disjunctive query is answered one disjunct at a time; see
+  ;; NEW-CYC-QUERY-VIA-DISJUNCTS below.
+  (let ((disjuncts (query-top-level-disjuncts sentence mt)))
+    (when disjuncts
+      (return-from new-cyc-query
+        (new-cyc-query-via-disjuncts disjuncts mt query-properties))))
   (let ((result nil)
         (halt-reason nil)
         (inference nil)

@@ -113,8 +113,23 @@ in SENTENCE-LIST."
 ;; (defun simplify-duplicate-juncts (sentence) ...) -- no body, commented declareFunction
 ;; (defun lift-conjuncts (conjuncts) ...) -- no body, commented declareFunction
 ;; (defun nlift-conjuncts (conjuncts) ...) -- no body, commented declareFunction
-;; (defun conjoin (sentence-list &optional simplify?) ...) -- no body, commented declareFunction
-;; (defun nconjoin (sentence-list &optional simplify?) ...) -- no body, commented declareFunction
+;; [Clyc] Stripped in LarKC; written after DISJOIN and NDISJOIN. With SIMPLIFY?,
+;; conjuncts that are themselves conjunctions are flattened into the result.
+(defun conjoin (sentence-list &optional simplify?)
+  "[Cyc] Returns the conjunction of the sentences in the list SENTENCE-LIST."
+  (nconjoin (if simplify?
+                (copy-tree sentence-list)
+                sentence-list)
+            simplify?))
+
+(defun nconjoin (sentence-list &optional (simplify? t))
+  "[Cyc] A destructive version of @xref conjoin."
+  (labels ((lift (sentences)
+             (loop for sentence in sentences
+                   if (el-conjunction-p sentence)
+                     append (lift (formula-args sentence :ignore))
+                   else collect sentence)))
+    (make-conjunction (if simplify? (lift sentence-list) sentence-list))))
 ;; (defun lift-conjuncts-recursive (conjuncts) ...) -- no body, commented declareFunction
 ;; (defun liftable-conjuncts? (conjuncts) ...) -- no body, commented declareFunction
 ;; (defun simplify-el-syntax (sentence &optional var?) ...) -- no body, commented declareFunction
@@ -422,10 +437,10 @@ Assumes that the EL variable namespace is bound."
      (let ((seqvar (sequence-var conjunction)))
        (if seqvar
            (simplify-cycl-conjunction
-            (append (missing-larkc 10674) ;; likely lift-conjuncts of args
+            (append (conjoin (sentence-args conjunction :ignore) t) ; [Clyc] was stripped (10674)
                     seqvar))
            (simplify-cycl-conjunction
-            (missing-larkc 10660))))) ;; likely lift-conjuncts producing conjunction
+            (conjoin (sentence-args conjunction :ignore) t) var?)))) ; [Clyc] was stripped (10660)
     (t
      ;; Check for complementary negations
      (let* ((negations (el-negative-sentences (sentence-args conjunction :ignore)))

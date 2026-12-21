@@ -62,6 +62,66 @@ or bypassed entirely."
              (formula-find-if #'el-implicit-meta-literal-sentence-p formula nil))
           t)))))
 
+;;; [Clyc] PRECANONICALIZATIONS-INT was stripped in LarKC. This version is NEW
+;;; and does one of the jobs the docstring of PRECANONICALIZATIONS lists: it
+;;; replaces each expression whose operator is an #$ELRelation by its
+;;; #$expansion from the KB, as (#$lessThan 1 2) becomes (#$greaterThan 2 1).
+;;; It does not evaluate evaluatable expressions (the removal modules do that at
+;;; query time) and does not remove exceptions or pragmatic requirements.
+
+(defun el-relation-expansion (relation)
+  "The arg2 of the #$expansion assertion for RELATION, or NIL."
+  (and (fort-p relation)
+       (fpred-value-in-any-mt relation #$expansion)))
+
+(defun el-expansion-arg-keyword-position (object)
+  "For :ARG1, :ARG2 and so on, the argument number; otherwise NIL."
+  (and (keywordp object)
+       (let ((name (symbol-name object)))
+         (and (> (length name) 3)
+              (string= "ARG" name :end2 3)
+              (every #'digit-char-p (subseq name 3))
+              (parse-integer name :start 3)))))
+
+(defun el-expand-relation-expression (formula expansion)
+  "EXPANSION with each :ARGn replaced by argument n of FORMULA. The variables
+of EXPANSION are renamed where FORMULA already uses the name."
+  (let* ((args (formula-args formula :ignore))
+         (used (tree-gather formula #'el-var?))
+         (renames nil))
+    (labels ((rename (var)
+               (or (cdr (assoc var renames))
+                   (let ((new var) (n 0))
+                     (loop while (member new used)
+                           do (setf new (intern (format nil "~a-~d" (symbol-name var) (incf n))
+                                                (symbol-package var))))
+                     (push new used)
+                     (push (cons var new) renames)
+                     new)))
+             (walk (x)
+               (cond ((consp x) (cons (walk (car x)) (walk (cdr x))))
+                     ((el-expansion-arg-keyword-position x)
+                      (nth (1- (el-expansion-arg-keyword-position x)) args))
+                     ((el-var? x) (rename x))
+                     (t x))))
+      (walk expansion))))
+
+(defun precanonicalizations-int (formula mt)
+  (labels ((expand (x depth)
+             (cond ((not (consp x)) x)
+                   ((> depth 20) x)
+                   (t
+                    (let ((expansion (and (el-formula-p x)
+                                          (isa-el-relation? (formula-arg0 x) mt)
+                                          (el-relation-expansion (formula-arg0 x)))))
+                      (if expansion
+                          (expand (el-expand-relation-expression x expansion) (1+ depth))
+                          (let ((result nil) (rest x))
+                            (loop while (consp rest)
+                                  do (push (expand (pop rest) depth) result))
+                            (nreconc result rest))))))))
+    (values (expand formula 0) mt)))
+
 (defun safe-precanonicalizations (formula mt)
   "[Cyc] A non-destructive version of @xref precanonicalizations."
   (let ((result formula)
@@ -85,9 +145,7 @@ or bypassed entirely."
                         (error "Invalid attempt to reuse memoization state in multiple threads simultaneously.")))))
               (unwind-protect
                   (multiple-value-setq (result result-mt)
-                    ;; missing-larkc 7666: likely precanonicalizations-int,
-                    ;; the internal destructive precanonicalization implementation
-                    (missing-larkc 7666))
+                  (precanonicalizations-int (copy-tree formula) mt)) ; [Clyc] was stripped (7666)
                 (when (and local-state (null original-memoization-process))
                   (memoization-state-set-current-process-internal local-state nil))))))))
     (values result result-mt)))
@@ -115,15 +173,11 @@ Assumes the EL var namespace is bound."
                       (error "Invalid attempt to reuse memoization state in multiple threads simultaneously.")))))
             (unwind-protect
                 (multiple-value-setq (new-formula new-mt)
-                  ;; missing-larkc 7667: likely precanonicalizations-int,
-                  ;; the internal destructive precanonicalization implementation
-                  (missing-larkc 7667))
+                  (precanonicalizations-int formula mt)) ; [Clyc] was stripped (7667)
               (when (and local-state (null original-memoization-process))
                 (memoization-state-set-current-process-internal local-state nil)))))))
     (values new-formula new-mt)))
 
-;; (defun precanonicalizations-int-internal (formula mt) ...) -- no body, commented declareFunction (2 0)
-;; (defun precanonicalizations-int (formula mt) ...) -- no body, commented declareFunction (2 0)
 ;; (defun el-evaluatable-expressions-out (formula) ...) -- no body, commented declareFunction (1 0)
 ;; (defun transform-evaluation-expression-or-throw (expression) ...) -- no body, commented declareFunction (1 0)
 ;; (defun transform-evaluation-expression (expression) ...) -- no body, commented declareFunction (1 0)

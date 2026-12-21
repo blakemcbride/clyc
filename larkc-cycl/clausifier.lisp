@@ -188,16 +188,18 @@ Any sentence not meeting any of the above criteria is negated by simply wrapping
     ((el-conjunction-p sentence)
      (negate-conjunction sentence))
     ((el-disjunction-p sentence)
-     (missing-larkc 30310)) ;; likely negate-disjunction: (#$or ...) -> (#$and (#$not ...) ...)
+     (nconjoin (mapcar #'negate-formula (formula-args sentence)))) ; [Clyc] was stripped (30310)
     ((el-negation-p sentence)
      (let (result)
        (let ((*within-negation?* (not *within-negation?*)))
-         (setf result (negation-in (missing-larkc 30320)))) ;; likely (formula-arg1 sentence :regularize) to unwrap the negation
+         (setf result (negation-in (formula-arg1 sentence)))) ; [Clyc] argument was stripped (30320)
        result))
     ((cycl-universal-p sentence)
-     (missing-larkc 30322)) ;; likely negate-universal: (#$forAll ?X form) -> (#$thereExists ?X (#$not form))
+     (list #$thereExists (quantified-var sentence)           ; [Clyc] was stripped (30322)
+           (negate-formula (quantified-sub-sentence sentence))))
     ((el-existential-p sentence)
-     (missing-larkc 30312)) ;; likely negate-existential: (#$thereExists ?X form) -> (#$forAll ?X (#$not form))
+     (list #$forAll (quantified-var sentence)                ; [Clyc] was stripped (30312)
+           (negate-formula (quantified-sub-sentence sentence))))
     ((el-existential-min-p sentence)
      (missing-larkc 30318)) ;; likely negate-existential-min
     ((el-existential-max-p sentence)
@@ -209,7 +211,8 @@ Any sentence not meeting any of the above criteria is negated by simply wrapping
     ((true-negated-formula? sentence)
      (missing-larkc 30321)) ;; likely handles negated formula
     ((el-implication-p sentence)
-     (missing-larkc 4215)) ;; likely handles negation of implication
+     (make-conjunction (list (formula-arg1 sentence)          ; [Clyc] was stripped (4215)
+                             (negate-formula (formula-arg2 sentence)))))
     (t
      (make-negation sentence))))
 
@@ -697,7 +700,7 @@ The order is scrambled when the disjunctions are pushed inwards.
                              (dolist (conjunct (formula-args nested-conjunction :ignore))
                                (let ((new-disjuncts (cons conjunct other-disjuncts)))
                                  (push (disjoin new-disjuncts) new-conjuncts)))
-                             (setf result (missing-larkc 10673))) ;; likely (nconjoin (nmapcar 'disjunctions-in new-conjuncts))
+                             (setf result (nconjoin (nmapcar #'disjunctions-in new-conjuncts)))) ; [Clyc] was stripped (10673)
                            (setf result nested-conjunction)))
                      (setf result sentence))))))
         ((or (possibly-el-quantified-sentence-p sentence)
@@ -815,7 +818,7 @@ The order is scrambled when the conjunctions are pushed inwards.
                            (let ((new-disjuncts nil))
                              (dolist (disjunct (formula-args nested-disjunction :ignore))
                                (let ((new-conjuncts (cons disjunct other-conjuncts)))
-                                 (push (missing-larkc 10655) new-disjuncts))) ;; likely (conjoin new-conjuncts)
+                                 (push (conjoin new-conjuncts) new-disjuncts))) ; [Clyc] was stripped (10655)
                              (setf result (ndisjoin (nmapcar #'conjunctions-in new-disjuncts))))
                            (setf result nested-disjunction)))
                      (setf result sentence))))))

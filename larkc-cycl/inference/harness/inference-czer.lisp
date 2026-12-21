@@ -54,8 +54,8 @@ and permission notice:
                        (singleton? literals)))
           (multiple-value-bind (reduced-literals reduced?)
               (delete-duplicate-sorted-literals literals)
-            ;; Likely sets neg-lits of the clause — missing-larkc 32152
-            (missing-larkc 32152)
+            ;; [Clyc] was stripped (32152); a clause is the list (neg-lits pos-lits)
+            (setf (first contextualized-dnf-clause) reduced-literals)
             (when reduced?
               (setf any-reduced? t)))))
       (let ((literals (pos-lits contextualized-dnf-clause)))
@@ -794,8 +794,8 @@ if specified."
     (dolist (contextualized-asent (neg-lits contextualized-clause))
       ;; sense is always :neg here, so neg-lit-formulas path is always taken
       (push
-       ;; Likely negated formula — missing-larkc 35636
-       (missing-larkc 35636)
+       ;; [Clyc] was stripped (35636)
+       (make-negation (contextualized-asent-formula contextualized-asent clause-level-mt))
        neg-lit-formulas))
     (dolist (contextualized-asent (pos-lits contextualized-clause))
       ;; sense is always :pos here, so pos-lit-formulas path is always taken
