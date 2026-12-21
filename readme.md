@@ -5,6 +5,8 @@ A port of the Cyc inference engine to Common Lisp, at least the subset that was 
 
 Good AI-based documentation of the entire system's workings in [docs/ai-docs/README.md](docs/ai-docs/README.md).
 
+To run it against the OpenCyc 4.0 knowledge base (queries, assertions, what works and what does not), see [docs/using-clyc.md](docs/using-clyc.md).
+
 ## Project Intent
 
 The primary purpose of Clyc is to explore the internals of Cyc, a uniquely mature and scalable commercial inference engine, from its only known open source release. Cycorp donated source code portions of a [circa 2009 Java version of Cyc](https://sourceforge.net/p/larkc/code/HEAD/tree/trunk/platform/src/main/java/com/cyc/cycjava/cycl/) to the Large Knowledge Collider project ("LarKC", [larkc.eu](https://web.archive.org/web/20141217165050/http://larkc.org/) archived), released under the permissive Apache License 2.0.  Random documentation publicly found on cyc.com (live or through archive.org) is also consulted.

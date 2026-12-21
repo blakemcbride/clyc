@@ -1,0 +1,221 @@
+# Using Clyc with the OpenCyc 4.0 knowledge base
+
+This guide covers running Clyc as a working Cyc: loading a knowledge base,
+asking queries, changing the KB, and checking Clyc against the OpenCyc 4.0
+server. It describes the state of the `master` branch. For the design of each
+subsystem, see `docs/ai-docs/README.md`.
+
+Clyc began as a literal port of the LarKC release of the Cyc inference engine.
+That release had much of its code stripped. Where this guide says a function is
+new, it was written for Clyc and is not a port; such code is marked `[Clyc]` in
+the source.
+
+## What you need
+
+- SBCL (tested with 2.6.3) and Quicklisp, with the libraries alexandria,
+  bordeaux-threads, flexi-streams, named-readtables and usocket-server.
+- A KB dump in CFASL form. The one used here is the OpenCyc 4.0 dump, the
+  directory `server/cyc/run/units/5022/` of the OpenCyc 4.0 release: 188,111
+  constants, 48,238 NARTs and 1,889,842 assertions.
+- About 2 GB of RAM.
+
+The scripts named below live in a `tools/` directory beside the `clyc/`
+checkout.
+
+## Starting
+
+```sh
+tools/clyc.sh              # start; builds the image first if there is none
+tools/clyc.sh --rebuild    # recompile Clyc, then start
+```
+
+This loads the KB (about a second), replays the journal (see below) and leaves
+you at an SBCL prompt in package `CLYC`. Quit with `(sb-ext:exit)`.
+
+Always use `--rebuild` after changing a source file. The port inlines many
+functions, so a partial rebuild leaves stale code; the build script recompiles
+everything, which takes a few seconds.
+
+To do the same by hand:
+
+```lisp
+(ql:quickload "clyc")
+(in-package :clyc)
+(system-code-initializations)
+(load-kb "/path/to/units/5022/")
+```
+
+## Terms
+
+`#$Name` reads a constant, as in CycL. A function term is a list,
+`(#$TerritoryFn #$CityOfParisFrance)`. Variables are symbols that start with a
+question mark, `?X`. A constant name that is not in the KB is read as a new,
+empty constant without any warning, so check spelling:
+`(find-constant "Dog")` returns the constant or NIL.
+
+## Asking
+
+```lisp
+(new-cyc-query '(#$isa ?X #$Planet) #$EverythingPSC)
+;; => (((?X . #$PlanetMercury)) ((?X . #$PlanetVenus)) ...)   ; the answers
+;;    :EXHAUST-TOTAL                                           ; why it stopped
+```
+
+The first value is a list of answers, each a list of variable bindings. A
+closed query that is true gives `(NIL)`, one answer with no bindings; a query
+with no answer gives `NIL`. The second argument is the microtheory.
+`#$EverythingPSC` asks with every microtheory in view.
+
+A third argument gives query properties as a property list:
+
+| Property | Meaning |
+| --- | --- |
+| `:max-transformation-depth` | How many rule steps a proof may use. The default is 0: no rules. |
+| `:max-number` | Stop after this many answers. |
+| `:return` | `:bindings` (the default), `:supports`, or `:bindings-and-supports`. |
+
+What works, each checked against the server:
+
+- Single literals and conjunctions, including joins where one binding of the
+  first literal has many answers for the second.
+- Negation, `#$thereExists`, and disjunction (`#$or`, `#$implies`, `#$xor`,
+  `#$equiv`).
+- The taxonomy predicates `#$isa`, `#$genls`, `#$genlMt`, `#$disjointWith`,
+  `#$genlPreds`, `#$genlInverse`, `#$nearestIsa`, `#$nearestGenls`,
+  `#$quotedIsa`.
+- Function terms: a closed one is looked up or, as on the server, given a NART.
+- Rules, with `:max-transformation-depth` 1 or more.
+- Arithmetic and comparison: `#$evaluate` with `#$PlusFn`, `#$TimesFn` and the
+  like, `#$greaterThan`, `#$lessThan`, `#$integerBetween`, `#$different`,
+  `#$equals`, `#$elementOf` over `#$TheSet`.
+- Sentence-valued predicates over an atomic sentence: `#$ist` with the
+  microtheory given or open, `#$knownSentence`, `#$unknownSentence`,
+  `#$trueSentence`, `#$assertedSentence`.
+
+The taxonomy can also be asked directly, which is faster than a query:
+`(isa? term col mt)`, `(genl? spec genl mt)`, `(all-isa term mt)`,
+`(all-genls col mt)`, `(all-specs col mt)`, `(all-instances col mt)`,
+`(genl-mt? spec genl)`, `(disjoint-with? c1 c2 mt)`.
+
+### When an answer looks wrong
+
+- An error inside inference is caught and the query returns no answers. Set
+  `*inference-debug?*` to T to see the error.
+- A lookup module that reaches stripped code is skipped, not signalled, and
+  counted in the hash table `*missing-larkc-skipped*`. Look there when a query
+  returns fewer answers than you expect.
+- Do not print an inference, strategy or problem structure without binding
+  `*print-circle*` or a small `*print-level*`. They are circular.
+
+## Changing the KB
+
+```lisp
+(cyc-create-new-ephemeral "MyPlanet")                       ; a new constant
+(cyc-assert (list #$isa #$MyPlanet #$Planet) #$UniverseDataMt)
+(cyc-assert '(#$implies (#$isa ?X #$DwarfPlanet) (#$comment ?X "Small."))
+            #$UniverseDataMt '(:direction :forward))        ; a forward rule
+(cyc-unassert (list #$isa #$MyPlanet #$Planet) #$UniverseDataMt)
+(cyc-kill #$MyPlanet)                                       ; remove a term
+```
+
+Each returns T on success and NIL when the change was refused.
+
+- `cyc-assert` checks the sentence first. The checker runs in lenient mode, as
+  the server does: a sentence is refused when an argument is provably disjoint
+  with the type the predicate requires, not merely because the type cannot be
+  shown. Bind `*wff-mode*` to `:strict` for the stricter test.
+  `(why-not-wff-assert sentence mt)` gives the reasons for a refusal.
+- An assertion's direction is `:forward` for a fact and `:backward` for a rule
+  unless you say otherwise. A forward rule fires at once on the facts already
+  there, and again on each new fact.
+- A conclusion made by a forward rule is filed in the most specific
+  microtheory that can see all of its supports, and is withdrawn when one of
+  them is removed.
+- A new function term gets a NART, and the NART gets the result types of its
+  function.
+- Predicates that specialize a taxonomy predicate update the taxonomy:
+  asserting `(#$coExtensional A B)` adds `#$genls` both ways.
+- `cyc-kill` removes a term, every assertion that mentions it, and every NART
+  built from it.
+
+### The journal
+
+Clyc can load a KB dump but cannot yet write one. So that changes outlast the
+session, `tools/clyc.sh` keeps a journal: each successful top-level call of
+the four functions above is appended to `clyc-journal.lisp` as one form, and
+the file is replayed at the next start. The same is available from Lisp:
+
+```lisp
+(open-kb-journal "my-journal.lisp")     ; record from now on
+(close-kb-journal)
+(replay-kb-journal "my-journal.lisp")   ; => changes applied, changes failed
+```
+
+Only top-level calls are written. What a call causes (a NART, a forward
+conclusion, the terms removed by a kill) happens again by itself on replay.
+Start-up slows as the journal grows, since every change is made again.
+`tools/clyc.sh --no-journal` starts without it.
+
+## Checking Clyc against the server
+
+The OpenCyc 4.0 server is the reference. `tools/tests/` holds pairs of files,
+one for each side, that run the same steps:
+
+| Clyc file | Server file | What it covers | Agreement |
+| --- | --- | --- | --- |
+| `taxonomy-clyc.lisp` | `taxonomy-server.subl` | SBHL taxonomy calls | all |
+| `queries-clyc.lisp` | `queries-server.subl` | 13 basic queries | 12 |
+| `queries2-clyc.lisp` | `queries2-server.subl` | 20 queries | 19 |
+| `queries3-clyc.lisp` | `queries3-server.subl` | 30: disjunction, arithmetic | 30 |
+| `queries4-clyc.lisp` | `queries4-server.subl` | 30: meta-sentences, joins, function terms | 25 |
+| `rules-clyc.lisp` | `rules-server.subl` | 6 queries at rule depth 0 and 1 | 10 of 12 |
+| `assert-clyc.lisp` | `assert-server.subl` | create, assert, unassert, rules, kill | all 21 lines |
+| `nart-clyc.lisp` | `nart-server.subl` | new function terms | 9 of 10 lines |
+| `hooks-clyc.lisp` | `hooks-server.subl` | predicates that update the taxonomy | all 6 lines |
+
+Run a Clyc file with `tools/run-forms.sh tools/tests/queries-clyc.lisp`, which
+rebuilds, loads the KB and evaluates the file. Run the server side with
+`opencyc-4.0/start.sh --isolated < tools/tests/queries-server.subl`. Compare
+the answer counts, or for the last three pairs the lines that begin `(:`.
+
+The server is not always right. It returns nothing for
+`(#$and (#$isa ?X #$Planet) (#$comment ?X ?C))` though both parts have
+answers; Clyc returns 11.
+
+## What is not done
+
+- There is no KB dump writer; the journal stands in for it.
+- LarKC did not ship about 45 of the files that hold lookup modules. Clyc has
+  written the ones listed under "Asking". A predicate whose module is missing
+  is answered from assertions alone, so it can return fewer answers than the
+  server. Known cases: `#$arity`, `#$minimizeExtent`, `#$negationPreds`,
+  `#$ist-Asserted`, `#$forAll`, and `#$termOfUnit` with a variable inside the
+  formula.
+- The KB names functions that run after an assertion is added or removed, and
+  functions that evaluate terms. The ones that keep the taxonomy and NARTs
+  right are written. Most of the rest, 137 of 154 after-adding functions and
+  261 of 289 evaluation functions, are not; they serve natural language and
+  caches. An undefined one is skipped silently.
+- `#$equals` works by unification only. Arithmetic handles plain numbers, not
+  quantities with units.
+- The sentence-valued predicates take an atomic sentence only.
+- The TCP API server, the HTML browser and natural-language generation are
+  not working.
+- Two rules about forward conclusions were worked out from the server's
+  behaviour rather than from source. They are marked ASSUMPTION in
+  `larkc-cycl/inference/harness/forward.lisp` and
+  `larkc-cycl/narts-high.lisp`.
+
+## Finding your way in the source
+
+- `(missing-larkc N)` marks code the LarKC release stripped. It signals an
+  error when reached. About 1,570 calls remain.
+- `[Clyc]` in a comment marks a change made to get the port working, with the
+  reason. `NEW` means the code was written here; `RECONSTRUCTED` means it was
+  rebuilt from what is left of the original; `ASSUMPTION` marks a guess, and
+  `NOT RECONSTRUCTED` a stripped step that is passed over.
+- Files that are wholly new: `stripped-predicates.lisp` at the top level; in
+  `larkc-cycl/`, `arithmetic.lisp`, `defn-functions.lisp` and
+  `kb-journal.lisp`; and under
+  `inference/modules/removal/` the files `removal-modules-clyc-core.lisp`,
+  `-evaluate`, `-integer-between`, `-equals`, `-genlmt` and `-disjointwith`.
