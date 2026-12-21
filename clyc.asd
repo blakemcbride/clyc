@@ -497,8 +497,8 @@ and permission notice:
                                      (:file "inference/modules/removal/removal-modules-termofunit")
                                      (:file "inference/modules/removal/removal-modules-natfunction")
                                      ;; MISSING-LARKC (:file "inference.modules.removal.removal-modules-formula-arg-n")
-                                     ;; MISSING-LARKC (:file "inference.modules.removal.removal-modules-equals")
-                                     ;; MISSING-LARKC (:file "inference.modules.removal.removal-modules-evaluate")
+                                     (:file "inference/modules/removal/removal-modules-equals") ;; [Clyc] new; missing in LarKC
+                                     (:file "inference/modules/removal/removal-modules-evaluate") ;; [Clyc] new; missing in LarKC
                                      (:file "inference/modules/removal/removal-modules-different")
                                      (:file "inference/modules/removal/removal-modules-genlmt") ;; [Clyc] new; missing in LarKC
                                      (:file "inference/modules/removal/removal-modules-genlpreds")
@@ -517,7 +517,7 @@ and permission notice:
                                      ;; MISSING-LARKC (:file "inference.modules.removal.removal-modules-asserted-more-specifically")
                                      ;; MISSING-LARKC (:file "inference.modules.removal.removal-modules-isomorphic-sentences")
                                      ;; MISSING-LARKC (:file "inference.modules.removal.removal-modules-conceptually-related")
-                                     ;; MISSING-LARKC (:file "inference.modules.removal.removal-modules-integer-between")
+                                     (:file "inference/modules/removal/removal-modules-integer-between") ;; [Clyc] new; missing in LarKC
                                      (:file "inference/modules/removal/removal-modules-indexical-referent")
                                      ;; MISSING-LARKC (:file "inference.modules.removal.removal-modules-constant-name")
                                      ;; MISSING-LARKC (:file "inference.modules.removal.removal-modules-assertion-mt")
@@ -612,7 +612,7 @@ and permission notice:
                                      (:file "scientific-numbers")
                                      ;; MISSING-LARKC (:file "scientific-number-utilities")
                                      ;; MISSING-LARKC (:file "extended-numbers")
-                                     ;; MISSING-LARKC (:file "arithmetic")
+                                     (:file "arithmetic") ;; [Clyc] new; missing in LarKC
                                      (:file "hl-storage-module-declarations")
                                      (:file "bookkeeping-store")
                                      (:file "dumper")

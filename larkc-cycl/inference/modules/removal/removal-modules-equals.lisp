@@ -1,0 +1,69 @@
+#|
+  Copyright (c) 2019-2026 White Flame
+
+  This file is part of Clyc
+
+  Clyc is free software: you can redistribute it and/or modify
+  it under the terms of the GNU Affero General Public License as published by
+  the Free Software Foundation, either version 3 of the License, or
+  (at your option) any later version.
+
+  Clyc is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  GNU Affero General Public License for more details.
+
+  You should have received a copy of the GNU Affero General Public License
+  along with Clyc.  If not, see <https://www.gnu.org/licenses/>.
+
+This file derives from work covered by the following copyright
+and permission notice:
+
+  Copyright (c) 1995-2009 Cycorp Inc.
+
+  Licensed under the Apache License, Version 2.0 (the "License");
+  you may not use this file except in compliance with the License.
+  You may obtain a copy of the License at
+
+  http://www.apache.org/licenses/LICENSE-2.0
+
+  Unless required by applicable law or agreed to in writing, software
+  distributed under the License is distributed on an "AS IS" BASIS,
+  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  See the License for the specific language governing permissions and
+  limitations under the License.
+|#
+
+(in-package :clyc)
+
+;;; [Clyc] LarKC did not ship this file. These modules are NEW and cover only
+;;; the syntactic case: two terms are #$equals when they unify. Equality that
+;;; has to be derived (from #$rewriteOf, from evaluation and so on) is not
+;;; handled here.
+
+(defparameter *default-equals-cost* 1)
+
+(defun removal-equals-unify-expand (asent &optional sense)
+  (declare (ignore sense))
+  (let ((arg1 (atomic-sentence-arg1 asent))
+        (arg2 (atomic-sentence-arg2 asent)))
+    (multiple-value-bind (v-bindings unify-justification)
+        (term-unify arg1 arg2 t t)
+      (when v-bindings
+        (removal-add-node (make-hl-support :equality (subst-bindings v-bindings asent))
+                          v-bindings
+                          unify-justification))))
+  nil)
+
+(toplevel
+  (inference-removal-module :removal-equals-unify
+    (list :sense :pos
+          :predicate #$equals
+          :required-pattern (list :or
+                                  (list #$equals :not-fully-bound :fully-bound)
+                                  (list #$equals :fully-bound :not-fully-bound)
+                                  (list #$equals :fully-bound :fully-bound))
+          :cost-expression '*default-equals-cost*
+          :expand 'removal-equals-unify-expand
+          :documentation "(#$equals <term> <term>), where at most one side has variables"
+          :example "(#$equals ?X #$Dog)")))

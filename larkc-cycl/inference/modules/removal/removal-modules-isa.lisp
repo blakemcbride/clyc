@@ -187,7 +187,15 @@ and permission notice:
         (relevant-num-gaf-arg-index collection 2 #$isa)
         instance-iteration-cost)))
 
-;; (defun removal-elementof-check-expand (asent &optional sense) ...) -- active declareFunction, no body
+;; [Clyc] The #$elementOf functions over an explicit (#$TheSet ...) were stripped.
+;; RECONSTRUCTED: membership is by EQUAL on the listed elements.
+(defun removal-elementof-check-expand (asent &optional sense)
+  (declare (ignore sense))
+  (let ((element (atomic-sentence-arg1 asent))
+        (set (atomic-sentence-arg2 asent)))
+    (when (member element (formula-args set) :test #'equal)
+      (removal-add-node (make-hl-support :opaque asent))))
+  nil)
 ;; (defun removal-not-elementof-check-expand (asent &optional sense) ...) -- active declareFunction, no body
 ;; (defun removal-elementof-collection-check-expand (asent &optional sense) ...) -- active declareFunction, no body
 ;; (defun removal-elementof-collection-defn-check-expand (asent &optional sense) ...) -- active declareFunction, no body
@@ -205,8 +213,22 @@ and permission notice:
 ;; (defun removal-not-isa-thecollectionof-check-expand (asent &optional sense) ...) -- active declareFunction, no body
 ;; (defun removal-all-elementof-expand (asent &optional sense) ...) -- active declareFunction, no body
 ;; (defun removal-nat-all-elementof-expand (asent &optional sense) ...) -- active declareFunction, no body
-;; (defun removal-elementof-unify-cost (asent &optional sense) ...) -- active declareFunction, no body
-;; (defun removal-elementof-unify-expand (asent &optional sense) ...) -- active declareFunction, no body
+(defun removal-elementof-unify-cost (asent &optional sense)
+  (declare (ignore sense))
+  (length (formula-args (atomic-sentence-arg2 asent))))
+
+(defun removal-elementof-unify-expand (asent &optional sense)
+  (declare (ignore sense))
+  (let ((element (atomic-sentence-arg1 asent))
+        (set (atomic-sentence-arg2 asent)))
+    (dolist (item (remove-duplicates (formula-args set) :test #'equal))
+      (multiple-value-bind (v-bindings unify-justification)
+          (term-unify element item t t)
+        (when v-bindings
+          (removal-add-node (make-hl-support :opaque (list #$elementOf item set))
+                            v-bindings
+                            unify-justification)))))
+  nil)
 ;; (defun removal-elementof-collection-unify-cost (asent &optional sense) ...) -- active declareFunction, no body
 ;; (defun removal-elementof-collection-unify-completeness (asent) ...) -- active declareFunction, no body
 ;; (defun removal-elementof-collection-unify-iterator (asent) ...) -- active declareFunction, no body

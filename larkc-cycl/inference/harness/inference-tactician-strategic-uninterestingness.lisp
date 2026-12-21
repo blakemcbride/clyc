@@ -299,8 +299,10 @@ and permission notice:
                                (when (problem-relevant-to-strategy? supporting-problem strategic-context)
                                  (return-from problem-has-relevant-supporting-problem? t))))))))
                  (setf state (do-set-contents-update-state state)))
-              finally (return nil))
-      (problem-has-argument-link-p problem))))
+              finally (return nil)))
+      ;; [Clyc] This else branch sat inside the LET* above, so in the tactical
+      ;; context the function always returned NIL.
+      (problem-has-argument-link-p problem)))
 
 ;; (defun problem-has-interesting-transformation-tactics? (problem strategy) ...) -- active declareFunction, no body
 ;; (defun problem-no-tactics-strategically-possible? (problem strategy) ...) -- active declareFunction, no body

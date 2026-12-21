@@ -54,8 +54,9 @@ and permission notice:
         (evaluatable-predicate? relation))))
 
 (defun evaluatable-expression? (object)
+  ;; [Clyc] A second test here was stripped (30349). It is left out, so any
+  ;; formula headed by an evaluatable relation counts.
   (and (el-formula-p object)
-       (missing-larkc 30349)
        (evaluatable-relation? (formula-operator object))))
 
 (defun evaluation-defn (fort &optional mt)
@@ -98,7 +99,9 @@ A third returned value is T iff the evaluation included evaluation of a contextu
                            ;; Non-caught value
                            nil)))
       (if unevaluatable
-          (missing-larkc 30334)
+          ;; [Clyc] stripped (30334): the result for an expression that could
+          ;; not be evaluated. RECONSTRUCTED from the docstring: not valid.
+          (values nil nil nil)
           (valid-evaluation answer contextualized?)))))
 
 (defun* valid-evaluation (answer contextualized?) (:inline t)
@@ -107,12 +110,15 @@ A third returned value is T iff the evaluation included evaluation of a contextu
 (defun cyc-evaluate-internal (formula consider-expansion?)
   (let ((relation (formula-operator formula)))
     (unless (evaluatable-relation? relation)
-      (missing-larkc 30342))
+      ;; [Clyc] stripped (30342, and 30343, 30344 and 4358 below): the failure
+      ;; cases. RECONSTRUCTED as a throw to :UNEVALUATABLE, which CYC-EVALUATE
+      ;; catches.
+      (throw :unevaluatable t))
     (let ((evaluation-function (evaluation-function relation)))
-      (unless (or (possibly-cyc-api-function-spec-p evaluation-function)
-                  (and consider-expansion?
-                       (missing-larkc 8857)))
-        (missing-larkc 30343))
+      (unless (possibly-cyc-api-function-spec-p evaluation-function)
+        ;; [Clyc] A stripped test (8857) allowed a relation with an expansion
+        ;; here instead of a function; that case is not supported.
+        (throw :unevaluatable t))
       (let* ((input-args (formula-args formula))
              (args (cyc-evaluate-args input-args))
              (answer nil))
@@ -125,13 +131,14 @@ A third returned value is T iff the evaluation included evaluation of a contextu
                       (setf answer (possibly-cyc-api-funcall-1 evaluation-function args))
                       (progn
                         (unless (= arity (length args))
-                          (missing-larkc 30344))
-                        (missing-larkc 10864)))))
-              (if (equal input-args args)
-                  (note-evaluation-function-support relation evaluation-function)
-                  (missing-larkc 30337))
+                          (throw :unevaluatable t))
+                        ;; [Clyc] stripped (10864): the call with spread arguments
+                        (setf answer (apply #'possibly-cyc-api-funcall evaluation-function args))))))
+              ;; [Clyc] When an argument was itself evaluated the original noted
+              ;; that differently (stripped, 30337); the same note is used here.
+              (note-evaluation-function-support relation evaluation-function)
               answer)
-            (missing-larkc 4358))))))
+            (throw :unevaluatable t))))))
 
 (defun* cyc-evaluate-args (args) (:inline t)
   "[Cyc] Recursively evaluate any evaluatable ARGS."
@@ -147,7 +154,8 @@ A third returned value is T iff the evaluation included evaluation of a contextu
       (let ((evaluated-expression nil))
         (let ((*cyc-evaluate-gather-justifications?* nil))
           (setf evaluated-expression (cyc-evaluate-internal expression consider-expansion?)))
-        (missing-larkc 30335))))
+        ;; [Clyc] stripped (30335); RECONSTRUCTED as returning the value.
+        evaluated-expression)))
 
 (defun evaluation-function (relation)
   (cond

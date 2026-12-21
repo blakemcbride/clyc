@@ -1373,8 +1373,11 @@ Returns NIL if LITERAL is negative or is not an EL formula."
              ((member? term vars #'equal))
              ((funcall var? term) (push term vars))
              ((unreified-skolem-term? term) (push term vars))
-             ((naut? term) (missing-larkc 30622))
-             ((sentence? term) (missing-larkc 30652)))
+             ;; [Clyc] stripped (30622, 30652): the variables inside a function
+             ;; term or a sentence argument. RECONSTRUCTED by recursion.
+             ((or (naut? term) (sentence? term))
+              (dolist (var (literal-variables term var? include-sequence-vars?))
+                (pushnew var vars :test #'equal))))
            (incf arg))
          ;; TODO - this can probably be nreverse?  I don't think it shares structure with any input
          (reverse vars)))))
