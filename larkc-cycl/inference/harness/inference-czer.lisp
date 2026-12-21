@@ -424,6 +424,18 @@ Assumes *inference-czer-fixed-vars-table* is bound."
         *variable-token*
         pred)))
 
+;; [Clyc] Stripped in LarKC (29840). RECONSTRUCTED: the sorted ids of the forts
+;; in LITERAL, as a key that ignores variables and argument order. NART ids are
+;; offset so that they do not collide with constant ids.
+(defun contextualized-asent-fort-id-bag (literal)
+  (let ((ids nil))
+    (labels ((walk (object)
+               (cond ((constant-p object) (push (constant-internal-id object) ids))
+                     ((nart-p object) (push (- -1 (nart-id object)) ids))
+                     ((consp object) (walk (car object)) (walk (cdr object))))))
+      (walk literal))
+    (sort ids #'<)))
+
 (defun inference-unique-commutative-literals (not-yet-sorted-literals)
   "[Cyc] Sort commutative literals by their predicates and fort bags.  This is pretty conservative, especially wrt
 partial commutativity, but much better than nothing."
@@ -450,8 +462,7 @@ partial commutativity, but much better than nothing."
               (dolist (literal literals)
                 (setf fort-id-alist
                       (alist-push fort-id-alist
-                                  ;; Likely computes a fort-id-bag for the literal — missing-larkc 29840
-                                  (missing-larkc 29840)
+                                  (contextualized-asent-fort-id-bag literal)
                                   literal #'equal)))))
           (dolist (cons fort-id-alist)
             (destructuring-bind (key . literals) cons

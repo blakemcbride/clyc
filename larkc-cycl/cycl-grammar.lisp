@@ -363,8 +363,9 @@ and permission notice:
   "[Cyc] Returns T iff OBJECT is of one of the forms:
  <denotational term>
  <sentence>"
+  ;; [Clyc] A third test between these two was stripped (30093). The docstring
+  ;; names only these two forms, so it is left out.
   (or (cycl-denotational-term-p object)
-      (missing-larkc 30093)
       (cycl-sentence-p object)))
 
 (defun* cycl-term-p (object) (:inline t)

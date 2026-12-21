@@ -772,8 +772,9 @@ Also finds the nart version of a non-atomic mt before returning it, if one exist
       ((partially-commutative-relation-p relation)
        ;; missing-larkc 31090: partially-commutative-argnums or similar;
        ;; returns grouped argnums that commute within partial commutativity constraints
-       (missing-larkc 31090))))
-  nil)
+       (missing-larkc 31090))
+      ;; [Clyc] The value of the COND was thrown away and NIL always returned.
+      (t nil))))
 
 ;; (defun ok-wrt-partial-commutativity-p (relation argnums mt) ...) -- active declareFunction, no body
 ;; (defun partially-commutative-argnums (relation mt) ...) -- active declareFunction, no body

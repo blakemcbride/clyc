@@ -631,7 +631,11 @@ and permission notice:
     (clrhash index))
   strategy)
 
-;; (defun balanced-strategy-note-strategem-set-aside (strategy strategem motivation) ...) -- active declareFunction, no body
+;; [Clyc] Stripped in LarKC; dispatches on the motivation.
+(defun balanced-strategy-note-strategem-set-aside (strategy strategem motivation)
+  (ecase motivation
+    (:removal (balanced-strategy-note-strategem-set-aside-wrt-removal strategy strategem))
+    (:transformation (balanced-strategy-note-strategem-set-aside-wrt-transformation strategy strategem))))
 
 (defun balanced-strategy-note-strategem-thrown-away-wrt-removal (strategy removal-strategem)
   (declare (type balanced-strategy-p strategy))
@@ -653,7 +657,11 @@ and permission notice:
       (setf v-set (new-set #'eq))
       (dictionary-enter index problem v-set))
     (set-add strategem v-set)))
-;; (defun balanced-strategy-note-strategem-thrown-away (strategy strategem motivation) ...) -- active declareFunction, no body
+;; [Clyc] Stripped in LarKC; dispatches on the motivation.
+(defun balanced-strategy-note-strategem-thrown-away (strategy strategem motivation)
+  (ecase motivation
+    (:removal (balanced-strategy-note-strategem-thrown-away-wrt-removal strategy strategem))
+    (:transformation (balanced-strategy-note-strategem-thrown-away-wrt-transformation strategy strategem))))
 
 (defun balanced-strategy-no-new-roots? (strategy)
   (declare (type balanced-strategy-p strategy))

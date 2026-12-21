@@ -1025,3 +1025,7 @@ START: an optional seed for building the product."
         do (loop while (and (cdr cell) (funcall test (car cell) (cadr cell)))
                  do (setf (cdr cell) (cddr cell))))
   sorted-list)
+
+;; [Clyc] Called by the commutative permutation code but had no definition.
+(defun fast-intersection (list1 list2 &optional (test #'eql) (key #'identity))
+  (intersection list1 list2 :test test :key key))

@@ -332,8 +332,10 @@ Or perhaps because they're really cheap to recompute."
     ((and (eq motivation :removal)
           (not siblings-already-considered?)
           (split-tactic-p tactic)
-          ;; Likely calls balanced-strategy-chooses-to-throw-away-split-tactic-wrt-removal?
-          (missing-larkc 35580))
+          ;; [Clyc] stripped (35580): a test that prunes a split tactic because
+          ;; of its sibling tactics. NOT RECONSTRUCTED; never prunes, which is
+          ;; safe but may do extra work.
+          nil)
      t)
     ((and (eq motivation :transformation)
           (balanced-strategy-transformation-tactic-generated-enough? strategy tactic))
@@ -490,8 +492,8 @@ might be thrown away wrt MOTIVATION.  If T, the analysis will not be redone."
                    (when *balanced-strategy-gathering-uninterestingness-explanations?*
                      ;; Likely records the set-aside explanation
                      (missing-larkc 35612))
-                   ;; Likely calls set-problem-set-aside-wrt or similar
-                   (missing-larkc 36453))
+                   ;; [Clyc] was stripped (36453)
+                   (set-problem-set-aside-wrt problem strategy motivation))
                  (set-problem-not-set-aside-wrt problem strategy motivation))
              set-aside?))))))
 
@@ -611,8 +613,9 @@ Or perhaps because they're really cheap to recompute."
     ((and (eq motivation :removal)
           (not siblings-already-considered?)
           (split-tactic-p tactic)
-          ;; Likely calls balanced-strategy-chooses-to-set-aside-split-tactic-wrt-removal?
-          (missing-larkc 35577))
+          ;; [Clyc] stripped (35577): a test that sets a split tactic aside
+          ;; because of its siblings. NOT RECONSTRUCTED; never does.
+          nil)
      t)
     (t nil)))
 

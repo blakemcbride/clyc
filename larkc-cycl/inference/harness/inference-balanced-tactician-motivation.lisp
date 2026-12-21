@@ -723,7 +723,14 @@ enabled, prevents the motivation from flowing.")
     (balanced-strategy-note-new-tactic-possible strategy tactic))
   nil)
 
-;; (defun balanced-strategy-note-split-tactics-strategically-possible (strategy problem) ...) -- active declareFunction, no body
+;; [Clyc] Stripped in LarKC; written after the removal strategy's version.
+(defun balanced-strategy-note-split-tactics-strategically-possible (strategy split-tactics)
+  (let ((sorted-split-tactics (strategy-sort strategy
+                                             (copy-list split-tactics)
+                                             #'logical-tactic-better-wrt-removal?)))
+    (dolist (split-tactic (nreverse sorted-split-tactics))
+      (balanced-strategy-note-new-tactic-possible strategy split-tactic)))
+  nil)
 
 (defun balanced-strategy-note-new-tactic-possible (strategy tactic)
   (let ((problem (tactic-problem tactic)))
@@ -739,11 +746,9 @@ enabled, prevents the motivation from flowing.")
         (balanced-strategy-note-problem-unpending strategy (tactic-problem tactic) motivation)
         (cond
           ((balanced-strategy-chooses-to-throw-away-tactic? strategy tactic motivation problem-already-considered? nil)
-           ;; Likely notes tactic thrown-away for this motivation -- evidence: throw-away case
-           (missing-larkc 36528))
+           (balanced-strategy-note-strategem-thrown-away strategy tactic motivation))
           ((balanced-strategy-chooses-to-set-aside-tactic? strategy tactic motivation problem-already-considered? nil t)
-           ;; Likely notes tactic set-aside for this motivation -- evidence: set-aside case
-           (missing-larkc 36522))
+           (balanced-strategy-note-strategem-set-aside strategy tactic motivation))
           (t
            (balanced-strategy-activate-strategem strategy tactic motivation))))))
   nil)

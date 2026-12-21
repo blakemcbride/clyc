@@ -386,33 +386,28 @@ TRANSFORMATION-TACTIC's problem. If there is no rule, be conservative and return
         (rule-mt (assertion-mt rule)))
     (cond ((inference-relevant-mt? rule-mt problem-mt) t)
           ((not (assertion-has-meta-assertions? rule)) nil)
-          ;; Likely checks if the rule has a highlyRelevantAssertion meta-assertion
-          ;; that is visible from the problem mt
-          ((missing-larkc 3438) t)
-          (t (let ((predicate (single-literal-problem-predicate problem)))
-               (declare (ignorable predicate))
-               ;; Likely checks if the predicate is marked as highly relevant
-               (missing-larkc 3440))))))
+          ;; [Clyc] Two stripped tests (3438, 3440) for a rule or predicate marked
+          ;; as highly relevant from the problem's mt. NOT RECONSTRUCTED: such
+          ;; marks are ignored. This only feeds a heuristic score.
+          (t nil))))
 
 (defun rule-irrelevant-to-problem? (rule problem)
   (let ((problem-mt (single-literal-problem-mt problem))
         (rule-mt (assertion-mt rule)))
     (cond ((inference-irrelevant-mt? rule-mt problem-mt) t)
           ((not (assertion-has-meta-assertions? rule)) nil)
-          ;; Likely checks if the rule has an irrelevantAssertion meta-assertion
-          ;; that is visible from the problem mt
-          ((missing-larkc 3426) t)
-          (t (let ((predicate (single-literal-problem-predicate problem)))
-               (declare (ignorable predicate))
-               ;; Likely checks if the predicate is marked as irrelevant
-               (missing-larkc 3428))))))
+          ;; [Clyc] Two stripped tests (3426, 3428) for a rule or predicate marked
+          ;; as irrelevant from the problem's mt. NOT RECONSTRUCTED: such marks
+          ;; are ignored. This only feeds a heuristic score.
+          (t nil))))
 
 (defun rule-has-utility-wrt-problem? (rule problem)
   (let ((problem-mt (single-literal-problem-mt problem)))
     (declare (ignorable problem-mt))
     (cond ((not (assertion-has-meta-assertions? rule)) nil)
-          ;; Likely checks if the rule has a utility-valued meta-assertion
-          ((missing-larkc 3442) t))))
+          ;; [Clyc] stripped (3442): a utility mark on the rule. NOT RECONSTRUCTED;
+          ;; ignored, which only affects a heuristic score.
+          (t nil))))
 
 ;; (defun transformation-rule-a-priori-utility (rule) ...) -- active declareFunction, no body
 ;; (defun transformation-rule-a-priori-utility-happiness-internal (rule) ...) -- active declareFunction, no body

@@ -220,10 +220,11 @@ Useful for experimentation, very bad for time to first answer.")
 (defun balanced-strategy-execute-tactic (strategy tactic)
   (if (content-tactic-p tactic)
       (balanced-strategy-execute-content-tactic strategy tactic)
-      ;; Likely executes a meta-structural tactic -- evidence: mirrors removal-strategy-execute-tactic
-      (missing-larkc 36512)))
+      (balanced-strategy-execute-meta-structural-tactic strategy tactic)))
 
-;; (defun balanced-strategy-execute-meta-structural-tactic (strategy tactic) ...) -- active declareFunction, no body
+;; [Clyc] Stripped in LarKC; written after the removal strategy's version.
+(defun balanced-strategy-execute-meta-structural-tactic (strategy meta-structural-tactic)
+  (balanced-strategy-execute-executable-strategem strategy meta-structural-tactic))
 
 (defun balanced-strategy-execute-content-tactic (strategy content-tactic)
   (if (and (not *balanced-strategy-removal-tactic-iterativity-enabled?*)
