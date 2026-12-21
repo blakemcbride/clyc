@@ -138,8 +138,9 @@ and permission notice:
       (sort rules #'transformation-rule-utility->)))
 
 (defun current-inference-rule-preference-> (rule1 rule2)
-  ;; Likely compares inference rule preference scores for sorting
-  (missing-larkc 36255))
+  ;; [Clyc] stripped (36255). RECONSTRUCTED as the plain utility order; any
+  ;; per-inference rule preference is ignored.
+  (transformation-rule-utility-> rule1 rule2))
 
 (defun trans-predicate-pos-required (asent)
   (trans-predicate-required asent))

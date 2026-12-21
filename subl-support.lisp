@@ -295,6 +295,20 @@ return DEFAULT instead of signalling."
                     ,@body))
                 ,table))))
 
+;; [Clyc] Used by DO-ASSERTION-LITERALS but never defined. RECONSTRUCTED from
+;; its name and call: the literals of a clause with the given SENSE (:neg or
+;; :pos), or of both senses when SENSE is NIL. Kept here because it must be
+;; defined before the files that use it; NEG-LITS and POS-LITS come later.
+(defmacro do-all-lits-as-asents ((lit-var clause &key sense done) &body body)
+  (alexandria:with-gensyms (clause-var sense-var)
+    `(let ((,clause-var ,clause)
+           (,sense-var ,sense))
+       (block nil
+         (dolist (,lit-var (append (unless (eq ,sense-var :pos) (neg-lits ,clause-var))
+                                   (unless (eq ,sense-var :neg) (pos-lits ,clause-var))))
+           (when ,done (return))
+           ,@body)))))
+
 ;; Dictionaries and dictionary-contents are plain hash tables in Clyc.
 (defmacro do-dictionary ((key value dictionary &optional done) &body body)
   `(do-hash-table (,key ,value ,dictionary :done ,done) ,@body))

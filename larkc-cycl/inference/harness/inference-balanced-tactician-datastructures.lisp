@@ -591,7 +591,15 @@ and permission notice:
 (defun balanced-strategy-pop-strategem-wrt-transformation (strategy)
   (strategy-dispatch strategy :pop-transformation-strategem))
 
-;; (defun balanced-strategy-note-strategem-set-aside-wrt-removal (strategy removal-strategem) ...) -- active declareFunction, no body
+;; [Clyc] Stripped in LarKC; written after balanced-strategy-note-strategem-thrown-away-wrt-removal.
+(defun balanced-strategy-note-strategem-set-aside-wrt-removal (strategy strategem)
+  (let* ((index (balanced-strategy-problem-strategems-set-aside-wrt-removal strategy))
+         (problem (strategem-problem strategem))
+         (v-set (dictionary-lookup-without-values index problem nil)))
+    (unless (set-p v-set)
+      (setf v-set (new-set #'eq))
+      (dictionary-enter index problem v-set))
+    (set-add strategem v-set)))
 
 (defun balanced-strategy-clear-strategems-set-aside-wrt-removal (strategy)
   (declare (type balanced-strategy-p strategy))
@@ -603,7 +611,15 @@ and permission notice:
     (clrhash index))
   strategy)
 
-;; (defun balanced-strategy-note-strategem-set-aside-wrt-transformation (strategy transformation-strategem) ...) -- active declareFunction, no body
+;; [Clyc] Stripped in LarKC; written after balanced-strategy-note-strategem-thrown-away-wrt-removal.
+(defun balanced-strategy-note-strategem-set-aside-wrt-transformation (strategy strategem)
+  (let* ((index (balanced-strategy-problem-strategems-set-aside-wrt-transformation strategy))
+         (problem (strategem-problem strategem))
+         (v-set (dictionary-lookup-without-values index problem nil)))
+    (unless (set-p v-set)
+      (setf v-set (new-set #'eq))
+      (dictionary-enter index problem v-set))
+    (set-add strategem v-set)))
 
 (defun balanced-strategy-clear-strategems-set-aside-wrt-transformation (strategy)
   (declare (type balanced-strategy-p strategy))
@@ -628,7 +644,15 @@ and permission notice:
       (dictionary-enter index problem v-set))
     (set-add removal-strategem v-set)))
 
-;; (defun balanced-strategy-note-strategem-thrown-away-wrt-transformation (strategy transformation-strategem) ...) -- active declareFunction, no body
+;; [Clyc] Stripped in LarKC; written after balanced-strategy-note-strategem-thrown-away-wrt-removal.
+(defun balanced-strategy-note-strategem-thrown-away-wrt-transformation (strategy strategem)
+  (let* ((index (balanced-strategy-problem-strategems-thrown-away-wrt-transformation strategy))
+         (problem (strategem-problem strategem))
+         (v-set (dictionary-lookup-without-values index problem nil)))
+    (unless (set-p v-set)
+      (setf v-set (new-set #'eq))
+      (dictionary-enter index problem v-set))
+    (set-add strategem v-set)))
 ;; (defun balanced-strategy-note-strategem-thrown-away (strategy strategem motivation) ...) -- active declareFunction, no body
 
 (defun balanced-strategy-no-new-roots? (strategy)

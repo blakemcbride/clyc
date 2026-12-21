@@ -276,9 +276,13 @@ If the insert fills up the old objects vector, grow the vector."
   (when done
     (error ":DONE not supported on DO-ID-INDEX"))
   ;; Reconstructed from constant-handles set-next-constant-suid
-  (alexandria:with-gensyms (total sofar new-ht)
+  ;; [Clyc] The loops are named, and the whole form is a NIL block, so that a
+  ;; (return value) in BODY leaves DO-ID-INDEX with that value. Before, it only
+  ;; left the inner loop, and the form went on and returned NIL.
+  (alexandria:with-gensyms (total sofar new-ht old-vector loop-name)
     (alexandria:once-only (id-index tombstone)
-      `(let ((,total (id-index-count ,id-index))
+      `(block nil
+        (let ((,total (id-index-count ,id-index))
              (,sofar 0))
          ;; TODO - only use noting-percent-progress when :progress-message is provided
          (noting-percent-progress (,progress-message)
@@ -286,16 +290,20 @@ If the insert fills up the old objects vector, grow the vector."
            (unless (id-index-objects-empty-p ,id-index ,tombstone)
              ;; Vector (old contents)
              (unless (id-index-old-objects-empty-p ,id-index ,tombstone)
-               (dovector (,id ,object (id-index-old-objects ,id-index))
-                 (unless (id-index-tombstone-p ,object)
-                   (note-percent-progress ,sofar ,total)
-                   (incf ,sofar)
-                   ,@body)))
+               (loop named ,loop-name
+                     with ,old-vector = (id-index-old-objects ,id-index)
+                     for ,id from 0 below (length ,old-vector)
+                     for ,object = (aref ,old-vector ,id)
+                     do (unless (id-index-tombstone-p ,object)
+                          (note-percent-progress ,sofar ,total)
+                          (incf ,sofar)
+                          ,@body)))
              ;; Hashtable (new contents)
              (unless (id-index-new-objects-empty-p ,id-index)
                ;; Ordered must iterate the index values sequentially
                ,(if ordered
-                   `(loop with ,new-ht = (id-index-new-objects ,id-index)
+                   `(loop named ,loop-name
+                       with ,new-ht = (id-index-new-objects ,id-index)
                        for ,id from (id-index-new-id-threshold ,id-index)
                        below (id-index-next-id ,id-index)
                        for ,object = (gethash ,id ,new-ht ,(if tombstone-p
@@ -309,10 +317,12 @@ If the insert fills up the old objects vector, grow the vector."
                    ;; Non-:skip :tombstone values require :ordered t
                    (if (and tombstone-p (not (eq tombstone :skip)))
                        (error "Setting :TOMBSTONE to ~A requires that :ORDERED be set to T" tombstone)
-                       `(dohash (,id ,object (id-index-new-objects ,id-index))
-                          (note-percent-progress ,sofar ,total)
-                          (incf ,sofar)
-                          ,@body))))))))))
+                       `(loop named ,loop-name
+                              for ,id being the hash-keys of (id-index-new-objects ,id-index)
+                                using (hash-value ,object)
+                              do (note-percent-progress ,sofar ,total)
+                                 (incf ,sofar)
+                                 ,@body)))))))))))
 
 (defconstant *cfasl-wide-opcode-id-index* 128)
 

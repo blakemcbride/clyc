@@ -354,7 +354,9 @@ and permission notice:
       (when (not allow-hl-predicate-transformation?)
         (when (problem-uses-hl-predicate? problem)
           ;; Likely checks collection-backchain-encouraged-problem? -- evidence: error msg says "collectionBackchainEncouraged does not apply"
-          (when (not (missing-larkc 35468))
+          ;; [Clyc] stripped (35468): an exception for problems whose collection
+          ;; encourages backchaining. RECONSTRUCTED as never applying.
+          (when (not nil)
             (if justify?
                 (return-from inference-chooses-to-throw-away-all-transformations-on-problem-int
                   "problem uses an HL predicate, HL and unbound predicate transformation are forbidden, and #$collectionBackchainEncouraged does not apply")

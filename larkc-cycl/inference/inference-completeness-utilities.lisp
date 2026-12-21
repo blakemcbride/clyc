@@ -196,6 +196,19 @@ strongest assertion first."
 
 ;; (defun inference-completely-enumerable-collection? (collection mt) ...) -- commented declareFunction, no body
 
+;; [Clyc] Stripped in LarKC (3454). RECONSTRUCTED after the enumerable version
+;; below: the #$completelyDecidableCollection assertion about COLLECTION, if any.
+(defun inference-completely-decidable-collection-gafs (collection mt)
+  (setf mt (completeness-constraint-mt mt))
+  (let ((gaf nil))
+    (let ((mt-var (with-inference-mt-relevance-validate mt)))
+      (let* ((*mt* (update-inference-mt-relevance-mt mt-var))
+             (*relevant-mt-function* (update-inference-mt-relevance-function mt-var))
+             (*relevant-mts* (update-inference-mt-relevance-mt-list mt-var)))
+        (setf gaf (and (fort-p collection)
+                       (fpred-value-gaf-in-relevant-mts collection #$completelyDecidableCollection)))))
+    (and gaf (list gaf))))
+
 (defun inference-completely-enumerable-collection-gaf (collection mt)
   "[Cyc] Return nil or gaf-assertion?; a gaf assertion justifying
 the fact that COLLECTION is completely enumerable in MT.
@@ -366,7 +379,7 @@ in a partial order of strength, with the inferentially strongest assertion first
           (when (fort-p collection)
             ;; Likely calls inference-completely-decidable-collection-gafs, parallel to
             ;; the enumerable-collection-gaf pattern above but for decidability.
-            (let ((gafs (missing-larkc 3454)))
+            (let ((gafs (inference-completely-decidable-collection-gafs collection mt)))
               (when gafs
                 (when (unique-names-assumption-applicable-to-term?
                        (atomic-sentence-arg1 asent))

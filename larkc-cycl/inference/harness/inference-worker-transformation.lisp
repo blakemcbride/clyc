@@ -341,8 +341,12 @@ transformation tactics."
                   (push rule rules)))
               (setf rules (nreverse rules))))
         (setf rules (delete-if #'inference-excepted-assertion? rules))
+        ;; [Clyc] MAX-RULES prunes rules that a more general rule subsumes. It
+        ;; needs stripped graph code; without it every rule is kept, which costs
+        ;; time but loses nothing.
         (when (genl-rules-enabled?)
-          (setf rules (max-rules rules)))
+          (setf rules (with-stripped-code-skipped ('max-rules rules)
+                        (max-rules rules))))
         rules))))
 
 (defun inference-excepted-assertion? (assertion)
@@ -527,9 +531,9 @@ Creates a new transformation link iff it would be interesting to do so."
     (setf rules (determine-rules-for-literal-transformation-tactics problem asent hl-module))
     (let ((new-productivity (productivity-for-number-of-children (length rules))))
       (set-tactic-productivity tactic new-productivity nil))
-    (when (length>= rules *transformation-tactic-iteration-threshold*)
-      ;; Likely creates an iterator from the rules list
-      (setf rules (missing-larkc 36431)))
+    ;; [Clyc] With two or more rules the original made a lazy progress iterator
+    ;; (stripped, 36431). The caller handles a plain list of rules as well, so
+    ;; the list is returned and all the rules are handled at once.
     rules))
 
 ;; (defun new-transformation-rule-select-progress-iterator (tactic asent) ...) -- active declareFunction, no body

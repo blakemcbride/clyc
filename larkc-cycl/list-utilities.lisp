@@ -711,7 +711,9 @@ and permission notice:
   (let ((new-plist nil))
     (do-plist (key value plist)
       (when (funcall pred key)
-        (setf new-plist (cons key (cons value new-plist)))))
+        ;; [Clyc] pushed in reverse so that NREVERSE gives (key value ...);
+        ;; it used to return (value key ...), which lost every property.
+        (setf new-plist (cons value (cons key new-plist)))))
     (nreverse new-plist)))
 
 (defun nmerge-plist (plist-a plist-b)

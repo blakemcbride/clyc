@@ -564,7 +564,11 @@ This is equal to the total number of PROBLEM's dependent* transformation links."
     (values delta-utility delta-count)))
 
 ;; (defun inference-rule-preference-> (rule1 rule2 inference) ...) -- active declareFunction, no body
-;; (defun transformation-rule-utility-> (rule1 rule2) ...) -- active declareFunction, no body
+;; [Clyc] Stripped in LarKC. RECONSTRUCTED: order rules by their historical
+;; utility. This only decides the order in which rules are tried.
+(defun transformation-rule-utility-> (rule1 rule2)
+  (> (transformation-rule-historical-utility rule1)
+     (transformation-rule-historical-utility rule2)))
 ;; (defun transformation-rule-utility->-with-tiebreaker (rule1 rule2) ...) -- active declareFunction, no body
 ;; (defun transformation-rule-utility-internal (rule) ...) -- active declareFunction, no body
 ;; (defun transformation-rule-utility (rule) ...) -- active declareFunction, no body

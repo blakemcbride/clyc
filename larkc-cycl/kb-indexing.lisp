@@ -521,28 +521,14 @@ CUTOFF: non-negative-integer-p; a number beyond which to stop counting relevant 
   "[Cyc] Return NIL or SUBINDEX-P."
   (get-subindex func (list (function-rule-top-level-key) mt direction)))
 
+;; [Clyc] The pragma-rule index itself was stripped (its key, its subindex
+;; accessor and its counts), so the body could not be completed as ported.
+;; REWRITTEN: count the relevant (#$pragmaticRequirement <condition> RULE)
+;; assertions through the ordinary argument index on RULE. OpenCyc 4.0 has no
+;; such assertions, so this has only been seen to return 0.
 (defun relevant-num-pragma-rule-index (rule)
   "[Cyc] Return the raw assertion count at relevant mts under RULE."
-  (let ((num 0))
-    ;; TODO - macro
-    (cond
-      ;; 12801 likely (setf num (num-pragma-rule-index rule)) — fast path when all mts are relevant
-      ((all-mt-subindex-keys-relevant-p) (missing-larkc 12801))
-
-      ((simple-indexed-term-p rule)
-       (dolist (ass (do-simple-index-term-assertion-list rule))
-         (when (and (matches-pragma-rule-index ass rule)
-                    (relevant-mt? (assertion-mt ass)))
-           (incf num))))
-
-      (t (let ((good-key-count (number-of-non-null-args-in-order)))
-           (if (= good-key-count (- 1 1))
-               ;; 12737 likely (when-let ((mt-subindex (get-pragma-rule-subindex rule)))
-               ;;                (setf num (relevant-mt-subindex-count mt-subindex)))
-               (missing-larkc 12737)
-               ;; 4745 likely the pragma-rule variant of the manual subindex walk fallback
-               (missing-larkc 4745)))))
-    num))
+  (relevant-num-gaf-arg-index rule 2 #$pragmaticRequirement))
 
 (defun add-mt-index (term assertion)
   (unless (broad-mt? term)

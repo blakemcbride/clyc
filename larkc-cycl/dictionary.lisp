@@ -134,3 +134,24 @@ and permission notice:
 
 (defun dictionary-contents-keys (contents)
   (alexandria:hash-table-keys contents))
+
+;; [Clyc] The DO-DICTIONARY-CONTENTS iteration protocol, whose expansions are
+;; still written out in several files. The state is the list of (key . value)
+;; pairs still to visit.
+(defun do-dictionary-contents-state (contents)
+  (let ((pairs nil))
+    (maphash (lambda (key value) (push (cons key value) pairs)) contents)
+    (nreverse pairs)))
+
+(defun do-dictionary-contents-done? (state)
+  (null state))
+
+(defun do-dictionary-contents-key-value (state)
+  (values (car (first state)) (cdr (first state))))
+
+(defun do-dictionary-contents-next (state)
+  (rest state))
+
+(defun do-dictionary-contents-finalize (state)
+  (declare (ignore state))
+  nil)

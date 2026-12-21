@@ -179,13 +179,20 @@ The answer is limited to SIGNIFICANT-DIGITS, when non-NIL."
 (defun* potentially-infinite-number-> (num1 num2) (:inline t)
   (potentially-infinite-number-< num2 num1))
 
+;; [Clyc] Stripped in LarKC.
+(defun potentially-infinite-number-<= (num1 num2)
+  (not (potentially-infinite-number-< num2 num1)))
+
+(defun potentially-infinite-number->= (num1 num2)
+  (not (potentially-infinite-number-< num1 num2)))
+
 (defun potentially-infinite-number-plus (num1 num2)
   (cond
     ;; TODO - this missing-larkc is missing.  Maybe fallout from there not being a negative-infinity function?
-    ((negative-infinity-p num1) (missing-larkc 31726))
-    ((negative-infinity-p num2) (missing-larkc 31727))
-    ((positive-infinity-p num1) (missing-larkc 31742))
-    ((positive-infinity-p num2) (missing-larkc 31743))
+    ((negative-infinity-p num1) :negative-infinity) ; [Clyc] was stripped, as are the next three
+    ((negative-infinity-p num2) :negative-infinity)
+    ((positive-infinity-p num1) :positive-infinity)
+    ((positive-infinity-p num2) :positive-infinity)
     (t (+ num1 num2))))
 
 (defun potentially-infinite-number-times (num1 num2)

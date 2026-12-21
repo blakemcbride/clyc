@@ -401,11 +401,11 @@ and permission notice:
     ((eq property :productivity-limit)
      (set-strategy-productivity-limit strategy value))
     ((eq property :removal-backtracking-productivity-limit)
-     ;; Likely calls set-strategy-removal-backtracking-productivity-limit
-     (missing-larkc 36460))
+     ;; [Clyc] the setter was stripped
+     (setf (strat-removal-backtracking-productivity-limit strategy) value))
     ((eq property :proof-spec)
-     ;; Likely calls set-strategy-proof-spec
-     (missing-larkc 36459))
+     ;; [Clyc] the setter was stripped
+     (setf (strat-proof-spec strategy) value))
     (t
      (error "Unexpected strategy property ~s with value ~s" property value)))
   strategy)
@@ -477,18 +477,16 @@ and permission notice:
         (return-from strategy-dispatch
           (error "balancing tactician does not implement ~a" method-type)))
       (cond
+        ;; [Clyc] the fixed-arity dispatchers for two or more arguments were
+        ;; stripped; a plain FUNCALL does the same.
         (arg5-provided?
-         ;; Likely calls funcall with 7 args
-         (missing-larkc 36472))
+         (funcall handler-func strategy arg1 arg2 arg3 arg4 arg5))
         (arg4-provided?
-         ;; Likely calls funcall with 6 args
-         (missing-larkc 36471))
+         (funcall handler-func strategy arg1 arg2 arg3 arg4))
         (arg3-provided?
-         ;; Likely calls funcall with 5 args
-         (missing-larkc 36470))
+         (funcall handler-func strategy arg1 arg2 arg3))
         (arg2-provided?
-         ;; Likely calls funcall with 4 args
-         (missing-larkc 36469))
+         (funcall handler-func strategy arg1 arg2))
         (arg1-provided?
          (strategy-dispatch-funcall-1 handler-func strategy arg1))
         (t
@@ -826,7 +824,12 @@ and permission notice:
     (set-problem-strategic-flags problem strategy new-flags)))
 
 ;; (defun set-problem-recompute-thrown-away (problem strategy) ...) -- active declareFunction, no body
-;; (defun set-problem-thrown-away-wrt-removal (problem strategy) ...) -- active declareFunction, no body
+;; [Clyc] Stripped in LarKC; written after its sibling setters.
+(defun set-problem-thrown-away-wrt-removal (problem strategy)
+  (let* ((flags (problem-strategic-flags problem strategy))
+         (new-flags (set-uninterestingness-cache-thrown-away-wrt-removal-code
+                     flags (encode-uninterestingness-cache-status t))))
+    (set-problem-strategic-flags problem strategy new-flags)))
 
 (defun set-problem-not-thrown-away-wrt-removal (problem strategy)
   (let* ((flags (problem-strategic-flags problem strategy))
@@ -889,7 +892,12 @@ and permission notice:
     (set-problem-strategic-flags problem strategy new-flags)))
 
 ;; (defun set-problem-recompute-set-aside (problem strategy) ...) -- active declareFunction, no body
-;; (defun set-problem-set-aside-wrt-removal (problem strategy) ...) -- active declareFunction, no body
+;; [Clyc] Stripped in LarKC; written after its sibling setters.
+(defun set-problem-set-aside-wrt-removal (problem strategy)
+  (let* ((flags (problem-strategic-flags problem strategy))
+         (new-flags (set-uninterestingness-cache-set-aside-wrt-removal-code
+                     flags (encode-uninterestingness-cache-status t))))
+    (set-problem-strategic-flags problem strategy new-flags)))
 
 (defun set-problem-not-set-aside-wrt-removal (problem strategy)
   (let* ((flags (problem-strategic-flags problem strategy))
@@ -903,7 +911,12 @@ and permission notice:
                      flags (encode-uninterestingness-cache-status :recompute))))
     (set-problem-strategic-flags problem strategy new-flags)))
 
-;; (defun set-problem-set-aside-wrt-transformation (problem strategy) ...) -- active declareFunction, no body
+;; [Clyc] Stripped in LarKC; written after its sibling setters.
+(defun set-problem-set-aside-wrt-transformation (problem strategy)
+  (let* ((flags (problem-strategic-flags problem strategy))
+         (new-flags (set-uninterestingness-cache-set-aside-wrt-transformation-code
+                     flags (encode-uninterestingness-cache-status t))))
+    (set-problem-strategic-flags problem strategy new-flags)))
 
 (defun set-problem-not-set-aside-wrt-transformation (problem strategy)
   (let* ((flags (problem-strategic-flags problem strategy))
@@ -917,8 +930,18 @@ and permission notice:
                      flags (encode-uninterestingness-cache-status :recompute))))
     (set-problem-strategic-flags problem strategy new-flags)))
 
-;; (defun set-problem-set-aside-wrt-new-root (problem strategy) ...) -- active declareFunction, no body
-;; (defun set-problem-not-set-aside-wrt-new-root (problem strategy) ...) -- active declareFunction, no body
+;; [Clyc] Stripped in LarKC; written after its sibling setters.
+(defun set-problem-set-aside-wrt-new-root (problem strategy)
+  (let* ((flags (problem-strategic-flags problem strategy))
+         (new-flags (set-uninterestingness-cache-set-aside-wrt-new-root-code
+                     flags (encode-uninterestingness-cache-status t))))
+    (set-problem-strategic-flags problem strategy new-flags)))
+
+(defun set-problem-not-set-aside-wrt-new-root (problem strategy)
+  (let* ((flags (problem-strategic-flags problem strategy))
+         (new-flags (set-uninterestingness-cache-set-aside-wrt-new-root-code
+                     flags (encode-uninterestingness-cache-status nil))))
+    (set-problem-strategic-flags problem strategy new-flags)))
 
 (defun set-problem-recompute-set-aside-wrt-new-root (problem strategy)
   (declare (ignore problem strategy))
@@ -927,8 +950,7 @@ and permission notice:
 (defun set-problem-thrown-away-wrt (problem strategy motivation)
   (cond
     ((eq motivation :removal)
-     ;; Likely calls set-problem-thrown-away-wrt-removal
-     (missing-larkc 36458))
+     (set-problem-thrown-away-wrt-removal problem strategy))
     ((eq motivation :transformation)
      (set-problem-thrown-away-wrt-transformation problem strategy))
     ((eq motivation :new-root)
@@ -949,7 +971,17 @@ and permission notice:
 
 ;; (defun set-problem-recompute-thrown-away-wrt (problem strategy motivation) ...) -- active declareFunction, no body
 
-;; (defun set-problem-set-aside-wrt (problem strategy motivation) ...) -- active declareFunction, no body
+;; [Clyc] Stripped in LarKC; written after its sibling setters.
+(defun set-problem-set-aside-wrt (problem strategy motivation)
+  (cond
+    ((eq motivation :removal)
+     (set-problem-set-aside-wrt-removal problem strategy))
+    ((eq motivation :transformation)
+     (set-problem-set-aside-wrt-transformation problem strategy))
+    ((eq motivation :new-root)
+     (set-problem-set-aside-wrt-new-root problem strategy))
+    (t
+     (error "unexpected motivation ~s" motivation))))
 
 (defun set-problem-not-set-aside-wrt (problem strategy motivation)
   (cond
@@ -958,8 +990,7 @@ and permission notice:
     ((eq motivation :transformation)
      (set-problem-not-set-aside-wrt-transformation problem strategy))
     ((eq motivation :new-root)
-     ;; Likely calls set-problem-not-set-aside-wrt-new-root
-     (missing-larkc 36449))
+     (set-problem-not-set-aside-wrt-new-root problem strategy))
     (t
      (error "unexpected motivation ~s" motivation))))
 
@@ -1098,8 +1129,8 @@ and permission notice:
      (tactic-preference-level-justification tactic))
     ((generalized-structural-tactic-p tactic)
      (let ((tactic-strategic-properties (tactic-strategic-properties tactic strategic-context)))
-       ;; Likely calls tact-strategic-properties-preference-level-justification
-       (missing-larkc 36476)))
+       ;; [Clyc] was stripped (36476)
+       (tact-strategic-properties-preference-level-justification tactic-strategic-properties)))
     (t
      (error "content tactic ~s cannot have a preference level justification" tactic))))
 
@@ -1270,7 +1301,12 @@ and permission notice:
     (set-tactic-strategic-flags tactic strategy new-flags)))
 
 ;; (defun set-tactic-recompute-set-aside (tactic strategy) ...) -- active declareFunction, no body
-;; (defun set-tactic-set-aside-wrt-removal (tactic strategy) ...) -- active declareFunction, no body
+;; [Clyc] Stripped in LarKC; written after its sibling setters.
+(defun set-tactic-set-aside-wrt-removal (tactic strategy)
+  (let* ((flags (tactic-strategic-flags tactic strategy))
+         (new-flags (set-uninterestingness-cache-set-aside-wrt-removal-code
+                     flags (encode-uninterestingness-cache-status t))))
+    (set-tactic-strategic-flags tactic strategy new-flags)))
 
 (defun set-tactic-not-set-aside-wrt-removal (tactic strategy)
   (let* ((flags (tactic-strategic-flags tactic strategy))
@@ -1302,7 +1338,12 @@ and permission notice:
                      flags (encode-uninterestingness-cache-status :recompute))))
     (set-tactic-strategic-flags tactic strategy new-flags)))
 
-;; (defun set-tactic-set-aside-wrt-new-root (tactic strategy) ...) -- active declareFunction, no body
+;; [Clyc] Stripped in LarKC; written after its sibling setters.
+(defun set-tactic-set-aside-wrt-new-root (tactic strategy)
+  (let* ((flags (tactic-strategic-flags tactic strategy))
+         (new-flags (set-uninterestingness-cache-set-aside-wrt-new-root-code
+                     flags (encode-uninterestingness-cache-status t))))
+    (set-tactic-strategic-flags tactic strategy new-flags)))
 
 (defun set-tactic-not-set-aside-wrt-new-root (tactic strategy)
   (let* ((flags (tactic-strategic-flags tactic strategy))
@@ -1343,13 +1384,11 @@ and permission notice:
 (defun set-tactic-set-aside-wrt (tactic strategy motivation)
   (cond
     ((eq motivation :removal)
-     ;; Likely calls set-tactic-set-aside-wrt-removal
-     (missing-larkc 36467))
+     (set-tactic-set-aside-wrt-removal tactic strategy))
     ((eq motivation :transformation)
      (set-tactic-set-aside-wrt-transformation tactic strategy))
     ((eq motivation :new-root)
-     ;; Likely calls set-tactic-set-aside-wrt-new-root
-     (missing-larkc 36466))
+     (set-tactic-set-aside-wrt-new-root tactic strategy))
     (t
      (error "unexpected motivation ~s" motivation))))
 
