@@ -677,7 +677,10 @@ REMOVAL-LINK's unique supporting problem."
 
 (defun maybe-make-removal-tactic-progress-iterator (tactic asent sense)
   (if (hl-module-output-generate-pattern (tactic-hl-module tactic))
-      (maybe-make-removal-tactic-output-generate-progress-iterator tactic asent)
+      ;; [Clyc] A pattern that names stripped code makes the tactic yield
+      ;; nothing, like an expand function that does; see WITH-STRIPPED-CODE-SKIPPED.
+      (with-stripped-code-skipped ((hl-module-name (tactic-hl-module tactic)))
+        (maybe-make-removal-tactic-output-generate-progress-iterator tactic asent))
       (maybe-make-removal-tactic-expand-results-progress-iterator tactic asent sense)))
 
 (defun maybe-make-removal-tactic-output-generate-progress-iterator (tactic cycl-input-asent)

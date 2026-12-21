@@ -1,0 +1,136 @@
+#|
+  Copyright (c) 2026 Clyc contributors
+
+  This file is part of Clyc
+
+  Licensed under the Apache License, Version 2.0 (the "License");
+  you may not use this file except in compliance with the License.
+  You may obtain a copy of the License at
+
+      http://www.apache.org/licenses/LICENSE-2.0
+
+  Unless required by applicable law or agreed to in writing, software
+  distributed under the License is distributed on an "AS IS" BASIS,
+  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  See the License for the specific language governing permissions and
+  limitations under the License.
+|#
+
+(in-package :clyc)
+
+;;; [Clyc] A journal of KB changes. NEW; nothing here is ported.
+;;;
+;;; The engine can load a KB dump but cannot yet write one, so a change made
+;;; with CYC-CREATE, CYC-ASSERT, CYC-UNASSERT or CYC-KILL would be lost when
+;;; the image exits. With a journal open, each such top-level call that
+;;; succeeds is appended to a text file as one form, and REPLAY-KB-JOURNAL
+;;; applies the forms again to a freshly loaded KB. Cyc's own transcripts do
+;;; the same job; their code is not in LarKC.
+;;;
+;;; Only top-level calls are written: a change made inside another (a NART made
+;;; by an assert, a forward conclusion, the dependents removed by a kill)
+;;; happens again by itself on replay. Terms are written in EL, so a NART is
+;;; written as its formula. A sentence that mentions an assertion as a term
+;;; cannot be written and is reported.
+;;;
+;;; Forms:
+;;;   (:create "Name" "guid")
+;;;   (:assert <sentence> <mt> <strength> <direction>)
+;;;   (:unassert <sentence> <mt>)
+;;;   (:kill <term>)
+
+(defvar *kb-journal-file* nil
+  "The pathname the journal is appended to, or NIL when no journal is open.")
+
+(defvar *kb-journal-depth* 0
+  "How many journalled operations are in progress; only the outermost is written.")
+
+(defvar *kb-journal-replaying?* nil)
+
+(defun open-kb-journal (file)
+  "Append KB changes to FILE from now on. Returns the pathname."
+  (setf *kb-journal-file* (pathname file))
+  (with-open-file (stream *kb-journal-file* :direction :output
+                                             :if-exists :append
+                                             :if-does-not-exist :create)
+    (declare (ignorable stream)))
+  *kb-journal-file*)
+
+(defun close-kb-journal ()
+  (setf *kb-journal-file* nil))
+
+(defun kb-journal-term (object)
+  "OBJECT with every NART written out as its formula."
+  (let ((expanded (nart-expand object)))
+    (when (tree-find-if #'assertion-p expanded)
+      (error "A term that mentions an assertion cannot be written to the journal: ~s" expanded))
+    expanded))
+
+(defun kb-journal-write (form)
+  (when (and *kb-journal-file*
+             (not *kb-journal-replaying?*))
+    (with-open-file (stream *kb-journal-file* :direction :output
+                                               :if-exists :append
+                                               :if-does-not-exist :create)
+      (let ((*package* (find-package :clyc))
+            (*print-readably* nil)
+            (*print-circle* nil)
+            (*print-length* nil)
+            (*print-level* nil)
+            (*print-pretty* nil))
+        (prin1 form stream)
+        (terpri stream))))
+  form)
+
+(defmacro with-kb-journal-entry ((result-var form-when-successful) &body body)
+  "Run BODY, which sets RESULT-VAR. When this is the outermost journalled
+operation and RESULT-VAR ends up true, write FORM-WHEN-SUCCESSFUL."
+  `(let ((,result-var nil))
+     (let ((*kb-journal-depth* (1+ *kb-journal-depth*)))
+       ,@body)
+     (when (and ,result-var
+                (zerop *kb-journal-depth*)
+                *kb-journal-file*
+                (not *kb-journal-replaying?*))
+       (handler-case (kb-journal-write ,form-when-successful)
+         (error (e)
+           (warn "KB change not written to the journal: ~a" e))))
+     ,result-var))
+
+(defun replay-kb-journal (file)
+  "Apply the changes recorded in FILE. Returns the number applied and the number
+that failed."
+  (let ((applied 0)
+        (failed 0)
+        (*kb-journal-replaying?* t)
+        (*package* (find-package :clyc)))
+    (with-open-file (stream file :direction :input :if-does-not-exist nil)
+      (when stream
+        (loop for form = (read stream nil :eof)
+              until (eq form :eof)
+              do (if (ignore-errors (kb-journal-apply form))
+                     (incf applied)
+                     (progn
+                       (incf failed)
+                       (warn "Journal entry not applied: ~s" form))))))
+    (values applied failed)))
+
+(defun kb-journal-apply (form)
+  (destructuring-bind (operation &rest args) form
+    (ecase operation
+      (:create
+       (destructuring-bind (name guid-string) args
+         (or (find-constant name)
+             (cyc-create name (string-to-guid guid-string)))))
+      (:assert
+       (destructuring-bind (sentence mt strength direction) args
+         (cyc-assert sentence mt (append (list :strength strength)
+                                         (when direction (list :direction direction))))))
+      (:unassert
+       (destructuring-bind (sentence mt) args
+         (cyc-unassert sentence mt)))
+      (:kill
+       (destructuring-bind (term) args
+         (let ((fort (if (consp term) (find-nart term) term)))
+           (or (not (and fort (fort-p fort) (valid-fort? fort)))
+               (cyc-kill fort))))))))

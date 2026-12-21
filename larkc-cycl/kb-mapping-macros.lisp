@@ -149,6 +149,31 @@ and permission notice:
 ;; machine of their own in the port (in Cyc they are subclasses of the
 ;; pred-arg2-rule iterator), so they never finished. This builds the same
 ;; final-index-specs, (ARG2 TOP-LEVEL-KEY SENSE MT DIRECTION), eagerly.
+(defun new-nart-arg-final-index-spec-list-iterator (term argnum function)
+  (let ((specs nil))
+    (dolist (argnum-key (if argnum (list argnum) (key-nart-arg-index term)))
+      (dolist (function-key (if function
+                                (list function)
+                                (key-nart-arg-index term argnum-key)))
+        (push (list term :nart-arg argnum-key function-key) specs)))
+    (new-list-iterator (nreverse specs))))
+
+(defun new-meta-rule-final-index-spec-list-iterator (rule top-level-key direction)
+  "For the exception and pragma rule indexes, whose keys are a microtheory and
+a direction."
+  (let ((specs nil)
+        (mt-index (get-subindex rule (list top-level-key))))
+    (when (intermediate-index-p mt-index)
+      (dolist (mt-key (intermediate-index-keys mt-index))
+        (when (relevant-mt? mt-key)
+          (let ((direction-index (get-subindex rule (list top-level-key mt-key))))
+            (when (intermediate-index-p direction-index)
+              (dolist (direction-key (if direction
+                                         (list direction)
+                                         (intermediate-index-keys direction-index)))
+                (push (list rule top-level-key mt-key direction-key) specs)))))))
+    (new-list-iterator (nreverse specs))))
+
 (defun new-arg2-rule-final-index-spec-list-iterator (pred top-level-key arg2 sense direction)
   (let ((specs nil))
     (dolist (sense-key (if sense (list sense) (key-pred-arg2-rule-index pred arg2)))
@@ -500,8 +525,11 @@ Return 1: Whether quiescence terminated early due to running out of keys."
                  (and (not note)
                       (length= argnum-keys 1)
                       (not function-keys)))
-  ;; TODO - this one is missing a lot
-  :next-form (missing-larkc 30408))
+  ;; [Clyc] The state machine for this iterator is stripped (30408 and the
+  ;; steps around it), and without them it never finished for a term with a
+  ;; full index. The final-index-specs are built eagerly instead.
+  :next-form (missing-larkc 30408)
+  :non-simple-form (new-nart-arg-final-index-spec-list-iterator term argnum function))
 
 (defun do-nart-arg-index-key-validator (term index function)
   "[Cyc] Return T iff TERM, INDEX, and FUNCTION are valid keys for DO-NART-ARG-INDEX."
@@ -1159,7 +1187,9 @@ Return 1: Whether quiescence terminated early due to running out of keys."
           (direction (missing-larkc 30402)))
   :singleton-form (new-rule-simple-final-index-spec rule
                                                     :pos
-                                                    #'exception-rule-index-asent-match-p))
+                                                    #'exception-rule-index-asent-match-p)
+  ;; [Clyc] the slots above are stripped; see the note at the list iterators
+  :non-simple-form (new-meta-rule-final-index-spec-list-iterator rule (exception-rule-top-level-key) direction))
 
 (defun do-exception-rule-index-key-validator (rule direction)
   (and (rule-assertion? rule)
@@ -1210,7 +1240,9 @@ Return 1: Whether quiescence terminated early due to running out of keys."
           (direction (missing-larkc 30403)))
   :singleton-form (new-rule-simple-final-index-spec rule
                                                     :pos
-                                                    #'pragma-rule-index-asent-match-p))
+                                                    #'pragma-rule-index-asent-match-p)
+  ;; [Clyc] the slots above are stripped; see the note at the list iterators
+  :non-simple-form (new-meta-rule-final-index-spec-list-iterator rule (pragma-rule-top-level-key) direction))
 
 (defun do-pragma-rule-index-key-validator (rule direction)
   (and (rule-assertion? rule)

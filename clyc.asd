@@ -559,6 +559,8 @@ and permission notice:
                                      ;; MISSING-LARKC (:file "abduction")
                                      (:file "fi")
                                      (:file "cyc-bookkeeping")
+                                     ;; [Clyc] new file: a journal of KB changes
+                                     (:file "kb-journal")
                                      (:file "cyc-kernel")
                                      ;; MISSING-LARKC (:file "inference.harness.prove")
                                      ;; MISSING-LARKC (:file "inference.inference-iterators")

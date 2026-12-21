@@ -215,6 +215,10 @@ return DEFAULT instead of signalling."
     `(handler-case (progn ,@body)
        (missing-larkc-error (,c)
          (incf (gethash (cons ,what (missing-larkc-error-id ,c)) *missing-larkc-skipped* 0))
+         ,default)
+       ;; A function LarKC declared and never defined is stripped code too.
+       (undefined-function (,c)
+         (incf (gethash (cons ,what (cell-error-name ,c)) *missing-larkc-skipped* 0))
          ,default))))
 
 (defmacro missing-function-implementation (name)

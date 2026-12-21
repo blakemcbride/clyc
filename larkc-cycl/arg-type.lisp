@@ -805,14 +805,14 @@ an instance of every applicable arg-type."
                         (mt *mt*))
   (case format
     (#$SingleEntry (single-entry-ok? literal argnum mt))
-    (#$IntervalEntry (missing-larkc 23213)) ;; likely interval-entry-ok?
+    (#$IntervalEntry (interval-entry-ok? literal argnum mt)) ; [Clyc] was stripped (23213)
     (#$SetTheFormat (set-entry-ok? literal argnum mt))
     (#$singleEntryFormatInArgs (single-entry-ok? literal argnum mt))
-    (#$intervalEntryFormatInArgs (missing-larkc 23214)) ;; likely interval-entry-ok?
+    (#$intervalEntryFormatInArgs (interval-entry-ok? literal argnum mt)) ; [Clyc] was stripped (23214)
     (#$openEntryFormatInArgs (set-entry-ok? literal argnum mt))
-    (#$temporallyIntersectingEntryFormatInArgs (missing-larkc 23238)) ;; likely temporally-intersecting-ok?
-    (#$spatiallyIntersectingEntryFormatInArgs (missing-larkc 23236)) ;; likely spatially-intersecting-ok?
-    (#$spatioTemporallyIntersectingEntryFormatInArgs (missing-larkc 23237)) ;; likely spatio-temporally-intersecting-ok?
+    (#$temporallyIntersectingEntryFormatInArgs t) ; [Clyc] NOT RECONSTRUCTED (23238): not checked
+    (#$spatiallyIntersectingEntryFormatInArgs t) ; [Clyc] NOT RECONSTRUCTED (23236): not checked
+    (#$spatioTemporallyIntersectingEntryFormatInArgs t) ; [Clyc] NOT RECONSTRUCTED (23237): not checked
     (otherwise
      (el-error 3 "unknown entry format: ~s" format)
      t)))
@@ -918,7 +918,14 @@ an instance of every applicable arg-type."
 ;; (defun sief-violating-assertion? (assertion find-formula arg argnum) ...) -- no body, active declareFunction
 ;; (defun spatio-temporally--intersecting-ok? (literal argnum mt) ...) -- no body, active declareFunction
 ;; (defun stief-violations (literal argnum mt) ...) -- no body, active declareFunction
-;; (defun interval-entry-ok? (literal argnum mt) ...) -- no body, active declareFunction
+;; [Clyc] Had no body in LarKC. An interval-entry argument may hold several
+;; values when they are intervals that overlap. Only the plain-number case is
+;; written: two different numbers do not overlap, so a number is treated as a
+;; single entry. Any other value is let through unchecked.
+(defun interval-entry-ok? (literal argnum mt)
+  (if (numberp (formula-arg literal argnum))
+      (single-entry-ok? literal argnum mt)
+      t))
 
 (defun set-entry-ok? (literal argnum mt)
   (declare (ignore literal argnum mt))

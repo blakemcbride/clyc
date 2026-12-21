@@ -54,10 +54,13 @@ and permission notice:
    the new constant will be given the name NAME."
   (declare (type (satisfies new-constant-name-spec-p) name)
            (type (or null (satisfies constant-external-id-p)) external-id))
-  (let ((result nil))
+  ;; [Clyc] WITH-KB-JOURNAL-ENTRY here and below records the change; see
+  ;; kb-journal.lisp.
+  (with-kb-journal-entry (result (list :create
+                                       (constant-name result)
+                                       (guid-to-string (constant-external-id result))))
     (setf result (fi-create-int name external-id))
-    (perform-constant-bookkeeping result)
-    result))
+    (perform-constant-bookkeeping result)))
 
 ;; (defun cyc-find-or-create (name external-id) ...) -- active declareFunction, no body
 ;; (defun cyc-find-or-create-new-permanent (name) ...) -- active declareFunction, no body
@@ -69,7 +72,9 @@ and permission notice:
   "[Cyc] Kill FORT and all its uses from the KB.  If FORT is a microtheory, all assertions
    in that microtheory are removed."
   (declare (type (satisfies fort-p) fort))
-  (fi-kill-int fort))
+  (let ((journal-term (ignore-errors (kb-journal-term fort))))
+    (with-kb-journal-entry (result (list :kill journal-term))
+      (setf result (fi-kill-int fort)))))
 
 ;; (defun cyc-rewrite (source-fort target-fort) ...) -- active declareFunction, no body
 ;; (defun cyc-merge (kill-fort keep-fort) ...) -- active declareFunction, no body
@@ -89,14 +94,16 @@ and permission notice:
   (declare (type (satisfies possibly-sentence-p) sentence)
            (type (or null (satisfies possibly-mt-p)) mt)
            (type (satisfies assert-properties-p) properties))
-  (let* ((result nil)
-         (strength (get-assert-property properties :strength :default))
+  (let* ((strength (get-assert-property properties :strength :default))
          (direction (get-assert-property properties :direction)))
     (multiple-value-bind (right-sentence right-mt)
         (unwrap-if-ist sentence mt)
-      (setf result (fi-assert-int right-sentence right-mt strength direction))
-      (perform-assertion-bookkeeping result))
-    result))
+      (with-kb-journal-entry (result (list :assert
+                                           (kb-journal-term right-sentence)
+                                           (kb-journal-term right-mt)
+                                           strength direction))
+        (setf result (fi-assert-int right-sentence right-mt strength direction))
+        (perform-assertion-bookkeeping result)))))
 
 (defun cyc-assert-wff (sentence &optional mt properties)
   "[Cyc] Like @xref CYC-ASSERT, but SENTENCE is assumed well-formed."
@@ -110,11 +117,12 @@ and permission notice:
    Return T if the operation succeeded, otherwise return NIL."
   (declare (type (satisfies possibly-sentence-p) sentence)
            (type (or null (satisfies possibly-mt-p)) mt))
-  (let ((result nil))
-    (multiple-value-bind (right-sentence right-mt)
-        (unwrap-if-ist sentence mt)
-      (setf result (fi-unassert-int right-sentence right-mt)))
-    result))
+  (multiple-value-bind (right-sentence right-mt)
+      (unwrap-if-ist sentence mt)
+    (with-kb-journal-entry (result (list :unassert
+                                         (kb-journal-term right-sentence)
+                                         (kb-journal-term right-mt)))
+      (setf result (fi-unassert-int right-sentence right-mt)))))
 
 ;; (defun cyc-edit (old-sentence new-sentence &optional old-mt new-mt properties) ...) -- active declareFunction, no body
 ;; (defun cyc-add-argument (sentence cycl-supports &optional mt properties verify-supports) ...) -- active declareFunction, no body

@@ -80,8 +80,8 @@ and permission notice:
     (when (or (null precanonicalized-formula)
               (null precanonicalized-mt))
       (when (null (wff-violations))
-        ;; missing-larkc 8075 — likely note-wff-violation for :mal-precanonicalizations
-        (missing-larkc 8075))
+        ;; [Clyc] was stripped (8075); the note's shape is an assumption
+        (note-wff-violation (list :mal-precanonicalizations)))
       (return-from mal-precanonicalizations? t)))
   (and (wff-violations) t))
 
@@ -90,8 +90,8 @@ and permission notice:
     (within-wff
       (when (mal-variables? sentence)
         (setf wff? nil)
-        ;; missing-larkc 8076 — likely note-wff-violation for :invalid-variables
-        (missing-larkc 8076)))
+        ;; [Clyc] was stripped (8076); the note's shape is an assumption
+        (note-wff-violation (list :invalid-variables))))
     (within-wff
       (when wff?
         (when (and *check-wff-constants?*
@@ -121,8 +121,8 @@ and permission notice:
             (setf wff-mt #$BaseKB))
           (when (mal-mt-spec? wff-mt)
             (setf wff? nil)
-            ;; missing-larkc 8078 — likely note-wff-violation for :invalid-mt
-            (missing-larkc 8078)
+            ;; [Clyc] was stripped (8078); the note's shape is an assumption
+            (note-wff-violation (list :invalid-mt))
             (when (and (provide-wff-suggestions?)
                        (hlmt-p wff-mt)
                        (mt-in-any-mt? wff-mt))
@@ -362,8 +362,8 @@ Returning NIL does not mean that SENTENCE is ill-formed."
       (unless (pred-of-editable-skolem-gaf? (literal-predicate literal))
         (when (non-editable-skolem-reference? literal)
           (setf unassertible? t)
-          ;; missing-larkc 8082 — likely note-wff-violation for :restricted-skolem-assertion
-          (missing-larkc 8082))))
+          ;; [Clyc] was stripped (8082); the note's shape is an assumption
+          (note-wff-violation (list :restricted-skolem-assertion)))))
     (unless (wff-done? (not unassertible?))
       (when (enforce-evaluatable-satisfiability?)
         (when (closed? literal #'cyc-var?)
@@ -373,8 +373,8 @@ Returning NIL does not mean that SENTENCE is ill-formed."
               (when valid?
                 (unless (and answer (not (eq answer #$False)))
                   (setf unassertible? t)
-                  ;; missing-larkc 8083 — likely note-wff-violation for :evaluatable-literal-false
-                  (missing-larkc 8083))))))))
+                  ;; [Clyc] was stripped (8083); the note's shape is an assumption
+                  (note-wff-violation (list :evaluatable-literal-false)))))))))
     (unless (wff-done? (not unassertible?))
       (multiple-value-bind (unwrapped-literal unwrapped-mt)
           (unwrap-if-ist-permissive literal mt)
@@ -397,13 +397,13 @@ Returning NIL does not mean that SENTENCE is ill-formed."
         (if (not-assertible-predicate? (literal-predicate literal) mt)
             (progn
               (setf unassertible? t)
-              ;; missing-larkc 8085 — likely note-wff-violation for :restricted-predicate-assertion
-              (missing-larkc 8085))
+              ;; [Clyc] was stripped (8085); the note's shape is an assumption
+              (note-wff-violation (list :restricted-predicate-assertion)))
             (when (and (isa-lit? literal)
                        (not-assertible-collection? (literal-arg2 literal) mt))
               (setf unassertible? t)
-              ;; missing-larkc 8086 — likely note-wff-violation for :restricted-collection-assertion
-              (missing-larkc 8086)))))
+              ;; [Clyc] was stripped (8086); the note's shape is an assumption
+              (note-wff-violation (list :restricted-collection-assertion))))))
     (unless (wff-done? (not unassertible?))
       (unless (or *appraising-disjunct?*
                   *within-function?*
@@ -428,8 +428,8 @@ Returning NIL does not mean that SENTENCE is ill-formed."
                        ;; missing-larkc 8011 — likely meta-sentence-referencing-defn-gaf-in-mt? check
                        (missing-larkc 8011))
                 (setf unassertible? t)
-                ;; missing-larkc 8087 — likely note-wff-violation for :non-defn-pred-in-vocab-mt
-                (missing-larkc 8087)))))))
+                ;; [Clyc] was stripped (8087); the note's shape is an assumption
+                (note-wff-violation (list :non-defn-pred-in-vocab-mt))))))))
     (not unassertible?)))
 
 ;; (defun meta-sentence-referencing-defn-gaf-in-mt? (literal mt) ...) -- commented declaration, no body
@@ -442,12 +442,12 @@ Returning NIL does not mean that SENTENCE is ill-formed."
         (when
             ;; missing-larkc 8096 — likely sbhl-true? check (asserting negation conflicts with known truth)
             (missing-larkc 8096)
-          ;; missing-larkc 8088 — likely note-wff-violation for :conflict-asserting-false-sbhl
-          (missing-larkc 8088)
+          ;; [Clyc] was stripped (8088); the note's shape is an assumption
+          (note-wff-violation (list :conflict-asserting-false-sbhl))
           (setf conflict? t))
         (when (sbhl-false? literal mt)
-          ;; missing-larkc 8089 — likely note-wff-violation for :conflict-asserting-true-sbhl
-          (missing-larkc 8089)
+          ;; [Clyc] was stripped (8089); the note's shape is an assumption
+          (note-wff-violation (list :conflict-asserting-true-sbhl))
           (setf conflict? t)))
     conflict?))
 
@@ -661,21 +661,21 @@ of the non-atomic sentence NASENT are semantically well-formed."
                     (nart-p relation))
          ;; missing-larkc 6874 — likely arity-unknown-ok? check
          (unless (missing-larkc 6874)
-           ;; missing-larkc 8012 — likely note-wff-violation for :missing-arity
-           (missing-larkc 8012)
+           ;; [Clyc] was stripped (8012); the note's shape is an assumption
+           (note-wff-violation (list :missing-arity))
            (setf mal? t))))
       ((not (cyc-non-negative-integer v-arity))
-       ;; missing-larkc 8013 — likely note-wff-violation for :mal-arity
-       (missing-larkc 8013)
+       ;; [Clyc] was stripped (8013); the note's shape is an assumption
+       (note-wff-violation (list :mal-arity))
        (setf mal? t))
       ((sequence-var formula)
        (unless (<= (expression-arity formula :ignore) v-arity)
-         ;; missing-larkc 8014 — likely note-wff-violation for :violated-arity
-         (missing-larkc 8014)
+         ;; [Clyc] was stripped (8014); the note's shape is an assumption
+         (note-wff-violation (list :violated-arity))
          (setf mal? t)))
       ((not (= v-arity (expression-arity formula)))
-       ;; missing-larkc 8015 — likely note-wff-violation for :violated-arity
-       (missing-larkc 8015)
+       ;; [Clyc] was stripped (8015); the note's shape is an assumption
+       (note-wff-violation (list :violated-arity))
        (setf mal? t))
       (t (setf mal? nil)))
     mal?))
@@ -690,23 +690,23 @@ of the non-atomic sentence NASENT are semantically well-formed."
       (when arity-min
         (cond
           ((not (cyc-non-negative-integer arity-min))
-           ;; missing-larkc 8016 — likely note-wff-violation for :mal-arity
-           (missing-larkc 8016)
+           ;; [Clyc] was stripped (8016); the note's shape is an assumption
+           (note-wff-violation (list :mal-arity))
            (setf mal? t))
           ((and (not (>= v-arity arity-min))
                 (null (sequence-var formula)))
-           ;; missing-larkc 8017 — likely note-wff-violation for :violated-arity
-           (missing-larkc 8017)
+           ;; [Clyc] was stripped (8017); the note's shape is an assumption
+           (note-wff-violation (list :violated-arity))
            (setf mal? t))))
       (when arity-max
         (cond
           ((not (cyc-non-negative-integer arity-max))
-           ;; missing-larkc 8018 — likely note-wff-violation for :mal-arity
-           (missing-larkc 8018)
+           ;; [Clyc] was stripped (8018); the note's shape is an assumption
+           (note-wff-violation (list :mal-arity))
            (setf mal? t))
           ((not (<= v-arity arity-max))
-           ;; missing-larkc 8019 — likely note-wff-violation for :violated-arity
-           (missing-larkc 8019)
+           ;; [Clyc] was stripped (8019); the note's shape is an assumption
+           (note-wff-violation (list :violated-arity))
            (setf mal? t)))))
     mal?))
 
