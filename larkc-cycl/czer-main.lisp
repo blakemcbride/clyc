@@ -728,15 +728,26 @@ Also finds the nart version of a non-atomic mt before returning it, if one exist
       (incf argnum))
     (nreverse canonicalized-terms)))
 
+;; [Clyc] Stripped in LarKC. RECONSTRUCTED after
+;; canonicalize-literal-commutative-terms: canonicalize the arguments, and sort
+;; them when the functor is commutative. Sequence variables and partially
+;; commutative functors are left alone.
+(defun canonicalize-nat-commutative-terms (nat)
+  (if (sequence-var nat)
+      nat
+      (let ((functor (nat-functor nat))
+            (args (mapcar #'canonicalize-term-commutative-terms (nat-args nat))))
+        (if (commutative-relation-p functor)
+            (make-el-formula functor (order-commutative-terms args))
+            (make-el-formula functor args)))))
+
 (defun canonicalize-term-commutative-terms (term)
   "[Cyc] Basically just calls @xref canonicalize-relation-commutative-terms,
    if TERM is either a nat or an EL formula with a predicate, variable, or logical operator as its arg0."
   (cond
     ((subl-escape-p term) term)
     ((naut-p term)
-     ;; missing-larkc 31057: canonicalize-nat-commutative-terms;
-     ;; sorts commutative arguments within a non-atomic term (NAT)
-     (missing-larkc 31057))
+     (canonicalize-nat-commutative-terms term))
     ((el-relation-expression-p term)
      ;; missing-larkc 31059: canonicalize-relation-commutative-terms;
      ;; sorts commutative arguments within a relation expression

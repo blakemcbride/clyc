@@ -325,11 +325,22 @@ This could happen for example when SENTENCE is a conjunction.
              ;; missing-larkc 9646 likely tests meta-literal?
              (missing-larkc 9646))))))
 
+(defun literal-has-sentence-arg? (literal)
+  "[Clyc] T iff some argument of LITERAL is a formula headed by a predicate or
+a sentential relation, i.e. a sentence, not a function term."
+  (dolist (arg (formula-args literal :ignore) nil)
+    (when (el-formula-p arg)
+      (let ((operator (formula-arg0 arg)))
+        (when (or (cyc-const-sentential-relation-p operator)
+                  (and (fort-p operator) (predicate? operator)))
+          (return t))))))
+
 (defun distributing-meta-literal? (literal)
   "[Cyc] Return T iff LITERAL is a distributing meta-literal."
   (when (and (contains-subformula-p literal)
-             ;; missing-larkc 30580 likely tests that all subformulas are ground
-             (missing-larkc 30580))
+             ;; [Clyc] The test here was stripped. RECONSTRUCTED: a meta-literal
+             ;; has a sentence among its arguments, as opposed to a function term.
+             (literal-has-sentence-arg? literal))
     (or (distributing-meta-pred? (literal-arg0 literal))
         ;; missing-larkc 9612 likely tests for a non-distributing-meta-pred
         ;; that can be distributed over in special cases
@@ -346,7 +357,12 @@ This could happen for example when SENTENCE is a conjunction.
 ;; (defun meta-args-wff? (literal &optional mt check-mt?) ...) -- no body, commented declareFunction
 ;; (defun findable-assertion-arg? (literal argnum asent mt) ...) -- no body, commented declareFunction
 ;; (defun meta-args-have-common-el-sentences? (formula &optional mt) ...) -- no body, commented declareFunction
-;; (defun el-meta-formula? (formula &optional mt) ...) -- no body, commented declareFunction
+;; [Clyc] Stripped in LarKC. RECONSTRUCTED: a formula that has a sentence among
+;; its arguments.
+(defun el-meta-formula? (formula &optional mt)
+  (declare (ignore mt))
+  (and (el-formula-p formula)
+       (literal-has-sentence-arg? formula)))
 ;; (defun ground-meta-formula? (formula &optional mt check-mt?) ...) -- no body, commented declareFunction
 ;; (defun ground-el-meta-formula? (formula &optional mt check-mt?) ...) -- no body, commented declareFunction
 

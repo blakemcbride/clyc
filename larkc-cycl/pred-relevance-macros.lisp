@@ -41,6 +41,11 @@ and permission notice:
 (declaim ((or null function) *relevant-pred-function*))
 (defparameter *relevant-pred-function* nil)
 
+;; [Clyc] Referenced below but had no definition.
+(defun relevant-pred-is-everything (pred)
+  (declare (ignore pred))
+  t)
+
 (defun* relevant-pred-is-eq (pred) (:inline t)
   (eq *pred* pred))
 
