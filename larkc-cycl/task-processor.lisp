@@ -39,7 +39,7 @@ and permission notice:
 
 ;;;; Structures
 
-(defstruct (task-info (:conc-name "ti-")
+(defstruct (task-info (:conc-name "TI-")
                       (:constructor make-task-info (&key type id priority requestor
                                                         giveback-info bindings request
                                                         response error-message
@@ -55,20 +55,20 @@ and permission notice:
   error-message
   task-processor-name)
 
-(defstruct (task-result-set (:conc-name "task-result-set-")
+(defstruct (task-result-set (:conc-name "TASK-RESULT-SET-")
                             (:constructor make-task-result-set (&key result task-info finished)))
   result
   task-info
   finished)
 
-(defstruct (task-processor (:conc-name "tproc-")
+(defstruct (task-processor (:conc-name "TPROC-")
                            (:constructor make-task-processor (&key name process busy-p task-info)))
   name
   process
   busy-p
   task-info)
 
-(defstruct (task-process-pool (:conc-name "tpool-")
+(defstruct (task-process-pool (:conc-name "TPOOL-")
                               (:constructor make-task-process-pool
                                   (&key lock request-queue request-semaphore
                                         processors background-msgs process-name-prefix

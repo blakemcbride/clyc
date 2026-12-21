@@ -48,7 +48,7 @@ and permission notice:
 ;;; print-object is missing-larkc 35787 — CL's default print-object handles this.
 
 (defstruct (inference
-            (:conc-name "infrnc-")
+            (:conc-name "INFRNC-")
             (:predicate inference-p))
   suid
   problem-store
@@ -1377,7 +1377,7 @@ and permission notice:
 ;;; inference-answer defstruct -- 6 slots, conc-name "inf-answer-"
 
 (defstruct (inference-answer
-            (:conc-name "inf-answer-")
+            (:conc-name "INF-ANSWER-")
             (:predicate inference-answer-p))
   suid
   inference
@@ -1504,7 +1504,7 @@ and permission notice:
 ;;; inference-answer-justification defstruct -- 3 slots, conc-name "inf-ans-just-"
 
 (defstruct (inference-answer-justification
-            (:conc-name "inf-ans-just-")
+            (:conc-name "INF-ANS-JUST-")
             (:predicate inference-answer-justification-p))
   answer
   supports

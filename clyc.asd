@@ -50,6 +50,7 @@ and permission notice:
 
   :serial t
   :components ((:file "subl-support")
+               (:file "stripped-predicates")
                (:module "larkc-cycl"
                         ;; The list of files is in order of initialization from the original cycl.java
                         ;; 413 non-missing components included in larkc version.

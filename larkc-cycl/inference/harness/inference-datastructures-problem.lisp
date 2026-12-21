@@ -42,7 +42,7 @@ and permission notice:
 ;; links to parent/child problems, tactics, and proofs.
 
 (defstruct (problem
-            (:conc-name "prob-")
+            (:conc-name "PROB-")
             (:constructor make-problem (&key suid store query status
                                             dependent-links argument-links
                                             tactics proof-bindings-index

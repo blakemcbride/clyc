@@ -466,6 +466,15 @@ either a function object or a symbol naming a bound function."
 (defun current-process ()
   (bt:current-thread))
 
+(defun compute-with-process-resource-tracking-results (start-internal-real-time)
+  "[Clyc] SubL returned the CPU time used since tracking began, as a plist in
+units of 100 nanoseconds. The port passes the starting value of
+GET-INTERNAL-REAL-TIME, so this reports elapsed real time as user time."
+  (list :user-time (round (* (- (get-internal-real-time) start-internal-real-time)
+                             10000000)
+                          internal-time-units-per-second)
+        :system-time 0))
+
 (defun valid-process-p (object)
   (and (bt:threadp object) (bt:thread-alive-p object)))
 

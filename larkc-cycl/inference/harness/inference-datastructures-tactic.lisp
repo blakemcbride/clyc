@@ -47,7 +47,7 @@ and permission notice:
 ;;; Struct: tactic
 
 (defstruct (tactic
-            (:conc-name "tact-")
+            (:conc-name "TACT-")
             (:constructor make-tactic (&key suid problem type hl-module
                                             completeness preference-level-justification
                                             productivity original-productivity

@@ -36,7 +36,7 @@ and permission notice:
 
 (in-package :clyc)
 
-(defstruct (forward-propagate (:conc-name "fpmt-"))
+(defstruct (forward-propagate (:conc-name "FPMT-"))
   old-queue
   new-queue)
 

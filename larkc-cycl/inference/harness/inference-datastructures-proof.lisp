@@ -48,7 +48,7 @@ and permission notice:
 ;;; print-object is missing-larkc 35406 — CL's default print-object handles this.
 
 (defstruct (proof
-            (:conc-name "prf-")
+            (:conc-name "PRF-")
             (:constructor make-proof (&key suid bindings link subproofs dependents)))
   suid
   bindings

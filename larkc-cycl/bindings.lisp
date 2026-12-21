@@ -63,7 +63,10 @@ and permission notice:
   (consp object))
 
 ;; (defun variable-to-variable-binding-p (object) ...) -- active declaration, no body
-;; (defun bindings-p (object) ...) -- active declaration, no body
+;; [Clyc] Stripped in LarKC; a list of bindings.
+(defun bindings-p (object)
+  (and (listp object)
+       (every #'binding-p object)))
 
 (defun binding-list-p (object)
   "[Cyc] @return boolean; t iff OBJECT is a binding list"

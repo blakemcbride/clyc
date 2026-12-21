@@ -87,7 +87,7 @@ and permission notice:
 
 ;; problem-store defstruct — 46 slots
 (defstruct (problem-store
-            (:conc-name "prob-store-")
+            (:conc-name "PROB-STORE-")
             (:predicate problem-store-p))
   guid
   suid
@@ -1008,7 +1008,7 @@ and permission notice:
 ;;; =========================================================================
 
 (defstruct (problem-store-janitor
-            (:conc-name "prob-store-janitor-")
+            (:conc-name "PROB-STORE-JANITOR-")
             (:predicate problem-store-janitor-p))
   store
   indestructible-problems

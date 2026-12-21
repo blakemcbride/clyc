@@ -100,7 +100,8 @@ METHOD must be suitable for (funcall method <pattern> <tree>).")
                      (when (eq (first method-info) pattern)
                        (return (pattern-matches-tree-atomic-method-funcall (second method-info) tree))))))
       (destructuring-bind (pattern-operator . pattern-args) pattern
-        (declare (list pattern-args))
+        ;; [Clyc] PATTERN-ARGS is not always a list: patterns may be dotted, as
+        ;; in (#$CollectionSubsetFn . :fully-bound).
         ;; TODO OPTIMIZATION - this smacks of needing precompilation, just like regex patterns
         (case pattern-operator
           (:bind (pattern-matches-tree-bind pattern tree))
@@ -189,6 +190,12 @@ Return transformation result and updated BINDINGS."
                     quoted-object))
           (otherwise (pattern-transform-cons pattern tree))))))
 
+;; [Clyc] :tuple and :template recorded their bindings in the matcher's list,
+;; where the transformer's :value never looked. Record them here instead.
+(defun add-pattern-transform-tree-binding (variable value)
+  (push (cons variable value) *pattern-transform-tree-bindings*)
+  value)
+
 (defun pattern-transform-tuple (pattern tree)
   (destructuring-bind (operator variables subpattern) pattern
     ;; The operator was already matched in pattern-perform-tree-recursive
@@ -197,7 +204,7 @@ Return transformation result and updated BINDINGS."
                (listp variables)
                (same-length-p tree variables))
       (mapc (lambda (variable subtree)
-              (add-pattern-matches-tree-binding variable subtree))
+              (add-pattern-transform-tree-binding variable subtree))
             variables tree)
       (pattern-transform-tree-recursive subpattern nil))))
 
@@ -210,7 +217,7 @@ Return transformation result and updated BINDINGS."
       (when success
         (dolist (binding bindings)
           (destructuring-bind (variable . value) binding
-            (add-pattern-matches-tree-binding variable value)))
+            (add-pattern-transform-tree-binding variable value)))
         (pattern-transform-tree-recursive subpattern nil)))))
 
 (defun pattern-transform-call (pattern tree)

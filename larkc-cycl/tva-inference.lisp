@@ -40,7 +40,7 @@ and permission notice:
 ;;; Defstruct
 ;;; print-object is missing-larkc 4648 — CL's default print-object handles this.
 
-(defstruct (tva-inference (:conc-name "tva-inf-")
+(defstruct (tva-inference (:conc-name "TVA-INF-")
                           (:constructor make-tva-inference (&key problem asent-pred
                                                                 asent-args args-admitted
                                                                 term-argnums var-argnums

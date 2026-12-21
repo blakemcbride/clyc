@@ -94,3 +94,43 @@ and permission notice:
         (setf (gethash key dictionary) value)))
     dictionary))
 
+
+;; [Clyc] Dictionary functions that are still called but had no definition.
+;; Dictionaries and dictionary-contents are both plain hash tables here. The
+;; contents functions take a TEST argument and return the contents, because
+;; the original could replace an alist with a hash table as it grew.
+(defun new-dictionary (&optional (test #'eql) (size 0))
+  (make-hash-table :test test :size size))
+
+(defun dictionary-enter (dictionary key value)
+  (setf (gethash key dictionary) value)
+  key)
+
+(defun dictionary-lookup-without-values (dictionary key &optional default)
+  (values (gethash key dictionary default)))
+
+(defun dictionary-contents (dictionary)
+  dictionary)
+
+(defun new-dictionary-contents (&optional (size 0) (test #'eql))
+  (make-hash-table :test test :size size))
+
+(defun dictionary-contents-empty-p (contents)
+  (zerop (hash-table-count contents)))
+
+(defun dictionary-contents-lookup (contents key &optional test default)
+  (declare (ignore test))
+  (gethash key contents default))
+
+(defun dictionary-contents-enter (contents key value &optional test)
+  (declare (ignore test))
+  (setf (gethash key contents) value)
+  contents)
+
+(defun dictionary-contents-push (contents key value &optional test)
+  (declare (ignore test))
+  (push value (gethash key contents))
+  contents)
+
+(defun dictionary-contents-keys (contents)
+  (alexandria:hash-table-keys contents))

@@ -47,7 +47,7 @@ added to the proofs slot of that link and used when finding link-proofs")
 ;;; problem-link defstruct
 
 (defstruct (problem-link
-            (:conc-name "prob-link-")
+            (:conc-name "PROB-LINK-")
             (:predicate problem-link-p))
   suid
   type
@@ -382,7 +382,7 @@ supporting-mapped-problems are links to goal."
 ;;; mapped-problem defstruct
 
 (defstruct (mapped-problem
-            (:conc-name "mapped-prob-")
+            (:conc-name "MAPPED-PROB-")
             (:predicate mapped-problem-p))
   problem
   variable-map)

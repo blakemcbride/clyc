@@ -45,7 +45,7 @@ and permission notice:
 ;;; print-object is missing-larkc 36447 — CL's default print-object handles this.
 
 (defstruct (strategy
-            (:conc-name "strat-")
+            (:conc-name "STRAT-")
             (:predicate strategy-p))
   suid
   inference
@@ -644,7 +644,7 @@ and permission notice:
 ;;; problem-strategic-properties defstruct — 4 slots
 
 (defstruct (problem-strategic-properties
-            (:conc-name "prob-strategic-properties-")
+            (:conc-name "PROB-STRATEGIC-PROPERTIES-")
             (:predicate problem-strategic-properties-p))
   status
   tactic-strategic-property-index
@@ -1025,7 +1025,7 @@ and permission notice:
 ;;; tactic-strategic-properties defstruct — 4 slots
 
 (defstruct (tactic-strategic-properties
-            (:conc-name "tact-strategic-properties-")
+            (:conc-name "TACT-STRATEGIC-PROPERTIES-")
             (:predicate tactic-strategic-properties-p))
   preference-level
   preference-level-justification

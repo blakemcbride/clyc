@@ -39,7 +39,7 @@ and permission notice:
 ;;; rewrite-link-data defstruct -- 3 slots, conc-name "rw-link-data-"
 
 (defstruct (rewrite-link-data
-            (:conc-name "rw-link-data-"))
+            (:conc-name "RW-LINK-DATA-"))
   hl-module
   bindings
   supports)

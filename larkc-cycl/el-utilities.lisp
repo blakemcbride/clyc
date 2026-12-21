@@ -1478,9 +1478,9 @@ Returns NIL if LITERAL is negative or is not an EL formula."
       variables)
      
      ((funcall var? literals)
-      (push literals variables))
-
-     (t variables))))
+      (push literals variables)))
+    ;; [Clyc] Return the list in every case; the DOLIST branch returned NIL.
+    variables))
 
 (defun literal-free-variables (literal &optional old-bound-vars (var? #'cyc-var?)
                                          (include-sequence-vars? t))
