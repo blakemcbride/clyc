@@ -261,7 +261,10 @@ Returns the singleton list containing EXPRESSION if EXPRESSION is a nart."
 
       (t (dolistn (argnum term (formula-terms expression :regularize))
            (unless (opaque-arg? expression argnum)
-             (return (expression-find-if-int test term penetrate-hl-structures? key))))))))
+             ;; [Clyc] Return only when found; this returned after the first term.
+             (let ((found (expression-find-if-int test term penetrate-hl-structures? key)))
+               (when found
+                 (return found)))))))))
 
 (defun expression-find-if (test expression &optional penetrate-hl-structures?
                                              (key #'identity))
@@ -292,7 +295,10 @@ See file-level documentation for explanation of PENETRATE-HL-STRUCTURES? and #$E
     
     (t (dolistn (argnum term (formula-terms expression :regularize))
          (unless (opaque-arg? expression argnum)
-           (return (expression-find-int object term penetrate-hl-structures? test key)))))))
+           ;; [Clyc] Return only when found; this returned after the first term.
+           (let ((found (expression-find-int object term penetrate-hl-structures? test key)))
+             (when found
+               (return found))))))))
 
 (defun* expression-find (object expression &optional penetrate-hl-structures?
                                       (test #'eql)

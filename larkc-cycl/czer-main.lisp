@@ -1615,13 +1615,17 @@ Also finds the nart version of a non-atomic mt before returning it, if one exist
   "[Cyc] Find canonical binding for VAR with respect to EXPRESSION."
   (let ((referenced-as-list nil)
         (ambiguous-p nil))
-    (unless ambiguous-p
-      (dolist (binding (all-bindings var *standardize-variables-memory*))
-        (when (ambiguous-p (simple-tree-find? binding expression))
+    ;; [Clyc] The port of this loop was garbled (it called AMBIGUOUS-P as a
+    ;; function). RECONSTRUCTED: collect the renamings of VAR that occur in
+    ;; EXPRESSION; it is ambiguous when there is more than one, or one alongside
+    ;; VAR itself.
+    (dolist (binding (all-bindings var *standardize-variables-memory*))
+      (unless ambiguous-p
+        (when (simple-tree-find? binding expression)
           (when (or referenced-as-list
                     (simple-tree-find? var expression))
-            (setf ambiguous-p t)))
-        (push binding referenced-as-list)))
+            (setf ambiguous-p t))
+          (push binding referenced-as-list))))
     (values referenced-as-list ambiguous-p)))
 
 (defun el-nununiquifying-blist-wrt (expression &optional (update-p nil) (force-p nil))

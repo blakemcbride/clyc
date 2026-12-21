@@ -913,6 +913,15 @@ example: (map-formula-args #'el-var? '(#$isa ?X #$Dog . ?Z) t) => (#$isa T NIL .
                     new-args)))
           formula))))
 
+;; [Clyc] Stripped in LarKC. Like NMAP-FORMULA-ARGS but also maps the operator.
+(defun nmap-formula-terms (func formula &optional map-seqvar?)
+  "[Cyc] A destructive version of MAP-FORMULA-TERMS."
+  (when (el-formula-p formula)
+    (unless (opaque-arg? formula 0)
+      (rplaca formula (funcall func (car formula))))
+    (nmap-formula-args func formula map-seqvar?))
+  formula)
+
 (defun nmap-formula-args (func formula &optional map-seqvar?)
   "[Cyc] A destructive version fo MAP-FORMULA-ARGS."
   (when (el-formula-p formula)
