@@ -38,11 +38,27 @@ and permission notice:
 
 (defparameter *default-genlpreds-check-cost* *hl-module-check-cost*)
 
-;; (defun removal-genlpreds-check-expand (asent &optional sense) ...) -- active declareFunction, no body
-;; (defun removal-all-genlpreds-cost (asent &optional sense) ...) -- active declareFunction, no body
-;; (defun removal-all-genlpreds-iterator (asent) ...) -- active declareFunction, no body
-;; (defun removal-all-spec-preds-cost (asent &optional sense) ...) -- active declareFunction, no body
-;; (defun removal-all-spec-preds-iterator (asent) ...) -- active declareFunction, no body
+;; [Clyc] The functions of these modules were stripped in LarKC.
+;; RECONSTRUCTED after the #$genls modules in removal-modules-genls.lisp.
+(defun removal-genlpreds-check-expand (asent &optional sense)
+  (declare (ignore sense))
+  (when (genl-predicate? (atomic-sentence-arg1 asent) (atomic-sentence-arg2 asent))
+    (removal-add-node (make-hl-support :genlpreds asent)))
+  nil)
+
+(defun removal-all-genlpreds-cost (asent &optional sense)
+  (declare (ignore sense))
+  (length (all-genl-predicates (atomic-sentence-arg1 asent))))
+
+(defun removal-all-genlpreds-iterator (spec-pred)
+  (new-list-iterator (all-genl-predicates spec-pred)))
+
+(defun removal-all-spec-preds-cost (asent &optional sense)
+  (declare (ignore sense))
+  (length (all-spec-predicates (atomic-sentence-arg2 asent))))
+
+(defun removal-all-spec-preds-iterator (genl-pred)
+  (new-list-iterator (all-spec-predicates genl-pred)))
 
 (defparameter *default-not-genlpreds-check-cost* 2)
 

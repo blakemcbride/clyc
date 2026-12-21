@@ -196,7 +196,13 @@ and permission notice:
 ;; (defun all-isa? (v-term collections &optional mt tv) ...) -- commented declareFunction (2 2)
 ;; (defun all-instances? (col terms &optional mt tv) ...) -- commented declareFunction (2 2)
 ;; (defun any-isa-any? (terms collections &optional mt tv) ...) -- commented declareFunction (2 2)
-;; (defun not-isa? (v-term collection &optional mt tv) ...) -- commented declareFunction (2 2)
+;; [Clyc] Stripped in LarKC. RECONSTRUCTED: V-TERM is known not to be an
+;; instance of COLLECTION when it is an instance of something disjoint with it.
+(defun not-isa? (v-term collection &optional mt tv)
+  (and (not (isa? v-term collection mt tv))
+       (dolist (type (all-isa v-term mt tv) nil)
+         (when (disjoint-with? type collection mt)
+           (return t)))))
 ;; (defun not-isa-some? (v-term collection &optional mt tv) ...) -- commented declareFunction (2 2)
 ;; (defun not-isa-by-sbhl? (v-term collection &optional mt tv) ...) -- commented declareFunction (2 2)
 ;; (defun not-isa-by-extent-known? (v-term collection &optional mt tv) ...) -- commented declareFunction (2 2)

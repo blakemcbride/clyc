@@ -493,14 +493,14 @@ and permission notice:
                                      ;; MISSING-LARKC (:file "inference.modules.removal.removal-modules-classification")
                                      ;; MISSING-LARKC (:file "inference.modules.removal.removal-modules-subset-of")
                                      ;; MISSING-LARKC (:file "inference.modules.removal.removal-modules-nearest-isa")
-                                     ;; MISSING-LARKC (:file "inference.modules.removal.removal-modules-disjointwith")
+                                     (:file "inference/modules/removal/removal-modules-disjointwith") ;; [Clyc] new; missing in LarKC
                                      (:file "inference/modules/removal/removal-modules-termofunit")
                                      (:file "inference/modules/removal/removal-modules-natfunction")
                                      ;; MISSING-LARKC (:file "inference.modules.removal.removal-modules-formula-arg-n")
                                      ;; MISSING-LARKC (:file "inference.modules.removal.removal-modules-equals")
                                      ;; MISSING-LARKC (:file "inference.modules.removal.removal-modules-evaluate")
                                      (:file "inference/modules/removal/removal-modules-different")
-                                     ;; MISSING-LARKC (:file "inference.modules.removal.removal-modules-genlmt")
+                                     (:file "inference/modules/removal/removal-modules-genlmt") ;; [Clyc] new; missing in LarKC
                                      (:file "inference/modules/removal/removal-modules-genlpreds")
                                      ;; MISSING-LARKC (:file "inference.modules.removal.removal-modules-genlinverse")
                                      ;; MISSING-LARKC (:file "inference.modules.removal.removal-modules-negationpreds")

@@ -934,8 +934,11 @@ It puts them into <neg-lits> and puts the rest into <pos-lits>.
 
 (defun npackage-xnf-clause (clause)
   "[Cyc] A destructive version of @xref package-xnf-clause."
-  (let ((neg-lits (nmapcar #'formula-arg1 (el-negative-sentences clause)))
-        (pos-lits (el-positive-sentences clause)))
+  ;; [Clyc] Take the positive literals first: CL's REMOVE-IF-NOT may return a
+  ;; tail of CLAUSE itself, and the destructive NMAPCAR then turned (not P) into
+  ;; P inside CLAUSE, so P came out as a positive literal as well.
+  (let* ((pos-lits (el-positive-sentences clause))
+         (neg-lits (nmapcar #'formula-arg1 (copy-list (el-negative-sentences clause)))))
     (make-xnf neg-lits pos-lits)))
 
 (defun canon-fast-gaf? (sentence mt)

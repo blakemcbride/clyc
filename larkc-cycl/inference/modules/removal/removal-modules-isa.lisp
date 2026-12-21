@@ -99,13 +99,23 @@ and permission notice:
       *isa-fort-collection-cost*
       *isa-non-fort-collection-cost*))
 
-;; (defun removal-isa-collection-check-neg-cost (asent &optional sense) ...) -- active declareFunction, no body
+;; [Clyc] The negative module's cost and expand functions were stripped.
+;; RECONSTRUCTED after the positive ones.
+(defun removal-isa-collection-check-neg-cost (asent &optional sense)
+  (removal-isa-collection-check-pos-cost asent sense))
 
 (defun removal-isa-collection-check-pos-expand (asent &optional sense)
   (declare (ignore sense))
   (removal-isa-collection-check-expand asent))
 
-;; (defun removal-isa-collection-check-neg-expand (asent &optional sense) ...) -- active declareFunction, no body
+(defun removal-isa-collection-check-neg-expand (asent &optional sense)
+  (declare (ignore sense))
+  (let ((object (atomic-sentence-arg1 asent))
+        (collection (atomic-sentence-arg2 asent)))
+    (unless (>= (term-functional-complexity object) 30)
+      (when (not-isa? object collection)
+        (removal-add-node (make-hl-support :isa (make-negation asent))))))
+  nil)
 
 (defun removal-isa-collection-check-expand (asent)
   (let ((object (atomic-sentence-arg1 asent))

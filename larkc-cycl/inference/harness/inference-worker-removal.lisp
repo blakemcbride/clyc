@@ -378,8 +378,7 @@ REMOVAL-LINK's unique supporting problem."
          ;; Likely expands evaluation with binding
          (missing-larkc 1326))
         ((eq func 'removal-isa-collection-check-neg-expand)
-         ;; Likely expands negative ISA collection checks
-         (missing-larkc 32809))
+         (removal-isa-collection-check-neg-expand asent sense))
         ((eq func 'removal-isa-collection-check-pos-expand)
          (removal-isa-collection-check-pos-expand asent sense))
         ((eq func 'removal-nat-argument-lookup-expand)

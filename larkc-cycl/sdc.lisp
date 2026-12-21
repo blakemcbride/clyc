@@ -66,165 +66,58 @@ and permission notice:
 
 ;;; Functions (ordered by declare_sdc_file)
 
+;; [Clyc] ANY-ISA-COMMON-SDCT and ANY-ISA-COMMON-SDCT-AMONG were a marking-space
+;; search with about a dozen stripped calls. They are REWRITTEN here from the
+;; definition instead, slower but complete (see sbhl-gather-first-sd-or-store-
+;; sd-candidates below for the original statement of it):
+;; C1 and C2 have a common sibling-disjoint collection type T when some genl G1
+;; of C1 that is not a genl of C2, and some genl G2 of C2 that is not a genl of
+;; C1, are both instances of T, T is a #$SiblingDisjointCollectionType, and no
+;; #$siblingDisjointExceptions assertion relates G2 to a genl of C1.
+(defun sdc-genls-including-self (col mt tv)
+  (adjoin col (all-genls col mt tv)))
+
+(defun any-isa-common-sdct-given-genls (c1-genls c2 mt tv)
+  (let* ((c2-genls (sdc-genls-including-self c2 mt tv))
+         (c1-only (set-difference c1-genls c2-genls))
+         (c2-only (set-difference c2-genls c1-genls))
+         (sdct? (make-hash-table :test #'eq))
+         (c1-sdcts (make-hash-table :test #'eq)))
+    (when (and c1-only c2-only)
+      (flet ((sdct? (col)
+               (multiple-value-bind (value found?) (gethash col sdct?)
+                 (if found?
+                     value
+                     (setf (gethash col sdct?)
+                           (and (isa? col #$SiblingDisjointCollectionType mt tv) t))))))
+        (dolist (g1 c1-only)
+          (dolist (type (all-isa g1 mt tv))
+            (when (sdct? type)
+              (setf (gethash type c1-sdcts) t))))
+        (when (plusp (hash-table-count c1-sdcts))
+          (dolist (g2 c2-only)
+            (unless (intersection (direct-sdc-exceptions g2 mt) c1-genls)
+              (dolist (type (all-isa g2 mt tv))
+                (when (gethash type c1-sdcts)
+                  (return-from any-isa-common-sdct-given-genls type))))))))
+    nil))
+
 (defun any-isa-common-sdct (c1 c2 &optional mt tv)
-  "[Cyc] Returns the first common sibling-disjoint collection type for C1 and C2."
-  (let ((result nil)
-        (exception? nil))
-    (let* ((*mt* (update-inference-mt-relevance-mt mt))
-           (*relevant-mt-function* (update-inference-mt-relevance-function mt))
-           (*relevant-mts* (update-inference-mt-relevance-mt-list mt)))
-      (let* ((*sbhl-tv* (if tv tv (get-sbhl-true-tv)))
-             (*relevant-sbhl-tv-function* (if tv
-                                              'relevant-sbhl-tv-is-general-tv
-                                              *relevant-sbhl-tv-function*)))
-        (when tv
-          (when (sbhl-object-type-checking-p)
-            (unless (sbhl-true-tv-p tv)
-              (let ((pcase-var *sbhl-type-error-action*))
-                (cond
-                  ((eql pcase-var :error)
-                   (sbhl-error 1 "~A is not a ~A" tv 'sbhl-true-tv-p))
-                  ((eql pcase-var :cerror)
-                   ;; missing-larkc 2229 likely calls sbhl-cerror for type check
-                   (missing-larkc 2229))
-                  ((eql pcase-var :warn)
-                   (warn "~A is not a ~A" tv 'sbhl-true-tv-p))
-                  (t
-                   (warn "~A is not a valid *sbhl-type-error-action* value"
-                         *sbhl-type-error-action*)
-                   (cerror "continue anyway"
-                           "~A is not a ~A" tv 'sbhl-true-tv-p)))))))
-        (let ((*sd-c1-genls-space* (get-sbhl-marking-space)))
-          (let ((*sd-c2-genls-space* (get-sbhl-marking-space)))
-            (let ((*sd-genls-isas-space* (get-sbhl-marking-space)))
-              (let ((*sd-candidate-store* (get-sbhl-marking-space)))
-                (sbhl-mark-sd-c1-genls-and-non-c2-genls-isas c1 c2)
-                (let* ((module (get-sbhl-module #$genls))
-                       (*sbhl-search-module* module)
-                       (*sbhl-search-module-type* (get-sbhl-module-type module))
-                       (*sbhl-add-node-to-result-test* (get-sbhl-add-node-to-result-test module))
-                       (*genl-inverse-mode-p* nil)
-                       (*sbhl-module* module)
-                       (*sbhl-search-behavior* (determine-sbhl-search-behavior
-                                                (get-sbhl-search-module)
-                                                (get-sbhl-search-direction)
-                                                (get-sbhl-tv)))
-                       (*sbhl-terminating-marking-space* (determine-sbhl-terminating-marking-space
-                                                          *sbhl-search-behavior*)))
-                  (setf exception? (or (sbhl-search-path-termination-p c1 *sd-c2-genls-space*)
-                                       (sbhl-search-path-termination-p c2 *sd-c1-genls-space*))))
-                (unless exception?
-                  (when *sdc-exception-transfers-thru-specs?*
-                    (let* ((module (get-sbhl-module #$genls))
-                           (*sbhl-search-module* module)
-                           (*sbhl-search-module-type* (get-sbhl-module-type module))
-                           (*sbhl-add-node-to-result-test* (get-sbhl-add-node-to-result-test module))
-                           (*genl-inverse-mode-p* nil)
-                           (*sbhl-module* module)
-                           (*sbhl-search-behavior* (determine-sbhl-search-behavior
-                                                    (get-sbhl-search-module)
-                                                    (get-sbhl-search-direction)
-                                                    (get-sbhl-tv)))
-                           (*sbhl-terminating-marking-space* (determine-sbhl-terminating-marking-space
-                                                              *sbhl-search-behavior*)))
-                      (unless exception?
-                        (catch :do-hash-table
-                          (maphash (lambda (c2-genl val)
-                                     (declare (ignore val))
-                                     ;; missing-larkc 4756, likely checks c2-genl relevance
-                                     (missing-larkc 4756)
-                                     (let ((exceptions (direct-sdc-exceptions c2-genl)))
-                                       (unless exception?
-                                         (dolist (exception exceptions)
-                                           (when exception?
-                                             (return))
-                                           (when (sbhl-search-path-termination-p exception *sd-c1-genls-space*)
-                                             (setf exception? t))))))
-                                   *sd-c2-genls-space*)))))
-                  (unless exception?
-                    (setf result (sbhl-gather-first-sd-or-store-sd-candidates c2))
-                    (unless result
-                      (setf result (sbhl-determine-sd-path-with-no-exceptions c1)))))
-                (free-sbhl-marking-space *sd-candidate-store*)))
-            (free-sbhl-marking-space *sd-genls-isas-space*))
-          (free-sbhl-marking-space *sd-c2-genls-space*))
-        (free-sbhl-marking-space *sd-c1-genls-space*))))
-    result)
+  "[Cyc] Returns a sibling-disjoint collection type common to C1 and C2, if any."
+  (when (and (fort-p c1) (fort-p c2))
+    (any-isa-common-sdct-given-genls (sdc-genls-including-self c1 mt tv) c2 mt tv)))
+
 
 (defun any-isa-common-sdct-among (c1s c2 &optional mt tv)
-  "[Cyc] Returns the first common sibling-disjoint collection type for any of C1S and C2."
-  (let ((result nil)
-        (result2 nil)
-        (exception? nil))
-    (let* ((*mt* (update-inference-mt-relevance-mt mt))
-           (*relevant-mt-function* (update-inference-mt-relevance-function mt))
-           (*relevant-mts* (update-inference-mt-relevance-mt-list mt)))
-      (let* ((*sbhl-tv* (if tv tv (get-sbhl-true-tv)))
-             (*relevant-sbhl-tv-function* (if tv
-                                              'relevant-sbhl-tv-is-general-tv
-                                              *relevant-sbhl-tv-function*)))
-        (when tv
-          (when (sbhl-object-type-checking-p)
-            (unless (sbhl-true-tv-p tv)
-              (let ((pcase-var *sbhl-type-error-action*))
-                (cond
-                  ((eql pcase-var :error)
-                   (sbhl-error 1 "~A is not a ~A" tv 'sbhl-true-tv-p))
-                  ((eql pcase-var :cerror)
-                   ;; missing-larkc 2230 likely calls sbhl-cerror for type check
-                   (missing-larkc 2230))
-                  ((eql pcase-var :warn)
-                   (warn "~A is not a ~A" tv 'sbhl-true-tv-p))
-                  (t
-                   (warn "~A is not a valid *sbhl-type-error-action* value"
-                         *sbhl-type-error-action*)
-                   (cerror "continue anyway"
-                           "~A is not a ~A" tv 'sbhl-true-tv-p)))))))
-        (let ((*sd-c1-genls-space* (get-sbhl-marking-space)))
-          (let ((*sd-c2-genls-space* (get-sbhl-marking-space)))
-            (let ((*sd-genls-isas-space* (get-sbhl-marking-space)))
-              (let ((*sd-candidate-store* (get-sbhl-marking-space)))
-                (setf c1s (sbhl-mark-sd-c1s-genls-and-non-c2-genls-isas c1s c2))
-                (unless c1s
-                  (setf exception? t))
-                (unless exception?
-                  (when *sdc-exception-transfers-thru-specs?*
-                    (let* ((module (get-sbhl-module #$genls))
-                           (*sbhl-search-module* module)
-                           (*sbhl-search-module-type* (get-sbhl-module-type module))
-                           (*sbhl-add-node-to-result-test* (get-sbhl-add-node-to-result-test module))
-                           (*genl-inverse-mode-p* nil)
-                           (*sbhl-module* module)
-                           (*sbhl-search-behavior* (determine-sbhl-search-behavior
-                                                    (get-sbhl-search-module)
-                                                    (get-sbhl-search-direction)
-                                                    (get-sbhl-tv)))
-                           (*sbhl-terminating-marking-space* (determine-sbhl-terminating-marking-space
-                                                              *sbhl-search-behavior*)))
-                      (unless exception?
-                        (catch :do-hash-table
-                          (maphash (lambda (c2-genl val)
-                                     (declare (ignore val))
-                                     ;; missing-larkc 4757, likely checks c2-genl relevance
-                                     (missing-larkc 4757)
-                                     (let ((exceptions (direct-sdc-exceptions c2-genl)))
-                                       (unless exception?
-                                         (dolist (exception exceptions)
-                                           (when exception?
-                                             (return))
-                                           (when (sbhl-search-path-termination-p exception *sd-c1-genls-space*)
-                                             (setf exception? t))))))
-                                   *sd-c2-genls-space*)))))
-                  (unless exception?
-                    (setf result (sbhl-gather-first-sd-or-store-sd-candidates c2))
-                    (unless result
-                      (multiple-value-setq (result result2)
-                        (sbhl-determine-sd-path-with-no-exceptions-among c1s)))))
-                (free-sbhl-marking-space *sd-candidate-store*)))
-            (free-sbhl-marking-space *sd-genls-isas-space*))
-          (free-sbhl-marking-space *sd-c2-genls-space*))
-        (free-sbhl-marking-space *sd-c1-genls-space*))))
-    (values result result2))
+  "[Cyc] Like ANY-ISA-COMMON-SDCT for any of C1S. Returns the type and the C1 it was found for."
+  (when (fort-p c2)
+    (dolist (c1 c1s)
+      (when (fort-p c1)
+        (let ((sdct (any-isa-common-sdct-given-genls (sdc-genls-including-self c1 mt tv) c2 mt tv)))
+          (when sdct
+            (return-from any-isa-common-sdct-among (values sdct c1)))))))
+  (values nil nil))
+
 
 (defun sbhl-mark-sd-c1-genls-and-non-c2-genls-isas (c1 c2)
   "[Cyc] in *sd-c1-genls-space* mark the genls of C1

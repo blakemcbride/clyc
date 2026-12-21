@@ -74,8 +74,7 @@ and permission notice:
   (if (singleton? contextualized-dnf-clauses)
       contextualized-dnf-clauses
       (multiple-value-bind (reduced-clauses reduced?)
-          ;; Likely calls delete-duplicate-sorted-clauses — missing-larkc 35646
-          (missing-larkc 35646)
+          (delete-duplicate-sorted-clauses contextualized-dnf-clauses)
         (when reduced?
           (setf reduced-clauses (inference-sort-clauses-and-literals reduced-clauses)))
         reduced-clauses)))
@@ -87,7 +86,12 @@ and permission notice:
          (reduced? (< reduced-literal-count literal-count)))
     (values reduced-literals reduced?)))
 
-;; (defun delete-duplicate-sorted-clauses (contextualized-dnf-clauses) ...) -- active declareFunction, no body
+;; [Clyc] Stripped in LarKC (35646); written after delete-duplicate-sorted-literals.
+(defun delete-duplicate-sorted-clauses (contextualized-dnf-clauses)
+  (let* ((clause-count (length contextualized-dnf-clauses))
+         (reduced-clauses (delete-duplicates-sorted contextualized-dnf-clauses #'equal))
+         (reduced? (< (length reduced-clauses) clause-count)))
+    (values reduced-clauses reduced?)))
 
 (defun inference-simplify-problem-query (contextualized-dnf-clauses)
   "[Cyc] Destructive."
@@ -165,8 +169,7 @@ and permission notice:
         (dolist (contextualized-dnf-clause contextualized-dnf-clauses)
           (push (inference-sort-contextualized-clause-literals contextualized-dnf-clause)
                 sorted-contextualized-dnf-clauses))
-        ;; Likely sorts the clauses — missing-larkc 35651
-        (missing-larkc 35651))))
+        (inference-sort-contextualized-clauses (nreverse sorted-contextualized-dnf-clauses)))))
 
 (defun inference-sort-contextualized-clause-literals (contextualized-clause)
   (let* ((neg-lits (contextualized-neg-lits contextualized-clause))
@@ -178,7 +181,29 @@ and permission notice:
         contextualized-clause
         (make-clause new-neg-lits new-pos-lits))))
 
-;; (defun inference-sort-contextualized-clauses (contextualized-clauses) ...) -- active declareFunction, no body
+;; [Clyc] Stripped in LarKC (35651). RECONSTRUCTED: any fixed total order will
+;; do, since the point is that equal queries end up as equal problem queries.
+;; Shorter literal lists first, then literal by literal.
+(defun inference-sort-contextualized-clauses (contextualized-clauses)
+  (stable-sort contextualized-clauses #'inference-clause-<))
+
+(defun inference-literals-< (literals1 literals2)
+  "Returns :EQUAL when neither list orders before the other."
+  (cond ((< (length literals1) (length literals2)) t)
+        ((> (length literals1) (length literals2)) nil)
+        (t (loop for lit1 in literals1
+                 for lit2 in literals2
+                 do (cond ((inference-contextualized-asent-< lit1 lit2) (return t))
+                          ((inference-contextualized-asent-< lit2 lit1) (return nil)))
+                 finally (return :equal)))))
+
+(defun inference-clause-< (clause1 clause2)
+  (let ((neg (inference-literals-< (contextualized-neg-lits clause1)
+                                   (contextualized-neg-lits clause2))))
+    (if (eq neg :equal)
+        (eq t (inference-literals-< (contextualized-pos-lits clause1)
+                                    (contextualized-pos-lits clause2)))
+        neg)))
 
 (defun inference-sort-contextualized-literals (literals)
   (inference-awesome-sort-contextualized-literals literals))
@@ -186,7 +211,6 @@ and permission notice:
 (defun inference-simple-sort-contextualized-literals (literals)
   (sort literals #'inference-contextualized-asent-<))
 
-;; (defun inference-clause-< (clause1 clause2) ...) -- active declareFunction, no body
 
 (defun inference-contextualized-asent-< (asent1 asent2)
   (inference-list-< asent1 asent2))
@@ -563,6 +587,36 @@ This is only used for the initial input to the inference
                      (values contextualized-clauses blist free-el-vars))))))
           (t (error "Got a czer-result of unexpected type: ~s" czer-result)))))
 
+;; [Clyc] Stripped in LarKC (35649). RECONSTRUCTED from its caller: one HL
+;; variable per EL variable across all the clauses of a disjunctive query, and
+;; the free EL variables as the policy says. Returns :ILL-FORMED as the first
+;; value when the policy requires the clauses to agree and they do not.
+(defun inference-master-el-to-hl-variable-map (czer-result disjunction-free-el-vars-policy)
+  (let ((el-vars nil)
+        (free-var-lists nil))
+    (dolist (tuple czer-result)
+      (destructuring-bind (clause el-to-hl-variable-map free-el-vars) tuple
+        (declare (ignore clause))
+        (dolist (binding el-to-hl-variable-map)
+          (pushnew (car binding) el-vars))
+        (push free-el-vars free-var-lists)))
+    (setf el-vars (nreverse el-vars))
+    (let ((master-map (loop for el-var in el-vars
+                            for i from 0
+                            collect (cons el-var (get-nth-canonical-variable i))))
+          (free-el-vars
+            (case disjunction-free-el-vars-policy
+              (:compute-union (reduce #'union free-var-lists))
+              (:compute-intersection (reduce #'intersection free-var-lists))
+              (otherwise
+               (if (every (lambda (vars) (null (set-exclusive-or vars (first free-var-lists))))
+                          (rest free-var-lists))
+                   (first free-var-lists)
+                   :ill-formed)))))
+      (if (eq free-el-vars :ill-formed)
+          (values :ill-formed nil)
+          (values master-map free-el-vars)))))
+
 (defun inference-standardize-canonicalize-ask-result (czer-result disjunction-free-el-vars-policy cycl-query)
   (let ((v-clauses nil)
         (master-el-to-hl-variable-map nil)
@@ -575,8 +629,8 @@ This is only used for the initial input to the inference
             (setf all-free-el-vars free-el-vars)))
         (progn
           (multiple-value-bind (master-el-to-hl-variable-map-8 all-free-el-vars-9)
-              ;; Likely computes a master el-to-hl variable map — missing-larkc 35649
-              (missing-larkc 35649)
+              (inference-master-el-to-hl-variable-map czer-result
+                                                      disjunction-free-el-vars-policy)
             (setf master-el-to-hl-variable-map master-el-to-hl-variable-map-8)
             (setf all-free-el-vars all-free-el-vars-9))
           (when (eq master-el-to-hl-variable-map :ill-formed)
