@@ -115,7 +115,11 @@ and permission notice:
   (and (atom object) (not (nart-p object)) (not (assertion-p object))))
 (define-defn cycl-closed-atomic-term-p (object)
   (and (atom object) (not (nart-p object)) (not (assertion-p object)) (not (cyc-var? object))))
-(define-defn cycl-indexed-term? (object) (and (indexed-term-p object) t))
+;; A closed function term that can be reified counts: it is indexed once it
+;; has its NART, and the type check runs before that.
+(define-defn cycl-indexed-term? (object)
+  (or (and (indexed-term-p object) t)
+      (and (possibly-naut-p object) (reifiable-naut? object) t)))
 (define-defn cycl-var-list? (object)
   (and (listp object) (every #'cyc-var? object)))
 

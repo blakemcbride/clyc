@@ -50,6 +50,22 @@ and permission notice:
   "[Cyc] Return T iff PREDICATE is an asymmetric predicate."
   (asymmetric-binary-predicate-p predicate))
 
+;;; [Clyc] Stripped in LarKC (2701). A function term that has no NART is not in
+;;; the SBHL graphs, so its links are generated: its #$isa links are the
+;;; #$resultIsa collections of its function. ASSUMPTION: that is the only
+;;; generator; #$resultGenl for #$genls and the argument-dependent result
+;;; predicates are not handled.
+(defun sbhl-naut-result-isa-links (naut)
+  (let ((functor (nat-functor naut)))
+    (and (fort-p functor)
+         (result-isa functor))))
+
+(defun sbhl-module-relevant-naut-link-generators (module direction)
+  (if (and (eq module (get-sbhl-module #$isa))
+           (sbhl-forward-directed-direction-p direction))
+      (list 'sbhl-naut-result-isa-links)
+      nil))
+
 (defun result-isa (functor &optional mt)
   "[Cyc] Return a list of the collections that include as instances the results of non-predicate function constant FUNCTOR."
   (cond

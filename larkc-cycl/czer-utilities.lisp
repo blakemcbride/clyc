@@ -402,10 +402,8 @@ definition of variable the canonicalizer is using at the time."
 (defun reifiable-naut? (v-term &optional (var? #'cyc-var?) mt)
   (when (closed-naut? v-term var?)
     (or (reifiable-function-term? v-term mt)
-        ;; missing-larkc 10335 likely checks if v-term is a naut
-        ;; with a corresponding NART (e.g. naut-with-corresponding-nart?),
-        ;; providing a fallback reifiability check for already-reified terms.
-        (missing-larkc 10335))))
+        ;; [Clyc] was stripped (10335): the term already has a NART
+        (and (find-nart v-term) t))))
 
 (defun evaluatable-function-symbol? (symbol &optional mt)
   (declare (ignore mt))

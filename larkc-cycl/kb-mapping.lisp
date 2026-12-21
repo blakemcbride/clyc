@@ -451,6 +451,16 @@ c) if MT is non-nil, then MT must be its microtheory."
                 (setf done-var (not valid))))))))
     (fast-delete-duplicates result #'eq)))
 
+;; [Clyc] Had no body in LarKC; written after GATHER-FUNCTION-EXTENT-INDEX.
+(defun gather-nart-arg-index (term argnum &optional func mt)
+  "Return a list of all #$termOfUnit assertions whose formula has TERM as
+argument ARGNUM, and FUNC as its function when FUNC is given."
+  (declare (ignore mt))
+  (let ((result nil))
+    (do-nart-arg-index (assertion term :index argnum :function func)
+      (push assertion result))
+    (nreverse result)))
+
 (defun gather-function-extent-index (func)
   "[Cyc] Return a list of all #$termOfUnit assertions such that:
 FUNC is the functor of the naut arg 2."

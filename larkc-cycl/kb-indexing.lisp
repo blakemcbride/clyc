@@ -89,9 +89,9 @@ and permission notice:
   (cond
     ((constant-p term) (when-let ((id (constant-suid term)))
                          (mark-constant-index-as-muted id)))
-    ;; 30874 likely (when-let ((id (nart-id term))) (mark-nart-index-as-muted id)),
-    ;; parallel to the constant branch above (Java also calls missing-larkc 32147 for the inner mark).
-    ((nart-p term) (missing-larkc 30874))
+    ;; [Clyc] was stripped (30874); parallel to the constant branch above
+    ((nart-p term) (when-let ((id (nart-id term)))
+                     (mark-kb-object-content-as-muted *nart-index-manager* id)))
     ((kb-unrepresented-term-p term) (when-let ((id (unrepresented-term-suid term)))
                                       (mark-unrepresented-term-index-as-muted id)))))
 
@@ -661,10 +661,8 @@ CUTOFF: non-negative-integer-p; a number beyond which to stop counting relevant 
       (tms-remove-assertion-list (gather-predicate-extent-index term nil nil))
       (tms-remove-assertion-list (gather-function-extent-index term)))
     (dolist (argnum (sort (key-nart-arg-index term) #'>))
-      (declare (ignore argnum))
-      ;; 9445 likely (tms-remove-assertion-list (gather-nart-arg-index term argnum nil nil)),
-      ;; parallel to the gaf-arg-index loop below
-      (missing-larkc 9445))
+      ;; [Clyc] was stripped (9445); parallel to the gaf-arg-index loop below
+      (tms-remove-assertion-list (gather-nart-arg-index term argnum nil nil)))
     (dolist (argnum (sort (key-gaf-arg-index term) #'>))
       (when (/= 1 argnum)
         (tms-remove-assertion-list (gather-gaf-arg-index term argnum nil nil nil))))
@@ -734,9 +732,8 @@ Return 1: listp, a listof terms not indexed by any other argnum"
                          (equal term arg)))
             (add-gaf-arg-index arg argnum pred mt assertion)))
         (cond
-          ;; 12694 likely (add-nart-arg-index ...) — termOfUnit assertions index by NART arg
-          ;; instead of by other-index
-          ((eq pred #$termOfUnit) (missing-larkc 12694))
+          ;; [Clyc] was stripped (12694)
+          ((eq pred #$termOfUnit) (add-term-of-unit-indices assertion term))
           (t (dolist (fort others)
                (when (and (fully-indexed-term-p fort)
                           (or (not term)
@@ -765,8 +762,7 @@ Return 1: listp, a listof terms not indexed by any other argnum"
                          (equal term arg)))
             (rem-gaf-arg-index arg argnum pred mt assertion)))
         (if (eq pred #$termOfUnit)
-            ;; 12831 likely (rem-nart-arg-index ...) — termOfUnit removal counterpart of 12694
-            (missing-larkc 12831)
+            (rem-term-of-unit-indices assertion term) ; [Clyc] was stripped (12831)
             (dolist (fort others)
               (when (and (fully-indexed-term-p fort)
                          (or (not term)
@@ -887,6 +883,52 @@ Return 2: A list of terms to be indexed via 'other' indexing."
   (term-add-indexing-leaf rule (list (pragma-rule-top-level-key) mt direction) assertion))
 (defun rem-pragma-rule-index (rule mt direction assertion)
   (term-rem-indexing-leaf rule (list (pragma-rule-top-level-key) mt direction) assertion))
+
+;;; [Clyc] Indexing of #$termOfUnit assertions, stripped in LarKC. The assertion
+;;; (#$termOfUnit <nart> (<function> <arg1> ...)) is indexed under each argument
+;;; of the formula by position and function (the NART-arg index) and under the
+;;; function (the function-extent index). Arguments nested deeper are not
+;;; indexed, which is what the loaded OpenCyc indexes show.
+
+(defun add-nart-arg-index (term argnum func assertion)
+  (term-add-indexing-leaf term (list :nart-arg argnum func) assertion))
+(defun rem-nart-arg-index (term argnum func assertion)
+  (term-rem-indexing-leaf term (list :nart-arg argnum func) assertion))
+(defun add-function-extent-index (func assertion)
+  (term-add-indexing-leaf func (list :function-extent) assertion))
+(defun rem-function-extent-index (func assertion)
+  (term-rem-indexing-leaf func (list :function-extent) assertion))
+
+(defun map-term-of-unit-index-terms (function assertion term)
+  "Call FUNCTION on (INDEXED-TERM ARGNUM FUNCTOR) for each index entry of the
+termOfUnit ASSERTION; ARGNUM 0 stands for the function-extent entry."
+  (let ((formula (gaf-arg2 assertion)))
+    (when (consp formula)
+      (let ((functor (car formula)))
+        (when (fully-indexed-term-p functor)
+          (when (or (not term) (equal term functor))
+            (funcall function functor 0 functor))
+          (loop for arg in (cdr formula)
+                for argnum from 1
+                when (and (fully-indexed-term-p arg)
+                          (or (not term) (equal term arg)))
+                  do (funcall function arg argnum functor)))))))
+
+(defun add-term-of-unit-indices (assertion &optional term)
+  (map-term-of-unit-index-terms
+   (lambda (indexed-term argnum functor)
+     (if (zerop argnum)
+         (add-function-extent-index functor assertion)
+         (add-nart-arg-index indexed-term argnum functor assertion)))
+   assertion term))
+
+(defun rem-term-of-unit-indices (assertion &optional term)
+  (map-term-of-unit-index-terms
+   (lambda (indexed-term argnum functor)
+     (if (zerop argnum)
+         (rem-function-extent-index functor assertion)
+         (rem-nart-arg-index indexed-term argnum functor assertion)))
+   assertion term))
 
 (defun add-rule-indices (assertion &optional term)
   (let ((cnf (assertion-cnf assertion))
@@ -1795,8 +1837,6 @@ First look for mt-insensitive counts, then, if not all mts are relevant, try to 
 ;; (defun relevant-num-nart-arg-index-with-cutoff (arg0 arg1 &optional arg2 arg3) ...) -- commented declareFunction, no body
 ;; (defun relevant-key-nart-arg-index (arg0 &optional arg1 arg2) ...) -- commented declareFunction, no body
 ;; (defun mts-nart-arg-index (arg0 arg1 arg2 &optional arg3) ...) -- commented declareFunction, no body
-;; (defun add-nart-arg-index (arg0 arg1 arg2 arg3) ...) -- commented declareFunction, no body
-;; (defun rem-nart-arg-index (arg0 arg1 arg2 arg3) ...) -- commented declareFunction, no body
 ;; (defun relevant-num-predicate-extent-index (arg0) ...) -- commented declareFunction, no body
 ;; (defun no-predicate-extent-p (arg0) ...) -- commented declareFunction, no body
 ;; (defun relevant-key-predicate-extent-index (arg0) ...) -- commented declareFunction, no body
@@ -1804,8 +1844,6 @@ First look for mt-insensitive counts, then, if not all mts are relevant, try to 
 ;; (defun relevant-num-function-extent-index (arg0) ...) -- commented declareFunction, no body
 ;; (defun relevant-num-function-extent-index-with-cutoff (arg0 arg1) ...) -- commented declareFunction, no body
 ;; (defun get-function-extent-subindex (arg0) ...) -- commented declareFunction, no body
-;; (defun add-function-extent-index (arg0 arg1) ...) -- commented declareFunction, no body
-;; (defun rem-function-extent-index (arg0 arg1) ...) -- commented declareFunction, no body
 ;; (defun function-extent-top-level-key () ...) -- commented declareFunction, no body
 ;; (defun relevant-num-predicate-rule-index-with-cutoff (arg0 arg1 &optional arg2) ...) -- commented declareFunction, no body
 ;; (defun relevant-key-predicate-rule-index (arg0 &optional arg1) ...) -- commented declareFunction, no body

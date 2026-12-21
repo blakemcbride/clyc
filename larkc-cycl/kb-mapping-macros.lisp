@@ -1794,7 +1794,7 @@ ASSERTION-FUNC: We will (funcall ASSERTION-FUNC assertion term), and the asserti
         ((eq :gaf type) (gaf-syntactically-matches-simple-gaf-final-index-spec? assertion
                                                                                 term
                                                                                 rest))
-        ((eq :nart type) (missing-larkc 30427))
+        ((eq :nart type) (tou-syntactically-matches-simple-nart-final-index-spec? assertion term rest))
         ((eq :rule type) (rule-syntactically-matches-simple-rule-final-index-spec? assertion
                                                                                    term
                                                                                    rest))
@@ -1838,8 +1838,9 @@ ASSERTION-FUNC: We will (funcall ASSERTION-FUNC assertion term), and the asserti
        (check-type subformula #'el-formula-p)
        (if (eq m :any)
            (term-is-one-of-args? term subformula)
-           ;; TODO - doable missing-larkc
-           (missing-larkc 30563))))))
+           ;; [Clyc] was stripped (30563): TERM is argument M of the subformula
+           (and (integerp m)
+                (equal term (formula-arg subformula m))))))))
 
 (defun rule-syntactically-matches-simple-rule-final-index-spec? (rule term rule-final-index-spec)
   "[Cyc] Returns whether RULE has a SENSE-lit ASENT such that (funcall ASENT-FUNC asent TERM) holds.
@@ -2025,8 +2026,17 @@ RULE-FINAL-INDEX-SPEC: a (SENSE ASENT-FUNC) pair."
 ;; body not in decompiled Java source.
 (defun tou-syntactically-matches-simple-nart-final-index-spec? (tou term nart-final-index-spec)
   "[Cyc] Return T iff TOU syntactically matches SIMPLE-NART-FINAL-INDEX-SPEC."
-  (declare (ignore tou term nart-final-index-spec))
-  (missing-larkc 30427))
+  ;; [Clyc] Body was stripped (30427). Written from the spec's documented
+  ;; shape, (ARGNUM-SPEC FUNCTOR), where either may be NIL for any.
+  (destructuring-bind (&optional argnum functor) nart-final-index-spec
+    (and (gaf-assertion? tou)
+         (eq (gaf-predicate tou) #$termOfUnit)
+         (let ((formula (gaf-arg2 tou)))
+           (and (consp formula)
+                (or (null functor) (eq functor (car formula)))
+                (if (integerp argnum)
+                    (equal term (nth argnum formula))
+                    (and (member term (cdr formula) :test #'equal) t)))))))
 
 
 ;;; ============================================================

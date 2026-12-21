@@ -935,9 +935,14 @@ Return 1: T if a sub-object is found."
 
 (defun delete-subsumed-items (list test &optional (key #'identity))
   "[Cyc] If a and b are in LIST, and (TEST (KEY a) (KEY b)) is true, don't include b in the result"
-  (declare (ignore test key))
+  ;; [Clyc] Body was stripped (9081); written from the docstring.
   (when list
-    (missing-larkc 9081)))
+    (remove-if (lambda (b)
+                 (some (lambda (a)
+                         (and (not (eq a b))
+                              (funcall test (funcall key a) (funcall key b))))
+                       list))
+               list)))
 
 (defun permute-list (elements &optional (test #'equal))
   "[Cyc] Return a list of all possible distinct ordered lists of the elements in ELEMENTS.

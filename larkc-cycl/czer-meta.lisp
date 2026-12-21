@@ -364,7 +364,12 @@ a sentential relation, i.e. a sentence, not a function term."
   (and (el-formula-p formula)
        (literal-has-sentence-arg? formula)))
 ;; (defun ground-meta-formula? (formula &optional mt check-mt?) ...) -- no body, commented declareFunction
-;; (defun ground-el-meta-formula? (formula &optional mt check-mt?) ...) -- no body, commented declareFunction
+;; [Clyc] Had no body in LarKC; written from its name.
+(defun ground-el-meta-formula? (formula &optional mt check-mt?)
+  (declare (ignore check-mt?))
+  (and (el-meta-formula? formula mt)
+       (ground? formula)
+       t))
 
 ;;; Setup phase
 

@@ -70,7 +70,7 @@ and permission notice:
   "[Cyc] Remove FORT from the KB."
   (if (constant-p fort)
       (remove-constant fort)
-      (missing-larkc 10431)))
+      (remove-nart fort))) ; [Clyc] was stripped (10431)
 
 (defstruct fort-id-index
   constants

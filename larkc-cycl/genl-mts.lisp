@@ -97,7 +97,9 @@ and permission notice:
                     (get-sbhl-module #$genlMt) spec genl mt-mt tv)))
     result))
 
-;; (defun spec-mt? (genl spec &optional mt-mt tv) ...) -- active declareFunction (2 1), no body
+;; [Clyc] Had no body in LarKC; GENL-MT? with its arguments the other way round.
+(defun spec-mt? (genl spec &optional (mt-mt *mt-mt*) tv)
+  (genl-mt? spec genl mt-mt tv))
 ;; (defun genl-mt-of? (genl spec &optional mt-mt tv) ...) -- active declareFunction (2 2), no body
 ;; (defun any-genl-mt? (spec genls &optional mt-mt tv) ...) -- active declareFunction (2 2), no body
 ;; (defun genl-mt-of-any? (genl specs &optional mt-mt tv) ...) -- active declareFunction (2 2), no body

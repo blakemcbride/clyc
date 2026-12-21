@@ -899,7 +899,6 @@ Also finds the nart version of a non-atomic mt before returning it, if one exist
 ;; (defun equal-wrt-svm (expr1 expr2) ...) -- active declareFunction, no body
 ;; (defun reifiable-function-term-in-clause-p (term clause &optional mt) ...) -- active declareFunction, no body
 ;; (defun evaluatable-function-term-in-clause-p (term clause &optional mt) ...) -- active declareFunction, no body
-;; (defun czer-create-narts-p () ...) -- active declareFunction, no body
 ;; (defun reify-relation-functions-in-mt-list (relation mt-list &optional reify-relation-p) ...) -- active declareFunction, no body
 
 (defun reify-relation-functions (relation &optional (reify-relation-p t))
@@ -964,14 +963,21 @@ Also finds the nart version of a non-atomic mt before returning it, if one exist
           (return-from reify-functions nil))))
     clauses))
 
-;; [Clyc] Stripped in LarKC. RECONSTRUCTED, and only half of it: each function
-;; term that already has a NART is replaced by that NART. A term with no NART
-;; is left as a formula; creating NARTs (needed when asserting) is not written.
-;; Larger terms go first, so that a term is found before its subterms change.
+;; [Clyc] Stripped in LarKC. RECONSTRUCTED: each closed function term is
+;; replaced by its NART. When asserting, a term with no NART gets one (see
+;; FIND-OR-CREATE-NART); in a query it is left as a formula. Larger terms go
+;; first, so that a term is found before its subterms change.
+;; The OpenCyc 4.0 server makes the NART in a query as well as in an assert:
+;; asking (#$isa (#$TerritoryFn #$PlanetMars) ?X) raises its NART count.
+(defun czer-create-narts-p ()
+  t)
+
 (defun reify-functions-in (clauses functions)
   (dolist (function (sort (copy-list functions) #'> :key #'tree-count-atoms))
     (when (no-free-variables? function)
-      (let ((nart (find-nart function)))
+      (let ((nart (or (find-nart function)
+                      (and (czer-create-narts-p)
+                           (find-or-create-nart function)))))
         (when (nart-p nart)
           (setf clauses (subst nart function clauses :test #'equal))))))
   clauses)

@@ -402,7 +402,9 @@ Assumes that the EL variable namespace is bound."
        new-term))
     ((relation-expression? v-term)
      (multiple-value-bind (simplified-term changed?)
-         (missing-larkc 10682) ;; likely simplify-cycl-relation
+         ;; [Clyc] The stripped call (10682) simplified a relation expression.
+         ;; NOT RECONSTRUCTED: the term is kept as it is.
+         (values v-term nil)
        (if changed?
            (simplify-cycl-term simplified-term)
            simplified-term)))

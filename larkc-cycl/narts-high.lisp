@@ -114,9 +114,61 @@ Substitutions for existing sub-NARTs are performed."
          nart)))
 
 ;; (defun random-nart (&optional test) ...) -- commented declareFunction, no body, Cyc API
-;; (defun hl-find-or-create-nart (nart-hl-formula) ...) -- commented declareFunction, no body
-;; (defun tl-find-or-create-nart (nart-hl-formula) ...) -- commented declareFunction, no body
-;; (defun find-or-create-nart (nart-hl-formula) ...) -- commented declareFunction, no body
+;;; [Clyc] Creating NARTs. The three functions below had no bodies in LarKC,
+;;; and neither did the storage code under them. This is NEW. A NART is made
+;;; in four steps: reserve an id and make the handle, record its HL formula,
+;;; give it an empty index, and assert (#$termOfUnit <nart> <formula>) in
+;;; #$BaseKB, which is where the OpenCyc 4.0 KB keeps those assertions and what
+;;; puts the NART into the argument indexes of the terms in its formula.
+
+(deflexical *term-of-unit-defining-mt* #$BaseKB)
+
+(defun nart-note-new-in-lookup-tables (nart nart-hl-formula)
+  "Keep the lookup tables current without rebuilding them."
+  (when (and *nart-hl-formula-lookup-table*
+             (= *nart-hl-formula-lookup-table-count* (1- (nart-count))))
+    (setf (gethash nart-hl-formula *nart-hl-formula-lookup-table*) nart)
+    (push nart (gethash (car nart-hl-formula) *nart-functor-lookup-table*))
+    (setf *nart-hl-formula-lookup-table-count* (nart-count))))
+
+(defun kb-create-nart (nart-hl-formula)
+  "Make a NART for NART-HL-FORMULA, whose own function subterms are already
+reified, and assert its #$termOfUnit. Returns the NART."
+  (let* ((id (id-index-reserve *nart-from-id*))
+         (nart (make-nart-shell id)))
+    (register-kb-object-content *nart-hl-formula-manager* id (copy-tree nart-hl-formula))
+    (reset-nart-index nart (new-simple-index))
+    (nart-note-new-in-lookup-tables nart nart-hl-formula)
+    (hl-assert-as-kb-assertion (make-gaf-cnf (list #$termOfUnit nart (copy-tree nart-hl-formula)))
+                               *term-of-unit-defining-mt* :monotonic :forward nil)
+    nart))
+
+(defun hl-find-or-create-nart (nart-hl-formula)
+  (or (nart-lookup nart-hl-formula)
+      (kb-create-nart nart-hl-formula)))
+
+(defun tl-find-or-create-nart (nart-hl-formula)
+  (hl-find-or-create-nart nart-hl-formula))
+
+(defun find-or-create-nart (nart-hl-formula)
+  "[Cyc] Return the NART implementing NART-HL-FORMULA, creating it and the NARTs
+of its reifiable closed subterms if they do not exist."
+  (labels ((reify (object top?)
+             (cond ((nart-p object) object)
+                   ((not (consp object)) object)
+                   (t
+                    (let ((formula (cons (car object)
+                                         (let ((args nil) (rest (cdr object)))
+                                           (loop while (consp rest)
+                                                 do (push (reify (pop rest) nil) args))
+                                           (nreconc args rest)))))
+                      (if (or top?
+                              (and (reifiable-functor? (car formula))
+                                   (fully-bound-p formula)
+                                   (not (tree-find-if #'cyc-var? formula))))
+                          (hl-find-or-create-nart formula)
+                          formula))))))
+    (reify nart-hl-formula t)))
 
 (defun remove-dependent-narts (fort)
   "[Cyc] Remove all current NARTs which are functions of FORT."
@@ -126,12 +178,60 @@ Substitutions for existing sub-NARTs are performed."
       ;; missing-larkc 30883 -- likely a predicate gating whether the dependent
       ;; should actually be removed (candidates: useful-nart?, invalid-nart?,
       ;; nart-specified-to-be-retained?, all commented-out in this same file)
-      (when (missing-larkc 30883)
+      ;; [Clyc] The stripped test (30883) is taken as true: a NART cannot
+      ;; outlive a term in its formula.
+      (when t
         (must (not (eq fort dependent))
               "A horrible and gross circularity has occurred -- ~s is a dependent of itself!" fort)
         (cyc-kill dependent)))))
 
-;; (defun remove-nart (nart) ...) -- commented declareFunction, no body, Cyc API
+;; [Clyc] Had no body in LarKC. Removes NART's assertions, its formula and its
+;; handle. TMS-REMOVE-ASSERTION leaves a #$termOfUnit assertion in place (see
+;; TMS-REMOVE-ASSERTION-INT-2), as in Cyc, where the #$afterRemoving hook
+;; REMOVE-TERM-OF-UNIT finishes the job; so both are written here.
+(defvar *narts-being-removed* nil)
+
+(defun remove-nart (nart)
+  (when (and (valid-nart? nart)
+             (not (member nart *narts-being-removed*)))
+    (let* ((*narts-being-removed* (cons nart *narts-being-removed*))
+           (formula (nart-hl-formula nart))
+           (id (nart-id nart))
+           (assertions (let ((*relevant-mt-function* #'relevant-mt-is-everything)
+                             (*mt* #$EverythingPSC))
+                         (gather-index nart t)))
+           (tou-assertions (remove-if-not (lambda (assertion)
+                                            (and (valid-assertion assertion)
+                                                 (tou-assertion? assertion)
+                                                 (eq nart (gaf-arg1 assertion))))
+                                          assertions)))
+      (dolist (assertion assertions)
+        (when (valid-assertion assertion)
+          (tms-remove-assertion assertion)))
+      (dolist (assertion tou-assertions)
+        (when (valid-assertion assertion)
+          (remove-term-indices assertion)
+          (remove-assertion assertion)))
+      (when (and *nart-hl-formula-lookup-table* (consp formula))
+        (remhash formula *nart-hl-formula-lookup-table*)
+        (setf (gethash (car formula) *nart-functor-lookup-table*)
+              (delete nart (gethash (car formula) *nart-functor-lookup-table*))))
+      (deregister-kb-object-content *nart-hl-formula-manager* id)
+      (deregister-kb-object-content *nart-index-manager* id)
+      (id-index-remove *nart-from-id* id)
+      (when *nart-hl-formula-lookup-table*
+        (setf *nart-hl-formula-lookup-table-count* (nart-count)))
+      (reset-nart-id nart nil)))
+  nil)
+
+(defun remove-term-of-unit (argument assertion)
+  "The #$afterRemoving hook of #$termOfUnit: a NART goes with its defining assertion."
+  (declare (ignore argument))
+  (when (gaf-assertion? assertion)
+    (let ((nart (gaf-arg1 assertion)))
+      (when (nart-p nart)
+        (remove-nart nart))))
+  nil)
 
 (defun nart-expand (object)
   "[Cyc] Recursively expand all NARTs in OBJECT into their EL forms (NAUTs)."
@@ -265,3 +365,53 @@ Returns OBJECT itself if no substitutions can be made."
     "Remove NART from the KB."
     '((nart nart-p))
     '(null))
+
+;;; [Clyc] The #$afterAdding hook of #$termOfUnit. The KB names ADD-TERM-OF-UNIT;
+;;; LarKC has no such function. This is NEW, written to give what the OpenCyc
+;;; 4.0 server gives a new NART: for each (#$resultIsa <function> <col>)
+;;; assertion, a deduced (#$isa <nart> <col>) in that assertion's microtheory,
+;;; supported by it and by the #$termOfUnit assertion; likewise #$genls from
+;;; #$resultGenl. The argument-dependent result predicates (#$resultIsaArg and
+;;; the like) are not handled.
+
+;; The server derives result types only for a term whose arguments meet the
+;; function's argument types, judged with every microtheory in view:
+;; (#$TerritoryFn #$PlanetMars) gets none, because #$PlanetMars is not a
+;; #$GeographicalAgent anywhere. Only #$argIsa on FORT arguments is checked.
+(defun naut-args-well-typed-anywhere? (formula)
+  (let ((functor (car formula))
+        (*relevant-mt-function* #'relevant-mt-is-everything)
+        (*mt* #$EverythingPSC))
+    (loop for arg in (cdr formula)
+          for argnum from 1
+          always (or (not (fort-p arg))
+                     (every (lambda (col) (isa? arg col))
+                            (argn-isa functor argnum))))))
+
+(defun add-term-of-unit (argument assertion)
+  (declare (ignore argument))
+  (when (and (valid-assertion assertion)
+             (gaf-assertion? assertion))
+    (let ((nart (gaf-arg1 assertion))
+          (formula (gaf-arg2 assertion)))
+      (when (and (nart-p nart)
+                 (consp formula)
+                 (fort-p (car formula))
+                 (naut-args-well-typed-anywhere? formula))
+        (let ((functor (car formula))
+              (*relevant-mt-function* #'relevant-mt-is-everything)
+              (*mt* #$EverythingPSC))
+          (flet ((propagate (result-pred type-pred)
+                   (dolist (result-assertion (gather-gaf-arg-index functor 1 result-pred))
+                     (when (and (valid-assertion result-assertion)
+                                (eq :true (assertion-truth result-assertion)))
+                       (let ((col (gaf-arg2 result-assertion)))
+                         (when (fort-p col)
+                           (hl-add-argument
+                            (create-deduction-spec (list assertion result-assertion))
+                            (make-gaf-cnf (list type-pred nart col))
+                            (assertion-mt result-assertion)
+                            :forward)))))))
+            (propagate #$resultIsa #$isa)
+            (propagate #$resultGenl #$genls))))))
+  nil)

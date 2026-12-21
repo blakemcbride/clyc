@@ -129,10 +129,13 @@ between fort nodes (via with-relevant-sbhl-fort-link-nodes) and NAUTs
           (with-relevant-sbhl-fort-link-nodes (,link-nodes-var ,nd ,direction ,module ,done-var)
             ,@body))
          ((cnat-p ,nd)
-          ;; TODO - do-relevant-sbhl-naut-generated-links expansion needs sbhl-module-relevant-naut-link-generators (missing-larkc 2701)
-          (let ((generating-fns (missing-larkc 2701)))
+          ;; [Clyc] The generator lookup was stripped (2701); see
+          ;; SBHL-MODULE-RELEVANT-NAUT-LINK-GENERATORS in kb-accessors.lisp.
+          (let ((generating-fns (sbhl-module-relevant-naut-link-generators ,module ,direction)))
             (dolist (generating-fn generating-fns)
-              (let ((*sbhl-link-generator* generating-fn))
+              (let ((*sbhl-link-generator* generating-fn)
+                    (*sbhl-link-mt* *mt*)
+                    (*sbhl-link-tv* (get-sbhl-true-tv)))
                 (let ((,link-nodes-var (funcall generating-fn ,nd)))
                   ,@body)))))))))
 
@@ -143,7 +146,7 @@ between fort nodes (via with-relevant-sbhl-fort-link-nodes) and NAUTs
   "[Cyc] Iterates LINK-NODES-VAR over NAUT-generated link nodes for NODE in DIRECTION of MODULE."
   (declare (ignore done-var))
   (alexandria:with-gensyms (generating-fn)
-    `(dolist (,generating-fn (missing-larkc 2701))
+    `(dolist (,generating-fn (sbhl-module-relevant-naut-link-generators ,module ,direction))
        (let ((*sbhl-link-generator* ,generating-fn))
          (let ((,link-nodes-var (funcall ,generating-fn ,node)))
            ,@body)))))

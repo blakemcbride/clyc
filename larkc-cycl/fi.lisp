@@ -554,9 +554,9 @@ NIL means that the current second is to be used.")
                           (find-assertions-cycl el-sentence mt)
                           nil)))
       (when (null assertions)
-        ;; missing-larkc 10917 likely looks up assertions via a broader search
-        ;; (e.g. find-assertions-cycl-renaming or similar) as a fallback
-        (setf assertions (missing-larkc 10917)))
+        ;; [Clyc] The stripped call (10917) tried a wider lookup. Without it a
+        ;; sentence that is not found is simply not in the KB.
+        (setf assertions nil))
       (if assertions
           (dolist (assertion assertions)
             (if (and check-for-asserted-argument?
@@ -574,8 +574,10 @@ NIL means that the current second is to be used.")
           (when (hlmt-p mt)
             ;; missing-larkc 31062 likely calls canonicalize-assert-sentence or similar
             ;; to generate canon-versions from the el-sentence when no assertions found
+            ;; [Clyc] Was stripped (31062). With no assertion found there is
+            ;; nothing to remove, so no canon-versions are made.
             (multiple-value-bind (new-canon-versions new-mt)
-                (missing-larkc 31062)
+                (values nil mt)
               (setf canon-versions new-canon-versions)
               (setf mt new-mt))))
       (values canon-versions mt deduced-argument?))))

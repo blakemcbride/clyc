@@ -73,17 +73,30 @@ and permission notice:
   (when (gaf-assertion? assertion)
     (matches-nart-arg-index-internal assertion term argnum func)))
 
+;; [Clyc] The key gathering was stripped (30240). Written after
+;; SIMPLE-KEY-GAF-ARG-INDEX-INTERNAL above: with an argument position the keys
+;; are functions, without one they are the positions of TERM in the formula.
 (defun simple-key-nart-arg-index (assertion accumulator term &optional arg func)
-  (declare (ignore accumulator))
   (when (and (gaf-assertion? assertion)
              (matches-nart-arg-index-internal assertion term arg func))
-    (missing-larkc 30240)))
+    (let ((nat (gaf-arg2 assertion)))
+      (if arg
+          (pushnew (nat-functor nat) accumulator)
+          (loop for nat-arg in (nat-args nat)
+                for position from 1
+                when (equal nat-arg term)
+                  do (pushnew position accumulator)))))
+  accumulator)
 
 (defun matches-nart-arg-index-internal (assertion term arg func)
   (when (eq (gaf-predicate assertion) #$termOfUnit)
     (let ((nat (gaf-arg2 assertion)))
       (cond
-        (func (missing-larkc 29810))
+        ;; [Clyc] was stripped (29810): the function must match as well
+        (func (and (eq (nat-functor nat) func)
+                   (if arg
+                       (equal (nat-arg nat arg) term)
+                       (and (find term (nat-args nat)) t))))
         (arg (equal (nat-arg nat arg) term))
         (t (find term (nat-args nat)))))))
 

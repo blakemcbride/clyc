@@ -67,7 +67,9 @@ and permission notice:
 (defun reified-skolem-term? (term)
   "[Cyc] e.g. (#$SKF-1234 #$Muffet"
   (and (el-formula-p term)
-       (missing-larkc 31573)))
+       ;; [Clyc] was stripped (31573): the functor is a reified skolem function
+       (reified-skolem-fn-in-any-mt? (formula-arg0 term))
+       t))
 
 (defun reified-skolem-fn-in-any-mt? (fn &optional robust? assume?)
   (when (fort-p fn)

@@ -333,8 +333,9 @@ Will delegate to the correct defns checks for quoted/non-quoted using QUOTED?"
                   (progn
                     (setf admit-status :rejected)
                     (when *noting-at-violations?*
-                      ;; missing-larkc 11309 likely records iff-defn violation
-                      (missing-larkc 11309)))))))))
+                      ;; [Clyc] Was stripped (11309). The shape of the note
+                      ;; is an assumption.
+                      (note-at-violation (list :iff-defn-rejects term col defn))))))))))
     admit-status))
 
 ;; (defun defining-defn-violations (col term mt quoted? assertion) ...) -- commented declareFunction (5 0)

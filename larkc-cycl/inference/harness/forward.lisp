@@ -512,23 +512,37 @@ and a rule-assertion? as its arg2 (the forward rule being used).")
 (defvar *assume-forward-deduction-is-wf?* nil
   "[Cyc] When non-NIL, the deductions that result from forward inference are assumed to be WFF.")
 
+(defvar *forward-non-wff-conclusions* nil
+  "[Clyc] (SENTENCE MT) pairs for forward conclusions that were not well formed.")
+
 (defun handle-forward-deduction-in-mt-as-assertible (asent truth mt supports)
   (let* ((gaf-formula (possibly-negate asent truth))
          (canon-cnfs nil))
     (if *assume-forward-deduction-is-wf?*
         (multiple-value-setq (canon-cnfs mt)
-          ;; Likely calls canonicalize-gaf-wff-assert or similar
-          (missing-larkc 31067))
-        (multiple-value-setq (canon-cnfs mt)
-          (canonicalize-gaf gaf-formula mt)))
+          (canonicalize-wf-assert-sentence gaf-formula mt)) ; [Clyc] was stripped (31067)
+        (multiple-value-bind (strict-cnfs strict-mt)
+            (canonicalize-gaf gaf-formula mt)
+          ;; [Clyc] ASSUMPTION, from the server's behaviour: a conclusion that
+          ;; is not well formed in the microtheory it is filed in is still
+          ;; accepted when it is well formed with every microtheory in view.
+          ;; The server files (#$territoryOf <city> <its territory>) in
+          ;; #$BaseKB, where neither argument's type can be seen.
+          (if (or strict-cnfs
+                  (not (ignore-errors (el-wff? gaf-formula #$InferencePSC))))
+              (setf canon-cnfs strict-cnfs
+                    mt strict-mt)
+              (multiple-value-setq (canon-cnfs mt)
+                (canonicalize-wf-assert-sentence gaf-formula mt)))))
     (unless (cycl-truth-value-p canon-cnfs)
       (cond ((find-if #'invalid-assertion? supports)
              (warn "Canonicalization of ~s in ~s invalidated the forward supports ~s"
                    gaf-formula mt supports)
              (setf canon-cnfs nil))
             ((null canon-cnfs)
-             ;; Likely reports a forward inference WFF failure
-             (missing-larkc 780)
+             ;; [Clyc] The stripped call (780) reported the failure. It is
+             ;; recorded in *FORWARD-NON-WFF-CONCLUSIONS* and the conclusion dropped.
+             (push (list gaf-formula mt) *forward-non-wff-conclusions*)
              (return-from handle-forward-deduction-in-mt-as-assertible nil)))
       (dolist (canon-cnf-bind-list-pair canon-cnfs)
         (destructuring-bind (canon-cnf &optional binding-list) canon-cnf-bind-list-pair
@@ -670,8 +684,11 @@ unless two of the supports are in negationMts of each other or something."
       (if (null compute-where-wff-supports)
           (forward-mt-placements-from-support-mts mts-from-assumed-wff-supports require-from-list?)
           (let* ((additional-mt-combinations
-                   ;; Likely computes mts where the tou supports are WFF
-                   (missing-larkc 36383))
+                   ;; [Clyc] Was stripped (36383): the microtheories in which
+                   ;; each #$termOfUnit support's function term is well formed.
+                   ;; NOT RECONSTRUCTED; the support's own microtheory is used,
+                   ;; which for #$termOfUnit is #$BaseKB and so constrains nothing.
+                   (list (mapcar #'support-mt compute-where-wff-supports)))
                  (answer-mts nil))
             (dolist (additional-mts additional-mt-combinations)
               (setf answer-mts (union answer-mts

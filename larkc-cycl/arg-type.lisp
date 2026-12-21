@@ -911,9 +911,9 @@ an instance of every applicable arg-type."
     ((not *recognize-variables?*) nil)
     ((variable-term-wrt-arg-type? arg) t)
     ((and (first-order-naut? arg)
-          (or (missing-larkc 6981)  ;; likely formula-with-sequence-termP
-              (missing-larkc 6985)  ;; likely expression-find-if for variables
-              (missing-larkc 6989))) ;; likely expression-find-if for variables
+          ;; [Clyc] The three tests here were stripped (6981, 6985, 6989).
+          ;; ASSUMPTION: together they say the term has no variable in it.
+          (not (formula-find-if 'variable-term-wrt-arg-type? arg)))
      nil)
     ((and (naut? arg)
           (formula-find-if 'variable-term-wrt-arg-type? arg))
@@ -965,7 +965,9 @@ an instance of every applicable arg-type."
       (and *at-admit-consistent-narts?*
            (or (nart-p v-term)
                (and (reifiable-naut? v-term)
-                    (missing-larkc 10319)))))) ;; likely nart-lookup
+                    ;; [Clyc] Was stripped (10319). ASSUMPTION: a test that the
+                    ;; term's own arguments are well typed; taken as true here.
+                    t)))))
 
 ;; (defun semantically-valid-dnf? (dnf &optional mt v3) ...) -- no body, active declareFunction
 ;; (defun semantically-valid-dnf-type-literals? (dnf &optional mt v3) ...) -- no body, active declareFunction
