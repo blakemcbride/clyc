@@ -738,10 +738,10 @@ and permission notice:
 
 (defun unify-all-equal-bindings (v-bindings)
   "[Cyc] For each variable in BINDINGS which occurs twice, unify its first and second value and append them to the result, unless they are ((T . T))"
-  (let ((new-bindings nil)
-        (duplicate-bindings (duplicates v-bindings #'eq #'variable-binding-variable))
-        (duplicate-variables (fast-delete-duplicates
-                              (mapcar #'variable-binding-variable duplicate-bindings))))
+  (let* ((new-bindings nil)
+         (duplicate-bindings (duplicates v-bindings #'eq #'variable-binding-variable))
+         (duplicate-variables (fast-delete-duplicates
+                               (mapcar #'variable-binding-variable duplicate-bindings))))
     (dolist (variable duplicate-variables)
       (multiple-value-bind (first-value second-value)
           (missing-larkc 35356)

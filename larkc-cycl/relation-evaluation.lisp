@@ -113,9 +113,9 @@ A third returned value is T iff the evaluation included evaluation of a contextu
                   (and consider-expansion?
                        (missing-larkc 8857)))
         (missing-larkc 30343))
-      (let ((input-args (formula-args formula))
-            (args (cyc-evaluate-args input-args))
-            (answer nil))
+      (let* ((input-args (formula-args formula))
+             (args (cyc-evaluate-args input-args))
+             (answer nil))
         (possibly-note-contextualized-evaluatable-relation relation)
         (if (possibly-cyc-api-function-spec-p evaluation-function)
             (progn

@@ -511,9 +511,9 @@ and permission notice:
     dnf-clause))
 
 (defun problem-in-equality-reasoning-domain? (problem)
-  (let ((query (problem-query problem))
-        (store (problem-store problem))
-        (equality-reasoning-domain (problem-store-equality-reasoning-domain store)))
+  (let* ((query (problem-query problem))
+         (store (problem-store problem))
+         (equality-reasoning-domain (problem-store-equality-reasoning-domain store)))
     (problem-query-in-equality-reasoning-domain? query equality-reasoning-domain)))
 
 

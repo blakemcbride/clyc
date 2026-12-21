@@ -52,9 +52,9 @@ and permission notice:
 ;; (defun removal-genlpreds-lookup-neg-iterator (asent) ...) -- active declareFunction, no body
 
 (defun removal-genlpreds-lookup-iterator (asent sense)
-  (let ((result nil)
-        (lookup-index (best-genlpreds-gaf-lookup-index asent sense))
-        (index-type (lookup-index-get-type lookup-index)))
+  (let* ((result nil)
+         (lookup-index (best-genlpreds-gaf-lookup-index asent sense))
+         (index-type (lookup-index-get-type lookup-index)))
     (let* ((*inference-literal* asent)
            (*relevant-pred-function* (determine-inference-genl-or-spec-pred-relevance sense))
            (*inference-sense* sense))
@@ -290,9 +290,9 @@ and permission notice:
 ;; (defun removal-genlinverse-lookup-neg-iterator (asent) ...) -- active declareFunction, no body
 
 (defun removal-genlinverse-lookup-iterator (asent sense)
-  (let ((result nil)
-        (lookup-index (best-genlinverse-gaf-lookup-index asent sense))
-        (index-type (lookup-index-get-type lookup-index)))
+  (let* ((result nil)
+         (lookup-index (best-genlinverse-gaf-lookup-index asent sense))
+         (index-type (lookup-index-get-type lookup-index)))
     (let ((*relevant-pred-function* (determine-inference-genl-or-spec-inverse-relevance sense))
           (*inference-literal* asent)
           (*inference-sense* sense))

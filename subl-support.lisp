@@ -224,10 +224,12 @@
            `((declare (ignore ,@params))))
        ,@body)))
 
-(declaim (inline check-type))
-(defun check-type (obj type-symbol)
+;; [Clyc] Was an inline function, which still evaluated its arguments, so calls
+;; such as (check-type id fixnum) read an unbound variable. A macro drops them.
+(defmacro check-type (obj type-symbol)
   "This is configured to be ignored in the LarKC version."
-  (declare (ignorable obj type-symbol)))
+  (declare (ignore obj type-symbol))
+  nil)
 
 (defun enforce-type (obj predicate)
   "The predicate is a symbol which names a unary function, as well as can be printed."
@@ -241,6 +243,56 @@
        (when ,exit-test
          (return result))
        (setf result (progn ,@body)))))
+
+;; [Clyc] SubL macros that the port still uses under their SubL names.
+(defmacro dosome ((var list exit-test) &body body)
+  `(csome (,var ,list ,exit-test) ,@body))
+
+(defmacro cdolist ((var list) &body body)
+  `(dolist (,var ,list) ,@body))
+
+(defmacro pif (test then else)
+  `(if ,test ,then ,else))
+
+(defmacro pwhen (test &body body)
+  `(when ,test ,@body))
+
+(defmacro cand (&rest forms)
+  `(and ,@forms))
+
+(defmacro ret (form)
+  "SubL's return statement. Only valid as the last form of a function body."
+  form)
+
+(defmacro do-hash-table ((key value table &key done) &body body)
+  (alexandria:with-gensyms (k v)
+    `(block nil
+       (maphash (lambda (,k ,v)
+                  ,@(when done `((when ,done (return nil))))
+                  (let ((,key ,k) (,value ,v))
+                    (declare (ignorable ,key ,value))
+                    ,@body))
+                ,table))))
+
+;; Dictionaries and dictionary-contents are plain hash tables in Clyc.
+(defmacro do-dictionary ((key value dictionary &optional done) &body body)
+  `(do-hash-table (,key ,value ,dictionary :done ,done) ,@body))
+
+(defmacro do-dictionary-contents ((key value contents &key done) &body body)
+  `(do-hash-table (,key ,value ,contents :done ,done) ,@body))
+
+(defun singletonp (list)
+  (and (consp list) (null (cdr list))))
+
+(defun memberp (item list &optional (test #'eql))
+  (and (member item list :test test) t))
+
+(defun last-char (string)
+  (char string (1- (length string))))
+
+(defun split-list (list n)
+  "Return the first N elements of LIST and the rest, as two values."
+  (values (subseq list 0 n) (nthcdr n list)))
 
 (defmacro push-last (val place)
   (alexandria:with-gensyms (new-cons list)

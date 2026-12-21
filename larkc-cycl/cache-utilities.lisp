@@ -142,6 +142,11 @@ Otherwise the operation is a NO-OP."
 (defgeneric cache-strategy-object-p (object)
   (:documentation "[Cyc] By default, nothing is a cache strategy object."))
 
+;; [Clyc] The default the docstring describes was missing.
+(defmethod cache-strategy-object-p (object)
+  (declare (ignore object))
+  nil)
+
 
 
 

@@ -932,12 +932,12 @@ in either MERGE-DNF or RULE-DNF.  Otherwise returns LITERAL."
               (expression-find-if #'hl-variable-not-mentioned-in-rule-dnf-but-mentioned-in-merge-dnf
                                   literal nil)))
         (when conflicting-hl-var
-          (let ((unique-hl-var
-                  ;; Likely generates a unique HL variable not in either DNF
-                  (missing-larkc 8860))
-                (new-literal
-                  ;; Likely substitutes conflicting-hl-var with unique-hl-var in literal
-                  (missing-larkc 29724)))
+          (let* ((unique-hl-var
+                   ;; Likely generates a unique HL variable not in either DNF
+                   (missing-larkc 8860))
+                 (new-literal
+                   ;; Likely substitutes conflicting-hl-var with unique-hl-var in literal
+                   (missing-larkc 29724)))
             (setf result (compute-pragmatic-literal-for-merge new-literal merge-dnf rule-dnf))))))
     result))
 

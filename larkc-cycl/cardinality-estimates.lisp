@@ -192,10 +192,10 @@ and permission notice:
         (total (make-symbol "TOTAL"))
         (sofar (make-symbol "SOFAR"))
         (link-var (make-symbol "LINK-VAR")))
-    `(let ((,message-var ,progress-message)
-           (,module-var ,module)
-           (,total (get-sbhl-module-size ,module-var))
-           (,sofar 0))
+    `(let* ((,message-var ,progress-message)
+            (,module-var ,module)
+            (,total (get-sbhl-module-size ,module-var))
+            (,sofar 0))
        (noting-percent-progress (,message-var)
          (do-sbhl-graph-links (,node-var ,link-var :module ,module-var
                                                    ,@(when done `(:done ,done)))
@@ -270,18 +270,18 @@ link between them."
 
 (defun update-spec-cardinality (spec genl)
   "[Cyc] Conservatively update the spec cardinality estimate due to SPEC GENL link."
-  (let ((spec-card (total-spec-cardinality spec))
-        (genl-card (total-spec-cardinality genl))
-        (conservative-new-genl-card (1+ spec-card)))
+  (let* ((spec-card (total-spec-cardinality spec))
+         (genl-card (total-spec-cardinality genl))
+         (conservative-new-genl-card (1+ spec-card)))
     (when (> conservative-new-genl-card genl-card)
       (set-total-spec-cardinality genl conservative-new-genl-card)))
   nil)
 
 (defun update-genl-cardinality (spec genl)
   "[Cyc] Conservatively update the genl cardinality estimate due to SPEC GENL link."
-  (let ((spec-card (total-genl-cardinality spec))
-        (genl-card (total-genl-cardinality genl))
-        (conservative-new-spec-card (1+ genl-card)))
+  (let* ((spec-card (total-genl-cardinality spec))
+         (genl-card (total-genl-cardinality genl))
+         (conservative-new-spec-card (1+ genl-card)))
     (when (> conservative-new-spec-card spec-card)
       (set-total-genl-cardinality spec conservative-new-spec-card)))
   nil)
@@ -294,9 +294,9 @@ link between them."
 
 (defun compute-generality-estimate (term)
   "[Cyc] Compute the generality estimate for TERM."
-  (let ((scale *generality-estimate-scale-factor*)
-        (numerator (* scale (use-cardinality term)))
-        (denominator (max (genl-cardinality term) 1)))
+  (let* ((scale *generality-estimate-scale-factor*)
+         (numerator (* scale (use-cardinality term)))
+         (denominator (max (genl-cardinality term) 1)))
     (values (truncate numerator denominator))))
 
 ;; (defun initialize-inference-test-cardinalities (arg1) ...) -- commented declareFunction (1 0), no body

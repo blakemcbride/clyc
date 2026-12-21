@@ -885,7 +885,7 @@ example: (map-formula-args #'el-var? '(#$isa ?X #$Dog . ?Z) t) => (#$isa T NIL .
   (when (el-formula-p formula)
     (let ((args (formula-args formula :include)))
       (if (consp args)
-          (let ((new-args (car args)))
+          (let ((new-args nil)) ; [Clyc] was (car args), which corrupted the result
             (do ((arg (car args) (car remaining-args))
                  (remaining-args (cdr args) (cdr remaining-args))
                  (argnum 1 (1+ argnum)))

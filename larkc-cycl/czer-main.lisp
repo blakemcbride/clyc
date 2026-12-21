@@ -1279,19 +1279,19 @@ Also finds the nart version of a non-atomic mt before returning it, if one exist
 
 (defun new-bound-vars (literal &optional (bound-vars nil))
   "[Cyc] Return updated bound vars after processing LITERAL."
-  (let ((vars (ordered-set-difference (literal-variables literal) bound-vars :test #'equal)))
+  (let ((vars (ordered-set-difference (literal-variables literal) bound-vars #'equal)))
     (if (singletonp vars)
         (append bound-vars vars)
         bound-vars)))
 
 (defun new-connected-vars (literal &optional (connected-vars nil))
   "[Cyc] Return updated connected vars after processing LITERAL."
-  (nconc (ordered-set-difference (literal-variables literal) connected-vars :test #'equal)
+  (nconc (ordered-set-difference (literal-variables literal) connected-vars #'equal)
          connected-vars))
 
 (defun unbound-vars (vars bound-vars)
   "[Cyc] Return the subset of VARS that are not bound in BOUND-VARS."
-  (let ((unbound (ordered-set-difference vars bound-vars :test #'equal)))
+  (let ((unbound (ordered-set-difference vars bound-vars #'equal)))
     (dolist (var vars)
       (when (unreified-skolem-term? var)
         (let ((unbound-p nil))
@@ -1361,10 +1361,10 @@ Also finds the nart version of a non-atomic mt before returning it, if one exist
 
 (defun left-weighted-score (symbols &optional (symbol (first symbols)))
   "[Cyc] Compute left-weighted score for SYMBOLS."
-  (let ((score 0)
-        (length (length symbols))
-        (weights (first-n (length symbols)
-                          (n-left-weighted-score-weights (length symbols) 10))))
+  (let* ((score 0)
+         (length (length symbols))
+         (weights (first-n (length symbols)
+                           (n-left-weighted-score-weights (length symbols) 10))))
     (dotimes (n length)
       (when (equal symbol (nth n symbols))
         (setf score (+ score (nth (- length n 1) weights)))))
@@ -1863,9 +1863,9 @@ Also finds the nart version of a non-atomic mt before returning it, if one exist
     (when (singletonp ans)
       (return-from new-alphabetically-minimal-literal-int (first ans)))
     (let* ((candidates-1 (last-resort-min-literals
-                          (ordered-set-difference literals ans :test #'equal)))
+                          (ordered-set-difference literals ans #'equal)))
            (candidates-2 (last-resort-min-literals
-                          (ordered-set-difference candidates literals :test #'equal)))
+                          (ordered-set-difference candidates literals #'equal)))
            (candidates-3 (last-resort-min-literals candidates)))
       (when (singletonp candidates-1)
         (return-from new-alphabetically-minimal-literal-int (first candidates-1)))
@@ -1986,10 +1986,10 @@ Also finds the nart version of a non-atomic mt before returning it, if one exist
   (let ((selected nil)
         (remaining nil))
     (setf selected (last-resort-min-literals-int literals))
-    (setf remaining (ordered-set-difference literals selected :test #'equal))
+    (setf remaining (ordered-set-difference literals selected #'equal))
     (loop until (or (singletonp selected) (null remaining)) do
       (setf selected (last-resort-min-literals-int remaining))
-      (setf remaining (ordered-set-difference remaining selected :test #'equal)))
+      (setf remaining (ordered-set-difference remaining selected #'equal)))
     (cond
       (selected selected)
       (remaining remaining)

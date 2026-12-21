@@ -459,7 +459,7 @@ Assumes *inference-czer-fixed-vars-table* is bound."
 
 (defun inference-update-fixed-vars-table (new-uniquely-constrained-literals)
   "[Cyc] Assumes *inference-czer-fixed-vars-table* is bound"
-  (dolist (var (tree-gather new-uniquely-constrained-literals #'variable-p :test #'eq))
+  (dolist (var (tree-gather new-uniquely-constrained-literals #'variable-p #'eq))
     (when (non-fixed-variable-p var)
       (setf *inference-czer-fixed-vars-table*
             (alist-enter *inference-czer-fixed-vars-table* var *inference-czer-next-fixed-var-id* #'eq))

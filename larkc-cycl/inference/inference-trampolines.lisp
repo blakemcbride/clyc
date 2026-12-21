@@ -156,12 +156,12 @@ and permission notice:
   "[Cyc] Return two values: a list of all proper specPreds of PRED with a relevant
 predicate rule index wrt sense SENSE, and the total accumulated number of rules
 indexed via the axiom index for all proper specPreds of PRED."
-  (let ((result nil)
-        (cost 0)
-        (node-var pred)
-        (deck-type :queue)
-        (recur-deck (create-deck deck-type))
-        (node-and-predicate-mode nil))
+  (let* ((result nil)
+         (cost 0)
+         (node-var pred)
+         (deck-type :queue)
+         (recur-deck (create-deck deck-type))
+         (node-and-predicate-mode nil))
     (let ((*sbhl-space* (get-sbhl-marking-space)))
       (let ((tv-var nil))
         (let* ((*sbhl-tv* (if tv-var tv-var (get-sbhl-true-tv)))

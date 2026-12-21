@@ -75,9 +75,9 @@ and permission notice:
 
 (defun removal-nat-argument-lookup-cost (asent &optional sense)
   (declare (ignore sense))
-  (let ((fort (atomic-sentence-arg3 asent))
-        (argnum (atomic-sentence-arg2 asent))
-        (function? (function? fort)))
+  (let* ((fort (atomic-sentence-arg3 asent))
+         (argnum (atomic-sentence-arg2 asent))
+         (function? (function? fort)))
     (cond ((variable-p argnum)
            (if function?
                (+ (num-nart-arg-index fort)
@@ -93,9 +93,9 @@ and permission notice:
 
 (defun removal-nat-argument-lookup-expand (asent &optional sense)
   (declare (ignore sense))
-  (let ((fort (atomic-sentence-arg3 asent))
-        (argnum (atomic-sentence-arg2 asent))
-        (function? (function? fort)))
+  (let* ((fort (atomic-sentence-arg3 asent))
+         (argnum (atomic-sentence-arg2 asent))
+         (function? (function? fort)))
     (let ((*inference-literal* asent))
       (when function?
         (when (or (variable-p argnum)

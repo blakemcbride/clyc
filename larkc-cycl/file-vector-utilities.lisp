@@ -107,10 +107,13 @@ Returns the value retrieved under the KEY or NOT-FOUDN if not present."
                              (position-file-vector file-vector index)
                              (file-vector-backed-map-read-value data-stream))))
              (set-file-vector-reference-referenced-object datum payload)
-             (let ((potential-loser (cache-strategy-track cache-strategy key)))
-               (unless (eq potential-loser key)
-                 (missing-larkc 6234)))
-             (cache-strategy-note-cache-miss cache-strategy)
+             ;; [Clyc] CACHE-STRATEGY may be a symbol such as :DONT-CACHE (see the
+             ;; docstring), in which case there is nothing to track.
+             (when (cache-strategy-p cache-strategy)
+               (let ((potential-loser (cache-strategy-track cache-strategy key)))
+                 (unless (eq potential-loser key)
+                   (missing-larkc 6234)))
+               (cache-strategy-note-cache-miss cache-strategy))
              payload))
 
           (t (error "Invalid state transition: ~A is neither present, nor deleted nor swapped out." datum)))

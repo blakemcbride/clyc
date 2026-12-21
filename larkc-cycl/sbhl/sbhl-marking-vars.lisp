@@ -85,6 +85,13 @@ and permission notice:
   (and resourcing-p
        *resourced-sbhl-marking-spaces*))
 
+;; [Clyc] Stripped in LarKC. RECONSTRUCTED from its callers: keep the limit
+;; already in force when resourcing is under way, otherwise use NUM.
+(defun determine-resource-limit (already-resourcing-p num)
+  (if already-resourcing-p
+      *resourced-sbhl-marking-space-limit*
+      num))
+
 (defparameter *within-new-sbhl-marking-space-resource* nil)
 
 (defun new-sbhl-marking-space-resource (&optional num)

@@ -128,8 +128,12 @@ infrastructure relevant to the policy.
 @return the policy"
   (let* ((predicate (get-sbhl-caching-policy-link-predicate policy))
          (module (get-sbhl-module predicate)))
-    (swap-out-all-pristine-graph-links module)
-    (implement-sbhl-caching-policy policy)))
+    ;; [Clyc] A KB dump can carry a policy for a module this engine lacks (the
+    ;; SBHL time modules were stripped in LarKC). Skip those.
+    (when (sbhl-module-p module)
+      (swap-out-all-pristine-graph-links module)
+      (implement-sbhl-caching-policy policy))
+    policy))
 
 (defun implement-sbhl-caching-policy (policy)
   "[Cyc] Apply the policy to the current caching infrastructure for the

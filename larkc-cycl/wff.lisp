@@ -651,9 +651,9 @@ of the non-atomic sentence NASENT are semantically well-formed."
 
 (defun mal-fixed-arity? (formula)
   "[Cyc] Does FORMULA, with fixed-arity relation arg0, comply with applicable arity constraints?"
-  (let ((relation (reify-when-closed-naut (formula-arg0 formula)))
-        (v-arity (arity relation))
-        (mal? nil))
+  (let* ((relation (reify-when-closed-naut (formula-arg0 formula)))
+         (v-arity (arity relation))
+         (mal? nil))
     (cond
       ((null v-arity)
        (unless (and *relax-type-restrictions-for-nats*

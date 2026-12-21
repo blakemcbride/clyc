@@ -66,3 +66,7 @@ and permission notice:
 
 (defun nart-index (nart)
   (lookup-kb-object-content *nart-index-manager* (n-id nart)))
+
+(defun cached-nart-index-count ()
+  "[Clyc] Return the number of NART indices whose content is cached in memory."
+  (cached-kb-object-count *nart-index-manager*))

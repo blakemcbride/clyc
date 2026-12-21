@@ -462,11 +462,11 @@ there is at least one other root problem in the store."
 
 (defun matching-subclause-specs (dnf-clause other-dnf-clause)
   "[Cyc] Returns the subclause specs which, if applied to DNF-CLAUSE, would allow it to unify with OTHER-DNF-CLAUSE."
-  (let ((subclause-specs nil)
-        (pos-lits (pos-lits dnf-clause))
-        (neg-lits (neg-lits dnf-clause))
-        (other-pos-lits (pos-lits other-dnf-clause))
-        (other-neg-lits (neg-lits other-dnf-clause)))
+  (let* ((subclause-specs nil)
+         (pos-lits (pos-lits dnf-clause))
+         (neg-lits (neg-lits dnf-clause))
+         (other-pos-lits (pos-lits other-dnf-clause))
+         (other-neg-lits (neg-lits other-dnf-clause)))
     (when (and (greater-or-same-length-p pos-lits other-pos-lits)
                (greater-or-same-length-p neg-lits other-neg-lits)
                (or (greater-length-p pos-lits other-pos-lits)
@@ -900,10 +900,10 @@ to JOIN-ORDERED-LINK."
 
 (defun bubble-up-proof-to-join-ordered-link-int (trigger-subproof variable-map
                                                  join-ordered-link trigger-is-focal?)
-  (let ((proofs nil)
-        (trigger-proof-bindings (proof-bindings trigger-subproof))
-        (sibling-proof-bindings (compute-sibling-proof-bindings
-                                 trigger-proof-bindings join-ordered-link trigger-is-focal?)))
+  (let* ((proofs nil)
+         (trigger-proof-bindings (proof-bindings trigger-subproof))
+         (sibling-proof-bindings (compute-sibling-proof-bindings
+                                  trigger-proof-bindings join-ordered-link trigger-is-focal?)))
     (let ((sibling-proofs
             (remove-if-not #'proof-proven?
                            (join-ordered-link-sibling-proofs-lookup

@@ -164,7 +164,8 @@ and permission notice:
            (swap-out-all-pristine-kb-objects)
            (enforce-standard-kb-sbhl-caching-policies directory-path)
            (kb-load-gc-checkpoint)))
-        (setf load-time (/ (- (get-internal-real-time) time-var) internal-time-units-per-second))
+        ;; [Clyc] ROUND, because the elapsed-time printer wants whole seconds.
+        (setf load-time (round (- (get-internal-real-time) time-var) internal-time-units-per-second))
         (when *dump-verbose*
           (format t "~&~%;;; Load of KB ~A completed (~A) at ~A~%"
                   (kb-loaded) (elapsed-time-abbreviation-string load-time) (timestring))

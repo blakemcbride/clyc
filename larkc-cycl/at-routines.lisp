@@ -166,10 +166,10 @@ allow-escape-quote-when-quote-predicate + with-sbhl-resourced-marking-spaces dan
 ;; commented declareFunction, but body present in Java
 (defun arg-isa-violation (reln arg argnum col constraint-details)
   "[Cyc] Construct a single arg-isa violation."
-  (let ((mt *mt*)
-        (module (if (admitting-defns? col mt)
-                    :mal-arg-wrt-col-defn
-                    :mal-arg-wrt-arg-isa)))
+  (let* ((mt *mt*)
+         (module (if (admitting-defns? col mt)
+                     :mal-arg-wrt-col-defn
+                     :mal-arg-wrt-arg-isa)))
     (arg-isa-violation-int reln arg argnum col constraint-details module)))
 
 ;; commented declareFunction, but body present in Java

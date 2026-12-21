@@ -1023,8 +1023,8 @@ and permission notice:
 ;; (defun set-inference-proof-watermark (inference watermark) ...) -- active declareFunction, no body
 
 (defun compute-inference-pad-internal-real-time (inference)
-  (let ((pad-probability (inference-probably-approximately-done inference))
-        (pad-seconds (probably-approximately-done-cutoff-time pad-probability)))
+  (let* ((pad-probability (inference-probably-approximately-done inference))
+         (pad-seconds (probably-approximately-done-cutoff-time pad-probability)))
     (if (positive-infinity-p pad-seconds)
         (positive-infinity)
         (let* ((pad-seconds-remaining (- pad-seconds (inference-cumulative-time inference)))
