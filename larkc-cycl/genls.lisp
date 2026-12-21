@@ -137,8 +137,20 @@ and permission notice:
             (collection? spec))
     (or (sbhl-non-justifying-predicate-relation-p
          (get-sbhl-module #$genls) spec genl mt tv)
+        ;; [Clyc] Was stripped (5056): the genls of a function term. Written
+        ;; from #$resultGenl: the term is a spec of what its function's
+        ;; results are specs of. The argument-dependent result predicates
+        ;; are not handled.
         (when (cycl-nat-p spec)
-          (missing-larkc 5056)))))
+          (let ((functor (nat-functor (if (nart-p spec) (nart-hl-formula spec) spec))))
+            (and (fort-p functor)
+                 (some (lambda (col)
+                         (and (fort-p col)
+                              (or (eq col genl)
+                                  (sbhl-non-justifying-predicate-relation-p
+                                   (get-sbhl-module #$genls) col genl mt tv))))
+                       (pred-values-in-relevant-mts functor #$resultGenl mt))
+                 t))))))
 
 (defun genls? (spec genl &optional mt tv)
   "[Cyc] Is collection GENL a genl of SPEC?

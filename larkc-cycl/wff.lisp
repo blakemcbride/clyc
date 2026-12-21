@@ -387,8 +387,8 @@ Returning NIL does not mean that SENTENCE is ill-formed."
           (unless (or *within-function?* *within-predicate?*)
             (when (and unwrapped-mt (not-assertible-mt? unwrapped-mt))
               (setf unassertible? t)
-              ;; missing-larkc 8084 — likely note-wff-violation for :restricted-mt-assertion
-              (missing-larkc 8084))))))
+              ;; [Clyc] was stripped (8084); the note's shape is an assumption
+              (note-wff-violation (list :restricted-mt-assertion unwrapped-mt)))))))
     (unless (wff-done? (not unassertible?))
       (unless (or *appraising-disjunct?*
                   *within-function?*

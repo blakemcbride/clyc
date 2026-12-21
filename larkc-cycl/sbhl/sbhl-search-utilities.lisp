@@ -432,8 +432,8 @@ calls set-sbhl-boolean-goal-conditions."
   (let ((add-unmarked-node-test (get-sbhl-search-add-unmarked-node-test))
         (apply-fn? t))
     (when add-unmarked-node-test
-      ;; missing-larkc 2316 — apply-sbhl-add-unmarked-node-test
-      (setf apply-fn? (missing-larkc 2316)))
+      ;; [Clyc] was stripped (2316): apply-sbhl-add-unmarked-node-test
+      (setf apply-fn? (apply-sbhl-add-node-test add-unmarked-node-test node)))
     (when apply-fn?
       (case fn
         (sbhl-push-onto-result

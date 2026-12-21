@@ -124,9 +124,31 @@ and permission notice:
        (set-sbhl-marking-state node *sbhl-genl-preds-and-genl-inverse-marking* space))))
   nil)
 
-;; (defun sbhl-predicate-unmarking-fn (arg1 &optional arg2) ...) -- commented declareFunction, no body
-;; (defun genl-preds-unmarking-fn (arg1 &optional arg2) ...) -- commented declareFunction, no body
-;; (defun genl-inverse-unmarking-fn (arg1 &optional arg2) ...) -- commented declareFunction, no body
+;; [Clyc] The three unmarking functions had no bodies in LarKC. They undo the
+;; marking functions above: one mode's mark is taken off, the other's is kept.
+(defun sbhl-predicate-unmarking-fn (node &optional (space *sbhl-space*))
+  (if (genl-inverse-mode-p)
+      (genl-inverse-unmarking-fn node space)
+      (genl-preds-unmarking-fn node space))
+  nil)
+
+(defun genl-preds-unmarking-fn (node &optional (space *sbhl-space*))
+  (let ((current-marking (sbhl-marked-with node space)))
+    (cond
+      ((eq current-marking *sbhl-genl-preds-marking*)
+       (remhash node space))
+      ((eq current-marking *sbhl-genl-preds-and-genl-inverse-marking*)
+       (set-sbhl-marking-state node *sbhl-genl-inverse-marking* space))))
+  nil)
+
+(defun genl-inverse-unmarking-fn (node &optional (space *sbhl-space*))
+  (let ((current-marking (sbhl-marked-with node space)))
+    (cond
+      ((eq current-marking *sbhl-genl-inverse-marking*)
+       (remhash node space))
+      ((eq current-marking *sbhl-genl-preds-and-genl-inverse-marking*)
+       (set-sbhl-marking-state node *sbhl-genl-preds-marking* space))))
+  nil)
 ;; (defun sbhl-mark-node-in-precompute-space (arg1) ...) -- commented declareFunction, no body
 ;; (defun sbhl-node-marked-precompute-goal-p (arg1) ...) -- commented declareFunction, no body
 ;; (defun set-sbhl-boolean-precompute-goal-conditions (arg1) ...) -- commented declareFunction, no body

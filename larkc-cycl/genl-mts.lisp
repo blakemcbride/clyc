@@ -133,6 +133,13 @@ and permission notice:
 ;; $sym17 = CDOLIST — expansion operator
 ;; $sym11 = ALL-BASE-MTS — called to get base mts
 ;; $sym18 = WITH-MT — wraps body in mt context
+;; [Clyc] The cached function ALL-BASE-MTS is stripped, but its clearing
+;; function is still called when a microtheory link changes. There is no cache
+;; of its own to clear; the microtheory relevance cache is cleared.
+(defun clear-all-base-mts ()
+  (clear-mt-relevance-cache)
+  nil)
+
 (defmacro do-base-mts (mt &body body)
   "[Cyc] Execute BODY in the context of each base mt of MT."
   (let ((base-mt (make-symbol "BASE-MT")))

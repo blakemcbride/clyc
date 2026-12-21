@@ -67,6 +67,10 @@ allow-escape-quote-when-quote-predicate + with-sbhl-resourced-marking-spaces dan
 
 ;;; Functions in declare section order
 
+;;; [Clyc] In this file 25 calls that recorded a violation were stripped
+;;; (11260 to 11289). Each is now (note-at-violation (list <check> reln argnum
+;;; arg)), where <check> names the function; the shape of the note is an assumption.
+
 (defun mal-arg-isa? (reln arg argnum)
   "[Cyc] Do the arg-isa collections applicable to arg number ARGNUM of relation RELN include ARG?"
   (when *at-check-arg-isa?*
@@ -95,9 +99,9 @@ allow-escape-quote-when-quote-predicate + with-sbhl-resourced-marking-spaces dan
                               (when (not (defns-admit? col arg))
                                 (when *noting-at-violations?*
                                   ;; missing-larkc 11260 likely calls note-at-violations with arg-isa-violations
-                                  (missing-larkc 11260)
+                                  (note-at-violation (list :mal-arg-isa reln argnum arg))
                                   ;; missing-larkc 11261 likely calls note-at-violations with wff-violations
-                                  (missing-larkc 11261))
+                                  (note-at-violation (list :mal-arg-isa reln argnum arg)))
                                 (setf result t)
                                 (setf done? (at-finished? result)))))))
                       (unless done?
@@ -107,9 +111,9 @@ allow-escape-quote-when-quote-predicate + with-sbhl-resourced-marking-spaces dan
                             (when (not (has-type? arg col))
                               (when *noting-at-violations?*
                                 ;; missing-larkc 11262 likely calls note-at-violations with arg-isa-violations
-                                (missing-larkc 11262)
+                                (note-at-violation (list :mal-arg-isa reln argnum arg))
                                 ;; missing-larkc 11263 likely calls note-at-violations with wff-violations
-                                (missing-larkc 11263))
+                                (note-at-violation (list :mal-arg-isa reln argnum arg)))
                               (setf result t)
                               (setf done? (at-finished? result)))))))))))
             ;; Non-Quote branch
@@ -226,7 +230,7 @@ allow-escape-quote-when-quote-predicate + with-sbhl-resourced-marking-spaces dan
                                 ((any-disjoint-with? isa-collections arg-isa)
                                  (when *noting-at-violations?*
                                    ;; missing-larkc 11268 likely notes arg-not-isa-disjoint violations
-                                   (missing-larkc 11268))
+                                   (note-at-violation (list :mal-arg-not-isa-disjoint reln argnum arg)))
                                  (setf result t)
                                  (setf done? (at-finished? result)))
                                 ((and (eq :naut *at-arg-type*)
@@ -234,9 +238,9 @@ allow-escape-quote-when-quote-predicate + with-sbhl-resourced-marking-spaces dan
                                 ((defns-reject? arg-isa arg)
                                  (when *noting-at-violations?*
                                    ;; missing-larkc 11269 likely notes defn-reject violations
-                                   (missing-larkc 11269)
+                                   (note-at-violation (list :mal-arg-not-isa-disjoint reln argnum arg))
                                    ;; missing-larkc 11270 likely notes wff-violations
-                                   (missing-larkc 11270))
+                                   (note-at-violation (list :mal-arg-not-isa-disjoint reln argnum arg)))
                                  (setf result t)
                                  (setf done? (at-finished? result)))))))))))))
             ;; Non-Quote branch
@@ -257,7 +261,7 @@ allow-escape-quote-when-quote-predicate + with-sbhl-resourced-marking-spaces dan
                               ((any-disjoint-with? isa-collections arg-isa)
                                (when *noting-at-violations?*
                                  ;; missing-larkc 11271 likely notes arg-not-isa-disjoint violations
-                                 (missing-larkc 11271))
+                                 (note-at-violation (list :mal-arg-not-isa-disjoint reln argnum arg)))
                                (setf result t)
                                (setf done? (at-finished? result)))
                               ((and (eq :naut *at-arg-type*)
@@ -265,9 +269,9 @@ allow-escape-quote-when-quote-predicate + with-sbhl-resourced-marking-spaces dan
                               ((defns-reject? arg-isa arg)
                                (when *noting-at-violations?*
                                  ;; missing-larkc 11272 likely notes defn-reject violations
-                                 (missing-larkc 11272)
+                                 (note-at-violation (list :mal-arg-not-isa-disjoint reln argnum arg))
                                  ;; missing-larkc 11273 likely notes wff-violations
-                                 (missing-larkc 11273))
+                                 (note-at-violation (list :mal-arg-not-isa-disjoint reln argnum arg)))
                                (setf result t)
                                (setf done? (at-finished? result))))))))))))))
       result)))
@@ -297,9 +301,9 @@ allow-escape-quote-when-quote-predicate + with-sbhl-resourced-marking-spaces dan
                           (when (not (quoted-has-type? arg col))
                             (when *noting-at-violations?*
                               ;; missing-larkc 11274 likely notes arg-quoted-isa violations
-                              (missing-larkc 11274)
+                              (note-at-violation (list :mal-arg-quoted-isa reln argnum arg))
                               ;; missing-larkc 11275 likely notes wff-violations
-                              (missing-larkc 11275))
+                              (note-at-violation (list :mal-arg-quoted-isa reln argnum arg)))
                             (setf result t)
                             (setf done? (at-finished? result))))))))))
             ;; Non-Quote branch
@@ -316,9 +320,9 @@ allow-escape-quote-when-quote-predicate + with-sbhl-resourced-marking-spaces dan
                         (when (not (quoted-has-type? arg col))
                           (when *noting-at-violations?*
                             ;; missing-larkc 11276 likely notes arg-quoted-isa violations
-                            (missing-larkc 11276)
+                            (note-at-violation (list :mal-arg-quoted-isa reln argnum arg))
                             ;; missing-larkc 11277 likely notes wff-violations
-                            (missing-larkc 11277))
+                            (note-at-violation (list :mal-arg-quoted-isa reln argnum arg)))
                           (setf result t)
                           (setf done? (at-finished? result)))))))))))
       result)))
@@ -357,7 +361,7 @@ allow-escape-quote-when-quote-predicate + with-sbhl-resourced-marking-spaces dan
                                 ((any-disjoint-with? quoted-isa-collections arg-quoted-isa)
                                  (when *noting-at-violations?*
                                    ;; missing-larkc 11278 likely notes arg-not-quoted-isa-disjoint violations
-                                   (missing-larkc 11278))
+                                   (note-at-violation (list :mal-arg-not-quoted-isa-disjoint reln argnum arg)))
                                  (setf result t)
                                  (setf done? (at-finished? result)))
                                 ((and (eq :naut *at-arg-type*)
@@ -366,9 +370,9 @@ allow-escape-quote-when-quote-predicate + with-sbhl-resourced-marking-spaces dan
                                 ((missing-larkc 5427)
                                  (when *noting-at-violations?*
                                    ;; missing-larkc 11279 likely notes quoted-defn-reject violations
-                                   (missing-larkc 11279)
+                                   (note-at-violation (list :mal-arg-not-quoted-isa-disjoint reln argnum arg))
                                    ;; missing-larkc 11280 likely notes wff-violations
-                                   (missing-larkc 11280))
+                                   (note-at-violation (list :mal-arg-not-quoted-isa-disjoint reln argnum arg)))
                                  (setf result t)
                                  (setf done? (at-finished? result)))))))))))))
             ;; Non-Quote branch
@@ -394,7 +398,7 @@ allow-escape-quote-when-quote-predicate + with-sbhl-resourced-marking-spaces dan
                               ((any-disjoint-with? quoted-isa-collections arg-quoted-isa)
                                (when *noting-at-violations?*
                                  ;; missing-larkc 11281 likely notes arg-not-quoted-isa-disjoint violations
-                                 (missing-larkc 11281))
+                                 (note-at-violation (list :mal-arg-not-quoted-isa-disjoint reln argnum arg)))
                                (setf result t)
                                (setf done? (at-finished? result)))
                               ((and (eq :naut *at-arg-type*)
@@ -403,9 +407,9 @@ allow-escape-quote-when-quote-predicate + with-sbhl-resourced-marking-spaces dan
                               ((missing-larkc 5428)
                                (when *noting-at-violations?*
                                  ;; missing-larkc 11282 likely notes quoted-defn-reject violations
-                                 (missing-larkc 11282)
+                                 (note-at-violation (list :mal-arg-not-quoted-isa-disjoint reln argnum arg))
                                  ;; missing-larkc 11283 likely notes wff-violations
-                                 (missing-larkc 11283))
+                                 (note-at-violation (list :mal-arg-not-quoted-isa-disjoint reln argnum arg)))
                                (setf result t)
                                (setf done? (at-finished? result))))))))))))))
       result)))
@@ -437,7 +441,7 @@ allow-escape-quote-when-quote-predicate + with-sbhl-resourced-marking-spaces dan
                             (when (not (genl? arg col))
                               (when *noting-at-violations?*
                                 ;; missing-larkc 11284 likely notes arg-genl violations
-                                (missing-larkc 11284))
+                                (note-at-violation (list :mal-arg-genls reln argnum arg)))
                               (setf result t)
                               (setf done? (at-finished? result)))))))
                     (setf result nil)))))
@@ -512,7 +516,7 @@ allow-escape-quote-when-quote-predicate + with-sbhl-resourced-marking-spaces dan
                               (when (any-disjoint-with? genl-collections arg-genl)
                                 (when *noting-at-violations?*
                                   ;; missing-larkc 11286 likely notes arg-not-genl-disjoint violations
-                                  (missing-larkc 11286))
+                                  (note-at-violation (list :mal-arg-not-genls-disjoint reln argnum arg)))
                                 (setf result t)
                                 (setf done? (at-finished? result))))))))))))
             ;; Non-Quote branch
@@ -531,7 +535,7 @@ allow-escape-quote-when-quote-predicate + with-sbhl-resourced-marking-spaces dan
                             (when (any-disjoint-with? genl-collections arg-genl)
                               (when *noting-at-violations?*
                                 ;; missing-larkc 11287 likely notes arg-not-genl-disjoint violations
-                                (missing-larkc 11287))
+                                (note-at-violation (list :mal-arg-not-genls-disjoint reln argnum arg)))
                               (setf result t)
                               (setf done? (at-finished? result)))))))))))))
       result)))
@@ -561,7 +565,7 @@ allow-escape-quote-when-quote-predicate + with-sbhl-resourced-marking-spaces dan
                           (when (not (memoized-format-ok? format *at-formula* argnum *mt*))
                             (when *noting-at-violations?*
                               ;; missing-larkc 11288 likely notes arg-format violations
-                              (missing-larkc 11288))
+                              (note-at-violation (list :mal-arg-format reln argnum arg)))
                             (setf result t)
                             (setf done? (at-finished? result))))))))))
             ;; Non-Quote branch
@@ -579,7 +583,7 @@ allow-escape-quote-when-quote-predicate + with-sbhl-resourced-marking-spaces dan
                         (when (not (memoized-format-ok? format *at-formula* argnum *mt*))
                           (when *noting-at-violations?*
                             ;; missing-larkc 11289 likely notes arg-format violations
-                            (missing-larkc 11289))
+                            (note-at-violation (list :mal-arg-format reln argnum arg)))
                           (setf result t)
                           (setf done? (at-finished? result)))))))))))
       result)))

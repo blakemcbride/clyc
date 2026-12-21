@@ -50,9 +50,8 @@ and permission notice:
   (and (rule-assertion? rule)
        (assertion-has-meta-assertions? rule)
        (or (plusp (num-gaf-arg-index rule 2 #$abnormal))
-           ;; Likely checks num-gaf-arg-index with a different predicate — evidence:
-           ;; parallel structure with the first check above.
-           (plusp (missing-larkc 12775))
+           ;; [Clyc] A second count, of a predicate that cannot be told
+           ;; from what is left, was stripped here (12775).
            (and (abnormality-except-support-enabled?)
                 (excepted-assertion? rule)))))
 
@@ -62,15 +61,28 @@ in problem-store STORE under the assumptions of TRANSFORMATION-MT."
   (when (rule-has-exceptions? rule)
     (let ((bound-values-to-check (mapcar #'variable-binding-value
                                          (canonicalize-proof-bindings rule-bindings))))
-      ;; Likely performs the abnormality check query using bound-values-to-check,
-      ;; store, rule, and transformation-mt — evidence: all four arguments are available
-      ;; and bound-values-to-check is computed for use in the query.
-      (missing-larkc 35171))))
+      (abnormality-check-internal store rule bound-values-to-check transformation-mt)))) ; [Clyc] was stripped (35171)
 
 (defvar *abnormality-transformation-depth* 1)
 
-;; (defun abnormality-check-internal (store rule bound-values-to-check transformation-mt) ...) -- active declareFunction, no body
-;; (defun abnormality-check-sentence (rule bound-values-to-check) ...) -- active declareFunction, no body
+;; [Clyc] The two functions below had no bodies in LarKC. NEW, and simpler than
+;; the original must have been: the bindings are abnormal when
+;; (#$abnormal (#$TheList <values>) <rule>) can be proved in the microtheory,
+;; with *ABNORMALITY-TRANSFORMATION-DEPTH* rule steps. The query does not share
+;; the caller's problem store, and no check is made that the proof avoids the
+;; rule being tested.
+(defun abnormality-check-sentence (rule bound-values-to-check)
+  (list #$abnormal (cons #$TheList (copy-list bound-values-to-check)) rule))
+
+(defun abnormality-check-internal (store rule bound-values-to-check transformation-mt)
+  (declare (ignore store))
+  (let ((*abnormality-checking-enabled* nil))
+    (and (ignore-errors
+          (new-cyc-query (abnormality-check-sentence rule bound-values-to-check)
+                         transformation-mt
+                         (list :max-transformation-depth *abnormality-transformation-depth*
+                               :max-number 1)))
+         t)))
 ;; (defun abnormality-check-query-properties (store) ...) -- active declareFunction, no body
 ;; (defun abnormality-query-used-illegal-proof? (query-results rule) ...) -- active declareFunction, no body
 ;; (defun abnormality-justification-used-illegal-proof? (justification rule) ...) -- active declareFunction, no body
@@ -90,7 +102,10 @@ just returns a nice, simple boolean."
             (bound-values-to-check nil))
         ;; Likely retrieves the rule's node variables — evidence: the result is used
         ;; as the basis for substitution of trigger and inference bindings.
-        (setf rule-variables (missing-larkc 31007))
+        ;; [Clyc] was stripped (31007): the rule's HL variables, in id order
+        (setf rule-variables
+              (sort (copy-list (expression-gather (assertion-cnf rule) #'variable-p nil #'eq))
+                    #'< :key #'variable-id))
         (setf bound-values-to-check rule-variables)
         (setf bound-values-to-check (nsublis trigger-bindings bound-values-to-check))
         (setf bound-values-to-check (nsublis inference-bindings bound-values-to-check))
@@ -99,10 +114,10 @@ just returns a nice, simple boolean."
                   "Abnormality checker doesn't have all bindings for ~S" rule)
           (return-from forward-abnormality-check nil))
         (let ((*within-forward-inference?* nil))
-          ;; Likely performs the abnormality check and signals if abnormal —
-          ;; evidence: 35173 checks abnormality, 35175 signals the rejection.
-          (when (missing-larkc 35173)
-            (missing-larkc 35175))))))
+          ;; [Clyc] Both calls were stripped (35173, 35175). The catcher is
+          ;; FORWARD-BINDINGS-ABNORMAL?, which returns the thrown value.
+          (when (abnormality-check-internal nil rule bound-values-to-check propagation-mt)
+            (throw :inference-rejected t))))))
   nil)
 
 ;; (defun signal-abnormal (rule bound-values-to-check) ...) -- active declareFunction, no body

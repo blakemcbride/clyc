@@ -514,9 +514,10 @@ NIL means that the current second is to be used.")
                      ;; no-op: deduced argument with no canon versions
                      )
                     ((null canon-versions)
-                     ;; missing-larkc 11160 likely returns an error about the sentence
-                     ;; not being well-formed for unassertion
-                     (signal-fi-error (missing-larkc 11160)))
+                     ;; [Clyc] The error description was stripped (11160).
+                     (signal-fi-error (list :formula-not-in-kb
+                                            "Sentence ~%  ~S ~%in ~S is not in the KB."
+                                            sentence mt)))
                     ((eq canon-versions #$True)
                      (signal-fi-error (list :tautology "Sentence ~%  ~S ~%in ~S was a tautology." sentence mt)))
                     ((eq canon-versions #$False)

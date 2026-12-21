@@ -288,9 +288,11 @@ and permission notice:
 
                   (t (push support-set support-sets)))))))
         (when support-sets
-          (let ((candidate-kb-hl-supports (if (singleton? support-sets)
-                                              (car support-sets)
-                                              (set-intersection support-sets #'eq)))
+          ;; [Clyc] The sets can be in any of the set-contents forms, so the
+          ;; intersection is taken over their element lists.
+          (let ((candidate-kb-hl-supports
+                  (reduce (lambda (a b) (intersection a b :test #'eq))
+                          (mapcar #'set-contents-element-list support-sets)))
                 (kb-hl-support nil))
             (do-set (candidate-kb-hl-support candidate-kb-hl-supports kb-hl-support)
               (let ((candidate-sentence (kb-hl-support-sentence candidate-kb-hl-support)))
@@ -352,9 +354,8 @@ and permission notice:
               (dolist (term indexed-terms)
                 ;; TODO - this probably can be optimized because the hashtable is edited in place and doesn't need to be setf'd back like alists do.
                 ;; [Clyc] A term with no supports yet has no set; SET-ADD needs one.
-                (let ((supports (or (gethash term term-index)
-                                    (setf (gethash term term-index) (new-set #'eq)))))
-                  (set-add kb-hl-support supports))))))))))
+                (setf (gethash term term-index)
+                      (set-contents-add kb-hl-support (gethash term term-index) #'eq))))))))))
 
 (defun unindex-kb-hl-support (kb-hl-support &optional robust?)
   (if robust?
@@ -373,10 +374,10 @@ and permission notice:
                   (term-index (gethash tv tv-index))
                   (indexed-terms (kb-hl-support-index-indexed-terms sentence)))
         (dolist (term indexed-terms)
-          (when-let ((supports (gethash term term-index)))
-            (set-remove kb-hl-support supports)
+          (let ((supports (set-contents-delete kb-hl-support (gethash term term-index) #'eq)))
+            (setf (gethash term term-index) supports)
             ;; TODO - the ordering of this cleanup seems to be necessarily trickle-up, while the original did the testing unconditionally.
-            (when (set-empty? supports)
+            (when (set-contents-empty? supports)
               (remhash term term-index)
               (when (hash-table-empty-p term-index)
                 (remhash tv tv-index)

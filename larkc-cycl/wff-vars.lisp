@@ -44,7 +44,10 @@ and permission notice:
 (defparameter *wff-properties* nil
   "[Cyc] Dynamically bound to the user-specified WFF properties.")
 
-(defparameter *wff-mode* :strict
+;; [Clyc] LarKC's default is :STRICT. The OpenCyc 4.0 server behaves as :LENIENT
+;; (it accepts (#$genlMt-Vocabulary #$BiologyMt #$UniverseDataMt) though
+;; #$UniverseDataMt is not a #$VocabularyMicrotheory), so that is the default here.
+(defparameter *wff-mode* :lenient
   "[Cyc] The primary way WFF will handle constraints.
 :STRICT -- WFF rejects sentences if they do not provably meet arg constraints. Colloquially known as 'bitchy gatekeeper' mode.
 :LENIENT -- WFF rejects sentences if they are disjoint with arg constraints, but does not add the provable consequences to the KB.")
@@ -196,7 +199,7 @@ and permission notice:
 
 ;; Setup phase — register WFF properties into *wff-properties-table*
 
-(note-wff-property :wff-mode '*wff-mode* :strict)
+(note-wff-property :wff-mode '*wff-mode* :lenient)
 (note-wff-property :debug? '*wff-debug?* nil)
 (note-wff-property :validate-constants? '*validate-constants?* t)
 (note-wff-property :recognize-variables? '*recognize-variables?* t)

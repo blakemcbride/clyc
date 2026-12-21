@@ -86,7 +86,19 @@ and permission notice:
 ;;   assertion-el-formula-memoized (1 0) — the memoized wrapper (stripped)
 ;; Both have commented declareFunction, no body.
 
-;; (defun assertion-el-formula (assertion) ...) -- no body, commented declareFunction
+;; [Clyc] Had no body in LarKC. A simple version, not the uncanonicalizer: the
+;; assertion's formula with its EL variable names put back and every NART
+;; written out as its formula. A rule comes back in clausal shape, not as the
+;; #$implies it was asserted as.
+(defun assertion-el-formula (assertion)
+  (let ((formula (copy-tree (assertion-formula assertion)))
+        (names (assertion-el-variables assertion)))
+    (when names
+      (setf formula
+            (transform formula #'variable-p
+                       (lambda (var)
+                         (or (nth (variable-id var) names) var)))))
+    (nart-expand formula)))
 ;; (defun assertion-elmt (assertion) ...) -- no body, commented declareFunction
 ;; (defun assertion-el-ist-formula (assertion) ...) -- no body, commented declareFunction
 ;; (defun interesting-uncanonicalizations? (assertion) ...) -- no body, commented declareFunction

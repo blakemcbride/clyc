@@ -115,15 +115,23 @@ Returns SET."
   (hash-table-p obj))
 
 (defmacro do-set ((item set &optional done-form) &body body)
-  (alexandria:with-gensyms (val)
+  ;; [Clyc] The set may also be NIL, a list or a single element: see the note
+  ;; in set-contents.lisp.
+  (alexandria:with-gensyms (val set-var fn)
     `(block nil
-       (maphash (lambda (,item ,val)
-                  (declare (ignore ,val))
+       (let ((,set-var ,set))
+         (flet ((,fn (,item)
                   ,(when done-form
                      `(when ,done-form
                         (return nil)))
-                  ,@body)
-                ,set))))
+                  ,@body))
+           (if (hash-table-p ,set-var)
+               (maphash (lambda (,item ,val)
+                          (declare (ignore ,val))
+                          (,fn ,item))
+                        ,set-var)
+               (dolist (,item (set-contents-as-list ,set-var))
+                 (,fn ,item))))))))
 
 
 

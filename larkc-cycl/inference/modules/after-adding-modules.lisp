@@ -157,21 +157,76 @@ and permission notice:
       (return-from remove-old-constant-name nil)))
   nil)
 
-;; (defun propagate-to-isa (argument assertion) ...) -- active declareFunction, no body
-;; (defun propagate-to-genls (argument assertion) ...) -- active declareFunction, no body
-;; (defun propagate-to-disjointwith (argument assertion) ...) -- active declareFunction, no body
-;; (defun propagate-to-genlmt (argument assertion) ...) -- active declareFunction, no body
-;; (defun propagate-to-genlpreds (argument assertion) ...) -- active declareFunction, no body
-;; (defun propagate-to-negationpreds (argument assertion) ...) -- active declareFunction, no body
-;; (defun propagate-to-genlinverse (argument assertion) ...) -- active declareFunction, no body
-;; (defun propagate-to-negationinverse (argument assertion) ...) -- active declareFunction, no body
-;; (defun propagate-inverse-to-isa (argument assertion) ...) -- active declareFunction, no body
-;; (defun propagate-inverse-to-genls (argument assertion) ...) -- active declareFunction, no body
-;; (defun propagate-inverse-to-genlmt (argument assertion) ...) -- active declareFunction, no body
-;; (defun propagate-inverse-to-genlpreds (argument assertion) ...) -- active declareFunction, no body
-;; (defun propagate-inverse-to-genlinverse (argument assertion) ...) -- active declareFunction, no body
-;; (defun propagate-sbhl-spec-pred-uses (argument assertion) ...) -- active declareFunction, no body
-;; (defun propagate-sbhl-spec-inverse-uses (argument assertion) ...) -- active declareFunction, no body
+;;; [Clyc] The propagate hooks. The KB names them as the #$afterAdding functions
+;;; of predicates that specialize a taxonomy predicate (222 predicates name
+;;; PROPAGATE-TO-ISA alone); LarKC has the names without bodies. Written to give
+;;; what the OpenCyc 4.0 server gives: asserting (#$coExtensional A B) adds
+;;; (#$genls A B) and (#$genls B A) as deductions in the same microtheory, each
+;;; with two supports, the assertion and the predicate relation. The deduced
+;;; assertion's own hook then updates the SBHL graph, and truth maintenance
+;;; withdraws it when the assertion goes.
+
+(defun propagate-sbhl-spec-pred-use (assertion target-pred inverse?)
+  (when (and (valid-assertion assertion)
+             (gaf-assertion? assertion)
+             (eq :true (assertion-truth assertion))
+             (= 2 (length (gaf-args assertion))))
+    (let* ((pred (gaf-predicate assertion))
+           (arg1 (gaf-arg1 assertion))
+           (arg2 (gaf-arg2 assertion))
+           (mt (assertion-mt assertion))
+           (sentence (if inverse?
+                         (list target-pred arg2 arg1)
+                         (list target-pred arg1 arg2)))
+           (link (make-hl-support :genlpreds
+                                  (list (if inverse? #$genlInverse #$genlPreds) pred target-pred)
+                                  mt)))
+      (unless (eq pred target-pred)
+        (hl-add-argument (create-deduction-spec (list assertion link))
+                         (make-gaf-cnf sentence)
+                         mt
+                         :forward))))
+  nil)
+
+(defun propagate-to-isa (argument assertion)
+  (declare (ignore argument))
+  (propagate-sbhl-spec-pred-use assertion #$isa nil))
+(defun propagate-to-genls (argument assertion)
+  (declare (ignore argument))
+  (propagate-sbhl-spec-pred-use assertion #$genls nil))
+(defun propagate-to-disjointwith (argument assertion)
+  (declare (ignore argument))
+  (propagate-sbhl-spec-pred-use assertion #$disjointWith nil))
+(defun propagate-to-genlmt (argument assertion)
+  (declare (ignore argument))
+  (propagate-sbhl-spec-pred-use assertion #$genlMt nil))
+(defun propagate-to-genlpreds (argument assertion)
+  (declare (ignore argument))
+  (propagate-sbhl-spec-pred-use assertion #$genlPreds nil))
+(defun propagate-to-negationpreds (argument assertion)
+  (declare (ignore argument))
+  (propagate-sbhl-spec-pred-use assertion #$negationPreds nil))
+(defun propagate-to-genlinverse (argument assertion)
+  (declare (ignore argument))
+  (propagate-sbhl-spec-pred-use assertion #$genlInverse t))
+(defun propagate-to-negationinverse (argument assertion)
+  (declare (ignore argument))
+  (propagate-sbhl-spec-pred-use assertion #$negationInverse t))
+(defun propagate-inverse-to-isa (argument assertion)
+  (declare (ignore argument))
+  (propagate-sbhl-spec-pred-use assertion #$isa t))
+(defun propagate-inverse-to-genls (argument assertion)
+  (declare (ignore argument))
+  (propagate-sbhl-spec-pred-use assertion #$genls t))
+(defun propagate-inverse-to-genlmt (argument assertion)
+  (declare (ignore argument))
+  (propagate-sbhl-spec-pred-use assertion #$genlMt t))
+(defun propagate-inverse-to-genlpreds (argument assertion)
+  (declare (ignore argument))
+  (propagate-sbhl-spec-pred-use assertion #$genlPreds t))
+(defun propagate-inverse-to-genlinverse (argument assertion)
+  (declare (ignore argument))
+  (propagate-sbhl-spec-pred-use assertion #$genlInverse t))
 ;; (defun add-gen-keyword (argument assertion) ...) -- active declareFunction, no body
 ;; (defun add-ist (argument assertion) ...) -- active declareFunction, no body
 ;; (defun add-ist-el-support (support) ...) -- active declareFunction, no body

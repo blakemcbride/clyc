@@ -67,12 +67,19 @@ and permission notice:
 ;;; allow for the other two, which still arrive: a struct slot that was never
 ;;; filled is NIL, and a KB dump can hold lists. So every function here takes
 ;;; NIL, a list or a hash table. Adding to NIL or a list makes a hash table,
-;;; and callers store the returned value, as they already did.
+;;; and callers store the returned value, as they already did. A set of one
+;;; element can also be that element itself (the KB HL support index in the
+;;; OpenCyc dump has such leaves), so any other atom is read as a singleton.
+
+(defun set-contents-as-list (set-contents)
+  (cond ((hash-table-p set-contents) (hash-table-keys set-contents))
+        ((listp set-contents) set-contents)
+        (t (list set-contents))))
 
 (defun set-contents-as-table (set-contents &optional test)
   (cond ((hash-table-p set-contents) set-contents)
         (t (let ((table (make-hash-table :test (or test #'eql))))
-             (dolist (element set-contents)
+             (dolist (element (set-contents-as-list set-contents))
                (setf (gethash element table) t))
              table))))
 
@@ -85,13 +92,13 @@ and permission notice:
                    (setf (gethash key new-ht) value))
                  set-contents)
         new-ht)
-      (copy-list set-contents)))
+      (copy-list (set-contents-as-list set-contents))))
 
 (defun set-contents-size (set-contents)
   "[Cyc] Return the number of items currently entered in SET."
   (if (hash-table-p set-contents)
       (hash-table-count set-contents)
-      (length set-contents)))
+      (length (set-contents-as-list set-contents))))
 
 (defun set-contents-empty? (set-contents)
   "[Cyc] non-nil iff SET-CONTENTS is empty, NIL otherwise"
@@ -105,7 +112,7 @@ and permission notice:
   "[Cyc] T iff ELEMENT is in SET-CONTENTS. TEST is the assumed equality test."
   (if (hash-table-p set-contents)
       (gethash element set-contents)
-      (and (member element set-contents :test (or test #'eql)) t)))
+      (and (member element (set-contents-as-list set-contents) :test (or test #'eql)) t)))
 
 (defun set-contents-add (element set-contents &optional test)
   "[Cyc] Add this ELEMENT into the SET-CONTENTS. TEST is the assumed equality test."
@@ -118,7 +125,7 @@ and permission notice:
   (cond ((hash-table-p set-contents)
          (remhash element set-contents)
          set-contents)
-        (t (remove element set-contents :test (or test #'eql)))))
+        (t (remove element (set-contents-as-list set-contents) :test (or test #'eql)))))
 
 (defun clear-set-contents (set-contents)
   "[Cyc] Reset SET-CONTENTS to the status of being just allocated."
@@ -138,7 +145,7 @@ and permission notice:
   "[Cyc] return a list of the elements of SET-CONTENTS."
   (if (hash-table-p set-contents)
       (hash-table-keys set-contents)
-      (copy-list set-contents)))
+      (copy-list (set-contents-as-list set-contents))))
 
 (defun set-contents-rebuild (set-contents)
   "[Cyc] Rehashes SET-CONTENTS if it's a keyhash style"
@@ -151,9 +158,7 @@ and permission notice:
 ;; A set-contents is a hash table of element -> T (or, defensively, a list), and
 ;; the iteration state is the list of elements still to visit.
 (defun do-set-contents-basis-object (set-contents)
-  (if (hash-table-p set-contents)
-      (alexandria:hash-table-keys set-contents)
-      set-contents))
+  (set-contents-as-list set-contents))
 
 (defun do-set-contents-initial-state (basis-object set-contents)
   (declare (ignore set-contents))

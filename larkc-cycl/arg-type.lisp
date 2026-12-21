@@ -535,6 +535,24 @@ an instance of every applicable arg-type."
        (setf ok? (predicate-constraints-ok? relation mt))))
     ok?))
 
+;; [Clyc] The two checks below were stripped in LarKC. Written from the meaning
+;; of the predicate types: an asymmetric predicate never holds both ways round
+;; (so never of a thing and itself), an anti-symmetric one holds both ways only
+;; of a thing and itself. Only an asserted converse is looked for.
+(defun gaf-converse-asserted? (literal mt)
+  (let ((converse (list (literal-predicate literal) (literal-arg2 literal) (literal-arg1 literal))))
+    (and (find-accessible-gaf converse nil mt) t)))
+
+(defun gaf-ok-wrt-asymmetric-pred? (literal &optional mt)
+  (or (/= 2 (length (formula-args literal)))
+      (and (not (equal (literal-arg1 literal) (literal-arg2 literal)))
+           (not (gaf-converse-asserted? literal mt)))))
+
+(defun gaf-ok-wrt-anti-symmetric-pred? (literal &optional mt)
+  (or (/= 2 (length (formula-args literal)))
+      (equal (literal-arg1 literal) (literal-arg2 literal))
+      (not (gaf-converse-asserted? literal mt))))
+
 (defun predicate-constraints-ok? (literal &optional mt)
   (let ((ok? t)
         (predicate (literal-predicate literal))
@@ -548,13 +566,13 @@ an instance of every applicable arg-type."
            (when (asymmetric-predicate? predicate)
              (let ((*gather-at-predicate-violations?* t)
                    (*at-predicate-violations* nil))
-               (setf ok? (and (missing-larkc 23211) ;; likely gaf-ok-wrt-asymmetric-pred?
+               (setf ok? (and (gaf-ok-wrt-asymmetric-pred? literal mt) ; [Clyc] was stripped (23211)
                               ok?)))))
           (:anti-symmetric-predicate
            (when (anti-symmetric-predicate? predicate)
              (let ((*gather-at-predicate-violations?* t)
                    (*at-predicate-violations* nil))
-               (setf ok? (and (missing-larkc 23209) ;; likely gaf-ok-wrt-anti-symmetric-pred?
+               (setf ok? (and (gaf-ok-wrt-anti-symmetric-pred? literal mt) ; [Clyc] was stripped (23209)
                               ok?)))))
           (:irreflexive-predicate
            (when (irreflexive-predicate? predicate)
@@ -566,7 +584,7 @@ an instance of every applicable arg-type."
            (when (anti-transitive-predicate? predicate)
              (let ((*gather-at-predicate-violations?* t)
                    (*at-predicate-violations* nil))
-               (setf ok? (and (missing-larkc 23210) ;; likely gaf-ok-wrt-anti-transitive-pred?
+               (setf ok? (and t ; [Clyc] NOT RECONSTRUCTED (23210): the anti-transitive check is skipped
                               ok?)))))
           (:negation-preds
            (let ((*gather-at-predicate-violations?* t)
@@ -821,8 +839,8 @@ an instance of every applicable arg-type."
             (let ((index-type (lookup-index-get-type lookup-index)))
               (case index-type
                 (:predicate-extent
-                 (let ((predicate (missing-larkc 12759))) ;; likely lookup-index-predicate-extent-value
-                   (when (missing-larkc 23202) ;; likely check-inter-assert-format-w/o-arg-index?
+                 (let ((predicate (lookup-index-get-property lookup-index :predicate))) ; [Clyc] was stripped (12759)
+                   (when nil ; [Clyc] The stripped test (23202) allowed a scan of the whole extent; taken as off.
                      (when (do-predicate-extent-index-key-validator predicate)
                        (let ((iterator-var (new-predicate-extent-final-index-spec-iterator predicate)))
                          (do ((done-var done?)

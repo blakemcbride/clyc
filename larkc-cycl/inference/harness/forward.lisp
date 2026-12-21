@@ -521,17 +521,24 @@ and a rule-assertion? as its arg2 (the forward rule being used).")
     (if *assume-forward-deduction-is-wf?*
         (multiple-value-setq (canon-cnfs mt)
           (canonicalize-wf-assert-sentence gaf-formula mt)) ; [Clyc] was stripped (31067)
-        (multiple-value-bind (strict-cnfs strict-mt)
-            (canonicalize-gaf gaf-formula mt)
-          ;; [Clyc] ASSUMPTION, from the server's behaviour: a conclusion that
-          ;; is not well formed in the microtheory it is filed in is still
-          ;; accepted when it is well formed with every microtheory in view.
-          ;; The server files (#$territoryOf <city> <its territory>) in
-          ;; #$BaseKB, where neither argument's type can be seen.
-          (if (or strict-cnfs
-                  (not (ignore-errors (el-wff? gaf-formula #$InferencePSC))))
-              (setf canon-cnfs strict-cnfs
-                    mt strict-mt)
+        (multiple-value-bind (checked-cnfs checked-mt)
+            (let ((*wff-mode* :strict))
+              (canonicalize-gaf gaf-formula mt))
+          ;; [Clyc] ASSUMPTION, from the server's behaviour. For a new
+          ;; #$TerritoryFn term the server files (#$territoryOf <city> <term>)
+          ;; in #$BaseKB, where neither argument's type can be seen, and makes
+          ;; no such conclusion for #$PlanetMars, which is no
+          ;; #$GeographicalAgent. What it tests is not known. The rule used
+          ;; here gives both results: a forward conclusion is checked strictly
+          ;; (its arguments must provably have the required types), first in
+          ;; its own microtheory and then with every microtheory in view.
+          (if (or checked-cnfs
+                  (not (ignore-errors
+                        (let ((*within-assert* nil)
+                              (*wff-mode* :strict))
+                          (el-wff? gaf-formula #$InferencePSC)))))
+              (setf canon-cnfs checked-cnfs
+                    mt checked-mt)
               (multiple-value-setq (canon-cnfs mt)
                 (canonicalize-wf-assert-sentence gaf-formula mt)))))
     (unless (cycl-truth-value-p canon-cnfs)
