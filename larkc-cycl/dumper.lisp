@@ -312,11 +312,11 @@ and permission notice:
                  (reset-wff-state))
             (let ((*is-thread-performing-cleanup?* t))
               (let ((already-resourcing-p *resourcing-sbhl-marking-spaces-p*))
-                (let ((*resourced-sbhl-marking-space-limit*
-                        (determine-resource-limit already-resourcing-p 12))
-                      (*resourced-sbhl-marking-spaces*
-                        (possibly-new-marking-resource already-resourcing-p))
-                      (*resourcing-sbhl-marking-spaces-p* t))
+                (let* ((*resourced-sbhl-marking-space-limit*
+                         (determine-resource-limit already-resourcing-p 12))
+                       (*resourced-sbhl-marking-spaces*
+                         (possibly-new-marking-resource already-resourcing-p))
+                       (*resourcing-sbhl-marking-spaces-p* t))
                   (declare (ignorable *resourced-sbhl-marking-space-limit*
                                       *resourced-sbhl-marking-spaces*
                                       *resourcing-sbhl-marking-spaces-p*))))
@@ -957,9 +957,7 @@ and permission notice:
                       (setf sofar (+ sofar 1))
                       (note-percent-progress sofar total)
                       (when (integerp dump-id)
-                        ;; Likely did (load-nart-index dump-id stream-86) —
-                        ;; the load-nart-index declareFunction is commented-out.
-                        (missing-larkc 10571))))))
+                        (load-nart-index dump-id stream-86))))))
            (let ((*is-thread-performing-cleanup?* t))
              (when (streamp stream)
                (close stream))))
@@ -1102,16 +1100,32 @@ and permission notice:
                         ((eq dump-id :eof))
                       (note-percent-progress (get-file-position stream-112) total)
                       (when (integerp dump-id)
-                        ;; Likely did (load-nart-hl-formula dump-id stream-112) —
-                        ;; the load-nart-hl-formula declareFunction is commented-out.
-                        (missing-larkc 10568))))))
+                        (load-nart-hl-formula dump-id stream-112))))))
            (let ((*is-thread-performing-cleanup?* t))
              (when (streamp stream)
                (close stream))))
          (discard-dump-filename filename-var)))))
   nil)
 
-;; (defun load-nart-hl-formula-from-cache (dump-id stream) ...) -- commented declareFunction, no body (BinaryFunction class present but returns handleMissingMethodError 10570)
+;; [Clyc] The NART load functions were stripped in LarKC; these follow the
+;; deduction and constant-index loaders.
+(defun load-nart-hl-formula (dump-id stream)
+  (let ((formula (cfasl-input stream)))
+    (register-kb-object-content *nart-hl-formula-manager* dump-id formula)
+    formula))
+
+(defun load-nart-hl-formula-from-cache (dump-id stream)
+  (let ((*within-cfasl-externalization* nil))
+    (load-nart-hl-formula dump-id stream)))
+
+(defun load-nart-index (dump-id stream)
+  (let ((index (cfasl-input stream)))
+    (register-kb-object-content *nart-index-manager* dump-id index)
+    index))
+
+(defun load-nart-index-from-cache (dump-id stream)
+  (let ((*within-cfasl-externalization* nil))
+    (load-nart-index dump-id stream)))
 
 (defun load-miscellaneous (directory-path)
   (let ((cfasl-file (kb-dump-file "misc" directory-path)))
@@ -1163,9 +1177,9 @@ and permission notice:
                       (total (file-length stream-117)))
                  (load-copyright stream-117)
                  (let ((graph-count (cfasl-input stream-117)))
-                   (let ((*cfasl-stream-extensions-enabled* t)
-                         (*cfasl-unread-byte* nil)
-                         (*noting-progress-start-time* (get-universal-time)))
+                   (let* ((*cfasl-stream-extensions-enabled* t)
+                          (*cfasl-unread-byte* nil)
+                          (*noting-progress-start-time* (get-universal-time)))
                      (noting-progress-preamble "Loading SBHL graphs...")
                      (initialize-sbhl-modules t)
                      (do ((n 0 (+ n 1)))

@@ -244,7 +244,7 @@ Assumes that the EL variable namespace is bound."
      literal)
     ((true-sentence? literal)
      (missing-larkc 10695)) ;; likely simplify-true-sentence
-    (*recanonicalizingp*
+    (*recanonicalizing?*
      literal)
     (t
      (when (ist-sentence-p literal)
@@ -300,7 +300,7 @@ Assumes that the EL variable namespace is bound."
                 (dolist (sub-arg (formula-args v-term))
                   (push (replace-nth arg sub-arg literal) literals))
                 (setf sentence (make-el-formula reln (nreverse literals)))
-                (when (canon-wff? sentence)
+                (when (canon-wff-p sentence)
                   (setf result sentence))))))))
     (if result
         (simplify-cycl-sentence-int result)
@@ -323,10 +323,10 @@ Assumes that the EL variable namespace is bound."
          (terms (formula-terms literal :ignore))
          (argnum 0))
     (dolist (v-term terms)
-      (let ((*permit-keyword-variables?* (or *permit-keyword-variables?*
-                                             (arg-permits-keyword-variables? pred argnum mt)))
-            (*permit-generic-arg-variables?* (or *permit-generic-arg-variables?*
-                                                 (arg-permits-generic-arg-variables? pred argnum mt))))
+      (let* ((*permit-keyword-variables?* (or *permit-keyword-variables?*
+                                              (arg-permits-keyword-variables? pred argnum mt)))
+             (*permit-generic-arg-variables?* (or *permit-generic-arg-variables?*
+                                                  (arg-permits-generic-arg-variables? pred argnum mt))))
         (let* ((sentence-arg? (sentence-arg? pred argnum mt))
                (mal-true-sentence-arg? (and sentence-arg?
                                             (not (missing-larkc 8825)) ;; likely wff check
@@ -544,7 +544,7 @@ Assumes that the EL variable namespace is bound."
      (negate (sentence-arg1 implication)))
     (*within-unassert*
      implication)
-    (*recanonicalizingp*
+    (*recanonicalizing?*
      implication)
     ((equal (sentence-arg1 implication) (sentence-arg2 implication))
      #$True)
@@ -631,9 +631,9 @@ Assumes that the EL variable namespace is bound."
 
 (defun simplify-sequence-variables (formula)
   "[Cyc] @return EL formula; a recursively simplified version of FORMULA wrt sequence variables."
-  (let ((*el-symbol-suffix-table* (or *el-symbol-suffix-table*
-                                      (make-hash-table :test #'eql :size 32)))
-        (*standardize-variables-memory* (or *standardize-variables-memory* nil)))
+  (let* ((*el-symbol-suffix-table* (or *el-symbol-suffix-table*
+                                       (make-hash-table :test #'eql :size 32)))
+         (*standardize-variables-memory* (or *standardize-variables-memory* nil)))
     (simplify-sequence-variables-1 formula)))
 
 (defun simplify-sequence-variables-1 (formula)

@@ -60,10 +60,9 @@ and permission notice:
 
 (defun initialize-kct-kb-feature ()
   "[Cyc] Determines whether the portion of the KB necessary for KCTs is loaded."
-  (if (every-in-list #'valid-constant? *kct-core-constants*)
-      ;; Originally set-kct-kb-loaded and/or a kct kb-feature hook; stripped in LarKC.
-      (missing-larkc 32161)
-      (unset-kct-kb-loaded))
+  ;; [Clyc] The branch that marks the feature loaded was stripped in LarKC, and
+  ;; so was the KCT code itself, so the feature is always treated as absent.
+  (unset-kct-kb-loaded)
   (kct-kb-loaded-p))
 
 ;; (defun kct-query-specification (kct) ...) -- commented declareFunction, no body

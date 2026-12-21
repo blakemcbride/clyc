@@ -84,8 +84,10 @@ Returns SET."
   ;; TODO - we're not remembering its initial size.  Oh well.
   (clrhash set))
 
-(defun* new-set-iterator (set) (:inline t)
-  (new-hash-table-iterator set))
+(defun new-set-iterator (set)
+  ;; [Clyc] A set is a hash table of element -> T; iterate the elements, not
+  ;; (key value) pairs.
+  (new-list-iterator (alexandria:hash-table-keys set)))
 
 (declare-cfasl-opcode *cfasl-opcode-set* 60 'cfasl-input-set)
 

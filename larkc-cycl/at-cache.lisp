@@ -67,9 +67,9 @@ and permission notice:
 (defun cached-arg-isas-in-mt (relation argnum &optional mt)
   "[Cyc] Return the cached arg-isa constraints for RELATION at ARGNUM in MT."
   (let ((mt-var mt))
-    (let ((*mt* (update-inference-mt-relevance-mt mt-var))
-          (*relevant-mt-function* (update-inference-mt-relevance-function mt-var))
-          (*relevant-mts* (update-inference-mt-relevance-mt-list mt-var)))
+    (let* ((*mt* (update-inference-mt-relevance-mt mt-var))
+           (*relevant-mt-function* (update-inference-mt-relevance-function mt-var))
+           (*relevant-mts* (update-inference-mt-relevance-mt-list mt-var)))
       (cached-arg-isas-in-relevant-mts relation argnum))))
 
 (defun cached-arg-isas-in-relevant-mts (relation argnum)

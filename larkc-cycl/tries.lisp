@@ -68,7 +68,7 @@ and permission notice:
 
 (deflexical *trie-free-list* nil
   "[Cyc] Free list for TRIE objects")
-(deflexical *trie-free-lock* (bt:make-lock "TRIE resource lock")
+(deflexical *trie-free-lock* (bt:make-recursive-lock "TRIE resource lock")
   "[Cyc] Lock for TRIE object free list")
 
 (defun init-trie (trie)
@@ -91,7 +91,7 @@ and permission notice:
           ;; TODO - enable structure resourcing
           (missing-larkc 12494)
           (init-trie (make-trie)))
-      (bt:with-lock-held (*trie-free-lock*)
+      (bt:with-recursive-lock-held (*trie-free-lock*)
         ;; TODO - seems like DEFINE-RESOURCE stuff is excluded.  Would be reasonable to reimplement, as there's no magic to free lists.
         (missing-larkc 12492))))
 
@@ -351,9 +351,9 @@ and permission notice:
   (declare (trie trie)
            (string string)
            (fixnum start end))
-  (let ((answer nil)
-        (*trie-objects* nil)
-        (top-node (trie-top-node trie)))
+  (let* ((answer nil)
+         (*trie-objects* nil)
+         (top-node (trie-top-node trie)))
     (initialize-trie-ancestor-tracking top-node)
     (when (trie-relevant-ancestor-path? trie)
       (dolist (subnode (trie-node-subnodes top-node))
@@ -459,7 +459,7 @@ and permission notice:
   ;; TODO - all of this stuff is missing-larkc'd when enabled, so I'm reducing it to nothing
 
 (defparameter *trie-ancestor-tracking-resource* nil)
-(defparameter *trie-ancestor-tracking-lock* (bt:make-lock "Ancestor tracking resource"))
+(defparameter *trie-ancestor-tracking-lock* (bt:make-recursive-lock "Ancestor tracking resource"))
 (defparameter *trie-ancestor-tracking-vector-size* 100)
 (defparameter *trie-ancestor-vector* nil)
 (defparameter *trie-ancestor-next* nil)

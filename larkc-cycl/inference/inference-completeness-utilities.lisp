@@ -49,9 +49,9 @@ If there is more than one such assertion, the inferentially strongest one will b
   (setf mt (completeness-constraint-mt mt))
   (let ((gaf nil))
     (let ((mt-var (with-inference-mt-relevance-validate mt)))
-      (let ((*mt* (update-inference-mt-relevance-mt mt-var))
-            (*relevant-mt-function* (update-inference-mt-relevance-function mt-var))
-            (*relevant-mts* (update-inference-mt-relevance-mt-list mt-var)))
+      (let* ((*mt* (update-inference-mt-relevance-mt mt-var))
+             (*relevant-mt-function* (update-inference-mt-relevance-function mt-var))
+             (*relevant-mts* (update-inference-mt-relevance-mt-list mt-var)))
         (setf gaf (complete-extent-asserted-gaf predicate))))
     gaf))
 
@@ -70,9 +70,9 @@ strongest assertion first."
       (when stronger-gaf
         (push stronger-gaf gafs)))
     (let ((mt-var (with-inference-mt-relevance-validate mt)))
-      (let ((*mt* (update-inference-mt-relevance-mt mt-var))
-            (*relevant-mt-function* (update-inference-mt-relevance-function mt-var))
-            (*relevant-mts* (update-inference-mt-relevance-mt-list mt-var)))
+      (let* ((*mt* (update-inference-mt-relevance-mt mt-var))
+             (*relevant-mt-function* (update-inference-mt-relevance-function mt-var))
+             (*relevant-mts* (update-inference-mt-relevance-mt-list mt-var)))
         (let ((gaf (complete-extent-asserted-for-value-in-arg-gaf predicate value argnum)))
           (when gaf
             (push gaf gafs)))))
@@ -92,9 +92,9 @@ strongest assertion first."
       (when stronger-gaf
         (push stronger-gaf gafs)))
     (let ((mt-var (with-inference-mt-relevance-validate mt)))
-      (let ((*mt* (update-inference-mt-relevance-mt mt-var))
-            (*relevant-mt-function* (update-inference-mt-relevance-function mt-var))
-            (*relevant-mts* (update-inference-mt-relevance-mt-list mt-var)))
+      (let* ((*mt* (update-inference-mt-relevance-mt mt-var))
+             (*relevant-mt-function* (update-inference-mt-relevance-function mt-var))
+             (*relevant-mts* (update-inference-mt-relevance-mt-list mt-var)))
         (let ((gaf (complete-extent-enumerable-gaf predicate)))
           (when gaf
             (push gaf gafs)))))
@@ -113,9 +113,9 @@ strongest assertion first."
     (dolist (stronger-gaf (inference-complete-extent-enumerable-gafs predicate mt))
       (push stronger-gaf gafs))
     (let ((mt-var (with-inference-mt-relevance-validate mt)))
-      (let ((*mt* (update-inference-mt-relevance-mt mt-var))
-            (*relevant-mt-function* (update-inference-mt-relevance-function mt-var))
-            (*relevant-mts* (update-inference-mt-relevance-mt-list mt-var)))
+      (let* ((*mt* (update-inference-mt-relevance-mt mt-var))
+             (*relevant-mt-function* (update-inference-mt-relevance-function mt-var))
+             (*relevant-mts* (update-inference-mt-relevance-mt-list mt-var)))
         (let ((gaf (complete-extent-decidable-gaf predicate)))
           (when gaf
             (push gaf gafs)))))
@@ -135,9 +135,9 @@ strongest assertion first."
     (dolist (stronger-gaf (inference-complete-extent-enumerable-gafs predicate mt))
       (push stronger-gaf gafs))
     (let ((mt-var (with-inference-mt-relevance-validate mt)))
-      (let ((*mt* (update-inference-mt-relevance-mt mt-var))
-            (*relevant-mt-function* (update-inference-mt-relevance-function mt-var))
-            (*relevant-mts* (update-inference-mt-relevance-mt-list mt-var)))
+      (let* ((*mt* (update-inference-mt-relevance-mt mt-var))
+             (*relevant-mt-function* (update-inference-mt-relevance-function mt-var))
+             (*relevant-mts* (update-inference-mt-relevance-mt-list mt-var)))
         (let ((gaf (complete-extent-enumerable-for-arg-gaf predicate argnum)))
           (when gaf
             (push gaf gafs)))))
@@ -161,9 +161,9 @@ strongest assertion first."
                            predicate argnum mt))
       (push stronger-gaf gafs))
     (let ((mt-var (with-inference-mt-relevance-validate mt)))
-      (let ((*mt* (update-inference-mt-relevance-mt mt-var))
-            (*relevant-mt-function* (update-inference-mt-relevance-function mt-var))
-            (*relevant-mts* (update-inference-mt-relevance-mt-list mt-var)))
+      (let* ((*mt* (update-inference-mt-relevance-mt mt-var))
+             (*relevant-mt-function* (update-inference-mt-relevance-function mt-var))
+             (*relevant-mts* (update-inference-mt-relevance-mt-list mt-var)))
         (let ((gaf (complete-extent-enumerable-for-value-in-arg-gaf
                     predicate value argnum)))
           (when gaf
@@ -185,9 +185,9 @@ strongest assertion first."
                            predicate value argnum mt))
       (push stronger-gaf gafs))
     (let ((mt-var (with-inference-mt-relevance-validate mt)))
-      (let ((*mt* (update-inference-mt-relevance-mt mt-var))
-            (*relevant-mt-function* (update-inference-mt-relevance-function mt-var))
-            (*relevant-mts* (update-inference-mt-relevance-mt-list mt-var)))
+      (let* ((*mt* (update-inference-mt-relevance-mt mt-var))
+             (*relevant-mt-function* (update-inference-mt-relevance-function mt-var))
+             (*relevant-mts* (update-inference-mt-relevance-mt-list mt-var)))
         (let ((gaf (complete-extent-decidable-for-value-in-arg-gaf
                     predicate value argnum)))
           (when gaf
@@ -203,9 +203,9 @@ If there is more than one such assertion, the inferentially strongest one will b
   (setf mt (completeness-constraint-mt mt))
   (let ((gaf nil))
     (let ((mt-var (with-inference-mt-relevance-validate mt)))
-      (let ((*mt* (update-inference-mt-relevance-mt mt-var))
-            (*relevant-mt-function* (update-inference-mt-relevance-function mt-var))
-            (*relevant-mts* (update-inference-mt-relevance-mt-list mt-var)))
+      (let* ((*mt* (update-inference-mt-relevance-mt mt-var))
+             (*relevant-mt-function* (update-inference-mt-relevance-function mt-var))
+             (*relevant-mts* (update-inference-mt-relevance-mt-list mt-var)))
         (setf gaf (completely-enumerable-collection-gaf collection))))
     gaf))
 

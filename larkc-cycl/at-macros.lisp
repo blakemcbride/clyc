@@ -40,10 +40,10 @@ and permission notice:
 ;; Binds new defn history tables with unwind-protect to clear-defn-space.
 (defmacro with-new-defn-space (&body body)
   "[Cyc] Execute BODY with fresh defn space history tables, cleaning up on exit."
-  `(let ((*defn-fn-history* (make-defn-fn-history-table))
-         (*quoted-defn-fn-history* (make-quoted-defn-fn-history-table))
-         (*defn-col-history* (make-defn-col-history-table))
-         (*quoted-defn-col-history* (make-quoted-defn-col-history-table)))
+  `(let* ((*defn-fn-history* (make-defn-fn-history-table))
+          (*quoted-defn-fn-history* (make-quoted-defn-fn-history-table))
+          (*defn-col-history* (make-defn-col-history-table))
+          (*quoted-defn-col-history* (make-quoted-defn-col-history-table)))
      (unwind-protect
           (progn ,@body)
        (clear-defn-space))))
@@ -52,10 +52,10 @@ and permission notice:
 ;; Like with-new-defn-space but reuses existing tables if already initialized.
 (defmacro with-possibly-new-defn-space (&body body)
   "[Cyc] Execute BODY with possibly-new defn space history tables, clearing defn cache on exit."
-  `(let ((*defn-fn-history* (possibly-make-defn-fn-history-table))
-         (*quoted-defn-fn-history* (possibly-make-quoted-defn-fn-history-table))
-         (*defn-col-history* (possibly-make-defn-col-history-table))
-         (*quoted-defn-col-history* (possibly-make-quoted-defn-col-history-table)))
+  `(let* ((*defn-fn-history* (possibly-make-defn-fn-history-table))
+          (*quoted-defn-fn-history* (possibly-make-quoted-defn-fn-history-table))
+          (*defn-col-history* (possibly-make-defn-col-history-table))
+          (*quoted-defn-col-history* (possibly-make-quoted-defn-col-history-table)))
      (unwind-protect
           (progn ,@body)
        (clear-defn-space))))

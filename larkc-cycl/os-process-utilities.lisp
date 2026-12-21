@@ -79,7 +79,7 @@ and permission notice:
   (if (and (boundp '*os-process-enumeration-lock*)
            (typep *os-process-enumeration-lock* 'bt:lock))
       *os-process-enumeration-lock*
-      (bt:make-lock "OS Process enumeration lock")))
+      (bt:make-recursive-lock "OS Process enumeration lock")))
 
 (deflexical *active-os-processes*
   (if (boundp '*active-os-processes*)
@@ -88,7 +88,7 @@ and permission notice:
 
 (defun clear-active-os-processes ()
   "[Cyc] Called from system code initializations."
-  (bt:with-lock-held (*os-process-enumeration-lock*)
+  (bt:with-recursive-lock-held (*os-process-enumeration-lock*)
     (setf *active-os-processes* nil))
   *active-os-processes*)
 

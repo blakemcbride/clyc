@@ -56,7 +56,7 @@ and permission notice:
   (let ((answer (trie-exact *constant-completion-table* string t start end)))
     (unless (and (constant-p answer)
                  *require-valid-constants*
-                 (not (valid-constant-handle-p answer)))
+                 (not (valid-constant-handle? answer)))
       answer)))
 
 (defun kb-constant-complete-internal (prefix case-sensitive? exact-length? start end)

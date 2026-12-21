@@ -52,10 +52,10 @@ and permission notice:
 ;; Binds *wff-formula* to FORMULA, and *wff-original-formula* to the
 ;; existing original formula if already within WFF, else to FORMULA.
 (defmacro with-wff-formula (formula &body body)
-  `(let ((*wff-formula* ,formula)
-         (*wff-original-formula* (if (and (within-wff?) (wff-original-formula))
-                                     (wff-original-formula)
-                                     ,formula)))
+  `(let* ((*wff-formula* ,formula)
+          (*wff-original-formula* (if (and (within-wff?) (wff-original-formula))
+                                      (wff-original-formula)
+                                      ,formula)))
      ,@body))
 
 ;; Reconstructed macro. Evidence: $list8 = (EXPANSION &BODY BODY),

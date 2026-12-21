@@ -450,9 +450,9 @@ Returns NIL if a contradiction is found."
                *at-check-inter-arg-isa?*
                (not (atomic-clause-with-all-var-args? cnf)))
       (let ((mt-var (with-inference-mt-relevance-validate mt)))
-        (let ((*mt* (update-inference-mt-relevance-mt mt-var))
-              (*relevant-mt-function* (update-inference-mt-relevance-function mt-var))
-              (*relevant-mts* (update-inference-mt-relevance-mt-list mt-var)))
+        (let* ((*mt* (update-inference-mt-relevance-mt mt-var))
+               (*relevant-mt-function* (update-inference-mt-relevance-function mt-var))
+               (*relevant-mts* (update-inference-mt-relevance-mt-list mt-var)))
           (do* ((rest (pos-lits cnf) (rest rest))
                 (asent (first rest) (first rest)))
                ((or bad? (null rest)))
@@ -460,11 +460,11 @@ Returns NIL if a contradiction is found."
                    (asserted-genl-something? (when (fort-p pred)
                                                (or (asserted-genl-predicates? pred)
                                                    (asserted-genl-inverses? pred)))))
-              (let ((*at-reln* pred)
-                    (*at-search-genl-preds?* (and *at-check-genl-preds?*
-                                                  asserted-genl-something?))
-                    (*at-search-genl-inverses?* (and *at-check-genl-inverses?*
-                                                     asserted-genl-something?)))
+              (let* ((*at-reln* pred)
+                     (*at-search-genl-preds?* (and *at-check-genl-preds?*
+                                                   asserted-genl-something?))
+                     (*at-search-genl-inverses?* (and *at-check-genl-inverses?*
+                                                      asserted-genl-something?)))
                 (let ((ind-argnum 0))
                   (do* ((rest-2 (formula-args asent :ignore) (rest rest-2))
                         (ind-arg (first rest-2) (first rest-2)))
@@ -737,16 +737,16 @@ Return tuples of (VAR MT COLLECTIONS) for the isa constraints on VAR."
       (let ((scoping-args (if (fort-p predicate) (scoping-args predicate mt) nil))
             (argnum 0)
             (mt-var mt))
-        (let ((*relevant-mt-function* (possibly-in-mt-determine-function mt-var))
-              (*mt* (possibly-in-mt-determine-mt mt-var)))
+        (let* ((*relevant-mt-function* (possibly-in-mt-determine-function mt-var))
+               (*mt* (possibly-in-mt-determine-mt mt-var)))
           (let ((asserted-genl-something? (when (fort-p predicate)
                                             (or (asserted-genl-predicates? predicate)
                                                 (asserted-genl-inverses? predicate)))))
-            (let ((*at-reln* predicate)
-                  (*at-search-genl-preds?* (and *at-check-genl-preds?*
-                                                asserted-genl-something?))
-                  (*at-search-genl-inverses?* (and *at-check-genl-inverses?*
-                                                   asserted-genl-something?)))
+            (let* ((*at-reln* predicate)
+                   (*at-search-genl-preds?* (and *at-check-genl-preds?*
+                                                 asserted-genl-something?))
+                   (*at-search-genl-inverses?* (and *at-check-genl-inverses?*
+                                                    asserted-genl-something?)))
               (when (eql var (vt-unskolemize-term predicate))
                 (let ((done? nil)
                       (has-sentence-arg? nil))
@@ -845,16 +845,16 @@ Return tuples of (VAR MT COLLECTIONS) for the isa constraints on VAR."
     (let ((scoping-args (if (fort-p predicate) (scoping-args predicate mt) nil))
           (argnum 0)
           (mt-var mt))
-      (let ((*relevant-mt-function* (possibly-in-mt-determine-function mt-var))
-            (*mt* (possibly-in-mt-determine-mt mt-var)))
+      (let* ((*relevant-mt-function* (possibly-in-mt-determine-function mt-var))
+             (*mt* (possibly-in-mt-determine-mt mt-var)))
         (let ((asserted-genl-something? (when (fort-p predicate)
                                           (or (asserted-genl-predicates? predicate)
                                               (asserted-genl-inverses? predicate)))))
-          (let ((*at-reln* predicate)
-                (*at-search-genl-preds?* (and *at-check-genl-preds?*
-                                              asserted-genl-something?))
-                (*at-search-genl-inverses?* (and *at-check-genl-inverses?*
-                                                 asserted-genl-something?)))
+          (let* ((*at-reln* predicate)
+                 (*at-search-genl-preds?* (and *at-check-genl-preds?*
+                                               asserted-genl-something?))
+                 (*at-search-genl-inverses?* (and *at-check-genl-inverses?*
+                                                  asserted-genl-something?)))
             (dolist (arg (literal-args literal :regularize))
               (incf argnum)
               (cond
@@ -909,16 +909,16 @@ Return tuples of (VAR MT COLLECTIONS) for the isa constraints on VAR."
     (let ((scoping-args (if (fort-p predicate) (scoping-args predicate mt) nil))
           (argnum 0)
           (mt-var mt))
-      (let ((*relevant-mt-function* (possibly-in-mt-determine-function mt-var))
-            (*mt* (possibly-in-mt-determine-mt mt-var)))
+      (let* ((*relevant-mt-function* (possibly-in-mt-determine-function mt-var))
+             (*mt* (possibly-in-mt-determine-mt mt-var)))
         (let ((asserted-genl-something? (when (fort-p predicate)
                                           (or (asserted-genl-predicates? predicate)
                                               (asserted-genl-inverses? predicate)))))
-          (let ((*at-reln* predicate)
-                (*at-search-genl-preds?* (and *at-check-genl-preds?*
-                                              asserted-genl-something?))
-                (*at-search-genl-inverses?* (and *at-check-genl-inverses?*
-                                                 asserted-genl-something?)))
+          (let* ((*at-reln* predicate)
+                 (*at-search-genl-preds?* (and *at-check-genl-preds?*
+                                               asserted-genl-something?))
+                 (*at-search-genl-inverses?* (and *at-check-genl-inverses?*
+                                                  asserted-genl-something?)))
             (dolist (arg (literal-args literal :regularize))
               (incf argnum)
               (cond
@@ -982,16 +982,16 @@ Return tuples of (VAR MT COLLECTIONS) for the isa constraints on VAR."
           (argnum 0)
           (scoping-args (if (fort-p predicate) (scoping-args predicate mt) nil))
           (mt-var mt))
-      (let ((*relevant-mt-function* (possibly-in-mt-determine-function mt-var))
-            (*mt* (possibly-in-mt-determine-mt mt-var)))
+      (let* ((*relevant-mt-function* (possibly-in-mt-determine-function mt-var))
+             (*mt* (possibly-in-mt-determine-mt mt-var)))
         (let ((asserted-genl-something? (when (fort-p predicate)
                                           (or (asserted-genl-predicates? predicate)
                                               (asserted-genl-inverses? predicate)))))
-          (let ((*at-reln* predicate)
-                (*at-search-genl-preds?* (and *at-check-genl-preds?*
-                                              asserted-genl-something?))
-                (*at-search-genl-inverses?* (and *at-check-genl-inverses?*
-                                                 asserted-genl-something?)))
+          (let* ((*at-reln* predicate)
+                 (*at-search-genl-preds?* (and *at-check-genl-preds?*
+                                               asserted-genl-something?))
+                 (*at-search-genl-inverses?* (and *at-check-genl-inverses?*
+                                                  asserted-genl-something?)))
             (dolist (arg (literal-args literal :regularize))
               (incf argnum)
               (cond

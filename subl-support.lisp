@@ -385,10 +385,58 @@ either a function object or a symbol naming a bound function."
 (defun read-32bit-be (stream)
   "Reads a 4-byte, unsigned, big-endian binary number from the stream."
   ;; TODO - might be faster if we read a single 4-byte sequence, then assemble from that.
-  (logior (ash 24 (read-byte stream))
-          (ash 16 (read-byte stream))
-          (ash 8 (read-byte stream))
+  (logior (ash (read-byte stream) 24)
+          (ash (read-byte stream) 16)
+          (ash (read-byte stream) 8)
           (read-byte stream)))
+
+;; [Clyc] SubL file functions that had no definition.
+(defun open-binary (filename direction)
+  (ecase direction
+    (:input (open filename :direction :input :element-type '(unsigned-byte 8)))
+    (:output (open filename :direction :output :element-type '(unsigned-byte 8)
+                            :if-exists :supersede))))
+
+(defun open-text (filename direction)
+  (ecase direction
+    (:input (open filename :direction :input :external-format :utf-8))
+    (:output (open filename :direction :output :external-format :utf-8
+                            :if-exists :supersede))))
+
+(defun get-file-position (stream)
+  (file-position stream))
+
+(defun directory-p (path)
+  (let ((p (probe-file path)))
+    (and p (null (pathname-name p)) (null (pathname-type p)) t)))
+
+;; [Clyc] SubL runtime functions that had no definition.
+(defun current-process ()
+  (bt:current-thread))
+
+(defun valid-process-p (object)
+  (and (bt:threadp object) (bt:thread-alive-p object)))
+
+(defun booleanp (object)
+  (or (eq object t) (null object)))
+
+(defun not-eq (a b)
+  (not (eq a b)))
+
+(defun cconcatenate (sequence &rest sequences)
+  (apply #'concatenate
+         (cond ((stringp sequence) 'string)
+               ((listp sequence) 'list)
+               (t 'vector))
+         sequence sequences))
+
+;; [Clyc] SubL runtime variables that had no definition.
+(defvar *suspend-type-checking?* nil)
+(defvar *null-input* (make-concatenated-stream))
+(defvar *null-output* (make-broadcast-stream))
+
+(defun file-exists? (path)
+  (and (probe-file path) t))
 
 (declaim (inline set-file-position))
 (defun set-file-position (stream index)
@@ -443,14 +491,14 @@ either a function object or a symbol naming a bound function."
   lock)
 
 (defun new-rw-lock (name)
-  (%make-rw-lock :lock (bt:make-lock name)))
+  (%make-rw-lock :lock (bt:make-recursive-lock name)))
 
 (defmacro with-rw-read-lock ((rw-lock) &body body)
-  `(bt:with-lock-held ((rw-lock-lock ,rw-lock))
+  `(bt:with-recursive-lock-held ((rw-lock-lock ,rw-lock))
      ,@body))
 
 (defmacro with-rw-write-lock ((rw-lock) &body body)
-  `(bt:with-lock-held ((rw-lock-lock ,rw-lock))
+  `(bt:with-recursive-lock-held ((rw-lock-lock ,rw-lock))
      ,@body))
 
 ;;; SubL process-wait — condition-variable based replacement for SubL's
@@ -510,3 +558,23 @@ Same condition-variable wakeup mechanism as process-wait."
                            (sb-ext:seed-random-state seed)
                            (make-random-state t))))
                            
+
+
+;;; [Clyc] The port uses predicate names as type specifiers, as in
+;;; (declare (type assertion-p x)), following SubL's check-type. These make
+;;; them real types. The predicates are defined later in the system.
+(macrolet ((def (&rest names)
+             `(progn ,@(loop for n in names
+                             collect `(deftype ,n () '(satisfies ,n))))))
+  (def assertion-p balanced-strategy-p binding-list-p cnf-p connected-conjunction-link-p constant-p direction-p el-fort-p el-strength-p executable-strategem-p fort-or-chlmt-p fort-p heuristic-balanced-strategy-p hl-module-p hl-support-module-p hlmt-p join-link-p join-ordered-link-p join-tactic-p mapped-problem-p new-inference possibly-naut-p problem-link-p problem-link-to-goal-p problem-p problem-store-p proof-p removal-link-p restriction-link-p sbhl-predicate-p strategy-p support-p tactic-p transformation-link-p transformation-tactic-p variable-p))
+
+(macrolet ((def (&rest names)
+             `(progn ,@(loop for n in names
+                             collect `(deftype ,n ()
+                                        '(satisfies ,(intern (format nil "~a-P" n) :clyc)))))))
+  (def continuable-inference direction dnf fort simplest-inference))
+
+;; Their predicates were stripped in LarKC, so nothing is checked.
+(macrolet ((def (&rest names)
+             `(progn ,@(loop for n in names collect `(deftype ,n () t)))))
+  (def argument argument-p assertion-type-p balanced-strategy-motivation-p bindings-p happiness-p hl-justification-p hl-term-p inference-dynamic-properties list-of-collections-p motivation-strategem-p multi-literal-problem-query-depth-signature-p possibly-cycl-sentence-p problem-query-depth-signature-p query-dynamic-properties ready-inference removal-strategem-p removal-strategy-p strategem-p strategic-context-p structural-proof-p subclause-spec-p transformation-strategem-p truth-p tv-p variable-map-p))

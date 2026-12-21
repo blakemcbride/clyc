@@ -71,7 +71,7 @@ and permission notice:
 (defglobal *remote-hl-store-image* nil
     "[Cyc] The remote HL store image")
 (defglobal *remote-hl-store-connection-pool* (create-queue))
-(deflexical *remote-hl-store-connection-pool-lock* (bt:make-lock "Remote HL Store Connection Pool Lock"))
+(deflexical *remote-hl-store-connection-pool-lock* (bt:make-recursive-lock "Remote HL Store Connection Pool Lock"))
 (deflexical *remote-hl-store-connection-pool-max-size* 9)
 
 (defun* define-hl-modifier-preamble () (:inline t)
@@ -93,7 +93,7 @@ and permission notice:
      ;; TODO - take care of &optional, &key, etc in a general utility
      (note-hl-modifier-invocation ',name ,@arglist)
      (when (hl-modify-anywhere?)
-       (bt:with-lock-held (*hl-lock*)
+       (bt:with-recursive-lock-held (*hl-lock*)
          (prog1 (progn ,@body)
            (define-hl-modifier-postamble))))))
 
@@ -108,7 +108,7 @@ and permission notice:
        (missing-larkc 29510))
      (when (hl-modify-local?)
        (let ((*override-hl-store-remote-access?* t))
-         (bt:with-lock-held (*hl-lock*)
+         (bt:with-recursive-lock-held (*hl-lock*)
            (prog1 (progn ,@body)
              (define-hl-modifier-postamble)))))))
 
@@ -131,10 +131,10 @@ and permission notice:
      finally (return next-id)))
 
 ;; TODO - maybe just use a synchronized hashtable instead?
-(deflexical *hl-store-iterator-lock* (bt:make-lock "HL Store Iterator Lock"))
+(deflexical *hl-store-iterator-lock* (bt:make-recursive-lock "HL Store Iterator Lock"))
 
 (defun note-hl-store-iterator (iterator)
-  (bt:with-lock-held (*hl-store-iterator-lock*)
+  (bt:with-recursive-lock-held (*hl-store-iterator-lock*)
     (let ((id (new-hl-store-iterator-id)))
       (setf (gethash id *hl-store-iterators*) iterator)
       id)))
@@ -143,7 +143,7 @@ and permission notice:
   (gethash id *hl-store-iterators*))
 
 (defun unnote-hl-store-iterator (id)
-  (bt:with-lock-held (*hl-store-iterator-lock*)
+  (bt:with-recursive-lock-held (*hl-store-iterator-lock*)
     (remhash id *hl-store-iterators*)))
 
 ;; TODO DESIGN - this uses eval

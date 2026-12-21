@@ -239,7 +239,16 @@ not mentioned in SUBST-ALIST."
 
 ;; (defun cfasl-output-unicode-char (unicode-char stream) ...) -- active declareFunction, no body
 
-;; (defun cfasl-input-unicode-char (stream) ...) -- active declareFunction, no body
+;; [Clyc] Written from the OpenCyc Java client: a byte count, then UTF-8 bytes.
+(defun cfasl-input-utf8-octets (stream)
+  (let* ((n (cfasl-input-object stream))
+         (v (make-array n :element-type '(unsigned-byte 8))))
+    (dotimes (i n)
+      (setf (aref v i) (cfasl-raw-read-byte stream)))
+    (sb-ext:octets-to-string v :external-format :utf-8)))
+
+(defun cfasl-input-unicode-char (stream)
+  (char (cfasl-input-utf8-octets stream) 0))
 
 (defconstant *cfasl-opcode-unicode-string* 53)
 
@@ -249,7 +258,8 @@ not mentioned in SUBST-ALIST."
 
 ;; (defun cfasl-output-unicode-string (unicode-string stream) ...) -- active declareFunction, no body
 
-;; (defun cfasl-input-unicode-string (stream) ...) -- active declareFunction, no body
+(defun cfasl-input-unicode-string (stream)
+  (cfasl-input-utf8-octets stream))
 
 (deflexical *html-40-character-entity-table*
   '(("AElig" . 198) ("Aacute" . 193) ("Acirc" . 194) ("Agrave" . 192)

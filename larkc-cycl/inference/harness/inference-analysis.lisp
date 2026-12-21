@@ -49,7 +49,7 @@ and permission notice:
   (if (and (boundp '*transformation-rule-statistics-lock*)
            *transformation-rule-statistics-lock*)
       *transformation-rule-statistics-lock*
-      (bt:make-lock "Transformation Rule Statistics Lock")))
+      (bt:make-recursive-lock "Transformation Rule Statistics Lock")))
 
 (deflexical *transformation-rule-statistics-filename-load-history*
   (if (and (boundp '*transformation-rule-statistics-filename-load-history*)
@@ -67,7 +67,7 @@ and permission notice:
 (defvar *transformation-rule-historical-utility-pruning-threshold* -100
   "[Cyc] Absolute historical utility limit, below which rules are never even tried.")
 
-(defparameter *save-recent-experience-lock* (bt:make-lock "Save recent experience lock")
+(defparameter *save-recent-experience-lock* (bt:make-recursive-lock "Save recent experience lock")
   "[Cyc] This lock controls who actually gets to write to the experience transcript file, since multiple threads could otherwise open the same file for appending and stomp all over each other.")
 
 (defparameter *average-rule-historical-success-probability* 0.02939361143247565d0)
@@ -85,7 +85,7 @@ and permission notice:
   (if (and (boundp '*transformation-rule-historical-connectivity-graph-lock*)
            *transformation-rule-historical-connectivity-graph-lock*)
       *transformation-rule-historical-connectivity-graph-lock*
-      (bt:make-lock "Rule Historical Connectivity Graph Lock")))
+      (bt:make-recursive-lock "Rule Historical Connectivity Graph Lock")))
 
 (defvar *hl-module-expand-counts-enabled?* nil)
 
@@ -98,7 +98,7 @@ and permission notice:
       (create-queue))
   "[Cyc] The queue of asked queries to be written out.")
 
-(defparameter *save-recent-asked-queries-lock* (bt:make-lock "Query logging lock")
+(defparameter *save-recent-asked-queries-lock* (bt:make-recursive-lock "Query logging lock")
   "[Cyc] The lock for the asked queries queue.")
 
 (deflexical *asked-queries-queue-limit* 300
@@ -168,14 +168,14 @@ and permission notice:
   (make-array 4 :initial-element 0))
 
 (defun clear-all-transformation-rule-statistics ()
-  (bt:with-lock-held (*transformation-rule-statistics-lock*)
+  (bt:with-recursive-lock-held (*transformation-rule-statistics-lock*)
     (clrhash *transformation-rule-statistics-table*)
     (clear-transformation-rule-statistics-filename-load-history))
   t)
 
 (defun clear-transformation-rule-statistics (rule)
   (let ((result nil))
-    (bt:with-lock-held (*transformation-rule-statistics-lock*)
+    (bt:with-recursive-lock-held (*transformation-rule-statistics-lock*)
       (setf result (remhash rule *transformation-rule-statistics-table*)))
     result))
 
@@ -188,7 +188,7 @@ and permission notice:
   (let ((statistics (get-transformation-rule-statistics rule)))
     (when (eq :uninitialized statistics)
       (setf statistics (new-transformation-rule-statistics))
-      (bt:with-lock-held (*transformation-rule-statistics-lock*)
+      (bt:with-recursive-lock-held (*transformation-rule-statistics-lock*)
         (setf (gethash rule *transformation-rule-statistics-table*) statistics)))
     statistics))
 
@@ -339,7 +339,7 @@ and permission notice:
 
 (defun save-recent-experience ()
   (when (any-recent-experience?)
-    (bt:with-lock-held (*save-recent-experience-lock*)
+    (bt:with-recursive-lock-held (*save-recent-experience-lock*)
       ;; Likely calls save-recent-experience-internal which writes experience to transcript.
       (missing-larkc 32996))
     t))
@@ -420,8 +420,8 @@ and permission notice:
 ;; $sym73: CLET, $list74: ((*HL-MODULE-EXPAND-COUNTS-ENABLED?* T) (*HL-MODULE-EXPAND-COUNTS* (NEW-DICTIONARY)))
 ;; Binds the two special variables to enable and collect HL module expand counts, then runs body.
 (defmacro noting-hl-module-expand-counts (&body body)
-  `(let ((*hl-module-expand-counts-enabled?* t)
-         (*hl-module-expand-counts* (make-hash-table)))
+  `(let* ((*hl-module-expand-counts-enabled?* t)
+          (*hl-module-expand-counts* (make-hash-table)))
      ,@body))
 
 ;; (defun hl-module-expand-count (hl-module) ...) -- active declareFunction, no body
@@ -480,7 +480,7 @@ and permission notice:
 (defun save-recent-asked-queries ()
   (let ((any-saved? nil))
     (when (any-recent-asked-queries?)
-      (bt:with-lock-held (*save-recent-asked-queries-lock*)
+      (bt:with-recursive-lock-held (*save-recent-asked-queries-lock*)
         (setf any-saved? (save-recent-asked-queries-int))))
     any-saved?))
 

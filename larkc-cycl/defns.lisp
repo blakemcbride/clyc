@@ -159,10 +159,10 @@ and permission notice:
               (has-suf-defn-somewhere? col quoted?))
     (return-from defns-admit?-int nil))
   (let ((admitted? nil))
-    (let ((*defn-fn-history* (possibly-make-defn-fn-history-table))
-          (*quoted-defn-fn-history* (possibly-make-quoted-defn-fn-history-table))
-          (*defn-col-history* (possibly-make-defn-col-history-table))
-          (*quoted-defn-col-history* (possibly-make-quoted-defn-col-history-table)))
+    (let* ((*defn-fn-history* (possibly-make-defn-fn-history-table))
+           (*quoted-defn-fn-history* (possibly-make-quoted-defn-fn-history-table))
+           (*defn-col-history* (possibly-make-defn-col-history-table))
+           (*quoted-defn-col-history* (possibly-make-quoted-defn-col-history-table)))
       (unwind-protect
            (let ((status (initial-check-defn-admit-status col term mt quoted?)))
              (case status
@@ -199,10 +199,10 @@ and permission notice:
   (unless (fort-p col)
     (return-from defns-reject?-int nil))
   (let ((rejected? nil))
-    (let ((*defn-fn-history* (possibly-make-defn-fn-history-table))
-          (*quoted-defn-fn-history* (possibly-make-quoted-defn-fn-history-table))
-          (*defn-col-history* (possibly-make-defn-col-history-table))
-          (*quoted-defn-col-history* (possibly-make-quoted-defn-col-history-table)))
+    (let* ((*defn-fn-history* (possibly-make-defn-fn-history-table))
+           (*quoted-defn-fn-history* (possibly-make-quoted-defn-fn-history-table))
+           (*defn-col-history* (possibly-make-defn-col-history-table))
+           (*quoted-defn-col-history* (possibly-make-quoted-defn-col-history-table)))
       (unwind-protect
            (let ((status (initial-check-defn-admit-status col term mt quoted?)))
              (case status

@@ -144,8 +144,8 @@ PARAM may be a symbol, or a list like (NAME DEFAULT) for &optional params."
 (defun print-cyc-api-functions (&optional (stream *standard-output*))
   "Print all registered Cyc API functions with their full signatures to STREAM.
 Format: Function: NAME (param:type param ...) => return-types"
-  (let ((*package* (find-package :clyc))
-        (entries (cyc-api-functions)))
+  (let* ((*package* (find-package :clyc))
+         (entries (cyc-api-functions)))
     (format stream "~&~d Cyc API entries registered:~%~%" (length entries))
     (dolist (entry entries)
       (let ((name (getf entry :name))

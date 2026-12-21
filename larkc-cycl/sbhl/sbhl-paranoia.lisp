@@ -57,7 +57,7 @@ and permission notice:
   "[Cyc] If *SBHL-TRACE_LEVEL* si greater than or equal to LEVEL, signal a cerror with FORMAT-STR. If *SBHL-TRACE_LEVEL* is within 2 of LEVEL, warn with FORMAT-STR."
   (cond
     ((>= *sbhl-trace-level* level)
-     (apply #'cerror "Continue anyway" args))
+     (apply (function cerror) "Continue anyway" format-str args))
     ((>= (+ 2 *sbhl-trace-level*) level)
      (apply #'warn format-str args))))
 

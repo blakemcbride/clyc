@@ -57,13 +57,13 @@ and permission notice:
   "[Cyc] Primitively change the assertion index for FORT to NEW-INDEX."
   (if (constant-p fort)
       (reset-constant-index fort new-index)
-      (missing-larkc 208)))
+      (reset-nart-index fort new-index)))
 
 (defun valid-fort? (fort)
   "[Cyc] Return T if FORT is a valid FORT."
   (cond
     ((constant-p fort) (valid-constant? fort))
-    ((nart-p fort) (missing-larkc 30880))
+    ((nart-p fort) (valid-nart? fort))
     (t nil)))
 
 (defun remove-fort (fort)
@@ -86,10 +86,10 @@ and permission notice:
   (when (valid-fort? fort)
     (let ((id-index (if (constant-p fort)
                         (fort-id-index-constants fort-id-index)
-                        (missing-larkc 23142)))
+                        (fort-id-index-narts fort-id-index)))
           (id (if (constant-p fort)
                   (constant-internal-id fort)
-                  (missing-larkc 30869))))
+                  (nart-id fort))))
       (id-index-lookup id-index id))))
 
 (defun fort-id-index-enter (fort-id-index fort object)
@@ -97,10 +97,10 @@ and permission notice:
   (when (valid-fort? fort)
     (let ((id-index (if (constant-p fort)
                         (fort-id-index-constants fort-id-index)
-                        (missing-larkc 23143)))
+                        (fort-id-index-narts fort-id-index)))
           (id (if (constant-p fort)
                   (constant-internal-id fort)
-                  (missing-larkc 30870))))
+                  (nart-id fort))))
       (id-index-enter id-index id object))))
 
 (defun fort-id-index-remove (fort-id-index fort)
@@ -108,10 +108,10 @@ and permission notice:
   (when (valid-fort? fort)
     (let ((id-index (if (constant-p fort)
                         (fort-id-index-constants fort-id-index)
-                        (missing-larkc 23144)))
+                        (fort-id-index-narts fort-id-index)))
           (id (if (constant-p fort)
                   (constant-internal-id fort)
-                  (missing-larkc 30871))))
+                  (nart-id fort))))
       (id-index-remove id-index id))))
 
 (defun new-fort-id-index-constants ()

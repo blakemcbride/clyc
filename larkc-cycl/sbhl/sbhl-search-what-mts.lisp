@@ -84,10 +84,10 @@ and permission notice:
 ;;             (*sbhl-secondary-what-mts-inverse-mt-paths* (instantiate-sbhl-marking-space)))
 ;; Reconstruction: clet binding all four what-mts spaces to fresh marking spaces
 (defmacro with-new-sbhl-what-mts-marking-spaces (&body body)
-  `(let ((*sbhl-primary-what-mts-mt-paths* (instantiate-sbhl-marking-space))
-         (*sbhl-primary-what-mts-inverse-mt-paths* (instantiate-sbhl-marking-space))
-         (*sbhl-secondary-what-mts-mt-paths* (instantiate-sbhl-marking-space))
-         (*sbhl-secondary-what-mts-inverse-mt-paths* (instantiate-sbhl-marking-space)))
+  `(let* ((*sbhl-primary-what-mts-mt-paths* (instantiate-sbhl-marking-space))
+          (*sbhl-primary-what-mts-inverse-mt-paths* (instantiate-sbhl-marking-space))
+          (*sbhl-secondary-what-mts-mt-paths* (instantiate-sbhl-marking-space))
+          (*sbhl-secondary-what-mts-inverse-mt-paths* (instantiate-sbhl-marking-space)))
      ,@body))
 
 (defun sbhl-primary-what-mts-spaces ()
@@ -106,12 +106,12 @@ and permission notice:
 ;; Reconstruction: binds *sbhl-what-mts-mt-paths* and *sbhl-what-mts-inverse-mt-paths*
 ;; based on whether space-id is :primary
 (defmacro within-sbhl-what-mts-spaces (space-id &body body)
-  `(let ((*sbhl-what-mts-mt-paths* (if (eq ,space-id :primary)
-                                       *sbhl-primary-what-mts-mt-paths*
-                                       *sbhl-secondary-what-mts-mt-paths*))
-         (*sbhl-what-mts-inverse-mt-paths* (if (eq ,space-id :primary)
-                                               *sbhl-primary-what-mts-inverse-mt-paths*
-                                               *sbhl-secondary-what-mts-inverse-mt-paths*)))
+  `(let* ((*sbhl-what-mts-mt-paths* (if (eq ,space-id :primary)
+                                        *sbhl-primary-what-mts-mt-paths*
+                                        *sbhl-secondary-what-mts-mt-paths*))
+          (*sbhl-what-mts-inverse-mt-paths* (if (eq ,space-id :primary)
+                                                *sbhl-primary-what-mts-inverse-mt-paths*
+                                                *sbhl-secondary-what-mts-inverse-mt-paths*)))
      ,@body))
 
 (defun get-sbhl-what-mts-marking-space ()
@@ -265,10 +265,10 @@ and if NODE is the *sbhl-what-mts-goal*."
     (sbhl-apply-what-mts-map-function node)
     (unless (sbhl-what-mts-goal-p node)
       (dolist (module-var (get-sbhl-accessible-modules (get-sbhl-module)))
-        (let ((*sbhl-module* module-var)
-              (*genl-inverse-mode-p* (if (flip-genl-inverse-mode?)
-                                         (not *genl-inverse-mode-p*)
-                                         *genl-inverse-mode-p*)))
+        (let* ((*sbhl-module* module-var)
+               (*genl-inverse-mode-p* (if (flip-genl-inverse-mode?)
+                                          (not *genl-inverse-mode-p*)
+                                          *genl-inverse-mode-p*)))
           (with-relevant-sbhl-link-nodes (link-nodes node
                                           (get-sbhl-link-direction)
                                           (get-sbhl-module))
@@ -282,10 +282,10 @@ and if NODE is the *sbhl-what-mts-goal*."
 (defun sbhl-what-mts-step-across-links (node)
   "[Cyc] Modifier. steps across links, updating the mt path."
   (dolist (module-var (get-sbhl-accessible-modules (get-sbhl-module)))
-    (let ((*sbhl-module* module-var)
-          (*genl-inverse-mode-p* (if (flip-genl-inverse-mode?)
-                                     (not *genl-inverse-mode-p*)
-                                     *genl-inverse-mode-p*)))
+    (let* ((*sbhl-module* module-var)
+           (*genl-inverse-mode-p* (if (flip-genl-inverse-mode?)
+                                      (not *genl-inverse-mode-p*)
+                                      *genl-inverse-mode-p*)))
       (with-relevant-sbhl-link-nodes (link-nodes node
                                       (get-sbhl-link-direction)
                                       (get-sbhl-module))
@@ -300,16 +300,16 @@ and if NODE is the *sbhl-what-mts-goal*."
 (defun sbhl-what-mts-sweep (module link-direction tv spaces map-fn node)
   "[Cyc] Binds its arguments in setup for sbhl-what-mts-mark-and-sweep."
   (declare (type (satisfies sbhl-module-p) module))
-  (let ((*sbhl-module* module)
-        (*sbhl-link-direction* link-direction)
-        (*sbhl-tv* tv)
-        (*sbhl-what-mts-mt-paths* (if (eq spaces :primary)
-                                      *sbhl-primary-what-mts-mt-paths*
-                                      *sbhl-secondary-what-mts-mt-paths*))
-        (*sbhl-what-mts-inverse-mt-paths* (if (eq spaces :primary)
-                                              *sbhl-primary-what-mts-inverse-mt-paths*
-                                              *sbhl-secondary-what-mts-inverse-mt-paths*))
-        (*sbhl-what-mts-map-function* map-fn))
+  (let* ((*sbhl-module* module)
+         (*sbhl-link-direction* link-direction)
+         (*sbhl-tv* tv)
+         (*sbhl-what-mts-mt-paths* (if (eq spaces :primary)
+                                       *sbhl-primary-what-mts-mt-paths*
+                                       *sbhl-secondary-what-mts-mt-paths*))
+         (*sbhl-what-mts-inverse-mt-paths* (if (eq spaces :primary)
+                                               *sbhl-primary-what-mts-inverse-mt-paths*
+                                               *sbhl-secondary-what-mts-inverse-mt-paths*))
+         (*sbhl-what-mts-map-function* map-fn))
     (sbhl-what-mts-mark-and-sweep node))
   nil)
 
@@ -483,21 +483,21 @@ See sbhl-what-mts-final-mt-paths."
 (defun sbhl-predicate-mt-paths (module node goal-node &optional tv)
   "[Cyc] @return listp; the mt paths from NODE to GOAL-NODE via MODULE, optionally constrained by TV."
   (declare (type (satisfies sbhl-module-p) module))
-  (let ((result nil)
-        (*sbhl-search-module* module)
-        (*sbhl-search-module-type* (get-sbhl-module-type module))
-        (*sbhl-add-node-to-result-test* (get-sbhl-add-node-to-result-test module))
-        (*genl-inverse-mode-p* nil)
-        (*sbhl-module* module))
-    (let ((*sbhl-tv* (or tv (get-sbhl-true-tv)))
-          (*relevant-sbhl-tv-function* (if tv
-                                           'relevant-sbhl-tv-is-general-tv
-                                           *relevant-sbhl-tv-function*)))
+  (let* ((result nil)
+         (*sbhl-search-module* module)
+         (*sbhl-search-module-type* (get-sbhl-module-type module))
+         (*sbhl-add-node-to-result-test* (get-sbhl-add-node-to-result-test module))
+         (*genl-inverse-mode-p* nil)
+         (*sbhl-module* module))
+    (let* ((*sbhl-tv* (or tv (get-sbhl-true-tv)))
+           (*relevant-sbhl-tv-function* (if tv
+                                            'relevant-sbhl-tv-is-general-tv
+                                            *relevant-sbhl-tv-function*)))
       (when tv
         (sbhl-check-type tv sbhl-true-tv-p))
-      (let ((*sbhl-search-truth* #$True-JustificationTruth)
-            (*sbhl-search-direction* (get-sbhl-forward-search-direction))
-            (*sbhl-link-direction* (get-sbhl-module-forward-direction (get-sbhl-module))))
+      (let* ((*sbhl-search-truth* #$True-JustificationTruth)
+             (*sbhl-search-direction* (get-sbhl-forward-search-direction))
+             (*sbhl-link-direction* (get-sbhl-module-forward-direction (get-sbhl-module))))
         (let ((source (sbhl-new-space-source)))
           (let ((*sbhl-space* (if (eq source :old)
                                   *sbhl-space*
@@ -529,18 +529,18 @@ See sbhl-what-mts-final-mt-paths."
   (let ((result nil))
     (if (equal node1 node2)
         (setf result (list (list *mt-root*)))
-        (let ((*sbhl-search-type* :what-mts)
-              (*relevant-mt-function* 'relevant-mt-is-everything)
-              (*mt* #$EverythingPSC)
-              (*sbhl-primary-what-mts-mt-paths* (instantiate-sbhl-marking-space))
-              (*sbhl-primary-what-mts-inverse-mt-paths* (instantiate-sbhl-marking-space))
-              (*sbhl-secondary-what-mts-mt-paths* (instantiate-sbhl-marking-space))
-              (*sbhl-secondary-what-mts-inverse-mt-paths* (instantiate-sbhl-marking-space))
-              (*sbhl-what-mts-goal* node2)
-              (*sbhl-what-mts-behavior* (determine-sbhl-what-mts-behavior
-                                         (get-sbhl-search-module)
-                                         (get-sbhl-search-direction)
-                                         (get-sbhl-tv))))
+        (let* ((*sbhl-search-type* :what-mts)
+               (*relevant-mt-function* 'relevant-mt-is-everything)
+               (*mt* #$EverythingPSC)
+               (*sbhl-primary-what-mts-mt-paths* (instantiate-sbhl-marking-space))
+               (*sbhl-primary-what-mts-inverse-mt-paths* (instantiate-sbhl-marking-space))
+               (*sbhl-secondary-what-mts-mt-paths* (instantiate-sbhl-marking-space))
+               (*sbhl-secondary-what-mts-inverse-mt-paths* (instantiate-sbhl-marking-space))
+               (*sbhl-what-mts-goal* node2)
+               (*sbhl-what-mts-behavior* (determine-sbhl-what-mts-behavior
+                                          (get-sbhl-search-module)
+                                          (get-sbhl-search-direction)
+                                          (get-sbhl-tv))))
           (sbhl-apply-what-mts-behavior node1)
           (setf result (sbhl-what-mts-goal-final-mt-paths))))
     result))

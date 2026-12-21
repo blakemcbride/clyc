@@ -274,8 +274,8 @@ and permission notice:
            (unwind-protect
                 (progn
                   (defn-stack-push defn v-term)
-                  (let ((*relevant-mt-function* (possibly-in-mt-determine-function mt))
-                        (*mt* (possibly-in-mt-determine-mt mt)))
+                  (let* ((*relevant-mt-function* (possibly-in-mt-determine-function mt))
+                         (*mt* (possibly-in-mt-determine-mt mt)))
                     (setf admits? (defn-admits-int? defn v-term collection))))
              (defn-stack-pop defn v-term)))
          (when (not (collection-specific-defn? defn))
@@ -333,8 +333,8 @@ and permission notice:
            (unwind-protect
                 (progn
                   (defn-stack-push defn v-term)
-                  (let ((*relevant-mt-function* (possibly-in-mt-determine-function mt))
-                        (*mt* (possibly-in-mt-determine-mt mt)))
+                  (let* ((*relevant-mt-function* (possibly-in-mt-determine-function mt))
+                         (*mt* (possibly-in-mt-determine-mt mt)))
                     (setf admits? (quoted-defn-admits-int? defn v-term collection))))
              (defn-stack-pop defn v-term)))
          (when (not (collection-specific-defn? defn))
@@ -696,8 +696,8 @@ and returns NIL. This matches the Java source — likely a bug in the original."
         (let ((function-assertions (suf-function-assertions spec type)))
           (when function-assertions
             (let ((resourcing-p (resourcing-sbhl-marking-spaces-p)))
-              (let ((*resourcing-sbhl-marking-spaces-p* nil)
-                    (*sbhl-table* (get-sbhl-marking-space)))
+              (let* ((*resourcing-sbhl-marking-spaces-p* nil)
+                     (*sbhl-table* (get-sbhl-marking-space)))
                 (unwind-protect
                      (let ((*at-genls-space* *sbhl-table*)
                            (*resourcing-sbhl-marking-spaces-p* resourcing-p))

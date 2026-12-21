@@ -108,7 +108,7 @@ and permission notice:
 (deflexical *process-to-task-process-pool* (new-synchronized-dictionary)
   "[Cyc] Associates a process with its parent task-process-pool object.")
 
-(deflexical *task-processes-being-worked-on-lock* (bt:make-lock "Task processes being worked on"))
+(deflexical *task-processes-being-worked-on-lock* (bt:make-recursive-lock "Task processes being worked on"))
 
 (deflexical *task-processes-being-worked-on* nil
   "[Cyc] LRU Cache of task-process-descriptions -> process objects.
@@ -140,7 +140,7 @@ and could be EVAL for other task processor usage.")
 (deflexical *api-task-process-pool* nil
   "[Cyc] Task process pool for requests.")
 
-(defconstant *api-task-process-pool-lock* (bt:make-lock "task processor initialization lock")
+(defconstant *api-task-process-pool-lock* (bt:make-recursive-lock "task processor initialization lock")
   "[Cyc] Task process pool lock to guarantee only a single instance is initialized.")
 
 (deflexical *java-api-lease-activity-display* nil
@@ -149,7 +149,7 @@ and could be EVAL for other task processor usage.")
 (deflexical *bg-task-process-pool* nil
   "[Cyc] Task process pool for requests.")
 
-(defconstant *bg-task-process-pool-lock* (bt:make-lock "task processor initialization lock")
+(defconstant *bg-task-process-pool-lock* (bt:make-recursive-lock "task processor initialization lock")
   "[Cyc] Task process pool lock to guarantee only a single instance is initialized.")
 
 (deflexical *bg-task-processor-response-dict* nil
@@ -161,7 +161,7 @@ and could be EVAL for other task processor usage.")
 (deflexical *console-task-process-pool* nil
   "[Cyc] Task process pool for requests.")
 
-(defconstant *console-task-process-pool-lock* (bt:make-lock "task processor initialization lock")
+(defconstant *console-task-process-pool-lock* (bt:make-recursive-lock "task processor initialization lock")
   "[Cyc] Task process pool lock to guarantee only a single instance is initialized.")
 
 (deflexical *task-processor-console-id*
@@ -321,8 +321,8 @@ and could be EVAL for other task processor usage.")
 a filepath is present, then the the message is output to the file stream."
   (declare (type string msg))
   (when (null *tpool-background-msg-lock*)
-    (setf *tpool-background-msg-lock* (bt:make-lock "tpool-background-msg-lock")))
-  (bt:with-lock-held (*tpool-background-msg-lock*)
+    (setf *tpool-background-msg-lock* (bt:make-recursive-lock "tpool-background-msg-lock")))
+  (bt:with-recursive-lock-held (*tpool-background-msg-lock*)
     (if *tpool-background-msg-path*
         (progn
           (assert (stringp *tpool-background-msg-path*) ()
@@ -410,7 +410,7 @@ a filepath is present, then the the message is output to the file stream."
 ;; (defun remove-task-process-pool-for-process (process) ...) -- active declareFunction, no body
 
 (defun ensure-task-process-being-worked-on-initialized ()
-  (bt:with-lock-held (*task-processes-being-worked-on-lock*)
+  (bt:with-recursive-lock-held (*task-processes-being-worked-on-lock*)
     (when (not (cache-p *task-processes-being-worked-on*))
       (setf *task-processes-being-worked-on*
             (new-cache *task-processes-worked-on-history* #'equal))))
@@ -431,7 +431,7 @@ a reason to stop NOW. Return the reason for not permitted."
   (let* ((signature (compute-task-process-description-from-task-info task-info))
          (process (bt:current-thread))
          (retval nil))
-    (bt:with-lock-held (*task-processes-being-worked-on-lock*)
+    (bt:with-recursive-lock-held (*task-processes-being-worked-on-lock*)
       (ensure-task-process-being-worked-on-initialized)
       (multiple-value-bind (reason-to-stop-now? found?)
           (cache-get *task-processes-being-worked-on* signature)
@@ -442,7 +442,7 @@ a reason to stop NOW. Return the reason for not permitted."
 
 (defun note-inactive-task-process-description (task-info)
   (let ((signature (compute-task-process-description-from-task-info task-info)))
-    (bt:with-lock-held (*task-processes-being-worked-on-lock*)
+    (bt:with-recursive-lock-held (*task-processes-being-worked-on-lock*)
       (when (cache-p *task-processes-being-worked-on*)
         (cache-remove *task-processes-being-worked-on* signature))))
   task-info)
@@ -453,7 +453,7 @@ a reason to stop NOW. Return the reason for not permitted."
 (defun terminate-active-task-processes (task-giveback-info)
   "[Cyc] Find all of the tasks that are currently running for the passed in task-giveback-info
 and abort their processing tasks."
-  (bt:with-lock-held (*task-processes-being-worked-on-lock*)
+  (bt:with-recursive-lock-held (*task-processes-being-worked-on-lock*)
     (when (cache-p *task-processes-being-worked-on*)
       (let ((cache-var *task-processes-being-worked-on*))
         (do-cache (task-process-description process-handling-task cache-var :newest)
@@ -517,7 +517,7 @@ and abort their processing tasks."
         (catch :terminate-prematurely
           (setf (tproc-busy-p v-task-processor) nil)
           (bt:wait-on-semaphore (tpool-request-semaphore task-process-pool))
-          (bt:with-lock-held ((get-tpool-lock task-process-pool))
+          (bt:with-recursive-lock-held ((get-tpool-lock task-process-pool))
             (setf task-info (p-dequeue (tpool-request-queue task-process-pool))))
           (when (> *task-processor-verbosity* 2)
             (push-tpool-background-msg (format nil "Task Info ~S~%" task-info) task-process-pool))
@@ -569,7 +569,7 @@ and abort their processing tasks."
     (set-tpool-max-nbr-of-task-processors max-nbr-of-task-processors task-process-pool)
     (when (> *task-processor-verbosity* 2)
       (push-tpool-background-msg (format nil "Initializing task processors~%") task-process-pool))
-    (set-tpool-lock (bt:make-lock (format nil "~alock" process-name-prefix)) task-process-pool)
+    (set-tpool-lock (bt:make-recursive-lock (format nil "~alock" process-name-prefix)) task-process-pool)
     (setf (tpool-request-semaphore task-process-pool)
           (bt:make-semaphore :name "task-pool-request-semaphore" :count 0))
     (set-tpool-request-queue (create-p-queue *task-request-queue-max-size* #'ti-priority) task-process-pool)
@@ -626,7 +626,7 @@ first available task processor within the scope of the queue lock."
   (declare (type task-info task-info)
            (type task-process-pool task-process-pool))
   (assert (tpool-processors task-process-pool) () "Task processors are not initialized.")
-  (bt:with-lock-held ((tpool-lock task-process-pool))
+  (bt:with-recursive-lock-held ((tpool-lock task-process-pool))
     (multiple-value-bind (request-queue bumped-request? bumped-request-item)
         (p-enqueue task-info (tpool-request-queue task-process-pool))
       (declare (ignore request-queue))
@@ -662,7 +662,7 @@ first available task processor within the scope of the queue lock."
 
 (defun initialize-api-task-processors ()
   "[Cyc] Initialize the task processor pool for requests."
-  (bt:with-lock-held (*api-task-process-pool-lock*)
+  (bt:with-recursive-lock-held (*api-task-process-pool-lock*)
     (when *api-task-process-pool*
       (error "Illegal attempt to reinitialize processor pool without first halting it."))
     (setf *api-task-process-pool*
@@ -671,7 +671,7 @@ first available task processor within the scope of the queue lock."
 
 (defun halt-api-task-processors ()
   "[Cyc] Halt the task processors."
-  (bt:with-lock-held (*api-task-process-pool-lock*)
+  (bt:with-recursive-lock-held (*api-task-process-pool-lock*)
     (when *api-task-process-pool*
       ;; Likely calls halt-task-processors on the pool
       (missing-larkc 31801)
@@ -741,7 +741,7 @@ request originated."
                (format nil "Sending api response ~S to socket ~S~% identified by ~A~%"
                        (get-task-info-response task-info) socket uuid-string)
                *api-task-process-pool*))
-            (bt:with-lock-held (lock)
+            (bt:with-recursive-lock-held (lock)
               (send-cfasl-result socket task-processor-response nil)))
           (when (> (get-task-processor-verbosity) 0)
             (push-tpool-background-msg

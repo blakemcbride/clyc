@@ -50,7 +50,7 @@ and permission notice:
 (defun local-queue-enqueue (operation)
   "[Cyc] Enqueue OPERATION onto the local queue."
   (let ((lock *local-queue-lock*))
-    (bt:with-lock-held (lock)
+    (bt:with-recursive-lock-held (lock)
       (enqueue operation *local-queue*)))
   (bt:condition-notify *process-wait-cv*)
   nil)
@@ -79,7 +79,7 @@ and permission notice:
 (defun transcript-queue-enqueue (operation)
   "[Cyc] Enqueue OPERATION onto the transcript queue."
   (let ((lock *transcript-queue-lock*))
-    (bt:with-lock-held (lock)
+    (bt:with-recursive-lock-held (lock)
       (enqueue operation *transcript-queue*)))
   (bt:condition-notify *process-wait-cv*)
   nil)
@@ -88,7 +88,7 @@ and permission notice:
   "[Cyc] Dequeue an operation from the transcript queue."
   (let ((ans nil)
         (lock *transcript-queue-lock*))
-    (bt:with-lock-held (lock)
+    (bt:with-recursive-lock-held (lock)
       (setf ans (dequeue *transcript-queue*)))
     ans))
 
@@ -124,14 +124,14 @@ and permission notice:
 (defun clear-local-operation-storage-queue ()
   "[Cyc] Clear the local operation storage queue."
   (let ((lock *local-operation-storage-queue-lock*))
-    (bt:with-lock-held (lock)
+    (bt:with-recursive-lock-held (lock)
       (clear-queue *local-operation-storage-queue*)))
   t)
 
 (defun local-operation-storage-queue-enqueue (operation)
   "[Cyc] Enqueue OPERATION onto the local operation storage queue."
   (let ((lock *local-operation-storage-queue-lock*))
-    (bt:with-lock-held (lock)
+    (bt:with-recursive-lock-held (lock)
       (enqueue operation *local-operation-storage-queue*)))
   (bt:condition-notify *process-wait-cv*)
   nil)
@@ -181,37 +181,37 @@ then encapsulate it so it is externalizable."
 (defglobal *local-queue* (create-queue)
   "[Cyc] A queue for local operations that need to be processed by the agenda.")
 
-(defparameter *local-queue-lock* (bt:make-lock "Local Queue Lock"))
+(defparameter *local-queue-lock* (bt:make-recursive-lock "Local Queue Lock"))
 
 (defglobal *remote-queue* (create-queue)
   "[Cyc] A queue for operations that are loaded from the master transcript and need to be processed.")
 
-(defparameter *remote-queue-lock* (bt:make-lock "Remote Queue Lock"))
+(defparameter *remote-queue-lock* (bt:make-recursive-lock "Remote Queue Lock"))
 
 (defglobal *transcript-queue* (create-queue)
   "[Cyc] A queue for storing operations that have been processed but need to be written to a transcript.")
 
-(defparameter *transcript-queue-lock* (bt:make-lock "Transcript Queue Lock"))
+(defparameter *transcript-queue-lock* (bt:make-recursive-lock "Transcript Queue Lock"))
 
 (defglobal *hl-transcript-queue* (create-queue)
   "[Cyc] A queue for storing operations that have been processed but need to be written to an HL transcript.")
 
-(defparameter *hl-transcript-queue-lock* (bt:make-lock "HL Transcript Queue Lock"))
+(defparameter *hl-transcript-queue-lock* (bt:make-recursive-lock "HL Transcript Queue Lock"))
 
 (defglobal *auxiliary-queue* (create-queue)
   "[Cyc] A queue for loading separate stand-alone transcript files, and for other (yet to be specified) uses.")
 
-(defparameter *auxiliary-queue-lock* (bt:make-lock "Auxiliary Queue Lock"))
+(defparameter *auxiliary-queue-lock* (bt:make-recursive-lock "Auxiliary Queue Lock"))
 
 (defglobal *transmit-queue* (create-queue)
   "[Cyc] A queue for storing operations that need to be sent to the master transcript.")
 
-(defparameter *transmit-queue-lock* (bt:make-lock "Transmit Queue Lock"))
+(defparameter *transmit-queue-lock* (bt:make-recursive-lock "Transmit Queue Lock"))
 
 (defglobal *local-operation-storage-queue* (create-queue)
   "[Cyc] A queue for storing operations while in storing mode.")
 
-(defparameter *local-operation-storage-queue-lock* (bt:make-lock "Local Operation Queue Lock"))
+(defparameter *local-operation-storage-queue-lock* (bt:make-recursive-lock "Local Operation Queue Lock"))
 
 (defparameter *within-a-remote-op?* nil)
 

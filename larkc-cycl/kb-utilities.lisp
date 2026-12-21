@@ -210,15 +210,15 @@ and permission notice:
   "[Cyc] This trumps *SORT-TERMS-CONSTANTS-BY-NAME*.")
 
 (defun sort-terms (list &optional copy? stable? constants-by-name? ignore-variable-symbols? (key #'identity) use-internal-ids?)
-  (let ((*sort-terms-constants-by-name* constants-by-name?)
-         (*sort-terms-ignore-variable-symbols* ignore-variable-symbols?)
-         (*sort-terms-by-internal-id?* use-internal-ids?)
-         (seq (if copy?
-                  (copy-list list)
-                  list))
-         (sort-func (if stable?
-                        #'stable-sort
-                        #'sort)))
+  (let* ((*sort-terms-constants-by-name* constants-by-name?)
+          (*sort-terms-ignore-variable-symbols* ignore-variable-symbols?)
+          (*sort-terms-by-internal-id?* use-internal-ids?)
+          (seq (if copy?
+                   (copy-list list)
+                   list))
+          (sort-func (if stable?
+                         #'stable-sort
+                         #'sort)))
     (funcall sort-func seq #'form-sort-pred :key key)))
 
 (defun term-< (term1 term2 &optional constants-by-name? ignore-variable-symbols? use-internal-ids?)

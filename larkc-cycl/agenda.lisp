@@ -47,13 +47,13 @@ and permission notice:
 (defparameter *agenda-resourcing-spaces* 10
   "[Cyc] The number of SBHL spaces to resource within an agenda process")
 (defglobal *agenda-process* nil)
-(deflexical *agenda-process-lock* (bt:make-lock "Agenda Process Lock"))
+(deflexical *agenda-process-lock* (bt:make-recursive-lock "Agenda Process Lock"))
 (deflexical *agenda-error-modes* '(:ignore :halt :debug :log))
 (defglobal *agenda-error-mode* :halt)
 (defvar *agenda-log-file* nil
   "[Cyc] The file used to log agenda errors when the agenda is in log mode.")
 (defglobal *agenda-action-table* nil)
-(deflexical *agenda-action-table-lock* (bt:make-lock "Agenda Action Table Lock")
+(deflexical *agenda-action-table-lock* (bt:make-recursive-lock "Agenda Action Table Lock")
   "[Cyc] A lock to control access to *agenda-action-table*.")
 (deflexical *transcript-queue-worry-size* 20)
 (deflexical *save-transcript-quantum* 60)
@@ -73,7 +73,7 @@ and permission notice:
 (deflexical *save-asked-queries-transcript-quantum* 60
   "[Cyc] 1 minute")
 (defglobal *next-save-asked-queries-transcript-time* (get-universal-time))
-(deflexical *agenda-daily-gc-lock* (bt:make-lock "Agenda Daily GC"))
+(deflexical *agenda-daily-gc-lock* (bt:make-recursive-lock "Agenda Daily GC"))
 (defglobal *agenda-daily-gc-enabled* nil
   "[Cyc] Do we perform a complete, daily once-a-day GC in the Cyc Agenda?")
 (defglobal *agenda-daily-gc-time-of-day* '(4 0 0)
@@ -170,14 +170,14 @@ and permission notice:
 ;; (defun agenda-busy? () ...) -- active declareFunction, no body
 
 (defun start-agenda-process ()
-  (bt:with-lock-held (*agenda-process-lock*)
+  (bt:with-recursive-lock-held (*agenda-process-lock*)
     (unless *agenda-process*
       (setf *agenda-process* (bt:current-thread))))
   (bt:condition-notify *process-wait-cv*)
   nil)
 
 (defun clear-agenda-process ()
-  (bt:with-lock-held (*agenda-process-lock*)
+  (bt:with-recursive-lock-held (*agenda-process-lock*)
     (setf *agenda-process* nil))
   (bt:condition-notify *process-wait-cv*)
   nil)
@@ -229,7 +229,7 @@ are functions of no arguments."
   (declare (type symbol test action)
            (type number priority))
   (undeclare-agenda-task test)
-  (bt:with-lock-held (*agenda-action-table-lock*)
+  (bt:with-recursive-lock-held (*agenda-action-table-lock*)
     (setf *agenda-action-table*
           (splice-into-sorted-list (list test action priority)
                                    *agenda-action-table*
@@ -239,7 +239,7 @@ are functions of no arguments."
 
 (defun undeclare-agenda-task (test)
   "[Cyc] UNDECLARE the agenda task associated with TEST."
-  (bt:with-lock-held (*agenda-action-table-lock*)
+  (bt:with-recursive-lock-held (*agenda-action-table-lock*)
     (setf *agenda-action-table*
           (delete test *agenda-action-table* :test #'eql :key #'first)))
   test)

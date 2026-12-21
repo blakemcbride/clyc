@@ -89,7 +89,7 @@ and permission notice:
   new-objects)
 
 (defmacro with-idix-lock (id-index &body body)
-  `(bt:with-lock-held ((id-index-lock ,id-index))
+  `(bt:with-recursive-lock-held ((id-index-lock ,id-index))
      ,@body))
 
 (defun* id-index-lock (id-index) (:inline t)
@@ -152,7 +152,7 @@ and permission notice:
 Access to OLD-OBJECTS-SIZE number of ids starting at 0 will be optimized."
   (let* ((new-objects-size (max 10 (floor old-objects-size
                                           *id-index-default-scaling-factor*))))
-    (make-id-index :lock (bt:make-lock "ID-INDEX")
+    (make-id-index :lock (bt:make-recursive-lock "ID-INDEX")
                    :count 0
                    :next-id new-id-start
                    :old-objects (make-vector old-objects-size (id-index-tombstone))

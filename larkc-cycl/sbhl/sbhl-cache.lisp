@@ -242,9 +242,9 @@ and permission notice:
   (increment-sbhl-cache-attempt-historical-count)
   (let ((result nil)
         (mt-var mt))
-    (let ((*mt* (update-inference-mt-relevance-mt mt-var))
-          (*relevant-mt-function* (update-inference-mt-relevance-function mt-var))
-          (*relevant-mts* (update-inference-mt-relevance-mt-list mt-var)))
+    (let* ((*mt* (update-inference-mt-relevance-mt mt-var))
+           (*relevant-mt-function* (update-inference-mt-relevance-function mt-var))
+           (*relevant-mts* (update-inference-mt-relevance-mt-list mt-var)))
       (setf result (sbhl-cached-relation-p pred subnode node)))
     (when result
       (increment-sbhl-cache-success-historical-count))

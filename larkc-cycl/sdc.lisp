@@ -70,13 +70,13 @@ and permission notice:
   "[Cyc] Returns the first common sibling-disjoint collection type for C1 and C2."
   (let ((result nil)
         (exception? nil))
-    (let ((*mt* (update-inference-mt-relevance-mt mt))
-          (*relevant-mt-function* (update-inference-mt-relevance-function mt))
-          (*relevant-mts* (update-inference-mt-relevance-mt-list mt)))
-      (let ((*sbhl-tv* (if tv tv (get-sbhl-true-tv)))
-            (*relevant-sbhl-tv-function* (if tv
-                                             'relevant-sbhl-tv-is-general-tv
-                                             *relevant-sbhl-tv-function*)))
+    (let* ((*mt* (update-inference-mt-relevance-mt mt))
+           (*relevant-mt-function* (update-inference-mt-relevance-function mt))
+           (*relevant-mts* (update-inference-mt-relevance-mt-list mt)))
+      (let* ((*sbhl-tv* (if tv tv (get-sbhl-true-tv)))
+             (*relevant-sbhl-tv-function* (if tv
+                                              'relevant-sbhl-tv-is-general-tv
+                                              *relevant-sbhl-tv-function*)))
         (when tv
           (when (sbhl-object-type-checking-p)
             (unless (sbhl-true-tv-p tv)
@@ -156,13 +156,13 @@ and permission notice:
   (let ((result nil)
         (result2 nil)
         (exception? nil))
-    (let ((*mt* (update-inference-mt-relevance-mt mt))
-          (*relevant-mt-function* (update-inference-mt-relevance-function mt))
-          (*relevant-mts* (update-inference-mt-relevance-mt-list mt)))
-      (let ((*sbhl-tv* (if tv tv (get-sbhl-true-tv)))
-            (*relevant-sbhl-tv-function* (if tv
-                                             'relevant-sbhl-tv-is-general-tv
-                                             *relevant-sbhl-tv-function*)))
+    (let* ((*mt* (update-inference-mt-relevance-mt mt))
+           (*relevant-mt-function* (update-inference-mt-relevance-function mt))
+           (*relevant-mts* (update-inference-mt-relevance-mt-list mt)))
+      (let* ((*sbhl-tv* (if tv tv (get-sbhl-true-tv)))
+             (*relevant-sbhl-tv-function* (if tv
+                                              'relevant-sbhl-tv-is-general-tv
+                                              *relevant-sbhl-tv-function*)))
         (when tv
           (when (sbhl-object-type-checking-p)
             (unless (sbhl-true-tv-p tv)
@@ -430,9 +430,9 @@ and permission notice:
      nil)
     (t
      (let ((sdc? nil))
-       (let ((*mt* (update-inference-mt-relevance-mt mt))
-             (*relevant-mt-function* (update-inference-mt-relevance-function mt))
-             (*relevant-mts* (update-inference-mt-relevance-mt-list mt)))
+       (let* ((*mt* (update-inference-mt-relevance-mt mt))
+              (*relevant-mt-function* (update-inference-mt-relevance-function mt))
+              (*relevant-mts* (update-inference-mt-relevance-mt-list mt)))
          (setf sdc? (sdc-int? c1 c2)))
        sdc?))))
 

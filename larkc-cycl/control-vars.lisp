@@ -45,7 +45,7 @@ and permission notice:
 (defparameter *read-require-constant-exists* nil
   "[Cyc] Does the #$ reader error if the referenced constant does not exist?")
 (defglobal *table-area* nil)
-(defglobal *hl-lock* (bt:make-lock "HL Store Lock")
+(defglobal *hl-lock* (bt:make-recursive-lock "HL Store Lock")
   "[Cyc] Controls modification of the HL store")
 (defparameter *bootstrapping-kb?* nil)
 (deflexical *keyword-package* (find-package "KEYWORD"))

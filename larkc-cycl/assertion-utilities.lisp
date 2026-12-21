@@ -334,12 +334,12 @@ and 'transitive dependent'."
 
 (defun all-forward-rules-relevant-to-term-int (fort)
   "[Cyc] Internal implementation of all-forward-rules-relevant-to-term."
-  (let ((*relevant-mt-function* 'relevant-mt-is-everything)
-        (*mt* #$EverythingPSC)
-        (*all-forward-rules-relevant-to-term-argument-set* (new-set #'eq))
-        (*all-forward-rules-relevant-to-term-dependent-set* (new-set #'eq))
-        (*all-forward-rules-relevant-to-term-nart-set* (new-set #'eq))
-        (*all-forward-rules-relevant-to-term-result-set* (new-set #'eq)))
+  (let* ((*relevant-mt-function* 'relevant-mt-is-everything)
+         (*mt* #$EverythingPSC)
+         (*all-forward-rules-relevant-to-term-argument-set* (new-set #'eq))
+         (*all-forward-rules-relevant-to-term-dependent-set* (new-set #'eq))
+         (*all-forward-rules-relevant-to-term-nart-set* (new-set #'eq))
+         (*all-forward-rules-relevant-to-term-result-set* (new-set #'eq)))
     (compute-all-forward-rules-relevant-to-term fort '(:argument* :dependent*))
     (set-element-list *all-forward-rules-relevant-to-term-result-set*)))
 

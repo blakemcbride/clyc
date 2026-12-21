@@ -47,7 +47,7 @@ and permission notice:
 ;;     Only caches when a memoization state is bound. Lisp macro: defun-memoized.
 
 
-(defconstant *global-caching-lock* (bt:make-lock "global-caching-lock"))
+(defconstant *global-caching-lock* (bt:make-recursive-lock "global-caching-lock"))
 (defglobal *caching-mode-should-monitor* nil
   "[Cyc] Whether to enable cache monitoring. Need to do a retranslation after changing this.")
 (defglobal *cache-monitor-hash* (make-hash-table)
@@ -140,7 +140,7 @@ and permission notice:
                          `(if (caching-state-capacity ,cs) ,cache-form ,hash-form)
                          cache-form))))
            (if ,lock
-               (bt:with-lock-held (,lock)
+               (bt:with-recursive-lock-held (,lock)
                  (,worker))
                (,worker)))))))
 
@@ -317,6 +317,13 @@ and permission notice:
   name
   should-clone)
 
+;; [Clyc] Called by expanded with-memoization-state forms but had no definition.
+(defun memoization-state-get-current-process-internal (memoization-state)
+  (memoization-state-current-process memoization-state))
+
+(defun memoization-state-set-current-process-internal (memoization-state process)
+  (setf (memoization-state-current-process memoization-state) process))
+
 (defun create-memoization-state (&optional name lock should-clone (test #'eql))
   "[Cyc] Return a new memoization state suitable for WITH-MEMOIZATION-STATE"
   (declare ((or null string) name)
@@ -324,7 +331,7 @@ and permission notice:
            ((or symbol function) test))
   (when (and should-clone
              (not lock))
-    (setf lock (bt:make-lock "Memoization state clone lock")))
+    (setf lock (bt:make-recursive-lock "Memoization state clone lock")))
   (make-memoization-state :name name
                           :lock lock
                           :store (make-hash-table :test test)
@@ -346,7 +353,7 @@ and permission notice:
                   (let ((store (memoization-state-store ,ms)))
                     ,@body)))
            (if ,lock
-               (bt:with-lock-held (,lock)
+               (bt:with-recursive-lock-held (,lock)
                  (,worker))
                (,worker)))))))
 
@@ -422,9 +429,9 @@ and permission notice:
 (defun create-global-caching-state-for-name (name cs-variable capacity test args-length size)
   (unless test
     (setf test #'eql))
-  (bt:with-lock-held (*global-caching-lock*)
+  (bt:with-recursive-lock-held (*global-caching-lock*)
     (or (symbol-value cs-variable)
-        (set cs-variable (create-caching-state (bt:make-lock (format nil "global caching lock for ~a" name))
+        (set cs-variable (create-caching-state (bt:make-recursive-lock (format nil "global caching lock for ~a" name))
                                                name args-length capacity test size)))))
 
 (defun global-caching-variable-new (name)

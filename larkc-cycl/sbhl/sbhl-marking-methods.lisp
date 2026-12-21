@@ -62,22 +62,22 @@ and permission notice:
 (defun sbhl-mark-all-forward-true-nodes (module node &optional mt tv)
   "[Cyc] Modifier. Marks the forward true closure of NODE in MODULE with relevance determined by MT and TV. performs this marking in current *sbhl-space* and possibly *sbhl-gather-space*, depending on the search behavior that it binds (as determined by @see determine-sbhl-search-behavior)."
   (declare (type (satisfies sbhl-module-p) module))
-  (let ((*sbhl-search-module* module)
-        (*sbhl-search-module-type* (get-sbhl-module-type module))
-        (*sbhl-add-node-to-result-test* (get-sbhl-add-node-to-result-test module))
-        (*genl-inverse-mode-p* nil)
-        (*sbhl-module* module)
-        (*sbhl-suspend-new-spaces?* t))
+  (let* ((*sbhl-search-module* module)
+         (*sbhl-search-module-type* (get-sbhl-module-type module))
+         (*sbhl-add-node-to-result-test* (get-sbhl-add-node-to-result-test module))
+         (*genl-inverse-mode-p* nil)
+         (*sbhl-module* module)
+         (*sbhl-suspend-new-spaces?* t))
     (possibly-with-sbhl-mt-relevance (mt)
-      (let ((*sbhl-tv* (or tv (get-sbhl-true-tv)))
-            (*relevant-sbhl-tv-function* (if tv
-                                             'relevant-sbhl-tv-is-general-tv
-                                             *relevant-sbhl-tv-function*)))
+      (let* ((*sbhl-tv* (or tv (get-sbhl-true-tv)))
+             (*relevant-sbhl-tv-function* (if tv
+                                              'relevant-sbhl-tv-is-general-tv
+                                              *relevant-sbhl-tv-function*)))
         (when tv
           (sbhl-check-type tv sbhl-true-tv-p))
-        (let ((*sbhl-search-truth* #$True-JustificationTruth)
-              (*sbhl-search-direction* (get-sbhl-forward-search-direction))
-              (*sbhl-link-direction* (get-sbhl-module-forward-direction (get-sbhl-module))))
+        (let* ((*sbhl-search-truth* #$True-JustificationTruth)
+               (*sbhl-search-direction* (get-sbhl-forward-search-direction))
+               (*sbhl-link-direction* (get-sbhl-module-forward-direction (get-sbhl-module))))
           (let ((source (sbhl-new-space-source)))
             (let ((*sbhl-space* (if (eq source :old)
                                     *sbhl-space*
@@ -93,14 +93,14 @@ and permission notice:
                                 (*sbhl-nodes-previous-marking* nil)
                                 (*genl-inverse-mode-p* nil))
                             (with-rw-read-lock (*sbhl-rw-lock*)
-                              (let ((*sbhl-search-behavior*
-                                      (determine-sbhl-search-behavior
-                                       (get-sbhl-search-module)
-                                       (get-sbhl-search-direction)
-                                       (get-sbhl-tv)))
-                                    (*sbhl-terminating-marking-space*
-                                      (determine-sbhl-terminating-marking-space
-                                       *sbhl-search-behavior*)))
+                              (let* ((*sbhl-search-behavior*
+                                       (determine-sbhl-search-behavior
+                                        (get-sbhl-search-module)
+                                        (get-sbhl-search-direction)
+                                        (get-sbhl-tv)))
+                                     (*sbhl-terminating-marking-space*
+                                       (determine-sbhl-terminating-marking-space
+                                        *sbhl-search-behavior*)))
                                 (sbhl-mark-closure-as-marked node))))
                        (when (eq source :resource)
                          (update-sbhl-resourced-spaces *sbhl-gather-space*))))
@@ -166,9 +166,9 @@ the result if they pass the test FUNCTION."
         (*sbhl-consider-node-fn* 'sbhl-push-onto-result-if))
     (if (sbhl-module-indicates-predicate-search-p (get-sbhl-search-module))
         (dolist (pred (sbhl-marked-with node))
-          (let ((*sbhl-add-unmarked-node-to-result-test*
-                  (get-sbhl-add-node-to-result-test (get-sbhl-module pred)))
-                (*genl-inverse-mode-p* (eq pred #$genlInverse)))
+          (let* ((*sbhl-add-unmarked-node-to-result-test*
+                   (get-sbhl-add-node-to-result-test (get-sbhl-module pred)))
+                 (*genl-inverse-mode-p* (eq pred #$genlInverse)))
             (apply-sbhl-search-behavior (get-sbhl-search-behavior) node)))
         (apply-sbhl-search-behavior (get-sbhl-search-behavior) node)))
   nil)

@@ -149,22 +149,22 @@ and permission notice:
   (declare (type (satisfies sbhl-module-p) module))
   (let ((disjoins-module (get-sbhl-disjoins-module module))
         (result nil))
-    (let ((*sbhl-search-module* disjoins-module)
-          (*sbhl-search-module-type* (get-sbhl-module-type disjoins-module))
-          (*sbhl-add-node-to-result-test* (get-sbhl-add-node-to-result-test disjoins-module))
-          (*genl-inverse-mode-p* nil)
-          (*sbhl-module* disjoins-module)
-          (*sbhl-search-type* :boolean))
+    (let* ((*sbhl-search-module* disjoins-module)
+           (*sbhl-search-module-type* (get-sbhl-module-type disjoins-module))
+           (*sbhl-add-node-to-result-test* (get-sbhl-add-node-to-result-test disjoins-module))
+           (*genl-inverse-mode-p* nil)
+           (*sbhl-module* disjoins-module)
+           (*sbhl-search-type* :boolean))
       (possibly-with-sbhl-mt-relevance (mt)
-        (let ((*sbhl-tv* (or tv (get-sbhl-true-tv)))
-              (*relevant-sbhl-tv-function* (if tv
-                                               'relevant-sbhl-tv-is-general-tv
-                                               *relevant-sbhl-tv-function*)))
+        (let* ((*sbhl-tv* (or tv (get-sbhl-true-tv)))
+               (*relevant-sbhl-tv-function* (if tv
+                                                'relevant-sbhl-tv-is-general-tv
+                                                *relevant-sbhl-tv-function*)))
           (when tv
             (sbhl-check-type tv sbhl-true-tv-p))
-          (let ((*sbhl-search-truth* #$True-JustificationTruth)
-                (*sbhl-search-direction* (get-sbhl-backward-search-direction))
-                (*sbhl-link-direction* (get-sbhl-module-backward-direction (get-sbhl-module))))
+          (let* ((*sbhl-search-truth* #$True-JustificationTruth)
+                 (*sbhl-search-direction* (get-sbhl-backward-search-direction))
+                 (*sbhl-link-direction* (get-sbhl-module-backward-direction (get-sbhl-module))))
             (let ((source (sbhl-new-space-source)))
               (let ((*sbhl-space* (if (eq source :old)
                                       *sbhl-space*
@@ -185,11 +185,11 @@ and permission notice:
                                       (goal-node not-node)
                                       (goal-space *sbhl-space*))
                                   (when premarking?
-                                    (let ((*sbhl-module* (get-sbhl-transfers-through-module (get-sbhl-search-module)))
-                                          (*genl-inverse-mode-p* (if (eq (get-sbhl-link-pred (get-sbhl-search-module))
-                                                                         #$negationInverse)
-                                                                     t
-                                                                     *genl-inverse-mode-p*)))
+                                    (let* ((*sbhl-module* (get-sbhl-transfers-through-module (get-sbhl-search-module)))
+                                           (*genl-inverse-mode-p* (if (eq (get-sbhl-link-pred (get-sbhl-search-module))
+                                                                          #$negationInverse)
+                                                                      t
+                                                                      *genl-inverse-mode-p*)))
                                       (sbhl-premark-gather-nodes goal-node))
                                     (setf goal-fn 'sbhl-node-marked-as-goal-node)
                                     (setf goal-space *sbhl-gather-space*))

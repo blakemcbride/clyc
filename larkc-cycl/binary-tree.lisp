@@ -49,7 +49,7 @@ and permission notice:
 
 (deflexical *btree-free-list* nil
     "[Cyc] Free list for BTREE objects")
-(deflexical *btree-free-lock* (bt:make-lock "BTREE resource lock")
+(deflexical *btree-free-lock* (bt:make-recursive-lock "BTREE resource lock")
     "[Cyc] Lock for BTREE object free list")
 
 (defun init-btree (btree)
@@ -71,7 +71,7 @@ and permission notice:
     (setf object (init-btree object))
     (setf (bt-state object) :free)
     (when *structure-resourcing-enabled*
-      (bt:with-lock-held (*btree-free-lock*)
+      (bt:with-recursive-lock-held (*btree-free-lock*)
         (setf (bt-tag object) *btree-free-list*)
         (setf *btree-free-list* object)))
     t))
@@ -82,7 +82,7 @@ and permission notice:
     (if *structure-resourcing-make-static*
         (missing-larkc 11637)
         (init-btree (make-btree)))
-    (bt:with-lock-held (*btree-free-lock*)
+    (bt:with-recursive-lock-held (*btree-free-lock*)
       (let ((found nil))
         ;; TODO - this is weird. Why would btree objects be added to the freelist without having their state be tagged as :free?  And removal from this list is behind the lock as well, so we shouldn't see them come into use simultaneously.
         (do ((object *btree-free-list* (bt-tag object)))

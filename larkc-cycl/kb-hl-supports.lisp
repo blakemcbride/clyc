@@ -233,7 +233,7 @@ and permission notice:
   (clear-kb-hl-support-content-table))
 
 (defglobal *kb-hl-support-index* nil)
-(deflexical *kb-hl-support-index-lock* (bt:make-lock "KB HL support indexing lock"))
+(deflexical *kb-hl-support-index-lock* (bt:make-recursive-lock "KB HL support indexing lock"))
 (deflexical *kb-hl-support-index-unindexed-terms* (list #$isa
                                                         #$DefaultSemanticsForStringFn
                                                         #$evaluate
@@ -268,7 +268,7 @@ and permission notice:
 (defun lookup-kb-hl-support (hl-support)
   (let ((support-sets nil))
     (destructuring-bind (module sentence mt tv) hl-support
-      (bt:with-lock-held (*kb-hl-support-index-lock*)
+      (bt:with-recursive-lock-held (*kb-hl-support-index-lock*)
         (when-let* ((mt-index (gethash module *kb-hl-support-index*))
                     (tv-index (gethash mt mt-index))
                     (term-index (gethash tv tv-index)))
@@ -311,7 +311,7 @@ and permission notice:
 
 (defun lookup-kb-hl-supports-mentioning-indexed-term-in-sentence (term)
   (let ((support-sets nil))
-    (bt:with-lock-held (*kb-hl-support-index-lock*)
+    (bt:with-recursive-lock-held (*kb-hl-support-index-lock*)
       (dohash (key mt-index *kb-hl-support-index*)
         (dohash (key tv-index mt-index)
           (dohash (key term-index tv-index)
@@ -322,7 +322,7 @@ and permission notice:
 
 (defun lookup-kb-hl-supports-mentioning-term-in-mt (term)
   (let ((support-sets nil))
-    (bt:with-lock-held (*kb-hl-support-index-lock*)
+    (bt:with-recursive-lock-held (*kb-hl-support-index-lock*)
       (dohash (key mt-index *kb-hl-support-index*)
         (dohash (mt tv-index mt-index)
           (when (simple-tree-find-via-equal? term mt)
@@ -333,7 +333,7 @@ and permission notice:
 
 (defun index-kb-hl-support (kb-hl-support hl-support)
   (destructuring-bind (module sentence mt tv) hl-support
-    (bt:with-lock-held (*kb-hl-support-index-lock*)
+    (bt:with-recursive-lock-held (*kb-hl-support-index-lock*)
       ;; TODO - original did dictionary-p in the UNLESS forms, I'm assuming it's dictionary-p or nil which will be faster
       (let ((mt-index (gethash module *kb-hl-support-index*)))
         (unless mt-index
@@ -364,7 +364,7 @@ and permission notice:
 
 (defun unindex-kb-hl-support-with-hl-support (kb-hl-support hl-support)
   (destructuring-bind (module sentence mt tv) hl-support
-    (bt:with-lock-held (*kb-hl-support-index-lock*)
+    (bt:with-recursive-lock-held (*kb-hl-support-index-lock*)
       ;; TODO - assuming the java dictionary-p is testing for non-nil
       (when-let* ((mt-index (gethash module *kb-hl-support-index*))
                   (tv-index (gethash mt mt-index))

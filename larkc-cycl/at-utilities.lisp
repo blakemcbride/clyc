@@ -259,11 +259,11 @@ and permission notice:
                  (node-and-predicate-mode nil))
             (let ((*sbhl-space* (get-sbhl-marking-space)))
               (let ((tv-var nil))
-                (let ((*sbhl-tv* (if tv-var tv-var (get-sbhl-true-tv)))
-                      (*relevant-sbhl-tv-function*
-                        (if tv-var
-                            #'relevant-sbhl-tv-is-general-tv
-                            *relevant-sbhl-tv-function*)))
+                (let* ((*sbhl-tv* (if tv-var tv-var (get-sbhl-true-tv)))
+                       (*relevant-sbhl-tv-function*
+                         (if tv-var
+                             #'relevant-sbhl-tv-is-general-tv
+                             *relevant-sbhl-tv-function*)))
                   (when tv-var
                     (when (sbhl-object-type-checking-p)
                       (unless (sbhl-true-tv-p tv-var)
@@ -281,18 +281,18 @@ and permission notice:
                                    *sbhl-type-error-action*)
                              (cerror "continue anyway"
                                      "~A is not a ~A" tv-var 'sbhl-true-tv-p)))))))
-                  (let ((*sbhl-search-module* module)
-                        (*sbhl-search-module-type* (get-sbhl-module-type module))
-                        (*sbhl-add-node-to-result-test* (get-sbhl-add-node-to-result-test module))
-                        (*genl-inverse-mode-p* nil)
-                        (*sbhl-module* module))
+                  (let* ((*sbhl-search-module* module)
+                         (*sbhl-search-module-type* (get-sbhl-module-type module))
+                         (*sbhl-add-node-to-result-test* (get-sbhl-add-node-to-result-test module))
+                         (*genl-inverse-mode-p* nil)
+                         (*sbhl-module* module))
                     (if (or (suspend-sbhl-type-checking?)
                             (apply-sbhl-module-type-test reln (get-sbhl-module)))
-                        (let ((*sbhl-search-direction* (get-sbhl-forward-search-direction))
-                              (*sbhl-link-direction*
-                                (sbhl-search-direction-to-link-direction
-                                 (get-sbhl-forward-search-direction) module))
-                              (*genl-inverse-mode-p* nil))
+                        (let* ((*sbhl-search-direction* (get-sbhl-forward-search-direction))
+                               (*sbhl-link-direction*
+                                 (sbhl-search-direction-to-link-direction
+                                  (get-sbhl-forward-search-direction) module))
+                               (*genl-inverse-mode-p* nil))
                           (sbhl-mark-node-marked node-var)
                           (setf node-and-predicate-mode (list reln (genl-inverse-mode-p)))
                           (loop while (and node-and-predicate-mode (not found-one?))
@@ -307,11 +307,11 @@ and permission notice:
                                          (let ((accessible-modules (get-sbhl-accessible-modules module)))
                                            (dolist (module-var accessible-modules)
                                              (when found-one? (return))
-                                             (let ((*sbhl-module* module-var)
-                                                   (*genl-inverse-mode-p*
-                                                     (if (flip-genl-inverse-mode?)
-                                                         (not *genl-inverse-mode-p*)
-                                                         *genl-inverse-mode-p*)))
+                                             (let* ((*sbhl-module* module-var)
+                                                    (*genl-inverse-mode-p*
+                                                      (if (flip-genl-inverse-mode?)
+                                                          (not *genl-inverse-mode-p*)
+                                                          *genl-inverse-mode-p*)))
                                                (let ((node (naut-to-nart node-var-2)))
                                                  (if (sbhl-node-object-p node)
                                                      (let ((d-link (get-sbhl-graph-link node (get-sbhl-module))))
@@ -473,11 +473,11 @@ and permission notice:
                  (node-and-predicate-mode nil))
             (let ((*sbhl-space* (get-sbhl-marking-space)))
               (let ((tv-var nil))
-                (let ((*sbhl-tv* (if tv-var tv-var (get-sbhl-true-tv)))
-                      (*relevant-sbhl-tv-function*
-                        (if tv-var
-                            #'relevant-sbhl-tv-is-general-tv
-                            *relevant-sbhl-tv-function*)))
+                (let* ((*sbhl-tv* (if tv-var tv-var (get-sbhl-true-tv)))
+                       (*relevant-sbhl-tv-function*
+                         (if tv-var
+                             #'relevant-sbhl-tv-is-general-tv
+                             *relevant-sbhl-tv-function*)))
                   (when tv-var
                     (when (sbhl-object-type-checking-p)
                       (unless (sbhl-true-tv-p tv-var)
@@ -495,18 +495,18 @@ and permission notice:
                                    *sbhl-type-error-action*)
                              (cerror "continue anyway"
                                      "~A is not a ~A" tv-var 'sbhl-true-tv-p)))))))
-                  (let ((*sbhl-search-module* module)
-                        (*sbhl-search-module-type* (get-sbhl-module-type module))
-                        (*sbhl-add-node-to-result-test* (get-sbhl-add-node-to-result-test module))
-                        (*genl-inverse-mode-p* nil)
-                        (*sbhl-module* module))
+                  (let* ((*sbhl-search-module* module)
+                         (*sbhl-search-module-type* (get-sbhl-module-type module))
+                         (*sbhl-add-node-to-result-test* (get-sbhl-add-node-to-result-test module))
+                         (*genl-inverse-mode-p* nil)
+                         (*sbhl-module* module))
                     (if (or (suspend-sbhl-type-checking?)
                             (apply-sbhl-module-type-test reln (get-sbhl-module)))
-                        (let ((*sbhl-search-direction* (get-sbhl-forward-search-direction))
-                              (*sbhl-link-direction*
-                                (sbhl-search-direction-to-link-direction
-                                 (get-sbhl-forward-search-direction) module))
-                              (*genl-inverse-mode-p* nil))
+                        (let* ((*sbhl-search-direction* (get-sbhl-forward-search-direction))
+                               (*sbhl-link-direction*
+                                 (sbhl-search-direction-to-link-direction
+                                  (get-sbhl-forward-search-direction) module))
+                               (*genl-inverse-mode-p* nil))
                           (sbhl-mark-node-marked node-var)
                           (setf node-and-predicate-mode (list reln (genl-inverse-mode-p)))
                           (loop while (and node-and-predicate-mode (not found-one?))
@@ -521,11 +521,11 @@ and permission notice:
                                          (let ((accessible-modules (get-sbhl-accessible-modules module)))
                                            (dolist (module-var accessible-modules)
                                              (when found-one? (return))
-                                             (let ((*sbhl-module* module-var)
-                                                   (*genl-inverse-mode-p*
-                                                     (if (flip-genl-inverse-mode?)
-                                                         (not *genl-inverse-mode-p*)
-                                                         *genl-inverse-mode-p*)))
+                                             (let* ((*sbhl-module* module-var)
+                                                    (*genl-inverse-mode-p*
+                                                      (if (flip-genl-inverse-mode?)
+                                                          (not *genl-inverse-mode-p*)
+                                                          *genl-inverse-mode-p*)))
                                                (let ((node (naut-to-nart node-var-2)))
                                                  (if (sbhl-node-object-p node)
                                                      (let ((d-link (get-sbhl-graph-link node (get-sbhl-module))))

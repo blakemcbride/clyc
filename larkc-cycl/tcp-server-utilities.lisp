@@ -44,7 +44,7 @@ and permission notice:
 ;; TODO - all the missing-larkc in this file should be easily implementable.
 ;; TODO - this originally SubL file has functionality overlap with port mappings that the originally Java tcp.lisp file has.  Combine the two.
 
-(deflexical *tcp-server-lock* (bt:make-lock "TCP Server Lock"))
+(deflexical *tcp-server-lock* (bt:make-recursive-lock "TCP Server Lock"))
 
 (defparameter *remote-address* nil
     "[Cyc] Within a TCP server handler, this is bound to an integer representing the socket's remote machine IP address.")
@@ -117,7 +117,7 @@ Otherwise, disable all servers with DESIGNATOR as their type."
   (copy-list *all-tcp-servers*))
 
 (defun register-tcp-server (tcp-server)
-  (bt:with-lock-held (*tcp-server-lock*)
+  (bt:with-recursive-lock-held (*tcp-server-lock*)
     (push tcp-server *all-tcp-servers*))
   tcp-server)
 
@@ -126,12 +126,12 @@ Otherwise, disable all servers with DESIGNATOR as their type."
 (defun register-tcp-server-type (type handler &optional (mode :text))
   "[Cyc] Register that TCP servers of TYPE use HANDLER with MODE."
   (deregister-tcp-server-type type)
-  (bt:with-lock-held (*tcp-server-lock*)
+  (bt:with-recursive-lock-held (*tcp-server-lock*)
     (push (list type handler mode) *tcp-server-type-table*))
   type)
 
 (defun deregister-tcp-server-type (type)
-  (bt:with-lock-held (*tcp-server-lock*)
+  (bt:with-recursive-lock-held (*tcp-server-lock*)
     (deletef *tcp-server-type-table* type :key #'first))
   type)
 

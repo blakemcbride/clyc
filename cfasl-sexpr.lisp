@@ -284,6 +284,31 @@ Uses backquote+comma so find-assertion-cycl calls are evaluated."
 ;;;; Main entry point
 ;;;; ----------------------------------------------------------------
 
+(defun resolve-nart-placeholders ()
+  "NART formulas are read in one pass, so a NART nested inside another that has
+not been read yet is left as a (:nart ID) placeholder. Fill those in once the
+whole table is read."
+  (let ((table *nart-formulas*)
+        (left 0))
+    (labels ((placeholder-p (x)
+               (and (consp x) (eq (car x) :nart) (consp (cdr x))
+                    (integerp (cadr x)) (null (cddr x))))
+             (walk (cell depth)
+               (when (> depth 200) (error "NART nesting too deep; cycle?"))
+               (loop for c on cell while (consp c)
+                     do (let ((x (car c)))
+                          (cond ((placeholder-p x)
+                                 (let ((f (and (< -1 (cadr x) (length table))
+                                               (aref table (cadr x)))))
+                                   (if f
+                                       (progn (walk f (1+ depth)) (setf (car c) f))
+                                       (incf left))))
+                                ((consp x) (walk x depth)))))))
+      (dotimes (i (length table))
+        (when (consp (aref table i)) (walk (aref table i) 0))))
+    (unless (zerop left)
+      (format t ";;; NART placeholders that could not be resolved: ~d~%" left))))
+
 (defun cfasl-kb-to-sexpr (kb-directory output-file)
   "Read CFASL KB dump and write executable ke-assert forms.
 Constants print as #$Name via the constant print-object method."
@@ -327,7 +352,8 @@ Constants print as #$Name via the constant print-object method."
             (setf *nart-formulas* (make-array (max nart-count 1) :initial-element nil))
             (dolist (entry nart-data)
               (when (< (car entry) (length *nart-formulas*))
-                (setf (aref *nart-formulas* (car entry)) (cdr entry)))))
+                (setf (aref *nart-formulas* (car entry)) (cdr entry))))
+            (resolve-nart-placeholders))
 
           ;; Phase 3: Clause-strucs
           (format t ";;; Reading clause-strucs...~%")
@@ -361,13 +387,13 @@ Constants print as #$Name via the constant print-object method."
                         (list mt formula *variable-names*)))))
             (format t ";;; Writing ~d assertions to ~a...~%" (length assertions) output-file)
             (with-open-file (out output-file :direction :output :if-exists :supersede)
-              (let ((*print-readably* t)
-                    (*print-pretty* nil)
-                    (*print-right-margin* nil)
-                    (*print-length* nil)
-                    (*print-level* nil)
-                    (*print-case* :downcase)
-                    (*package* (find-package :clyc)))
+              (let* ((*print-readably* t)
+                     (*print-pretty* nil)
+                     (*print-right-margin* nil)
+                     (*print-length* nil)
+                     (*print-level* nil)
+                     (*print-case* :downcase)
+                     (*package* (find-package :clyc)))
                 (write-license-header out)
                 (format out ";;; -*- mode: lisp; package: clyc -*-~%")
                 (format out ";;; Converted KB — ~d assertions~%~%" (length assertions))

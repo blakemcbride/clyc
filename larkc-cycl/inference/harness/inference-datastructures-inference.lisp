@@ -349,7 +349,7 @@ and permission notice:
     (unless (bt:lock-p lock)
       (setf lock nil))
     (if lock
-        (bt:with-lock-held (lock)
+        (bt:with-recursive-lock-held (lock)
           (setf (infrnc-problem-working-time-data inf) :free))
         (setf (infrnc-problem-working-time-data inf) :free)))
   (setf (infrnc-type inf) :free)
@@ -1663,7 +1663,7 @@ and permission notice:
       (let ((problem (tactic-problem tactic))
             (now (get-internal-real-time))
             (lock (inference-problem-working-time-lock inference)))
-        (bt:with-lock-held (lock)
+        (bt:with-recursive-lock-held (lock)
           (let ((table (missing-larkc 35774)))
             (let ((already-being-worked-on (gethash problem table)))
               (unless already-being-worked-on
@@ -1675,7 +1675,7 @@ and permission notice:
   (let ((result nil))
     (when (inference-maintain-term-working-set? inference)
       (let ((lock (inference-problem-working-time-lock inference)))
-        (bt:with-lock-held (lock)
+        (bt:with-recursive-lock-held (lock)
           (let ((table (missing-larkc 35775)))
             (remhash problem table)
             (setf result t)))))

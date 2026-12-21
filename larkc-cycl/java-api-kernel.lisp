@@ -184,7 +184,7 @@ to clients having expired leases."
 ;; (defun show-java-api-service-leases () ...) -- active declareFunction, no body, Cyc API
 
 (defun get-current-api-socket ()
-  (list *api-in-stream* *api-out-stream* (bt:make-lock "Java API stream lock")))
+  (list *api-in-stream* *api-out-stream* (bt:make-recursive-lock "Java API stream lock")))
 
 (defun api-socket-in-stream (api-socket)
   (first api-socket))
@@ -208,7 +208,7 @@ that currently uses the socket."
     (if (streamp (api-socket-out-stream api-socket))
         (progn
           (synchronized-dictionary-enter *java-api-sockets* uuid-string api-socket)
-          (bt:with-lock-held ((api-socket-lock api-socket))
+          (bt:with-recursive-lock-held ((api-socket-lock api-socket))
             (send-cfasl-result (api-socket-out-stream api-socket) nil))
           (when (> (get-task-processor-verbosity) 0)
             (push-tpool-background-msg
@@ -290,7 +290,7 @@ when failing, close its socket."
             (let ((close-socket? t))
               (unwind-protect
                    (progn
-                     (bt:with-lock-held (lock)
+                     (bt:with-recursive-lock-held (lock)
                        (send-cfasl-result socket '(ignore) nil))
                      (setf close-socket? nil))
                 (when close-socket?

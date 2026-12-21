@@ -52,6 +52,10 @@ and permission notice:
   "[Cyc] Determine whether the object is a cache strategy or not."
   (cache-strategy-object-p object))
 
+;; [Clyc] Used in a type declaration but had no definition.
+(defun cache-strategy-or-symbol-p (object)
+  (or (symbolp object) (cache-strategy-p object)))
+
 (defun* cache-strategy-note-cache-miss (strategy) (:inline t)
   "[Cyc] If metrics are being kept, then note the cache miss.
 Otherwise, the operation is a NO-OP."

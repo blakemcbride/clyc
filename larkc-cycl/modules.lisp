@@ -40,8 +40,8 @@ and permission notice:
 
 (in-package :clyc)
 
-(deflexical *module-lock* (bt:make-lock "Module Lock"))
-(deflexical *system-lock* (bt:make-lock "System Lock"))
+(deflexical *module-lock* (bt:make-recursive-lock "Module Lock"))
+(deflexical *system-lock* (bt:make-recursive-lock "System Lock"))
 
 (defstruct module
   basis ;; field2
@@ -68,7 +68,7 @@ and permission notice:
 
 
 (defun module-store (module)
-  (bt:with-lock-held (*module-lock*)
+  (bt:with-recursive-lock-held (*module-lock*)
     (setf (gethash (list (module-name module) (module-system module)) *module-index*) module)))
 
 (defun module-new (name system-name &optional provisional-p pathname)
@@ -93,7 +93,7 @@ and permission notice:
   (module-system module))
 
 (defun system-store (system)
-  (bt:with-lock-held (*system-lock*)
+  (bt:with-recursive-lock-held (*system-lock*)
     (pushnew system *system-index*))
   nil)
 
@@ -118,5 +118,5 @@ and permission notice:
   "[Cyc] This is only called when MODULE is a provisional module, or we are running translated C code!"
   (declare (system system)
            (module module))
-  (bt:with-lock-held (*system-lock*)
+  (bt:with-recursive-lock-held (*system-lock*)
     (pushnew module (system-modules system))))

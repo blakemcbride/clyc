@@ -67,10 +67,10 @@ or bypassed entirely."
   (let ((result formula)
         (result-mt mt))
     (when (precanonicalizations? formula mt)
-      (let ((*el-symbol-suffix-table* (or *el-symbol-suffix-table*
-                                          (make-hash-table :test #'eql :size 32)))
-            (*standardize-variables-memory* (or *standardize-variables-memory*
-                                                nil)))
+      (let* ((*el-symbol-suffix-table* (or *el-symbol-suffix-table*
+                                           (make-hash-table :test #'eql :size 32)))
+             (*standardize-variables-memory* (or *standardize-variables-memory*
+                                                 nil)))
         (let ((local-state *czer-memoization-state*))
           (let ((*memoization-state* local-state))
             (let ((original-memoization-process nil))

@@ -554,10 +554,10 @@ and permission notice:
 (deflexical *remove-duplicates-eql-table* (make-hash-table :test #'eql))
 (deflexical *remove-duplicates-equal-table* (make-hash-table :test #'equal))
 (deflexical *remove-duplicates-equalp-table* (make-hash-table :test #'equalp))
-(deflexical *remove-duplicates-eq-table-lock* (bt:make-lock "remove-duplicates-eq-table-lock"))
-(deflexical *remove-duplicates-eql-table-lock* (bt:make-lock "remove-duplicates-eql-table-lock"))
-(deflexical *remove-duplicates-equal-table-lock* (bt:make-lock "remove-duplicates-equal-table-lock"))
-(deflexical *remove-duplicates-equalp-table-lock* (bt:make-lock "remove-duplicates-equalp-table-lock"))
+(deflexical *remove-duplicates-eq-table-lock* (bt:make-recursive-lock "remove-duplicates-eq-table-lock"))
+(deflexical *remove-duplicates-eql-table-lock* (bt:make-recursive-lock "remove-duplicates-eql-table-lock"))
+(deflexical *remove-duplicates-equal-table-lock* (bt:make-recursive-lock "remove-duplicates-equal-table-lock"))
+(deflexical *remove-duplicates-equalp-table-lock* (bt:make-recursive-lock "remove-duplicates-equalp-table-lock"))
 
 (defun fast-delete-duplicates (sequence &optional (test #'equal) (key #'identity) hashtable (start 0) end)
   (cond

@@ -559,9 +559,9 @@ what it is attempting to unify."
         (result nil))
     (when (and (fort-p pred)
                (removal-tva-unify-closure-conjunction-appropriate-predicate? pred))
-      (let ((*mt* (update-inference-mt-relevance-mt mt))
-            (*relevant-mt-function* (update-inference-mt-relevance-function mt))
-            (*relevant-mts* (update-inference-mt-relevance-mt-list mt)))
+      (let* ((*mt* (update-inference-mt-relevance-mt mt))
+             (*relevant-mt-function* (update-inference-mt-relevance-function mt))
+             (*relevant-mts* (update-inference-mt-relevance-mt-list mt)))
         (setf result (removal-tva-unify-required-int asent))))
     result))
 

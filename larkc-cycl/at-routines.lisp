@@ -59,8 +59,8 @@ and permission notice:
 (defmacro with-applicable-arg-types (reln &body body)
   "[Cyc] Bind the *at-applicable-arg-types* variables and wrap BODY in the
 allow-escape-quote-when-quote-predicate + with-sbhl-resourced-marking-spaces dance."
-  `(let ((*at-applicable-arg-types* nil)
-         (*at-applicable-arg-types-with-assertions* (new-dictionary 'equal)))
+  `(let* ((*at-applicable-arg-types* nil)
+          (*at-applicable-arg-types-with-assertions* (new-dictionary 'equal)))
      (allow-escape-quote-when-quote-predicate ,reln
        (with-sbhl-resourced-marking-spaces
          ,@body))))
@@ -73,14 +73,14 @@ allow-escape-quote-when-quote-predicate + with-sbhl-resourced-marking-spaces dan
     (let ((result nil)
           (done? nil)
           (arg-isas-found? nil))
-      (let ((*at-applicable-arg-types* nil)
-            (*at-applicable-arg-types-with-assertions* (new-dictionary #'equal)))
+      (let* ((*at-applicable-arg-types* nil)
+             (*at-applicable-arg-types-with-assertions* (new-dictionary #'equal)))
         (if (eq reln #$Quote)
             (let ((*within-quote-form* t))
               (let ((already-resourcing-p *resourcing-sbhl-marking-spaces-p*))
-                (let ((*resourced-sbhl-marking-space-limit* (determine-resource-limit already-resourcing-p 10))
-                      (*resourced-sbhl-marking-spaces* (possibly-new-marking-resource already-resourcing-p))
-                      (*resourcing-sbhl-marking-spaces-p* t))
+                (let* ((*resourced-sbhl-marking-space-limit* (determine-resource-limit already-resourcing-p 10))
+                       (*resourced-sbhl-marking-spaces* (possibly-new-marking-resource already-resourcing-p))
+                       (*resourcing-sbhl-marking-spaces-p* t))
                   (applicable-arg-type-collections reln argnum :arg-isa)
                   (when *at-applicable-arg-types*
                     (let ((fort-type-arg-isas (remove-if-not #'valid-fort-type? *at-applicable-arg-types*))
@@ -114,9 +114,9 @@ allow-escape-quote-when-quote-predicate + with-sbhl-resourced-marking-spaces dan
                               (setf done? (at-finished? result)))))))))))
             ;; Non-Quote branch
             (let ((already-resourcing-p *resourcing-sbhl-marking-spaces-p*))
-              (let ((*resourced-sbhl-marking-space-limit* (determine-resource-limit already-resourcing-p 10))
-                    (*resourced-sbhl-marking-spaces* (possibly-new-marking-resource already-resourcing-p))
-                    (*resourcing-sbhl-marking-spaces-p* t))
+              (let* ((*resourced-sbhl-marking-space-limit* (determine-resource-limit already-resourcing-p 10))
+                     (*resourced-sbhl-marking-spaces* (possibly-new-marking-resource already-resourcing-p))
+                     (*resourcing-sbhl-marking-spaces-p* t))
                 (applicable-arg-type-collections reln argnum :arg-isa)
                 (when *at-applicable-arg-types*
                   (let ((fort-type-arg-isas (remove-if-not #'valid-fort-type? *at-applicable-arg-types*))
@@ -205,14 +205,14 @@ allow-escape-quote-when-quote-predicate + with-sbhl-resourced-marking-spaces dan
   (when *at-check-not-isa-disjoint?*
     (let ((result nil)
           (done? nil))
-      (let ((*at-applicable-arg-types* nil)
-            (*at-applicable-arg-types-with-assertions* (new-dictionary #'equal)))
+      (let* ((*at-applicable-arg-types* nil)
+             (*at-applicable-arg-types-with-assertions* (new-dictionary #'equal)))
         (if (eq reln #$Quote)
             (let ((*within-quote-form* t))
               (let ((already-resourcing-p *resourcing-sbhl-marking-spaces-p*))
-                (let ((*resourced-sbhl-marking-space-limit* (determine-resource-limit already-resourcing-p 10))
-                      (*resourced-sbhl-marking-spaces* (possibly-new-marking-resource already-resourcing-p))
-                      (*resourcing-sbhl-marking-spaces-p* t))
+                (let* ((*resourced-sbhl-marking-space-limit* (determine-resource-limit already-resourcing-p 10))
+                       (*resourced-sbhl-marking-spaces* (possibly-new-marking-resource already-resourcing-p))
+                       (*resourcing-sbhl-marking-spaces-p* t))
                   (applicable-arg-type-collections reln argnum :arg-isa)
                   (when *at-applicable-arg-types*
                     (let ((isa-collections (arg-collections arg :isa *at-arg-type* (mt-info))))
@@ -241,9 +241,9 @@ allow-escape-quote-when-quote-predicate + with-sbhl-resourced-marking-spaces dan
                                  (setf done? (at-finished? result)))))))))))))
             ;; Non-Quote branch
             (let ((already-resourcing-p *resourcing-sbhl-marking-spaces-p*))
-              (let ((*resourced-sbhl-marking-space-limit* (determine-resource-limit already-resourcing-p 10))
-                    (*resourced-sbhl-marking-spaces* (possibly-new-marking-resource already-resourcing-p))
-                    (*resourcing-sbhl-marking-spaces-p* t))
+              (let* ((*resourced-sbhl-marking-space-limit* (determine-resource-limit already-resourcing-p 10))
+                     (*resourced-sbhl-marking-spaces* (possibly-new-marking-resource already-resourcing-p))
+                     (*resourcing-sbhl-marking-spaces-p* t))
                 (applicable-arg-type-collections reln argnum :arg-isa)
                 (when *at-applicable-arg-types*
                   (let ((isa-collections (arg-collections arg :isa *at-arg-type* (mt-info))))
@@ -280,14 +280,14 @@ allow-escape-quote-when-quote-predicate + with-sbhl-resourced-marking-spaces dan
   (when *at-check-arg-quoted-isa?*
     (let ((result nil)
           (done? nil))
-      (let ((*at-applicable-arg-types* nil)
-            (*at-applicable-arg-types-with-assertions* (new-dictionary #'equal)))
+      (let* ((*at-applicable-arg-types* nil)
+             (*at-applicable-arg-types-with-assertions* (new-dictionary #'equal)))
         (if (eq reln #$Quote)
             (let ((*within-quote-form* t))
               (let ((already-resourcing-p *resourcing-sbhl-marking-spaces-p*))
-                (let ((*resourced-sbhl-marking-space-limit* (determine-resource-limit already-resourcing-p 10))
-                      (*resourced-sbhl-marking-spaces* (possibly-new-marking-resource already-resourcing-p))
-                      (*resourcing-sbhl-marking-spaces-p* t))
+                (let* ((*resourced-sbhl-marking-space-limit* (determine-resource-limit already-resourcing-p 10))
+                       (*resourced-sbhl-marking-spaces* (possibly-new-marking-resource already-resourcing-p))
+                       (*resourcing-sbhl-marking-spaces-p* t))
                   (applicable-arg-type-collections reln argnum :arg-quoted-isa)
                   (when *at-applicable-arg-types*
                     (unless done?
@@ -304,9 +304,9 @@ allow-escape-quote-when-quote-predicate + with-sbhl-resourced-marking-spaces dan
                             (setf done? (at-finished? result))))))))))
             ;; Non-Quote branch
             (let ((already-resourcing-p *resourcing-sbhl-marking-spaces-p*))
-              (let ((*resourced-sbhl-marking-space-limit* (determine-resource-limit already-resourcing-p 10))
-                    (*resourced-sbhl-marking-spaces* (possibly-new-marking-resource already-resourcing-p))
-                    (*resourcing-sbhl-marking-spaces-p* t))
+              (let* ((*resourced-sbhl-marking-space-limit* (determine-resource-limit already-resourcing-p 10))
+                     (*resourced-sbhl-marking-spaces* (possibly-new-marking-resource already-resourcing-p))
+                     (*resourcing-sbhl-marking-spaces-p* t))
                 (applicable-arg-type-collections reln argnum :arg-quoted-isa)
                 (when *at-applicable-arg-types*
                   (unless done?
@@ -331,14 +331,14 @@ allow-escape-quote-when-quote-predicate + with-sbhl-resourced-marking-spaces dan
   (when *at-check-not-quoted-isa-disjoint?*
     (let ((result nil)
           (done? nil))
-      (let ((*at-applicable-arg-types* nil)
-            (*at-applicable-arg-types-with-assertions* (new-dictionary #'equal)))
+      (let* ((*at-applicable-arg-types* nil)
+             (*at-applicable-arg-types-with-assertions* (new-dictionary #'equal)))
         (if (eq reln #$Quote)
             (let ((*within-quote-form* t))
               (let ((already-resourcing-p *resourcing-sbhl-marking-spaces-p*))
-                (let ((*resourced-sbhl-marking-space-limit* (determine-resource-limit already-resourcing-p 10))
-                      (*resourced-sbhl-marking-spaces* (possibly-new-marking-resource already-resourcing-p))
-                      (*resourcing-sbhl-marking-spaces-p* t))
+                (let* ((*resourced-sbhl-marking-space-limit* (determine-resource-limit already-resourcing-p 10))
+                       (*resourced-sbhl-marking-spaces* (possibly-new-marking-resource already-resourcing-p))
+                       (*resourcing-sbhl-marking-spaces-p* t))
                   (applicable-arg-type-collections reln argnum :arg-quoted-isa)
                   (when *at-applicable-arg-types*
                     (let ((quoted-isa-collections (arg-collections arg :quoted-isa *at-arg-type* (mt-info))))
@@ -373,9 +373,9 @@ allow-escape-quote-when-quote-predicate + with-sbhl-resourced-marking-spaces dan
                                  (setf done? (at-finished? result)))))))))))))
             ;; Non-Quote branch
             (let ((already-resourcing-p *resourcing-sbhl-marking-spaces-p*))
-              (let ((*resourced-sbhl-marking-space-limit* (determine-resource-limit already-resourcing-p 10))
-                    (*resourced-sbhl-marking-spaces* (possibly-new-marking-resource already-resourcing-p))
-                    (*resourcing-sbhl-marking-spaces-p* t))
+              (let* ((*resourced-sbhl-marking-space-limit* (determine-resource-limit already-resourcing-p 10))
+                     (*resourced-sbhl-marking-spaces* (possibly-new-marking-resource already-resourcing-p))
+                     (*resourcing-sbhl-marking-spaces-p* t))
                 (applicable-arg-type-collections reln argnum :arg-quoted-isa)
                 (when *at-applicable-arg-types*
                   (let ((quoted-isa-collections (arg-collections arg :quoted-isa *at-arg-type* (mt-info))))
@@ -416,14 +416,14 @@ allow-escape-quote-when-quote-predicate + with-sbhl-resourced-marking-spaces dan
   "[Cyc] Do the arg-genl collections applicable to arg number ARGNUM of relation RELN include ARG?"
   (let ((result nil)
         (done? nil))
-    (let ((*at-applicable-arg-types* nil)
-          (*at-applicable-arg-types-with-assertions* (new-dictionary #'equal)))
+    (let* ((*at-applicable-arg-types* nil)
+           (*at-applicable-arg-types-with-assertions* (new-dictionary #'equal)))
       (if (eq reln #$Quote)
           (let ((*within-quote-form* t))
             (let ((already-resourcing-p *resourcing-sbhl-marking-spaces-p*))
-              (let ((*resourced-sbhl-marking-space-limit* (determine-resource-limit already-resourcing-p 10))
-                    (*resourced-sbhl-marking-spaces* (possibly-new-marking-resource already-resourcing-p))
-                    (*resourcing-sbhl-marking-spaces-p* t))
+              (let* ((*resourced-sbhl-marking-space-limit* (determine-resource-limit already-resourcing-p 10))
+                     (*resourced-sbhl-marking-spaces* (possibly-new-marking-resource already-resourcing-p))
+                     (*resourcing-sbhl-marking-spaces-p* t))
                 (applicable-arg-type-collections reln argnum :arg-genls)
                 (if *at-applicable-arg-types*
                     (progn
@@ -443,9 +443,9 @@ allow-escape-quote-when-quote-predicate + with-sbhl-resourced-marking-spaces dan
                     (setf result nil)))))
           ;; Non-Quote branch
           (let ((already-resourcing-p *resourcing-sbhl-marking-spaces-p*))
-            (let ((*resourced-sbhl-marking-space-limit* (determine-resource-limit already-resourcing-p 10))
-                  (*resourced-sbhl-marking-spaces* (possibly-new-marking-resource already-resourcing-p))
-                  (*resourcing-sbhl-marking-spaces-p* t))
+            (let* ((*resourced-sbhl-marking-space-limit* (determine-resource-limit already-resourcing-p 10))
+                   (*resourced-sbhl-marking-spaces* (possibly-new-marking-resource already-resourcing-p))
+                   (*resourcing-sbhl-marking-spaces-p* t))
               (applicable-arg-type-collections reln argnum :arg-genls)
               (if *at-applicable-arg-types*
                   (progn
@@ -493,14 +493,14 @@ allow-escape-quote-when-quote-predicate + with-sbhl-resourced-marking-spaces dan
   (when *at-check-not-genls-disjoint?*
     (let ((result nil)
           (done? nil))
-      (let ((*at-applicable-arg-types* nil)
-            (*at-applicable-arg-types-with-assertions* (new-dictionary #'equal)))
+      (let* ((*at-applicable-arg-types* nil)
+             (*at-applicable-arg-types-with-assertions* (new-dictionary #'equal)))
         (if (eq reln #$Quote)
             (let ((*within-quote-form* t))
               (let ((already-resourcing-p *resourcing-sbhl-marking-spaces-p*))
-                (let ((*resourced-sbhl-marking-space-limit* (determine-resource-limit already-resourcing-p 10))
-                      (*resourced-sbhl-marking-spaces* (possibly-new-marking-resource already-resourcing-p))
-                      (*resourcing-sbhl-marking-spaces-p* t))
+                (let* ((*resourced-sbhl-marking-space-limit* (determine-resource-limit already-resourcing-p 10))
+                       (*resourced-sbhl-marking-spaces* (possibly-new-marking-resource already-resourcing-p))
+                       (*resourcing-sbhl-marking-spaces-p* t))
                   (applicable-arg-type-collections reln argnum :arg-genls)
                   (when *at-applicable-arg-types*
                     (let ((genl-collections (arg-collections arg :genls *at-arg-type* (mt-info))))
@@ -517,9 +517,9 @@ allow-escape-quote-when-quote-predicate + with-sbhl-resourced-marking-spaces dan
                                 (setf done? (at-finished? result))))))))))))
             ;; Non-Quote branch
             (let ((already-resourcing-p *resourcing-sbhl-marking-spaces-p*))
-              (let ((*resourced-sbhl-marking-space-limit* (determine-resource-limit already-resourcing-p 10))
-                    (*resourced-sbhl-marking-spaces* (possibly-new-marking-resource already-resourcing-p))
-                    (*resourcing-sbhl-marking-spaces-p* t))
+              (let* ((*resourced-sbhl-marking-space-limit* (determine-resource-limit already-resourcing-p 10))
+                     (*resourced-sbhl-marking-spaces* (possibly-new-marking-resource already-resourcing-p))
+                     (*resourcing-sbhl-marking-spaces-p* t))
                 (applicable-arg-type-collections reln argnum :arg-genls)
                 (when *at-applicable-arg-types*
                   (let ((genl-collections (arg-collections arg :genls *at-arg-type* (mt-info))))
@@ -543,14 +543,14 @@ allow-escape-quote-when-quote-predicate + with-sbhl-resourced-marking-spaces dan
   (when *at-check-arg-format?*
     (let ((result nil)
           (done? nil))
-      (let ((*at-applicable-arg-types* nil)
-            (*at-applicable-arg-types-with-assertions* (new-dictionary #'equal)))
+      (let* ((*at-applicable-arg-types* nil)
+             (*at-applicable-arg-types-with-assertions* (new-dictionary #'equal)))
         (if (eq reln #$Quote)
             (let ((*within-quote-form* t))
               (let ((already-resourcing-p *resourcing-sbhl-marking-spaces-p*))
-                (let ((*resourced-sbhl-marking-space-limit* (determine-resource-limit already-resourcing-p 10))
-                      (*resourced-sbhl-marking-spaces* (possibly-new-marking-resource already-resourcing-p))
-                      (*resourcing-sbhl-marking-spaces-p* t))
+                (let* ((*resourced-sbhl-marking-space-limit* (determine-resource-limit already-resourcing-p 10))
+                       (*resourced-sbhl-marking-spaces* (possibly-new-marking-resource already-resourcing-p))
+                       (*resourcing-sbhl-marking-spaces-p* t))
                   (applicable-arg-type-collections reln argnum :format)
                   (when *at-applicable-arg-types*
                     (unless done?
@@ -566,9 +566,9 @@ allow-escape-quote-when-quote-predicate + with-sbhl-resourced-marking-spaces dan
                             (setf done? (at-finished? result))))))))))
             ;; Non-Quote branch
             (let ((already-resourcing-p *resourcing-sbhl-marking-spaces-p*))
-              (let ((*resourced-sbhl-marking-space-limit* (determine-resource-limit already-resourcing-p 10))
-                    (*resourced-sbhl-marking-spaces* (possibly-new-marking-resource already-resourcing-p))
-                    (*resourcing-sbhl-marking-spaces-p* t))
+              (let* ((*resourced-sbhl-marking-space-limit* (determine-resource-limit already-resourcing-p 10))
+                     (*resourced-sbhl-marking-spaces* (possibly-new-marking-resource already-resourcing-p))
+                     (*resourcing-sbhl-marking-spaces-p* t))
                 (applicable-arg-type-collections reln argnum :format)
                 (when *at-applicable-arg-types*
                   (unless done?
@@ -597,14 +597,14 @@ allow-escape-quote-when-quote-predicate + with-sbhl-resourced-marking-spaces dan
     (return-from mal-inter-arg-isa? nil))
   (let ((result nil)
         (done? nil))
-    (let ((*at-applicable-arg-types* nil)
-          (*at-applicable-arg-types-with-assertions* (new-dictionary #'equal)))
+    (let* ((*at-applicable-arg-types* nil)
+           (*at-applicable-arg-types-with-assertions* (new-dictionary #'equal)))
       (if (eq reln #$Quote)
           (let ((*within-quote-form* t))
             (let ((already-resourcing-p *resourcing-sbhl-marking-spaces-p*))
-              (let ((*resourced-sbhl-marking-space-limit* (determine-resource-limit already-resourcing-p 10))
-                    (*resourced-sbhl-marking-spaces* (possibly-new-marking-resource already-resourcing-p))
-                    (*resourcing-sbhl-marking-spaces-p* t))
+              (let* ((*resourced-sbhl-marking-space-limit* (determine-resource-limit already-resourcing-p 10))
+                     (*resourced-sbhl-marking-spaces* (possibly-new-marking-resource already-resourcing-p))
+                     (*resourcing-sbhl-marking-spaces-p* t))
                 (applicable-inter-arg-type-collections reln ind-arg ind-argnum dep-argnum :inter-arg-isa *at-check-non-constant-inter-arg-isa?*)
                 (when *at-applicable-arg-types*
                   (unless done?
@@ -628,9 +628,9 @@ allow-escape-quote-when-quote-predicate + with-sbhl-resourced-marking-spaces dan
                                (setf done? (at-finished? result)))))))))))))
           ;; Non-Quote branch
           (let ((already-resourcing-p *resourcing-sbhl-marking-spaces-p*))
-            (let ((*resourced-sbhl-marking-space-limit* (determine-resource-limit already-resourcing-p 10))
-                  (*resourced-sbhl-marking-spaces* (possibly-new-marking-resource already-resourcing-p))
-                  (*resourcing-sbhl-marking-spaces-p* t))
+            (let* ((*resourced-sbhl-marking-space-limit* (determine-resource-limit already-resourcing-p 10))
+                   (*resourced-sbhl-marking-spaces* (possibly-new-marking-resource already-resourcing-p))
+                   (*resourcing-sbhl-marking-spaces-p* t))
               (applicable-inter-arg-type-collections reln ind-arg ind-argnum dep-argnum :inter-arg-isa *at-check-non-constant-inter-arg-isa?*)
               (when *at-applicable-arg-types*
                 (unless done?
@@ -667,14 +667,14 @@ allow-escape-quote-when-quote-predicate + with-sbhl-resourced-marking-spaces dan
     (return-from mal-inter-arg-not-isa? nil))
   (let ((result nil)
         (done? nil))
-    (let ((*at-applicable-arg-types* nil)
-          (*at-applicable-arg-types-with-assertions* (new-dictionary #'equal)))
+    (let* ((*at-applicable-arg-types* nil)
+           (*at-applicable-arg-types-with-assertions* (new-dictionary #'equal)))
       (if (eq reln #$Quote)
           (let ((*within-quote-form* t))
             (let ((already-resourcing-p *resourcing-sbhl-marking-spaces-p*))
-              (let ((*resourced-sbhl-marking-space-limit* (determine-resource-limit already-resourcing-p 10))
-                    (*resourced-sbhl-marking-spaces* (possibly-new-marking-resource already-resourcing-p))
-                    (*resourcing-sbhl-marking-spaces-p* t))
+              (let* ((*resourced-sbhl-marking-space-limit* (determine-resource-limit already-resourcing-p 10))
+                     (*resourced-sbhl-marking-spaces* (possibly-new-marking-resource already-resourcing-p))
+                     (*resourcing-sbhl-marking-spaces-p* t))
                 (applicable-inter-arg-type-collections reln ind-arg ind-argnum dep-argnum :inter-arg-not-isa t)
                 (when *at-applicable-arg-types*
                   (unless done?
@@ -703,9 +703,9 @@ allow-escape-quote-when-quote-predicate + with-sbhl-resourced-marking-spaces dan
                                   (missing-larkc 11295)))))))))))))
           ;; Non-Quote branch
           (let ((already-resourcing-p *resourcing-sbhl-marking-spaces-p*))
-            (let ((*resourced-sbhl-marking-space-limit* (determine-resource-limit already-resourcing-p 10))
-                  (*resourced-sbhl-marking-spaces* (possibly-new-marking-resource already-resourcing-p))
-                  (*resourcing-sbhl-marking-spaces-p* t))
+            (let* ((*resourced-sbhl-marking-space-limit* (determine-resource-limit already-resourcing-p 10))
+                   (*resourced-sbhl-marking-spaces* (possibly-new-marking-resource already-resourcing-p))
+                   (*resourcing-sbhl-marking-spaces-p* t))
               (applicable-inter-arg-type-collections reln ind-arg ind-argnum dep-argnum :inter-arg-not-isa t)
               (when *at-applicable-arg-types*
                 (unless done?
@@ -756,14 +756,14 @@ allow-escape-quote-when-quote-predicate + with-sbhl-resourced-marking-spaces dan
     (return-from mal-inter-arg-not-isa-disjoint? nil))
   (let ((result nil)
         (done? nil))
-    (let ((*at-applicable-arg-types* nil)
-          (*at-applicable-arg-types-with-assertions* (new-dictionary #'equal)))
+    (let* ((*at-applicable-arg-types* nil)
+           (*at-applicable-arg-types-with-assertions* (new-dictionary #'equal)))
       (if (eq reln #$Quote)
           (let ((*within-quote-form* t))
             (let ((already-resourcing-p *resourcing-sbhl-marking-spaces-p*))
-              (let ((*resourced-sbhl-marking-space-limit* (determine-resource-limit already-resourcing-p 10))
-                    (*resourced-sbhl-marking-spaces* (possibly-new-marking-resource already-resourcing-p))
-                    (*resourcing-sbhl-marking-spaces-p* t))
+              (let* ((*resourced-sbhl-marking-space-limit* (determine-resource-limit already-resourcing-p 10))
+                     (*resourced-sbhl-marking-spaces* (possibly-new-marking-resource already-resourcing-p))
+                     (*resourcing-sbhl-marking-spaces-p* t))
                 (applicable-inter-arg-type-collections reln ind-arg ind-argnum dep-argnum :inter-arg-isa *at-check-non-constant-inter-arg-isa?*)
                 (when *at-applicable-arg-types*
                   (unless done?
@@ -794,9 +794,9 @@ allow-escape-quote-when-quote-predicate + with-sbhl-resourced-marking-spaces dan
                                  (setf done? (at-finished? result))))))))))))))
           ;; Non-Quote branch
           (let ((already-resourcing-p *resourcing-sbhl-marking-spaces-p*))
-            (let ((*resourced-sbhl-marking-space-limit* (determine-resource-limit already-resourcing-p 10))
-                  (*resourced-sbhl-marking-spaces* (possibly-new-marking-resource already-resourcing-p))
-                  (*resourcing-sbhl-marking-spaces-p* t))
+            (let* ((*resourced-sbhl-marking-space-limit* (determine-resource-limit already-resourcing-p 10))
+                   (*resourced-sbhl-marking-spaces* (possibly-new-marking-resource already-resourcing-p))
+                   (*resourcing-sbhl-marking-spaces-p* t))
               (applicable-inter-arg-type-collections reln ind-arg ind-argnum dep-argnum :inter-arg-isa *at-check-non-constant-inter-arg-isa?*)
               (when *at-applicable-arg-types*
                 (unless done?
@@ -844,14 +844,14 @@ allow-escape-quote-when-quote-predicate + with-sbhl-resourced-marking-spaces dan
     (return-from mal-inter-arg-format? nil))
   (let ((result nil)
         (done? nil))
-    (let ((*at-applicable-arg-types* nil)
-          (*at-applicable-arg-types-with-assertions* (new-dictionary #'equal)))
+    (let* ((*at-applicable-arg-types* nil)
+           (*at-applicable-arg-types-with-assertions* (new-dictionary #'equal)))
       (if (eq reln #$Quote)
           (let ((*within-quote-form* t))
             (let ((already-resourcing-p *resourcing-sbhl-marking-spaces-p*))
-              (let ((*resourced-sbhl-marking-space-limit* (determine-resource-limit already-resourcing-p 10))
-                    (*resourced-sbhl-marking-spaces* (possibly-new-marking-resource already-resourcing-p))
-                    (*resourcing-sbhl-marking-spaces-p* t))
+              (let* ((*resourced-sbhl-marking-space-limit* (determine-resource-limit already-resourcing-p 10))
+                     (*resourced-sbhl-marking-spaces* (possibly-new-marking-resource already-resourcing-p))
+                     (*resourcing-sbhl-marking-spaces-p* t))
                 (applicable-inter-arg-type-collections reln ind-arg ind-argnum dep-argnum :inter-arg-format *at-check-non-constant-inter-arg-format?*)
                 (when *at-applicable-arg-types*
                   (unless done?
@@ -867,9 +867,9 @@ allow-escape-quote-when-quote-predicate + with-sbhl-resourced-marking-spaces dan
                           (setf done? (at-finished? result))))))))))
           ;; Non-Quote branch
           (let ((already-resourcing-p *resourcing-sbhl-marking-spaces-p*))
-            (let ((*resourced-sbhl-marking-space-limit* (determine-resource-limit already-resourcing-p 10))
-                  (*resourced-sbhl-marking-spaces* (possibly-new-marking-resource already-resourcing-p))
-                  (*resourcing-sbhl-marking-spaces-p* t))
+            (let* ((*resourced-sbhl-marking-space-limit* (determine-resource-limit already-resourcing-p 10))
+                   (*resourced-sbhl-marking-spaces* (possibly-new-marking-resource already-resourcing-p))
+                   (*resourcing-sbhl-marking-spaces-p* t))
               (applicable-inter-arg-type-collections reln ind-arg ind-argnum dep-argnum :inter-arg-format *at-check-non-constant-inter-arg-format?*)
               (when *at-applicable-arg-types*
                 (unless done?
@@ -911,14 +911,14 @@ allow-escape-quote-when-quote-predicate + with-sbhl-resourced-marking-spaces dan
     (return-from mal-inter-arg-different? nil))
   (let ((result nil)
         (done? nil))
-    (let ((*at-applicable-arg-types* nil)
-          (*at-applicable-arg-types-with-assertions* (new-dictionary #'equal)))
+    (let* ((*at-applicable-arg-types* nil)
+           (*at-applicable-arg-types-with-assertions* (new-dictionary #'equal)))
       (if (eq reln #$Quote)
           (let ((*within-quote-form* t))
             (let ((already-resourcing-p *resourcing-sbhl-marking-spaces-p*))
-              (let ((*resourced-sbhl-marking-space-limit* (determine-resource-limit already-resourcing-p 10))
-                    (*resourced-sbhl-marking-spaces* (possibly-new-marking-resource already-resourcing-p))
-                    (*resourcing-sbhl-marking-spaces-p* t))
+              (let* ((*resourced-sbhl-marking-space-limit* (determine-resource-limit already-resourcing-p 10))
+                     (*resourced-sbhl-marking-spaces* (possibly-new-marking-resource already-resourcing-p))
+                     (*resourcing-sbhl-marking-spaces-p* t))
                 (applicable-inter-arg-type-pred-collections reln ind-arg ind-argnum dep-argnum :inter-arg-different t)
                 (when *at-applicable-arg-types*
                   (unless done?
@@ -935,9 +935,9 @@ allow-escape-quote-when-quote-predicate + with-sbhl-resourced-marking-spaces dan
                             (setf done? (at-finished? result)))))))))))
           ;; Non-Quote branch
           (let ((already-resourcing-p *resourcing-sbhl-marking-spaces-p*))
-            (let ((*resourced-sbhl-marking-space-limit* (determine-resource-limit already-resourcing-p 10))
-                  (*resourced-sbhl-marking-spaces* (possibly-new-marking-resource already-resourcing-p))
-                  (*resourcing-sbhl-marking-spaces-p* t))
+            (let* ((*resourced-sbhl-marking-space-limit* (determine-resource-limit already-resourcing-p 10))
+                   (*resourced-sbhl-marking-spaces* (possibly-new-marking-resource already-resourcing-p))
+                   (*resourcing-sbhl-marking-spaces-p* t))
               (applicable-inter-arg-type-pred-collections reln ind-arg ind-argnum dep-argnum :inter-arg-different t)
               (when *at-applicable-arg-types*
                 (unless done?

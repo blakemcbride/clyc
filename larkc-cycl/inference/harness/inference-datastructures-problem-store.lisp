@@ -155,11 +155,11 @@ and permission notice:
   (prob-store-suid object))
 
 ;; Reconstructed from expansion visible in problem-store-new-inference-id:
-;; seize-lock / release-lock pattern → bt:with-lock-held
+;; seize-lock / release-lock pattern → bt:with-recursive-lock-held
 (defmacro with-problem-store-lock-held ((store) &body body)
   (with-temp-vars (lock)
     `(let ((,lock (problem-store-lock ,store)))
-       (bt:with-lock-held (,lock)
+       (bt:with-recursive-lock-held (,lock)
          ,@body))))
 
 (defun problem-store-lock (store)
@@ -291,7 +291,7 @@ and permission notice:
     (setf (prob-store-guid store) nil)
     (setf (prob-store-suid store) suid)
     (index-problem-store-by-id store suid)
-    (setf (prob-store-lock store) (bt:make-lock :name "Problem Store Lock"))
+    (setf (prob-store-lock store) (bt:make-recursive-lock :name "Problem Store Lock"))
     (setf (prob-store-creation-time store) (get-universal-time))
     (setf (prob-store-prepared? store) nil)
     (setf (prob-store-problem-id-index store) (new-id-index *default-problem-store-problem-size* 0))

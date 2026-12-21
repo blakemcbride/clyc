@@ -112,9 +112,9 @@ Does not simplify nested negations, disjunctions, or conjunctions."
          ((el-implication-p sentence-1)
           (let (disjunct-1)
             (let ((*innermost-implication* sentence-1))
-              (let ((*within-disjunction?* t)
-                    (*within-negated-disjunction?* *within-negation?*)
-                    (*within-negation?* (not *within-negation?*)))
+              (let* ((*within-disjunction?* t)
+                     (*within-negated-disjunction?* *within-negation?*)
+                     (*within-negation?* (not *within-negation?*)))
                 (setf disjunct-1 (make-negation (funcall-formula-arg #'do-implications-recursive sentence-1 1))))
               (setf result (make-disjunction (list disjunct-1
                                                    (funcall-formula-arg #'do-implications-recursive sentence-1 2)))))))
@@ -957,9 +957,9 @@ It puts them into <neg-lits> and puts the rest into <pos-lits>.
 Returns a well-formed EL sentence, or NIL if there was an error.
 Semantic checks are performed only at the beginning and end - all internal processing is purely syntactic.
 @return 0 EL sentence"
-  (let ((*el-symbol-suffix-table* (or *el-symbol-suffix-table*
-                                      (make-hash-table :size 32 :test #'eql)))
-        (*standardize-variables-memory* (or *standardize-variables-memory* nil)))
+  (let* ((*el-symbol-suffix-table* (or *el-symbol-suffix-table*
+                                       (make-hash-table :size 32 :test #'eql)))
+         (*standardize-variables-memory* (or *standardize-variables-memory* nil)))
     (multiple-value-setq (sentence mt)
       (el-cnf-int sentence mt nil)))
   (values sentence mt))

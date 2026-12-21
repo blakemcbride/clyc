@@ -79,25 +79,25 @@ and permission notice:
          (node-and-predicate-mode nil))
     (let ((*sbhl-space* (get-sbhl-marking-space)))
       (let ((tv-var nil))
-        (let ((*sbhl-tv* (or tv-var (get-sbhl-true-tv)))
-              (*relevant-sbhl-tv-function*
-                (if tv-var
-                    'relevant-sbhl-tv-is-general-tv
-                    *relevant-sbhl-tv-function*)))
+        (let* ((*sbhl-tv* (or tv-var (get-sbhl-true-tv)))
+               (*relevant-sbhl-tv-function*
+                 (if tv-var
+                     'relevant-sbhl-tv-is-general-tv
+                     *relevant-sbhl-tv-function*)))
           (when tv-var
             (sbhl-check-type tv-var sbhl-true-tv-p))
-          (let ((*sbhl-search-module* module)
-                (*sbhl-search-module-type* (get-sbhl-module-type module))
-                (*sbhl-add-node-to-result-test* (get-sbhl-add-node-to-result-test module))
-                (*genl-inverse-mode-p* nil)
-                (*sbhl-module* module))
+          (let* ((*sbhl-search-module* module)
+                 (*sbhl-search-module-type* (get-sbhl-module-type module))
+                 (*sbhl-add-node-to-result-test* (get-sbhl-add-node-to-result-test module))
+                 (*genl-inverse-mode-p* nil)
+                 (*sbhl-module* module))
             (if (or (suspend-sbhl-type-checking?)
                     (apply-sbhl-module-type-test pred (get-sbhl-module)))
-                (let ((*sbhl-search-direction* (get-sbhl-backward-search-direction))
-                      (*sbhl-link-direction*
-                        (sbhl-search-direction-to-link-direction
-                         (get-sbhl-backward-search-direction) module))
-                      (*genl-inverse-mode-p* nil))
+                (let* ((*sbhl-search-direction* (get-sbhl-backward-search-direction))
+                       (*sbhl-link-direction*
+                         (sbhl-search-direction-to-link-direction
+                          (get-sbhl-backward-search-direction) module))
+                       (*genl-inverse-mode-p* nil))
                   (sbhl-mark-node-marked node-var)
                   (setf node-and-predicate-mode
                         (list pred (genl-inverse-mode-p)))
@@ -115,11 +115,11 @@ and permission notice:
                                   (incf est (genl-cardinality arg1))
                                   (incf est (num-gaf-arg-index arg1 1 genl-pred))))
                           (dolist (module-var (get-sbhl-accessible-modules module))
-                            (let ((*sbhl-module* module-var)
-                                  (*genl-inverse-mode-p*
-                                    (if (flip-genl-inverse-mode?)
-                                        (not *genl-inverse-mode-p*)
-                                        *genl-inverse-mode-p*)))
+                            (let* ((*sbhl-module* module-var)
+                                   (*genl-inverse-mode-p*
+                                     (if (flip-genl-inverse-mode?)
+                                         (not *genl-inverse-mode-p*)
+                                         *genl-inverse-mode-p*)))
                               (let ((node (naut-to-nart node-var-7)))
                                 (if (sbhl-node-object-p node)
                                     (let ((d-link (get-sbhl-graph-link node (get-sbhl-module))))
@@ -196,25 +196,25 @@ and permission notice:
          (node-and-predicate-mode nil))
     (let ((*sbhl-space* (get-sbhl-marking-space)))
       (let ((tv-var nil))
-        (let ((*sbhl-tv* (or tv-var (get-sbhl-true-tv)))
-              (*relevant-sbhl-tv-function*
-                (if tv-var
-                    'relevant-sbhl-tv-is-general-tv
-                    *relevant-sbhl-tv-function*)))
+        (let* ((*sbhl-tv* (or tv-var (get-sbhl-true-tv)))
+               (*relevant-sbhl-tv-function*
+                 (if tv-var
+                     'relevant-sbhl-tv-is-general-tv
+                     *relevant-sbhl-tv-function*)))
           (when tv-var
             (sbhl-check-type tv-var sbhl-true-tv-p))
-          (let ((*sbhl-search-module* module)
-                (*sbhl-search-module-type* (get-sbhl-module-type module))
-                (*sbhl-add-node-to-result-test* (get-sbhl-add-node-to-result-test module))
-                (*genl-inverse-mode-p* nil)
-                (*sbhl-module* module))
+          (let* ((*sbhl-search-module* module)
+                 (*sbhl-search-module-type* (get-sbhl-module-type module))
+                 (*sbhl-add-node-to-result-test* (get-sbhl-add-node-to-result-test module))
+                 (*genl-inverse-mode-p* nil)
+                 (*sbhl-module* module))
             (if (or (suspend-sbhl-type-checking?)
                     (apply-sbhl-module-type-test pred (get-sbhl-module)))
-                (let ((*sbhl-search-direction* (get-sbhl-forward-search-direction))
-                      (*sbhl-link-direction*
-                        (sbhl-search-direction-to-link-direction
-                         (get-sbhl-forward-search-direction) module))
-                      (*genl-inverse-mode-p* nil))
+                (let* ((*sbhl-search-direction* (get-sbhl-forward-search-direction))
+                       (*sbhl-link-direction*
+                         (sbhl-search-direction-to-link-direction
+                          (get-sbhl-forward-search-direction) module))
+                       (*genl-inverse-mode-p* nil))
                   (sbhl-mark-node-marked node-var)
                   (setf node-and-predicate-mode
                         (list pred (genl-inverse-mode-p)))
@@ -232,11 +232,11 @@ and permission notice:
                                   (incf est (spec-cardinality arg2))
                                   (incf est (num-gaf-arg-index arg2 2 genl-pred))))
                           (dolist (module-var (get-sbhl-accessible-modules module))
-                            (let ((*sbhl-module* module-var)
-                                  (*genl-inverse-mode-p*
-                                    (if (flip-genl-inverse-mode?)
-                                        (not *genl-inverse-mode-p*)
-                                        *genl-inverse-mode-p*)))
+                            (let* ((*sbhl-module* module-var)
+                                   (*genl-inverse-mode-p*
+                                     (if (flip-genl-inverse-mode?)
+                                         (not *genl-inverse-mode-p*)
+                                         *genl-inverse-mode-p*)))
                               (let ((node (naut-to-nart node-var-25)))
                                 (if (sbhl-node-object-p node)
                                     (let ((d-link (get-sbhl-graph-link node (get-sbhl-module))))

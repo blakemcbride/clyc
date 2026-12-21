@@ -120,12 +120,12 @@ by this image *and* processed.")
 
 (deflexical *build-request-email* "build-requests@cyc.com")
 
-(defparameter *save-transcript-ops-lock* (bt:make-lock "Save Transcript OPS lock")
+(defparameter *save-transcript-ops-lock* (bt:make-recursive-lock "Save Transcript OPS lock")
   "[Cyc] This lock controls who actually gets to write to the transcript file,
 since multiple threads could otherwise open the same file for appending
 and stomp all over each other.")
 
-(defparameter *save-hl-transcript-ops-lock* (bt:make-lock "Save Hl-Transcript OPS lock")
+(defparameter *save-hl-transcript-ops-lock* (bt:make-recursive-lock "Save Hl-Transcript OPS lock")
   "[Cyc] This lock controls who actually gets to write to the hl-transcript file,
 since multiple threads could otherwise open the same file for appending
 and stomp all over each other.")
@@ -408,7 +408,7 @@ the mode?"
     ;; handles saving HL transcript operations when HL transcripts are enabled
     (missing-larkc 12960))
   (when (not (transcript-queue-empty))
-    (bt:with-lock-held (*save-transcript-ops-lock*)
+    (bt:with-recursive-lock-held (*save-transcript-ops-lock*)
       (save-transcript-ops-internal))
     (return-from save-transcript-ops t))
   nil)

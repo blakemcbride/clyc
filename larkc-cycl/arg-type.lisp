@@ -80,21 +80,21 @@ and permission notice:
     (let ((*fag-search-limit* *at-gaf-search-limit*)
           (*at-argnum* 0))
       (let ((ground? (null (sentence-free-variables formula))))
-        (let ((*at-check-arg-format?* (and *at-check-arg-format?*
-                                           (not (or *appraising-disjunct?*
-                                                    *within-function?*
-                                                    *within-predicate?*
-                                                    (within-negation?)))
-                                           ground?))
-              (*at-check-relator-constraints?* (and *at-check-relator-constraints?*
-                                                    (not (or *appraising-disjunct?*
-                                                             *within-function?*
-                                                             *within-predicate?*
-                                                             (within-negation?)))
-                                                    ground?))
-              (*at-formula* formula)
-              (*at-reln* (reify-when-closed-naut (formula-arg0 formula)))
-              (*variables-that-cannot-be-sequence-variables* (new-inhibited-seqvars formula)))
+        (let* ((*at-check-arg-format?* (and *at-check-arg-format?*
+                                            (not (or *appraising-disjunct?*
+                                                     *within-function?*
+                                                     *within-predicate?*
+                                                     (within-negation?)))
+                                            ground?))
+               (*at-check-relator-constraints?* (and *at-check-relator-constraints?*
+                                                     (not (or *appraising-disjunct?*
+                                                              *within-function?*
+                                                              *within-predicate?*
+                                                              (within-negation?)))
+                                                     ground?))
+               (*at-formula* formula)
+               (*at-reln* (reify-when-closed-naut (formula-arg0 formula)))
+               (*variables-that-cannot-be-sequence-variables* (new-inhibited-seqvars formula)))
           (when (member? seqvar *variables-that-cannot-be-sequence-variables*)
             (missing-larkc 8022) ;; likely reports inhibited-sequence-variable violation
             (setf ok? nil))
@@ -108,15 +108,15 @@ and permission notice:
                 (dolist (arg args)
                   (when done? (return))
                   (incf *at-argnum*)
-                  (let ((*within-negation?* (at-within-negation? *at-reln* *at-argnum*))
-                        (*within-function?* (at-within-function? *at-reln*))
-                        (*within-predicate?* (at-within-predicate? *at-reln*))
-                        (*within-disjunction?* (at-within-disjunct? formula *at-argnum*))
-                        (*check-arity?* (check-arity? *at-reln* *at-argnum*))
-                        (*at-check-arg-types?* (at-check-arg-types? *at-reln* *at-argnum* mt))
-                        (*at-check-defining-mts?* (at-check-defining-mts? formula *at-argnum*))
-                        (*appraising-disjunct?* (appraising-disjunct? formula mt))
-                        (*within-decontextualized?* (at-within-decontextualized? formula)))
+                  (let* ((*within-negation?* (at-within-negation? *at-reln* *at-argnum*))
+                         (*within-function?* (at-within-function? *at-reln*))
+                         (*within-predicate?* (at-within-predicate? *at-reln*))
+                         (*within-disjunction?* (at-within-disjunct? formula *at-argnum*))
+                         (*check-arity?* (check-arity? *at-reln* *at-argnum*))
+                         (*at-check-arg-types?* (at-check-arg-types? *at-reln* *at-argnum* mt))
+                         (*at-check-defining-mts?* (at-check-defining-mts? formula *at-argnum*))
+                         (*appraising-disjunct?* (appraising-disjunct? formula mt))
+                         (*within-decontextualized?* (at-within-decontextualized? formula)))
                     (setf ok? (and (relation-arg-ok? *at-reln* arg *at-argnum*
                                                      (arg-type-mt *at-reln* args *at-argnum* mt))
                                    ok?)))
@@ -128,10 +128,10 @@ and permission notice:
            (logical-connective-p relation))
       t
       (let ((ok? nil))
-        (let ((*permit-keyword-variables?* (or *permit-keyword-variables?*
-                                               (arg-permits-keyword-variables? relation argnum mt)))
-              (*permit-generic-arg-variables?* (or *permit-generic-arg-variables?*
-                                                   (arg-permits-generic-arg-variables? relation argnum mt))))
+        (let* ((*permit-keyword-variables?* (or *permit-keyword-variables?*
+                                                (arg-permits-keyword-variables? relation argnum mt)))
+               (*permit-generic-arg-variables?* (or *permit-generic-arg-variables?*
+                                                    (arg-permits-generic-arg-variables? relation argnum mt))))
           (when (variable-wrt-arg-type? arg)
             (setf ok? (variable-arg-ok? relation arg argnum mt)))
           (when (not ok?)
@@ -290,10 +290,10 @@ an instance of every applicable arg-type."
         (relation-arg-ok? reln nat argnum mt)
         (progn
           (when (not (and isa-ok? quoted-isa-ok? genls-ok? different-ok?))
-            (let ((*mt* (update-inference-mt-relevance-mt mt))
-                  (*relevant-mt-function* (update-inference-mt-relevance-function mt))
-                  (*relevant-mts* (update-inference-mt-relevance-mt-list mt))
-                  (*at-arg-type* :weak-fort))
+            (let* ((*mt* (update-inference-mt-relevance-mt mt))
+                   (*relevant-mt-function* (update-inference-mt-relevance-function mt))
+                   (*relevant-mts* (update-inference-mt-relevance-mt-list mt))
+                   (*at-arg-type* :weak-fort))
               (when (not isa-ok?)
                 (if (or admit-consistent-nart?
                         (asserted-isa? arg mt))
@@ -341,10 +341,10 @@ an instance of every applicable arg-type."
         (format-ok? (not *at-check-arg-format?*))
         (different-ok? (not *at-check-inter-arg-different?*)))
     (when (not (and isa-ok? quoted-isa-ok? genls-ok? format-ok? different-ok?))
-      (let ((*mt* (update-inference-mt-relevance-mt mt))
-            (*relevant-mt-function* (update-inference-mt-relevance-function mt))
-            (*relevant-mts* (update-inference-mt-relevance-mt-list mt))
-            (*at-arg-type* :strong-fort))
+      (let* ((*mt* (update-inference-mt-relevance-mt mt))
+             (*relevant-mt-function* (update-inference-mt-relevance-function mt))
+             (*relevant-mts* (update-inference-mt-relevance-mt-list mt))
+             (*at-arg-type* :strong-fort))
         (when (not isa-ok?)
           (setf isa-ok? (arg-test-ok? reln arg argnum :isa)))
         (when (not (at-finished? (not isa-ok?)))
@@ -378,10 +378,10 @@ an instance of every applicable arg-type."
         (format-ok? (not *at-check-arg-format?*))
         (different-ok? (not *at-check-inter-arg-different?*)))
     (when (not (and isa-ok? quoted-isa-ok? genls-ok? format-ok? different-ok?))
-      (let ((*mt* (update-inference-mt-relevance-mt mt))
-            (*relevant-mt-function* (update-inference-mt-relevance-function mt))
-            (*relevant-mts* (update-inference-mt-relevance-mt-list mt))
-            (*at-arg-type* :opaque))
+      (let* ((*mt* (update-inference-mt-relevance-mt mt))
+             (*relevant-mt-function* (update-inference-mt-relevance-function mt))
+             (*relevant-mts* (update-inference-mt-relevance-mt-list mt))
+             (*at-arg-type* :opaque))
         (when (not isa-ok?)
           (setf isa-ok? (arg-test-ok? reln arg argnum :isa)))
         (when (not (at-finished? (not isa-ok?)))
@@ -394,8 +394,8 @@ an instance of every applicable arg-type."
           (when (not genls-ok?)
             ;; Allocate a new sbhl marking space for genls check
             (let ((resourcing-p (resourcing-sbhl-marking-spaces-p)))
-              (let ((*resourcing-sbhl-marking-spaces-p* nil)
-                    (*sbhl-table* (get-sbhl-marking-space)))
+              (let* ((*resourcing-sbhl-marking-spaces-p* nil)
+                     (*sbhl-table* (get-sbhl-marking-space)))
                 (let ((*at-genls-space* *sbhl-table*)
                       (*resourcing-sbhl-marking-spaces-p* resourcing-p))
                   (setf genls-ok? (arg-test-ok? reln arg argnum :genls)))
@@ -596,9 +596,9 @@ an instance of every applicable arg-type."
   (let ((ok? t)
         (arg1 (reify-arg-when-closed-naut gaf 1))
         (arg2 (reify-arg-when-closed-naut gaf 2)))
-    (let ((*mt* (update-inference-mt-relevance-mt mt))
-          (*relevant-mt-function* (update-inference-mt-relevance-function mt))
-          (*relevant-mts* (update-inference-mt-relevance-mt-list mt)))
+    (let* ((*mt* (update-inference-mt-relevance-mt mt))
+           (*relevant-mt-function* (update-inference-mt-relevance-function mt))
+           (*relevant-mts* (update-inference-mt-relevance-mt-list mt)))
       (when (equals? arg1 arg2)
         (setf ok? nil)
         (let ((*at-pred* #$isa))
@@ -634,8 +634,8 @@ an instance of every applicable arg-type."
   (let ((assertion nil))
     (let ((*mapping-target* gaf)
           (*mapping-answer* nil))
-      (let ((*relevant-mt-function* (possibly-in-mt-determine-function mt))
-            (*mt* (possibly-in-mt-determine-mt mt)))
+      (let* ((*relevant-mt-function* (possibly-in-mt-determine-function mt))
+             (*mt* (possibly-in-mt-determine-mt mt)))
         (cond
           ((eql 0 index)
            (missing-larkc 9471)) ;; likely maps predicate extent index
@@ -668,9 +668,9 @@ an instance of every applicable arg-type."
         (arg1 (reify-arg-when-closed-naut gaf 1))
         (arg2 (reify-arg-when-closed-naut gaf 2))
         (violations nil))
-    (let ((*mt* (update-inference-mt-relevance-mt mt))
-          (*relevant-mt-function* (update-inference-mt-relevance-function mt))
-          (*relevant-mts* (update-inference-mt-relevance-mt-list mt)))
+    (let* ((*mt* (update-inference-mt-relevance-mt mt))
+           (*relevant-mt-function* (update-inference-mt-relevance-function mt))
+           (*relevant-mts* (update-inference-mt-relevance-mt-list mt)))
       (setf violations (negation-pred-violations pred arg1 arg2)))
     (null violations)))
 
@@ -700,9 +700,9 @@ an instance of every applicable arg-type."
         (arg1 (reify-arg-when-closed-naut gaf 1))
         (arg2 (reify-arg-when-closed-naut gaf 2))
         (violations nil))
-    (let ((*mt* (update-inference-mt-relevance-mt mt))
-          (*relevant-mt-function* (update-inference-mt-relevance-function mt))
-          (*relevant-mts* (update-inference-mt-relevance-mt-list mt)))
+    (let* ((*mt* (update-inference-mt-relevance-mt mt))
+           (*relevant-mt-function* (update-inference-mt-relevance-function mt))
+           (*relevant-mts* (update-inference-mt-relevance-mt-list mt)))
       (setf violations (negation-inverse-violations pred arg1 arg2)))
     (null violations)))
 
@@ -803,9 +803,9 @@ an instance of every applicable arg-type."
         (arg (reify-arg-when-closed-naut literal argnum)))
     (unless (and (validating-expansion?)
                  (asent-unify (unexpanded-formula) find-formula t))
-      (let ((*mt* (update-inference-mt-relevance-mt mt))
-            (*relevant-mt-function* (update-inference-mt-relevance-function mt))
-            (*relevant-mts* (update-inference-mt-relevance-mt-list mt)))
+      (let* ((*mt* (update-inference-mt-relevance-mt mt))
+             (*relevant-mt-function* (update-inference-mt-relevance-function mt))
+             (*relevant-mts* (update-inference-mt-relevance-mt-list mt)))
         (let ((lookup-index (best-gaf-lookup-index find-formula :true '(:predicate-extent :gaf-arg)))
               (done? nil))
           (let ((*within-at-mapping?* t))

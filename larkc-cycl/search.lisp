@@ -99,7 +99,7 @@ and permission notice:
 
 (deflexical *search-struc-free-list* nil
   "[Cyc] Free list for SEARCH-STRUC objects.")
-(deflexical *search-struc-free-lock* (bt:make-lock "SEARCH-STRUC resource lock")
+(deflexical *search-struc-free-lock* (bt:make-recursive-lock "SEARCH-STRUC resource lock")
   "[Cyc] Lock for SEARCH-STRUC object free list.")
 
 ;; SEARCH-NODE defstruct — node in a search tree
@@ -140,7 +140,7 @@ and permission notice:
 
 (deflexical *search-node-free-list* nil
   "[Cyc] Free list for SEARCH-NODE objects.")
-(deflexical *search-node-free-lock* (bt:make-lock "SEARCH-NODE resource lock")
+(deflexical *search-node-free-lock* (bt:make-recursive-lock "SEARCH-NODE resource lock")
   "[Cyc] Lock for SEARCH-NODE object free list.")
 
 (defparameter *reclaim-dead-end-search-nodes* t

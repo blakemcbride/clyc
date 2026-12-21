@@ -40,22 +40,22 @@ and permission notice:
 (defun sbhl-all-forward-true-nodes (module node &optional mt tv)
   "[Cyc] @return listp; all forward true nodes accessible to NODE via MODULE."
   (declare (type (satisfies sbhl-module-p) module))
-  (let ((result nil)
-        (*sbhl-search-module* module)
-        (*sbhl-search-module-type* (get-sbhl-module-type module))
-        (*sbhl-add-node-to-result-test* (get-sbhl-add-node-to-result-test module))
-        (*genl-inverse-mode-p* nil)
-        (*sbhl-module* module))
+  (let* ((result nil)
+         (*sbhl-search-module* module)
+         (*sbhl-search-module-type* (get-sbhl-module-type module))
+         (*sbhl-add-node-to-result-test* (get-sbhl-add-node-to-result-test module))
+         (*genl-inverse-mode-p* nil)
+         (*sbhl-module* module))
     (possibly-with-sbhl-mt-relevance (mt)
-      (let ((*sbhl-tv* (or tv (get-sbhl-true-tv)))
-            (*relevant-sbhl-tv-function* (if tv
-                                             'relevant-sbhl-tv-is-general-tv
-                                             *relevant-sbhl-tv-function*)))
+      (let* ((*sbhl-tv* (or tv (get-sbhl-true-tv)))
+             (*relevant-sbhl-tv-function* (if tv
+                                              'relevant-sbhl-tv-is-general-tv
+                                              *relevant-sbhl-tv-function*)))
         (when tv
           (sbhl-check-type tv sbhl-true-tv-p))
-        (let ((*sbhl-search-truth* #$True-JustificationTruth)
-              (*sbhl-search-direction* (get-sbhl-forward-search-direction))
-              (*sbhl-link-direction* (get-sbhl-module-forward-direction (get-sbhl-module))))
+        (let* ((*sbhl-search-truth* #$True-JustificationTruth)
+               (*sbhl-search-direction* (get-sbhl-forward-search-direction))
+               (*sbhl-link-direction* (get-sbhl-module-forward-direction (get-sbhl-module))))
           (let ((source (sbhl-new-space-source)))
             (let ((*sbhl-space* (if (eq source :old)
                                     *sbhl-space*
@@ -71,15 +71,15 @@ and permission notice:
                                 (*sbhl-nodes-previous-marking* nil)
                                 (*genl-inverse-mode-p* nil))
                             (with-rw-read-lock (*sbhl-rw-lock*)
-                              (let ((*sbhl-search-behavior*
-                                      (determine-sbhl-search-behavior
-                                       (get-sbhl-search-module)
-                                       (get-sbhl-search-direction)
-                                       (get-sbhl-tv)))
-                                    (*sbhl-terminating-marking-space*
-                                      (determine-sbhl-terminating-marking-space
-                                       *sbhl-search-behavior*))
-                                    (*sbhl-consider-node-fn* 'sbhl-push-onto-result))
+                              (let* ((*sbhl-search-behavior*
+                                       (determine-sbhl-search-behavior
+                                        (get-sbhl-search-module)
+                                        (get-sbhl-search-direction)
+                                        (get-sbhl-tv)))
+                                     (*sbhl-terminating-marking-space*
+                                       (determine-sbhl-terminating-marking-space
+                                        *sbhl-search-behavior*))
+                                     (*sbhl-consider-node-fn* 'sbhl-push-onto-result))
                                 (setf result (sbhl-transitive-closure node)))))
                        (when (eq source :resource)
                          (update-sbhl-resourced-spaces *sbhl-gather-space*))))
@@ -92,22 +92,22 @@ and permission notice:
 (defun sbhl-all-backward-true-nodes (module node &optional mt tv)
   "[Cyc] @return listp; all backward true nodes accessible to NODE via MODULE."
   (declare (type (satisfies sbhl-module-p) module))
-  (let ((result nil)
-        (*sbhl-search-module* module)
-        (*sbhl-search-module-type* (get-sbhl-module-type module))
-        (*sbhl-add-node-to-result-test* (get-sbhl-add-node-to-result-test module))
-        (*genl-inverse-mode-p* nil)
-        (*sbhl-module* module))
+  (let* ((result nil)
+         (*sbhl-search-module* module)
+         (*sbhl-search-module-type* (get-sbhl-module-type module))
+         (*sbhl-add-node-to-result-test* (get-sbhl-add-node-to-result-test module))
+         (*genl-inverse-mode-p* nil)
+         (*sbhl-module* module))
     (possibly-with-sbhl-mt-relevance (mt)
-      (let ((*sbhl-tv* (or tv (get-sbhl-true-tv)))
-            (*relevant-sbhl-tv-function* (if tv
-                                             'relevant-sbhl-tv-is-general-tv
-                                             *relevant-sbhl-tv-function*)))
+      (let* ((*sbhl-tv* (or tv (get-sbhl-true-tv)))
+             (*relevant-sbhl-tv-function* (if tv
+                                              'relevant-sbhl-tv-is-general-tv
+                                              *relevant-sbhl-tv-function*)))
         (when tv
           (sbhl-check-type tv sbhl-true-tv-p))
-        (let ((*sbhl-search-truth* #$True-JustificationTruth)
-              (*sbhl-search-direction* (get-sbhl-backward-search-direction))
-              (*sbhl-link-direction* (get-sbhl-module-backward-direction (get-sbhl-module))))
+        (let* ((*sbhl-search-truth* #$True-JustificationTruth)
+               (*sbhl-search-direction* (get-sbhl-backward-search-direction))
+               (*sbhl-link-direction* (get-sbhl-module-backward-direction (get-sbhl-module))))
           (let ((source (sbhl-new-space-source)))
             (let ((*sbhl-space* (if (eq source :old)
                                     *sbhl-space*
@@ -123,15 +123,15 @@ and permission notice:
                                 (*sbhl-nodes-previous-marking* nil)
                                 (*genl-inverse-mode-p* nil))
                             (with-rw-read-lock (*sbhl-rw-lock*)
-                              (let ((*sbhl-search-behavior*
-                                      (determine-sbhl-search-behavior
-                                       (get-sbhl-search-module)
-                                       (get-sbhl-search-direction)
-                                       (get-sbhl-tv)))
-                                    (*sbhl-terminating-marking-space*
-                                      (determine-sbhl-terminating-marking-space
-                                       *sbhl-search-behavior*))
-                                    (*sbhl-consider-node-fn* 'sbhl-push-onto-result))
+                              (let* ((*sbhl-search-behavior*
+                                       (determine-sbhl-search-behavior
+                                        (get-sbhl-search-module)
+                                        (get-sbhl-search-direction)
+                                        (get-sbhl-tv)))
+                                     (*sbhl-terminating-marking-space*
+                                       (determine-sbhl-terminating-marking-space
+                                        *sbhl-search-behavior*))
+                                     (*sbhl-consider-node-fn* 'sbhl-push-onto-result))
                                 (setf result (sbhl-transitive-closure node)))))
                        (when (eq source :resource)
                          (update-sbhl-resourced-spaces *sbhl-gather-space*))))
@@ -169,22 +169,22 @@ direction, and truth."
 (defun sbhl-max-true-disjoins (module node &optional mt tv)
   "[Cyc] @return listp; the max/summary MODULE relations for NODE."
   (declare (type (satisfies sbhl-module-p) module))
-  (let ((result nil)
-        (*sbhl-search-module* module)
-        (*sbhl-search-module-type* (get-sbhl-module-type module))
-        (*sbhl-add-node-to-result-test* (get-sbhl-add-node-to-result-test module))
-        (*genl-inverse-mode-p* nil)
-        (*sbhl-module* module))
+  (let* ((result nil)
+         (*sbhl-search-module* module)
+         (*sbhl-search-module-type* (get-sbhl-module-type module))
+         (*sbhl-add-node-to-result-test* (get-sbhl-add-node-to-result-test module))
+         (*genl-inverse-mode-p* nil)
+         (*sbhl-module* module))
     (possibly-with-sbhl-mt-relevance (mt)
-      (let ((*sbhl-tv* (or tv (get-sbhl-true-tv)))
-            (*relevant-sbhl-tv-function* (if tv
-                                             'relevant-sbhl-tv-is-general-tv
-                                             *relevant-sbhl-tv-function*)))
+      (let* ((*sbhl-tv* (or tv (get-sbhl-true-tv)))
+             (*relevant-sbhl-tv-function* (if tv
+                                              'relevant-sbhl-tv-is-general-tv
+                                              *relevant-sbhl-tv-function*)))
         (when tv
           (sbhl-check-type tv sbhl-true-tv-p))
-        (let ((*sbhl-search-truth* #$True-JustificationTruth)
-              (*sbhl-search-direction* (get-sbhl-forward-search-direction))
-              (*sbhl-link-direction* (get-sbhl-module-forward-direction (get-sbhl-module))))
+        (let* ((*sbhl-search-truth* #$True-JustificationTruth)
+               (*sbhl-search-direction* (get-sbhl-forward-search-direction))
+               (*sbhl-link-direction* (get-sbhl-module-forward-direction (get-sbhl-module))))
           (let ((source (sbhl-new-space-source)))
             (let ((*sbhl-space* (if (eq source :old)
                                     *sbhl-space*
@@ -227,21 +227,21 @@ direction, and truth."
 (defun sbhl-map-all-forward-true-nodes (module node function &optional mt tv)
   "[Cyc] Applies FUNCTION to each element of NODE's forward true transitive closure."
   (declare (type (satisfies sbhl-module-p) module))
-  (let ((*sbhl-search-module* module)
-        (*sbhl-search-module-type* (get-sbhl-module-type module))
-        (*sbhl-add-node-to-result-test* (get-sbhl-add-node-to-result-test module))
-        (*genl-inverse-mode-p* nil)
-        (*sbhl-module* module))
+  (let* ((*sbhl-search-module* module)
+         (*sbhl-search-module-type* (get-sbhl-module-type module))
+         (*sbhl-add-node-to-result-test* (get-sbhl-add-node-to-result-test module))
+         (*genl-inverse-mode-p* nil)
+         (*sbhl-module* module))
     (possibly-with-sbhl-mt-relevance (mt)
-      (let ((*sbhl-tv* (or tv (get-sbhl-true-tv)))
-            (*relevant-sbhl-tv-function* (if tv
-                                             'relevant-sbhl-tv-is-general-tv
-                                             *relevant-sbhl-tv-function*)))
+      (let* ((*sbhl-tv* (or tv (get-sbhl-true-tv)))
+             (*relevant-sbhl-tv-function* (if tv
+                                              'relevant-sbhl-tv-is-general-tv
+                                              *relevant-sbhl-tv-function*)))
         (when tv
           (sbhl-check-type tv sbhl-true-tv-p))
-        (let ((*sbhl-search-truth* #$True-JustificationTruth)
-              (*sbhl-search-direction* (get-sbhl-forward-search-direction))
-              (*sbhl-link-direction* (get-sbhl-module-forward-direction (get-sbhl-module))))
+        (let* ((*sbhl-search-truth* #$True-JustificationTruth)
+               (*sbhl-search-direction* (get-sbhl-forward-search-direction))
+               (*sbhl-link-direction* (get-sbhl-module-forward-direction (get-sbhl-module))))
           (let ((source (sbhl-new-space-source)))
             (let ((*sbhl-space* (if (eq source :old)
                                     *sbhl-space*
@@ -258,17 +258,17 @@ direction, and truth."
                                 (*genl-inverse-mode-p* nil))
                             (with-rw-read-lock (*sbhl-rw-lock*)
                               (sbhl-check-type function function-spec-p)
-                              (let ((*sbhl-search-behavior*
-                                      (determine-sbhl-search-behavior
-                                       (get-sbhl-search-module)
-                                       (get-sbhl-search-direction)
-                                       (get-sbhl-tv)))
-                                    (*sbhl-terminating-marking-space*
-                                      (determine-sbhl-terminating-marking-space
-                                       *sbhl-search-behavior*))
-                                    (*sbhl-compose-fn* function)
-                                    (*sbhl-consider-node-fn* 'sbhl-apply-compose-fn)
-                                    (*sbhl-search-type* :closure))
+                              (let* ((*sbhl-search-behavior*
+                                       (determine-sbhl-search-behavior
+                                        (get-sbhl-search-module)
+                                        (get-sbhl-search-direction)
+                                        (get-sbhl-tv)))
+                                     (*sbhl-terminating-marking-space*
+                                       (determine-sbhl-terminating-marking-space
+                                        *sbhl-search-behavior*))
+                                     (*sbhl-compose-fn* function)
+                                     (*sbhl-consider-node-fn* 'sbhl-apply-compose-fn)
+                                     (*sbhl-search-type* :closure))
                                 (if (or (suspend-sbhl-type-checking?)
                                         (apply-sbhl-module-type-test node (get-sbhl-module)))
                                     (apply-sbhl-search-behavior (get-sbhl-search-behavior) node)
@@ -309,23 +309,23 @@ performs sbhl-map-all-forward-true-nodes."
   "[Cyc] Applies FUNCTION to each element of NODE's forward true closure, returning
 the first non-nil result. @see sbhl-gather-first-among-closure"
   (declare (type (satisfies sbhl-module-p) module))
-  (let ((combiner (or combine-fn *sbhl-combine-fn*))
-        (result nil)
-        (*sbhl-search-module* module)
-        (*sbhl-search-module-type* (get-sbhl-module-type module))
-        (*sbhl-add-node-to-result-test* (get-sbhl-add-node-to-result-test module))
-        (*genl-inverse-mode-p* nil)
-        (*sbhl-module* module))
+  (let* ((combiner (or combine-fn *sbhl-combine-fn*))
+         (result nil)
+         (*sbhl-search-module* module)
+         (*sbhl-search-module-type* (get-sbhl-module-type module))
+         (*sbhl-add-node-to-result-test* (get-sbhl-add-node-to-result-test module))
+         (*genl-inverse-mode-p* nil)
+         (*sbhl-module* module))
     (possibly-with-sbhl-mt-relevance (mt)
-      (let ((*sbhl-tv* (or tv (get-sbhl-true-tv)))
-            (*relevant-sbhl-tv-function* (if tv
-                                             'relevant-sbhl-tv-is-general-tv
-                                             *relevant-sbhl-tv-function*)))
+      (let* ((*sbhl-tv* (or tv (get-sbhl-true-tv)))
+             (*relevant-sbhl-tv-function* (if tv
+                                              'relevant-sbhl-tv-is-general-tv
+                                              *relevant-sbhl-tv-function*)))
         (when tv
           (sbhl-check-type tv sbhl-true-tv-p))
-        (let ((*sbhl-search-truth* #$True-JustificationTruth)
-              (*sbhl-search-direction* (get-sbhl-forward-search-direction))
-              (*sbhl-link-direction* (get-sbhl-module-forward-direction (get-sbhl-module))))
+        (let* ((*sbhl-search-truth* #$True-JustificationTruth)
+               (*sbhl-search-direction* (get-sbhl-forward-search-direction))
+               (*sbhl-link-direction* (get-sbhl-module-forward-direction (get-sbhl-module))))
           (let ((source (sbhl-new-space-source)))
             (let ((*sbhl-space* (if (eq source :old)
                                     *sbhl-space*
@@ -342,14 +342,14 @@ the first non-nil result. @see sbhl-gather-first-among-closure"
                                 (*genl-inverse-mode-p* nil))
                             (with-rw-read-lock (*sbhl-rw-lock*)
                               (sbhl-check-type fn function-spec-p)
-                              (let ((*sbhl-search-behavior*
-                                      (determine-sbhl-search-behavior
-                                       (get-sbhl-search-module)
-                                       (get-sbhl-search-direction)
-                                       (get-sbhl-tv)))
-                                    (*sbhl-terminating-marking-space*
-                                      (determine-sbhl-terminating-marking-space
-                                       *sbhl-search-behavior*)))
+                              (let* ((*sbhl-search-behavior*
+                                       (determine-sbhl-search-behavior
+                                        (get-sbhl-search-module)
+                                        (get-sbhl-search-direction)
+                                        (get-sbhl-tv)))
+                                     (*sbhl-terminating-marking-space*
+                                       (determine-sbhl-terminating-marking-space
+                                        *sbhl-search-behavior*)))
                                 (setf result (sbhl-gather-first-among-closure node fn combiner)))))
                        (when (eq source :resource)
                          (update-sbhl-resourced-spaces *sbhl-gather-space*))))
@@ -365,22 +365,22 @@ the first non-nil result. @see sbhl-gather-first-among-closure"
                                                                  (combine-fn *sbhl-combine-fn*))
   "[Cyc]"
   (declare (type (satisfies sbhl-module-p) module))
-  (let ((result nil)
-        (*sbhl-search-module* module)
-        (*sbhl-search-module-type* (get-sbhl-module-type module))
-        (*sbhl-add-node-to-result-test* (get-sbhl-add-node-to-result-test module))
-        (*genl-inverse-mode-p* nil)
-        (*sbhl-module* module))
+  (let* ((result nil)
+         (*sbhl-search-module* module)
+         (*sbhl-search-module-type* (get-sbhl-module-type module))
+         (*sbhl-add-node-to-result-test* (get-sbhl-add-node-to-result-test module))
+         (*genl-inverse-mode-p* nil)
+         (*sbhl-module* module))
     (possibly-with-sbhl-mt-relevance (mt)
-      (let ((*sbhl-tv* (or tv (get-sbhl-true-tv)))
-            (*relevant-sbhl-tv-function* (if tv
-                                             'relevant-sbhl-tv-is-general-tv
-                                             *relevant-sbhl-tv-function*)))
+      (let* ((*sbhl-tv* (or tv (get-sbhl-true-tv)))
+             (*relevant-sbhl-tv-function* (if tv
+                                              'relevant-sbhl-tv-is-general-tv
+                                              *relevant-sbhl-tv-function*)))
         (when tv
           (sbhl-check-type tv sbhl-true-tv-p))
-        (let ((*sbhl-search-truth* #$True-JustificationTruth)
-              (*sbhl-search-direction* (get-sbhl-backward-search-direction))
-              (*sbhl-link-direction* (get-sbhl-module-backward-direction (get-sbhl-module))))
+        (let* ((*sbhl-search-truth* #$True-JustificationTruth)
+               (*sbhl-search-direction* (get-sbhl-backward-search-direction))
+               (*sbhl-link-direction* (get-sbhl-module-backward-direction (get-sbhl-module))))
           (let ((source (sbhl-new-space-source)))
             (let ((*sbhl-space* (if (eq source :old)
                                     *sbhl-space*
@@ -397,15 +397,15 @@ the first non-nil result. @see sbhl-gather-first-among-closure"
                                 (*genl-inverse-mode-p* nil))
                             (with-rw-read-lock (*sbhl-rw-lock*)
                               (sbhl-check-type fn function-spec-p)
-                              (let ((*sbhl-add-node-to-result-test* nil)
-                                    (*sbhl-search-behavior*
-                                      (determine-sbhl-search-behavior
-                                       (get-sbhl-search-module)
-                                       (get-sbhl-search-direction)
-                                       (get-sbhl-tv)))
-                                    (*sbhl-terminating-marking-space*
-                                      (determine-sbhl-terminating-marking-space
-                                       *sbhl-search-behavior*)))
+                              (let* ((*sbhl-add-node-to-result-test* nil)
+                                     (*sbhl-search-behavior*
+                                       (determine-sbhl-search-behavior
+                                        (get-sbhl-search-module)
+                                        (get-sbhl-search-direction)
+                                        (get-sbhl-tv)))
+                                     (*sbhl-terminating-marking-space*
+                                       (determine-sbhl-terminating-marking-space
+                                        *sbhl-search-behavior*)))
                                 (setf result (sbhl-gather-first-among-closure node fn combine-fn)))))
                        (when (eq source :resource)
                          (update-sbhl-resourced-spaces *sbhl-gather-space*))))
@@ -429,22 +429,22 @@ to sbhl-gather-first-non-nil-result. Then performs sbhl-transitive-closure."
                                                                             (combine-fn *sbhl-combine-fn*))
   "[Cyc]"
   (declare (type (satisfies sbhl-module-p) module))
-  (let ((result nil)
-        (*sbhl-search-module* module)
-        (*sbhl-search-module-type* (get-sbhl-module-type module))
-        (*sbhl-add-node-to-result-test* (get-sbhl-add-node-to-result-test module))
-        (*genl-inverse-mode-p* nil)
-        (*sbhl-module* module))
+  (let* ((result nil)
+         (*sbhl-search-module* module)
+         (*sbhl-search-module-type* (get-sbhl-module-type module))
+         (*sbhl-add-node-to-result-test* (get-sbhl-add-node-to-result-test module))
+         (*genl-inverse-mode-p* nil)
+         (*sbhl-module* module))
     (possibly-with-sbhl-mt-relevance (mt)
-      (let ((*sbhl-tv* (or tv (get-sbhl-true-tv)))
-            (*relevant-sbhl-tv-function* (if tv
-                                             'relevant-sbhl-tv-is-general-tv
-                                             *relevant-sbhl-tv-function*)))
+      (let* ((*sbhl-tv* (or tv (get-sbhl-true-tv)))
+             (*relevant-sbhl-tv-function* (if tv
+                                              'relevant-sbhl-tv-is-general-tv
+                                              *relevant-sbhl-tv-function*)))
         (when tv
           (sbhl-check-type tv sbhl-true-tv-p))
-        (let ((*sbhl-search-truth* #$True-JustificationTruth)
-              (*sbhl-search-direction* (get-sbhl-backward-search-direction))
-              (*sbhl-link-direction* (get-sbhl-module-backward-direction (get-sbhl-module))))
+        (let* ((*sbhl-search-truth* #$True-JustificationTruth)
+               (*sbhl-search-direction* (get-sbhl-backward-search-direction))
+               (*sbhl-link-direction* (get-sbhl-module-backward-direction (get-sbhl-module))))
           (let ((source (sbhl-new-space-source)))
             (let ((*sbhl-space* (if (eq source :old)
                                     *sbhl-space*
@@ -461,15 +461,15 @@ to sbhl-gather-first-non-nil-result. Then performs sbhl-transitive-closure."
                                 (*genl-inverse-mode-p* nil))
                             (with-rw-read-lock (*sbhl-rw-lock*)
                               (sbhl-check-type fn function-spec-p)
-                              (let ((*sbhl-add-node-to-result-test* nil)
-                                    (*sbhl-search-behavior*
-                                      (determine-sbhl-search-behavior
-                                       (get-sbhl-search-module)
-                                       (get-sbhl-search-direction)
-                                       (get-sbhl-tv)))
-                                    (*sbhl-terminating-marking-space*
-                                      (determine-sbhl-terminating-marking-space
-                                       *sbhl-search-behavior*)))
+                              (let* ((*sbhl-add-node-to-result-test* nil)
+                                     (*sbhl-search-behavior*
+                                       (determine-sbhl-search-behavior
+                                        (get-sbhl-search-module)
+                                        (get-sbhl-search-direction)
+                                        (get-sbhl-tv)))
+                                     (*sbhl-terminating-marking-space*
+                                       (determine-sbhl-terminating-marking-space
+                                        *sbhl-search-behavior*)))
                                 (setf result (sbhl-gather-first-among-closure-with-prune node fn combine-fn)))))
                        (when (eq source :resource)
                          (update-sbhl-resourced-spaces *sbhl-gather-space*))))
@@ -517,22 +517,22 @@ All unmarked nodes are returned, as they are the extremal ones."
   (declare (type (satisfies sbhl-module-p) module))
   (if (length<= nodes 1)
       nodes
-      (let ((result nil)
-            (*sbhl-search-module* module)
-            (*sbhl-search-module-type* (get-sbhl-module-type module))
-            (*sbhl-add-node-to-result-test* (get-sbhl-add-node-to-result-test module))
-            (*genl-inverse-mode-p* nil)
-            (*sbhl-module* module))
+      (let* ((result nil)
+             (*sbhl-search-module* module)
+             (*sbhl-search-module-type* (get-sbhl-module-type module))
+             (*sbhl-add-node-to-result-test* (get-sbhl-add-node-to-result-test module))
+             (*genl-inverse-mode-p* nil)
+             (*sbhl-module* module))
         (possibly-with-sbhl-mt-relevance (mt)
-          (let ((*sbhl-tv* (or tv (get-sbhl-true-tv)))
-                (*relevant-sbhl-tv-function* (if tv
-                                                 'relevant-sbhl-tv-is-general-tv
-                                                 *relevant-sbhl-tv-function*)))
+          (let* ((*sbhl-tv* (or tv (get-sbhl-true-tv)))
+                 (*relevant-sbhl-tv-function* (if tv
+                                                  'relevant-sbhl-tv-is-general-tv
+                                                  *relevant-sbhl-tv-function*)))
             (when tv
               (sbhl-check-type tv sbhl-true-tv-p))
-            (let ((*sbhl-search-truth* #$True-JustificationTruth)
-                  (*sbhl-search-direction* (get-sbhl-backward-search-direction))
-                  (*sbhl-link-direction* (get-sbhl-module-backward-direction (get-sbhl-module))))
+            (let* ((*sbhl-search-truth* #$True-JustificationTruth)
+                   (*sbhl-search-direction* (get-sbhl-backward-search-direction))
+                   (*sbhl-link-direction* (get-sbhl-module-backward-direction (get-sbhl-module))))
               (let ((source (sbhl-new-space-source)))
                 (let ((*sbhl-space* (if (eq source :old)
                                         *sbhl-space*
@@ -548,14 +548,14 @@ All unmarked nodes are returned, as they are the extremal ones."
                                     (*sbhl-nodes-previous-marking* nil)
                                     (*genl-inverse-mode-p* nil))
                                 (with-rw-read-lock (*sbhl-rw-lock*)
-                                  (let ((*sbhl-search-behavior*
-                                          (determine-sbhl-search-behavior
-                                           (get-sbhl-search-module)
-                                           (get-sbhl-search-direction)
-                                           (get-sbhl-tv)))
-                                        (*sbhl-terminating-marking-space*
-                                          (determine-sbhl-terminating-marking-space
-                                           *sbhl-search-behavior*)))
+                                  (let* ((*sbhl-search-behavior*
+                                           (determine-sbhl-search-behavior
+                                            (get-sbhl-search-module)
+                                            (get-sbhl-search-direction)
+                                            (get-sbhl-tv)))
+                                         (*sbhl-terminating-marking-space*
+                                           (determine-sbhl-terminating-marking-space
+                                            *sbhl-search-behavior*)))
                                     (setf result (sbhl-extremal-nodes nodes)))))
                            (when (eq source :resource)
                              (update-sbhl-resourced-spaces *sbhl-gather-space*))))
@@ -616,21 +616,21 @@ if each node of NODES has any node subsuming it (and not coextensional) among th
         (max-nodes nil))
     (if (length<= unique-nodes 1)
         unique-nodes
-        (let ((*sbhl-search-module* module)
-              (*sbhl-search-module-type* (get-sbhl-module-type module))
-              (*sbhl-add-node-to-result-test* (get-sbhl-add-node-to-result-test module))
-              (*genl-inverse-mode-p* nil)
-              (*sbhl-module* module))
+        (let* ((*sbhl-search-module* module)
+               (*sbhl-search-module-type* (get-sbhl-module-type module))
+               (*sbhl-add-node-to-result-test* (get-sbhl-add-node-to-result-test module))
+               (*genl-inverse-mode-p* nil)
+               (*sbhl-module* module))
           (possibly-with-sbhl-mt-relevance (mt)
-            (let ((*sbhl-tv* (or tv (get-sbhl-true-tv)))
-                  (*relevant-sbhl-tv-function* (if tv
-                                                   'relevant-sbhl-tv-is-general-tv
-                                                   *relevant-sbhl-tv-function*)))
+            (let* ((*sbhl-tv* (or tv (get-sbhl-true-tv)))
+                   (*relevant-sbhl-tv-function* (if tv
+                                                    'relevant-sbhl-tv-is-general-tv
+                                                    *relevant-sbhl-tv-function*)))
               (when tv
                 (sbhl-check-type tv sbhl-true-tv-p))
-              (let ((*sbhl-search-truth* #$True-JustificationTruth)
-                    (*sbhl-search-direction* (get-sbhl-forward-search-direction))
-                    (*sbhl-link-direction* (get-sbhl-module-forward-direction (get-sbhl-module))))
+              (let* ((*sbhl-search-truth* #$True-JustificationTruth)
+                     (*sbhl-search-direction* (get-sbhl-forward-search-direction))
+                     (*sbhl-link-direction* (get-sbhl-module-forward-direction (get-sbhl-module))))
                 (let ((source (sbhl-new-space-source)))
                   (let ((*sbhl-space* (if (eq source :old)
                                           *sbhl-space*
@@ -646,14 +646,14 @@ if each node of NODES has any node subsuming it (and not coextensional) among th
                                       (*sbhl-nodes-previous-marking* nil)
                                       (*genl-inverse-mode-p* nil))
                                   (with-rw-read-lock (*sbhl-rw-lock*)
-                                    (let ((*sbhl-search-behavior*
-                                            (determine-sbhl-search-behavior
-                                             (get-sbhl-search-module)
-                                             (get-sbhl-search-direction)
-                                             (get-sbhl-tv)))
-                                          (*sbhl-terminating-marking-space*
-                                            (determine-sbhl-terminating-marking-space
-                                             *sbhl-search-behavior*)))
+                                    (let* ((*sbhl-search-behavior*
+                                             (determine-sbhl-search-behavior
+                                              (get-sbhl-search-module)
+                                              (get-sbhl-search-direction)
+                                              (get-sbhl-tv)))
+                                           (*sbhl-terminating-marking-space*
+                                             (determine-sbhl-terminating-marking-space
+                                              *sbhl-search-behavior*)))
                                       (setf cycles (sbhl-independent-cycles unique-nodes))
                                       (dolist (node unique-nodes)
                                         (let ((source2 (sbhl-new-space-source)))
@@ -709,22 +709,22 @@ if each node of NODES has any node subsuming it (and not coextensional) among th
   (setf nodes (fast-delete-duplicates nodes))
   (if (length<= nodes 1)
       nodes
-      (let ((result nil)
-            (*sbhl-search-module* module)
-            (*sbhl-search-module-type* (get-sbhl-module-type module))
-            (*sbhl-add-node-to-result-test* (get-sbhl-add-node-to-result-test module))
-            (*genl-inverse-mode-p* nil)
-            (*sbhl-module* module))
+      (let* ((result nil)
+             (*sbhl-search-module* module)
+             (*sbhl-search-module-type* (get-sbhl-module-type module))
+             (*sbhl-add-node-to-result-test* (get-sbhl-add-node-to-result-test module))
+             (*genl-inverse-mode-p* nil)
+             (*sbhl-module* module))
         (possibly-with-sbhl-mt-relevance (mt)
-          (let ((*sbhl-tv* (or tv (get-sbhl-true-tv)))
-                (*relevant-sbhl-tv-function* (if tv
-                                                 'relevant-sbhl-tv-is-general-tv
-                                                 *relevant-sbhl-tv-function*)))
+          (let* ((*sbhl-tv* (or tv (get-sbhl-true-tv)))
+                 (*relevant-sbhl-tv-function* (if tv
+                                                  'relevant-sbhl-tv-is-general-tv
+                                                  *relevant-sbhl-tv-function*)))
             (when tv
               (sbhl-check-type tv sbhl-true-tv-p))
-            (let ((*sbhl-search-truth* #$True-JustificationTruth)
-                  (*sbhl-search-direction* (get-sbhl-forward-search-direction))
-                  (*sbhl-link-direction* (get-sbhl-module-forward-direction (get-sbhl-module))))
+            (let* ((*sbhl-search-truth* #$True-JustificationTruth)
+                   (*sbhl-search-direction* (get-sbhl-forward-search-direction))
+                   (*sbhl-link-direction* (get-sbhl-module-forward-direction (get-sbhl-module))))
               (let ((source (sbhl-new-space-source)))
                 (let ((*sbhl-space* (if (eq source :old)
                                         *sbhl-space*
@@ -740,14 +740,14 @@ if each node of NODES has any node subsuming it (and not coextensional) among th
                                     (*sbhl-nodes-previous-marking* nil)
                                     (*genl-inverse-mode-p* nil))
                                 (with-rw-read-lock (*sbhl-rw-lock*)
-                                  (let ((*sbhl-search-behavior*
-                                          (determine-sbhl-search-behavior
-                                           (get-sbhl-search-module)
-                                           (get-sbhl-search-direction)
-                                           (get-sbhl-tv)))
-                                        (*sbhl-terminating-marking-space*
-                                          (determine-sbhl-terminating-marking-space
-                                           *sbhl-search-behavior*)))
+                                  (let* ((*sbhl-search-behavior*
+                                           (determine-sbhl-search-behavior
+                                            (get-sbhl-search-module)
+                                            (get-sbhl-search-direction)
+                                            (get-sbhl-tv)))
+                                         (*sbhl-terminating-marking-space*
+                                           (determine-sbhl-terminating-marking-space
+                                            *sbhl-search-behavior*)))
                                     (setf result (sbhl-extremal-nodes nodes)))))
                            (when (eq source :resource)
                              (update-sbhl-resourced-spaces *sbhl-gather-space*))))
@@ -805,22 +805,22 @@ just one arbitrary node from each cycle."
       nodes
       (let ((result nil)
             (*sbhl-table* (get-sbhl-marking-space)))
-        (let ((*sbhl-search-module* module)
-              (*sbhl-search-module-type* (get-sbhl-module-type module))
-              (*sbhl-add-node-to-result-test* (get-sbhl-add-node-to-result-test module))
-              (*genl-inverse-mode-p* nil)
-              (*sbhl-module* module)
-              (*sbhl-suspend-new-spaces?* t))
+        (let* ((*sbhl-search-module* module)
+               (*sbhl-search-module-type* (get-sbhl-module-type module))
+               (*sbhl-add-node-to-result-test* (get-sbhl-add-node-to-result-test module))
+               (*genl-inverse-mode-p* nil)
+               (*sbhl-module* module)
+               (*sbhl-suspend-new-spaces?* t))
           (possibly-with-sbhl-mt-relevance (mt)
-            (let ((*sbhl-tv* (or tv (get-sbhl-true-tv)))
-                  (*relevant-sbhl-tv-function* (if tv
-                                                   'relevant-sbhl-tv-is-general-tv
-                                                   *relevant-sbhl-tv-function*)))
+            (let* ((*sbhl-tv* (or tv (get-sbhl-true-tv)))
+                   (*relevant-sbhl-tv-function* (if tv
+                                                    'relevant-sbhl-tv-is-general-tv
+                                                    *relevant-sbhl-tv-function*)))
               (when tv
                 (sbhl-check-type tv sbhl-true-tv-p))
-              (let ((*sbhl-search-truth* #$True-JustificationTruth)
-                    (*sbhl-search-direction* (get-sbhl-forward-search-direction))
-                    (*sbhl-link-direction* (get-sbhl-module-forward-direction (get-sbhl-module))))
+              (let* ((*sbhl-search-truth* #$True-JustificationTruth)
+                     (*sbhl-search-direction* (get-sbhl-forward-search-direction))
+                     (*sbhl-link-direction* (get-sbhl-module-forward-direction (get-sbhl-module))))
                 (let ((source (sbhl-new-space-source)))
                   (let ((*sbhl-space* (if (eq source :old)
                                           *sbhl-space*
@@ -836,14 +836,14 @@ just one arbitrary node from each cycle."
                                       (*sbhl-nodes-previous-marking* nil)
                                       (*genl-inverse-mode-p* nil))
                                   (with-rw-read-lock (*sbhl-rw-lock*)
-                                    (let ((*sbhl-search-behavior*
-                                            (determine-sbhl-search-behavior
-                                             (get-sbhl-search-module)
-                                             (get-sbhl-search-direction)
-                                             (get-sbhl-tv)))
-                                          (*sbhl-terminating-marking-space*
-                                            (determine-sbhl-terminating-marking-space
-                                             *sbhl-search-behavior*)))
+                                    (let* ((*sbhl-search-behavior*
+                                             (determine-sbhl-search-behavior
+                                              (get-sbhl-search-module)
+                                              (get-sbhl-search-direction)
+                                              (get-sbhl-tv)))
+                                           (*sbhl-terminating-marking-space*
+                                             (determine-sbhl-terminating-marking-space
+                                              *sbhl-search-behavior*)))
                                       (dolist (node nodes)
                                         ;; missing-larkc 1489 — likely sbhl-marked-in-table-p, checks
                                         ;; if node is already marked in *sbhl-table*
@@ -889,21 +889,21 @@ true closures of each of NODES. If CANDIDATES are provided, the answer will subs
     (cond
       ((null nodes) nil)
       ((not (singleton? nodes))
-       (let ((*sbhl-search-module* module)
-             (*sbhl-search-module-type* (get-sbhl-module-type module))
-             (*sbhl-add-node-to-result-test* (get-sbhl-add-node-to-result-test module))
-             (*genl-inverse-mode-p* nil)
-             (*sbhl-module* module))
+       (let* ((*sbhl-search-module* module)
+              (*sbhl-search-module-type* (get-sbhl-module-type module))
+              (*sbhl-add-node-to-result-test* (get-sbhl-add-node-to-result-test module))
+              (*genl-inverse-mode-p* nil)
+              (*sbhl-module* module))
          (possibly-with-sbhl-mt-relevance (mt)
-           (let ((*sbhl-tv* (or tv (get-sbhl-true-tv)))
-                 (*relevant-sbhl-tv-function* (if tv
-                                                  'relevant-sbhl-tv-is-general-tv
-                                                  *relevant-sbhl-tv-function*)))
+           (let* ((*sbhl-tv* (or tv (get-sbhl-true-tv)))
+                  (*relevant-sbhl-tv-function* (if tv
+                                                   'relevant-sbhl-tv-is-general-tv
+                                                   *relevant-sbhl-tv-function*)))
              (when tv
                (sbhl-check-type tv sbhl-true-tv-p))
-             (let ((*sbhl-search-truth* #$True-JustificationTruth)
-                   (*sbhl-search-direction* (get-sbhl-backward-search-direction))
-                   (*sbhl-link-direction* (get-sbhl-module-backward-direction (get-sbhl-module))))
+             (let* ((*sbhl-search-truth* #$True-JustificationTruth)
+                    (*sbhl-search-direction* (get-sbhl-backward-search-direction))
+                    (*sbhl-link-direction* (get-sbhl-module-backward-direction (get-sbhl-module))))
                (let ((source (sbhl-new-space-source)))
                  (let ((*sbhl-space* (if (eq source :old)
                                          *sbhl-space*
@@ -919,14 +919,14 @@ true closures of each of NODES. If CANDIDATES are provided, the answer will subs
                                      (*sbhl-nodes-previous-marking* nil)
                                      (*genl-inverse-mode-p* nil))
                                  (with-rw-read-lock (*sbhl-rw-lock*)
-                                   (let ((*sbhl-search-behavior*
-                                           (determine-sbhl-search-behavior
-                                            (get-sbhl-search-module)
-                                            (get-sbhl-search-direction)
-                                            (get-sbhl-tv)))
-                                         (*sbhl-terminating-marking-space*
-                                           (determine-sbhl-terminating-marking-space
-                                            *sbhl-search-behavior*)))
+                                   (let* ((*sbhl-search-behavior*
+                                            (determine-sbhl-search-behavior
+                                             (get-sbhl-search-module)
+                                             (get-sbhl-search-direction)
+                                             (get-sbhl-tv)))
+                                          (*sbhl-terminating-marking-space*
+                                            (determine-sbhl-terminating-marking-space
+                                             *sbhl-search-behavior*)))
                                      ;; missing-larkc 1551 — likely sbhl-sweep-step-and-gather-floors,
                                      ;; finds the intersection of backward closures of all nodes
                                      (setf result (missing-larkc 1551)))))
@@ -951,22 +951,22 @@ true closures of each of NODES. If CANDIDATES are provided, the answer will subs
 (defun sbhl-predicate-relation-to-which (module node candidates &optional mt tv excl-link-node)
   "[Cyc] @return listp; the members of CANDIDATES which are accessible to NODE."
   (declare (type (satisfies sbhl-module-p) module))
-  (let ((result nil)
-        (*sbhl-search-module* module)
-        (*sbhl-search-module-type* (get-sbhl-module-type module))
-        (*sbhl-add-node-to-result-test* (get-sbhl-add-node-to-result-test module))
-        (*genl-inverse-mode-p* nil)
-        (*sbhl-module* module))
+  (let* ((result nil)
+         (*sbhl-search-module* module)
+         (*sbhl-search-module-type* (get-sbhl-module-type module))
+         (*sbhl-add-node-to-result-test* (get-sbhl-add-node-to-result-test module))
+         (*genl-inverse-mode-p* nil)
+         (*sbhl-module* module))
     (possibly-with-sbhl-mt-relevance (mt)
-      (let ((*sbhl-tv* (or tv (get-sbhl-true-tv)))
-            (*relevant-sbhl-tv-function* (if tv
-                                             'relevant-sbhl-tv-is-general-tv
-                                             *relevant-sbhl-tv-function*)))
+      (let* ((*sbhl-tv* (or tv (get-sbhl-true-tv)))
+             (*relevant-sbhl-tv-function* (if tv
+                                              'relevant-sbhl-tv-is-general-tv
+                                              *relevant-sbhl-tv-function*)))
         (when tv
           (sbhl-check-type tv sbhl-true-tv-p))
-        (let ((*sbhl-search-truth* #$True-JustificationTruth)
-              (*sbhl-search-direction* (get-sbhl-forward-search-direction))
-              (*sbhl-link-direction* (get-sbhl-module-forward-direction (get-sbhl-module))))
+        (let* ((*sbhl-search-truth* #$True-JustificationTruth)
+               (*sbhl-search-direction* (get-sbhl-forward-search-direction))
+               (*sbhl-link-direction* (get-sbhl-module-forward-direction (get-sbhl-module))))
           (let ((source (sbhl-new-space-source)))
             (let ((*sbhl-space* (if (eq source :old)
                                     *sbhl-space*
@@ -982,14 +982,14 @@ true closures of each of NODES. If CANDIDATES are provided, the answer will subs
                                 (*sbhl-nodes-previous-marking* nil)
                                 (*genl-inverse-mode-p* nil))
                             (with-rw-read-lock (*sbhl-rw-lock*)
-                              (let ((*sbhl-search-behavior*
-                                      (determine-sbhl-search-behavior
-                                       (get-sbhl-search-module)
-                                       (get-sbhl-search-direction)
-                                       (get-sbhl-tv)))
-                                    (*sbhl-terminating-marking-space*
-                                      (determine-sbhl-terminating-marking-space
-                                       *sbhl-search-behavior*)))
+                              (let* ((*sbhl-search-behavior*
+                                       (determine-sbhl-search-behavior
+                                        (get-sbhl-search-module)
+                                        (get-sbhl-search-direction)
+                                        (get-sbhl-tv)))
+                                     (*sbhl-terminating-marking-space*
+                                       (determine-sbhl-terminating-marking-space
+                                        *sbhl-search-behavior*)))
                                 (when excl-link-node
                                   (sbhl-mark-node-marked excl-link-node))
                                 (sbhl-mark-closure-as-marked node)
@@ -1037,22 +1037,22 @@ true closures of each of NODES. If CANDIDATES are provided, the answer will subs
 (defun sbhl-predicate-relation-p (module node1 node2 &optional mt tv)
   "[Cyc] @return booleanp; whether there is a forward true path from NODE1 to NODE2."
   (declare (type (satisfies sbhl-module-p) module))
-  (let ((result nil)
-        (*sbhl-search-module* module)
-        (*sbhl-search-module-type* (get-sbhl-module-type module))
-        (*sbhl-add-node-to-result-test* (get-sbhl-add-node-to-result-test module))
-        (*genl-inverse-mode-p* nil)
-        (*sbhl-module* module))
+  (let* ((result nil)
+         (*sbhl-search-module* module)
+         (*sbhl-search-module-type* (get-sbhl-module-type module))
+         (*sbhl-add-node-to-result-test* (get-sbhl-add-node-to-result-test module))
+         (*genl-inverse-mode-p* nil)
+         (*sbhl-module* module))
     (possibly-with-sbhl-mt-relevance (mt)
-      (let ((*sbhl-tv* (or tv (get-sbhl-true-tv)))
-            (*relevant-sbhl-tv-function* (if tv
-                                             'relevant-sbhl-tv-is-general-tv
-                                             *relevant-sbhl-tv-function*)))
+      (let* ((*sbhl-tv* (or tv (get-sbhl-true-tv)))
+             (*relevant-sbhl-tv-function* (if tv
+                                              'relevant-sbhl-tv-is-general-tv
+                                              *relevant-sbhl-tv-function*)))
         (when tv
           (sbhl-check-type tv sbhl-true-tv-p))
-        (let ((*sbhl-search-truth* #$True-JustificationTruth)
-              (*sbhl-search-direction* (get-sbhl-forward-search-direction))
-              (*sbhl-link-direction* (get-sbhl-module-forward-direction (get-sbhl-module))))
+        (let* ((*sbhl-search-truth* #$True-JustificationTruth)
+               (*sbhl-search-direction* (get-sbhl-forward-search-direction))
+               (*sbhl-link-direction* (get-sbhl-module-forward-direction (get-sbhl-module))))
           (let ((source (sbhl-new-space-source)))
             (let ((*sbhl-space* (if (eq source :old)
                                     *sbhl-space*
@@ -1093,22 +1093,22 @@ and ensures that a new sbhl space is used."
 (defun sbhl-false-predicate-relation-p (module node1 node2 &optional mt tv)
   "[Cyc] @return booleanp; whether there is a forward false path from NODE1 to NODE2."
   (declare (type (satisfies sbhl-module-p) module))
-  (let ((result nil)
-        (*sbhl-search-module* module)
-        (*sbhl-search-module-type* (get-sbhl-module-type module))
-        (*sbhl-add-node-to-result-test* (get-sbhl-add-node-to-result-test module))
-        (*genl-inverse-mode-p* nil)
-        (*sbhl-module* module))
+  (let* ((result nil)
+         (*sbhl-search-module* module)
+         (*sbhl-search-module-type* (get-sbhl-module-type module))
+         (*sbhl-add-node-to-result-test* (get-sbhl-add-node-to-result-test module))
+         (*genl-inverse-mode-p* nil)
+         (*sbhl-module* module))
     (possibly-with-sbhl-mt-relevance (mt)
-      (let ((*sbhl-tv* (or tv (get-sbhl-false-tv)))
-            (*relevant-sbhl-tv-function* (if tv
-                                             'relevant-sbhl-tv-is-general-tv
-                                             *relevant-sbhl-tv-function*)))
+      (let* ((*sbhl-tv* (or tv (get-sbhl-false-tv)))
+             (*relevant-sbhl-tv-function* (if tv
+                                              'relevant-sbhl-tv-is-general-tv
+                                              *relevant-sbhl-tv-function*)))
         (when tv
           (sbhl-check-type tv sbhl-false-tv-p))
-        (let ((*sbhl-search-truth* #$False-JustificationTruth)
-              (*sbhl-search-direction* (get-sbhl-forward-search-direction))
-              (*sbhl-link-direction* (get-sbhl-module-forward-direction (get-sbhl-module))))
+        (let* ((*sbhl-search-truth* #$False-JustificationTruth)
+               (*sbhl-search-direction* (get-sbhl-forward-search-direction))
+               (*sbhl-link-direction* (get-sbhl-module-forward-direction (get-sbhl-module))))
           (let ((source (sbhl-new-space-source)))
             (let ((*sbhl-space* (if (eq source :old)
                                     *sbhl-space*
@@ -1134,22 +1134,22 @@ and ensures that a new sbhl space is used."
 (defun sbhl-false-inverse-relation-p (module node1 node2 &optional mt tv)
   "[Cyc] @return booleanp; whether there is a backward false path from NODE1 to NODE2."
   (declare (type (satisfies sbhl-module-p) module))
-  (let ((result nil)
-        (*sbhl-search-module* module)
-        (*sbhl-search-module-type* (get-sbhl-module-type module))
-        (*sbhl-add-node-to-result-test* (get-sbhl-add-node-to-result-test module))
-        (*genl-inverse-mode-p* nil)
-        (*sbhl-module* module))
+  (let* ((result nil)
+         (*sbhl-search-module* module)
+         (*sbhl-search-module-type* (get-sbhl-module-type module))
+         (*sbhl-add-node-to-result-test* (get-sbhl-add-node-to-result-test module))
+         (*genl-inverse-mode-p* nil)
+         (*sbhl-module* module))
     (possibly-with-sbhl-mt-relevance (mt)
-      (let ((*sbhl-tv* (or tv (get-sbhl-false-tv)))
-            (*relevant-sbhl-tv-function* (if tv
-                                             'relevant-sbhl-tv-is-general-tv
-                                             *relevant-sbhl-tv-function*)))
+      (let* ((*sbhl-tv* (or tv (get-sbhl-false-tv)))
+             (*relevant-sbhl-tv-function* (if tv
+                                              'relevant-sbhl-tv-is-general-tv
+                                              *relevant-sbhl-tv-function*)))
         (when tv
           (sbhl-check-type tv sbhl-false-tv-p))
-        (let ((*sbhl-search-truth* #$False-JustificationTruth)
-              (*sbhl-search-direction* (get-sbhl-backward-search-direction))
-              (*sbhl-link-direction* (get-sbhl-module-backward-direction (get-sbhl-module))))
+        (let* ((*sbhl-search-truth* #$False-JustificationTruth)
+               (*sbhl-search-direction* (get-sbhl-backward-search-direction))
+               (*sbhl-link-direction* (get-sbhl-module-backward-direction (get-sbhl-module))))
           (let ((source (sbhl-new-space-source)))
             (let ((*sbhl-space* (if (eq source :old)
                                     *sbhl-space*
@@ -1175,7 +1175,7 @@ and ensures that a new sbhl space is used."
 (defun sbhl-path-from-node-to-node-p (node1 node2)
   "[Cyc] @return booleanp; whether there is a path from NODE1 to NODE2."
   (increment-sbhl-graph-attempt-historical-count)
-  (let ((result nil)
+  (let* ((result nil)
         (*sbhl-search-type* :boolean)
         (*sbhl-search-behavior*
           (determine-sbhl-search-behavior
@@ -1189,11 +1189,11 @@ and ensures that a new sbhl space is used."
           (goal-node node2)
           (goal-space *sbhl-space*))
       (when premarking?
-        (let ((*sbhl-module* (get-sbhl-transfers-through-module (get-sbhl-search-module)))
-              (*genl-inverse-mode-p* (if (eq (get-sbhl-link-pred (get-sbhl-search-module))
-                                             #$negationInverse)
-                                         t
-                                         *genl-inverse-mode-p*)))
+        (let* ((*sbhl-module* (get-sbhl-transfers-through-module (get-sbhl-search-module)))
+               (*genl-inverse-mode-p* (if (eq (get-sbhl-link-pred (get-sbhl-search-module))
+                                              #$negationInverse)
+                                          t
+                                          *genl-inverse-mode-p*)))
           (sbhl-premark-gather-nodes goal-node))
         (setf goal-fn 'sbhl-node-marked-as-goal-node)
         (setf goal-space *sbhl-gather-space*))
@@ -1248,7 +1248,7 @@ and ensures that a new sbhl space is used."
 
 (defun sbhl-path-from-node-to-any-of-nodes-p (node nodes)
   "[Cyc] @return booleanp; whether there is a path from NODE to any of NODES."
-  (let ((result nil)
+  (let* ((result nil)
         (*sbhl-search-behavior*
           (determine-sbhl-search-behavior
            (get-sbhl-search-module)
@@ -1286,21 +1286,21 @@ and ensures that a new sbhl space is used."
           (dolist (subnode nodes)
             (when (setf result (sbhl-cached-predicate-relation-p pred subnode node))
               (return))))
-        (let ((*sbhl-search-module* module)
-              (*sbhl-search-module-type* (get-sbhl-module-type module))
-              (*sbhl-add-node-to-result-test* (get-sbhl-add-node-to-result-test module))
-              (*genl-inverse-mode-p* nil)
-              (*sbhl-module* module))
+        (let* ((*sbhl-search-module* module)
+               (*sbhl-search-module-type* (get-sbhl-module-type module))
+               (*sbhl-add-node-to-result-test* (get-sbhl-add-node-to-result-test module))
+               (*genl-inverse-mode-p* nil)
+               (*sbhl-module* module))
           (possibly-with-sbhl-mt-relevance (mt)
-            (let ((*sbhl-tv* (or tv (get-sbhl-true-tv)))
-                  (*relevant-sbhl-tv-function* (if tv
-                                                   'relevant-sbhl-tv-is-general-tv
-                                                   *relevant-sbhl-tv-function*)))
+            (let* ((*sbhl-tv* (or tv (get-sbhl-true-tv)))
+                   (*relevant-sbhl-tv-function* (if tv
+                                                    'relevant-sbhl-tv-is-general-tv
+                                                    *relevant-sbhl-tv-function*)))
               (when tv
                 (sbhl-check-type tv sbhl-true-tv-p))
-              (let ((*sbhl-search-truth* #$True-JustificationTruth)
-                    (*sbhl-search-direction* (get-sbhl-forward-search-direction))
-                    (*sbhl-link-direction* (get-sbhl-module-forward-direction (get-sbhl-module))))
+              (let* ((*sbhl-search-truth* #$True-JustificationTruth)
+                     (*sbhl-search-direction* (get-sbhl-forward-search-direction))
+                     (*sbhl-link-direction* (get-sbhl-module-forward-direction (get-sbhl-module))))
                 (let ((source (sbhl-new-space-source)))
                   (let ((*sbhl-space* (if (eq source :old)
                                           *sbhl-space*
@@ -1349,7 +1349,7 @@ and ensures that a new sbhl space is used."
 
 (defun sbhl-path-from-any-of-nodes-to-node-p (nodes node)
   "[Cyc] @return booleanp; whether there is a path from any of NODES to NODE."
-  (let ((result nil)
+  (let* ((result nil)
         (*sbhl-search-type* :boolean)
         (*sbhl-search-behavior*
           (determine-sbhl-search-behavior

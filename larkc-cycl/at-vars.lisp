@@ -376,3 +376,6 @@ This is true, for example, during assert, but false, for example, when wff-check
 ;; (defun no-arg-format-at-parameter-state? (state) ...) -- active declaration, no body
 ;; (defun no-arg-types-at-parameter-state? (state) ...) -- active declaration, no body
 ;; (defun no-defining-mts-at-parameter-state? (state) ...) -- active declaration, no body
+
+;; [Clyc] Referenced by arg-type.lisp but had no definition.
+(defparameter *appraising-disjunct?* nil)

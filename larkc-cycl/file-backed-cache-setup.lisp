@@ -42,7 +42,7 @@ and permission notice:
 (defparameter *file-backed-cache-default-temp-dir* "tmp/"
   "[Cyc] The directoy for tempory files.")
 
-(deflexical *fbc-registration-lock* (bt:make-lock "fbc-registration-lock")
+(deflexical *fbc-registration-lock* (bt:make-recursive-lock "fbc-registration-lock")
   "[Cyc] Lock used to ensure registrations are done atomically.")
 
 (defstruct (file-backed-cache-registration (:conc-name "FBCR-"))

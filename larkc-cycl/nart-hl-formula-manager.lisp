@@ -70,3 +70,7 @@ and permission notice:
                                        "nart-hl-formula-index"))
 
 (defglobal *nart-hl-formula-table* nil)
+
+;; [Clyc] Stripped in LarKC; modelled on the deduction content manager.
+(defun nart-hl-formula (nart)
+  (lookup-kb-object-content *nart-hl-formula-manager* (n-id nart)))

@@ -155,7 +155,7 @@ and permission notice:
 ;; all-actions-for-cyclist-of-type (cyclist type-key) — active declareFunction, no body
 ;; (defun all-actions-for-cyclist-of-type (cyclist type-key) ...) -- active declareFunction, no body
 
-(deflexical *user-actions-lock* (bt:make-lock "User Actions Lock")
+(deflexical *user-actions-lock* (bt:make-recursive-lock "User Actions Lock")
   "[Cyc] A lock of the user-action structures to prevent clobbering.")
 
 (defparameter *user-actions* nil

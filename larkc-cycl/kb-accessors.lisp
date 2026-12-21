@@ -67,17 +67,17 @@ and permission notice:
   (cond
     ((fort-p meta-functor)
      (let ((meta-result-isa nil))
-       (let ((*mapping-fn* #'pred-arg-values-in-relevant-mts)
-             (*mapping-fn-arg* 1)
-             (*mapping-fn-arg2* #$relationAllInstance)
-             (*mapping-fn-arg3* #$resultIsa)
-             (*mapping-fn-arg4* mt)
-             (*mapping-fn-arg5* 2)
-             (*mapping-fn-arg6* 1)
-             ;; TODO - are these memory allocation spaces?  remove them?
-             (*sbhl-space* (get-sbhl-marking-space))
-             (*sbhl-gather-space* (get-sbhl-marking-space))
-             (*sbhl-suspend-new-spaces?* t))
+       (let* ((*mapping-fn* #'pred-arg-values-in-relevant-mts)
+              (*mapping-fn-arg* 1)
+              (*mapping-fn-arg2* #$relationAllInstance)
+              (*mapping-fn-arg3* #$resultIsa)
+              (*mapping-fn-arg4* mt)
+              (*mapping-fn-arg5* 2)
+              (*mapping-fn-arg6* 1)
+              ;; TODO - are these memory allocation spaces?  remove them?
+              (*sbhl-space* (get-sbhl-marking-space))
+              (*sbhl-gather-space* (get-sbhl-marking-space))
+              (*sbhl-suspend-new-spaces?* t))
          (dolist (result-isa (result-isa meta-functor mt))
            (setf meta-result-isa (nconc meta-result-isa (gather-all-genls #'mapping-funcall-arg result-isa mt)))))
        ;; TODO - Java also calls (min-cols (remove-duplicate-forts meta-result-isa) ...) but min-cols is not ported
@@ -272,9 +272,9 @@ and permission notice:
   (when (and (fort-p function)
              (rule-assertion? rule))
     ;; TODO - mt macro
-    (let ((*mt* (update-inference-mt-relevance-mt mt))
-          (*relevant-mt-function* (update-inference-mt-relevance-function mt))
-          (*relevant-mts* (update-inference-mt-relevance-mt-list mt)))
+    (let* ((*mt* (update-inference-mt-relevance-mt mt))
+           (*relevant-mt-function* (update-inference-mt-relevance-function mt))
+           (*relevant-mts* (update-inference-mt-relevance-mt-list mt)))
       (pred-u-v-holds #$forwardReificationRule function rule 1 2))))
 
 (defun arg-and-rest-isa-min-argnum (relation &optional mt)

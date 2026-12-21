@@ -47,7 +47,7 @@ If NAME is :UNNAMED, returns a constant with no name."
   (define-hl-modifier-preamble)
   (note-hl-modifier-invocation 'kb-create-constant name external-id)
   (when (hl-modify-anywhere?)
-    (bt:with-lock-held (*hl-lock*)
+    (bt:with-recursive-lock-held (*hl-lock*)
       (prog1 (if (hl-modify-remote?)
                  (missing-larkc 32155)
                  (kb-create-constant-local name external-id))
@@ -65,7 +65,7 @@ If NAME is :UNNAMED, returns a constant with no name."
       (setf result (missing-larkc 29543)))
     (if (hl-modify-local?)
         (let ((*override-hl-store-remote-access?* t))
-          (bt:with-lock-held (*hl-lock*)
+          (bt:with-recursive-lock-held (*hl-lock*)
             (kb-remove-constant-internal constant)))
         result)))
 
@@ -108,7 +108,7 @@ If NAME is :UNNAMED, returns a constant with no name."
       (setf result (missing-larkc 29549)))
     (if (hl-modify-local?)
         (let ((*override-hl-store-remote-access?* t))
-          (bt:with-lock-held (*hl-lock*)
+          (bt:with-recursive-lock-held (*hl-lock*)
             ;; TODO - this was stored to an unused variable, "old_name"
             (constant-name constant)
             (kb-rename-constant-internal constant new-name)))

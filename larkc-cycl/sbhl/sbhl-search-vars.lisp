@@ -467,19 +467,19 @@ and permission notice:
   "[Cyc] If MT is non-nil, binds mt-relevance variables for inference in MT.
 If MT is nil, keeps existing bindings."
   (once-only (mt)
-    `(let ((*mt* (update-inference-mt-relevance-mt ,mt))
-           (*relevant-mt-function* (update-inference-mt-relevance-function ,mt))
-           (*relevant-mts* (update-inference-mt-relevance-mt-list ,mt)))
+    `(let* ((*mt* (update-inference-mt-relevance-mt ,mt))
+            (*relevant-mt-function* (update-inference-mt-relevance-function ,mt))
+            (*relevant-mts* (update-inference-mt-relevance-mt-list ,mt)))
        ,@body)))
 
 (defmacro possibly-with-sbhl-tv ((tv) &body body)
   "[Cyc] If TV is non-nil, binds *sbhl-tv* and *relevant-sbhl-tv-function* for TV.
 If TV is nil, keeps existing bindings. Type-checks TV when non-nil."
   (once-only (tv)
-    `(let ((*sbhl-tv* (or ,tv *sbhl-tv*))
-           (*relevant-sbhl-tv-function* (if ,tv
-                                            #'relevant-sbhl-tv-is-general-tv
-                                            *relevant-sbhl-tv-function*)))
+    `(let* ((*sbhl-tv* (or ,tv *sbhl-tv*))
+            (*relevant-sbhl-tv-function* (if ,tv
+                                             #'relevant-sbhl-tv-is-general-tv
+                                             *relevant-sbhl-tv-function*)))
        (when ,tv
          (sbhl-check-type ,tv sbhl-search-truth-value-p))
        ,@body)))
@@ -490,10 +490,10 @@ If TV is nil, binds *sbhl-tv* to #$True-JustificationTruth.
 Reconstructed from sbhl_search_vars.java commented declareMacro + expansion
 evidence in sbhl_link_methods.java sbhl_forward_true_link_nodes."
   (once-only (tv)
-    `(let ((*sbhl-tv* (or ,tv #$True-JustificationTruth))
-           (*relevant-sbhl-tv-function* (if ,tv
-                                            #'relevant-sbhl-tv-is-general-tv
-                                            *relevant-sbhl-tv-function*)))
+    `(let* ((*sbhl-tv* (or ,tv #$True-JustificationTruth))
+            (*relevant-sbhl-tv-function* (if ,tv
+                                             #'relevant-sbhl-tv-is-general-tv
+                                             *relevant-sbhl-tv-function*)))
        (when ,tv
          (sbhl-check-type ,tv sbhl-search-truth-value-p))
        ,@body)))

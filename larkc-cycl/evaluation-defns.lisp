@@ -54,11 +54,11 @@ See, e.g. bug 18429.
 
 (defparameter *cyc-ordering-relation* nil)
 
-(deflexical *term-to-isg-table-lock* (bt:make-lock "term -> isg table lock"))
+(deflexical *term-to-isg-table-lock* (bt:make-recursive-lock "term -> isg table lock"))
 
 (defglobal *term-to-isg-table* (make-hash-table :test #'equal))
 
-(deflexical *term-to-isg-w/start-table-lock* (bt:make-lock "term -> isg w/ start table lock"))
+(deflexical *term-to-isg-w/start-table-lock* (bt:make-recursive-lock "term -> isg w/ start table lock"))
 
 (defglobal *term-to-isg-w/start-table* (make-hash-table :test #'equal))
 

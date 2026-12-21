@@ -75,10 +75,10 @@ and permission notice:
            (*mt* #$InferencePSC))
        (argn-quoted-isa-int relation argnum nil)))
     ((mt-union-naut-p mt-info)
-     (let ((*relevant-mt-function* 'relevant-mt-is-genl-mt-of-list-member)
-           ;; missing-larkc 12313 likely extracts the mt-list from the MtUnionFn naut,
-           ;; e.g. via hlmt:mt-union-mts or similar
-           (*relevant-mts* (missing-larkc 12313)))
+     (let* ((*relevant-mt-function* 'relevant-mt-is-genl-mt-of-list-member)
+            ;; missing-larkc 12313 likely extracts the mt-list from the MtUnionFn naut,
+            ;; e.g. via hlmt:mt-union-mts or similar
+            (*relevant-mts* (missing-larkc 12313)))
        (argn-quoted-isa-int relation argnum nil)))
     (t
      (let ((*relevant-mt-function* 'relevant-mt-is-genl-mt)

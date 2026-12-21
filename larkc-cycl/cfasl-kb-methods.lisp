@@ -436,11 +436,30 @@ and permission notice:
 
 ;; cfasl-output-sbhl-directed-link (link stream) — active, no body
 
+;; [Clyc] Newer KB dumps (OpenCyc 4.0, 2012) store the link nodes under each
+;; truth value as a set (a table of node -> T). This engine expects a list, as
+;; in the 2009 dumps, so sets are turned into lists as links are read.
+(defun sbhl-link-nodes-sets-to-lists (mt-links)
+  (when (hash-table-p mt-links)
+    (maphash (lambda (mt tv-links)
+               (declare (ignore mt))
+               (when (hash-table-p tv-links)
+                 (maphash (lambda (tv nodes)
+                            (when (hash-table-p nodes)
+                              (setf (gethash tv tv-links)
+                                    (loop for node being the hash-keys of nodes
+                                          collect node))))
+                          tv-links)))
+             mt-links))
+  mt-links)
+
 (defun cfasl-input-sbhl-directed-link (stream)
   "[Cyc] Input an SBHL directed link from STREAM in CFASL format."
   (let ((d-link (make-sbhl-directed-link)))
-    (setf (sbhl-directed-link-predicate-links d-link) (cfasl-input stream))
-    (setf (sbhl-directed-link-inverse-links d-link) (cfasl-input stream))
+    (setf (sbhl-directed-link-predicate-links d-link)
+          (sbhl-link-nodes-sets-to-lists (cfasl-input stream)))
+    (setf (sbhl-directed-link-inverse-links d-link)
+          (sbhl-link-nodes-sets-to-lists (cfasl-input stream)))
     d-link))
 
 (defun cfasl-output-object-sbhl-undirected-link-method (object stream)
@@ -453,21 +472,26 @@ and permission notice:
 (defun cfasl-input-sbhl-undirected-link (stream)
   "[Cyc] Input an SBHL undirected link from STREAM in CFASL format."
   (let ((d-link (make-sbhl-undirected-link)))
-    (setf (sbhl-undirected-link-links d-link) (cfasl-input stream))
+    (setf (sbhl-undirected-link-links d-link)
+          (sbhl-link-nodes-sets-to-lists (cfasl-input stream)))
     d-link))
 
 
 ;;; Functions — HL Start/End markers
 
+;; [Clyc] HL-start and HL-end are the endpoints of a temporal object, used as
+;; nodes in the SBHL time graphs. LarKC stripped them. ASSUMPTION, from the
+;; bytes of an OpenCyc 4.0 dump: each is its opcode followed by one object.
+(defstruct (hl-start (:constructor make-hl-start (temporal-thing))) temporal-thing)
+(defstruct (hl-end (:constructor make-hl-end (temporal-thing))) temporal-thing)
+
 (defun cfasl-input-hl-start (stream)
   "[Cyc] Input an HL-start marker from STREAM."
-  (declare (ignore stream))
-  (missing-larkc 32170))
+  (make-hl-start (cfasl-input stream)))
 
 (defun cfasl-input-hl-end (stream)
   "[Cyc] Input an HL-end marker from STREAM."
-  (declare (ignore stream))
-  (missing-larkc 32169))
+  (make-hl-end (cfasl-input stream)))
 
 
 ;;; Setup — register CFASL input functions and output methods

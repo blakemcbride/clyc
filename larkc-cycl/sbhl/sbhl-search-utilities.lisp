@@ -191,13 +191,13 @@ governed by BEHAVIOR."
   (declare (type (satisfies sbhl-module-p) module))
   (let ((just nil)
         (result nil))
-    (let ((*sbhl-search-module* module)
-          (*sbhl-search-module-type* (get-sbhl-module-type module))
-          (*sbhl-add-node-to-result-test* (get-sbhl-add-node-to-result-test module))
-          (*genl-inverse-mode-p* nil)
-          (*sbhl-module* module)
-          (*sbhl-justification-assembled-p* nil)
-          (*sbhl-justification-defaulted-old* nil))
+    (let* ((*sbhl-search-module* module)
+           (*sbhl-search-module-type* (get-sbhl-module-type module))
+           (*sbhl-add-node-to-result-test* (get-sbhl-add-node-to-result-test module))
+           (*genl-inverse-mode-p* nil)
+           (*sbhl-module* module)
+           (*sbhl-justification-assembled-p* nil)
+           (*sbhl-justification-defaulted-old* nil))
       (flet ((do-search ()
                (cond
                  ((and justify-node-equality?
@@ -215,13 +215,13 @@ governed by BEHAVIOR."
                   (setf just (list (list #$equals node1 node2)
                                    mt #$MonotonicallyTrue)))
                  (t
-                  (let ((*sbhl-justification-search-p* t)
-                        (*sbhl-apply-unwind-function-p* nil)
-                        (*sbhl-unwind-function* (if (sbhl-time-search-p)
-                                                    'sbhl-temporal-justification-unwind
-                                                    'sbhl-push-unwind-onto-result))
-                        (*suspend-sbhl-cache-use?* t)
-                        (*sbhl-justification-result* nil))
+                  (let* ((*sbhl-justification-search-p* t)
+                         (*sbhl-apply-unwind-function-p* nil)
+                         (*sbhl-unwind-function* (if (sbhl-time-search-p)
+                                                     'sbhl-temporal-justification-unwind
+                                                     'sbhl-push-unwind-onto-result))
+                         (*suspend-sbhl-cache-use?* t)
+                         (*sbhl-justification-result* nil))
                     (unwind-protect
                          (setf result (funcall method module node1 node2 mt tv))
                       (setf just *sbhl-justification-result*)))))))
@@ -476,10 +476,10 @@ among link-nodes."
     (unless (sbhl-stop-search-path-p)
       (dolist (module-var (get-sbhl-accessible-modules (get-sbhl-module)))
         (unless *sbhl-finished?*
-          (let ((*sbhl-module* module-var)
-                (*genl-inverse-mode-p* (if (flip-genl-inverse-mode?)
-                                           (not *genl-inverse-mode-p*)
-                                           *genl-inverse-mode-p*)))
+          (let* ((*sbhl-module* module-var)
+                 (*genl-inverse-mode-p* (if (flip-genl-inverse-mode?)
+                                            (not *genl-inverse-mode-p*)
+                                            *genl-inverse-mode-p*)))
             (with-relevant-sbhl-link-nodes (link-nodes node
                                             (get-sbhl-link-direction)
                                             (get-sbhl-module))
@@ -500,10 +500,10 @@ Dynamically rebinds *sbhl-search-parent-marking*."
     (unless (sbhl-stop-search-path-p)
       (dolist (module-var (get-sbhl-accessible-modules (get-sbhl-module)))
         (unless *sbhl-finished?*
-          (let ((*sbhl-module* module-var)
-                (*genl-inverse-mode-p* (if (flip-genl-inverse-mode?)
-                                           (not *genl-inverse-mode-p*)
-                                           *genl-inverse-mode-p*)))
+          (let* ((*sbhl-module* module-var)
+                 (*genl-inverse-mode-p* (if (flip-genl-inverse-mode?)
+                                            (not *genl-inverse-mode-p*)
+                                            *genl-inverse-mode-p*)))
             (with-relevant-sbhl-link-nodes (link-nodes node
                                             (get-sbhl-link-direction)
                                             (get-sbhl-module))
@@ -522,10 +522,10 @@ if SUSPEND-TEST-P is true. Does not mark node. Applies sbhl-mapping-function."
   (let ((terminate-p nil))
     (dolist (module-var (get-sbhl-accessible-modules (get-sbhl-module)))
       (unless *sbhl-finished?*
-        (let ((*sbhl-module* module-var)
-              (*genl-inverse-mode-p* (if (flip-genl-inverse-mode?)
-                                         (not *genl-inverse-mode-p*)
-                                         *genl-inverse-mode-p*)))
+        (let* ((*sbhl-module* module-var)
+               (*genl-inverse-mode-p* (if (flip-genl-inverse-mode?)
+                                          (not *genl-inverse-mode-p*)
+                                          *genl-inverse-mode-p*)))
           (with-relevant-sbhl-link-nodes (link-nodes node
                                           (get-sbhl-link-direction)
                                           (get-sbhl-module))
@@ -547,10 +547,10 @@ if SUSPEND-TEST-P is true. Does not mark node. Applies sbhl-mapping-function."
 and subsequently marking them. Applies sbhl-mapping-function."
   (dolist (module-var (get-sbhl-accessible-modules (get-sbhl-module)))
     (unless *sbhl-finished?*
-      (let ((*sbhl-module* module-var)
-            (*genl-inverse-mode-p* (if (flip-genl-inverse-mode?)
-                                       (not *genl-inverse-mode-p*)
-                                       *genl-inverse-mode-p*)))
+      (let* ((*sbhl-module* module-var)
+             (*genl-inverse-mode-p* (if (flip-genl-inverse-mode?)
+                                        (not *genl-inverse-mode-p*)
+                                        *genl-inverse-mode-p*)))
         (let ((nd (naut-to-nart node)))
           (cond
             ((sbhl-node-object-p nd)

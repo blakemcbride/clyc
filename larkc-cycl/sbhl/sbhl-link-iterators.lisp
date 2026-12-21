@@ -131,23 +131,23 @@ and permission notice:
 ;; Arglist `&body body` matches the with-sbhl-iterator-resourcing macro in
 ;; sbhl-iteration.lisp which is the same idiom.
 (defmacro with-sbhl-link-iterator-resourcing (&body body)
-  `(let ((*sbhl-link-node-search-state-iterator-state-store*
-           (if (within-sbhl-link-iterator-resourcing?)
-               *sbhl-link-node-search-state-iterator-state-store*
-               (new-sbhl-stack)))
-         (*sbhl-module-direction-link-search-state-iterator-state-store*
-           (if (within-sbhl-link-iterator-resourcing?)
-               *sbhl-module-direction-link-search-state-iterator-state-store*
-               (new-sbhl-stack)))
-         (*sbhl-module-tv-link-node-search-state-iterator-state-store*
-           (if (within-sbhl-link-iterator-resourcing?)
-               *sbhl-module-tv-link-node-search-state-iterator-state-store*
-               (new-sbhl-stack)))
-         (*sbhl-module-naut-link-node-search-state-iterator-state-store*
-           (if (within-sbhl-link-iterator-resourcing?)
-               *sbhl-module-naut-link-node-search-state-iterator-state-store*
-               (new-sbhl-stack)))
-         (*sbhl-link-iterator-resourcing?* t))
+  `(let* ((*sbhl-link-node-search-state-iterator-state-store*
+            (if (within-sbhl-link-iterator-resourcing?)
+                *sbhl-link-node-search-state-iterator-state-store*
+                (new-sbhl-stack)))
+          (*sbhl-module-direction-link-search-state-iterator-state-store*
+            (if (within-sbhl-link-iterator-resourcing?)
+                *sbhl-module-direction-link-search-state-iterator-state-store*
+                (new-sbhl-stack)))
+          (*sbhl-module-tv-link-node-search-state-iterator-state-store*
+            (if (within-sbhl-link-iterator-resourcing?)
+                *sbhl-module-tv-link-node-search-state-iterator-state-store*
+                (new-sbhl-stack)))
+          (*sbhl-module-naut-link-node-search-state-iterator-state-store*
+            (if (within-sbhl-link-iterator-resourcing?)
+                *sbhl-module-naut-link-node-search-state-iterator-state-store*
+                (new-sbhl-stack)))
+          (*sbhl-link-iterator-resourcing?* t))
      ,@body))
 
 ;; TODO commented declareMacro with-sbhl-link-iterator-state-resourcing

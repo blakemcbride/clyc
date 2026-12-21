@@ -107,8 +107,8 @@ This is suitable for fast-fails."
                 (result nil))
            ;; TODO - expansion from mt-relevance-macros.lisp
            (let ((mt-var (and mt? mt)))
-             (let ((*relevant-mt-function* (possibly-in-mt-determine-function mt-var))
-                   (*mt* (possibly-in-mt-determine-mt mt-var)))
+             (let* ((*relevant-mt-function* (possibly-in-mt-determine-function mt-var))
+                    (*mt* (possibly-in-mt-determine-mt mt-var)))
                (setf result (sentence-free-sequence-variables subsentence bound-vars var?))))
            (if mt?
                result
@@ -1307,6 +1307,14 @@ Returns NIL if LITERAL is negative or is not an EL formula."
 (defun hl-relation-expression? (object)
   "[Cyc] Returns T iff OBJECT is a nart."
   (nart-p object))
+
+;; [Clyc] Stripped in LarKC. RECONSTRUCTED from the docstring of
+;; relation-expression?: the EL (non-NART) case is any candidate EL formula.
+(defun el-relation-expression? (object)
+  (el-formula-p object))
+
+(defun el-relation-expression-p (object)
+  (el-relation-expression? object))
 
 (defun relation-expression? (object)
   "[Cyc] Returns T iff OBJECT is either a nat or an EL formula with a predicate, variable, or logical operator as its arg0."

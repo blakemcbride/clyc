@@ -65,14 +65,24 @@ and permission notice:
              (predicate? *sublid-pred*))
     (with-inference-mt-relevance *sublid-mt*
       (do-predicate-extent-index (assertion *sublid-pred* :truth :true)
-        ;; Likely populates the sublid mapping tables from this #$subLIdentifier assertion,
-        ;; extracting domain, id, and fort from the GAF args.
-        ;; Evidence: the 3 tables are cleared above, then this loop iterates all assertions.
-        (missing-larkc 11210))
+        (sublid-mappings-add assertion))
       (do-predicate-extent-index (assertion *sublid-uiit-pred* :truth :true)
-        ;; Likely populates the sublid mapping tables from this #$uniquelyIdentifiedInType assertion.
-        ;; Evidence: same pattern as above for the UIIT predicate.
-        (missing-larkc 11212)))))
+        (uiit-mappings-add assertion)))))
+
+;; [Clyc] Stripped in LarKC. Written from the docstrings of the three tables:
+;; (#$subLIdentifier FORT ID) and (#$uniquelyIdentifiedInType FORT DOMAIN).
+(defun sublid-mappings-add (assertion)
+  (let ((fort (gaf-arg1 assertion))
+        (id (gaf-arg2 assertion)))
+    (setf (gethash fort *sublid-fort-to-id-table*) id)
+    (pushnew fort (gethash id *sublid-id-to-forts-table*))
+    assertion))
+
+(defun uiit-mappings-add (assertion)
+  (let ((fort (gaf-arg1 assertion))
+        (domain (gaf-arg2 assertion)))
+    (pushnew fort (gethash domain *sublid-domain-to-forts-table*))
+    assertion))
 
 ;; (defun add-sublidentifier (assertion arg2) ...) -- commented declareFunction, no body
 ;; (defun remove-sublidentifier (assertion arg2) ...) -- commented declareFunction, no body

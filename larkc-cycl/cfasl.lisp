@@ -326,8 +326,30 @@ and permission notice:
          (1 (cfasl-raw-read-byte stream))
          (0 0)))))
 
-  ;;(declare-cfasl-opcode *cfasl-opcode-p-float* 8 'cfasl-input-p-float)
-  ;;(declare-cfasl-opcode *cfasl-opcode-n-float* 9 'cfasl-input-n-float)
+;; [Clyc] Float and bignum input were missing. Written from the Apache-2.0
+;; OpenCyc Java client (org/opencyc/api/CfaslInputStream.java).
+(defun cfasl-input-float-body (stream negative?)
+  (let* ((signif (cfasl-input-object stream))
+         (exp (cfasl-input-object stream))
+         (value (* signif (expt 2d0 exp))))
+    (if negative? (- value) value)))
+
+(defun cfasl-input-p-float (stream) (cfasl-input-float-body stream nil))
+(defun cfasl-input-n-float (stream) (cfasl-input-float-body stream t))
+
+(declare-cfasl-opcode *cfasl-opcode-p-float* 8 'cfasl-input-p-float)
+(declare-cfasl-opcode *cfasl-opcode-n-float* 9 'cfasl-input-n-float)
+
+(defun cfasl-input-bignum-body (stream negative?)
+  "[Clyc] A byte count, then that many integers, least significant byte first."
+  (let ((n (cfasl-input-object stream))
+        (value 0))
+    (dotimes (i n)
+      (setf value (logior value (ash (cfasl-input-object stream) (* 8 i)))))
+    (if negative? (- value) value)))
+
+(defun cfasl-input-p-bignum (stream) (cfasl-input-bignum-body stream nil))
+(defun cfasl-input-n-bignum (stream) (cfasl-input-bignum-body stream t))
 
 
 (defmethod cfasl-output-object ((object float) stream)
@@ -518,8 +540,10 @@ and permission notice:
       (setf (char string i) (code-char (cfasl-raw-read-byte stream))))
     string))
 
-  ;; TODO
-  ;;(declare-cfasl-opcode *cfasl-opcode-character* 16 'cfasl-input-character)
+(defun cfasl-input-character (stream)
+  (code-char (cfasl-raw-read-byte stream)))
+
+(declare-cfasl-opcode *cfasl-opcode-character* 16 'cfasl-input-character)
 
 
 (defmethod cfasl-output-object ((object character) stream)

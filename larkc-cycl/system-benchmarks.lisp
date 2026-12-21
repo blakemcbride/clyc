@@ -144,9 +144,9 @@ and permission notice:
                 (*current-forward-problem-store* nil))
             (unwind-protect
                  (let ((sbhl-ms-resource (new-sbhl-marking-space-resource 10)))
-                   (let ((*resourced-sbhl-marking-spaces* sbhl-ms-resource)
-                         (*resourcing-sbhl-marking-spaces-p* t)
-                         (*resourced-sbhl-marking-space-limit* (determine-marking-space-limit sbhl-ms-resource)))
+                   (let* ((*resourced-sbhl-marking-spaces* sbhl-ms-resource)
+                          (*resourcing-sbhl-marking-spaces-p* t)
+                          (*resourced-sbhl-marking-space-limit* (determine-marking-space-limit sbhl-ms-resource)))
                      (let ((k (- (expt 2 power) 1))
                            (terms nil))
                        (unwind-protect
@@ -275,7 +275,7 @@ and permission notice:
   (if (and (boundp '*cyclops-lock*)
            (typep *cyclops-lock* 'bt:lock))
       *cyclops-lock*
-      (bt:make-lock "CycLOPs lock"))
+      (bt:make-recursive-lock "CycLOPs lock"))
     "[Cyc] This is a temporary proxy for better HL lock handling.")
 
 ;; Reconstructed from Internal Constants: $sym49$PIF, $sym50$_CYCLOPS_LOCKED__,
@@ -284,7 +284,7 @@ and permission notice:
 ;; *CYCLOPS-LOCKED?* with a seize-lock/release-lock pair around *CYCLOPS-LOCK*.
 (defmacro with-cyclops-lock (&body body)
   `(pif *cyclops-locked?*
-        (bt:with-lock-held (*cyclops-lock*) ,@body)
+        (bt:with-recursive-lock-held (*cyclops-lock*) ,@body)
         (progn ,@body)))
 
 (defun benchmark-cyclops-create-terms (uniquifier k bottom-collection mt-1)

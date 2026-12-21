@@ -58,7 +58,7 @@ and permission notice:
   "[Cyc] Whether the caches are supposed to keep metrics of their performance or not.")
 
 (defglobal *sbhl-file-vector-data-stream-lock*
-    (bt:make-lock "SBHL File Vector Data Stream lock")
+    (bt:make-recursive-lock "SBHL File Vector Data Stream lock")
   "[Cyc] The lock for ensuring that CFASL input against the stream is uninterrupted.
    See also FILE-VECTOR-UTILITIES for details on the implementation side.")
 

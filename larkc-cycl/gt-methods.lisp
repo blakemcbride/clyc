@@ -128,9 +128,9 @@ and permission notice:
    (permit search downwards in the hierarchy: expensive)"
   (let ((result nil)
         (mt-var mt))
-    (let ((*mt* (update-inference-mt-relevance-mt mt-var))
-          (*relevant-mt-function* (update-inference-mt-relevance-function mt-var))
-          (*relevant-mts* (update-inference-mt-relevance-mt-list mt-var)))
+    (let* ((*mt* (update-inference-mt-relevance-mt mt-var))
+           (*relevant-mt-function* (update-inference-mt-relevance-function mt-var))
+           (*relevant-mts* (update-inference-mt-relevance-mt-list mt-var)))
       (dolist (node nodes)
         (when (not (gt-searched? node))
           (missing-larkc 3581)

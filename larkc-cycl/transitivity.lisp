@@ -53,16 +53,16 @@ and permission notice:
   "[Cyc] Performs transitivity method METHOD using binary transitive predicate PREDICATE for designated args (see *gt-methods* for legal transitivity methods)."
   (let ((result nil)
         (mt-var (gt-mt-arg-value method arg1 arg2 arg3 arg4 arg5)))
-    (let ((*mt* (update-inference-mt-relevance-mt mt-var))
-          (*relevant-mt-function* (update-inference-mt-relevance-function mt-var))
-          (*relevant-mts* (update-inference-mt-relevance-mt-list mt-var)))
+    (let* ((*mt* (update-inference-mt-relevance-mt mt-var))
+           (*relevant-mt-function* (update-inference-mt-relevance-function mt-var))
+           (*relevant-mts* (update-inference-mt-relevance-mt-list mt-var)))
       (if (or (transitive-predicate? predicate)
               *gt-handle-non-transitive-predicate?*)
           (let ((gti-function (gt-method-function method)))
             (when (function-spec-p gti-function)
-              (let ((*gt-pred* predicate)
-                    (*gt-index-arg* (ggt-index-arg predicate))
-                    (*gt-gather-arg* (ggt-gather-arg predicate)))
+              (let* ((*gt-pred* predicate)
+                     (*gt-index-arg* (ggt-index-arg predicate))
+                     (*gt-gather-arg* (ggt-gather-arg predicate)))
                 (if *gt-marking-table*
                     (setf result (apply-gti-function gti-function arg1 arg2 arg3 arg4 arg5))
                     (let ((*gt-marking-table* (get-sbhl-marking-space)))
@@ -81,11 +81,11 @@ and permission notice:
 ;; TODO - all this stuff needs proper &optional handling
 (defun apply-gti-function (gti-function arg1 arg2 arg3 arg4 arg5)
   (cond
-    ((unprovided-argument? arg1) (funcall gti-function))
-    ((unprovided-argument? arg2) (funcall gti-function arg1))
-    ((unprovided-argument? arg3) (funcall gti-function arg1 arg2))
-    ((unprovided-argument? arg4) (funcall gti-function arg1 arg2 arg3))
-    ((unprovided-argument? arg5) (funcall gti-function arg1 arg2 arg3 arg4))
+    ((unprovided-argument-p arg1) (funcall gti-function))
+    ((unprovided-argument-p arg2) (funcall gti-function arg1))
+    ((unprovided-argument-p arg3) (funcall gti-function arg1 arg2))
+    ((unprovided-argument-p arg4) (funcall gti-function arg1 arg2 arg3))
+    ((unprovided-argument-p arg5) (funcall gti-function arg1 arg2 arg3 arg4))
     (t (funcall gti-function arg1 arg2 arg3 arg4 arg5))))
 
 ;; (defun reset-gti-state () ...) -- no body, commented declareFunction

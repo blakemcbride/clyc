@@ -89,13 +89,13 @@ and permission notice:
     (let ((*el-symbol-suffix-table* (make-hash-table :test #'eql))
           (*standardize-variables-memory* nil))
       (setf term (simplify-sequence-variables-1 term))
-      (when *canonicalize-all-sentence-args-p*
+      (when *canonicalize-all-sentence-args?*
         ;; missing-larkc 31060: originally canonicalized all sentence args;
         ;; likely called canonicalize-clauses-sentence-terms or similar recursive
         ;; sentence-arg canonicalization routine
         (setf term (missing-larkc 31060)))
       (setf term (canonicalize-term-commutative-terms term))
-      (setf term (reify-relation-functions term (not *recanonicalizing-candidate-nat-p*)))
+      (setf term (reify-relation-functions term (not *recanonicalizing-candidate-nat?*)))
       term)))
 
 ;; (defun canonicalize-term-memoized (term &optional (mt *mt*)) ...) -- active declareFunction, no body
@@ -124,7 +124,7 @@ or NIL if it couldn't canonicalize."
                                         (check-wff-p t))
   "[Cyc] Internal CycL canonicalization entry point.
    @return 0 result; @return 1 subordinate-fi-ops-p; @return 2 variables-memory; @return 3 mt"
-  (unless (or *within-wff-p* *within-canonicalizer-p*)
+  (unless (or *within-wff?* *within-canonicalizer?*)
     (clear-canon-caches))
   (let ((result nil)
         (subordinate-fi-ops-p nil)
@@ -134,8 +134,8 @@ or NIL if it couldn't canonicalize."
     (setf mt (canonicalize-hlmt mt))
     (when (and check-wff-p (null mt))
       (setf wff-p nil))
-    (let ((*within-canonicalizer-p* t)
-          (*czer-memoization-state* (new-memoization-state)))
+    (let* ((*within-canonicalizer?* t)
+           (*czer-memoization-state* (new-memoization-state)))
       (let (($memoization-state$ *czer-memoization-state*))
         (let ((local-state *czer-memoization-state*))
           (let ((original-memoization-process nil))
@@ -149,16 +149,16 @@ or NIL if it couldn't canonicalize."
                     (unless (eq original-memoization-process current-proc)
                       (error "Invalid attempt to reuse memoization state in multiple threads simultaneously.")))))
             (unwind-protect
-                (let ((*relevant-mt-function* (possibly-in-mt-determine-function mt))
-                      (*mt* (possibly-in-mt-determine-mt mt))
-                      (*subordinate-fi-ops-p* nil))
+                (let* ((*relevant-mt-function* (possibly-in-mt-determine-function mt))
+                       (*mt* (possibly-in-mt-determine-mt mt))
+                       (*subordinate-fi-ops-p* nil))
                   (setf copied-formula
                         (if destructive-p sentence (copy-formula sentence)))
                   (let ((*el-symbol-suffix-table* (make-hash-table :test #'eql))
                         (*standardize-variables-memory* nil))
                     (when check-wff-p
-                      (let ((*check-arity-p* (check-wff-arity-p))
-                            (*check-wff-semantics-p* (check-wff-semantics-p)))
+                      (let* ((*check-arity?* (check-wff-arity-p))
+                             (*check-wff-semantics?* (check-wff-semantics-p)))
                         (setf wff-p (canon-wff-p sentence *mt*))
                         (when (null wff-p)
                           (multiple-value-bind (simpler-formula is-it-wff-now-p)
@@ -193,7 +193,7 @@ or NIL if it couldn't canonicalize."
                 (memoization-state-set-current-process-internal local-state nil)))))))
     (when (null unwrap-ist-p)
       (setf mt nil))
-    (when *clothe-naked-skolems-p*
+    (when *clothe-naked-skolems?*
       ;; missing-larkc 31070: clothe-naked-skolems call; adds skolem assertions
       ;; to any naked skolem function terms created during canonicalization
       (missing-larkc 31070))
@@ -349,14 +349,14 @@ or NIL if it couldn't canonicalize."
      or #$True or #$False, or NIL if FORMULA was ill-formed.
    @return 1 boolean; whether extra FI operations were created as a result of canonicalization.
    @return 2 nil or hlmt-p; if UNWRAP-IST?, the microtheory in which to interpret FORMULA."
-  (unless (or *within-wff-p* *within-canonicalizer-p*)
+  (unless (or *within-wff?* *within-canonicalizer?*)
     (clear-canon-caches))
   (let ((result nil)
         (subordinate-fi-ops-p nil)
         (copied-formula nil))
     (setf mt (canonicalize-ask-mt mt))
-    (let ((*within-canonicalizer-p* t)
-          (*czer-memoization-state* (new-memoization-state)))
+    (let* ((*within-canonicalizer?* t)
+           (*czer-memoization-state* (new-memoization-state)))
       (let (($memoization-state$ *czer-memoization-state*))
         (let ((local-state *czer-memoization-state*))
           (let ((original-memoization-process nil))
@@ -371,30 +371,30 @@ or NIL if it couldn't canonicalize."
                       (error "Invalid attempt to reuse memoization state in multiple threads simultaneously.")))))
             (unwind-protect
                 (let ((*within-query* t))
-                  (let ((*mt* (update-inference-mt-relevance-mt mt))
-                        (*relevant-mt-function* (update-inference-mt-relevance-function mt))
-                        (*relevant-mts* (update-inference-mt-relevance-mt-list mt))
-                        (*within-assert* nil)
-                        (*check-arg-types-p* nil)
-                        (*at-check-arg-types-p* nil)
-                        (*check-wff-semantics-p* nil)
-                        (*check-wff-coherence-p* nil)
-                        (*check-var-types-p* nil)
-                        (*simplify-literal-p* nil)
-                        (*at-check-relator-constraints-p* nil)
-                        (*at-check-arg-format-p* nil)
-                        (*validate-constants-p* nil)
-                        (*suspend-sbhl-type-checking-p* t)
-                        (*subordinate-fi-ops-p* nil)
-                        (*el-symbol-suffix-table* (make-hash-table :test #'eql))
-                        (*standardize-variables-memory* nil))
-                    (let ((wff-p (el-wff-syntax-p formula)))
+                  (let* ((*mt* (update-inference-mt-relevance-mt mt))
+                         (*relevant-mt-function* (update-inference-mt-relevance-function mt))
+                         (*relevant-mts* (update-inference-mt-relevance-mt-list mt))
+                         (*within-assert* nil)
+                         (*check-arg-types-p* nil)
+                         (*at-check-arg-types-p* nil)
+                         (*check-wff-semantics?* nil)
+                         (*check-wff-coherence-p* nil)
+                         (*check-var-types-p* nil)
+                         (*simplify-literal-p* nil)
+                         (*at-check-relator-constraints-p* nil)
+                         (*at-check-arg-format-p* nil)
+                         (*validate-constants-p* nil)
+                         (*suspend-sbhl-type-checking-p* t)
+                         (*subordinate-fi-ops-p* nil)
+                         (*el-symbol-suffix-table* (make-hash-table :test #'eql))
+                         (*standardize-variables-memory* nil))
+                    (let ((wff-p (el-wff-syntax? formula)))
                       (setf copied-formula
                             (if destructive-p formula (copy-formula formula)))
                       (when (null wff-p)
                         (multiple-value-bind (simpler-formula is-it-wff-now-p)
                             ;; missing-larkc 10699: try-to-simplify-non-wff-into-wff for query context
-                            ;; likely calls (try-to-simplify-non-wff-into-wff copied-formula #'el-wff-syntax-p mt)
+                            ;; likely calls (try-to-simplify-non-wff-into-wff copied-formula #'el-wff-syntax? mt)
                             (missing-larkc 10699)
                           (when is-it-wff-now-p
                             (setf wff-p t)
@@ -491,26 +491,26 @@ Also finds the nart version of a non-atomic mt before returning it, if one exist
   "[Cyc] Test whether FORMULA is well-formed for canonicalization."
   (let ((wff-p nil))
     (let ((*provide-wff-suggestions-p* nil))
-      (if *recanonicalizingp*
-          (setf wff-p (el-wff-syntax-p formula))
-          (setf wff-p (el-wff-p formula mt))))
+      (if *recanonicalizing?*
+          (setf wff-p (el-wff-syntax? formula))
+          (setf wff-p (el-wff? formula mt))))
     wff-p))
 
 (defun check-wff-arity-p ()
-  "[Cyc] Return current value of *check-arity-p*."
-  *check-arity-p*)
+  "[Cyc] Return current value of *check-arity?*."
+  *check-arity?*)
 
 (defun check-wff-semantics-p (&optional (mt nil))
   "[Cyc] Return whether wff semantics should be checked."
   (if (psc-query-p mt)
       nil
-      (and (or *must-enforce-semantics-p*
-               (and *check-wff-semantics-p*
+      (and (or *must-enforce-semantics?*
+               (and *check-wff-semantics?*
                     *within-assert*)))))
 
 (defun canonicalize-clauses-terms (clauses)
   "[Cyc] Canonicalize all terms in CLAUSES."
-  (when *canonicalize-terms-p*
+  (when *canonicalize-terms?*
     (setf clauses (canonicalize-clauses-quoted-terms clauses))
     (setf clauses (canonicalize-clauses-sentence-terms clauses))
     (setf clauses (canonicalize-clauses-commutative-terms-destructive clauses))
@@ -543,7 +543,7 @@ Also finds the nart version of a non-atomic mt before returning it, if one exist
     (let ((escapequote (tree-find-if #'escape-quote-syntax-p result)))
       (let ((escaped-form nil))
         (when (and escapequote
-                   (null (tree-find-if #'cyc-var-p escapequote)))
+                   (null (tree-find-if #'cyc-var? escapequote)))
           (setf escaped-form (formula-arg1 escapequote))
           (setf result (canonicalize-literal-quoted-terms-recursive
                         (subst escaped-form escapequote result))))))
@@ -569,8 +569,8 @@ Also finds the nart version of a non-atomic mt before returning it, if one exist
 
 (defun canonicalize-no-sentence-args-p ()
   "[Cyc] fast-fail"
-  (not (or *canonicalize-tensed-literals-p*
-           *canonicalize-all-sentence-args-p*)))
+  (not (or *canonicalize-tensed-literals?*
+           *canonicalize-all-sentence-args?*)))
 
 (defun canonicalize-clause-sentence-terms (clause)
   "[Cyc] Destructively canonicalizes formula args (of any literals or denotational functions in CLAUSE) into their EL formulas.
@@ -609,7 +609,7 @@ Also finds the nart version of a non-atomic mt before returning it, if one exist
    A 'formula arg' is an argument that is constrained to be a collection whose instances are Cyc formulas.
    Returns NIL if LITERAL is not a @xref relation-expression?
    @see sentence-arg?"
-  (if *canonicalize-all-sentence-args-p*
+  (if *canonicalize-all-sentence-args?*
       ;; missing-larkc 31061: canonicalize-all-sentence-args-p path;
       ;; likely calls some function that fully canonicalizes all sentence-type arguments
       ;; in LITERAL, including tensed literals
@@ -629,7 +629,7 @@ Also finds the nart version of a non-atomic mt before returning it, if one exist
 
 (defun canonicalize-clause-commutative-terms-destructive (clause)
   "[Cyc] A destructive version of @xref canonicalize-clause-commutative-terms."
-  (if (or (and (null *canonicalize-gaf-commutative-terms-p*)
+  (if (or (and (null *canonicalize-gaf-commutative-terms?*)
                ;; missing-larkc 30254: likely some fast-path check on whether clause
                ;; needs commutative canonicalization at all (e.g. gaf-clause-commutative-p)
                (missing-larkc 30254))
@@ -771,7 +771,7 @@ Also finds the nart version of a non-atomic mt before returning it, if one exist
 
 (defun commutative-terms-in-order-p (term1 term2)
   "[Cyc] Return T if TERM1 should come before TERM2 in commutative canonical order."
-  (if *new-canonicalizer-p*
+  (if *new-canonicalizer?*
       (cond
         ((hl-term-with-el-counterpart-p term1)
          (commutative-terms-in-order-p
@@ -817,7 +817,7 @@ Also finds the nart version of a non-atomic mt before returning it, if one exist
    by destructively reifying all reifiable functions and adding termOfUnit literals.
    Every function that has a reifiable functor should be reified.
    Every reifiable function that is quantified into should have a termOfUnit assertion."
-  (if (or (null *canonicalize-functions-p*)
+  (if (or (null *canonicalize-functions?*)
           (and (singletonp clauses)
                (pos-atomic-cnf-p (first clauses))
                (null (contains-subformula-p (gaf-cnf-literal (first clauses))))))
@@ -831,7 +831,7 @@ Also finds the nart version of a non-atomic mt before returning it, if one exist
   "[Cyc] @note this is destructive"
   (let ((result nil))
     (let ((*clause-el-var-names* (clauses-free-variables clauses)))
-      (setf result (if *add-term-of-unit-lits-p*
+      (setf result (if *add-term-of-unit-lits?*
                        (nmapcar #'add-term-of-unit-lits-1 clauses)
                        clauses)))
     result))
@@ -840,7 +840,7 @@ Also finds the nart version of a non-atomic mt before returning it, if one exist
   "[Cyc] @return a list of the free variable in all the clauses."
   (let ((result nil))
     (dolist (clause clauses)
-      (dolist (var-name (nmapcar #'str (clause-free-variables clause #'el-var-p)))
+      (dolist (var-name (nmapcar #'str (clause-free-variables clause #'el-var?)))
         (unless (member var-name result :test #'eql)
           (push var-name result))))
     result))
@@ -850,13 +850,13 @@ Also finds the nart version of a non-atomic mt before returning it, if one exist
    . one termOfUnit neg-lit whenever an axiom quantifies into a reifiable function
    . one evaluate neg-lit whenever an axiom quantifies into an evaluatable function
   @note this is destructive"
-  (when (ground-p clause #'el-var-p)
+  (when (ground? clause #'el-var?)
     (return-from add-term-of-unit-lits-1 clause))
   (let ((quantified-fn-terms (clause-quantified-fn-terms clause)))
     (if quantified-fn-terms
         (multiple-value-bind (neg-lits pos-lits)
             (unmake-clause clause)
-          (let ((target-lits (if (within-query-p) pos-lits neg-lits)))
+          (let ((target-lits (if (within-query?) pos-lits neg-lits)))
             (dolist (fn-term quantified-fn-terms)
               (cond
                 ;; missing-larkc 31091: reify-term-p or is-reifiable-term-p check;
@@ -868,7 +868,7 @@ Also finds the nart version of a non-atomic mt before returning it, if one exist
                    ;; missing-larkc 8841: make-tou-lit or make-term-of-unit-literal;
                    ;; creates the termOfUnit literal for fn-term
                    (setf target-lits (nadd-to-end (missing-larkc 8841) target-lits))))
-                ;; missing-larkc 31084: evaluatable-function-term-p check;
+                ;; missing-larkc 31084: evaluatable-function-term? check;
                 ;; determines if fn-term is an evaluatable function needing evaluate literal
                 ((missing-larkc 31084)
                  ;; missing-larkc 8819: existing-evaluate-lit-p check
@@ -877,7 +877,7 @@ Also finds the nart version of a non-atomic mt before returning it, if one exist
                    (when (missing-larkc 8820)
                      ;; missing-larkc 8839: make-evaluate-lit; creates the evaluate literal
                      (setf target-lits (nadd-to-end (missing-larkc 8839) target-lits)))))))
-            (if (within-query-p)
+            (if (within-query?)
                 (setf pos-lits target-lits)
                 (setf neg-lits target-lits)))
           (list neg-lits pos-lits))
@@ -893,12 +893,12 @@ Also finds the nart version of a non-atomic mt before returning it, if one exist
   "[Cyc] Reifies functions contained within RELATION.
    Like @xref reify-functions, except it takes a relation instead of clauses.  Also it doesn't reify skolems.
    @param REIFY-RELATION?; whether RELATION itself should be reified if possible."
-  (if (relation-expression-p relation)
+  (if (relation-expression? relation)
       (let ((functions nil))
         (dolist (term (cons relation (relation-terms-to-reify relation)))
           (unless (subl-escape-p relation)
             (unless (atom term)
-              (when (reifiable-function-term-p term)
+              (when (reifiable-function-term? term)
                 (push term functions)))))
         (when functions
           (setf functions (delete-duplicates functions :test #'equal))
@@ -926,9 +926,9 @@ Also finds the nart version of a non-atomic mt before returning it, if one exist
         ((subl-escape-p term))
         ((atom term))
         ((and reify-skolems-p
-              (skolem-fn-function-p (nat-functor term)))
+              (skolem-fn-function? (nat-functor term)))
          (push term skolems))
-        ((reifiable-function-term-p term)
+        ((reifiable-function-term? term)
          (push term functions))))
     (when functions
       (setf clauses
@@ -946,7 +946,7 @@ Also finds the nart version of a non-atomic mt before returning it, if one exist
             (declare (ignore ccatch-env-var))
             (setf error :too-many-sequence-vars-in-skolem-scope)))
         (when error
-          (when *accumulating-wff-violations-p*
+          (when *accumulating-wff-violations?*
             ;; missing-larkc 8069: accumulate-wff-violation or similar;
             ;; records the too-many-sequence-vars error as a wff violation
             (missing-larkc 8069))
@@ -977,7 +977,7 @@ Also finds the nart version of a non-atomic mt before returning it, if one exist
   "[Cyc] @return list; the terms to reify in CLAUSE that are quantified into;
    i.e. have free variables within them."
   (let ((result nil))
-    (let ((*gathering-quantified-fn-terms-p* t))
+    (let ((*gathering-quantified-fn-terms?* t))
       (setf result (union (literals-quantified-fn-terms (neg-lits clause))
                           (literals-quantified-fn-terms (pos-lits clause))
                           :test #'equal)))
@@ -991,7 +991,7 @@ Also finds the nart version of a non-atomic mt before returning it, if one exist
 (defun literal-quantified-fn-terms (literal)
   "[Cyc] @return list; the terms to reify in LITERAL that are quantified into;
    i.e. have free variables within them."
-  (delete-if #'no-free-variables-p (literal-terms-to-reify literal)))
+  (delete-if #'no-free-variables? (literal-terms-to-reify literal)))
 
 (defun clause-terms-to-reify (clause)
   "[Cyc] Return terms to reify in CLAUSE."
@@ -1017,34 +1017,34 @@ Also finds the nart version of a non-atomic mt before returning it, if one exist
       (let ((result nil)
             (pos 0)
             (reln (formula-arg0 relation)))
-        (unless (and *gathering-quantified-fn-terms-p*
+        (unless (and *gathering-quantified-fn-terms?*
                      (eq reln #$evaluate))
           (dolist (term (formula-terms relation))
             (let ((arg-isa-pred (if (fort-p reln) (arg-isa-pred pos reln mt) nil)))
-              (let ((*permit-generic-arg-variables-p*
-                     (or *permit-generic-arg-variables-p*
-                         ;; missing-larkc 7228: generic-arg-variable-p check for this arg position;
-                         ;; likely (arg-permits-generic-variables-p pos reln mt) or similar
-                         (missing-larkc 7228)))
-                    (*permit-keyword-variables-p*
-                     (or *permit-keyword-variables-p*
-                         ;; missing-larkc 7229: keyword-arg-variable-p check; parallel to 7228
-                         (missing-larkc 7229))))
+              (let* ((*permit-generic-arg-variables?*
+                      (or *permit-generic-arg-variables?*
+                          ;; missing-larkc 7228: generic-arg-variable-p check for this arg position;
+                          ;; likely (arg-permits-generic-variables-p pos reln mt) or similar
+                          (missing-larkc 7228)))
+                     (*permit-keyword-variables?*
+                      (or *permit-keyword-variables?*
+                          ;; missing-larkc 7229: keyword-arg-variable-p check; parallel to 7228
+                          (missing-larkc 7229))))
                 ;; missing-larkc 31092: reify-arg-p check — determines if this arg should be reified
                 ;; likely (reify-arg-p pos reln term mt) or similar
                 (when (missing-larkc 31092)
                   (push term result))
                 (cond
-                  ((and *gathering-quantified-fn-terms-p*
-                        (scoping-relation-expression-p term)))
-                  ((and *gathering-quantified-fn-terms-p*
-                        (evaluatable-function-term-p term mt)))
+                  ((and *gathering-quantified-fn-terms?*
+                        (scoping-relation-expression? term)))
+                  ((and *gathering-quantified-fn-terms?*
+                        (evaluatable-function-term? term mt)))
                   ;; missing-larkc 31079: dont-reify-arg-or-subterms-p check;
                   ;; determines if this arg and its subterms should be skipped
                   ((missing-larkc 31079))
                   ((naut-p term)
                    (setf result (ordered-union result (relation-terms-to-reify term mt) #'equal)))
-                  ((sentence-p term)
+                  ((sentence? term)
                    (setf result (ordered-union result (relation-terms-to-reify term mt) #'equal)))
                   ;; missing-larkc 30577: el-formula-p or similar check on term type
                   ;; for literal-like terms that are not naut or sentence
@@ -1066,20 +1066,20 @@ Also finds the nart version of a non-atomic mt before returning it, if one exist
   "[Cyc] Return T if TERM should be reified."
   (cond
     ((atom term) nil)
-    ((unreified-skolem-term-p term)
-     *reify-skolems-p*)
-    ((and (hl-ground-naut-p term)
+    ((unreified-skolem-term? term)
+     *reify-skolems?*)
+    ((and (hl-ground-naut? term)
           ;; missing-larkc 10334: already-reified-p or nart-exists-p check;
           ;; determines if this HL ground nat already has a NART in the KB
           (missing-larkc 10334))
      t)
-    ((reifiable-function-term-p term mt)
-     (if (within-forward-inference-p)
+    ((reifiable-function-term? term mt)
+     (if (within-forward-inference?)
          ;; missing-larkc 31085: forward-inference-reifiable-function-term-p check;
          ;; determines if this function term should be reified during forward inference
          (missing-larkc 31085)
          t))
-    ((evaluatable-function-term-p term mt) t)
+    ((evaluatable-function-term? term mt) t)
     (t nil)))
 
 ;; (defun forward-inference-reifiable-function-term-p (fn-term &optional mt) ...) -- active declareFunction, no body
@@ -1088,8 +1088,8 @@ Also finds the nart version of a non-atomic mt before returning it, if one exist
   "[Cyc] Return T if FUNCTION should be reified during forward inference."
   (let ((rule (current-forward-inference-rule)))
     (or *prefer-forward-skolemization*
-        (skolemize-forward-p function mt)
-        (and rule (forward-reification-rule-p function rule)))))
+        (skolemize-forward? function mt)
+        (and rule (forward-reification-rule? function rule)))))
 
 ;; (defun subst-canon-fn-in-clauses (clauses function canon-fn) ...) -- active declareFunction, no body
 ;; (defun subst-canon-fn-in-clause (clause function canon-fn) ...) -- active declareFunction, no body
@@ -1099,7 +1099,7 @@ Also finds the nart version of a non-atomic mt before returning it, if one exist
 
 (defun canonicalize-clauses-tou-terms (clauses)
   "[Cyc] @note this is destructive"
-  (if *canonicalize-functions-p*
+  (if *canonicalize-functions?*
       (nmapcar #'canonicalize-clause-tou-terms clauses)
       clauses))
 
@@ -1112,12 +1112,12 @@ Also finds the nart version of a non-atomic mt before returning it, if one exist
         (let ((neg-lits (neg-lits clause))
               (pos-lits (pos-lits clause))
               (result nil))
-          (let ((*appraising-disjunct-p* (or *appraising-disjunct-p*
-                                             (and neg-lits pos-lits)))
-                (*standardize-variables-memory*
-                 ;; missing-larkc 31081: merge or extend standardize-variables-memory
-                 ;; for TOU terms; likely returns updated memory alist
-                 (missing-larkc 31081)))
+          (let* ((*appraising-disjunct?* (or *appraising-disjunct?*
+                                              (and neg-lits pos-lits)))
+                 (*standardize-variables-memory*
+                  ;; missing-larkc 31081: merge or extend standardize-variables-memory
+                  ;; for TOU terms; likely returns updated memory alist
+                  (missing-larkc 31081)))
             (setf result
                   (make-cnf
                    ;; missing-larkc 31055: canonicalize-lits-tou-terms for neg-lits;
@@ -1132,11 +1132,11 @@ Also finds the nart version of a non-atomic mt before returning it, if one exist
 (defun nat-atoms (clause)
   "[Cyc] Return nat atoms (termOfUnit/evaluate args) found in clause."
   (let ((term-x-nats nil))
-    (dolist (lit (if (within-query-p) (pos-lits clause) (neg-lits clause)))
+    (dolist (lit (if (within-query?) (pos-lits clause) (neg-lits clause)))
       (cond
-        ((tou-lit-p lit)
+        ((tou-lit? lit)
          (push (literal-args lit) term-x-nats))
-        ((evaluate-lit-p lit)
+        ((evaluate-lit? lit)
          (push (literal-args lit) term-x-nats))))
     (nreverse term-x-nats)))
 
@@ -1150,9 +1150,9 @@ Also finds the nart version of a non-atomic mt before returning it, if one exist
    Also canonicalizes disjunctions as enumerations.
    (Does not change the order of the clauses, because that would be pointless.
    It's not like the canonicalizer is going to impose a canonical order on the assertions in the KB.)"
-  (if *canonicalize-literals-p*
+  (if *canonicalize-literals?*
       (let ((sorted-clauses (sort-clauses-literals clauses)))
-        (if *canonicalize-disjunction-as-enumeration-p*
+        (if *canonicalize-disjunction-as-enumeration?*
             ;; missing-larkc 31041: canonicalize-disjunctions-as-enumerations;
             ;; converts disjunctive clauses into enumeration form
             (missing-larkc 31041)
@@ -1166,16 +1166,16 @@ Also finds the nart version of a non-atomic mt before returning it, if one exist
   "[Cyc] Sort all clause literals into canonical order."
   (nmapcar #'sort-clause-literals clauses))
 
-(defun sort-clause-literals (clause &optional (var-p *var-p*))
+(defun sort-clause-literals (clause &optional (var-p *var?*))
   "[Cyc] Sorts the literals in CLAUSE into a canonical order."
   (sort-clause-literals-destructive (copy-clause clause) var-p))
 
 ;; (defun canonicalize-skolem-clause (clause &optional var-p) ...) -- active declareFunction, no body
 
-(defun sort-clause-literals-destructive (clause &optional (var-p *var-p*))
+(defun sort-clause-literals-destructive (clause &optional (var-p *var?*))
   "[Cyc] A destructive version of @xref sort-clause-literals."
   (let ((result nil))
-    (let ((*var-p* var-p))
+    (let ((*var?* var-p))
       (multiple-value-bind (neg-lits pos-lits)
           (unmake-clause clause)
         (setf result (append (nmapcar #'negate-atomic neg-lits) pos-lits))
@@ -1191,7 +1191,7 @@ Also finds the nart version of a non-atomic mt before returning it, if one exist
         (back nil))
     (dolist (lit literals)
       (if (and (el-negation-p lit)
-               (tou-lit-p (second lit)))
+               (tou-lit? (second lit)))
           (push lit back)
           (push lit front)))
     (nconc (nreverse front) (nreverse back))))
@@ -1202,7 +1202,7 @@ Also finds the nart version of a non-atomic mt before returning it, if one exist
         (back nil))
     (dolist (lit literals)
       (if (and (el-negation-p lit)
-               (evaluate-lit-p (second lit)))
+               (evaluate-lit? (second lit)))
           (push lit back)
           (push lit front)))
     (nconc (nreverse front) (nreverse back))))
@@ -1256,7 +1256,7 @@ Also finds the nart version of a non-atomic mt before returning it, if one exist
     (when (singletonp results)
       (when verbose-p (warn "least-complex-literals succeeded!"))
       (return-from pick-a-lit (first results)))
-    (if *new-canonicalizer-p*
+    (if *new-canonicalizer?*
         (progn
           (setf results
                 ;; missing-larkc 29109: penultimate-resort-literals-1;
@@ -1293,7 +1293,7 @@ Also finds the nart version of a non-atomic mt before returning it, if one exist
   "[Cyc] Return the subset of VARS that are not bound in BOUND-VARS."
   (let ((unbound (ordered-set-difference vars bound-vars :test #'equal)))
     (dolist (var vars)
-      (when (unreified-skolem-term-p var)
+      (when (unreified-skolem-term? var)
         (let ((unbound-p nil))
           (unless unbound-p
             (let ((found nil))
@@ -1307,7 +1307,7 @@ Also finds the nart version of a non-atomic mt before returning it, if one exist
     unbound))
 
 (defun most-constrained-literals (literals &optional (bound-vars nil)
-                                                     (var-p *var-p*))
+                                                     (var-p *var?*))
   "[Cyc] Return the subset of LITERALS with the fewest unbound variables."
   (let* ((ans (list (first literals)))
          (min (unbound-vars-score (literal-variables (first ans) var-p) bound-vars))
@@ -1475,7 +1475,7 @@ Also finds the nart version of a non-atomic mt before returning it, if one exist
 
 (defun left-rooted-score (literal literals &optional (depth 1))
   "[Cyc] Compute left-rooted score for LITERAL within LITERALS."
-  (unless (eq *ignore-musts-p* nil)
+  (unless (eq *ignore-musts?* nil)
     (unless (member literal literals :test #'equal)
       (error "~s is not an element of ~s" literal literals)))
   (let* ((symbols (literal-args literal))
@@ -1533,7 +1533,7 @@ Also finds the nart version of a non-atomic mt before returning it, if one exist
         (setf result (funcall result-key item))))
     result))
 
-(defun least-complex-literals (literals &optional (var-p *var-p*))
+(defun least-complex-literals (literals &optional (var-p *var?*))
   "[Cyc] Return the subset of LITERALS with the lowest EL complexity score."
   (if (singletonp literals)
       literals
@@ -1549,7 +1549,7 @@ Also finds the nart version of a non-atomic mt before returning it, if one exist
                (setf ans (list literal))))))
         (reverse ans))))
 
-(defun el-complexity-score (object &optional (var-p *var-p*) (factor 1))
+(defun el-complexity-score (object &optional (var-p *var?*) (factor 1))
   "[Cyc] Compute the EL complexity score of OBJECT."
   (cond
     ((null object) 0)
@@ -1606,9 +1606,9 @@ Also finds the nart version of a non-atomic mt before returning it, if one exist
         (ambiguous-p nil))
     (unless ambiguous-p
       (dolist (binding (all-bindings var *standardize-variables-memory*))
-        (when (ambiguous-p (simple-tree-find-p binding expression))
+        (when (ambiguous-p (simple-tree-find? binding expression))
           (when (or referenced-as-list
-                    (simple-tree-find-p var expression))
+                    (simple-tree-find? var expression))
             (setf ambiguous-p t)))
         (push binding referenced-as-list)))
     (values referenced-as-list ambiguous-p)))
@@ -1633,7 +1633,7 @@ Also finds the nart version of a non-atomic mt before returning it, if one exist
   "[Cyc] De-uniquify variables in EXPRESSION-1 with respect to EXPRESSION-2."
   (let ((blist (el-nununiquifying-blist-wrt expression-2 update-p force-p)))
     (when blist
-      (let ((*canonicalize-variables-p* nil))
+      (let ((*canonicalize-variables?* nil))
         (expression-nsublis-free-vars blist expression-1))))
   expression-1)
 
@@ -1659,14 +1659,14 @@ Also finds the nart version of a non-atomic mt before returning it, if one exist
         (free-vars nil)
         (closed-vars nil))
     (setf clause (el-nununiquify-vars-int clause t))
-    (when *canonicalize-variables-p*
+    (when *canonicalize-variables?*
       (let ((meta-blist nil)
             (old nil)
             (new nil)
             (count 0)
             (variables (if var-p
                            (clause-el-variables clause var-p)
-                           (clause-el-variables clause #'canon-var-p))))
+                           (clause-el-variables clause #'canon-var?))))
         (when variables
           (setf closed-vars (mapcar #'cdr *standardize-variables-memory*))
           (setf free-vars (fast-set-difference variables closed-vars))
@@ -1678,7 +1678,7 @@ Also finds the nart version of a non-atomic mt before returning it, if one exist
           (dolist (var variables)
             (cond
               ((assoc var blist)) ; already bound
-              ((unreified-skolem-term-p var)
+              ((unreified-skolem-term? var)
                (el-error 2 "~s treated as variable in rename-clause-vars" var)
                (setf new (first (last var)))
                (setf old (car (rassoc new *standardize-variables-memory*)))
@@ -1713,7 +1713,7 @@ Also finds the nart version of a non-atomic mt before returning it, if one exist
         (push (cdr binding) result)))
     (nreverse result)))
 
-(defun clause-el-variables (clause &optional (var-p #'el-var-p))
+(defun clause-el-variables (clause &optional (var-p #'el-var?))
   "[Cyc] Return the EL variables free in CLAUSE."
   (when (null (tree-find-if var-p clause))
     (return-from clause-el-variables nil))
@@ -1721,7 +1721,7 @@ Also finds the nart version of a non-atomic mt before returning it, if one exist
 
 (defun initialize-symbol-suffix-table (formula)
   "[Cyc] Assumes the EL variable namespace is bound."
-  (tree-funcall-if #'el-var-p #'initialize-suffix-table-for-var formula)
+  (tree-funcall-if #'el-var? #'initialize-suffix-table-for-var formula)
   nil)
 
 (defun initialize-suffix-table-for-var (el-var)
@@ -1765,8 +1765,8 @@ Also finds the nart version of a non-atomic mt before returning it, if one exist
 
 (defun canonicalize-clauses (clauses mt)
   "[Cyc] Canonicalize CLAUSES in MT."
-  (let ((*relevant-mt-function* (possibly-in-mt-determine-function mt))
-        (*mt* (possibly-in-mt-determine-mt mt)))
+  (let* ((*relevant-mt-function* (possibly-in-mt-determine-function mt))
+         (*mt* (possibly-in-mt-determine-mt mt)))
     (unless (cycl-truth-value-p clauses)
       (if (canon-fast-clauses-p clauses)
           (setf clauses (list clauses))
@@ -1788,9 +1788,9 @@ Also finds the nart version of a non-atomic mt before returning it, if one exist
 
 (defun canonicalize-query-clauses (clauses mt)
   "[Cyc] Canonicalize query CLAUSES in MT."
-  (let ((*mt* (update-inference-mt-relevance-mt mt))
-        (*relevant-mt-function* (update-inference-mt-relevance-function mt))
-        (*relevant-mts* (update-inference-mt-relevance-mt-list mt)))
+  (let* ((*mt* (update-inference-mt-relevance-mt mt))
+         (*relevant-mt-function* (update-inference-mt-relevance-function mt))
+         (*relevant-mts* (update-inference-mt-relevance-mt-list mt)))
     (unless (cycl-truth-value-p clauses)
       (setf clauses (canonicalize-meta-clauses clauses))
       (setf clauses (canonicalize-clauses-terms clauses))
@@ -1809,7 +1809,7 @@ Also finds the nart version of a non-atomic mt before returning it, if one exist
       (when (pos-atomic-cnf-p clause)
         (let ((lit (first (pos-lits clause))))
           (and (member (formula-operator lit) '(#$isa #$genls))
-               (ground-p lit #'el-var-p)
+               (ground? lit #'el-var?)
                (null (contains-subformula-p lit))))))))
 
 (defun lift-clauses-if-decontextualized (czer-clauses mt)
@@ -1822,7 +1822,7 @@ Also finds the nart version of a non-atomic mt before returning it, if one exist
 
 (defun psc-query-p (&optional (mt *mt*))
   "[Cyc] Return T if this is a PSC (problem-solving context) query."
-  (and (within-query-p)
+  (and (within-query?)
        ;; missing-larkc 32154: psc-mt-p or within-psc-p check;
        ;; determines if the current context is a problem-solving context
        (missing-larkc 32154)))
@@ -1834,21 +1834,21 @@ Also finds the nart version of a non-atomic mt before returning it, if one exist
 ;; (defun unique-arity-literal (literal) ...) -- active declareFunction, no body
 ;; (defun unique-list-structure-literal (literal) ...) -- active declareFunction, no body
 
-(defun old-last-resort-literal (literals &optional (candidates nil) (var-p *var-p*))
+(defun old-last-resort-literal (literals &optional (candidates nil) (var-p *var?*))
   "[Cyc] Last resort literal selection using old algorithm."
   (let ((literal (default-preference-lit literals)))
     (if literal
         literal
         (alphabetically-minimal-literal literals candidates var-p))))
 
-(defun alphabetically-minimal-literal (literals &optional (candidates nil) (var-p *var-p*))
+(defun alphabetically-minimal-literal (literals &optional (candidates nil) (var-p *var?*))
   "[Cyc] Return the alphabetically minimal literal."
   (if (singletonp literals)
       (first literals)
       (new-alphabetically-minimal-literal-int literals candidates var-p)))
 
 (defun new-alphabetically-minimal-literal-int (literals &optional (candidates literals)
-                                                                   (var-p *var-p*))
+                                                                   (var-p *var?*))
   "[Cyc] Internal version of alphabetically-minimal-literal."
   (let* ((ans (list (first literals)))
          (ans-string (str (formula-non-var-symbols (first ans) var-p))))
@@ -1890,7 +1890,7 @@ Also finds the nart version of a non-atomic mt before returning it, if one exist
           (t
            (new-alphabetically-minimal-literal-int-2 (default-lit-sort literals) var-p)))))))
 
-(defun new-alphabetically-minimal-literal-int-2 (literals &optional (var-p *var-p*))
+(defun new-alphabetically-minimal-literal-int-2 (literals &optional (var-p *var?*))
   "[Cyc] Second internal version: final tiebreak."
   (if (tree-find-if var-p literals)
       (new-alphabetically-minimal-literal-int literals literals #'false)
@@ -1924,16 +1924,16 @@ Also finds the nart version of a non-atomic mt before returning it, if one exist
             (missing-larkc 30868))
          t))
     ((nart-p atom2) nil)
-    ((el-var-p atom1)
-     (if (el-var-p atom2)
+    ((el-var? atom1)
+     (if (el-var? atom2)
          (string-lessp (symbol-name atom1) (symbol-name atom2))
          t))
-    ((el-var-p atom2) nil)
-    ((kb-var-p atom1)
-     (if (kb-var-p atom2)
+    ((el-var? atom2) nil)
+    ((kb-var? atom1)
+     (if (kb-var? atom2)
          (< (variable-id atom1) (variable-id atom2))
          t))
-    ((kb-var-p atom1) nil)
+    ((kb-var? atom1) nil)
     ((symbolp atom1)
      (if (symbolp atom2)
          (string-lessp (symbol-name atom1) (symbol-name atom2))
@@ -1959,8 +1959,8 @@ Also finds the nart version of a non-atomic mt before returning it, if one exist
 
 (defun old-commutative-conses-in-order-p (cons1 cons2)
   "[Cyc] Old commutative cons ordering predicate."
-  (let ((var-num1 (tree-count-if #'el-var-p cons1))
-        (var-num2 (tree-count-if #'el-var-p cons2)))
+  (let ((var-num1 (tree-count-if #'el-var? cons1))
+        (var-num2 (tree-count-if #'el-var? cons2)))
     (cond
       ((< var-num1 var-num2) t)
       ((> var-num1 var-num2) nil)

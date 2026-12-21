@@ -46,7 +46,7 @@ and permission notice:
 (defun nart-lookup (nart-hl-formula)
   "[Cyc] Return the NART implementing NART-HL-FORMULA, or NIL if none is present.
 No substitutions for sub-NARTs are performed."
-  (if (and (not *bootstrapping-kb*)
+  (if (and (not *bootstrapping-kb?*)
            (or (not (reifiable-functor? (nat-functor nart-hl-formula)))
                (not (fully-bound-p nart-hl-formula))))
       nil

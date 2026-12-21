@@ -134,8 +134,8 @@ and permission notice:
 ;; Taken from kb-mapping-utilities, some-pred-value-in-relelvant-mts
 (defmacro possibly-in-mt ((mt) &body body)
   (once-only (mt)
-    `(let ((*relevant-mt-function* (possibly-in-mt-determine-function ,mt))
-           (*mt* (possibly-in-mt-determine-mt ,mt)))
+    `(let* ((*relevant-mt-function* (possibly-in-mt-determine-function ,mt))
+            (*mt* (possibly-in-mt-determine-mt ,mt)))
        ,@body)))
 
 
@@ -151,8 +151,8 @@ and permission notice:
 ;; Taken from many uses in kb-mapping, and inlined
 (defmacro possibly-with-just-mt ((mt) &body body)
   (once-only (mt)
-    `(let ((*relevant-mt-function* (if ,mt #'relevant-mt-is-eq *relevant-mt-function*))
-           (*mt* (if ,mt ,mt *mt*)))
+    `(let* ((*relevant-mt-function* (if ,mt #'relevant-mt-is-eq *relevant-mt-function*))
+            (*mt* (if ,mt ,mt *mt*)))
        ,@body)))
 
 (defun with-inference-mt-relevance-validate (mt)
@@ -234,9 +234,9 @@ and permission notice:
   "[Cyc] BODY evaluated with the same relevance used for inferences in MT. This is like WITH-GENL-MTS, except it is special-cased to WITH-ALL-MTS when the MT is #$EverythingPSC, WITH-ANY-MT when the MT is #$InferencePSC. Also, WITH-INFERENCE-MT-RELEVANCE errors if passed NIL for an MT."
   ;; TODO - verify that the docstring matches the functionality of these helper calls
   `(let ((mt-var (with-inference-mt-relevance-validate ,mt)))
-     (let ((*mt* (update-inference-mt-relevance-mt mt-var))
-           (*relevant-mt-function* (update-inference-mt-relevance-function mt-var))
-           (*relevant-mts* (update-inference-mt-relevance-mt-list mt-var)))
+     (let* ((*mt* (update-inference-mt-relevance-mt mt-var))
+            (*relevant-mt-function* (update-inference-mt-relevance-function mt-var))
+            (*relevant-mts* (update-inference-mt-relevance-mt-list mt-var)))
        ,@body)
      ))
 

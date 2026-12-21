@@ -50,7 +50,7 @@ and permission notice:
 (deflexical *clause-struc-free-list* nil
     "[Cyc] Free list for CLAUSE-STRUC objects.")
 
-(deflexical *clause-struc-free-lock* (bt:make-lock "CLAUSE-STRUC resource lock")
+(deflexical *clause-struc-free-lock* (bt:make-recursive-lock "CLAUSE-STRUC resource lock")
     "[Cyc] Lock for CLAUSE-STRUC object free list.")
 
 (defun make-static-clause-struc ()

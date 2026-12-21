@@ -58,3 +58,11 @@ and permission notice:
   (initialize-kb-object-hl-store-cache *nart-index-manager*
                                        "nat-indices"
                                        "nat-indices-index"))
+
+;; [Clyc] Stripped in LarKC; modelled on the constant index manager.
+(defun reset-nart-index (nart new-index)
+  (register-kb-object-content *nart-index-manager* (n-id nart) new-index)
+  nart)
+
+(defun nart-index (nart)
+  (lookup-kb-object-content *nart-index-manager* (n-id nart)))

@@ -93,7 +93,7 @@ Returns the value retrieved under the KEY or NOT-FOUDN if not present."
            (let ((value (file-vector-reference-referenced-object datum)))
              (when (and (cache-strategy-p cache-strategy)
                         (file-vector-reference-present-pristine? datum))
-               (bt:with-lock-held (*file-vector-backed-map-read-lock*)
+               (bt:with-recursive-lock-held (*file-vector-backed-map-read-lock*)
                  (cache-strategy-note-cache-hit cache-strategy)
                  (cache-strategy-note-reference cache-strategy key)))
              value))
@@ -103,7 +103,7 @@ Returns the value retrieved under the KEY or NOT-FOUDN if not present."
           ((file-vector-reference-swapped-out? datum)
            (let* ((index (file-vector-reference-index datum))
                   (data-stream (get-file-vector-data-stream file-vector))
-                  (payload (bt:with-lock-held (*file-vector-backed-map-read-lock*)
+                  (payload (bt:with-recursive-lock-held (*file-vector-backed-map-read-lock*)
                              (position-file-vector file-vector index)
                              (file-vector-backed-map-read-value data-stream))))
              (set-file-vector-reference-referenced-object datum payload)
@@ -158,7 +158,7 @@ Returns :MUTATED if the entry was a file-vector reference, NIL otherwise."
         (map-remove map key))
     (if (and is-file-vector-reference
              (missing-larkc 31228))
-        (bt:with-lock-held (*file-vector-backed-map-read-lock*)
+        (bt:with-recursive-lock-held (*file-vector-backed-map-read-lock*)
           (missing-larkc 31248)))
     deleted-p))
 
@@ -185,6 +185,10 @@ Returns :MUTATED if the entry was a file-vector reference, NIL otherwise."
     (if (fvector-ref-valid-index-p index)
         (new-file-vector-reference index)
         (new-file-vector-reference-w/-payload index (cfasl-input stream)))))
+
+;; [Clyc] The input function was never registered for its opcode.
+(register-cfasl-input-function *cfasl-opcode-fvector-reference*
+                               'cfasl-input-file-vector-reference)
 
 (defun new-file-vector-reference-w/-payload (index payload)
   (let ((ref (new-file-vector-reference index)))

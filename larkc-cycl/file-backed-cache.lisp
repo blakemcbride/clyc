@@ -36,7 +36,7 @@ and permission notice:
 
 (in-package :clyc)
 
-(deflexical *fbc-reset-lock* (bt:make-lock "fbc-reset-lock")
+(deflexical *fbc-reset-lock* (bt:make-recursive-lock "fbc-reset-lock")
   "[Cyc] Lock used to ensure resets of file backed caches are done atomically.")
 
 (deflexical *file-backed-cache-base-path* "data/caches/"

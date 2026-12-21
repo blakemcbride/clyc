@@ -133,9 +133,9 @@ and permission notice:
        (some-all-spec-preds-and-inverses predicate
                                          'some-transitive-via-arg-assertion?)))
     ((mt-union-naut-p mt-info)
-     (let ((*relevant-mt-function* 'relevant-mt-is-genl-mt-of-list-member)
-           ;; missing-larkc 12318 likely extracts the mt-list from the MtUnionFn naut
-           (*relevant-mts* (missing-larkc 12318)))
+     (let* ((*relevant-mt-function* 'relevant-mt-is-genl-mt-of-list-member)
+            ;; missing-larkc 12318 likely extracts the mt-list from the MtUnionFn naut
+            (*relevant-mts* (missing-larkc 12318)))
        (some-all-spec-preds-and-inverses predicate
                                          'some-transitive-via-arg-assertion?)))
     (t
@@ -161,9 +161,9 @@ and permission notice:
        (some-all-spec-preds-and-inverses predicate
                                          'some-conservative-via-arg-assertion?)))
     ((mt-union-naut-p mt-info)
-     (let ((*relevant-mt-function* 'relevant-mt-is-genl-mt-of-list-member)
-           ;; missing-larkc 12319 likely extracts the mt-list from the MtUnionFn naut
-           (*relevant-mts* (missing-larkc 12319)))
+     (let* ((*relevant-mt-function* 'relevant-mt-is-genl-mt-of-list-member)
+            ;; missing-larkc 12319 likely extracts the mt-list from the MtUnionFn naut
+            (*relevant-mts* (missing-larkc 12319)))
        (some-all-spec-preds-and-inverses predicate
                                          'some-conservative-via-arg-assertion?)))
     (t
@@ -215,28 +215,28 @@ and permission notice:
           (node-and-predicate-mode nil))
       (let ((*sbhl-space* (get-sbhl-marking-space)))
         (let ((tv-var nil))
-          (let ((*sbhl-tv* (or tv-var (get-sbhl-true-tv)))
-                (*relevant-sbhl-tv-function*
-                  (if tv-var
-                      'relevant-sbhl-tv-is-general-tv
-                      *relevant-sbhl-tv-function*)))
+          (let* ((*sbhl-tv* (or tv-var (get-sbhl-true-tv)))
+                 (*relevant-sbhl-tv-function*
+                   (if tv-var
+                       'relevant-sbhl-tv-is-general-tv
+                       *relevant-sbhl-tv-function*)))
             (when tv-var
               (sbhl-check-type tv-var sbhl-true-tv-p))
-            (let ((*sbhl-search-module* (get-sbhl-module #$genlPreds))
-                  (*sbhl-search-module-type*
-                    (get-sbhl-module-type (get-sbhl-module #$genlPreds)))
-                  (*sbhl-add-node-to-result-test*
-                    (get-sbhl-add-node-to-result-test (get-sbhl-module #$genlPreds)))
-                  (*genl-inverse-mode-p* nil)
-                  (*sbhl-module* (get-sbhl-module #$genlPreds)))
+            (let* ((*sbhl-search-module* (get-sbhl-module #$genlPreds))
+                   (*sbhl-search-module-type*
+                     (get-sbhl-module-type (get-sbhl-module #$genlPreds)))
+                   (*sbhl-add-node-to-result-test*
+                     (get-sbhl-add-node-to-result-test (get-sbhl-module #$genlPreds)))
+                   (*genl-inverse-mode-p* nil)
+                   (*sbhl-module* (get-sbhl-module #$genlPreds)))
               (if (or (suspend-sbhl-type-checking?)
                       (apply-sbhl-module-type-test pred (get-sbhl-module)))
-                  (let ((*sbhl-search-direction* (get-sbhl-backward-search-direction))
-                        (*sbhl-link-direction*
-                          (sbhl-search-direction-to-link-direction
-                           (get-sbhl-backward-search-direction)
-                           (get-sbhl-module #$genlPreds)))
-                        (*genl-inverse-mode-p* nil))
+                  (let* ((*sbhl-search-direction* (get-sbhl-backward-search-direction))
+                         (*sbhl-link-direction*
+                           (sbhl-search-direction-to-link-direction
+                            (get-sbhl-backward-search-direction)
+                            (get-sbhl-module #$genlPreds)))
+                         (*genl-inverse-mode-p* nil))
                     (sbhl-mark-node-marked node-var)
                     (setf node-and-predicate-mode
                           (list pred (genl-inverse-mode-p)))
@@ -255,11 +255,11 @@ and permission notice:
                                     (get-sbhl-accessible-modules
                                      (get-sbhl-module #$genlPreds))
                                     found?)
-                              (let ((*sbhl-module* module-var)
-                                    (*genl-inverse-mode-p*
-                                      (if (flip-genl-inverse-mode?)
-                                          (not *genl-inverse-mode-p*)
-                                          *genl-inverse-mode-p*)))
+                              (let* ((*sbhl-module* module-var)
+                                     (*genl-inverse-mode-p*
+                                       (if (flip-genl-inverse-mode?)
+                                           (not *genl-inverse-mode-p*)
+                                           *genl-inverse-mode-p*)))
                                 (let ((node (naut-to-nart node-var-27)))
                                   (if (sbhl-node-object-p node)
                                       (let ((d-link (get-sbhl-graph-link

@@ -406,10 +406,10 @@ and permission notice:
 
 (defmacro noting-percent-progress ((note) &body body)
   ;; from utilities_macros.java, list217
-  `(let ((*last-percent-progress-index* 0)
-         (*last-percent-progress-prediction* nil)
-         (*within-noting-percent-progress* t)
-         (*percent-progress-start-time* (get-universal-time)))
+  `(let* ((*last-percent-progress-index* 0)
+          (*last-percent-progress-prediction* nil)
+          (*within-noting-percent-progress* t)
+          (*percent-progress-start-time* (get-universal-time)))
     (noting-percent-progress-preamble ,note)
     ,@body
     (noting-percent-progress-postamble)))
@@ -515,6 +515,7 @@ and permission notice:
 (defparameter *progress-note* "")
 (defparameter *progress-start-time* (get-universal-time))
 (defparameter *progress-total* 1)
+(defparameter *progress-sofar* 0)
 (defparameter *progress-so-far* 0)
 
 ;; [Clyc] Java name is PROGRESS-CDOLIST; renamed to PROGRESS-DOLIST for CL convention

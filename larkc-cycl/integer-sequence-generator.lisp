@@ -50,7 +50,7 @@ and permission notice:
 
 (defun new-integer-sequence-generator (&optional (start 0) limit (delta 1))
   (must-not (zerop delta) "DELTA must not be zero")
-  (make-integer-sequence-generator :lock (bt:make-lock "ISG")
+  (make-integer-sequence-generator :lock (bt:make-recursive-lock "ISG")
                                    :current start
                                    :start start
                                    :limit limit
@@ -58,7 +58,7 @@ and permission notice:
 
 (defun integer-sequence-generator-reset (isg)
   "[Cyc] Reset an Integer Sequence Generator to its original state."
-  (bt:with-lock-held ((isg-lock isg))
+  (bt:with-recursive-lock-held ((isg-lock isg))
     (setf (isg-current isg) (isg-start isg)))
   isg)
 

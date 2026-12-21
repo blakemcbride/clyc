@@ -100,10 +100,10 @@ and permission notice:
   (visit-defstruct-object-lock object visitor-fn))
 
 (defun visit-defstruct-object-lock (lock visitor-fn)
-  (funcall visitor-fn lock :begin 'bt:make-lock 1)
+  (funcall visitor-fn lock :begin 'bt:make-recursive-lock 1)
   ;; TODO - bordeaux-threads doesn't expose accessing the name?
   (funcall visitor-fn lock :slot :name #+sbcl (sb-thread:mutex-name lock))
-  (funcall visitor-fn lock :end 'bt:make-lock 1)
+  (funcall visitor-fn lock :end 'bt:make-recursive-lock 1)
   lock)
 
 (defstruct process-wrapper

@@ -148,12 +148,12 @@ and permission notice:
     result))
 
 (defun handle-gaf-after-adding (function argument assertion)
-  (bt:with-lock-held (*hl-lock*)
+  (bt:with-recursive-lock-held (*hl-lock*)
     (funcall function argument assertion))
   nil)
 
 (defun handle-gaf-after-removing (function argument assertion)
-  (bt:with-lock-held (*hl-lock*)
+  (bt:with-recursive-lock-held (*hl-lock*)
     (funcall function argument assertion))
   nil)
 

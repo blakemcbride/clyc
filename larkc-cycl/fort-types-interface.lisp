@@ -47,12 +47,12 @@ and permission notice:
 (defun fort-has-type? (fort type &optional mt)
   (when (fort-p fort)
     ;; TODO - this is very obviously a macro expansion that encompasses these bindings
-    (let ((*mt* (update-inference-mt-relevance-mt mt))
-          (*relevant-mt-function* (update-inference-mt-relevance-function mt))
-          (*relevant-mts* (update-inference-mt-relevance-mt-list mt))
-          (*sbhl-justification-search-p* nil)
-          (*sbhl-apply-unwind-function-p* nil)
-          (*suspend-sbhl-cache-use?* nil))
+    (let* ((*mt* (update-inference-mt-relevance-mt mt))
+           (*relevant-mt-function* (update-inference-mt-relevance-function mt))
+           (*relevant-mts* (update-inference-mt-relevance-mt-list mt))
+           (*sbhl-justification-search-p* nil)
+           (*sbhl-apply-unwind-function-p* nil)
+           (*suspend-sbhl-cache-use?* nil))
       (sbhl-predicate-relation-p (get-sbhl-module #$isa) fort type mt))))
 
 (defun isa-quantifier? (term &optional mt)
