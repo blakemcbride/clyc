@@ -221,7 +221,7 @@ or NIL if it couldn't canonicalize."
         (if (and (ist-sentence-p asent)
                  ;; missing-larkc 30478: likely (chlmt-p (ist-sentence-mt asent)) or similar
                  ;; extracts the MT from the IST sentence and checks if it's a closed HLMT
-                 (chlmt-p (missing-larkc 30478)))
+                 (chlmt-p (sentence-arg1 asent))) ; [Clyc] was stripped (30478): the #$ist's microtheory
             (incf ist-count)
             (incf non-ist-count)))
       (dolist (asent (pos-lits clause))
@@ -232,7 +232,7 @@ or NIL if it couldn't canonicalize."
         (if (and (ist-sentence-p asent)
                  ;; missing-larkc 30479: same pattern as 30478 above — extract MT from IST
                  ;; and check if it is a closed HLMT
-                 (chlmt-p (missing-larkc 30479)))
+                 (chlmt-p (sentence-arg1 asent))) ; [Clyc] was stripped (30479): the #$ist's microtheory
             (incf ist-count)
             (incf non-ist-count))))
     (when (and (>= ist-count 1) (= non-ist-count 0))
@@ -748,9 +748,9 @@ Also finds the nart version of a non-atomic mt before returning it, if one exist
     ((naut-p term)
      (canonicalize-nat-commutative-terms term))
     ((el-relation-expression-p term)
-     ;; missing-larkc 31059: canonicalize-relation-commutative-terms;
-     ;; sorts commutative arguments within a relation expression
-     (missing-larkc 31059))
+     ;; [Clyc] Was stripped (31059). The literal version does the same job
+     ;; for a relation expression that is an argument.
+     (canonicalize-literal-commutative-terms term))
     (t term)))
 
 ;; (defun unary-function-commutes-with-its-argument-p (function) ...) -- active declareFunction, no body

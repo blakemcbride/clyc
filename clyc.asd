@@ -498,6 +498,8 @@ and permission notice:
                                      (:file "inference/modules/removal/removal-modules-natfunction")
                                      ;; MISSING-LARKC (:file "inference.modules.removal.removal-modules-formula-arg-n")
                                      (:file "inference/modules/removal/removal-modules-equals") ;; [Clyc] new; missing in LarKC
+                                     ;; [Clyc] new file: modules for predicates whose module files are MISSING-LARKC
+                                     (:file "inference/modules/removal/removal-modules-clyc-core")
                                      (:file "inference/modules/removal/removal-modules-evaluate") ;; [Clyc] new; missing in LarKC
                                      (:file "inference/modules/removal/removal-modules-different")
                                      (:file "inference/modules/removal/removal-modules-genlmt") ;; [Clyc] new; missing in LarKC

@@ -1456,9 +1456,25 @@ and permission notice:
           (when (eq inference (problem-link-supported-inference dependent-link))
             (return-from problem-irrelevant-to-inference? nil))
           (let ((supported-problem (problem-link-supported-problem dependent-link)))
-            (when (problem-relevant-to-inference? supported-problem inference)
+            (when (or (problem-relevant-to-inference? supported-problem inference)
+                      (problem-relevant-via-join-ordered-link? supported-problem inference))
               (return-from problem-irrelevant-to-inference? nil))))))
   t)
+
+;; [Clyc] NEW. The non-focal problem of a join-ordered link is never itself
+;; marked relevant in this port (its side of the link stays closed), so a
+;; restricted copy of it, which hangs under it by a restriction link, was
+;; judged irrelevant as soon as it had one proof, and the rest of its answers
+;; were never fetched: (#$and (#$isa ?X #$GasGiant) (#$isa ?X ?C)) gave one ?C
+;; for each ?X. ASSUMPTION: the original marks the non-focal problem relevant
+;; somewhere that is stripped; here it counts as relevant while the problem
+;; its join-ordered link supports is.
+(defun problem-relevant-via-join-ordered-link? (problem inference)
+  (do-set (link (problem-dependent-links problem))
+    (when (and (join-ordered-link-p link)
+               (problem-relevant-to-inference? (problem-link-supported-problem link) inference))
+      (return-from problem-relevant-via-join-ordered-link? t)))
+  nil)
 
 (defun maybe-make-problem-irrelevant-to-inference (inference problem)
   "[Cyc] Unless PROBLEM is already irrelevant to INFERENCE, notes that PROBLEM is now irrelevant to INFERENCE. Then propagates the irrelevance."

@@ -278,11 +278,13 @@ This could happen for example when SENTENCE is a conjunction.
        (dolist (clause v-clauses)
          (cond
            ((distributing-meta-proposition-clause? clause)
-            ;; missing-larkc 9628 likely calls express-as-distributed-meta-proposition
-            (setf result (nconc (missing-larkc 9628) result)))
+            ;; [Clyc] NOT RECONSTRUCTED (9628, 9630): a meta-proposition
+            ;; clause is not rewritten. Its sentence argument stays an EL
+            ;; sentence, which is what the removal modules for #$ist,
+            ;; #$knownSentence and the like take.
+            (push clause result))
            ((meta-proposition-clause? clause)
-            ;; missing-larkc 9630 likely calls express-as-meta-proposition
-            (push (missing-larkc 9630) result))
+            (push clause result))
            (t
             (push clause result))))
        (nreverse result)))))
@@ -342,12 +344,10 @@ a sentential relation, i.e. a sentence, not a function term."
              ;; has a sentence among its arguments, as opposed to a function term.
              (literal-has-sentence-arg? literal))
     (or (distributing-meta-pred? (literal-arg0 literal))
-        ;; missing-larkc 9612 likely tests for a non-distributing-meta-pred
-        ;; that can be distributed over in special cases
-        (missing-larkc 9612)
-        (and *distribute-meta-over-common-el?*
-             ;; missing-larkc 9642 likely tests meta-args-have-common-el-sentences?
-             (missing-larkc 9642)))))
+        ;; [Clyc] NOT RECONSTRUCTED (9612, 9642): the two special cases in
+        ;; which a meta-literal is distributed although its predicate is not
+        ;; a distributing one. Neither is applied.
+        nil)))
 
 ;; (defun distributing-meta-mt-literal? (literal) ...) -- no body, commented declareFunction
 ;; (defun meta-mt-literal? (literal) ...) -- no body, commented declareFunction

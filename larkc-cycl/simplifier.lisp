@@ -223,9 +223,13 @@ Assumes that the EL variable namespace is bound."
                         (make-binary-formula (sentence-arg0 sentence) antecedent consequent)
                         var?)))))
       ((el-exception-p sentence)
-       (setf result (missing-larkc 10684))) ;; likely simplify-exception
+       (setf result sentence)) ; [Clyc] NOT RECONSTRUCTED (10684): an exception is left as it is
       ((el-universal-p sentence)
-       (setf result (missing-larkc 10683))) ;; likely simplify-cycl-universal
+       ;; [Clyc] was stripped (10683); written after the existential branch below
+       (setf result (make-regularly-quantified-sentence
+                     (sentence-quantifier sentence)
+                     (quantified-var sentence)
+                     (simplify-cycl-sentence-int (quantified-sub-sentence sentence)))))
       ((el-existential-p sentence)
        (setf result (simplify-cycl-existential
                      (make-regularly-quantified-sentence
@@ -233,24 +237,24 @@ Assumes that the EL variable namespace is bound."
                       (quantified-var sentence)
                       (simplify-cycl-sentence-int (quantified-sub-sentence sentence))))))
       ((el-bounded-existential-p sentence)
-       (setf result (missing-larkc 30589))) ;; likely simplify bounded existential
+       (setf result sentence)) ; [Clyc] NOT RECONSTRUCTED (30589): left as it is
       ((atomic-sentence? sentence)
        (setf result (simplify-cycl-literal sentence var?)))
       ((not *simplify-using-semantics?*))
       ((formula-denoting-function? sentence)
-       (setf result (missing-larkc 10679))) ;; likely simplify-cycl-relation for denoting function
+       (setf result sentence)) ; [Clyc] NOT RECONSTRUCTED (10679): left as it is
       ((unreified-skolem-term? sentence)
-       (setf result (missing-larkc 10680))) ;; likely simplify-cycl-relation for skolem term
+       (setf result sentence)) ; [Clyc] NOT RECONSTRUCTED (10680): left as it is
       ((relation-expression? sentence)
-       (when *within-wff?*
-         (missing-larkc 8072)) ;; likely note-wff-violation
+       ;; [Clyc] NOT RECONSTRUCTED (8072, 10681): a relation expression used as
+       ;; a sentence is left as it is.
        (multiple-value-bind (simplified-sentence changed?)
-           (missing-larkc 10681) ;; likely simplify-cycl-relation
+           (values sentence nil)
          (if changed?
              (setf result (simplify-cycl-sentence-int simplified-sentence))
              (setf result simplified-sentence))))
       (*within-wff?*
-       (missing-larkc 8073))) ;; likely note-wff-violation
+       nil)) ; [Clyc] the stripped call (8073) noted a violation
     result))
 
 ;; (defun simplify-true-sentence (sentence &optional var?) ...) -- no body, commented declareFunction
@@ -269,18 +273,19 @@ Assumes that the EL variable namespace is bound."
     ((fast-cycl-quoted-term-p literal)
      literal)
     ((true-sentence? literal)
-     (missing-larkc 10695)) ;; likely simplify-true-sentence
+     ;; [Clyc] was stripped (10695): (#$trueSentence S) simplifies to S
+     (simplify-cycl-sentence-int (sentence-arg1 literal) var-func))
     (*recanonicalizing?*
      literal)
     (t
      (when (ist-sentence-p literal)
-       (let ((result (missing-larkc 10685))) ;; likely simplify-ist-sentence
+       (let ((result literal)) ; [Clyc] NOT RECONSTRUCTED (10685): an #$ist literal is left as it is
          (unless (equal result literal)
            (return-from simplify-cycl-literal (simplify-cycl-sentence result)))))
      (when (not *simplify-literal?*)
        (return-from simplify-cycl-literal literal))
      (when (kappa-asent-p literal)
-       (let ((result (missing-larkc 10687))) ;; likely simplify-kappa-asent
+       (let ((result literal)) ; [Clyc] NOT RECONSTRUCTED (10687): left as it is
          (unless (equal result literal)
            (return-from simplify-cycl-literal (simplify-cycl-sentence result)))))
      (simplify-cycl-literal-int literal var-func))))
@@ -320,7 +325,7 @@ Assumes that the EL variable namespace is bound."
         (incf arg)
         (when (el-relation-expression? v-term)
           (let ((reln (formula-arg0 v-term)))
-            (when (missing-larkc 10668) ;; likely distributes-out-of-arg?
+            (when nil ; [Clyc] NOT RECONSTRUCTED (10668): nothing is distributed out of an argument
               (let ((literals nil)
                     (sentence nil))
                 (dolist (sub-arg (formula-args v-term))
@@ -335,7 +340,9 @@ Assumes that the EL variable namespace is bound."
 (defun simplify-cycl-literal-terms (literal &optional (var? #'cyc-var?))
   "[Cyc]"
   (if (mt-designating-literal? literal)
-      (missing-larkc 10688) ;; likely simplify-mt-literal-terms
+      ;; [Clyc] NOT RECONSTRUCTED (10688): the special treatment of the
+      ;; microtheory argument is skipped and the terms are simplified as usual.
+      (simplify-cycl-literal-terms-int literal var?)
       (simplify-cycl-literal-terms-int literal var?)))
 
 ;; (defun simplify-mt-literal-terms (literal var?) ...) -- no body, commented declareFunction
@@ -355,7 +362,7 @@ Assumes that the EL variable namespace is bound."
                                                   (arg-permits-generic-arg-variables? pred argnum mt))))
         (let* ((sentence-arg? (sentence-arg? pred argnum mt))
                (mal-true-sentence-arg? (and sentence-arg?
-                                            (not (missing-larkc 8825)) ;; likely wff check
+                                            t ; [Clyc] the stripped test (8825) is taken as passing
                                             (true-sentence? v-term))))
           (cond
             (mal-true-sentence-arg?
@@ -386,7 +393,7 @@ Assumes that the EL variable namespace is bound."
        (dolist (subterm terms)
          (let* ((sentence-arg? (sentence-arg? functor arg *mt*))
                 (mal-true-sentence-arg? (and sentence-arg?
-                                             (not (missing-larkc 8826)) ;; likely wff check
+                                             t ; [Clyc] the stripped test (8826) is taken as passing
                                              (true-sentence? subterm))))
            (cond
              (mal-true-sentence-arg?

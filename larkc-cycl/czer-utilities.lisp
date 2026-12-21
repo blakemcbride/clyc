@@ -481,9 +481,9 @@ if it's different from MT."
 @return 1 mt; MT, unless SENTENCE is an #$ist sentence, in which case the
 innermost mt specified by #$ist is returned, and MT is ignored."
   (if (and (ist-sentence-p sentence)
-           ;; missing-larkc 12254 likely validates the ist mt argument
-           ;; (e.g. hlmt-p or valid-mt?), checking that the mt in the ist is well-formed
-           (missing-larkc 12254))
+           ;; [Clyc] Was stripped (12254). The wrapper comes off only when it
+           ;; names a microtheory; with a variable it stays a literal.
+           (hlmt-p (sentence-arg1 sentence)))
       (unwrap-if-ist-recursive (sentence-arg2 sentence) (sentence-arg1 sentence))
       (values sentence mt)))
 

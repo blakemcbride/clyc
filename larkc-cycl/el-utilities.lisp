@@ -1240,11 +1240,16 @@ Returns NIL if LITERAL is negative or is not an EL formula."
   (ist-of-atomic-sentence-int sentence nil))
 
 (defun ist-of-atomic-sentence-int (sentence pred)
-  (declare (ignore pred))
+  ;; [Clyc] Body was stripped (30501); written from the docstring of the caller.
+  ;; With PRED, the atomic sentence must also have that predicate.
   (when (ist-sentence-p sentence)
-    (missing-larkc 30501)
-    ;; more body in the .java file if we're going to try to fill it in
-    ))
+    (let ((subsentence (sentence-arg2 sentence)))
+      (if (ist-sentence-p subsentence)
+          (ist-of-atomic-sentence-int subsentence pred)
+          (and (atomic-sentence? subsentence)
+               (or (null pred)
+                   (eq pred (sentence-arg0 subsentence)))
+               t)))))
 
 (defun ist-sentence-with-chlmt-p (sentence)
   (and (ist-sentence-p sentence)

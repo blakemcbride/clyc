@@ -131,14 +131,11 @@ and permission notice:
   (destructuring-bind (mt asent) contextualized-asent
     (cond ((and (ist-of-atomic-sentence-p asent)
                 (fully-bound-p
-                 ;; Likely extracts the mt from an ist sentence — missing-larkc 30489
-                 (missing-larkc 30489)))
+                 (sentence-arg1 asent))) ; [Clyc] was stripped (30489)
            (let ((subsentence
-                   ;; Likely extracts the subsentence from an ist sentence — missing-larkc 30512
-                   (missing-larkc 30512))
+                   (sentence-arg2 asent)) ; [Clyc] was stripped (30512)
                  (sub-mt
-                   ;; Likely extracts the mt from an ist sentence — missing-larkc 30490
-                   (missing-larkc 30490)))
+                   (sentence-arg1 asent))) ; [Clyc] was stripped (30490)
              (convert-to-hl-contextualized-asent subsentence sub-mt)))
           ((true-sentence-of-atomic-sentence-p asent)
            (let ((subsentence (sentence-arg1 asent)))

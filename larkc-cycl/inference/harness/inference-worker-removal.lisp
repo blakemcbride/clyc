@@ -386,8 +386,7 @@ REMOVAL-LINK's unique supporting problem."
         ((eq func 'removal-nat-formula-expand)
          (removal-nat-formula-expand asent sense))
         ((eq func 'removal-nat-function-lookup-expand)
-         ;; Likely expands NAT function lookups
-         (missing-larkc 32771))
+         (removal-nat-function-lookup-expand asent sense)) ; [Clyc] was stripped (32771)
         ((eq func 'removal-nat-lookup-expand)
          (removal-nat-lookup-expand asent sense))
         ((eq func 'removal-reflexive-on-expand)
