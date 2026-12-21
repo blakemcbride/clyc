@@ -598,8 +598,7 @@ seconds and forcefully aborts it instead."
   (let ((max-number (inference-max-number inference)))
     (when max-number
       (let ((number
-              ;; Likely retrieves the number of answers found so far
-              (missing-larkc 35772)))
+              (inference-answer-count inference))) ; [Clyc] was stripped (35772)
         (when (>= number max-number)
           (return-from inference-max-number-reached? t)))))
   nil)

@@ -215,13 +215,13 @@ TRUTH indicates the truth of asent, either :TRUE or :FALSE.
                                   (copy-tree v-bindings)
                                   (copy-tree supports)
                                   #'equal))
+  ;; [Clyc] Both calls here were stripped (31658, 31657): the count of answers
+  ;; so far, and the throw that ends the ask. REMOVAL-ASK-EXPAND catches the
+  ;; tag and takes the thrown value as the halt reason.
   (when (and *removal-ask-max-number*
-             ;; missing-larkc 31658 likely returns the current answer count from
-             ;; *removal-ask-answers*, used to check if we've reached the max
-             (>= (missing-larkc 31658)
-                  *removal-ask-max-number*))
-    ;; missing-larkc 31657 likely signals :removal-ask-done to halt the ask loop
-    (missing-larkc 31657))
+             (>= (hash-table-count *removal-ask-answers*)
+                 *removal-ask-max-number*))
+    (throw :removal-ask-done :max-number))
   nil)
 
 (defun removal-ask-int (asent truth &optional query-properties)
