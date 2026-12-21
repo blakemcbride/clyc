@@ -118,20 +118,41 @@ NOTE: Returns true iff OBJECT actually is an HLMT."
 (defun possibly-hlmt-naut-p (object)
   (when (possibly-naut-p object)
     (let ((functor (naut-functor object)))
-      (or (missing-larkc 12260)
+      ;; [Clyc] the two stripped tests (12260, 12249)
+      (or (eq functor *mt-space-function*)
           (mt-union-function-p functor)
-          (missing-larkc 12249)))))
+          (mt-dimension-function-p functor)))))
+
+;; [Clyc] Helpers for the stripped dimension code below: the kind of HLMT
+;; dimension a term is, and the test for a dimension function.
+(defun mt-dimension-function-p (object)
+  (and (or (member object *mt-dimension-functions*)
+           (member object *temporal-dimension-functions*))
+       t))
+
+(defun mt-dimension-naut-p (object)
+  (and (possibly-naut-p object)
+       (mt-dimension-function-p (naut-functor object))))
+
+(defun hlmt-dimension-type (object)
+  "One of :MONAD, :TIME or :UNKNOWN for a term that is one dimension of an HLMT."
+  (cond ((monad-mt-p object) :monad)
+        ((and (possibly-naut-p object)
+              (member (naut-functor object) *temporal-dimension-functions*))
+         :time)
+        ((or (anytime-psc-p object) (anytime-during-psc-fn-naut-p object)) :time)
+        (t :unknown)))
 
 (defun hlmt-naut-p (object)
   (and (possibly-hlmt-naut-p object)
        (or (mt-space-naut-p object)
-           (missing-larkc 12292)
+           (mt-dimension-naut-p object) ; [Clyc] was stripped (12292)
            (mt-union-naut-p object)
            (anytime-during-psc-fn-naut-p object))))
 
 (defun mt-space-naut-p (object)
   (and (possibly-naut-p object)
-       (missing-larkc 12303)))
+       (eq (naut-functor object) *mt-space-function*))) ; [Clyc] was stripped (12303)
 
 (defun mt-union-naut-p (object)
   (and (possibly-naut-p object)
@@ -187,19 +208,19 @@ NOTE: Returns true iff OBJECT actually is an HLMT."
            (when (eq dim dim-var)
              (setf mt mt-var)
              (setf found? t)))))
-      ((missing-larkc 12293)
+      ((mt-dimension-naut-p hlmt) ; [Clyc] was stripped (12293, 12289)
        (unless found?
-         (let ((dim-var (missing-larkc 12289))
+         (let ((dim-var (hlmt-dimension-type hlmt))
                (mt-var hlmt))
            (when (eq dim dim-var)
              (setf mt mt-var)
              (setf found? t)))))
       ((mt-space-naut-p hlmt)
-       (let ((args (missing-larkc 29822)))
+       (let ((args (nat-args hlmt))) ; [Clyc] was stripped (29822)
          (unless found?
            (dolist (arg args)
              (when found? (return))
-             (let ((dim-var (missing-larkc 12297))
+             (let ((dim-var (hlmt-dimension-type arg)) ; [Clyc] was stripped (12297)
                    (mt-var arg))
                (when (eq dim dim-var)
                  (setf mt mt-var)
@@ -359,7 +380,7 @@ NOTE: Result is destructible."
 
 (defun anytime-during-psc-fn-naut-p (object)
   (and (possibly-naut-p object)
-       (missing-larkc 12250)))
+       (eq (naut-functor object) *anytime-during-psc-fn*))) ; [Clyc] was stripped (12250)
 
 (defun hlmt-with-anytime-psc-p (hlmt)
   (let ((time-mt (hlmt-temporal-mt hlmt)))

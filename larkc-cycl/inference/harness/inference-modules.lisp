@@ -709,7 +709,9 @@ to a boolean."
   (declare (type (satisfies fort-p) predicate))
   (let ((universal-modules nil))
     (dolist (universal-module (universal-removal-modules-for-sense sense))
-      (unless (missing-larkc 36421)
+      ;; [Clyc] was stripped (36421): the test of the dont-use declarations
+      (unless (member predicate
+                      (cdr (assoc universal-module *removal-modules-specific-dont-use-universal*)))
         (push universal-module universal-modules)))
     (nreverse universal-modules)))
 

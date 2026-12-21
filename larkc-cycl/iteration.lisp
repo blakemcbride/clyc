@@ -265,9 +265,9 @@ Values returned are tuples of the form (<key> <value>)."
 (defun iterator-iterator-done (state)
   "[Cyc] Returns T IFF the iteartors are exhausted.  State can be NIL when all of the iterators have been processed, or can be a singleton or can be a list of iterators."
   (cond
-    ((consp state) (every #'iterator-done state))
+    ((consp state) (every #'iteration-done state))
     ((null state) t)
-    (t (iterator-done state))))
+    (t (iteration-done state))))
 
 (defun iterator-iterator-next (state)
   (let ((working-state state)
@@ -277,7 +277,7 @@ Values returned are tuples of the form (<key> <value>)."
     ;; Loop through states until we find one that's not done
     (until (or valid-next? premature-end?)
       (let ((current (car working-state)))
-        (if (iterator-done current)
+        (if (iteration-done current)
             (progn
               (pop working-state)
               (setf premature-end? (not working-state)))

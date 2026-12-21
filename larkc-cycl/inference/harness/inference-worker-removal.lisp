@@ -614,8 +614,9 @@ REMOVAL-LINK's unique supporting problem."
   (let ((predicate (atomic-sentence-predicate asent)))
     (if (fort-p predicate)
         (literal-meta-removal-candidate-hl-modules-for-predicate predicate)
-        ;; Likely retrieves generic meta removal modules
-        (missing-larkc 36420))))
+        ;; [Clyc] Was stripped (36420). A literal whose predicate is not a
+        ;; FORT gets no meta-removal modules; they are all declared per predicate.
+        nil)))
 
 (defun-memoized literal-meta-removal-candidate-hl-modules-for-predicate
     (predicate)

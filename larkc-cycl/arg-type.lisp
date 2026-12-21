@@ -638,7 +638,7 @@ an instance of every applicable arg-type."
              (*mt* (possibly-in-mt-determine-mt mt)))
         (cond
           ((eql 0 index)
-           (missing-larkc 9471)) ;; likely maps predicate extent index
+           (setf *mapping-answer* (find-gaf-in-relevant-mt gaf))) ; [Clyc] was stripped (9471); see below
           (index
            (gp-map-arg-index 'select-target-gaf
                                             (literal-arg gaf index)
@@ -652,8 +652,10 @@ an instance of every applicable arg-type."
                  (let ((index-type (lookup-index-get-type lookup-index)))
                    (case index-type
                      (:predicate-extent
-                      (let ((predicate (missing-larkc 12758))) ;; likely lookup-index-predicate-extent-value
-                        (missing-larkc 9472))) ;; likely maps predicate extent
+                      ;; [Clyc] Was stripped (12758, 9472): a mapping over the
+                      ;; predicate extent, spec predicates included. This
+                      ;; looks up the exact GAF only.
+                      (setf *mapping-answer* (find-gaf-in-relevant-mt gaf)))
                      (:gaf-arg
                       (multiple-value-bind (v-term argnum predicate)
                           (lookup-index-gaf-arg-values lookup-index)
@@ -661,7 +663,14 @@ an instance of every applicable arg-type."
       (setf assertion *mapping-answer*))
     assertion))
 
-;; (defun select-target-gaf (assertion) ...) -- no body, active declareFunction
+;; [Clyc] Had no body in LarKC. Written from its use as the mapping function of
+;; FIND-ACCESSIBLE-GAF: it keeps the first assertion with the target's arguments.
+(defun select-target-gaf (assertion)
+  (when (and (null *mapping-answer*)
+             (gaf-assertion? assertion)
+             (equal (gaf-args assertion) (formula-args *mapping-target*)))
+    (setf *mapping-answer* assertion))
+  nil)
 
 (defun gaf-ok-wrt-negation-preds? (gaf &optional mt)
   (let ((pred (reify-arg-when-closed-naut gaf 0))

@@ -164,12 +164,12 @@ and permission notice:
 
 (defun min-predicates (preds &optional mt tv)
   "[Cyc] Returns the most-specific predicates in PREDS"
-  (declare (type listp preds))
+  (declare (type list preds))
   (sbhl-min-nodes (get-sbhl-module #$genlPreds) preds mt tv))
 
 (defun max-predicates (preds &optional mt tv)
   "[Cyc] Returns the most-general predicates in PREDS"
-  (declare (type listp preds))
+  (declare (type list preds))
   (sbhl-max-nodes (get-sbhl-module #$genlPreds) preds mt tv))
 
 ;; (defun min-ceiling-predicates (preds &optional candidates mt tv) ...) -- commented declareFunction (1 3)

@@ -180,7 +180,7 @@ create-and-store-sbhl-link. Will not add redundant links."
                   (forward-direction (get-sbhl-module-forward-direction module))
                   (backward-direction (get-sbhl-module-backward-direction module))
                   (forward-link (get-sbhl-graph-link index-arg module)))
-             (with-rw-lock-write-lock (*sbhl-rw-lock*)
+             (with-rw-write-lock (*sbhl-rw-lock*)
                (if forward-link
                    (let ((forward-link-nodes (get-sbhl-forward-link-nodes index-arg mt tv)))
                      (unless (member-eq? gather-arg forward-link-nodes)
@@ -195,7 +195,7 @@ create-and-store-sbhl-link. Will not add redundant links."
                          (touch-sbhl-graph-link gather-arg backward-link module)))
                      (create-and-store-sbhl-link gather-arg index-arg backward-direction mt tv module)))))))))
     ((isa-to-naut-conditions? arg1 arg2)
-     (with-rw-lock-write-lock (*sbhl-rw-lock*)
+     (with-rw-write-lock (*sbhl-rw-lock*)
        ;; missing-larkc 1914 — store-isa-arg2-naut
        (missing-larkc 1914))))
   nil)

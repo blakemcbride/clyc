@@ -90,51 +90,35 @@ and permission notice:
       (tl-function-term? object)
       (tl-var? object)))
 
+;;; [Clyc] The bodies of the three TL term tests were mostly stripped, and the
+;;; converters wholly. They are written here from the shapes the tests imply:
+;;;   (#$TLAssertionFn <mt> <el-formula>)
+;;;   (#$TLReifiedNatFn <nat-formula>)
+;;;   (#$TLVariableFn <id> <name-or-nil>)
+;;; ASSUMPTION: arg1 of #$TLAssertionFn is the microtheory.
+
 (defun tl-assertion-term? (object)
   "[Cyc] Return T iff OBJECT is a TL assertion term (#$TLAssertionFn)."
-  (when (and (possibly-naut-p object)
-             (eql #$TLAssertionFn (naut-functor object))
-             ;; missing-larkc 30519 likely checks naut arity, ensuring
-             ;; TLAssertionFn has the correct number of arguments
-             (missing-larkc 30519))
-    (let (;; missing-larkc 29817 likely extracts arg1 of the naut
-          ;; (the assertion ID or identifier)
-          (arg1 (missing-larkc 29817))
-          ;; missing-larkc 29820 likely extracts arg2 of the naut
-          ;; (the EL formula of the assertion)
-          (arg2 (missing-larkc 29820)))
-      (declare (ignore arg1))
-      (and ;; missing-larkc 30626 likely validates arg1 as an integer
-           ;; or valid assertion identifier
-           (missing-larkc 30626)
-           (el-formula-p arg2)))))
+  (and (possibly-naut-p object)
+       (eql #$TLAssertionFn (naut-functor object))
+       (formula-arity= object 2)
+       (el-formula-p (nat-arg2 object))))
 
 (defun tl-function-term? (object)
   "[Cyc] Return T iff OBJECT is a TL function term (#$TLReifiedNatFn)."
-  (when (and (possibly-naut-p object)
-             (eql #$TLReifiedNatFn (naut-functor object))
-             ;; missing-larkc 30520 likely checks naut arity for TLReifiedNatFn
-             (missing-larkc 30520))
-    (let (;; missing-larkc 29818 likely extracts arg1 of the naut
-          ;; (the NAT formula)
-          (arg1 (missing-larkc 29818)))
-      (possibly-naut-p arg1))))
+  (and (possibly-naut-p object)
+       (eql #$TLReifiedNatFn (naut-functor object))
+       (formula-arity= object 1)
+       (possibly-naut-p (nat-arg1 object))))
 
 (defun tl-var? (object)
   "[Cyc] Return T iff OBJECT is a TL variable (#$TLVariableFn)."
-  (when (and (possibly-naut-p object)
-             (eql #$TLVariableFn (naut-functor object))
-             ;; missing-larkc 30521 likely checks naut arity for TLVariableFn
-             (missing-larkc 30521))
-    (let (;; missing-larkc 29819 likely extracts arg1 of the naut
-          ;; (the variable index, an integer)
-          (arg1 (missing-larkc 29819))
-          ;; missing-larkc 29821 likely extracts arg2 of the naut
-          ;; (the variable name, a string or NIL)
-          (arg2 (missing-larkc 29821)))
-      (and (integerp arg1)
-           (or (stringp arg2)
-               (null arg2))))))
+  (and (possibly-naut-p object)
+       (eql #$TLVariableFn (naut-functor object))
+       (formula-arity= object 2)
+       (integerp (nat-arg1 object))
+       (or (stringp (nat-arg2 object))
+           (null (nat-arg2 object)))))
 
 (defun hl-not-tl-term? (object)
   "[Cyc] Return T iff OBJECT is an HL term that is not a TL term."
@@ -142,12 +126,33 @@ and permission notice:
       (nart-p object)
       (variable-p object)))
 
-;; (defun hl-term-to-tl (object) ...) -- no body, commented declareFunction
-;; (defun hl-assertion-term-to-tl (object) ...) -- no body, commented declareFunction
-;; (defun hl-function-term-to-tl (object) ...) -- no body, commented declareFunction
-;; (defun hl-var-to-tl (object &optional name) ...) -- no body, commented declareFunction
+(defun hl-term-to-tl (object)
+  (cond ((assertion-p object) (hl-assertion-term-to-tl object))
+        ((nart-p object) (hl-function-term-to-tl object))
+        ((variable-p object) (hl-var-to-tl object))
+        (t object)))
+
+(defun hl-assertion-term-to-tl (object)
+  (list #$TLAssertionFn (assertion-mt object) (assertion-formula object)))
+
+(defun hl-function-term-to-tl (object)
+  (list #$TLReifiedNatFn (nart-el-formula object)))
+
+(defun hl-var-to-tl (object &optional name)
+  (list #$TLVariableFn (variable-id object) name))
+
 ;; (defun tl-quotify (object) ...) -- no body, commented declareFunction
-;; (defun tl-term-to-hl (object) ...) -- no body, commented declareFunction
+(defun tl-term-to-hl (object)
+  "The HL object a TL term stands for, or OBJECT itself when there is none."
+  (cond ((tl-assertion-term? object)
+         (or (find-assertion-cycl (nat-arg2 object) (nat-arg1 object))
+             object))
+        ((tl-function-term? object)
+         (or (find-nart (nat-arg1 object))
+             (nat-arg1 object)))
+        ((tl-var? object)
+         (find-variable-by-id (nat-arg1 object)))
+        (t object)))
 ;; (defun tl-assertion-term-to-hl (object) ...) -- no body, commented declareFunction
 ;; (defun tl-function-term-to-hl (object) ...) -- no body, commented declareFunction
 ;; (defun tl-var-to-hl (object) ...) -- no body, commented declareFunction

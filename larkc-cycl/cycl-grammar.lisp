@@ -111,7 +111,7 @@ and permission notice:
           (cycl-quintary-sentence-p object)
           (cycl-user-defined-logical-operator-sentence-p object))
       (or (and (grammar-permits-hl?)
-               (missing-larkc 31386))
+               (assertion-p object)) ; [Clyc] was stripped (31386); an assertion is an HL sentence
           (cycl-variable-p object))))
 
 (defun cycl-user-defined-logical-operator-sentence-p (object)

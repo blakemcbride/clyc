@@ -145,6 +145,23 @@ and permission notice:
   `(do-assertions (,var :progress-message ,progress-message)
      ,@body))
 
+;; [Clyc] The isa, quotedIsa, genls and genlMt rule iterators had no state
+;; machine of their own in the port (in Cyc they are subclasses of the
+;; pred-arg2-rule iterator), so they never finished. This builds the same
+;; final-index-specs, (ARG2 TOP-LEVEL-KEY SENSE MT DIRECTION), eagerly.
+(defun new-arg2-rule-final-index-spec-list-iterator (pred top-level-key arg2 sense direction)
+  (let ((specs nil))
+    (dolist (sense-key (if sense (list sense) (key-pred-arg2-rule-index pred arg2)))
+      (dolist (mt-key (if (only-specified-mt-is-relevant?)
+                          (list *mt*)
+                          (key-pred-arg2-rule-index pred arg2 sense-key)))
+        (when (relevant-mt? mt-key)
+          (dolist (direction-key (if direction
+                                     (list direction)
+                                     (key-pred-arg2-rule-index pred arg2 sense-key mt-key)))
+            (push (list arg2 top-level-key sense-key mt-key direction-key) specs)))))
+    (new-list-iterator (nreverse specs))))
+
 (defmacro define-kb-final-index-spec-iterator (name lambda-list
                                                &key
                                                  ;; list of (name init-form), with lambda-list values in scope
@@ -154,7 +171,10 @@ and permission notice:
                                                  done-form
                                                  next-form
                                                  relevant-keylist
-                                                 quiesce-step)
+                                                 quiesce-step
+                                                 ;; [Clyc] used in place of the state machine
+                                                 ;; when the term is not simply indexed
+                                                 non-simple-form)
   
   (let* ((all-lambda-list-terms (remove '&optional lambda-list))
          (iterator (symbolicate name "-FINAL-INDEX-SPEC-ITERATOR"))
@@ -186,12 +206,13 @@ and permission notice:
            "[Cyc] Makes an iterator which spits out final-index-specs, each of which is a complete path (i.e. a list of keys) leading down to a final index (a list) of assertions."
            (if (simple-indexed-term-p ,(first lambda-list))
                (new-singleton-iterator ,singleton-form)
-               (let ((state (,fn-initialize ,@all-lambda-list-terms)))
-                 (new-iterator state
-                               (lambda (state)
-                                 (,with state
-                                        ,done-form))
-                               #',fn-next))))
+               ,(or non-simple-form
+                    `(let ((state (,fn-initialize ,@all-lambda-list-terms)))
+                       (new-iterator state
+                                     (lambda (state)
+                                       (,with state
+                                              ,done-form))
+                                     #',fn-next)))))
 
          (defun ,fn-initialize ,all-lambda-list-terms
            (declare (ignorable ,@all-lambda-list-terms))
@@ -717,6 +738,11 @@ Return 1: Whether quiescence terminated early due to running out of keys."
                         (t (error "IST-PREDICATE-RULE iterator quiescense failed with ~s" state))))))
   
 
+;; [Clyc] The callers in kb-mapping.lisp and forward-modules.lisp use the full
+;; name; the definition above makes the short one.
+(defun new-decontextualized-ist-predicate-rule-final-index-spec-iterator (predicate sense direction)
+  (new-decontextualized-ist-final-index-spec-iterator predicate sense direction))
+
 (defun do-decontextualized-ist-predicate-rule-index-key-validator (predicate sense direction)
   (and (fort-p predicate)
        (or (not sense)
@@ -780,7 +806,8 @@ Return 1: Whether quiescence terminated early due to running out of keys."
 (define-kb-final-index-spec-iterator isa-rule (collection &optional sense direction)
   :singleton-form (new-rule-simple-final-index-spec collection
                                                     sense
-                                                    #'isa-rule-index-asent-match-p))
+                                                    #'isa-rule-index-asent-match-p)
+  :non-simple-form (new-arg2-rule-final-index-spec-list-iterator #$isa :isa-rule collection sense direction))
 
 (defun do-isa-rule-index-key-validator (collection sense direction)
   (do-pred-arg2-rule-index-key-validator collection sense direction))
@@ -828,7 +855,8 @@ Return 1: Whether quiescence terminated early due to running out of keys."
 (define-kb-final-index-spec-iterator quoted-isa-rule (collection &optional sense direction)
   :singleton-form (new-rule-simple-final-index-spec collection
                                                     sense
-                                                    #'quoted-isa-rule-index-asent-match-p))
+                                                    #'quoted-isa-rule-index-asent-match-p)
+  :non-simple-form (new-arg2-rule-final-index-spec-list-iterator #$quotedIsa :quoted-isa-rule collection sense direction))
 
 (defun do-quoted-isa-rule-index-key-validator (collection sense direction)
   (do-pred-arg2-rule-index-key-validator collection sense direction))
@@ -876,7 +904,8 @@ Return 1: Whether quiescence terminated early due to running out of keys."
 (define-kb-final-index-spec-iterator genls-rule (collection &optional sense direction)
   :singleton-form (new-rule-simple-final-index-spec collection
                                                     sense
-                                                    #'genls-rule-index-asent-match-p))
+                                                    #'genls-rule-index-asent-match-p)
+  :non-simple-form (new-arg2-rule-final-index-spec-list-iterator #$genls :genls-rule collection sense direction))
 
 (defun do-genls-rule-index-key-validator (collection sense direction)
   (do-pred-arg2-rule-index-key-validator collection sense direction))
@@ -923,7 +952,8 @@ Return 1: Whether quiescence terminated early due to running out of keys."
 (define-kb-final-index-spec-iterator genl-mt-rule (genl-mt &optional sense direction)
   :singleton-form (new-rule-simple-final-index-spec genl-mt
                                                     sense
-                                                    #'genl-mt-rule-index-asent-match-p))
+                                                    #'genl-mt-rule-index-asent-match-p)
+  :non-simple-form (new-arg2-rule-final-index-spec-list-iterator #$genlMt :genl-mt-rule genl-mt sense direction))
 
 (defun do-genl-mt-rule-index-key-validator (genl-mt sense direction)
   (do-pred-arg2-rule-index-key-validator genl-mt sense direction))
@@ -1049,7 +1079,7 @@ Return 1: Whether quiescence terminated early due to running out of keys."
 (defun key-pred-arg2-rule-index (pred arg2 &optional sense mt)
   (case pred
     (#$isa (key-isa-rule-index arg2 sense mt))
-    (#$quotedIsa (missing-larkc 12753))
+    (#$quotedIsa (key-quoted-isa-rule-index arg2 sense mt)) ; [Clyc] was stripped (12753)
     (#$genls (key-genls-rule-index arg2 sense mt))
     (#$genlMt (key-genl-mt-rule-index arg2 sense mt))
     (t (error "Unexpected pred in PREG-ARG2 indexing: ~s" pred))))

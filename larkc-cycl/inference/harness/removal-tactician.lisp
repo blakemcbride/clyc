@@ -66,7 +66,7 @@ and permission notice:
          :problem-nothing-to-do? 'removal-strategy-problem-pending?
          :throw-away-tactic 'removal-strategy-chooses-to-throw-away-tactic?
          :set-aside-tactic 'removal-strategy-chooses-to-set-aside-tactic?
-         :new-argument-link 'ignore
+         :new-argument-link 'subl-ignore
          :motivate-strategem 'removal-strategy-possibly-propagate-motivation-to-problem
          :link-head-motivated? 'removal-strategy-link-head-motivated?
          :reconsider-split-set-asides 'removal-strategy-possibly-reconsider-split-set-asides)))

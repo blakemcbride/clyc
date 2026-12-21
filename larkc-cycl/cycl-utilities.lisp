@@ -125,8 +125,10 @@ and permission notice:
   (formula-arg formula 5 seqvar-handling))
 
 (defun default-opaque-arg? (formula argnum)
+  ;; [Clyc] The stripped call (29826) handled ARGNUM past the arity, which is
+  ;; the position of a sequence variable. A sequence variable is not opaque.
   (when (formula-arity< formula argnum)
-    (missing-larkc 29826))
+    (return-from default-opaque-arg? nil))
   (subl-escape-p formula))
 
 (defun opaque-arg-wrt-free-vars? (formula argnum)
@@ -134,7 +136,7 @@ and permission notice:
     ((and (= 2 argnum)
           (el-formula-with-operator-p formula #$SkolemFunctionFn))
      t)
-    ((formula-arity< formula argnum) (missing-larkc 29827))
+    ((formula-arity< formula argnum) nil) ; [Clyc] was stripped (29827); see DEFAULT-OPAQUE-ARG?
     (t (subl-quote-p formula))))
 
 (defun opaque-arg-wrt-quoting? (formula argnum)

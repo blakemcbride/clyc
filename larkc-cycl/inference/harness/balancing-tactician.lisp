@@ -192,9 +192,9 @@ but more recent work requires this to be T for correctness.")
          :throw-away-tactic 'balancing-tactician-chooses-to-throw-away-tactic?
          :set-aside-tactic 'balancing-tactician-chooses-to-set-aside-tactic?
          :new-argument-link 'balancing-tactician-note-argument-link
-         :new-tactic 'ignore
-         :split-tactics-possible 'ignore
-         :problem-could-be-pending 'ignore
+         :new-tactic 'subl-ignore
+         :split-tactics-possible 'subl-ignore
+         :problem-could-be-pending 'subl-ignore
          :link-head-motivated? 'false
          :substrategy-strategem-motivated 'balancing-tactician-substrategy-strategem-motivated
          :substrategy-totally-throw-away-tactic 'balancing-tactician-chooses-to-totally-throw-away-tactic?

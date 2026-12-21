@@ -341,6 +341,9 @@ and permission notice:
 
 (defun trie-prefix (trie string &optional case-sensitive? exact-length? (start 0) (end (length string)))
   "[Cyc] Return a list of all objects indexed in TRIE where STRING is a prefix of the index. If CASE-SENSITIVE? is non-NIL, STRING is compared case-insensitively. If EXACT-LENGTH? is non-NIL, then the index must match STRING exactly. START and END determine the relevant portion of STRING."
+  ;; [Clyc] Callers pass NIL for START and END to mean the whole string.
+  (unless start (setf start 0))
+  (unless end (setf end (length string)))
   (if (or case-sensitive?
           (not (trie-case-sensitive trie)))
       (missing-larkc 12549)

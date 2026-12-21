@@ -697,6 +697,15 @@ Same condition-variable wakeup mechanism as process-wait."
                                         '(satisfies ,(intern (format nil "~a-P" n) :clyc)))))))
   (def continuable-inference direction dnf fort simplest-inference new-inference))
 
+;; [Clyc] SubL's IGNORE is a function that takes any arguments and returns NIL.
+;; In CL the symbol names a declaration only, so the port's 'IGNORE handlers
+;; were calls to an undefined function.
+(defun subl-ignore (&rest args)
+  (declare (ignore args))
+  nil)
+
+(deftype problem-link-to-goal-p () '(satisfies problem-link-to-goal-p))
+
 ;; Their predicates were stripped in LarKC, so nothing is checked.
 (macrolet ((def (&rest names)
              `(progn ,@(loop for n in names collect `(deftype ,n () t)))))

@@ -441,10 +441,29 @@ CUTOFF: non-negative-integer-p; a number beyond which to stop counting relevant 
         (dolist (ass (do-simple-index-term-assertion-list col))
           (when (matches-quoted-isa-rule-index ass col sense mt direction)
             (incf num)))
-        ;; 12641 likely (when-let ((subindex (get-quoted-isa-rule-subindex col sense mt direction)))
-        ;;                (setf num (subindex-leaf-count subindex))) — same shape as num-genls-rule-index
-        (missing-larkc 12641))
+        ;; [Clyc] was stripped (12641); same shape as num-genls-rule-index
+        (when-let ((subindex (get-quoted-isa-rule-subindex col sense mt direction)))
+          (setf num (subindex-leaf-count subindex))))
     num))
+
+;; [Clyc] The quotedIsa rule index functions had no bodies in LarKC. They are
+;; written after the genls rule index functions below.
+(defun get-quoted-isa-rule-subindex (col &optional sense mt direction)
+  (get-subindex col (list :quoted-isa-rule sense mt direction)))
+
+(defun add-quoted-isa-rule-index (col sense mt direction assertion)
+  (term-add-indexing-leaf col (list :quoted-isa-rule sense mt direction) assertion))
+
+(defun rem-quoted-isa-rule-index (col sense mt direction assertion)
+  (term-rem-indexing-leaf col (list :quoted-isa-rule sense mt direction) assertion))
+
+(defun key-quoted-isa-rule-index (col &optional sense mt)
+  (let ((keys nil))
+    (unless (simple-indexed-term-p col)
+      (let ((next-level-subindex (get-quoted-isa-rule-subindex col sense mt)))
+        (when (intermediate-index-p next-level-subindex)
+          (setf keys (intermediate-index-keys next-level-subindex)))))
+    keys))
 
 (defun num-genls-rule-index (col &optional sense mt direction)
   "[Cyc] Return the raw assertion count at COL SENSE MT DIRECTION."
@@ -1740,11 +1759,7 @@ First look for mt-insensitive counts, then, if not all mts are relevant, try to 
 ;; (defun rem-isa-rule-index (arg0 arg1 arg2 arg3 arg4) ...) -- commented declareFunction, no body
 ;; (defun relevant-num-quoted-isa-rule-index (arg0 &optional arg1) ...) -- commented declareFunction, no body
 ;; (defun relevant-num-quoted-isa-rule-index-with-cutoff (arg0 arg1 &optional arg2) ...) -- commented declareFunction, no body
-;; (defun key-quoted-isa-rule-index (arg0 &optional arg1 arg2) ...) -- commented declareFunction, no body
 ;; (defun relevant-key-quoted-isa-rule-index (arg0 &optional arg1) ...) -- commented declareFunction, no body
-;; (defun get-quoted-isa-rule-subindex (arg0 &optional arg1 arg2 arg3) ...) -- commented declareFunction, no body
-;; (defun add-quoted-isa-rule-index (arg0 arg1 arg2 arg3 arg4) ...) -- commented declareFunction, no body
-;; (defun rem-quoted-isa-rule-index (arg0 arg1 arg2 arg3 arg4) ...) -- commented declareFunction, no body
 ;; (defun relevant-num-genls-rule-index (arg0 &optional arg1) ...) -- commented declareFunction, no body
 ;; (defun relevant-num-genls-rule-index-with-cutoff (arg0 arg1 &optional arg2) ...) -- commented declareFunction, no body
 ;; (defun relevant-key-genls-rule-index (arg0 &optional arg1) ...) -- commented declareFunction, no body

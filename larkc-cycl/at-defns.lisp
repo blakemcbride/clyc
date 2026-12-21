@@ -389,14 +389,18 @@ and permission notice:
             (missing-larkc 5305)))
       valid?)))
 
+(defvar *non-viable-defns* nil
+  "[Clyc] (DEFN COLLECTION) pairs for defns that name no defined function.")
+
 (defun viable-defn? (defn &optional defn-collection)
   "[Cyc] Return T iff DEFN is a viable defn."
   (when (valid-defn? defn)
     (let ((viable? (possibly-cyc-api-function-spec-p defn)))
       (unless viable?
         (if defn-collection
-            (missing-larkc 5306)
-            (missing-larkc 5307)))
+            ;; [Clyc] The two stripped calls (5306, 5307) reported the defn.
+            (push (list defn defn-collection) *non-viable-defns*)
+            (push (list defn nil) *non-viable-defns*)))
       viable?)))
 
 (defun defn-funcall (defn v-term)

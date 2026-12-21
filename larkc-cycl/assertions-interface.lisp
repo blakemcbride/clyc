@@ -145,7 +145,7 @@ Ignores the truth - i.e. returns <blah> instead of (#$not <blah>) for negated ga
                                   ((eq p 'new-direction) '((type direction-p new-direction)))
                                   ((eq p 'new-truth) '((type truth-p new-truth)))
                                   ((eq p 'new-strength) '((type el-strength-p new-strength)))
-                                  ((eq p 'new-variable-names) '((type listp new-variable-names)))))))
+                                  ((eq p 'new-variable-names) '((type list new-variable-names)))))))
     `(define-hl-modifier ,(symbolicate "KB-" name) ,params
          ,docstring
          ,(if decls `(declare ,@decls) nil)

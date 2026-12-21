@@ -540,12 +540,12 @@ Strategems are ordered in intended order of activation.
         (setf possible-motivation-strategems
               (strategy-sort strategy possible-motivation-strategems
                              #'logical-tactic-better-wrt-removal?))))
-    (let ((thrown-away-motivation-strategems nil)
-          (problem-var problem)
-          (type-var :connected-conjunction)
-          (subsuming-join-ordered-tactics
-            (problem-maximal-subsuming-multi-focal-literal-join-ordered-tactics
-             problem type-var)))
+    (let* ((thrown-away-motivation-strategems nil)
+           (problem-var problem)
+           (type-var :connected-conjunction)
+           (subsuming-join-ordered-tactics
+             (problem-maximal-subsuming-multi-focal-literal-join-ordered-tactics
+              problem type-var)))
       (dolist (conjunctive-tactic (problem-tactics problem-var))
         (when (do-problem-tactics-type-match conjunctive-tactic type-var)
           (unless (some-subsuming-join-ordered-tactic?

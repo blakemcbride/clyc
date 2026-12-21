@@ -69,9 +69,15 @@ being added to or removed from the KB."
         ((and (fort-p mt) (fort-p basemt))
          (monad-mt-fort-cache-base-mt mt basemt))
         (t
-         ;; missing-larkc 31128 — likely handles NAUT-based mt comparison
-         ;; (e.g. calling monad-mt-naut-cache-base-mt for non-fort mts)
-         (missing-larkc 31128))))
+         ;; [Clyc] Was stripped (31128). A microtheory with a time dimension,
+         ;; (#$MtSpace <monad> <time>), is compared by its monad alone: the
+         ;; time dimension is ignored.
+         (let ((monad (hlmt-monad-mt-without-default mt))
+               (base-monad (hlmt-monad-mt-without-default basemt)))
+           (and (fort-p monad)
+                (fort-p base-monad)
+                (or (eq monad base-monad)
+                    (monad-mt-fort-cache-base-mt monad base-monad)))))))
 
 ;; (defun hlmt-basemt? (mt basemt) ...) -- active declareFunction (2 0), no body
 ;; (defun non-monad-basemt? (mt basemt) ...) -- active declareFunction (2 0), no body

@@ -108,7 +108,25 @@ and permission notice:
             (map-nart-arg-index #'removal-nat-argument-lookup-internal fort argnum)))))
   nil)
 
-;; (defun removal-nat-argument-lookup-internal (nart) ...) -- active declareFunction, no body
+;; [Clyc] Had no body in LarKC. Written from the caller: MAP-NART-ARG-INDEX
+;; applies it to each #$termOfUnit assertion whose formula mentions the term.
+(defun removal-nat-argument-lookup-internal (tou-assertion)
+  (when (gaf-assertion? tou-assertion)
+    (let* ((asent *inference-literal*)
+           (term (atomic-sentence-arg3 asent))
+           (nart (gaf-arg1 tou-assertion))
+           (formula (gaf-arg2 tou-assertion)))
+      (when (consp formula)
+        (loop for arg in formula
+              for argnum from 0
+              when (equal arg term)
+                do (let ((v-bindings (term-unify (list (atomic-sentence-arg1 asent)
+                                                       (atomic-sentence-arg2 asent))
+                                                 (list nart argnum)
+                                                 t t)))
+                     (when v-bindings
+                       (removal-add-node tou-assertion v-bindings)))))))
+  nil)
 
 (defparameter *nat-arguments-equal-code-rule*
   '(#$implies (#$and (#$termOfUnit ?NAT1 ?FORMULA1)

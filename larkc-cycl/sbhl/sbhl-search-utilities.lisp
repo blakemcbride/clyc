@@ -724,7 +724,7 @@ for the execution of sbhl-step-and-mark, as applied to NODE."
       (sbhl-step-false-and-sweep-opposite
        (sbhl-step-false-and-sweep-opposite node))
       (sbhl-sweep-opposite-for-false
-       (missing-larkc 2346))
+       (sbhl-sweep-opposite-for-false node))
       (sbhl-check-cutoff
        (sbhl-check-cutoff node))
       (otherwise
@@ -769,7 +769,16 @@ predicate links that would carry a false relation to NODE."
                       'sbhl-sweep-opposite-for-false node)
   nil)
 
-;; (defun sbhl-sweep-opposite-for-false (node) ...) -- commented declareFunction, no body
+;; [Clyc] Had no body in LarKC. ASSUMPTION, from its name and from
+;; SBHL-SWEEP-WITH-CARRYING-MODULE: after the step across a false link, sweep
+;; the true links in the opposite direction and consider each node reached.
+(defun sbhl-sweep-opposite-for-false (node)
+  (sbhl-sweep (or (get-sbhl-transfers-through-module (get-sbhl-module))
+                  (get-sbhl-module))
+              (get-sbhl-opposite-link-direction)
+              (sbhl-search-true-tv) *sbhl-gather-space*
+              'sbhl-consider-node node (sbhl-unmarking-search-p))
+  nil)
 
 (defun sbhl-step-and-sweep-with-tt-module (node)
   "[Cyc] Used for step part of step and sweep searches."

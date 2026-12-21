@@ -224,7 +224,11 @@ and permission notice:
 ;; (defun removal-pred-unbound-cost (asent &optional sense) ...) -- active declareFunction, no body
 ;; (defun removal-pred-unbound-iterator (asent) ...) -- active declareFunction, no body
 ;; (defun pred-unbound-pos-preference (asent bindable-vars strategic-context) ...) -- active declareFunction, no body
-;; (defun formula-contains-indexed-term? (formula &optional seqvar-handling) ...) -- active declareFunction, no body
+;; [Clyc] Had no body in LarKC; written from its name and its use as a pattern
+;; test for lookups on a literal with a variable predicate.
+(defun formula-contains-indexed-term? (formula &optional seqvar-handling)
+  (declare (ignore seqvar-handling))
+  (and (expression-find-if #'indexed-term-p formula) t))
 
 (defun formula-has-indexed-term-arg-p (formula &optional seqvar-handling)
   (sublisp-boolean (find-if #'indexed-term-p (formula-args formula seqvar-handling))))
