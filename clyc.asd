@@ -571,6 +571,8 @@ and permission notice:
                                      ;; MISSING-LARKC (:file "relationship-generality-estimates")
                                      (:file "evaluation-defns")
                                      (:file "collection-defns")
+                                     ;; [Clyc] new file: the defn functions LarKC shipped without bodies
+                                     (:file "defn-functions")
                                      ;; MISSING-LARKC (:file "ke-utilities")
                                      ;; MISSING-LARKC (:file "ke-text")
                                      ;; MISSING-LARKC (:file "kb-ontology-utilities")

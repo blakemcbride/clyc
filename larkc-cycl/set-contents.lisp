@@ -62,56 +62,72 @@ and permission notice:
   "[Cyc] Allocate a new set-contents. Assume that SIZE elements will likely be immediately added, with TEST as the assumed equality test."
   (make-hash-table :test test :size size))
 
+;;; [Clyc] In Cyc an empty set-contents is NIL and a small one is a list; only a
+;;; large one is a hash table. The port made new ones hash tables but did not
+;;; allow for the other two, which still arrive: a struct slot that was never
+;;; filled is NIL, and a KB dump can hold lists. So every function here takes
+;;; NIL, a list or a hash table. Adding to NIL or a list makes a hash table,
+;;; and callers store the returned value, as they already did.
+
+(defun set-contents-as-table (set-contents &optional test)
+  (cond ((hash-table-p set-contents) set-contents)
+        (t (let ((table (make-hash-table :test (or test #'eql))))
+             (dolist (element set-contents)
+               (setf (gethash element table) t))
+             table))))
+
 (defun copy-set-contents (set-contents)
   "[Cyc] Return a new copy of SET-CONTENTS. TEST is the assumed equality test."
-  (let ((new-ht (make-hash-table :test (hash-table-test set-contents)
-                                 :size (hash-table-size set-contents))))
-    (maphash (lambda (key value)
-               (setf (gethash key new-ht) value))
-             set-contents)
-    new-ht))
+  (if (hash-table-p set-contents)
+      (let ((new-ht (make-hash-table :test (hash-table-test set-contents)
+                                     :size (hash-table-size set-contents))))
+        (maphash (lambda (key value)
+                   (setf (gethash key new-ht) value))
+                 set-contents)
+        new-ht)
+      (copy-list set-contents)))
 
 (defun set-contents-size (set-contents)
   "[Cyc] Return the number of items currently entered in SET."
-  (hash-table-count set-contents))
+  (if (hash-table-p set-contents)
+      (hash-table-count set-contents)
+      (length set-contents)))
 
 (defun set-contents-empty? (set-contents)
   "[Cyc] non-nil iff SET-CONTENTS is empty, NIL otherwise"
-  (hash-table-empty-p set-contents))
+  (zerop (set-contents-size set-contents)))
 
 (defun set-contents-singleton? (set-contents)
   "[Cyc] non-NIL iff SET-CONTENTS has exactly one element"
-  (= 1 (hash-table-count set-contents)))
+  (= 1 (set-contents-size set-contents)))
 
 (defun set-contents-member? (element set-contents &optional test)
   "[Cyc] T iff ELEMENT is in SET-CONTENTS. TEST is the assumed equality test."
-  ;; [Clyc] Some callers still pass the test.
-  (declare (ignore test))
-  (gethash element set-contents))
+  (if (hash-table-p set-contents)
+      (gethash element set-contents)
+      (and (member element set-contents :test (or test #'eql)) t)))
 
 (defun set-contents-add (element set-contents &optional test)
   "[Cyc] Add this ELEMENT into the SET-CONTENTS. TEST is the assumed equality test."
-  ;; [Clyc] Some callers still pass the test.
-  (declare (ignore test))
-  (setf (gethash element set-contents) t)
-  set-contents)
+  (let ((table (set-contents-as-table set-contents test)))
+    (setf (gethash element table) t)
+    table))
 
 (defun set-contents-delete (element set-contents &optional test)
   "[Cyc] If ELEMENT is present in SET-CONTENTS, then take it out of SET-CONTENTS. TEST is the assumed equality test."
-  ;; [Clyc] Some callers still pass the test.
-  (declare (ignore test))
-  (remhash element set-contents)
-  set-contents)
+  (cond ((hash-table-p set-contents)
+         (remhash element set-contents)
+         set-contents)
+        (t (remove element set-contents :test (or test #'eql)))))
 
 (defun clear-set-contents (set-contents)
   "[Cyc] Reset SET-CONTENTS to the status of being just allocated."
-  (clrhash set-contents))
+  (when (hash-table-p set-contents)
+    (clrhash set-contents)))
 
 (defun new-set-contents-iterator (set-contents)
   "[Cyc] Returns an iterator for the elements of SET-CONTENTS."
-  ;; TODO - is this used on lists without going through new-set-contents?
-  ;; TODO - not great performance, but returning a closure with WITH-HASH-TABLE-ITERATOR is undefined behavior
-  (new-list-iterator (hash-table-keys set-contents)))
+  (new-list-iterator (set-contents-element-list set-contents)))
 
 (defun cfasl-input-set-contents (stream set-contents size)
   (dotimes (i size)
@@ -120,7 +136,9 @@ and permission notice:
 
 (defun set-contents-element-list (set-contents)
   "[Cyc] return a list of the elements of SET-CONTENTS."
-  (hash-table-keys set-contents))
+  (if (hash-table-p set-contents)
+      (hash-table-keys set-contents)
+      (copy-list set-contents)))
 
 (defun set-contents-rebuild (set-contents)
   "[Cyc] Rehashes SET-CONTENTS if it's a keyhash style"

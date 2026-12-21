@@ -474,8 +474,11 @@ there is at least one other root problem in the store."
                (greater-or-same-length-p neg-lits other-neg-lits)
                (or (greater-length-p pos-lits other-pos-lits)
                    (greater-length-p neg-lits other-neg-lits)))
-      ;; Likely builds an index dictionary mapping lits to indices
-      (let ((pos-dict (missing-larkc 36369)))
+      ;; [Clyc] The literal-matching code from here on is stripped (36369 and
+      ;; six more calls). It only proposes extra join-ordered tactics whose
+      ;; focal subclause has several literals, so the function now proposes
+      ;; none; single-literal join-ordered tactics are unaffected.
+      (let ((pos-dict nil))
         (when pos-dict
           ;; Likely builds neg index dictionary
           (let ((neg-dict (missing-larkc 36370)))

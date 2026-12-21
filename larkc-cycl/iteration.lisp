@@ -148,11 +148,15 @@ The second value returned is non-NIL iff the value returned is valid."
 ;; Expansion confirmed by inline expansions across kb-mapping.lisp, assertion-utilities.lisp, etc.
 (defmacro do-iterator-without-values-internal ((var iterator &key invalid-token done) &body body)
   "Iterate over ITERATOR, binding VAR to each value. DONE is evaluated each iteration and halts when non-nil."
-  (with-temp-vars (done-var token-var valid)
+  ;; [Clyc] ITERATOR is evaluated once. The reconstruction evaluated the form
+  ;; on every pass, so a caller that passed a constructor call (DO-TERM-INDEX)
+  ;; got a fresh iterator each time and never finished.
+  (with-temp-vars (done-var token-var valid iterator-var)
     `(let ((,done-var nil)
-           (,token-var ,invalid-token))
+           (,token-var ,invalid-token)
+           (,iterator-var ,iterator))
        (loop until ,done-var do
-         (let* ((,var (iteration-next-without-values-macro-helper ,iterator ,token-var))
+         (let* ((,var (iteration-next-without-values-macro-helper ,iterator-var ,token-var))
                 (,valid (not (eq ,token-var ,var))))
            (when ,valid
              ,@(when done

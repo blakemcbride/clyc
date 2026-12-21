@@ -504,9 +504,10 @@ All unmarked nodes are returned, as they are the extremal ones."
         (sbhl-mark-proper-closure-as-marked node)
         (when (sbhl-search-path-termination-p node)
           (let ((*sbhl-link-direction* (get-sbhl-opposite-link-direction)))
-            ;; missing-larkc 1496 — likely unmarks the cyclic closure of node
-            ;; so that cycle members are not treated as extremal
-            (missing-larkc 1496)))))
+            ;; [Clyc] The stripped call (1496, SBHL-UNMARK-CYCLIC-CLOSURE)
+            ;; unmarked every node on NODE's cycle. This unmarks NODE alone,
+            ;; so one member of an extremal cycle is returned, not all.
+            (remhash node *sbhl-space*)))))
     (dolist (node unique-nodes)
       (unless (sbhl-search-path-termination-p node)
         (push node result)))

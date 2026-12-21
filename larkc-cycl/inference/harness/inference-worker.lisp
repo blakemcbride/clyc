@@ -436,8 +436,8 @@ and permission notice:
         ((residual-transformation-link-p content-link)
          (transformation-link-supports (missing-larkc 35073)))
         ((rewrite-link-p content-link) (missing-larkc 32967))
-        (t (error "~a is not a CONTENT-LINK-P" content-link)))
-  nil)
+        ;; [Clyc] A trailing NIL here discarded the COND's value.
+        (t (error "~a is not a CONTENT-LINK-P" content-link))))
 
 ;; (defun content-link-tactic (content-link) ...) -- active declareFunction, no body
 
@@ -447,8 +447,8 @@ and permission notice:
         ((residual-transformation-link-p content-link)
          (transformation-link-hl-module (missing-larkc 35075)))
         ((rewrite-link-p content-link) (missing-larkc 32964))
-        (t (error "~a is not a CONTENT-LINK-P" content-link)))
-  nil)
+        ;; [Clyc] A trailing NIL here discarded the COND's value.
+        (t (error "~a is not a CONTENT-LINK-P" content-link))))
 
 (defun content-proof-hl-module (proof)
   (let* ((link (proof-link proof))

@@ -393,9 +393,8 @@ or NIL if it couldn't canonicalize."
                             (if destructive-p formula (copy-formula formula)))
                       (when (null wff-p)
                         (multiple-value-bind (simpler-formula is-it-wff-now-p)
-                            ;; missing-larkc 10699: try-to-simplify-non-wff-into-wff for query context
-                            ;; likely calls (try-to-simplify-non-wff-into-wff copied-formula #'el-wff-syntax? mt)
-                            (missing-larkc 10699)
+                            ;; [Clyc] was stripped (10699)
+                            (try-to-simplify-non-wff-into-wff copied-formula #'el-wff-syntax?)
                           (when is-it-wff-now-p
                             (setf wff-p t)
                             (setf copied-formula simpler-formula))))

@@ -1,0 +1,242 @@
+#|
+  Copyright (c) 2019-2026 White Flame
+
+  This file is part of Clyc
+
+  Clyc is free software: you can redistribute it and/or modify
+  it under the terms of the GNU Affero General Public License as published by
+  the Free Software Foundation, either version 3 of the License, or
+  (at your option) any later version.
+
+  Clyc is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  GNU Affero General Public License for more details.
+
+  You should have received a copy of the GNU Affero General Public License
+  along with Clyc.  If not, see <https://www.gnu.org/licenses/>.
+
+This file derives from work covered by the following copyright
+and permission notice:
+
+  Copyright (c) 1995-2009 Cycorp Inc.
+
+  Licensed under the Apache License, Version 2.0 (the "License");
+  you may not use this file except in compliance with the License.
+  You may obtain a copy of the License at
+
+  http://www.apache.org/licenses/LICENSE-2.0
+
+  Unless required by applicable law or agreed to in writing, software
+  distributed under the License is distributed on an "AS IS" BASIS,
+  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  See the License for the specific language governing permissions and
+  limitations under the License.
+|#
+
+(in-package :clyc)
+
+;;; [Clyc] Defn functions: the functions the KB names in #$defnIff,
+;;; #$defnSufficient, #$defnNecessary and their quoted forms, which decide
+;;; whether a term is an instance of a collection that has no explicit
+;;; instances (strings, numbers, kinds of CycL expression). LarKC shipped the
+;;; names of most of them without bodies. Everything in this file is NEW,
+;;; written from each function's name and the comment of its collection in the
+;;; OpenCyc 4.0 KB. The KB names 148 such functions; those not defined here or
+;;; elsewhere are reported in *NON-VIABLE-DEFNS* when the type checker meets
+;;; one. A defn function takes one object and returns true when it is admitted.
+
+(defmacro define-defn (name (object) &body body)
+  "Define the defn function NAME unless the system has defined it already."
+  `(unless (fboundp ',name)
+     (defun ,name (,object) ,@body)))
+
+(defun defn-closed? (object)
+  "True when OBJECT has no EL or HL variable anywhere in it."
+  (not (tree-find-if #'cyc-var? object)))
+
+(defun defn-digit-string? (object &optional length)
+  (and (stringp object)
+       (plusp (length object))
+       (or (null length) (= length (length object)))
+       (every #'digit-char-p object)))
+
+;;; CycL expressions
+
+(define-defn cycl-expression? (object) (cycl-expression-p object))
+(define-defn cycl-closed-expression? (object) (and (cycl-expression-p object) (defn-closed? object)))
+(define-defn cycl-open-expression? (object) (and (cycl-expression-p object) (not (defn-closed? object))))
+(define-defn cycl-expression-askable? (object) (cycl-expression-p object))
+(define-defn cycl-expression-assertible? (object) (cycl-expression-p object))
+(define-defn cyc-ground-term (object) (defn-closed? object))
+
+(define-defn cycl-formula? (object) (and (cycl-formula-p object) t))
+(define-defn cycl-closed-formula? (object) (and (cycl-formula-p object) (defn-closed? object)))
+(define-defn cycl-open-formula? (object) (and (cycl-formula-p object) (not (defn-closed? object))))
+(define-defn cycl-unbound-relation-formula-p (object)
+  (and (el-formula-p object) (cyc-var? (formula-arg0 object)) t))
+
+(define-defn cycl-sentence? (object) (and (cycl-sentence-p object) t))
+(define-defn cycl-closed-sentence? (object) (and (cycl-sentence-p object) (defn-closed? object)))
+(define-defn cycl-open-sentence? (object) (and (cycl-sentence-p object) (not (defn-closed? object))))
+(define-defn cycl-propositional-sentence? (object) (and (cycl-sentence-p object) (defn-closed? object)))
+(define-defn cycl-sentence-askable? (object) (and (cycl-sentence-p object) t))
+(define-defn cycl-sentence-assertible? (object) (and (cycl-sentence-p object) t))
+(define-defn cycl-atomic-sentence? (object) (and (cycl-atomic-sentence-p object) t))
+(define-defn cycl-closed-atomic-sentence? (object)
+  (and (cycl-atomic-sentence-p object) (defn-closed? object)))
+
+;;; Terms
+
+(define-defn cycl-non-atomic-term? (object) (and (cycl-nat-p object) t))
+(define-defn cycl-closed-non-atomic-term? (object) (and (cycl-nat-p object) (defn-closed? object)))
+(define-defn cycl-open-non-atomic-term? (object) (and (cycl-nat-p object) (not (defn-closed? object))))
+(define-defn cycl-non-atomic-term-askable? (object) (and (cycl-nat-p object) t))
+(define-defn cycl-non-atomic-term-assertible? (object) (and (cycl-nat-p object) t))
+(define-defn cycl-non-atomic-reified-term? (object) (nart-p object))
+(define-defn cycl-reifiable-non-atomic-term? (object)
+  (or (nart-p object)
+      (and (possibly-naut-p object) (reifiable-naut? object) t)))
+
+(define-defn cycl-denotational-term? (object) (and (cycl-denotational-term-p object) t))
+(define-defn cycl-closed-denotational-term? (object)
+  (and (cycl-denotational-term-p object) (defn-closed? object)))
+(define-defn cycl-open-denotational-term? (object)
+  (and (cycl-denotational-term-p object) (not (defn-closed? object))))
+(define-defn cycl-reified-denotational-term? (object) (and (fort-p object) t))
+(define-defn cycl-reifiable-denotational-term? (object)
+  (or (and (fort-p object) t)
+      (and (possibly-naut-p object) (reifiable-naut? object) t)))
+
+(define-defn cycl-represented-term? (object) (and (cycl-represented-term-p object) t))
+(define-defn cycl-represented-atomic-term-p (object)
+  (or (constant-p object) (and (cyc-var? object) t)))
+(define-defn cycl-atomic-term-p (object)
+  (and (atom object) (not (nart-p object)) (not (assertion-p object))))
+(define-defn cycl-closed-atomic-term-p (object)
+  (and (atom object) (not (nart-p object)) (not (assertion-p object)) (not (cyc-var? object))))
+(define-defn cycl-indexed-term? (object) (and (indexed-term-p object) t))
+(define-defn cycl-var-list? (object)
+  (and (listp object) (every #'cyc-var? object)))
+
+;;; Assertions
+
+(define-defn cycl-assertion? (object) (assertion-p object))
+(define-defn gaf? (object) (and (assertion-p object) (gaf-assertion? object) t))
+(define-defn cycl-gaf-assertion? (object) (and (assertion-p object) (gaf-assertion? object) t))
+(define-defn cycl-atomic-assertion? (object) (and (assertion-p object) (gaf-assertion? object) t))
+(define-defn cycl-rule-assertion? (object) (and (assertion-p object) (rule-assertion? object) t))
+(define-defn cycl-asserted-assertion? (object)
+  (and (assertion-p object) (asserted-assertion? object) t))
+(define-defn cycl-deduced-assertion? (object)
+  (and (assertion-p object) (not (asserted-assertion? object))))
+
+;;; Microtheories
+
+(define-defn monad-cycl-mt? (object) (and (monad-mt-p object) t))
+(define-defn temporal-dimension-mt-p (object)
+  (and (possibly-naut-p object)
+       (member (naut-functor object) *temporal-dimension-functions*)
+       t))
+
+;;; SubL objects
+
+(define-defn cyc-subl-expression (object) (declare (ignore object)) t)
+(define-defn cyc-subl-escape (object) (and (subl-escape-p object) t))
+(define-defn cyc-system-term-p (object) (declare (ignore object)) t)
+(define-defn cyc-system-atom (object) (atom object))
+(define-defn cyc-system-character-p (object) (characterp object))
+(define-defn cyc-system-real-number-p (object) (realp object))
+(define-defn cyc-system-float (object) (floatp object))
+(define-defn cyc-system-non-variable-symbol-p (object)
+  (and (symbolp object) (not (cyc-var? object))))
+(define-defn subl-non-variable-non-keyword-symbol-p (object)
+  (and (symbolp object) (not (keywordp object)) (not (cyc-var? object))))
+
+;;; Strings
+
+(define-defn cycl-string-p (object) (stringp object))
+(define-defn cycl-string-w/o-control-chars? (object)
+  (and (stringp object) (every #'graphic-char-p object)))
+(define-defn cycl-string-w/o-control-chars (object)
+  (and (stringp object) (every #'graphic-char-p object)))
+(define-defn cyc-ascii-string-p (object)
+  (and (stringp object) (every (lambda (c) (< (char-code c) 128)) object)))
+(define-defn cyc-unicode-denoting-ascii-string-p (object)
+  (and (stringp object) (every (lambda (c) (< (char-code c) 128)) object)))
+(define-defn cyc-guid-string-p (object) (and (guid-string-p object) t))
+(define-defn hl-external-id-string-p (object) (stringp object))
+(define-defn cyc-numeral-string (object) (defn-digit-string? object))
+(define-defn cyc-numeric-string-necessary (object)
+  (and (stringp object) (some #'digit-char-p object) t))
+(define-defn cyc-number-string (object)
+  (and (stringp object)
+       (plusp (length object))
+       (let ((value (ignore-errors
+                     (let ((*read-eval* nil))
+                       (when (every (lambda (c) (or (digit-char-p c) (find c "+-.eE/")))
+                                    object)
+                         (read-from-string object))))))
+         (numberp value))))
+(define-defn cyc-zip-code-five-digit (object) (defn-digit-string? object 5))
+(define-defn cyc-zip-code-nine-digit (object)
+  (and (stringp object)
+       (= 10 (length object))
+       (char= #\- (char object 5))
+       (defn-digit-string? (subseq object 0 5))
+       (defn-digit-string? (subseq object 6))))
+(define-defn cyc-ip4-address (object)
+  (and (stringp object)
+       (let ((parts (loop with start = 0
+                           for dot = (position #\. object :start start)
+                           collect (subseq object start dot)
+                           while dot
+                           do (setf start (1+ dot)))))
+         (and (= 4 (length parts))
+              (every (lambda (part)
+                       (and (defn-digit-string? part)
+                            (<= (length part) 3)
+                            (<= 0 (parse-integer part) 255)))
+                     parts)))))
+(define-defn cyc-ip4-network-address (object) (cyc-ip4-address object))
+(define-defn url-p (object) (stringp object))
+(define-defn uri-p (object) (stringp object))
+(define-defn cyc-c-program-identifier (object)
+  (and (stringp object)
+       (plusp (length object))
+       (not (digit-char-p (char object 0)))
+       (every (lambda (c) (or (alphanumericp c) (char= c #\_))) object)))
+
+;;; Numbers. These admit plain numbers only; a quantity with a unit, such as
+;;; (#$Meter 5), is not handled.
+
+(define-defn cyc-real-number (object) (realp object))
+(define-defn cyc-rational-number (object) (rationalp object))
+(define-defn cyc-positive-number (object) (and (realp object) (plusp object)))
+(define-defn cyc-negative-number (object) (and (realp object) (minusp object)))
+(define-defn cyc-non-negative-number (object) (and (realp object) (not (minusp object))))
+(define-defn cyc-non-positive-number (object) (and (realp object) (not (plusp object))))
+(define-defn cyc-nonzero-number (object) (and (realp object) (not (zerop object))))
+(define-defn cyc-non-positive-integer (object) (and (integerp object) (not (plusp object))))
+(define-defn cyc-even-number (object) (and (integerp object) (evenp object)))
+(define-defn cyc-odd-number (object) (and (integerp object) (oddp object)))
+(define-defn cyc-prime-number? (object)
+  (and (integerp object)
+       (> object 1)
+       (loop for d from 2 to (isqrt object)
+             never (zerop (mod object d)))))
+(define-defn cyc-real-0-1 (object) (and (realp object) (<= 0 object 1)))
+(define-defn cyc-real-0-100 (object) (and (realp object) (<= 0 object 100)))
+(define-defn cyc-real-minus-1-to-plus-1 (object) (and (realp object) (<= -1 object 1)))
+(define-defn cyc-real-1-infinity (object) (and (realp object) (<= 1 object)))
+(define-defn cyc-bit-datatype (object) (and (member object '(0 1)) t))
+(define-defn cyc-1-byte-integer (object) (and (integerp object) (<= (- (expt 2 7)) object (1- (expt 2 8)))))
+(define-defn cyc-2-byte-integer (object) (and (integerp object) (<= (- (expt 2 15)) object (1- (expt 2 16)))))
+(define-defn cyc-4-byte-integer (object) (and (integerp object) (<= (- (expt 2 31)) object (1- (expt 2 32)))))
+(define-defn cyc-8-byte-integer (object) (and (integerp object) (<= (- (expt 2 63)) object (1- (expt 2 64)))))
+(define-defn cyc-scientific-number-p (object)
+  (and (possibly-naut-p object)
+       (eq (naut-functor object) #$ScientificNumberFn)
+       t))
+(define-defn cyc-extended-number-p (object)
+  (or (realp object) (cyc-scientific-number-p object)))

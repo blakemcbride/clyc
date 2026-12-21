@@ -164,7 +164,11 @@ default criteria, or the arg1 of #$pragmaticRequirement."
     (when (fort-p operator)
       (set-member? operator *at-true-sentence-negation-preds*))))
 
-;; (defun at-negate (formula) ...) -- 1 required, 0 optional, commented declareFunction, no body
+;; [Clyc] Had no body in LarKC. Written from its use: a formula whose operator
+;; is a negation predicate of #$trueSentence becomes the negation of its
+;; sentence argument.
+(defun at-negate (formula)
+  (make-negation (formula-arg1 formula)))
 
 (defun at-var-type-repackage-cnfs (cnfs)
   "[Cyc] Repackage CNFS for variable type checking."
@@ -489,9 +493,10 @@ Returns NIL if a contradiction is found."
                                           (push item dep-constraints)))))
                                 ;; missing-larkc 3715 likely checks if the dep-arg violates
                                 ;; the dep-constraints (e.g., dep-arg is disjoint from all constraints).
-                                (when (missing-larkc 3715)
-                                  ;; missing-larkc 7218 likely reports the constraint violation.
-                                  (missing-larkc 7218)
+                                ;; [Clyc] NOT RECONSTRUCTED: the test is stripped, so an
+                                ;; inter-argument constraint from a variable's type to a
+                                ;; closed argument is never reported as violated.
+                                (when (and dep-constraints nil)
                                   (setf bad? t))))))))))))))))
     (not bad?)))
 
@@ -1224,12 +1229,12 @@ and that we are within a with-at-reln macro."
           (setf result (inter-arg-isa-int relation arg ind-arg ind-argnum)))
          ((eq at-func #'inter-arg-genl-int)
           ;; missing-larkc 11776 is inter-arg-genl-int, the genl analogue of inter-arg-isa-int.
-          (setf result (missing-larkc 11776)))
+          (setf result (inter-arg-genl-int relation arg ind-arg ind-argnum)))
          ((eq at-func #'inter-arg-isa-from-type-int)
           (setf result (inter-arg-isa-from-type-int relation arg ind-arg ind-argnum)))
          ((eq at-func #'inter-arg-genl-from-type-int)
           ;; missing-larkc 11775 is inter-arg-genl-from-type-int.
-          (setf result (missing-larkc 11775)))
+          (setf result (inter-arg-genl-from-type-int relation arg ind-arg ind-argnum)))
          (t
           (setf result (funcall at-func relation arg ind-arg ind-argnum)))))
       (t
@@ -1245,7 +1250,13 @@ and that we are within a with-at-reln macro."
         (inter-arg-type-int :isa relation argnum ind-arg at-pred))))
   nil)
 
-;; (defun inter-arg-genl-int (relation argnum ind-arg ind-argnum) ...) -- 4 required, 0 optional, commented declareFunction, no body
+;; [Clyc] Had no body in LarKC; the genl twin of INTER-ARG-ISA-INT.
+(defun inter-arg-genl-int (relation argnum ind-arg ind-argnum)
+  (let ((at-pred (inter-arg-genl-pred ind-argnum argnum)))
+    (when at-pred
+      (return-from inter-arg-genl-int
+        (inter-arg-type-int :isa relation argnum ind-arg at-pred))))
+  nil)
 
 (defun inter-arg-type-int (type relation argnum ind-arg at-pred)
   "[Cyc] Return inter-arg-type constraints.
@@ -1309,7 +1320,13 @@ TYPE is :isa or :genls."
         (inter-arg-type-int :genls relation argnum ind-type at-pred))))
   nil)
 
-;; (defun inter-arg-genl-from-type-int (relation argnum ind-type ind-argnum) ...) -- 4 required, 0 optional, commented declareFunction, no body
+;; [Clyc] Had no body in LarKC; the genl twin of INTER-ARG-ISA-FROM-TYPE-INT.
+(defun inter-arg-genl-from-type-int (relation argnum ind-type ind-argnum)
+  (let ((at-pred (inter-arg-genl-pred ind-argnum argnum)))
+    (when at-pred
+      (return-from inter-arg-genl-from-type-int
+        (inter-arg-type-int :genls relation argnum ind-type at-pred))))
+  nil)
 ;; (defun constraint-var-types-ok? (var-types-pairs &optional (type :isa) mt) ...) -- 1 required, 2 optional, commented declareFunction, no body
 
 (defun var-types-ok? (var-types-pairs &optional (type :isa) mt)
@@ -1331,8 +1348,10 @@ TYPE is :isa or :genls."
       (when disjoint
         (setf disjoint? t)
         (setf done? (at-finished? t))
-        ;; missing-larkc 7219 likely reports the disjoint violation for WFF checking.
-        (missing-larkc 7219)))
+        ;; [Clyc] Was stripped (7219, VAR-TYPE-DISJOINT-VIOLATION). The shape of
+        ;; the note is an assumption; nothing reads it but the explanation code.
+        (note-at-violation (list :var-type-disjoint (first var-types) (rest var-types)
+                                 disjoint type))))
     (not disjoint?)))
 
 ;; (defun var-type-disjoint-violation (var types disjoint type) ...) -- 4 required, 0 optional, commented declareFunction, no body

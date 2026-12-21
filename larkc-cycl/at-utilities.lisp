@@ -115,7 +115,12 @@ and permission notice:
 
 ;; (defun inter-arg-not-isa-pred (ind-arg dep-arg) ...) -- 2 required, 0 optional, no body, commented declareFunction
 ;; (defun inter-arg-not-isa-inverse (ind-arg dep-arg) ...) -- 2 required, 0 optional, no body, commented declareFunction
-;; (defun inter-arg-genl-pred (ind-arg dep-arg) ...) -- 2 required, 0 optional, no body, commented declareFunction
+;; [Clyc] Had no body in LarKC. The OpenCyc 4.0 KB has three such predicates.
+(defun inter-arg-genl-pred (ind-arg dep-arg)
+  (cond ((and (eql ind-arg 1) (eql dep-arg 2)) #$interArgGenl1-2)
+        ((and (eql ind-arg 2) (eql dep-arg 1)) #$interArgGenl2-1)
+        ((and (eql ind-arg 2) (eql dep-arg 4)) #$interArgGenl2-4)
+        (t nil)))
 ;; (defun inter-arg-genl-inverse (ind-arg dep-arg) ...) -- 2 required, 0 optional, no body, commented declareFunction
 
 (defun implication-op? (symbol)

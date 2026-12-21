@@ -118,7 +118,8 @@ and permission notice:
              (setf admitted?
                    (and (at-denotational-term-p v-term)
                         (or (isa? v-term collection mt)
-                            (and (gaf-assertion? *added-assertion*)
+                            (and (assertion-p *added-assertion*) ; [Clyc] it is NIL outside an add
+                                 (gaf-assertion? *added-assertion*)
                                  (isa-lit? (gaf-formula *added-assertion*))
                                  (equal v-term (gaf-arg1 *added-assertion*))
                                  (genls? (gaf-arg2 *added-assertion*) collection mt))
@@ -177,7 +178,8 @@ and permission notice:
              (setf admitted?
                    (and (at-denotational-term-p v-term)
                         (or (quoted-isa? v-term collection mt)
-                            (and (gaf-assertion? *added-assertion*)
+                            (and (assertion-p *added-assertion*) ; [Clyc] it is NIL outside an add
+                                 (gaf-assertion? *added-assertion*)
                                  (quoted-isa-lit? (gaf-formula *added-assertion*))
                                  (equal v-term (gaf-arg1 *added-assertion*))
                                  (genls? (gaf-arg2 *added-assertion*) collection mt))

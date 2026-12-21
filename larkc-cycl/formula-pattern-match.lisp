@@ -81,7 +81,7 @@ and permission notice:
         ;; missing-larkc 10378 likely calls nart-el-formula or narts-high:nart-hl-formula
         ;; to get the expanded formula for matching against the subpattern,
         ;; since a NART needs to be converted to its NAUT representation for pattern matching.
-        (pattern-matches-tree-internal subpattern (missing-larkc 10378))
+        (pattern-matches-tree-internal subpattern (nart-el-formula formula)) ; [Clyc] was stripped
         (pattern-matches-tree-internal subpattern formula))))
 
 ;; (defun pattern-matches-formula-unify-method (pattern formula) ...) -- active declareFunction, no body

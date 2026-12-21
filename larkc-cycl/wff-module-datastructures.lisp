@@ -125,10 +125,15 @@ and permission notice:
     wff-module))
 
 (defun wff-violation-explanation-function (wff-violation-name)
-  (wff-module-property (find-wff-module-by-name wff-violation-name) :explain-func nil))
+  ;; [Clyc] guard: not every violation name has a module declared
+  (let ((wff-module (find-wff-module-by-name wff-violation-name)))
+    (and wff-module
+         (wff-module-property wff-module :explain-func nil))))
 
 (defun wff-violation-explanation-function-args (wff-violation-name)
-  (wff-module-property (find-wff-module-by-name wff-violation-name) :explain-args nil))
+  (let ((wff-module (find-wff-module-by-name wff-violation-name)))
+    (and wff-module
+         (wff-module-property wff-module :explain-args nil))))
 
 ;; Variables
 

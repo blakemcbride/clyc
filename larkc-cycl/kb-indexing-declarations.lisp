@@ -83,3 +83,41 @@ KEYS: a list of keys, starting from the top level."
              (equal-test (get-index-key-prop key-info-for-this-level :equal-test
                                              *default-intermediate-index-equal-test*)))
         equal-test))))
+
+
+;;; [Clyc] The declarations of the term indexes themselves are not in the
+;;; LarKC release (only the two unbound-rule ones, in auxiliary-indexing.lisp).
+;;; Without them a new intermediate index cannot be created, so a term could
+;;; not get its first assertion of a kind. These are NEW, written from the key
+;;; lists that the index functions in kb-indexing.lisp pass to GET-SUBINDEX.
+;;; Only the fields the code reads are given: the top-level key and, for each
+;;; level, the test that compares keys. Microtheories can be non-atomic, so
+;;; they are compared with EQUAL.
+
+(macrolet ((def (top-level-key name &rest keys)
+             `(declare-index ,top-level-key
+                             '(:name ,name
+                               :top-level-key ,top-level-key
+                               :keys ,(loop for key in keys
+                                            collect (ecase key
+                                                      (:argnum '(:name "argnum" :equal-test eql))
+                                                      (:predicate '(:name "predicate" :equal-test eq))
+                                                      (:function '(:name "function" :equal-test eq))
+                                                      (:sense '(:name "sense" :equal-test eq))
+                                                      (:direction '(:name "direction" :equal-test eq))
+                                                      (:mt '(:name "mt" :mt? t :equal-test equal))))))))
+  (def :gaf-arg "GAF argument index" :argnum :predicate :mt)
+  (def :nart-arg "NART argument index" :argnum :function)
+  (def :predicate-extent "Predicate extent index" :mt)
+  (def :function-extent "Function extent index")
+  (def :predicate-rule "Predicate rule index" :sense :mt :direction)
+  (def :decontextualized-ist-predicate-rule "Decontextualized ist predicate rule index" :sense :direction)
+  (def :isa-rule "isa rule index" :sense :mt :direction)
+  (def :quoted-isa-rule "quotedIsa rule index" :sense :mt :direction)
+  (def :genls-rule "genls rule index" :sense :mt :direction)
+  (def :genl-mt-rule "genlMt rule index" :sense :mt :direction)
+  (def :function-rule "Function rule index" :mt :direction)
+  (def :exception-rule "Exception rule index" :mt :direction)
+  (def :pragma-rule "Pragma rule index" :mt :direction)
+  (def :mt-index "Microtheory index")
+  (def :other "Other index"))

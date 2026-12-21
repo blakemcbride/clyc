@@ -277,7 +277,8 @@ and permission notice:
             (csome (term indexed-terms done?)
               (let ((support-set (gethash term term-index)))
                 (cond
-                  ((set-contents-empty? support-set) 
+                  ((or (null support-set) ; [Clyc] no set means no supports
+                       (set-contents-empty? support-set))
                    (setf support-sets nil)
                    (setf done? t))
 
@@ -350,9 +351,10 @@ and permission notice:
             (let ((indexed-terms (kb-hl-support-index-indexed-terms sentence)))
               (dolist (term indexed-terms)
                 ;; TODO - this probably can be optimized because the hashtable is edited in place and doesn't need to be setf'd back like alists do.
-                (let* ((old-supports (gethash term term-index))
-                       (new-supports (set-add kb-hl-support old-supports)))
-                  (setf (gethash term term-index) new-supports))))))))))
+                ;; [Clyc] A term with no supports yet has no set; SET-ADD needs one.
+                (let ((supports (or (gethash term term-index)
+                                    (setf (gethash term term-index) (new-set #'eq)))))
+                  (set-add kb-hl-support supports))))))))))
 
 (defun unindex-kb-hl-support (kb-hl-support &optional robust?)
   (if robust?
@@ -371,7 +373,7 @@ and permission notice:
                   (term-index (gethash tv tv-index))
                   (indexed-terms (kb-hl-support-index-indexed-terms sentence)))
         (dolist (term indexed-terms)
-          (let ((supports (gethash term term-index)))
+          (when-let ((supports (gethash term term-index)))
             (set-remove kb-hl-support supports)
             ;; TODO - the ordering of this cleanup seems to be necessarily trickle-up, while the original did the testing unconditionally.
             (when (set-empty? supports)

@@ -133,7 +133,18 @@ in SENTENCE-LIST."
 ;; (defun lift-conjuncts-recursive (conjuncts) ...) -- no body, commented declareFunction
 ;; (defun liftable-conjuncts? (conjuncts) ...) -- no body, commented declareFunction
 ;; (defun simplify-el-syntax (sentence &optional var?) ...) -- no body, commented declareFunction
-;; (defun try-to-simplify-non-wff-into-wff (non-wff &optional wff-function arg2-to-wff-function) ...) -- no body, commented declareFunction
+;; [Clyc] Had no body in LarKC. Written from its two call sites, which expect
+;; the values (SIMPLER-FORMULA IS-IT-WFF-NOW-P): it simplifies the formula and
+;; asks WFF-FUNCTION again.
+(defun try-to-simplify-non-wff-into-wff (non-wff &optional (wff-function #'el-wff?) arg2-to-wff-function)
+  (let ((simpler (ignore-errors (simplify-cycl-sentence (copy-tree non-wff)))))
+    (if (and simpler
+             (not (equal simpler non-wff))
+             (if arg2-to-wff-function
+                 (funcall wff-function simpler arg2-to-wff-function)
+                 (funcall wff-function simpler)))
+        (values simpler t)
+        (values non-wff nil))))
 
 (defun simplify-cycl-sentence-deep (sentence &optional (var? #'cyc-var?))
   "[Cyc] Performs deeper simplifications on SENTENCE than @xref simplify-cycl-sentence.

@@ -288,7 +288,9 @@ Will delegate to the correct defns checks for quoted/non-quoted using QUOTED?"
   "[Cyc] Does COL's defn admit the current *defn-term*?"
   (col-defn-admits?-int col *defn-term* *mt* nil))
 
-;; (defun col-quoted-defn-admits? (col) ...) -- commented declareFunction (1 0)
+;; [Clyc] Had no body in LarKC; the quoted twin of COL-DEFN-ADMITS?.
+(defun col-quoted-defn-admits? (col)
+  (col-defn-admits?-int col *defn-term* *mt* t))
 
 (defun col-defn-admits?-int (col term mt quoted?)
   "[Cyc] Implementation of col-defn-admits? with explicit args."

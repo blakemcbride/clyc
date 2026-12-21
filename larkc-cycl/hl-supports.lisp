@@ -82,13 +82,23 @@ and permission notice:
 
 ;; (defun hl-support-module-verify-func (hl-support-module) ...) -- present in original Cyc, not in LarKC
 
+;; [Clyc] Most of the verify, justify and forward-mt-combos functions that the
+;; module declarations at the end of this file name are not in LarKC. A name
+;; with no definition is treated as no function, which every caller allows for.
+(defun hl-support-module-defined-func (func)
+  (and func
+       (or (functionp func)
+           (and (symbolp func) (fboundp func)))
+       func))
+
 (defun hl-support-module-justify-func (hl-support-module)
-  (get hl-support-module :justify nil))
+  (hl-support-module-defined-func (get hl-support-module :justify nil)))
 
 ;; (defun hl-support-module-validate-func (hl-support-module) ...) -- present in original Cyc, not in LarKC
 
 (defun hl-support-module-forward-mt-combos-func (hl-support-module)
-  (get hl-support-module :forward-mt-combos 'list))
+  (or (hl-support-module-defined-func (get hl-support-module :forward-mt-combos 'list))
+      'list))
 
 ;; (defun hl-verify (support) ...) -- present in original Cyc, not in LarKC
 
@@ -314,10 +324,36 @@ and permission notice:
                                nil (support-tv-to-sbhl-tv tv) :assertion)))))))
 
 ;; (defun hl-verify-isa (support) ...) -- present in original Cyc, not in LarKC
-;; (defun hl-justify-isa (support) ...) -- present in original Cyc, not in LarKC
-;; (defun hl-forward-mt-combos-isa (support) ...) -- present in original Cyc, not in LarKC
+;; [Clyc] Not in LarKC. The SBHL justification is the same as for #$genls.
+(defun hl-justify-isa (support)
+  (if (member (literal-predicate (second support)) (list #$isa #$quotedIsa))
+      (hl-justify-sbhl support)
+      nil))
+;; [Clyc] Not in LarKC. Written after HL-FORWARD-MT-COMBOS-GENLS below: an :isa
+;; support made during forward inference (in #$InferencePSC) is replaced by one
+;; support for each most general microtheory in which the isa path holds, so
+;; that a forward conclusion is filed in the right microtheory.
+(defun hl-forward-mt-combos-isa (support)
+  (destructuring-bind (hl-module literal mt tv) support
+    (let ((mts nil)
+          (ans nil))
+      (if (and (not (negated? literal))
+               (eq (literal-predicate literal) #$isa))
+          (setf mts (inference-max-floor-mts-of-isa-paths
+                     (literal-arg1 literal) (literal-arg2 literal)))
+          (setf mts (list mt)))
+      (dolist (combo-mt mts)
+        (push (make-hl-support hl-module literal combo-mt tv) ans))
+      (nreverse ans))))
 ;; (defun justify-not-type-by-extent-known (term collection mt) ...) -- present in original Cyc, not in LarKC
-;; (defun inference-max-floor-mts-of-isa-paths (spec genl) ...) -- present in original Cyc, not in LarKC
+(defun inference-max-floor-mts-of-isa-paths (spec genl)
+  (if (first-order-naut? spec)
+      nil
+      (let* ((min-mt-sets (sbhl-min-mts-of-predicate-paths (get-sbhl-module #$isa) spec genl))
+             (reduced-min-mt-sets (minimize-mt-sets-wrt-core min-mt-sets))
+             (max-floor-mts (sbhl-max-floor-mts-of-paths reduced-min-mt-sets))
+             (reduced-max-floor-mts (maximize-mts-wrt-core max-floor-mts)))
+        reduced-max-floor-mts)))
 ;; (defun inference-max-floor-mts-of-quoted-isa-paths (spec genl) ...) -- present in original Cyc, not in LarKC
 ;; (defun gaf-axioms (sentence mt) ...) -- present in original Cyc, not in LarKC
 ;; (defun gaf-axioms-genl-mts (sentence mt) ...) -- present in original Cyc, not in LarKC
@@ -357,13 +393,16 @@ and permission notice:
         reduced-max-floor-mts)))
 
 ;; (defun hl-verify-disjointwith (support) ...) -- present in original Cyc, not in LarKC
-;; (defun hl-justify-disjointwith (support) ...) -- present in original Cyc, not in LarKC
+(defun hl-justify-disjointwith (support) ; [Clyc] not in LarKC
+  (hl-justify-sbhl support))
 ;; (defun hl-forward-mt-combos-disjointwith (support) ...) -- present in original Cyc, not in LarKC
 ;; (defun hl-verify-genlmt (support) ...) -- present in original Cyc, not in LarKC
-;; (defun hl-justify-genlmt (support) ...) -- present in original Cyc, not in LarKC
+(defun hl-justify-genlmt (support) ; [Clyc] not in LarKC
+  (hl-justify-sbhl support))
 ;; (defun hl-forward-mt-combos-genlmt (support) ...) -- present in original Cyc, not in LarKC
 ;; (defun hl-verify-genlpreds (support) ...) -- present in original Cyc, not in LarKC
-;; (defun hl-justify-genlpreds (support) ...) -- present in original Cyc, not in LarKC
+(defun hl-justify-genlpreds (support) ; [Clyc] not in LarKC
+  (hl-justify-sbhl support))
 ;; (defun hl-forward-mt-combos-genlpreds (support) ...) -- present in original Cyc, not in LarKC
 ;; (defun hl-verify-negationpreds (support) ...) -- present in original Cyc, not in LarKC
 ;; (defun hl-justify-negationpreds (support) ...) -- present in original Cyc, not in LarKC

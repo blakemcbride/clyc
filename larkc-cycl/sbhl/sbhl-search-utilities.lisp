@@ -349,7 +349,9 @@ to the result, and sets *sbhl-finished?* to true. If the result is nil, sets
             (setf *sbhl-finished?* t))
           (if done?
               (sbhl-stop-search-path)
-              (missing-larkc 2474)))))
+              ;; [Clyc] Was stripped (2474). With no result and no request
+              ;; to prune, the search just goes on.
+              nil))))
   nil)
 
 ;; (defun sbhl-gather-first-dead-end-node-and-enqueue-others (node) ...) -- commented declareFunction, no body

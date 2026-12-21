@@ -138,6 +138,43 @@ and permission notice:
                      (destroy-final-index-iterator final-index-iterator))))
                (setf done-var (not valid))))))))))
 
+;;; [Clyc] The map functions for the other rule indexes were stripped. These are
+;;; NEW and simpler than MAP-PREDICATE-RULE-INDEX below: each applies FUNCTION to
+;;; every relevant rule indexed on the term, whatever index it is under. The
+;;; only caller, FIND-RULE-CNF-VIA-INDEX-INT, tests each rule's CNF itself, so
+;;; the extra rules cost time and change nothing.
+
+(defun map-term-rule-index (function term)
+  (catch :mapping-done
+    (do-term-index (ass term :type :rule)
+      (funcall function ass)))
+  nil)
+
+(defun map-isa-rule-index (function col &optional sense direction mt)
+  (declare (ignore sense direction mt))
+  (map-term-rule-index function col))
+(defun map-quoted-isa-rule-index (function col &optional sense direction mt)
+  (declare (ignore sense direction mt))
+  (map-term-rule-index function col))
+(defun map-genls-rule-index (function col &optional sense direction mt)
+  (declare (ignore sense direction mt))
+  (map-term-rule-index function col))
+(defun map-genl-mt-rule-index (function col &optional sense direction mt)
+  (declare (ignore sense direction mt))
+  (map-term-rule-index function col))
+(defun map-ist-pred-rule-index (function pred &optional sense direction)
+  (declare (ignore sense direction))
+  (map-term-rule-index function pred))
+(defun map-function-rule-index (function func &optional direction mt)
+  (declare (ignore direction mt))
+  (map-term-rule-index function func))
+(defun map-exception-rule-index (function rule &optional direction mt)
+  (declare (ignore direction mt))
+  (map-term-rule-index function rule))
+(defun map-pragma-rule-index (function rule &optional direction mt)
+  (declare (ignore direction mt))
+  (map-term-rule-index function rule))
+
 (defun map-predicate-rule-index (function pred sense &optional direction mt)
   (catch :mapping-done
     (possibly-with-just-mt (mt)
@@ -294,7 +331,7 @@ If GAFS-ONLY, then only gafs are mapped."
                                      (valid (not (eq token-var ass))))
                                 (when valid
                                   (when valid
-                                    (when (missing-larkc 30389)
+                                    (when (relevant-mt? (assertion-mt ass)) ; [Clyc] was stripped (30389); see DO-TERM-INDEX-ASSERTION-MATCH-P
                                       (funcall function ass))))
                                 (setf done-var (not valid))))))
           (when final-index-iterator

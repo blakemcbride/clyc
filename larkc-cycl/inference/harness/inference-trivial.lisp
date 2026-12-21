@@ -291,8 +291,12 @@ values but not others.  The handled and unhandled values are specified in
     (:forward-max-time
      (if (eql 0 value) nil :nonzero-forward-max-time))
     (:return
-     ;; Likely checks if value is a handled return type
-     (if (missing-larkc 35359) nil :unhandled-return-value))
+     ;; [Clyc] Was stripped (35359). These are the return types that
+     ;; NEW-CYC-TRIVIAL-QUERY-INT's result code below handles.
+     (if (or (member-eq? value '(:bindings :supports :bindings-and-supports))
+             (inference-template-return-type-p value))
+         nil
+         :unhandled-return-value))
     (:intermediate-step-validation-level
      (if (eq :none value) nil :intermediate-step-validation-level))
     (:inference-mode

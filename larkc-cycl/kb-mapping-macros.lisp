@@ -1339,7 +1339,7 @@ Return 1: Whether quiescence terminated early due to running out of keys."
 (defun do-other-index-key-validator (term type)
   (and (indexed-term-p term)
        (or (not type)
-           (missing-larkc 32092))))
+           (and (member type '(:gaf :rule)) t))))
 
 (defun other-final-index-spec (term)
   "[Cyc] Makes the single final-index-spec for TERM. This is the only complete path (i.e. a list of keys) leading down to a final index (a list) of assertions."
@@ -1395,7 +1395,7 @@ Return 1: Whether quiescence terminated early due to running out of keys."
 (defun do-term-index-key-validator (term type)
   (and (indexed-term-p term)
        (or (not type)
-           (missing-larkc 32093))))
+           (and (member type '(:gaf :rule)) t))))
 
 (defun new-term-final-index-spec-iterator (term type)
   "[Cyc] Makes an iterator which spits out final-index-specs, each of which is a complete path (i.e. a list of keys) leading down to a final index (a list) of assertions."
@@ -1439,9 +1439,10 @@ Return 1: Whether quiescence terminated early due to running out of keys."
 
 (defun do-term-index-assertion-match-p (assertion final-index-spec)
   "[Cyc] The :OTHER index is the only one that needs this post-hoc semantic filtering."
-  (declare (ignore assertion))
+  ;; [Clyc] Was stripped (31124). ASSUMPTION: the other index has no
+  ;; microtheory level, so the check is that the assertion's is relevant.
   (if (other-final-index-spec-p final-index-spec)
-      (missing-larkc 31124)
+      (and (relevant-mt? (assertion-mt assertion)) t)
       t))
 
 ;; Reconstructed from kb_mapping_macros.java constants:
