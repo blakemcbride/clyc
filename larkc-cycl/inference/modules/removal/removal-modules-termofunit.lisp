@@ -49,14 +49,46 @@ and permission notice:
 ;; (defun make-term-of-unit-support (nart naut) ...) -- active declareFunction, no body
 ;; (defun tou-analog-asents? (asent1 asent2) ...) -- active declareFunction, no body
 ;; (defun tou-sibling-asents? (asent1 asent2) ...) -- active declareFunction, no body
-;; (defun removal-nat-formula-cost (asent &optional sense) ...) -- active declareFunction, no body
-;; (defun removal-nat-formula-expand (asent &optional sense) ...) -- active declareFunction, no body
+;; [Clyc] The functions of the #$termOfUnit modules were stripped in LarKC.
+;; RECONSTRUCTED on top of NART-HL-FORMULA and FIND-NART. The support given for
+;; an answer is the #$termOfUnit assertion itself when it can be found, and an
+;; :opaque HL support otherwise.
+(defun make-term-of-unit-support (nart naut)
+  (let ((formula (list #$termOfUnit nart naut)))
+    (or (find-gaf-any-mt formula)
+        (make-hl-support :opaque formula))))
+
+(defun removal-term-of-unit-add-node (asent nart)
+  "Unify ASENT with the #$termOfUnit sentence of NART and add an answer if it fits."
+  (let* ((naut (nart-hl-formula nart))
+         (formula (list #$termOfUnit nart naut)))
+    (when naut
+      (multiple-value-bind (v-bindings unify-justification)
+          (term-unify asent formula t t)
+        (when v-bindings
+          (removal-add-node (make-term-of-unit-support nart naut)
+                            v-bindings
+                            unify-justification))))))
+
+(defun removal-nat-formula-cost (asent &optional sense)
+  (declare (ignore asent sense))
+  1)
+
+(defun removal-nat-formula-expand (asent &optional sense)
+  (declare (ignore sense))
+  (let ((nart (atomic-sentence-arg1 asent)))
+    (when (nart-p nart)
+      (removal-term-of-unit-add-node asent nart)))
+  nil)
 
 (defun removal-term-of-unit-unify-impossible? (asent)
   ;; Likely checks if the arg1 and arg2 of a termOfUnit asent could not
   ;; possibly unify -- evidence: used as :test predicate in
   ;; :removal-term-of-unit-fail module's required-pattern.
-  (missing-larkc 32745))
+  ;; [Clyc] stripped (32745). RECONSTRUCTED conservatively: never claim that
+  ;; unification is impossible, so the fail-fast module never fires.
+  (declare (ignore asent))
+  nil)
 
 ;; (defun removal-skolemize-create-required (asent &optional sense) ...) -- active declareFunction, no body
 ;; (defun removal-skolemize-create-expand (asent &optional sense) ...) -- active declareFunction, no body
@@ -72,9 +104,26 @@ and permission notice:
 ;; Orphan constants :complete, :grossly-incomplete likely used by removal-nat-lookup-completeness.
 ;; Orphan constants :nart-arg, :gaf, :function-extent, :overlap likely used by the lookup/expand functions.
 
-;; (defun removal-nat-lookup-completeness (asent) ...) -- active declareFunction, no body
-;; (defun removal-nat-lookup-cost (asent &optional sense) ...) -- active declareFunction, no body
-;; (defun removal-nat-lookup-expand (asent &optional sense) ...) -- active declareFunction, no body
+(defun removal-nat-lookup-completeness (asent)
+  (declare (ignore asent))
+  :complete)
+
+(defun removal-nat-lookup-cost (asent &optional sense)
+  (declare (ignore sense))
+  (if (fully-bound-p (atomic-sentence-arg2 asent))
+      1
+      (max 1 (length (narts-with-functor (nat-functor (atomic-sentence-arg2 asent)))))))
+
+(defun removal-nat-lookup-expand (asent &optional sense)
+  (declare (ignore sense))
+  (let ((naut (atomic-sentence-arg2 asent)))
+    (if (fully-bound-p naut)
+        (let ((nart (find-nart naut)))
+          (when (nart-p nart)
+            (removal-term-of-unit-add-node asent nart)))
+        (dolist (nart (narts-with-functor (nat-functor naut)))
+          (removal-term-of-unit-add-node asent nart))))
+  nil)
 ;; (defun removal-nat-unify-expand (asent &optional sense) ...) -- active declareFunction, no body
 
 ;; Setup phase

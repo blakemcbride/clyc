@@ -43,6 +43,41 @@ and permission notice:
 ;; (defun nart-hl-formula (nart) ...) -- commented declareFunction, no body, Cyc API
 
 ;; commented declareFunction, but body present in Java -- ported for reference
+;; [Clyc] The table lookup was stripped (871). NEW: an EQUAL hash table from
+;; HL formula to NART, filled from every NART on first use and again whenever
+;; the number of NARTs has changed. Constants and nested NARTs in a formula
+;; are unique objects, so EQUAL compares them by identity.
+(defglobal *nart-hl-formula-lookup-table* nil)
+(defglobal *nart-hl-formula-lookup-table-count* -1)
+
+(defun nart-hl-formula-table-lookup (nart-hl-formula)
+  (unless (and *nart-hl-formula-lookup-table*
+               (= *nart-hl-formula-lookup-table-count* (nart-count)))
+    (rebuild-nart-lookup-tables))
+  (values (gethash nart-hl-formula *nart-hl-formula-lookup-table*)))
+
+(defglobal *nart-functor-lookup-table* nil
+  "[Clyc] An EQ hash table from a functor to the NARTs whose formula it heads.")
+
+(defun rebuild-nart-lookup-tables ()
+  (let ((table (make-hash-table :test #'equal :size (max 16 (nart-count))))
+        (functor-table (make-hash-table :test #'eq)))
+    (do-id-index (id nart (do-narts-table))
+      (let ((formula (nart-hl-formula nart)))
+        (when (consp formula)
+          (setf (gethash formula table) nart)
+          (push nart (gethash (car formula) functor-table)))))
+    (setf *nart-hl-formula-lookup-table* table
+          *nart-functor-lookup-table* functor-table
+          *nart-hl-formula-lookup-table-count* (nart-count))))
+
+(defun narts-with-functor (functor)
+  "[Clyc] The NARTs whose HL formula has FUNCTOR as its operator."
+  (unless (and *nart-functor-lookup-table*
+               (= *nart-hl-formula-lookup-table-count* (nart-count)))
+    (rebuild-nart-lookup-tables))
+  (values (gethash functor *nart-functor-lookup-table*)))
+
 (defun nart-lookup (nart-hl-formula)
   "[Cyc] Return the NART implementing NART-HL-FORMULA, or NIL if none is present.
 No substitutions for sub-NARTs are performed."
@@ -50,8 +85,7 @@ No substitutions for sub-NARTs are performed."
            (or (not (reifiable-functor? (nat-functor nart-hl-formula)))
                (not (fully-bound-p nart-hl-formula))))
       nil
-      ;; missing-larkc 871 -- likely the nart-hl-formula-table lookup
-      (missing-larkc 871)))
+      (nart-hl-formula-table-lookup nart-hl-formula)))
 
 (defun naut-p (object)
   "[Cyc] Return T iff OBJECT is a datastructure implementing a non-atomic unreified term (NAUT).

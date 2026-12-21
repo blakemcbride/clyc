@@ -384,14 +384,12 @@ REMOVAL-LINK's unique supporting problem."
         ((eq func 'removal-nat-argument-lookup-expand)
          (removal-nat-argument-lookup-expand asent sense))
         ((eq func 'removal-nat-formula-expand)
-         ;; Likely expands NAT formula lookups
-         (missing-larkc 32743))
+         (removal-nat-formula-expand asent sense))
         ((eq func 'removal-nat-function-lookup-expand)
          ;; Likely expands NAT function lookups
          (missing-larkc 32771))
         ((eq func 'removal-nat-lookup-expand)
-         ;; Likely expands NAT lookups
-         (missing-larkc 32744))
+         (removal-nat-lookup-expand asent sense))
         ((eq func 'removal-reflexive-on-expand)
          ;; Likely expands reflexive-on checks
          (missing-larkc 32705))

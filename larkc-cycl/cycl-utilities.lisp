@@ -574,7 +574,8 @@ All other constants except instances of #$ELRelation are indexed (4/3/00)")
 (defun find-closed-naut (object)
   "[Cyc] If OBJECT is a closed, unreified, specification of a reified non-atomic term, then return the NART implementing the reification; otherwise return NIL."
   (when (closed-naut? object)
-    (missing-larkc 10332)))
+    ;; [Clyc] was stripped (10332)
+    (find-nart object)))
 
 (defun find-ground-naut (object)
   "[Cyc] If OBJECT is a ground, unreified, specification of a reified non-atomic term, then return the NART implementing the reification; otherwise return NIL."
@@ -627,7 +628,7 @@ but  (formula-arg (<pred> <arg1> . ?SEQ) 2 :REGULARIZE) -> ?SEQ"
   (cond
    ((not (non-negative-integer-p argnum)) nil)
    ((el-formula-p formula) (el-formula-arg formula argnum seqvar-handling))
-   ((nart-p formula) (missing-larkc 10395))
+   ((nart-p formula) (el-formula-arg (nart-hl-formula formula) argnum seqvar-handling)) ; [Clyc] was stripped
    ((assertion-p formula) (el-formula-arg (assertion-hl-formula formula) argnum))))
 
 (defun el-formula-arg (el-formula argnum &optional (seqvar-handling :ignore))
@@ -643,7 +644,7 @@ but  (el-formula-arg (<pred> <arg1> . ?SEQ) 2 :REGULARIZE) -> ?SEQ"
   "[Cyc] Returns the 0th argument of FORMULA, which is by convention the operator. Returns NIL if FORMULA is not a formula."
   (cond
     ((el-formula-p formula) (el-formula-operator formula))
-    ((nart-p formula) (missing-larkc 10396))
+    ((nart-p formula) (el-formula-operator (nart-hl-formula formula))) ; [Clyc] was stripped
     ((assertion-p formula) (el-formula-operator (assertion-hl-formula formula)))))
 
 (defun* formula-operator (formula) (:inline t)
@@ -676,7 +677,7 @@ Does the right thing for narts and assertions, but ignores the MT of the asserti
 Returns NIL if FORMULA is not a possibly-cycl-formula-p."
   (cond
     ((el-formula-p formula) (el-formula-args formula seqvar-handling))
-   ((nart-p formula) (missing-larkc 10397))
+   ((nart-p formula) (el-formula-args (nart-hl-formula formula) seqvar-handling)) ; [Clyc] was stripped
    ((assertion-p formula) (el-formula-args (assertion-hl-formula formula)))))
 
 (defun el-formula-args (el-formula &optional (seqvar-handling :ignore))
@@ -699,7 +700,7 @@ Does the right thing for narts and assertions, but ignores the MT of the asserti
 returns NIL if FORMULA is not a possibly-cycl-formula-p."
   (cond
     ((el-formula-p formula) (el-formula-terms formula seqvar-handling))
-    ((nart-p formula) (missing-larkc 10398))
+    ((nart-p formula) (el-formula-terms (nart-hl-formula formula) seqvar-handling)) ; [Clyc] was stripped
     ((assertion-p formula) (el-formula-terms (assertion-hl-formula formula)))))
 
 (defun* el-formula-terms (el-formula &optional (seqvar-handling :ignore))  (:inline t)
@@ -766,7 +767,7 @@ but  (nat-arg (<func> <arg1> . ?SEQ) 2 :REGULARIZE) -> ?SEQ"
   "[Cyc] Returns the 0th argument of NAT, which is by convention the functor. Returns NIL if NAT is not a nat."
   (cond
     ((el-formula-p nat) (naut-functor nat))
-    ((nart-p nat) (missing-larkc 10400))))
+    ((nart-p nat) (naut-functor (nart-hl-formula nat))))) ; [Clyc] was stripped
 
 (defun* nat-arg1 (nat &optional (seqvar-handling :ignore))  (:inline t)
   "[Cyc] Returns the 1st argument of NAT. Returns NIL if NAT is not a nat."

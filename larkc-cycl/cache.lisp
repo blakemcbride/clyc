@@ -137,9 +137,14 @@ return 2 non-NIL iff a key/value association was dropped from the cache."
   (let ((oldest-key nil)
         (oldest-value nil)
         (dropped nil))
+    ;; [Clyc] stripped (31599): drop the least recently used entry to make room.
     (when (and (cache-full-p cache)
-               (eq :unknown (cache-get-without-values cache key :unknown)))
-      (missing-larkc 31599))
+               (not (cache-contains-key-p cache key)))
+      (let ((oldest (cache-oldest cache)))
+        (setf oldest-key (cache-entry-key oldest)
+              oldest-value (cache-entry-value oldest)
+              dropped t)
+        (cache-remove cache oldest-key)))
     (cache-set-without-values cache key value)
     (values oldest-key oldest-value dropped)))
 
@@ -153,10 +158,11 @@ return 2 non-NIL iff a key/value association was dropped from the cache."
           (setf (cache-entry-value old-entry) value)
           (cache-queue-requeue cache old-entry))
         (let ((entry nil))
-          (if (cache-full-p cache)
-              ;; TODO DESIGN - bump older cache entries
-              (missing-larkc 31600)
-              (setf entry (get-new-cache-entry cache)))
+          ;; [Clyc] stripped (31600): when full, drop the least recently used
+          ;; entry first.
+          (when (cache-full-p cache)
+            (cache-remove cache (cache-entry-key (cache-oldest cache))))
+          (setf entry (get-new-cache-entry cache))
           (setf (cache-entry-key entry) key)
           (setf (cache-entry-value entry) value)
           (setf (gethash key (cache-map cache)) entry)
@@ -208,6 +214,10 @@ return (i) the value previously associated with KEY in CACHE (ii) a boolean valu
            ,@body)))))
 
 (defconstant *cfasl-opcode-cache* 63)
+
+(defun cache-oldest (cache)
+  "[Clyc] Returns the entry of CACHE that was used least recently."
+  (cache-entry-newer (cache-head-entry cache)))
 
 (defun cache-newest (cache)
   "[Cyc] Returns the entry of CACHE that was added most recently"

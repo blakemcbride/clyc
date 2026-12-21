@@ -61,7 +61,8 @@ and permission notice:
   0)
 
 (defmethod term-functional-complexity-internal ((object nart))
-  (missing-larkc 10746))
+  ;; [Clyc] stripped (10746); the complexity of the NART's formula.
+  (term-functional-complexity-internal (nart-hl-formula object)))
 
 (defmethod term-functional-complexity-internal ((object cons))
   "[Cyc] Fancy way of returning max term functional complexity within a NART."

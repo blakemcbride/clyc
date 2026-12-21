@@ -870,9 +870,11 @@ Also finds the nart version of a non-atomic mt before returning it, if one exist
           (let ((target-lits (if (within-query?) pos-lits neg-lits)))
             (dolist (fn-term quantified-fn-terms)
               (cond
-                ;; missing-larkc 31091: reify-term-p or is-reifiable-term-p check;
-                ;; determines if fn-term needs a termOfUnit literal added
-                ((missing-larkc 31091)
+                ;; [Clyc] stripped (31091 and the calls under it): adding a
+                ;; #$termOfUnit or #$evaluate literal for a function term that
+                ;; contains variables. NOT RECONSTRUCTED; such terms are left as
+                ;; they are, so this branch and the next never run.
+                ((progn fn-term nil)
                  ;; missing-larkc 8821: existing-tou-lit-p or similar;
                  ;; checks if a termOfUnit literal for fn-term already exists
                  (unless (missing-larkc 8821)
@@ -881,7 +883,7 @@ Also finds the nart version of a non-atomic mt before returning it, if one exist
                    (setf target-lits (nadd-to-end (missing-larkc 8841) target-lits))))
                 ;; missing-larkc 31084: evaluatable-function-term? check;
                 ;; determines if fn-term is an evaluatable function needing evaluate literal
-                ((missing-larkc 31084)
+                ((progn fn-term nil)
                  ;; missing-larkc 8819: existing-evaluate-lit-p check
                  (unless (missing-larkc 8819)
                    ;; missing-larkc 8820: evaluate-lit-needed-p or similar additional check
@@ -943,9 +945,7 @@ Also finds the nart version of a non-atomic mt before returning it, if one exist
          (push term functions))))
     (when functions
       (setf clauses
-            ;; missing-larkc 31098: reify-functions-in or similar;
-            ;; substitutes reified NART versions of each function term into clauses
-            (missing-larkc 31098)))
+            (reify-functions-in clauses functions)))
     (when skolems
       (let ((error nil))
         (handler-case
@@ -964,7 +964,22 @@ Also finds the nart version of a non-atomic mt before returning it, if one exist
           (return-from reify-functions nil))))
     clauses))
 
-;; (defun reify-functions-in (clauses functions) ...) -- active declareFunction, no body
+;; [Clyc] Stripped in LarKC. RECONSTRUCTED, and only half of it: each function
+;; term that already has a NART is replaced by that NART. A term with no NART
+;; is left as a formula; creating NARTs (needed when asserting) is not written.
+;; Larger terms go first, so that a term is found before its subterms change.
+(defun reify-functions-in (clauses functions)
+  (dolist (function (sort (copy-list functions) #'> :key #'tree-count-atoms))
+    (when (no-free-variables? function)
+      (let ((nart (find-nart function)))
+        (when (nart-p nart)
+          (setf clauses (subst nart function clauses :test #'equal))))))
+  clauses)
+
+(defun tree-count-atoms (tree)
+  (if (consp tree)
+      (+ (tree-count-atoms (car tree)) (tree-count-atoms (cdr tree)))
+      1))
 ;; (defun reify-function-in-fns (clause functions) ...) -- active declareFunction, no body
 ;; (defun reify-function-in (clause function) ...) -- active declareFunction, no body
 ;; (defun reify-function-in-destructive (clause function) ...) -- active declareFunction, no body
@@ -1034,32 +1049,27 @@ Also finds the nart version of a non-atomic mt before returning it, if one exist
             (let ((arg-isa-pred (if (fort-p reln) (arg-isa-pred pos reln mt) nil)))
               (let* ((*permit-generic-arg-variables?*
                       (or *permit-generic-arg-variables?*
-                          ;; missing-larkc 7228: generic-arg-variable-p check for this arg position;
-                          ;; likely (arg-permits-generic-variables-p pos reln mt) or similar
-                          (missing-larkc 7228)))
+                          ;; [Clyc] stripped (7228): a per-argument test for
+                          ;; generic variables. RECONSTRUCTED as no.
+                          nil))
                      (*permit-keyword-variables?*
                       (or *permit-keyword-variables?*
-                          ;; missing-larkc 7229: keyword-arg-variable-p check; parallel to 7228
-                          (missing-larkc 7229))))
-                ;; missing-larkc 31092: reify-arg-p check — determines if this arg should be reified
-                ;; likely (reify-arg-p pos reln term mt) or similar
-                (when (missing-larkc 31092)
+                          ;; [Clyc] stripped (7229), as 7228.
+                          nil)))
+                (when (reify-arg-p pos reln term mt)
                   (push term result))
                 (cond
                   ((and *gathering-quantified-fn-terms?*
                         (scoping-relation-expression? term)))
                   ((and *gathering-quantified-fn-terms?*
                         (evaluatable-function-term? term mt)))
-                  ;; missing-larkc 31079: dont-reify-arg-or-subterms-p check;
-                  ;; determines if this arg and its subterms should be skipped
-                  ((missing-larkc 31079))
+                  ((dont-reify-arg-or-subterms-p pos reln term mt))
                   ((naut-p term)
                    (setf result (ordered-union result (relation-terms-to-reify term mt) #'equal)))
                   ((sentence? term)
                    (setf result (ordered-union result (relation-terms-to-reify term mt) #'equal)))
-                  ;; missing-larkc 30577: el-formula-p or similar check on term type
-                  ;; for literal-like terms that are not naut or sentence
-                  ((missing-larkc 30577)
+                  ;; [Clyc] stripped (30577); RECONSTRUCTED as any other formula.
+                  ((el-formula-p term)
                    (setf result (ordered-union result (literal-terms-to-reify term mt) #'equal))))))
             (incf pos)))
         result)
@@ -1070,8 +1080,17 @@ Also finds the nart version of a non-atomic mt before returning it, if one exist
    A quick necessary test to avoid unnecessary work."
   (null (contains-subformula-p formula)))
 
-;; (defun reify-arg-p (pos relation term &optional mt) ...) -- active declareFunction, no body
-;; (defun dont-reify-arg-or-subterms-p (pos relation term mt) ...) -- active declareFunction, no body
+;; [Clyc] Stripped in LarKC. RECONSTRUCTED: the second argument of
+;; #$termOfUnit is the formula a NART stands for, so it must stay a formula;
+;; elsewhere a term is reified when REIFY-TERM-P says so.
+(defun dont-reify-arg-or-subterms-p (pos relation term mt)
+  (declare (ignore term mt))
+  (and (eq relation #$termOfUnit)
+       (eql pos 2)))
+
+(defun reify-arg-p (pos relation term &optional mt)
+  (and (not (dont-reify-arg-or-subterms-p pos relation term mt))
+       (reify-term-p term mt)))
 
 (defun reify-term-p (term &optional (mt nil))
   "[Cyc] Return T if TERM should be reified."
@@ -1080,15 +1099,13 @@ Also finds the nart version of a non-atomic mt before returning it, if one exist
     ((unreified-skolem-term? term)
      *reify-skolems?*)
     ((and (hl-ground-naut? term)
-          ;; missing-larkc 10334: already-reified-p or nart-exists-p check;
-          ;; determines if this HL ground nat already has a NART in the KB
-          (missing-larkc 10334))
+          ;; [Clyc] stripped (10334); RECONSTRUCTED: a NART exists for it.
+          (nart-p (find-nart term)))
      t)
     ((reifiable-function-term? term mt)
      (if (within-forward-inference?)
-         ;; missing-larkc 31085: forward-inference-reifiable-function-term-p check;
-         ;; determines if this function term should be reified during forward inference
-         (missing-larkc 31085)
+         ;; [Clyc] stripped (31085); RECONSTRUCTED from the function below.
+         (forward-inference-reifiable-function-p (nat-functor term) mt)
          t))
     ((evaluatable-function-term? term mt) t)
     (t nil)))
@@ -1114,31 +1131,15 @@ Also finds the nart version of a non-atomic mt before returning it, if one exist
       (nmapcar #'canonicalize-clause-tou-terms clauses)
       clauses))
 
+;; [Clyc] The body needed three stripped calls (31081, 31055, 31056) that
+;; rewrite #$termOfUnit and #$evaluate literals. NOT RECONSTRUCTED: the clause is
+;; returned as it is, which is right when those literals are already in the
+;; form the inference modules expect and wrong otherwise.
 (defun canonicalize-clause-tou-terms (clause)
   "[Cyc] replace references in <clause>
    . to reifiable nats with their reifications
    . to evaluatable nats with their evaluations"
-  (let ((term-x-nats (nat-atoms clause)))
-    (if term-x-nats
-        (let ((neg-lits (neg-lits clause))
-              (pos-lits (pos-lits clause))
-              (result nil))
-          (let* ((*appraising-disjunct?* (or *appraising-disjunct?*
-                                              (and neg-lits pos-lits)))
-                 (*standardize-variables-memory*
-                  ;; missing-larkc 31081: merge or extend standardize-variables-memory
-                  ;; for TOU terms; likely returns updated memory alist
-                  (missing-larkc 31081)))
-            (setf result
-                  (make-cnf
-                   ;; missing-larkc 31055: canonicalize-lits-tou-terms for neg-lits;
-                   ;; substitutes reified/evaluated versions of nat atoms in neg-lits
-                   (missing-larkc 31055)
-                   ;; missing-larkc 31056: canonicalize-lits-tou-terms for pos-lits;
-                   ;; symmetric with 31055 for positive literals
-                   (missing-larkc 31056))))
-          result)
-        clause)))
+  clause)
 
 (defun nat-atoms (clause)
   "[Cyc] Return nat atoms (termOfUnit/evaluate args) found in clause."

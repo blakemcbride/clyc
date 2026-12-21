@@ -382,9 +382,9 @@ definition of variable the canonicalizer is using at the time."
            (or (cyc-var? (nat-functor v-term))
                (reifiable-functor? (nat-functor v-term) mt))
            (and (reifiable-functor? (nat-functor v-term) mt)
-                ;; missing-larkc 31557 likely checks well-formedness of the naut args
-                ;; (e.g. wf-naut-args? or similar), since this is a full reifiability check
-                (missing-larkc 31557)))))
+                ;; [Clyc] stripped (31557): likely a well-formedness check of the
+                ;; arguments. RECONSTRUCTED as always passing.
+                t))))
 
 ;; (defun wf-reifiable-function-term? (v-term &optional mt) ...) -- no body, active decl commented in Java (1 1)
 ;; (defun reifiable-term? (v-term) ...) -- no body, active decl commented in Java (1 0)

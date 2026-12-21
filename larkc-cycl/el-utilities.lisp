@@ -1558,7 +1558,9 @@ Returns NIL if LITERAL is negative or is not an EL formula."
                 (pushnew var ans))))
            
            ((naut? term)
-            (dolist (var (missing-larkc 30620))
+            ;; [Clyc] stripped (30620); RECONSTRUCTED as the free variables of
+            ;; the function term, found the same way.
+            (dolist (var (relation-free-variables term bound-vars var? include-sequence-vars?))
               (pushnew var ans)))
            
            ((or (sentence? term)
