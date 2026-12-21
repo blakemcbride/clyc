@@ -196,7 +196,9 @@ answers; Clyc returns 11.
   right are written. Most of the rest, 137 of 154 after-adding functions and
   261 of 289 evaluation functions, are not; they serve natural language and
   caches. An undefined one is skipped silently.
-- `#$equals` works by unification only. Arithmetic handles plain numbers, not
+- `#$equals` works by unification only, and a conjunction that relies on it
+  to bind a variable for another literal, such as
+  `(#$and (#$equals ?X #$GasGiant) (#$isa ?Y ?X))`, returns nothing. Arithmetic handles plain numbers, not
   quantities with units.
 - The sentence-valued predicates take an atomic sentence only.
 - The TCP API server, the HTML browser and natural-language generation are
