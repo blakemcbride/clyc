@@ -44,7 +44,7 @@ and permission notice:
 (defun set-union (set-list &optional (test #'eql))
   "Returns a new set that is the union of the sets in the given list."
   (cond
-    ((null set-list) (new-set :test test))
+    ((null set-list) (new-set test))
     ((singleton? set-list) (copy-set-contents (car set-list)))
     ;; TODO DESIGN - it could be better to copy the test of the 1st set, rather than having to remember to specify it.
     (t (let ((union (make-hash-table :test test)))
@@ -54,7 +54,7 @@ and permission notice:
 
 (defun set-intersection (set-list &optional (test #'eql))
   (cond
-    ((null set-list) (new-set :test test))
+    ((null set-list) (new-set test))
     ((singleton? set-list) (copy-set-contents (car set-list)))
     (t (let* ((smallest (extremal set-list #'< #'set-contents-size))
               (other-sets (remove smallest set-list))

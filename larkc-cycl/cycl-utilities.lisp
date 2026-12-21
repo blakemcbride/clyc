@@ -78,7 +78,7 @@ and permission notice:
                                                                     test))))
     
     ((and (expand-subl-fn-p expression)
-          (member? old (formula-arg1 expression) :test test))
+          (member? old (formula-arg1 expression) test))
      (make-binary-formula #$ExpandSubLFn
                           (subst new old (formula-arg1 expression) :test test)
                           (expression-nsubst-free-vars-int new old

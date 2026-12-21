@@ -332,6 +332,22 @@ Return 1: Whether quiescence terminated early due to running out of keys."
 ;;   declareMacro(myName, "do_gaf_arg_index", "DO-GAF-ARG-INDEX")
 ;;   Arglist from $list53: (assertion-var term &key index predicate truth direction done) &body body
 ;;   Helpers: do-gaf-arg-index-key-validator, new-gaf-arg-final-index-spec-iterator
+;; [Clyc] Two macros that were used but never defined. RECONSTRUCTED from their
+;; names and call sites: iterate the spec-predicates of a predicate, and do
+;; DO-GAF-ARG-INDEX for each spec-predicate of PREDICATE ("GP" = genlPreds).
+(defmacro do-all-spec-predicates ((var pred &key done) &body body)
+  `(dolist (,var (all-spec-predicates ,pred))
+     (when ,done (return))
+     ,@body))
+
+(defmacro do-gaf-arg-index-gp ((var term &key index predicate truth direction done) &body body)
+  (alexandria:with-gensyms (spec-pred)
+    `(dolist (,spec-pred (all-spec-predicates ,predicate))
+       (when ,done (return))
+       (do-gaf-arg-index (,var ,term :index ,index :predicate ,spec-pred
+                          :truth ,truth :direction ,direction :done ,done)
+         ,@body))))
+
 (defmacro do-gaf-arg-index ((var term &key index predicate truth direction done) &body body)
   (let ((done-var (gensym "DONE"))
         (token-var (gensym "TOKEN"))

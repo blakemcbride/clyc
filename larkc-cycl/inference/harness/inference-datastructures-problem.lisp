@@ -112,7 +112,8 @@ and permission notice:
   (declare (type problem-store-p store))
   (note-new-problem-created)
   (when (and *inference-debug?*
-             (missing-larkc 33142))
+             ;; [Clyc] The test was stripped. RECONSTRUCTED: the threshold is a guess.
+             (> (problem-store-problem-count store) 100000))
     (cerror "Ignore the crazy problems"
             "Crazy amount of problems (~a) in store ~a"
             (problem-store-problem-count store) store))

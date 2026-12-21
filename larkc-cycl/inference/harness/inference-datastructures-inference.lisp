@@ -1096,7 +1096,7 @@ and permission notice:
     (do ((id start-id (1+ id)))
         ((>= id end-id))
       (let ((answer (find-inference-answer-by-id inf id)))
-        (must (answer) "got a null answer for ~s" inference)
+        (must answer "got a null answer for ~s" inference)
         (push answer answers)))
     (nreverse answers)))
 

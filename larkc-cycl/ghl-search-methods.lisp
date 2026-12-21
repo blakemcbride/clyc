@@ -402,7 +402,7 @@ and permission notice:
           (cond
             ((null mark)
              (ghl-mark-node v-search node t)
-             (with-inference-mt-relevance (mt)
+             (with-inference-mt-relevance mt
                (ghl-add-accessible-link-nodes-to-deck v-search node search-deck))
              (setf result node))
             ((eq mark :start)
@@ -430,7 +430,7 @@ and permission notice:
                                                    return-non-transitive-results?)
   "[Cyc] Return whether PRED transitively relates NODE1 to NODE2 using GT search."
   (let ((result nil))
-    (with-inference-mt-relevance (mt)
+    (with-inference-mt-relevance mt
       (cond
         ((and (equal node1 node2) (reflexive-binary-predicate-p pred))
          (setf result t))
@@ -565,7 +565,7 @@ and permission notice:
 (defun why-gt-predicate-relation-p (pred node1 node2 &optional mt tv)
   "[Cyc] Return the justification for why PRED transitively relates NODE1 to NODE2."
   (let ((result nil))
-    (with-inference-mt-relevance (mt)
+    (with-inference-mt-relevance mt
       (cond
         ((and (equal node1 node2) (reflexive-binary-predicate-p pred))
          (setf result (list (make-hl-support :reflexive

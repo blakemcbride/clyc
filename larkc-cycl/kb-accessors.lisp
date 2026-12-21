@@ -240,7 +240,7 @@ and permission notice:
   "[Cyc] Return whether COLLECTION is completely enumerable in MT."
   (completely-enumerable-collection-gaf collection mt))
 
-(defun completely-enumerable-collection-gaf (collection mt)
+(defun completely-enumerable-collection-gaf (collection &optional mt) ; [Clyc] MT is optional, as its callers expect
   (and (fort-p collection)
        (fpred-value-gaf-in-relevant-mts collection #$completelyEnumerableCollection mt)))
 

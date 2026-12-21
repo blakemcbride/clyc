@@ -377,7 +377,7 @@ TL assertion -> HL assertion.")
   "[Cyc] Returns T if ARGUMENT is the sole argument for ASSERTION; NIL if there are other, different arguments."
   (declare (type assertion-p assertion)
            (type argument-p argument))
-  (not (member? argument (assertion-arguments assertion) :test #'not-eq)))
+  (not (member? argument (assertion-arguments assertion) #'not-eq)))
 
 (defun asserted-assertion? (assertion)
   "[Cyc] Return non-NIL iff ASSERTION has an asserted argument."

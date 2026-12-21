@@ -266,7 +266,11 @@ REMOVAL-LINK's unique supporting problem."
         (setf subclause-specs (pattern-transform-formula applicability-pattern contextualized-dnf-clause))
         (let ((applicability-method (hl-module-applicability-func hl-module)))
           (when (function-spec-p applicability-method)
-            (setf subclause-specs (funcall applicability-method contextualized-dnf-clause)))))
+            ;; [Clyc] A module whose applicability test reaches stripped code
+            ;; is treated as not applicable.
+            (setf subclause-specs
+                  (with-stripped-code-skipped (applicability-method)
+                    (funcall applicability-method contextualized-dnf-clause))))))
     (dolist (subclause-spec subclause-specs)
       ;; Likely checks that subclause-spec is valid (more than one literal)
       (must (missing-larkc 30264)
@@ -319,9 +323,31 @@ REMOVAL-LINK's unique supporting problem."
 ;; (defun removal-proof-p (proof) ...) -- active declareFunction, no body
 
 (defun removal-module-exclusive-func-funcall (func asent sense)
-  (possibly-cyc-api-funcall-2 func asent sense))
+  (with-stripped-code-skipped (func)
+    (possibly-cyc-api-funcall-2 func asent sense)))
 
+;; [Clyc] Some modules name a function that LarKC stripped entirely.
+(defun removal-module-func-stripped? (func)
+  (when (and (symbolp func) (not (fboundp func)))
+    (incf (gethash (cons func :undefined) *missing-larkc-skipped* 0))
+    t))
+
+;; [Clyc] A removal module whose required or expand function reaches stripped
+;; code is treated as not applicable, or as producing nothing more, instead of
+;; failing the whole query. See *MISSING-LARKC-SKIPPED* for what was skipped.
 (defun removal-module-required-func-funcall (func asent sense)
+  (if (removal-module-func-stripped? func)
+      nil
+      (with-stripped-code-skipped (func)
+        (removal-module-required-func-funcall-int func asent sense))))
+
+(defun removal-module-expand-func-funcall (func asent sense)
+  (if (removal-module-func-stripped? func)
+      nil
+      (with-stripped-code-skipped (func)
+        (removal-module-expand-func-funcall-int func asent sense))))
+
+(defun removal-module-required-func-funcall-int (func asent sense)
   (cond ((eq func 'meta-removal-completely-decidable-pos-required)
          (meta-removal-completely-decidable-pos-required asent sense))
         ((eq func 'meta-removal-completely-enumerable-pos-required)
@@ -342,7 +368,7 @@ REMOVAL-LINK's unique supporting problem."
         (t
          (possibly-cyc-api-funcall-2 func asent sense))))
 
-(defun removal-module-expand-func-funcall (func asent sense)
+(defun removal-module-expand-func-funcall-int (func asent sense)
   (cond ((eq func 'removal-asserted-term-sentences-arg-index-unify-expand)
          ;; Likely expands asserted term sentence lookups by arg index
          (missing-larkc 32642))

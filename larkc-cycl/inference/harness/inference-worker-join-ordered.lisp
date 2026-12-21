@@ -339,7 +339,10 @@ NIL should only occur if the tactic has been discarded."
 (defun join-ordered-tactic-focal-supporting-problem-spec (join-ordered-tactic)
   (second (tactic-data join-ordered-tactic)))
 
-;; (defun join-ordered-tactic-subsumes? (tactic1 tactic2) ...) -- active declareFunction, no body
+;; [Clyc] Stripped in LarKC. RECONSTRUCTED: by the focal subclause specs.
+(defun join-ordered-tactic-subsumes? (tactic1 tactic2)
+  (subclause-spec-subsumes? (join-ordered-tactic-focal-supporting-problem-spec tactic1)
+                            (join-ordered-tactic-focal-supporting-problem-spec tactic2)))
 
 (defun find-or-create-join-ordered-tactic-focal-mapped-problem (tactic)
   (let ((jo-link (join-ordered-tactic-link tactic)))
@@ -756,7 +759,7 @@ with a variable map of the form: restricted non-focal problem vars -> non-focal 
                                                        creation-allowed?)
   "[Cyc] RESTRICTION-BINDINGS binding-list-p; UNRESTRICTED-PROBLEM's vars -> restriction.
 i.e. bindings to substitute into UNRESTRICTED-PROBLEM to restrict it."
-  (must (restriction-bindings)
+  (must restriction-bindings
         "Finding or creating a restricted problem of ~a requires bindings"
         unrestricted-problem)
   (let ((restricted-mapped-problem
@@ -776,7 +779,7 @@ i.e. bindings to substitute into UNRESTRICTED-PROBLEM to restrict it."
                                               creation-allowed?)
   "[Cyc] RESTRICTION-BINDINGS binding-list-p; UNRESTRICTED-PROBLEM's vars -> restriction.
 i.e. bindings to substitute into UNRESTRICTED-PROBLEM to restrict it."
-  (must (restriction-bindings)
+  (must restriction-bindings
         "Creating a restricted problem of ~a requires bindings"
         unrestricted-problem)
   (let* ((query (problem-query unrestricted-problem))

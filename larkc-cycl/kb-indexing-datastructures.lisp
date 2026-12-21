@@ -115,7 +115,7 @@ and permission notice:
   (cond
     ((constant-p term) (when (valid-constant? term)
                          (constant-index term)))
-   ((nart-p term) (missing-larkc 30881))
+   ((nart-p term) (nart-index term))
    ((assertion-p term) (assertion-index term))
    ((indexed-unrepresented-term-p term) (unrepresented-term-index term))
    ((auxiliary-index-p term) (get-auxiliary-index term))))

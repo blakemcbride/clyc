@@ -46,6 +46,10 @@ and permission notice:
   elements
   last)
 
+;; [Clyc] Helper of the stripped DO-QUEUE-ELEMENTS macro, still called directly.
+(defun do-queue-elements-queue-elements (queue)
+  (q-elements queue))
+
 (defun create-queue ()
   "[Cyc] Return a new, empty queue."
   (clear-queue (make-queue)))

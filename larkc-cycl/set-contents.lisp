@@ -83,17 +83,23 @@ and permission notice:
   "[Cyc] non-NIL iff SET-CONTENTS has exactly one element"
   (= 1 (hash-table-count set-contents)))
 
-(defun set-contents-member? (element set-contents)
+(defun set-contents-member? (element set-contents &optional test)
   "[Cyc] T iff ELEMENT is in SET-CONTENTS. TEST is the assumed equality test."
+  ;; [Clyc] Some callers still pass the test.
+  (declare (ignore test))
   (gethash element set-contents))
 
-(defun set-contents-add (element set-contents)
+(defun set-contents-add (element set-contents &optional test)
   "[Cyc] Add this ELEMENT into the SET-CONTENTS. TEST is the assumed equality test."
+  ;; [Clyc] Some callers still pass the test.
+  (declare (ignore test))
   (setf (gethash element set-contents) t)
   set-contents)
 
-(defun set-contents-delete (element set-contents)
+(defun set-contents-delete (element set-contents &optional test)
   "[Cyc] If ELEMENT is present in SET-CONTENTS, then take it out of SET-CONTENTS. TEST is the assumed equality test."
+  ;; [Clyc] Some callers still pass the test.
+  (declare (ignore test))
   (remhash element set-contents)
   set-contents)
 
@@ -120,3 +126,32 @@ and permission notice:
   "[Cyc] Rehashes SET-CONTENTS if it's a keyhash style"
   ;; No, trust the implementation.
   set-contents)
+
+
+;; [Clyc] The DO-SET-CONTENTS iteration protocol. Its expansions are still
+;; written out in several inference files, but its functions had no definition.
+;; A set-contents is a hash table of element -> T (or, defensively, a list), and
+;; the iteration state is the list of elements still to visit.
+(defun do-set-contents-basis-object (set-contents)
+  (if (hash-table-p set-contents)
+      (alexandria:hash-table-keys set-contents)
+      set-contents))
+
+(defun do-set-contents-initial-state (basis-object set-contents)
+  (declare (ignore set-contents))
+  basis-object)
+
+(defun do-set-contents-done? (basis-object state)
+  (declare (ignore basis-object))
+  (null state))
+
+(defun do-set-contents-next (basis-object state)
+  (declare (ignore basis-object))
+  (car state))
+
+(defun do-set-contents-element-valid? (state element)
+  (declare (ignore state element))
+  t)
+
+(defun do-set-contents-update-state (state)
+  (cdr state))

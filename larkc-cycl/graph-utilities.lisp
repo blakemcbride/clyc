@@ -92,7 +92,7 @@ NAKED-GROUPS     -- list of island groups with single nodes and no links."
     (tree-gather link #'extract-link-nodes-int test)))
 
 (defun extract-link-nodes-int (object)
-  (member? object *extract-link-nodes-nodes* :test *extract-link-nodes-test*))
+  (member? object *extract-link-nodes-nodes* *extract-link-nodes-test*))
 
 (defun extract-island-groups (nodes candidate-island-groups &optional (test #'eql))
   "[Cyc] Extract a subset of CANDIDATE-ISLAND-GROUPS whose nodes intersect NODES."
@@ -106,7 +106,7 @@ NAKED-GROUPS     -- list of island groups with single nodes and no links."
   (dolist (island-group island-groups)
     (destructuring-bind (nodes links) island-group
       (declare (ignore links))
-      (when (member? node nodes :test test)
+      (when (member? node nodes test)
         (return island-group)))))
 
 (defun merge-island-groups (island-groups)

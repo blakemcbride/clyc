@@ -492,7 +492,7 @@ Returns NIL if a contradiction is found."
                                 (when (missing-larkc 3715)
                                   ;; missing-larkc 7218 likely reports the constraint violation.
                                   (missing-larkc 7218)
-                                  (setf bad? t)))))))))))))))
+                                  (setf bad? t))))))))))))))))
     (not bad?)))
 
 ;; (defun dnfs-variables-arg-constraints (dnfs mt &optional (var? #'cyc-var?)) ...) -- 2 required, 1 optional, commented declareFunction, no body
@@ -567,7 +567,7 @@ Return tuples of (VAR MT COLLECTIONS) for the isa constraints on VAR."
                                     (when (hlmt-equal? isa-mt genls-mt)
                                       (let ((col (atomic-sentence-arg2 genls-asent)))
                                         (when (fort-p col)
-                                          (dictionary-push dict isa-mt col)))))))))))))))))))))
+                                          (dictionary-push dict isa-mt col))))))))))))))))))))
     ;; Convert dictionary to result tuples
     (let ((result nil))
       (do-dictionary (mt cols dict)

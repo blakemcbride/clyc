@@ -61,7 +61,14 @@ By definition, this satisfies CYCL-NAT-P but not NART-P."
 
 ;; (defun invalid-nart? (nart &optional robust?) ...) -- commented declareFunction, no body
 ;; (defun invalid-nart-robust? (nart) ...) -- commented declareFunction, no body
-;; (defun nart-el-formula (nart) ...) -- commented declareFunction, no body, Cyc API
+;; [Clyc] Stripped in LarKC. The HL formula of NART with any NARTs nested in it
+;; expanded to their formulas in turn.
+(defun nart-el-formula (nart)
+  (labels ((expand (object)
+             (cond ((nart-p object) (expand (nart-hl-formula object)))
+                   ((consp object) (cons (expand (car object)) (expand (cdr object))))
+                   (t object))))
+    (expand (nart-hl-formula nart))))
 
 ;; commented declareFunction, but body present in Java -- ported for reference
 (defun find-nart (nart-hl-formula)

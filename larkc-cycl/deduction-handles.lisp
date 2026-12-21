@@ -93,6 +93,10 @@ and permission notice:
 (defstruct (deduction (:conc-name "D-"))
   id)
 
+;; [Clyc] Stripped in LarKC; a handle is valid while it has an id.
+(defun deduction-handle-valid? (deduction)
+  (integerp (d-id deduction)))
+
 (defmethod sxhash ((object deduction))
   (let ((id (d-id object)))
     (if (integerp id) id 786)))

@@ -86,7 +86,7 @@ and permission notice:
 be an instance of a collection type, and if so, propagates genls links based on
 preservesGenlsInArg constraints."
   (when *pgia-active?*
-    (unless (member? argument (assertion-arguments assertion) :test #'not-eq)
+    (unless (member? argument (assertion-arguments assertion) #'not-eq)
       (let ((*added-source* argument))
         (when (true-assertion? assertion)
           (let* ((mt (assertion-mt assertion))
@@ -97,7 +97,7 @@ preservesGenlsInArg constraints."
             (unless redundant?
               (let ((*relevant-mt-function* #'relevant-mt-is-everything)
                     (*mt* #$EverythingPSC))
-                (setf redundant? (member? col-type (missing-larkc 3661) :test #'not-eq)))
+                (setf redundant? (member? col-type (missing-larkc 3661) #'not-eq)))
               (unless redundant?
                 (when (and nat
                            (genls? col-type #$Collection mt))

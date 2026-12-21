@@ -191,10 +191,31 @@
   (declare (ignore global))
   nil)
 
+;; [Clyc] Stripped calls signal their own condition type, so that callers which
+;; can do without the stripped code (see WITH-STRIPPED-CODE-SKIPPED) can tell it
+;; apart from a real error. *MISSING-LARKC-SKIPPED* counts the ones skipped.
+(define-condition missing-larkc-error (error)
+  ((id :initarg :id :reader missing-larkc-error-id))
+  (:report (lambda (condition stream)
+             (let ((id (missing-larkc-error-id condition)))
+               (if (stringp id)
+                   (write-string id stream)
+                   (format stream "This call was replaced for LarKC purposes. Originally a method was called. Refer to number ~a" id))))))
+
+(defvar *missing-larkc-skipped* (make-hash-table :test 'equal)
+  "Maps (WHAT . ID) to the number of times stripped code was skipped there.")
+
 (defmacro missing-larkc (id)
-  `(error ,(if (stringp id)
-               id
-               (format nil "This call was replaced for LarKC purposes. Originally a method was called. Refer to number ~a" id))))
+  `(error 'missing-larkc-error :id ,id))
+
+(defmacro with-stripped-code-skipped ((what &optional default) &body body)
+  "Run BODY. If it reaches code that LarKC stripped, count that under WHAT and
+return DEFAULT instead of signalling."
+  (alexandria:with-gensyms (c)
+    `(handler-case (progn ,@body)
+       (missing-larkc-error (,c)
+         (incf (gethash (cons ,what (missing-larkc-error-id ,c)) *missing-larkc-skipped* 0))
+         ,default))))
 
 (defmacro missing-function-implementation (name)
   `(defun ,name (&rest args)
@@ -462,6 +483,33 @@ either a function object or a symbol naming a bound function."
   (let ((p (probe-file path)))
     (and p (null (pathname-name p)) (null (pathname-type p)) t)))
 
+;; [Clyc] SXHASH is shadowed so that KB objects can supply methods, but it had
+;; no default method and did not descend into conses, so hashing anything that
+;; was not a KB object failed.
+(defgeneric sxhash (object))
+
+(defmethod sxhash (object)
+  (cl:sxhash object))
+
+(defmethod sxhash ((object cons))
+  (let ((hash 17) (count 0))
+    (loop for cell = object then (cdr cell)
+          while (and (consp cell) (< count 16))
+          do (setf hash (logand most-positive-fixnum (+ (* 31 hash) (sxhash (car cell)))))
+             (incf count)
+          finally (when (and cell (atom cell))
+                    (setf hash (logand most-positive-fixnum (+ (* 31 hash) (sxhash cell))))))
+    hash))
+
+;; [Clyc] Hash-combining helpers used by hand-expanded memoized functions.
+(defun sxhash-calc-n (&rest objects)
+  (sxhash objects))
+
+(macrolet ((def (&rest names)
+             `(progn ,@(loop for name in names
+                             collect `(defun ,name (&rest objects) (sxhash objects))))))
+  (def sxhash-calc-2 sxhash-calc-3 sxhash-calc-4 sxhash-calc-5 sxhash-calc-6 sxhash-calc-7))
+
 ;; [Clyc] SubL runtime functions that had no definition.
 (defun current-process ()
   (bt:current-thread))
@@ -627,13 +675,13 @@ Same condition-variable wakeup mechanism as process-wait."
 (macrolet ((def (&rest names)
              `(progn ,@(loop for n in names
                              collect `(deftype ,n () '(satisfies ,n))))))
-  (def assertion-p balanced-strategy-p binding-list-p cnf-p connected-conjunction-link-p constant-p direction-p el-fort-p el-strength-p executable-strategem-p fort-or-chlmt-p fort-p heuristic-balanced-strategy-p hl-module-p hl-support-module-p hlmt-p join-link-p join-ordered-link-p join-tactic-p mapped-problem-p new-inference possibly-naut-p problem-link-p problem-link-to-goal-p problem-p problem-store-p proof-p removal-link-p restriction-link-p sbhl-predicate-p strategy-p support-p tactic-p transformation-link-p transformation-tactic-p variable-p))
+  (def assertion-p balanced-strategy-p binding-list-p cnf-p connected-conjunction-link-p constant-p direction-p el-fort-p el-strength-p executable-strategem-p fort-or-chlmt-p fort-p heuristic-balanced-strategy-p hl-module-p hl-support-module-p hlmt-p join-link-p join-ordered-link-p join-tactic-p mapped-problem-p possibly-naut-p problem-link-p problem-link-to-goal-p problem-p problem-store-p proof-p removal-link-p restriction-link-p sbhl-predicate-p strategy-p support-p tactic-p transformation-link-p transformation-tactic-p variable-p))
 
 (macrolet ((def (&rest names)
              `(progn ,@(loop for n in names
                              collect `(deftype ,n ()
                                         '(satisfies ,(intern (format nil "~a-P" n) :clyc)))))))
-  (def continuable-inference direction dnf fort simplest-inference))
+  (def continuable-inference direction dnf fort simplest-inference new-inference))
 
 ;; Their predicates were stripped in LarKC, so nothing is checked.
 (macrolet ((def (&rest names)

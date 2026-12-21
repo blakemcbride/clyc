@@ -416,7 +416,7 @@ the problem store topology indicates that such a rewrite has already been done."
     (if (infinite-productivity-p productivity-limit)
         nil
         (let ((productivity (tactic-strategic-productivity tactic strategic-context)))
-          (productivity-G productivity productivity-limit)))))
+          (productivity-> productivity productivity-limit)))))
 
 ;; (defun simple-strategy-chooses-to-set-aside-transformation-tactic? (strategy transformation-tactic) ...) -- active declareFunction, no body
 

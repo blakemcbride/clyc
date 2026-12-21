@@ -108,7 +108,7 @@ and permission notice:
       (let ((justify-func (hl-support-module-justify-func module)))
         (when justify-func
           (let ((mt (hl-support-mt hl-support)))
-            (with-inference-mt-relevance (mt)
+            (with-inference-mt-relevance mt
               (setf justification (funcall justify-func hl-support))))))
       (unless (non-empty-hl-justification-p justification)
         (setf justification (hl-trivial-justification hl-support))))
@@ -190,9 +190,9 @@ and permission notice:
          (let ((result (literal-arg1 literal))
                (expression (literal-arg2 literal)))
            (if (not (negated? literal))
-               (with-inference-mt-relevance (mt)
+               (with-inference-mt-relevance mt
                  (setf justification (missing-larkc 30327)))
-               (with-inference-mt-relevance (mt)
+               (with-inference-mt-relevance mt
                  (multiple-value-bind (answer valid?)
                      (cyc-evaluate expression)
                    (when (and valid?
@@ -206,9 +206,9 @@ and permission notice:
         (t
          (let ((atomic-sentence (literal-atomic-sentence literal)))
            (if (not (negated? literal))
-               (with-inference-mt-relevance (mt)
+               (with-inference-mt-relevance mt
                  (setf justification (missing-larkc 30328)))
-               (with-inference-mt-relevance (mt)
+               (with-inference-mt-relevance mt
                  (multiple-value-bind (answer valid?)
                      (cyc-evaluate atomic-sentence)
                    (when (and valid? (null answer))
@@ -304,12 +304,12 @@ and permission notice:
        (let ((new-literal (formula-arg1 literal :regularize))
              (new-tv (missing-larkc 32094))) ;; likely inverse-tv — negation stripped from literal, so tv must be inverted
          (destructuring-bind (predicate arg1 arg2) new-literal
-           (with-inference-mt-relevance (mt)
+           (with-inference-mt-relevance mt
              (why-sbhl-relation? (get-sbhl-module predicate) arg1 arg2
                                  nil (support-tv-to-sbhl-tv new-tv) :assertion)))))
       ((el-formula-p literal)
        (destructuring-bind (predicate arg1 arg2) literal
-         (with-inference-mt-relevance (mt)
+         (with-inference-mt-relevance mt
            (why-sbhl-relation? (get-sbhl-module predicate) arg1 arg2
                                nil (support-tv-to-sbhl-tv tv) :assertion)))))))
 

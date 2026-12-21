@@ -291,7 +291,7 @@ and permission notice:
     (setf (prob-store-guid store) nil)
     (setf (prob-store-suid store) suid)
     (index-problem-store-by-id store suid)
-    (setf (prob-store-lock store) (bt:make-recursive-lock :name "Problem Store Lock"))
+    (setf (prob-store-lock store) (bt:make-recursive-lock "Problem Store Lock"))
     (setf (prob-store-creation-time store) (get-universal-time))
     (setf (prob-store-prepared? store) nil)
     (setf (prob-store-problem-id-index store) (new-id-index *default-problem-store-problem-size* 0))
@@ -345,7 +345,8 @@ and permission notice:
         (setf (prob-store-new-terms-allowed? store) new-terms-allowed?))
       (let ((compute-answer-justifications? (problem-store-properties-compute-answer-justifications? problem-store-properties)))
         (setf (prob-store-compute-answer-justifications? store) compute-answer-justifications?)))
-    (setf (prob-store-memoization-state store) (new-memoization-state "problem-store-memoization-state" (new-rw-lock "problem-store-memoization-lock")))
+    ;; [Clyc] Was an rw-lock, but memoization states take a plain lock.
+    (setf (prob-store-memoization-state store) (new-memoization-state "problem-store-memoization-state" (bt:make-recursive-lock "problem-store-memoization-lock")))
     (set-problem-store-sbhl-resource-space store (new-sbhl-marking-space-resource *problem-store-sbhl-resource-space-number*))
     (setf (prob-store-destruction-imminent? store) nil)
     (setf (prob-store-meta-problem-store store) nil)
@@ -548,7 +549,7 @@ and permission notice:
 
 (defun problem-store-compute-answer-justifications? (store)
   (declare (type problem-store store))
-  (if (testing-real-time-prining?)
+  (if (testing-real-time-pruning?)
       nil
       (prob-store-compute-answer-justifications? store)))
 

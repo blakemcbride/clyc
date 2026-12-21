@@ -287,7 +287,13 @@ Return 1: a list of the positive literals (pos-lits) in CLAUSE."
 ;; subclause-spec-negative-indices — provided by defstruct (Java: first of list)
 ;; subclause-spec-positive-indices — provided by defstruct (Java: second of list)
 
-;; (defun subclause-spec-subsumes? (subclause-spec-1 subclause-spec-2) ...) -- active declareFunction, no body
+;; [Clyc] Stripped in LarKC. RECONSTRUCTED from the name: SPEC-1 subsumes SPEC-2
+;; when it selects every literal that SPEC-2 selects.
+(defun subclause-spec-subsumes? (subclause-spec-1 subclause-spec-2)
+  (and (subsetp (subclause-spec-negative-indices subclause-spec-2)
+                (subclause-spec-negative-indices subclause-spec-1))
+       (subsetp (subclause-spec-positive-indices subclause-spec-2)
+                (subclause-spec-positive-indices subclause-spec-1))))
 
 (defun index-and-sense-match-subclause-spec? (index sense subclause-spec)
   (member-eq? index (if (eq :neg sense)

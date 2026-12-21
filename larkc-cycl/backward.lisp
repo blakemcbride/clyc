@@ -264,9 +264,12 @@ TRUTH indicates the truth of asent, either :TRUE or :FALSE.
                                                    nil)))
                             (unless (inference-hl-module-cost-too-expensive hl-module cost)
                               (let ((*inference-expand-sense* sense))
+                                ;; [Clyc] Go through the wrappers that skip a module
+                                ;; whose code LarKC stripped.
                                 (if pattern
-                                    (pattern-transform-formula pattern asent)
-                                    (funcall expand-method asent sense))))))))
+                                    (with-stripped-code-skipped ((hl-module-name hl-module))
+                                      (pattern-transform-formula pattern asent))
+                                    (removal-module-expand-func-funcall expand-method asent sense))))))))
                     nil))))
         (let ((allow-abnormality-checking?
                 (inference-properties-allow-abnormality-checking? query-properties)))

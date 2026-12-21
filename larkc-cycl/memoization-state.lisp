@@ -193,15 +193,24 @@ and permission notice:
 ;;
 ;; NOTE: This is the GLOBAL caching pattern (Java DEFINE-CACHED-NEW).
 ;; For STATE-DEPENDENT memoization (Java DEFINE-MEMOIZED), see defun-memoized below.
+;; [Clyc] The cache key was built from the raw lambda list, so a function with
+;; &optional parameters used the symbol &OPTIONAL as a variable.
+(eval-when (:compile-toplevel :load-toplevel :execute)
+  (defun memoized-lambda-list-variables (lambda-list)
+    (loop for item in lambda-list
+          unless (member item lambda-list-keywords)
+            collect (if (consp item) (first item) item))))
+
 (defmacro defun-cached (name params (&key (capacity nil) (test 'eql) (initial-size 0)
                                       faccess clear-when declare doc) &body calculate-cache-miss)
   "[Cyc] Define a globally cached function. Reconstructed from DEFINE-CACHED-NEW.
    Original SubL lambda list: (NAME (&REST ARGS) (&KEY TEST CAPACITY FACCESS SIZE CLEAR-WHEN) &BODY BODY)
    FACCESS is ignored (SubL-specific access control). SIZE is renamed INITIAL-SIZE."
   (declare (ignore faccess))
-  (let ((varname (symbolicate "*" name "-CACHING-STATE*"))
+  (let* ((varname (symbolicate "*" name "-CACHING-STATE*"))
         (clear-name (symbolicate "CLEAR-" name))
-        (nparams (length params))
+        (vars (memoized-lambda-list-variables params))
+        (nparams (length vars))
         (test-form (if (symbolp test) (list 'quote test) test)))
     (alexandria:with-gensyms (cs results)
       `(progn
@@ -228,8 +237,8 @@ and permission notice:
                      (otherwise (error "Unknown defun-cached :clear-when option: ~s" clear-when))))) ;; closes case, when-splice
              ;; Uniform lookup: 1-arg uses param directly, 2+ uses (list ...) as key
              ,(let ((key-form (if (= 1 nparams)
-                                  (first params)
-                                  `(list ,@params))))
+                                  (first vars)
+                                  `(list ,@vars))))
                 `(let ((,results (caching-state-lookup ,cs ,key-form :&memoized-item-not-found&)))
                    (when (eq ,results :&memoized-item-not-found&)
                      (setf ,results (multiple-value-list (progn ,@calculate-cache-miss)))
@@ -257,7 +266,8 @@ and permission notice:
    don't have fixed capacity). Default TEST is EQL, matching create_caching_state."
   (declare (ignore capacity faccess memoization-state-function
                   memoization-state-function-arg-positions))
-  (let ((nparams (length params))
+  (let* ((vars (memoized-lambda-list-variables params))
+        (nparams (length vars))
         (test-form (if (symbolp test) (list 'quote test) test)))
     (alexandria:with-gensyms (v-memoization-state caching-state results)
       `(progn
@@ -282,8 +292,8 @@ and permission notice:
                        (caching-results ,results))
                     ;; 1+ args: uniform lookup; 1-arg uses param directly, 2+ uses (list ...)
                     (let ((key-form (if (= 1 nparams)
-                                        (first params)
-                                        `(list ,@params))))
+                                        (first vars)
+                                        `(list ,@vars))))
                       `(let ((,results (caching-state-lookup ,caching-state ,key-form :&memoized-item-not-found&)))
                          (when (eq ,results :&memoized-item-not-found&)
                            (setf ,results (multiple-value-list (progn ,@body)))

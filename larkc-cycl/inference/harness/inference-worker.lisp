@@ -135,7 +135,7 @@ and permission notice:
 (defun determine-new-tactics-for-literal (problem contextualized-asent sense)
   (destructuring-bind (mt asent) contextualized-asent
     (when (hlmt-p mt)
-      (with-inference-mt-relevance (mt)
+      (with-inference-mt-relevance mt
         (determine-new-literal-removal-tactics problem asent sense)
         (when (problem-store-rewrite-allowed? (problem-store problem))
           ;; Likely determines new literal rewrite tactics

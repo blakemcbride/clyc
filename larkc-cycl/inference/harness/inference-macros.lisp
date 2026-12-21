@@ -97,6 +97,23 @@ and permission notice:
   (or (null open?)
       (problem-link-supporting-mapped-problem-open? link supporting-mapped-problem)))
 
+;; [Clyc] Two macros that were used but never defined. RECONSTRUCTED from their
+;; names and call sites.
+(defmacro do-inference-strategies ((strategy-var inference &key done) &body body)
+  `(do-set (,strategy-var (inference-strategy-set ,inference) ,done)
+     ,@body))
+
+;; For each dependent link of PROBLEM, and each open supporting mapped problem of
+;; that link which is PROBLEM itself.
+(defmacro do-problem-link-open-supporting-mapped-problems
+    ((supporting-mapped-problem-var link-var problem) &body body)
+  (with-temp-vars (problem-var)
+    `(let ((,problem-var ,problem))
+       (do-set (,link-var (problem-dependent-links ,problem-var))
+         (do-problem-link-supporting-mapped-problems (,supporting-mapped-problem-var ,link-var :open? t)
+           (when (eq ,problem-var (mapped-problem-problem ,supporting-mapped-problem-var))
+             ,@body))))))
+
 ;; Reconstructed from: $list30=((supporting-mapped-problem-var index-var link &key open? done) &body body),
 ;; $list31=(0) initial index, $sym32$CINC→incf
 ;; Shares gensym/iteration constants with do-problem-link-supporting-mapped-problems

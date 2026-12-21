@@ -171,7 +171,9 @@ and permission notice:
   (if (valid-constant? #$TermExemptFromUniqueNamesAssumption)
       ;; missing-larkc 7013 — likely isa? check whether v-term is an instance
       ;; of #$TermExemptFromUniqueNamesAssumption; UNA applies if NOT exempt
-      (not (missing-larkc 7013))
+      ;; [Clyc] RECONSTRUCTED as the comment above describes.
+      (not (and (fort-p v-term)
+                (isa? v-term #$TermExemptFromUniqueNamesAssumption)))
       (not (inference-indeterminate-term? v-term))))
 
 (defun unique-names-assumption-applicable-to-all-args? (formula)

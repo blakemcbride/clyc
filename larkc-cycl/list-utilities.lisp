@@ -273,9 +273,8 @@ and permission notice:
             (nreverse fails))))
 
 (defun find-all-if-not (test seq &optional (key #'identity))
-  ;; TODO
-  (declare (ignore test seq key))
-  (missing-larkc 4774))
+  "[Clyc] Stripped in LarKC: all elements of SEQ that fail TEST, in order."
+  (remove-if test seq :key key))
 
 (defun only-one (list)
   "If there's only 1 element in the list, return it. Else, error."
@@ -1017,11 +1016,10 @@ START: an optional seed for building the product."
     (every pred object)))
 
 
-
-
-
-
-
-
-
-
+;; [Clyc] Called by the inference czer but had no definition.
+(defun delete-duplicates-sorted (sorted-list &optional (test #'eql))
+  "Remove adjacent duplicates from SORTED-LIST, destructively."
+  (loop for cell on sorted-list
+        do (loop while (and (cdr cell) (funcall test (car cell) (cadr cell)))
+                 do (setf (cdr cell) (cddr cell))))
+  sorted-list)

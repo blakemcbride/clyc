@@ -65,6 +65,13 @@ Functions defined via the Cyc API are also supported."
       (and (symbolp object)
            (api-function-p object))))
 
+;; [Clyc] The fixed-arity variants were stripped; they are the same call.
+(defun possibly-cyc-api-funcall-1 (func arg1)
+  (possibly-cyc-api-funcall func arg1))
+
+(defun possibly-cyc-api-funcall-2 (func arg1 arg2)
+  (possibly-cyc-api-funcall func arg1 arg2))
+
 (defun possibly-cyc-api-funcall (func &rest args)
   "[Cyc] Funcall FUNC on ARGS.
 Functions defined via the Cyc API are also supported."
