@@ -593,6 +593,7 @@ answers differ from `NAME-server.txt`.
 | `timepreds` | 175 questions: 25 time relations between pairs of calendar dates | 175 |
 | `timepreds2` | 33 more: negated time relations, decades, centuries, quarters, intervals made from two dates or open at one end, joins | 33 |
 | `setfns` | 44 questions with sets and predicates given by a condition: `#$elementOf` with `#$TheSet` and `#$TheSetOf`, `#$Kappa`, `#$Lambda`, the collection functions, `#$extentCardinality`, `#$subsetOf` | 43 |
+| `wide` | 358 questions made from facts spread evenly over the KB (every 331st assertion, up to 14 for a predicate), each asked with either argument open | 358 |
 | `disjoint` | 24 questions with `#$disjointWith`: one argument open, both given, negated, in a conjunction | 24 |
 | `sentarg` | 44 questions with a compound sentence under `#$ist`, `#$knownSentence`, `#$unknownSentence` and `#$consistent`, and counting quantifiers | 42 |
 | `forall` | 28 universal and conditional sentences, answered by supposing | 22 |
@@ -626,11 +627,11 @@ Unit conversion (`#$QuantityConversionFn`) uses the KB's
 and percent only, so lengths and weights do not convert on either system.
 
 `forms-test.sh mts` asks 179 questions each in the microtheory of the fact it
-was made from, where every other set asks across all microtheories; 175 give
+was made from, where every other set asks across all microtheories; 176 give
 the server's number of answers. `tools/tests/sweep.sh` needs no server: it
 takes up to six facts of each predicate, asks each in its own microtheory
 with every argument open in turn, and lists the questions whose asserted
-answer does not come back. 23 of 1,102 do not, for reasons the server
+answer does not come back. 29 of 1,102 do not, for reasons the server
 shares (the cost limit; `#$disjointWith` with an open argument, which lists
 only the most general disjoint collections) or because the fact itself
 contains variables. It
@@ -763,6 +764,8 @@ nothing. A rename is written to the journal as `(:rename "Old" "New")`.
 | `preds` | a new predicate given argument types, then made transitive, symmetric, given a spec-pred, an inverse, a negation predicate, inter-argument types, variable arity, `#$transitiveViaArgInverse`, `#$relationAllInstance` | all 18 |
 | `terms` | new collections, microtheories, rules at depth 1 and 2, a forward rule and its withdrawal, numbers, a function, quantifiers | 17 of 17 |
 | `forward` | a forward rule fired through `#$genlPreds`, and the link unasserted | all 6 |
+| `forward2` | forward rules in a chain, in a more specific microtheory, fired through `#$genls`, with a conjunction or a negation as conclusion, with two antecedents; a rule removed, made backward and forward again; a term killed | all 14 |
+| `chains` | a small family KB: ancestor (recursive) to depth 4, grandparent, sibling with `#$different`, older with `#$greaterThan`, joins of derived predicates, microtheories, `:max-number` and halt reasons | all 14 |
 | `rulekinds` | rules that say something exists, with `#$or`, `#$equiv` or a negation in the conclusion, asserted negations, `#$exceptWhen` and `#$exceptFor`, a contradiction refused | all 16 |
 | `directives` | closed-world negation, `#$backchainRequired` and `#$backchainForbidden`, a rule with `#$unknownSentence`, query properties (`:max-number`, `:max-proof-depth`, `:inference-mode`, `:return` templates) and halt reasons | all 21 |
 | `skolems` | what is made and removed for a sentence with an existential: the function, its argument and result types, the counts of constants and assertions | all 16 |

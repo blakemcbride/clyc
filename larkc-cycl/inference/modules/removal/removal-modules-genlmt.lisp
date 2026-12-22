@@ -52,16 +52,29 @@ and permission notice:
     (removal-add-node (make-hl-support :genlmt asent)))
   nil)
 
+;; [Clyc] The costs are the cardinality estimates the KB keeps, not the
+;; actual counts: the estimate for the specs of #$BaseKB is 24,812 (there are
+;; 8,644), which is over the removal cost cutoff, and the server answers
+;; (#$genlMt ?X #$BaseKB) with nothing. The actual count is used for a
+;; microtheory that has no estimate.
 (defun removal-all-genlmts-cost (asent &optional sense)
   (declare (ignore sense))
-  (length (all-genl-mts (atomic-sentence-arg1 asent))))
+  (let* ((mt (atomic-sentence-arg1 asent))
+         (estimate (or (ignore-errors (genl-cardinality mt)) 0)))
+    (if (plusp estimate)
+        estimate
+        (length (all-genl-mts mt)))))
 
 (defun removal-all-genlmts-iterator (spec-mt)
   (new-list-iterator (all-genl-mts spec-mt)))
 
 (defun removal-all-spec-mts-cost (asent &optional sense)
   (declare (ignore sense))
-  (length (all-spec-mts (atomic-sentence-arg2 asent))))
+  (let* ((mt (atomic-sentence-arg2 asent))
+         (estimate (or (ignore-errors (spec-cardinality mt)) 0)))
+    (if (plusp estimate)
+        estimate
+        (length (all-spec-mts mt)))))
 
 (defun removal-all-spec-mts-iterator (genl-mt)
   (new-list-iterator (all-spec-mts genl-mt)))

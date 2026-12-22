@@ -108,7 +108,11 @@ and permission notice:
         (*relevant-mt-function* #'relevant-mt-is-everything))
     (dolist (genl (adjoin col (all-genls col)))
       (when (fort-p genl)
-        (dolist (type (pred-values genl #$isa 1 2))
+        ;; every type the genl belongs to, not only the asserted ones:
+        ;; #$ElectricalResistance is a #$TotallyOrderedQuantityType through
+        ;; #$DerivedMeasurableQuantityType, and the other quantity types
+        ;; are its siblings there
+        (dolist (type (all-isa genl))
           (when (and (fort-p type)
                      (not (member type seen-types))
                      (isa? type #$SiblingDisjointCollectionType))
