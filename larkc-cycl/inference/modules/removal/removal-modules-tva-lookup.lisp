@@ -110,7 +110,7 @@ and permission notice:
           (setf applicable? t))))
     applicable?))
 
-;; (defun possible-tva-check-solved-by-other-hl-module (asent &optional sense) ...) -- active declareFunction, no body
+;; POSSIBLE-TVA-CHECK-SOLVED-BY-OTHER-HL-MODULE is defined below, with the other [Clyc] functions.
 ;; (defun tva-determine-lookup-success (asent) ...) -- active declareFunction, no body
 ;; (defun tva-determine-genl-preds-success (asent) ...) -- active declareFunction, no body
 ;; (defun tva-determine-genl-preds-lookup-int (asent) ...) -- active declareFunction, no body
@@ -137,7 +137,177 @@ and permission notice:
   (declare (ignore sense))
   (removal-tva-required asent))
 
-;; (defun removal-tva-check-expand (asent &optional sense) ...) -- active declareFunction, no body
+;;; [Clyc] The functions from here to REMOVAL-TVA-CHECK-EXPAND are NEW. The
+;;; originals (TVA-CHECK, INFERENCE-TVA-UNIFY, REMOVAL-TVA-UNIFY-ITERATOR and
+;;; the tva-inference files under them) were stripped; these do the same job
+;;; from the meaning of the two predicates:
+;;;   (#$transitiveViaArg P T N)         (P ... a ...) and (T a b) give (P ... b ...)
+;;;   (#$transitiveViaArgInverse P T N)  (P ... a ...) and (T b a) give (P ... b ...)
+;;; with a and b in argument place N. So an assertion can stand in for the
+;;; literal when each bound argument of the literal can be reached from the
+;;; assertion's; an open argument is answered by the assertion's value.
+
+(defparameter *tva-closure-limit* 5000
+  "A closure with more terms than this is not used: the literal is too general
+for this module to enumerate.")
+
+(defun tva-specs (pred)
+  "A list of (ARGNUM TRANSITIVE-PREDICATE DIRECTION) for PRED. DIRECTION is :UP
+when an asserted argument may be replaced by anything above it and :DOWN when
+by anything below it."
+  (let ((specs nil)
+        (*mt* #$EverythingPSC)
+        (*relevant-mt-function* #'relevant-mt-is-everything))
+    (loop for (meta-pred direction) in (list (list #$transitiveViaArg :up)
+                                             (list #$transitiveViaArgInverse :down))
+          do (dolist (assertion (ignore-errors (gather-gaf-arg-index pred 1 meta-pred)))
+               (let ((formula (gaf-formula assertion)))
+                 (when (and (= 4 (length formula))
+                            (fort-p (third formula))
+                            (integerp (fourth formula)))
+                   (pushnew (list (fourth formula) (third formula) direction) specs
+                            :test #'equal)))))
+    specs))
+
+(defun tva-closure (trans node direction)
+  "The terms above NODE (DIRECTION :UP) or below it (:DOWN) by the transitive
+predicate TRANS, without NODE; or :TOO-MANY."
+  (let ((nodes
+          (cond ((not (fort-p node)) nil)
+                ((eq trans #$genls)
+                 (if (eq direction :up) (all-genls node) (all-specs node)))
+                ((eq trans #$genlPreds)
+                 (if (eq direction :up) (all-genl-predicates node) (all-spec-predicates node)))
+                ((and (eq trans #$genlMt) (eq direction :up)) (all-genl-mts node))
+                ;; Any other transitive predicate: walk its assertions and
+                ;; those of its more specific predicates (#$genlFuncs under
+                ;; #$genlFunctions, #$genls under #$subsetOf).
+                (t
+                 (let ((preds (adjoin trans (ignore-errors (all-spec-predicates trans))))
+                       (seen (list node))
+                       (frontier (list node)))
+                   (loop while (and frontier (<= (length seen) *tva-closure-limit*))
+                         do (let ((next nil))
+                              (dolist (current frontier)
+                                (when (indexed-term-p current)
+                                  (dolist (pred preds)
+                                    (dolist (value (ignore-errors
+                                                    (if (eq direction :up)
+                                                        (pred-values current pred 1 2)
+                                                        (pred-values current pred 2 1))))
+                                      (unless (member value seen :test #'equal)
+                                        (push value seen)
+                                        (push value next))))))
+                              (setf frontier next)))
+                   seen)))))
+    (if (> (length nodes) *tva-closure-limit*)
+        :too-many
+        (remove node nodes))))
+
+(defun tva-related-values (pred argnum value specs way)
+  "VALUE and the terms that stand in for it in argument ARGNUM of PRED. WAY is
+:LOOKUP for the asserted values that give VALUE, and :ANSWER for the values an
+asserted VALUE gives. :TOO-MANY when a closure is over the limit."
+  (let ((values (list value)))
+    (loop for (spec-argnum trans direction) in specs
+          do (when (= spec-argnum argnum)
+               (let ((closure (tva-closure trans value
+                                           (if (eq way :answer)
+                                               direction
+                                               (if (eq direction :up) :down :up)))))
+                 (when (eq closure :too-many)
+                   (return-from tva-related-values :too-many))
+                 (dolist (node closure)
+                   (pushnew node values :test #'equal)))))
+    values))
+
+(defun tva-candidate-assertions (asent specs)
+  "Two values: the assertions of ASENT's predicate that could stand in for
+ASENT, and for each argument place the values allowed there (NIL for an open
+place). NIL when a closure is over the limit."
+  (let* ((pred (atomic-sentence-predicate asent))
+         (args (atomic-sentence-args asent))
+         (allowed (loop for arg in args
+                        for argnum from 1
+                        collect (if (fully-bound-p arg)
+                                    (tva-related-values pred argnum arg specs :lookup)
+                                    nil))))
+    (when (member :too-many allowed)
+      (return-from tva-candidate-assertions (values nil nil)))
+    (let ((best-argnum nil) (best-size nil))
+      (loop for values in allowed
+            for argnum from 1
+            do (when (and values (every #'indexed-term-p values)
+                          (or (null best-size) (< (length values) best-size)))
+                 (setf best-argnum argnum best-size (length values))))
+      ;; An assertion of a more specific predicate counts as one of PRED.
+      (let ((candidates
+              (loop for candidate-pred in (adjoin pred (ignore-errors (all-spec-predicates pred)))
+                    append (if best-argnum
+                               (loop for value in (nth (1- best-argnum) allowed)
+                                     append (gather-gaf-arg-index value best-argnum candidate-pred))
+                               (gather-predicate-extent-index candidate-pred)))))
+        (values (remove-if-not
+                 (lambda (assertion)
+                   (let ((formula (gaf-formula assertion)))
+                     (and (= (length formula) (1+ (length args)))
+                          (every (lambda (values asserted)
+                                   (or (null values) (member asserted values :test #'equal)))
+                                 allowed (rest formula)))))
+                 candidates)
+                allowed)))))
+
+(defun removal-tva-unify-iterator (asent)
+  "A list of bindings for ASENT, one for each answer that transitiveViaArg
+reasoning gives and a plain lookup does not. An open argument takes the
+asserted value only: going on from it to everything above or below is the
+work of :REMOVAL-TVA-UNIFY-CLOSURE, which an inference does not use unless its
+transitive closure mode asks for it, and whose code was stripped."
+  (let* ((args (atomic-sentence-args asent))
+         (specs (tva-specs (atomic-sentence-predicate asent)))
+         (results nil))
+    (when specs
+      (multiple-value-bind (assertions allowed) (tva-candidate-assertions asent specs)
+        (dolist (assertion assertions)
+          (let* ((asserted (rest (gaf-formula assertion)))
+                 (tuple (loop for arg in args
+                              for value in asserted
+                              for values in allowed
+                              collect (if values arg value))))
+            ;; the assertion itself is the lookup module's answer
+            (unless (equal tuple asserted)
+              (let ((v-bindings (term-unify args tuple t t)))
+                (when v-bindings
+                  (pushnew v-bindings results :test #'equal))))))))
+    (nreverse results)))
+
+(defun tva-unify-useful? (asent)
+  "Whether some bound argument of ASENT is in a transitivity place of its
+predicate, as the original's docstring says."
+  (let ((specs (tva-specs (atomic-sentence-predicate asent))))
+    (loop for arg in (atomic-sentence-args asent)
+          for argnum from 1
+          thereis (and (fully-bound-p arg)
+                       (find argnum specs :key #'first)
+                       t))))
+
+(defun possible-tva-check-solved-by-other-hl-module (asent &optional sense)
+  "Whether ASENT is asserted as it stands, so that the lookup module answers it."
+  (declare (ignore sense))
+  (and (consp asent)
+       (fully-bound-p asent)
+       (ignore-errors (asserted-gafs-matching asent))
+       t))
+
+(defun removal-tva-check-expand (asent &optional sense)
+  (declare (ignore sense))
+  (let ((specs (tva-specs (atomic-sentence-predicate asent))))
+    (when specs
+      (let ((assertion (first (tva-candidate-assertions asent specs))))
+        (when (and assertion
+                   (not (equal (gaf-formula assertion) asent)))
+          (removal-add-node (make-hl-support :tva asent) nil (list assertion))))))
+  nil)
 
 (defun removal-tva-unify-required (asent &optional sense)
   (declare (ignore sense))
@@ -149,7 +319,10 @@ and permission notice:
   (and (removal-tva-required asent)
        (no-nested-variables-p asent)))
 
-(defun tva-unify-useful? (asent)
+;; [Clyc] Kept for reference under another name. As ported, this expansion
+;; answers NIL for (#$covering <collection> ?X) although argument 1 is a
+;; transitivity place of #$covering; TVA-UNIFY-USEFUL? below replaces it.
+(defun tva-unify-useful?-ported (asent)
   "[Cyc] TVA will only be useful on ASENT if ASENT has some non-variable terms in transitivity arg positions."
   (let* ((tva-asent-pred (atomic-sentence-predicate asent))
          (tva-term-argnums (determine-term-argnums asent))
@@ -520,7 +693,7 @@ what it is attempting to unify."
                 (incf total (ghl-predicate-cardinality trans-pred arg)))))))
       total)))
 
-;; (defun removal-tva-unify-iterator (asent) ...) -- active declareFunction, no body
+;; REMOVAL-TVA-UNIFY-ITERATOR is defined above, with the other [Clyc] functions.
 
 (defun removal-tva-unify-closure-required (asent &optional sense)
   (declare (ignore sense))

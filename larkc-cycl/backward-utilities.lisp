@@ -43,6 +43,10 @@ and permission notice:
 
 (deflexical *directions-for-forward-inference* '(:forward))
 
+;; [Clyc] An assertion with direction :CODE, one the system's own code
+;; maintains, is in neither list, so lookups pass over it. The server does the
+;; same: it gives nothing for (#$instanceElementType #$Set-Mathematical ?X),
+;; which is asserted with that direction.
 (deflexical *directions-for-backward-inference* '(:backward :forward))
 
 ;;; Functions (ordered per declare section)

@@ -426,6 +426,91 @@ returns and that unify with the literal."
           ((consp term)
            (mapcar (lambda (genl) (list term genl)) (naut-all-isa term))))))
 
+;;; Facts stated about every instance of a collection:
+;;;   (#$relationAllInstance P COL V)   (P x V) for every x in COL
+;;;   (#$relationInstanceAll P V COL)   (P V x) for every x in COL
+;;;   (#$relationAllExists P COL1 COL2) for every x in COL1 some y in COL2 has
+;;;                                     (P x y); the answer for y is the term
+;;;                                     (#$RelationAllExistsFn x P COL1 COL2)
+;;;   (#$relationExistsAll P COL1 COL2) the same the other way round, with
+;;;                                     (#$RelationExistsAllFn y P COL1 COL2)
+;;; The server answers a literal (P a ?X) from these; (#$arityMax
+;;; #$Kroon-Estonia ?X) is 2 because every #$UnitOfMeasure has that.
+
+(defun relation-type-gafs (pred meta-pred)
+  (ignore-errors (gather-gaf-arg-index pred 1 meta-pred)))
+
+(defun removal-relation-type-required (asent &optional sense)
+  (declare (ignore sense))
+  (let ((pred (atomic-sentence-predicate asent)))
+    (and (fort-p pred)
+         (= 2 (length (atomic-sentence-args asent)))
+         (or (relation-type-gafs pred #$relationAllInstance)
+             (relation-type-gafs pred #$relationInstanceAll)
+             (relation-type-gafs pred #$relationAllExists)
+             (relation-type-gafs pred #$relationExistsAll))
+         t)))
+
+(defun removal-relation-type-expand (asent &optional sense)
+  (declare (ignore sense))
+  (let* ((pred (atomic-sentence-predicate asent))
+         (arg1 (atomic-sentence-arg1 asent))
+         (arg2 (atomic-sentence-arg2 asent))
+         (bound-1? (fully-bound-p arg1))
+         (bound-2? (fully-bound-p arg2))
+         (tuples nil))
+    (flet ((instance? (term col)
+             (and (fort-p col)
+                  (if (fort-p term)
+                      (isa? term col)
+                      (ignore-errors (quiet-has-type? term col)))))
+           (instances (col)
+             (and (fort-p col) (all-instances col))))
+      ;; every instance has the value
+      (dolist (assertion (relation-type-gafs pred #$relationAllInstance))
+        (destructuring-bind (col value) (cddr (gaf-formula assertion))
+          (cond (bound-1? (when (instance? arg1 col) (push (list arg1 value) tuples)))
+                ((term-unify arg2 value t t)
+                 (dolist (instance (instances col)) (push (list instance value) tuples))))))
+      (dolist (assertion (relation-type-gafs pred #$relationInstanceAll))
+        (destructuring-bind (value col) (cddr (gaf-formula assertion))
+          (cond (bound-2? (when (instance? arg2 col) (push (list value arg2) tuples)))
+                ((term-unify arg1 value t t)
+                 (dolist (instance (instances col)) (push (list value instance) tuples))))))
+      ;; some unnamed thing has the value
+      (when (and bound-1? (not bound-2?))
+        (dolist (assertion (relation-type-gafs pred #$relationAllExists))
+          (destructuring-bind (col-1 col-2) (cddr (gaf-formula assertion))
+            (when (instance? arg1 col-1)
+              (push (list arg1 (list #$RelationAllExistsFn arg1 pred col-1 col-2)) tuples)))))
+      (when (and bound-2? (not bound-1?))
+        (dolist (assertion (relation-type-gafs pred #$relationExistsAll))
+          (destructuring-bind (col-1 col-2) (cddr (gaf-formula assertion))
+            (when (instance? arg2 col-2)
+              (push (list (list #$RelationExistsAllFn arg2 pred col-1 col-2) arg2) tuples))))))
+    (removal-add-tuples asent (nreverse tuples))))
+
+(toplevel
+  (inference-removal-module :removal-relation-type
+    (list :sense :pos
+          :required-pattern '(:fort :anything :anything)
+          :required 'removal-relation-type-required
+          :cost-expression '*clyc-core-module-cost*
+          :expand 'removal-relation-type-expand
+          :documentation "(<predicate> <term> <variable>), either way round, from what is
+stated of every instance of a collection the term belongs to"
+          :example "(#$arityMax #$Kroon-Estonia ?X)")))
+
+;;; #$definingTimeUnit. Its eleven assertions have direction :CODE, which
+;;; lookups pass over, yet the server answers from them; so does this.
+
+(define-tuple-removal-module :removal-defining-time-unit #$definingTimeUnit (:anything :anything)
+  "(#$definingTimeUnit <calendar unit> <duration unit>)"
+  "(#$definingTimeUnit #$CalendarMillennium ?X)"
+  (asent)
+  (mapcar (lambda (assertion) (rest (gaf-formula assertion)))
+          (gather-predicate-extent-index (atomic-sentence-predicate asent))))
+
 ;;; #$elementOf with a collection: its instances.
 
 (defun removal-element-of-collection-expand (asent &optional sense)

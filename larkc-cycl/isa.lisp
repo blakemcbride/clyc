@@ -153,6 +153,24 @@ and permission notice:
 ;; (defun count-all-quoted-instances-< (n collection &optional mt tv) ...) -- commented declareFunction (2 2)
 ;; (defun count-all-quoted-instances-<= (n collection &optional mt tv) ...) -- commented declareFunction (2 2)
 
+;; [Clyc] RECONSTRUCTED from the commented declaration in sbhl-link-methods
+;; and the notes on its macro there; it stands for a stripped call (1784) in
+;; ISA?. A term can be an instance of a collection that is an unreified
+;; function term; such links are kept apart, as (NAUT MT TV), and what the
+;; term is then an instance of is every #$resultGenl of the function.
+(defun isas-from-naut-arg2 (v-term &optional mt)
+  (declare (ignore mt))
+  (let ((result nil))
+    (dolist (tuple (gethash v-term *isa-arg2-naut-table*))
+      (let ((naut (and (consp tuple) (first tuple)))
+            (isa-mt (and (consp tuple) (second tuple))))
+        (when (and (consp naut) (fort-p (car naut))
+                   (or (null isa-mt) (ignore-errors (relevant-mt? isa-mt))))
+          (dolist (col (pred-values (car naut) #$resultGenl 1 2))
+            (when (fort-p col)
+              (pushnew col result))))))
+    result))
+
 (defun isa? (v-term collection &optional mt tv)
   "[Cyc] Returns whether TERM is an instance of COLLECTION via the SBHL, i.e. isa and genls assertions.
 @note This function does _not_ use defns to determine membership in COLLECTION.
@@ -166,7 +184,7 @@ and permission notice:
   ;; result-isa type. missing-larkc 1784 was the second arg to any-spec?, so it
   ;; likely returned the isa collections of the NAUT (probably naut-isa or similar).
   (when (and (isa-stored-naut-arg2-p v-term)
-             (any-spec? collection (missing-larkc 1784) mt tv))
+             (any-spec? collection (isas-from-naut-arg2 v-term mt) mt tv))
     (return-from isa? t))
   (when (and (cycl-nat-p collection)
              (eq (formula-operator collection) #$CollectionIntersectionFn)

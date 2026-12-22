@@ -93,6 +93,15 @@ What works, each checked against the server:
   terms.
 - A predicate answered from the assertions of its more specific predicates
   and inverses, with or without a bound argument.
+- Inheritance along `#$transitiveViaArg` and `#$transitiveViaArgInverse`:
+  `(#$requiredActorSlots #$CatalyticReaction ?X)` gives what is asserted for
+  the genls of `#$CatalyticReaction` as well. An open argument takes asserted
+  values only, as in the server's default mode.
+- What is stated of every instance of a collection, by
+  `#$relationAllInstance`, `#$relationInstanceAll`, `#$relationAllExists` and
+  `#$relationExistsAll`: `(#$arityMax #$Kroon-Estonia ?X)` is 2 because every
+  `#$UnitOfMeasure` has that. The last two give an unnamed term such as
+  `(#$RelationAllExistsFn #$isa #$arity #$Predicate #$NonNegativeInteger)`.
 - Arithmetic and comparison: `#$evaluate` with `#$PlusFn`, `#$TimesFn` and the
   like, `#$greaterThan`, `#$lessThan`, `#$integerBetween`, `#$different`,
   `#$equals`, `#$elementOf` over `#$TheSet`.
@@ -328,7 +337,7 @@ one for each side, that run the same steps:
 | Clyc file | Server file | What it covers | Agreement |
 | --- | --- | --- | --- |
 | `taxonomy-clyc.lisp` | `taxonomy-server.subl` | SBHL taxonomy calls | all |
-| `queries-clyc.lisp` | `queries-server.subl` | 13 basic queries | 12 |
+| `queries-clyc.lisp` | `queries-server.subl` | 13 basic queries | 13 |
 | `queries2-clyc.lisp` | `queries2-server.subl` | 20 queries | 19 |
 | `queries3-clyc.lisp` | `queries3-server.subl` | 30: disjunction, arithmetic | 30 |
 | `queries4-clyc.lisp` | `queries4-server.subl` | 30: meta-sentences, joins, function terms | 27 |
@@ -337,16 +346,17 @@ one for each side, that run the same steps:
 | `nart-clyc.lisp` | `nart-server.subl` | new function terms | 9 of 10 lines |
 | `hooks-clyc.lisp` | `hooks-server.subl` | predicates that update the taxonomy | all 6 lines |
 | `evaluate-queries.txt` | `evaluate-server.txt` | 250 evaluations: numbers, quantities, dates, strings, lists, sets | 246 |
-| `modules-queries.txt` | `modules-server.txt` | 160 queries on predicates about terms, formulas and assertions, transitive predicates and spec-predicate lookups | 157 |
+| `modules-queries.txt` | `modules-server.txt` | 160 queries on predicates about terms, formulas and assertions, transitive predicates and spec-predicate lookups | 158 |
+| `lookup-queries.txt` | `lookup-server.txt` | 181 queries: one asserted fact from each of 92 binary predicates, asked with each argument open | 181 |
 
-The last two rows compare whole answers, not counts, in any order:
-`tools/tests/answers-test.sh evaluate` (or `modules`) runs the queries on Clyc
+The last three rows compare whole answers, not counts, in any order:
+`tools/tests/answers-test.sh evaluate` (or `modules`, `lookup`) runs the queries on Clyc
 and prints those that differ from the saved server answers (`--server` asks
 the server again). The four evaluations that differ are cases where the
 server's answer is nonsense, such as `(#$Radian NaN NaN)` for the arc sine of
-2; Clyc gives no answer for them. The three module queries that differ are
+2; Clyc gives no answer for them. The two module queries that differ are
 `(#$termStrings #$Dog ?S)` and `(#$subsetOf ?X ?Y)`, where the server gives
-nothing and Clyc what is asserted, and `(#$arity #$isa ?N)`.
+nothing and Clyc what is asserted.
 
 Run a Clyc file with `tools/run-forms.sh tools/tests/queries-clyc.lisp`, which
 rebuilds, loads the KB and evaluates the file. Run the server side with
@@ -364,7 +374,7 @@ answers; Clyc returns 11.
 - LarKC did not ship about 45 of the files that hold lookup modules. Clyc has
   written the ones listed under "Asking". A predicate whose module is missing
   is answered from assertions alone, so it can return fewer answers than the
-  server. Known cases: `#$arity` (one answer of two), `#$forAll`,
+  server. Known cases: `#$forAll`,
   `#$termOfUnit` with a variable inside the formula, a reflexive predicate
   with both arguments open, and `(#$disjointWith #$Deer ?X)`, where Clyc gives
   the collections asserted disjoint with `#$Deer` or one of its genls and the
