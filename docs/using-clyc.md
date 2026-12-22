@@ -636,9 +636,16 @@ from the server. Functions the server cannot be asked about (`seize-lock`,
 `process-block`, `cyc-add-argument`, `cyc-remove-argument`,
 `cyc-tms-reconsider-sentence`, `fi-justify`, `fi-lookup`) were tried by hand.
 
-Of the 1,443 functions registered in the API tables, 204 still have no
-definition. Most belong to natural language, formula templates, external
-data sources (SKSI) and Cycorp's own tools. `cyc-true-subl` and
+The `api4` set has 39 more calls: the backquote helpers (`bq-list` and the
+like), `cdestructuring-bind`, `cwith-output-to-string`,
+`disassemble-integer-to-fixnums`, `phrase-for-mt`,
+`constant-via-star-completion`, `denots-of-string` (the terms a string names)
+and `generate-phrase-for-java`. All 39 are the same.
+
+Of the 1,492 names in the API tables, 153 still have no definition. The
+server was asked about 70 of them and has no definition for most either;
+they are names of natural-language, formula-template, external data source
+(SKSI) and Cycorp's own tools. `cyc-true-subl` and
 `cyc-evaluate-subl` are left out on purpose: with them a query could run
 Lisp, and the browser's query page asks for no token.
 

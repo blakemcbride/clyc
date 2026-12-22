@@ -975,3 +975,147 @@ starts with 500 is signalled as an error."
                    (values (read-from-string rest nil nil)))
                  (error "Remote API error from ~a:~d: ~a" machine port rest))))
       (ignore-errors (usocket:socket-close connection)))))
+
+;;; More names of the API tables that had no definition. The OpenCyc 4.0
+;;; server has these (most of the other undefined names are undefined there
+;;; too), and tools/tests/forms-test.sh api4 compares the values.
+
+;; BOOLEAN, also in the tables, is a type name of Common Lisp and cannot be
+;; given a function definition.
+
+(defmacro bq-list (&rest items) `(list ,@items))
+(defmacro bq-list* (&rest items) `(list* ,@items))
+(defmacro bq-append (&rest lists) `(append ,@lists))
+(defmacro bq-nconc (&rest lists) `(nconc ,@lists))
+(defmacro bq-vector-append (&rest lists) `(coerce (append ,@lists) 'vector))
+
+(defmacro cdestructuring-bind (pattern datum &body body)
+  `(destructuring-bind ,pattern ,datum ,@body))
+
+(defmacro cwith-output-to-string ((stream-var result-var) &body body)
+  "Run BODY with STREAM-VAR a string stream, then set RESULT-VAR to what was written."
+  `(let ((,stream-var (make-string-output-stream)))
+     ,@body
+     (setf ,result-var (get-output-stream-string ,stream-var))))
+
+(defun disassemble-integer-to-fixnums (integer)
+  "The sign of INTEGER (1, or -1 when negative) and then the bytes of its
+absolute value, lowest first."
+  (cons (if (minusp integer) -1 1)
+        (loop with rest = (abs integer)
+              while (plusp rest)
+              collect (logand rest 255)
+              do (setf rest (ash rest -8)))))
+
+(defun api-dynamic-variable-p (object)
+  "NIL: the API here keeps no table of variables a request may bind, and the server answers NIL as well."
+  (declare (ignore object))
+  nil)
+
+(defun api-lexical-variable-p (object)
+  (declare (ignore object))
+  nil)
+
+(defun eval-in-api-predefined-fn? (object)
+  "Is OBJECT the name of a function the API tables list?"
+  (and (symbolp object)
+       (gethash object *api-predefined-function-table*)
+       t))
+
+(defun eval-in-api-user-fn? (object)
+  "NIL: there are no functions defined through the API."
+  (declare (ignore object))
+  nil)
+
+(defun phrase-for-mt (mt)
+  "The name of the microtheory MT as words, without a final Mt:
+#$UniverseDataMt is \"Universe Data\", #$BaseKB \"Base KB\"."
+  (if (not (constant-p mt))
+      (generate-phrase mt)
+      (let* ((name (constant-name mt))
+             (name (if (and (> (length name) 2)
+                            (string= "Mt" name :start2 (- (length name) 2)))
+                       (subseq name 0 (- (length name) 2))
+                       name)))
+        (with-output-to-string (out)
+          (loop for index from 0 below (length name)
+                for char = (char name index)
+                do (when (and (plusp index)
+                              (upper-case-p char)
+                              (lower-case-p (char name (1- index))))
+                     (write-char #\Space out))
+                   (write-char char out))))))
+
+(defun constant-via-star-completion (string)
+  "The constants whose name starts with what STRING has before a final *; with
+no * the constant of that name. Case counts."
+  (let ((star (position #\* string)))
+    (cond ((null star)
+           (let ((constant (find-constant string)))
+             (and constant (list constant))))
+          ((and (= star (1- (length string))) (plusp star))
+           (constant-complete (subseq string 0 star) t))
+          (t nil))))
+
+(defvar *denots-of-string-cache* nil
+  "(COUNT NEXT-ID TABLE): for each lower-case string the terms it is a
+#$prettyString-Canonical or #$prettyString of, each with those predicates.")
+
+(defun denots-of-string-table ()
+  (let ((count (assertion-count))
+        (next-id (id-index-next-id *assertion-from-id*)))
+    (unless (and *denots-of-string-cache*
+                 (eql count (first *denots-of-string-cache*))
+                 (eql next-id (second *denots-of-string-cache*)))
+      (let ((table (make-hash-table :test #'equal :size 400000)))
+        (with-every-mt-relevant
+          (dolist (pred (list #$prettyString-Canonical #$prettyString))
+            (dolist (assertion (gather-predicate-extent-index pred))
+              (when (and (gaf-assertion? assertion)
+                         (eq :true (assertion-truth assertion)))
+                (let ((string (gaf-arg2 assertion)))
+                  (when (stringp string)
+                    (let* ((key (string-downcase string))
+                           (entry (assoc (gaf-arg1 assertion) (gethash key table))))
+                      (if entry
+                          (pushnew pred (cdr entry))
+                          (push (list (gaf-arg1 assertion) pred) (gethash key table))))))))))
+        (setf *denots-of-string-cache* (list count next-id table))))
+    (third *denots-of-string-cache*)))
+
+(defun denots-of-string (string)
+  "The terms STRING is a name of in English, by #$prettyString-Canonical and
+#$prettyString, whatever its case; second value, for each term the
+predicates that give it. The strings of the KB are not indexed, so the first
+call reads all 514,000 such assertions (about a second) and later calls use
+that table until the KB changes."
+  (let ((entries (reverse (gethash (string-downcase string) (denots-of-string-table)))))
+    (values (mapcar #'first entries)
+            (mapcar (lambda (entry) (reverse (rest entry))) entries))))
+
+(defmacro within-assert (&body body)
+  `(let ((*within-assert* t))
+     ,@body))
+
+(defmacro with-mt-function (function &body body)
+  "FUNCTION, a function or its name, decides which microtheories are relevant within BODY."
+  (alexandria:with-gensyms (fn)
+    `(let* ((,fn ,function)
+            (*relevant-mt-function* (if (symbolp ,fn) (symbol-function ,fn) ,fn)))
+       ,@body)))
+
+(defmacro without-wff-semantics (&body body)
+  "BODY with the semantic part of the well-formedness check off."
+  `(let ((*check-wff-semantics?* nil))
+     ,@body))
+
+(defmacro in-mt (mt)
+  "Make MT the microtheory in force from here on. Returns NIL."
+  `(progn (setf *mt* ,mt) nil))
+
+(defun generate-phrase-for-java (object)
+  "English for OBJECT in the list a Java client expects: the string, then a
+list of its parts, here always the one part (STRING OBJECT NIL NIL NIL 0);
+the server puts links of its own browser in the fourth and fifth places."
+  (let ((phrase (generate-phrase object)))
+    (list phrase (list (list phrase object nil nil nil 0)) nil nil)))
