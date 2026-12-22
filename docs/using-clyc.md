@@ -440,9 +440,12 @@ was made from, where every other set asks across all microtheories; 173 give
 the server's number of answers. `tools/tests/sweep.sh` needs no server: it
 takes up to six facts of each predicate, asks each in its own microtheory
 with every argument open in turn, and lists the questions whose asserted
-answer does not come back. About 30 of 1,102 do not, for reasons the server
-shares (the cost limit) or because the fact itself contains variables. Run
-it after changing anything in indexing or lookup.
+answer does not come back. About 20 of 1,102 do not, for reasons the server
+shares (the cost limit) or because the fact itself contains variables. It
+then asks about 700 stored facts as closed questions; all but two are true.
+Run it after changing anything in indexing or lookup.
+`tools/tests/browser-sweep.sh` fetches the browser's pages for 1,420 terms
+and assertions spread over the KB and reports any that fail; none do.
 
 `tools/tests/roundtrip.sh` is the same idea for changes: it removes and
 asserts again up to three facts of each predicate and checks every step.

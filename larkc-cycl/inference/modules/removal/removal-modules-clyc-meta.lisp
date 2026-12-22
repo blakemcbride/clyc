@@ -620,3 +620,37 @@ stated of every instance of a collection the term belongs to"
     (when (or (and (fort-p term) (quoted-isa? term collection))
               (ignore-errors (quoted-defns-admit? collection term)))
       (list (list term collection)))))
+
+;;; A closed question with an unordered term among its arguments, such as
+;;; (#$collectionUnion X (#$TheSet A B)). The lookup module compares the
+;;; arguments as written, and the stored fact may have the set's elements in
+;;; another order.
+
+(defun removal-unordered-args-check-required (asent &optional sense)
+  (declare (ignore sense))
+  (and (consp asent)
+       (fort-p (first asent))
+       (some #'consp (rest asent))
+       (tree-find-if #'unordered-term-p (rest asent))
+       t))
+
+(defun removal-unordered-args-check-expand (asent &optional sense)
+  (declare (ignore sense))
+  (let ((assertion (find-if (lambda (assertion) (relevant-mt? (assertion-mt assertion)))
+                            (find-gaf-assertions-robustly asent nil))))
+    (when (and assertion
+               ;; the lookup module answers when the order is the same
+               (not (equal (gaf-formula assertion) asent)))
+      (removal-add-node assertion nil nil)))
+  nil)
+
+(toplevel
+  (inference-removal-module :removal-unordered-args-check
+    (list :sense :pos
+          :arity nil
+          :required-pattern '(:fort . :fully-bound)
+          :required 'removal-unordered-args-check-required
+          :cost-expression '*clyc-core-module-cost*
+          :expand 'removal-unordered-args-check-expand
+          :documentation "(<fort> . <fully-bound>) where an argument is a #$TheSet or a term of a commutative function"
+          :example "(#$collectionUnion #$Thing (#$TheSet #$Individual #$SetOrCollection))")))

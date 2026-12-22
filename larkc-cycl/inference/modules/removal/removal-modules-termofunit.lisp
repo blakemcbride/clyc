@@ -62,6 +62,11 @@ and permission notice:
   "Unify ASENT with the #$termOfUnit sentence of NART and add an answer if it fits."
   (let* ((naut (nart-hl-formula nart))
          (formula (list #$termOfUnit nart naut)))
+    ;; The canonicalizer reifies a closed second argument, so a question
+    ;; such as (#$termOfUnit (#$GroupFn #$Tooth) (#$GroupFn #$Tooth)) arrives
+    ;; with the NART in both places; the second is written out again.
+    (when (and (consp asent) (nart-p (third asent)))
+      (setf asent (list (first asent) (second asent) (nart-hl-formula (third asent)))))
     (when naut
       (multiple-value-bind (v-bindings unify-justification)
           (term-unify asent formula t t)
