@@ -27,6 +27,7 @@ checkout.
 ```sh
 tools/clyc.sh              # start; builds the image first if there is none
 tools/clyc.sh --rebuild    # recompile Clyc, then start
+tools/clyc.sh --browser    # start, with the KB browser at http://localhost:3602/
 ```
 
 This starts the system, replays the journal (see below) and leaves you at an
@@ -255,6 +256,49 @@ Two cautions:
   Lisp prompt is outside that arrangement: do not change the KB at the prompt
   while API clients are working.
 
+## The browser
+
+`tools/clyc.sh --browser` (or `(start-browser-server)` at the prompt) serves
+the KB as web pages at `http://localhost:3602/`; `--browser=BASE` puts it at
+BASE+2. It is new code, not a port of Cyc's browser, which LarKC did not ship.
+
+- **A term's page** (`/term?c=PlanetMars`, or `n=` and a number for a function
+  term) shows its comment and its assertions grouped by the argument place the
+  term fills and then by predicate, twelve to a group with a link to the rest.
+  Every term on a page is a link, and each assertion has a "detail" link.
+- **An assertion's page** gives its microtheory, truth, strength and
+  direction, says whether it was asserted or what it follows from, and lists
+  what rests on it. An asserted one has a button to unassert it.
+- **Find**, in the bar at the top, takes the start of a constant's name. An
+  exact name goes straight to the term; otherwise you get the constants whose
+  name starts with the text and those that contain it. Case does not count.
+- **Query** takes a sentence, a microtheory (EverythingPSC if left alone), a
+  rule depth and a limit on the number of answers, and shows the answers as a
+  table. A query is stopped after 60 seconds (`*browser-query-seconds*`).
+- **Edit** has forms to assert and unassert a sentence, create a constant and
+  kill one. They call the functions described under "Changing the KB", so the
+  same checks apply and the changes go into the journal.
+
+Write constants in forms as you do at the prompt, `#$Dog`. A name the KB does
+not have is reported as an error; it is not created, as it would be at the
+prompt.
+
+The browser listens on 127.0.0.1 only, like the API servers. Two more checks
+are there because any web page open in a browser on the same machine can send
+requests to a local port:
+
+- A request whose `Host` header is not `localhost`, `127.0.0.1` or `[::1]` is
+  refused with 403.
+- A request that changes the KB must be a POST and carry a token that is made
+  when the server starts and appears only in the browser's own forms.
+
+The text you type is read with `*read-eval*` off, so `#.` cannot run code.
+Requests take the same lock as API requests, one at a time.
+
+`tools/tests/browser-test.sh` starts a browser on port 3702, fetches each
+kind of page, runs the edit forms against a scratch journal and prints a line
+for each of its 22 checks.
+
 ## Checking Clyc against the server
 
 The OpenCyc 4.0 server is the reference. `tools/tests/` holds pairs of files,
@@ -315,7 +359,9 @@ answers; Clyc returns 11.
 - Quantities in different units do not combine, and there are no weeks in
   date arithmetic; both as on the server.
 - The sentence-valued predicates take an atomic sentence only.
-- The HTML browser and natural-language generation are not working.
+- Natural-language generation is not working. The browser shows CycL only.
+- The browser has no page for a microtheory's contents, for a predicate's
+  argument constraints laid out as a table, or for the steps of an inference.
 - Two rules about forward conclusions were worked out from the server's
   behaviour rather than from source. They are marked ASSUMPTION in
   `larkc-cycl/inference/harness/forward.lisp` and

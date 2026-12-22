@@ -1,0 +1,678 @@
+#|
+  Copyright (c) 2026 Clyc contributors
+
+  This file is part of Clyc
+
+  Licensed under the Apache License, Version 2.0 (the "License");
+  you may not use this file except in compliance with the License.
+  You may obtain a copy of the License at
+
+      http://www.apache.org/licenses/LICENSE-2.0
+
+  Unless required by applicable law or agreed to in writing, software
+  distributed under the License is distributed on an "AS IS" BASIS,
+  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  See the License for the specific language governing permissions and
+  limitations under the License.
+|#
+
+(in-package :clyc)
+
+;;; [Clyc] A KB browser over HTTP. NEW: Cyc's own browser (the cb- files) was
+;;; not in the LarKC release, and this is not a port of it. It serves pages
+;;; for a term (its assertions by argument place and predicate, and the rules
+;;; that mention it), an assertion (its microtheory, strength, direction and
+;;; what it rests on), a search of constant names, a query form, and forms
+;;; that create, assert, unassert and kill.
+;;;
+;;; Start it with (start-browser-server) or tools/clyc.sh --browser. It
+;;; listens where the other servers do, on *TCP-SERVER-BIND-HOST* (127.0.0.1),
+;;; at *BASE-TCP-PORT* + 2, the port of Cyc's own browser. Because a page in
+;;; any web browser on this machine can send requests to that port:
+;;;   - a request whose Host header is not this machine's loopback name is
+;;;     refused, which stops a foreign site reaching it by a DNS trick;
+;;;   - a request that changes the KB must be a POST carrying a token that is
+;;;     made at start-up and appears only in this browser's own forms;
+;;;   - text from a form is read with *READ-EVAL* off, and a constant name
+;;;     that the KB lacks is an error and is not created.
+
+(defparameter *browser-port-offset* 2)
+
+(defvar *browser-token* nil
+  "Made when the server starts; a request that changes the KB must carry it.")
+
+(defparameter *browser-page-size* 200
+  "The most assertions listed on one page.")
+
+(defparameter *browser-inline-count* 12
+  "The most assertions shown for one predicate on a term's page.")
+
+(defparameter *browser-query-seconds* 60)
+
+;;; HTTP
+
+(defun browser-octets (string)
+  (sb-ext:string-to-octets string :external-format :utf-8))
+
+(defun browser-read-line (stream)
+  "The next line of the request, without its line end, or NIL at end of file."
+  (let ((bytes (make-array 80 :element-type '(unsigned-byte 8) :adjustable t :fill-pointer 0)))
+    (loop for byte = (read-byte stream nil nil)
+          do (cond ((null byte)
+                    (return (and (plusp (length bytes))
+                                 (sb-ext:octets-to-string bytes :external-format :latin-1))))
+                   ((= byte 10)
+                    (return (string-right-trim '(#\Return)
+                                               (sb-ext:octets-to-string bytes :external-format :latin-1))))
+                   ((> (length bytes) 16000) (return nil))
+                   (t (vector-push-extend byte bytes))))))
+
+(defun browser-url-decode (string)
+  (let ((bytes (make-array (length string) :element-type '(unsigned-byte 8) :fill-pointer 0))
+        (i 0))
+    (loop while (< i (length string))
+          do (let ((c (char string i)))
+               (cond ((char= c #\+) (vector-push 32 bytes) (incf i))
+                     ((and (char= c #\%) (< (+ i 2) (length string))
+                           (digit-char-p (char string (+ i 1)) 16)
+                           (digit-char-p (char string (+ i 2)) 16))
+                      (vector-push (parse-integer string :start (+ i 1) :end (+ i 3) :radix 16) bytes)
+                      (incf i 3))
+                     (t (loop for byte across (browser-octets (string c))
+                              do (vector-push-extend byte bytes))
+                        (incf i)))))
+    (handler-case (sb-ext:octets-to-string bytes :external-format :utf-8)
+      (error () (sb-ext:octets-to-string bytes :external-format :latin-1)))))
+
+(defun browser-url-encode (string)
+  (with-output-to-string (out)
+    (loop for byte across (browser-octets string)
+          for c = (code-char byte)
+          do (if (or (alphanumericp c) (find c "-_.~"))
+                 (if (< byte 128) (write-char c out) (format out "%~2,'0X" byte))
+                 (format out "%~2,'0X" byte)))))
+
+(defun browser-parse-parameters (string)
+  "An alist of the name=value pairs of a query string or form body."
+  (loop with start = 0
+        while (< start (length string))
+        for end = (or (position #\& string :start start) (length string))
+        for equals = (position #\= string :start start :end end)
+        when (< start end)
+          collect (cons (browser-url-decode (subseq string start (or equals end)))
+                        (if equals (browser-url-decode (subseq string (1+ equals) end)) ""))
+        do (setf start (1+ end))))
+
+(defun browser-parameter (name parameters)
+  (let ((value (cdr (assoc name parameters :test #'string=))))
+    (and value (plusp (length value)) value)))
+
+(defun browser-host-allowed? (host)
+  "HOST, a Host header, names this machine's loopback interface."
+  (and host
+       (let* ((host (string-trim " " host))
+              (name (cond ((and (plusp (length host)) (char= (char host 0) #\[))
+                           (subseq host 0 (1+ (or (position #\] host) (1- (length host))))))
+                          (t (subseq host 0 (or (position #\: host) (length host)))))))
+         (member name '("localhost" "127.0.0.1" "[::1]") :test #'string-equal))))
+
+(defun browser-respond (stream status content &optional (type "text/html; charset=utf-8") location)
+  (let ((body (browser-octets content)))
+    (write-sequence
+     (browser-octets
+      (format nil "HTTP/1.0 ~a~c~cContent-Type: ~a~c~cContent-Length: ~d~c~c~@[Location: ~a~c~c~]~
+                   Cache-Control: no-store~c~cX-Frame-Options: DENY~c~cConnection: close~c~c~c~c"
+              status #\Return #\Newline type #\Return #\Newline (length body) #\Return #\Newline
+              location #\Return #\Newline
+              #\Return #\Newline #\Return #\Newline #\Return #\Newline #\Return #\Newline))
+     stream)
+    (write-sequence body stream)
+    (finish-output stream)))
+
+(defun browser-server-top-level (in-stream out-stream)
+  "Serve one HTTP request."
+  (let ((request (browser-read-line in-stream))
+        (host nil)
+        (content-length 0))
+    (when request
+      (loop for line = (browser-read-line in-stream)
+            while (and line (plusp (length line)))
+            do (let ((colon (position #\: line)))
+                 (when colon
+                   (let ((name (subseq line 0 colon))
+                         (value (string-trim " " (subseq line (1+ colon)))))
+                     (cond ((string-equal name "Host") (setf host value))
+                           ((string-equal name "Content-Length")
+                            (setf content-length (or (parse-integer value :junk-allowed t) 0))))))))
+      (let* ((space-1 (position #\Space request))
+             (space-2 (and space-1 (position #\Space request :start (1+ space-1))))
+             (http-method (and space-1 (subseq request 0 space-1)))
+             (target (and space-1 (subseq request (1+ space-1) space-2)))
+             (question (and target (position #\? target)))
+             (path (and target (subseq target 0 question)))
+             (parameters (and question (browser-parse-parameters (subseq target (1+ question))))))
+        (cond ((not (browser-host-allowed? host))
+               (browser-respond out-stream "403 Forbidden"
+                                "This server answers only to requests addressed to localhost."
+                                "text/plain"))
+              ((null path)
+               (browser-respond out-stream "400 Bad Request" "Bad request." "text/plain"))
+              ((> content-length 1000000)
+               (browser-respond out-stream "413 Payload Too Large" "Too large." "text/plain"))
+              (t
+               (when (and (string= http-method "POST") (plusp content-length))
+                 (let ((body (make-array content-length :element-type '(unsigned-byte 8))))
+                   (read-sequence body in-stream)
+                   (setf parameters
+                         (append (browser-parse-parameters
+                                  (sb-ext:octets-to-string body :external-format :latin-1))
+                                 parameters))))
+               (multiple-value-bind (status content type location)
+                   (handler-case (browser-dispatch http-method path parameters)
+                     (error (e)
+                       (values "500 Internal Server Error"
+                               (browser-page "Error"
+                                             (format nil "<p class=err>~a</p>"
+                                                     (browser-escape (princ-to-string e)))))))
+                 (browser-respond out-stream status content
+                                  (or type "text/html; charset=utf-8") location))))))))
+
+(defun browser-port ()
+  (+ *base-tcp-port* *browser-port-offset*))
+
+(defun start-browser-server (&optional (port (progn (default-unset-system-parameters) (browser-port))))
+  "Start the KB browser. Returns the port; open http://localhost:PORT/ ."
+  (unless *browser-token*
+    (setf *browser-token*
+          (with-open-file (random "/dev/urandom" :element-type '(unsigned-byte 8))
+            (format nil "~(~{~2,'0x~}~)" (loop repeat 16 collect (read-byte random))))))
+  (start-tcp-server port 'browser-server-top-level '(unsigned-byte 8))
+  port)
+
+;;; HTML
+
+(defun browser-escape (string)
+  (with-output-to-string (out)
+    (loop for c across string
+          do (case c
+               (#\< (write-string "&lt;" out))
+               (#\> (write-string "&gt;" out))
+               (#\& (write-string "&amp;" out))
+               (#\" (write-string "&quot;" out))
+               (t (write-char c out))))))
+
+(defparameter *browser-style*
+  "body{font:15px/1.45 system-ui,sans-serif;margin:0;color:#1c1c1c;background:#fafafa}
+header{background:#22303c;color:#fff;padding:.5em 1em;display:flex;gap:1em;align-items:center;flex-wrap:wrap}
+header a{color:#fff;text-decoration:none;font-weight:600}
+header form{margin:0;display:flex;gap:.3em}
+main{padding:1em;max-width:75em}
+a{color:#0b57a4;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:1.4em;margin:.2em 0 .5em}h2{font-size:1.1em;margin:1.2em 0 .3em;border-bottom:1px solid #ccc}
+h3{font-size:1em;margin:.8em 0 .2em}
+.cycl{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92em}
+.mt{color:#666;font-size:.85em}.mt a{color:#666}
+.n{color:#888;font-size:.85em}
+ul{margin:.2em 0;padding-left:1.4em}li{margin:.1em 0}
+table{border-collapse:collapse}td,th{border:1px solid #ccc;padding:.2em .5em;text-align:left;vertical-align:top}
+input[type=text],textarea,select{font:inherit;padding:.2em}textarea{width:100%;box-sizing:border-box}
+.err{color:#a40000;font-weight:600}.ok{color:#1a6b1a;font-weight:600}
+.str{color:#7a3e00}
+@media (prefers-color-scheme:dark){body{color:#ddd;background:#16191c}a{color:#8ab4f8}
+h2{border-color:#444}td,th{border-color:#444}.mt,.mt a{color:#999}.str{color:#e0a060}
+input,textarea,select{background:#22262a;color:#ddd;border:1px solid #555}}")
+
+(defun browser-page (title body)
+  (format nil "<!DOCTYPE html><html lang=en><head><meta charset=utf-8>~
+               <meta name=viewport content=\"width=device-width,initial-scale=1\">~
+               <title>~a - Clyc</title><style>~a</style></head><body>~
+               <header><a href=\"/\">Clyc</a>~
+               <form action=\"/search\"><input type=text name=q size=28 placeholder=\"constant name\" aria-label=\"Constant name\">~
+               <input type=submit value=Find></form>~
+               <a href=\"/query\">Query</a><a href=\"/edit\">Edit</a></header>~
+               <main>~a</main></body></html>"
+          (browser-escape title) *browser-style* body))
+
+(defun browser-term-url (term)
+  (cond ((constant-p term) (format nil "/term?c=~a" (browser-url-encode (constant-name term))))
+        ((nart-p term) (format nil "/term?n=~d" (nart-id term)))))
+
+(defun browser-term-html (term)
+  "TERM, any CycL object, as HTML with links to the pages of what it names."
+  (with-output-to-string (out)
+    (browser-write-term term out)))
+
+(defun browser-write-term (term out)
+  (cond ((constant-p term)
+         (format out "<a href=\"~a\">~a</a>" (browser-term-url term)
+                 (browser-escape (or (constant-name term) "?"))))
+        ((nart-p term)
+         (browser-write-term (nart-el-formula term) out)
+         (format out "<a class=n href=\"~a\" title=\"this function term\">&#9702;</a>"
+                 (browser-term-url term)))
+        ((assertion-p term)
+         (format out "<a href=\"/assertion?id=~d\">[assertion ~d]</a>"
+                 (assertion-id term) (assertion-id term)))
+        ((consp term)
+         (write-char #\( out)
+         (loop for rest on term
+               for first? = t then nil
+               do (unless first? (write-char #\Space out))
+                  (browser-write-term (car rest) out)
+                  (when (and (cdr rest) (atom (cdr rest)))
+                    (write-string " . " out)
+                    (browser-write-term (cdr rest) out)))
+         (write-char #\) out))
+        ((stringp term)
+         (format out "<span class=str>&quot;~a&quot;</span>" (browser-escape term)))
+        (t (write-string (browser-escape (let ((*print-pretty* nil)) (prin1-to-string term))) out))))
+
+(defun browser-cycl (term)
+  (format nil "<span class=cycl>~a</span>" (browser-term-html term)))
+
+;;; Reading CycL typed into a form
+
+(defun browser-read-cycl (string)
+  "The CycL expression in STRING. A constant the KB lacks is an error."
+  (let ((start 0))
+    (loop for position = (search "#$" string :start2 start)
+          while position
+          do (let* ((end (or (position-if-not (lambda (c) (or (alphanumericp c) (find c "-_?")))
+                                              string :start (+ position 2))
+                             (length string)))
+                    (name (subseq string (+ position 2) end)))
+               (unless (find-constant name)
+                 (error "There is no constant named ~a." name))
+               (setf start end))))
+  (let ((*read-eval* nil)
+        (*package* (find-package :clyc)))
+    (multiple-value-bind (form position) (read-from-string string)
+      (unless (every (lambda (c) (member c '(#\Space #\Tab #\Newline #\Return)))
+                     (subseq string position))
+        (error "There is more than one expression."))
+      form)))
+
+(defun browser-read-mt (string)
+  (if string
+      (let ((mt (browser-read-cycl (if (or (search "#$" string) (find #\( string))
+                                       string
+                                       (concatenate 'string "#$" string)))))
+        mt)
+      #$EverythingPSC))
+
+;;; Pages
+
+(defmacro with-browser-kb (&body body)
+  "Run BODY seeing every microtheory, and not while an API request is running."
+  `(with-api-request-lock
+     (let ((*mt* #$EverythingPSC)
+           (*relevant-mt-function* #'relevant-mt-is-everything))
+       ,@body)))
+
+(defun browser-dispatch (http-method path parameters)
+  "The status, page, content type and redirect location for a request."
+  (cond ((string= path "/") (values "200 OK" (browser-home-page)))
+        ((string= path "/term") (values "200 OK" (with-browser-kb (browser-term-page parameters))))
+        ((string= path "/gafs") (values "200 OK" (with-browser-kb (browser-gafs-page parameters))))
+        ((string= path "/rules") (values "200 OK" (with-browser-kb (browser-rules-page parameters))))
+        ((string= path "/assertion")
+         (values "200 OK" (with-browser-kb (browser-assertion-page parameters))))
+        ((string= path "/search") (browser-search parameters))
+        ((string= path "/query") (values "200 OK" (browser-query-page parameters)))
+        ((string= path "/edit")
+         (cond ((string= http-method "POST")
+                (unless (equal (browser-parameter "token" parameters) *browser-token*)
+                  (error "The form's token is missing or wrong; reload the page and try again."))
+                (values "200 OK" (browser-edit-page parameters (browser-do-edit parameters))))
+               (t (values "200 OK" (browser-edit-page parameters nil)))))
+        (t (values "404 Not Found" (browser-page "Not found" "<p>No such page.</p>")))))
+
+(defun browser-home-page ()
+  (browser-page
+   "Home"
+   (format nil "<h1>Clyc knowledge base</h1>~
+                <p>~:d constants, ~:d function terms (NARTs), ~:d assertions.</p>~
+                <p>Find a constant by the start of its name with the box above, ask a ~
+                <a href=\"/query\">query</a>, or <a href=\"/edit\">change the KB</a>.</p>~
+                <h2>Starting points</h2><p class=cycl>~{~a~^ &nbsp; ~}</p>"
+           (constant-count) (nart-count) (assertion-count)
+           (loop for name in '("Thing" "Collection" "Individual" "Predicate" "Microtheory"
+                               "isa" "genls" "BaseKB" "UniversalVocabularyMt" "Dog" "PlanetMars")
+                 for constant = (find-constant name)
+                 when constant collect (browser-term-html constant)))))
+
+(defun browser-requested-term (parameters)
+  (let ((name (browser-parameter "c" parameters))
+        (nart-id (browser-parameter "n" parameters)))
+    (or (and name (find-constant name))
+        (and nart-id (find-nart-by-id (parse-integer nart-id)))
+        (error "No such term: ~a" (or name nart-id "none given")))))
+
+(defun browser-term-parameters (term)
+  "The query-string part that names TERM."
+  (if (constant-p term)
+      (format nil "c=~a" (browser-url-encode (constant-name term)))
+      (format nil "n=~d" (nart-id term))))
+
+(defun browser-gaf-html (assertion &optional omit-term omit-argnum)
+  "One list item for ASSERTION. For a binary GAF about OMIT-TERM only the other
+argument is shown."
+  (let* ((formula (ignore-errors (assertion-el-formula assertion)))
+         (shown (if (and omit-term (consp formula) (= 3 (length formula))
+                         (member omit-argnum '(1 2)))
+                    (nth (- 3 omit-argnum) formula)
+                    formula)))
+    (format nil "<li><span class=cycl>~a</span> <span class=mt>in ~a <a href=\"/assertion?id=~d\">detail</a></span></li>"
+            (browser-term-html shown)
+            (browser-term-html (assertion-mt assertion))
+            (assertion-id assertion))))
+
+(defun browser-predicate-order (pred)
+  (let ((position (position pred (list #$isa #$genls #$comment #$genlMt #$genlPreds))))
+    (if position
+        (format nil " ~d" position)
+        (if (constant-p pred) (string-downcase (constant-name pred)) "~"))))
+
+(defun browser-term-page (parameters)
+  (let* ((term (browser-requested-term parameters))
+         (term-parameters (browser-term-parameters term))
+         (body (make-string-output-stream)))
+    (format body "<h1 class=cycl>~a</h1>"
+            (if (constant-p term)
+                (browser-escape (constant-name term))
+                (browser-term-html (nart-el-formula term))))
+    (when (constant-p term)
+      (format body "<p class=mt>GUID ~a</p>" (string-downcase (guid-to-string (constant-guid term)))))
+    (dolist (comment (ignore-errors (pred-values term #$comment 1 2)))
+      (when (stringp comment)
+        (format body "<p>~a</p>" (browser-escape comment))))
+    (let ((total (ignore-errors (num-index term))))
+      (format body "<p class=mt>~:d assertion~:p indexed on this term.</p>" (or total 0)))
+    ;; GAFs by the argument place the term fills and then by predicate
+    (dolist (argnum (sort (copy-list (ignore-errors (key-gaf-arg-index term))) #'<))
+      (format body "<h2>As argument ~d</h2>" argnum)
+      (dolist (pred (sort (copy-list (key-gaf-arg-index term argnum)) #'string<
+                          :key #'browser-predicate-order))
+        (let ((count (num-gaf-arg-index term argnum pred)))
+          (format body "<h3 class=cycl>~a <span class=n>~:d</span></h3><ul>"
+                  (browser-term-html pred) count)
+          (loop for assertion in (gather-gaf-arg-index term argnum pred)
+                repeat *browser-inline-count*
+                do (write-string (browser-gaf-html assertion term argnum) body))
+          (when (> count *browser-inline-count*)
+            (format body "<li><a href=\"/gafs?~a&amp;arg=~d&amp;pred=~a\">all ~:d</a></li>"
+                    term-parameters argnum
+                    (browser-url-encode (if (constant-p pred) (constant-name pred) ""))
+                    count))
+          (write-string "</ul>" body))))
+    ;; what else is indexed
+    (when (and (fort-p term) (ignore-errors (predicate? term)))
+      (format body "<h2>As predicate</h2><p><a href=\"/gafs?~a&amp;arg=0\">~:d assertion~:p</a> with this predicate.</p>"
+              term-parameters (num-predicate-extent-index term)))
+    (let ((nart-count (ignore-errors (num-nart-arg-index term))))
+      (when (and nart-count (plusp nart-count))
+        (format body "<h2>Function terms that mention it <span class=n>~:d</span></h2><ul>" nart-count)
+        (let ((shown 0))
+          (dolist (argnum (key-nart-arg-index term))
+            (dolist (tou (gather-nart-arg-index term argnum))
+              (when (< shown 50)
+                (incf shown)
+                (format body "<li class=cycl>~a</li>"
+                        (browser-term-html (if (assertion-p tou) (gaf-arg1 tou) tou)))))))
+        (write-string "</ul>" body)))
+    (format body "<h2>Rules</h2><p><a href=\"/rules?~a\">Rules that mention this term</a></p>"
+            term-parameters)
+    (browser-page (if (constant-p term) (constant-name term) "Function term")
+                  (get-output-stream-string body))))
+
+(defun browser-gafs-page (parameters)
+  (let* ((term (browser-requested-term parameters))
+         (argnum (parse-integer (or (browser-parameter "arg" parameters) "1")))
+         (pred-name (browser-parameter "pred" parameters))
+         (pred (and pred-name (find-constant pred-name)))
+         (start (parse-integer (or (browser-parameter "start" parameters) "0")))
+         (assertions (if (zerop argnum)
+                         (gather-predicate-extent-index term)
+                         (gather-gaf-arg-index term argnum pred)))
+         (count (length assertions))
+         (body (make-string-output-stream)))
+    (format body "<h1>~:d assertion~:p: <span class=cycl>~a</span> ~a</h1>"
+            count (browser-term-html term)
+            (if (zerop argnum)
+                "as predicate"
+                (format nil "as argument ~d~@[ of <span class=cycl>~a</span>~]"
+                        argnum (and pred (browser-term-html pred)))))
+    (write-string "<ul>" body)
+    (loop for assertion in (nthcdr start assertions)
+          repeat *browser-page-size*
+          do (write-string (browser-gaf-html assertion) body))
+    (write-string "</ul>" body)
+    (when (> count (+ start *browser-page-size*))
+      (format body "<p><a href=\"/gafs?~a&amp;arg=~d~@[&amp;pred=~a~]&amp;start=~d\">next ~d</a></p>"
+              (browser-term-parameters term) argnum
+              (and pred-name (browser-url-encode pred-name))
+              (+ start *browser-page-size*) *browser-page-size*))
+    (browser-page "Assertions" (get-output-stream-string body))))
+
+(defun browser-rules-page (parameters)
+  (let* ((term (browser-requested-term parameters))
+         (rules nil)
+         (body (make-string-output-stream)))
+    ;; A rule is indexed by the predicates of its literals, by the collection
+    ;; of an #$isa or #$genls literal, by a function it uses, and otherwise
+    ;; under "other".
+    (flet ((note (assertions)
+             (dolist (assertion assertions)
+               (when (and (assertion-p assertion) (rule-assertion? assertion))
+                 (pushnew assertion rules)))))
+      (dolist (sense '(:pos :neg))
+        (note (ignore-errors (gather-predicate-rule-index term sense)))
+        (note (ignore-errors (gather-isa-rule-index term sense)))
+        (note (ignore-errors (gather-genls-rule-index term sense)))
+        (note (ignore-errors (gather-genl-mt-rule-index term sense))))
+      (note (ignore-errors (gather-function-rule-index term)))
+      (note (ignore-errors (gather-other-index term))))
+    (setf rules (nreverse rules))
+    (format body "<h1>~:d rule~:p that mention <span class=cycl>~a</span></h1><ul>"
+            (length rules) (browser-term-html term))
+    (loop for assertion in rules
+          repeat *browser-page-size*
+          do (write-string (browser-gaf-html assertion) body))
+    (write-string "</ul>" body)
+    (when (> (length rules) *browser-page-size*)
+      (format body "<p class=mt>The first ~d are shown.</p>" *browser-page-size*))
+    (browser-page "Rules" (get-output-stream-string body))))
+
+(defun browser-support-html (support)
+  (cond ((assertion-p support)
+         (format nil "<span class=cycl>~a</span> <span class=mt>in ~a <a href=\"/assertion?id=~d\">detail</a></span>"
+                 (browser-term-html (ignore-errors (assertion-el-formula support)))
+                 (browser-term-html (assertion-mt support))
+                 (assertion-id support)))
+        ((and (consp support) (keywordp (first support)))
+         (format nil "<span class=mt>~(~a~)</span> <span class=cycl>~a</span>"
+                 (first support) (browser-term-html (second support))))
+        (t (format nil "<span class=cycl>~a</span>"
+                   (browser-term-html (or (ignore-errors (support-sentence support)) support))))))
+
+(defun browser-assertion-page (parameters)
+  (let* ((id (parse-integer (or (browser-parameter "id" parameters) "")))
+         (assertion (or (find-assertion-by-id id) (error "There is no assertion ~d." id)))
+         (formula (assertion-el-formula assertion))
+         (body (make-string-output-stream)))
+    (format body "<h1>Assertion ~d</h1><p class=cycl>~a</p>" id (browser-term-html formula))
+    (format body "<table><tr><th>Microtheory</th><td class=cycl>~a</td></tr>~
+                  <tr><th>Truth</th><td>~(~a~)</td></tr><tr><th>Strength</th><td>~(~a~)</td></tr>~
+                  <tr><th>Direction</th><td>~(~a~)</td></tr></table>"
+            (browser-term-html (assertion-mt assertion))
+            (assertion-truth assertion) (assertion-strength assertion)
+            (assertion-direction assertion))
+    (write-string "<h2>Why it is in the KB</h2><ul>" body)
+    (dolist (argument (assertion-arguments assertion))
+      (if (asserted-argument-p argument)
+          (write-string "<li>It was asserted.</li>" body)
+          (progn
+            (write-string "<li>It follows from:<ul>" body)
+            (dolist (support (ignore-errors (deduction-supports argument)))
+              (format body "<li>~a</li>" (browser-support-html support)))
+            (write-string "</ul></li>" body))))
+    (write-string "</ul>" body)
+    (let ((dependents (ignore-errors (assertion-dependents assertion))))
+      (when dependents
+        (format body "<h2>What rests on it <span class=n>~:d</span></h2><ul>" (length dependents))
+        (loop for deduction in dependents
+              repeat 100
+              do (let ((conclusion (ignore-errors (deduction-assertion deduction))))
+                   (when (assertion-p conclusion)
+                     (format body "<li>~a</li>" (browser-support-html conclusion)))))
+        (write-string "</ul>" body)))
+    (when (some #'asserted-argument-p (assertion-arguments assertion))
+      (format body "<h2>Remove</h2><form method=post action=\"/edit\">~
+                    <input type=hidden name=token value=\"~a\"><input type=hidden name=action value=unassert>~
+                    <input type=hidden name=sentence value=\"~a\"><input type=hidden name=mt value=\"~a\">~
+                    <input type=submit value=\"Unassert this\"></form>"
+              *browser-token*
+              (browser-escape (let ((*print-pretty* nil)) (prin1-to-string formula)))
+              (browser-escape (let ((*print-pretty* nil)) (prin1-to-string (assertion-mt assertion))))))
+    (browser-page (format nil "Assertion ~d" id) (get-output-stream-string body))))
+
+;; CONSTANT-COMPLETE reaches stripped code, so the names are scanned; with
+;; 188,000 constants that takes a few hundredths of a second.
+(defun browser-constants-matching (text)
+  "Two lists: the constants whose name starts with TEXT, and those that have
+it elsewhere in the name. Case does not count."
+  (let ((starting nil) (containing nil))
+    (do-id-index (id constant (do-constants-table))
+      (let* ((name (and id (constant-p constant) (constant-name constant)))
+             (position (and (stringp name) (search text name :test #'char-equal))))
+        (cond ((null position))
+              ((zerop position) (push constant starting))
+              (t (push constant containing)))))
+    (flet ((by-name (constants) (sort constants #'string-lessp :key #'constant-name)))
+      (values (by-name starting) (by-name containing)))))
+
+(defun browser-search (parameters)
+  (let* ((text (or (browser-parameter "q" parameters) ""))
+         (text (string-trim " " (if (and (> (length text) 2) (string= "#$" text :end2 2))
+                                    (subseq text 2)
+                                    text)))
+         (exact (and (plusp (length text)) (find-constant text))))
+    (if exact
+        (values "303 See Other" "" "text/plain" (browser-term-url exact))
+        (let ((body (make-string-output-stream)))
+          (multiple-value-bind (starting containing)
+              (if (plusp (length text)) (browser-constants-matching text) (values nil nil))
+            (loop for (matches where) in (list (list starting "starts with")
+                                               (list containing "contains"))
+                  do (format body "<h2>~:d constant~:p whose name ~a &quot;~a&quot;</h2><p class=cycl>"
+                             (length matches) where (browser-escape text))
+                     (loop for constant in matches
+                           repeat 500
+                           do (format body "~a<br>" (browser-term-html constant)))
+                     (when (> (length matches) 500)
+                       (write-string "<span class=mt>The first 500 are shown.</span>" body))
+                     (write-string "</p>" body)))
+          (values "200 OK" (browser-page "Search" (get-output-stream-string body)))))))
+
+(defun browser-query-page (parameters)
+  (let* ((text (browser-parameter "s" parameters))
+         (mt-text (browser-parameter "mt" parameters))
+         (depth (parse-integer (or (browser-parameter "depth" parameters) "0") :junk-allowed t))
+         (max-number (parse-integer (or (browser-parameter "max" parameters) "") :junk-allowed t))
+         (body (make-string-output-stream)))
+    (format body "<h1>Query</h1><form action=\"/query\">~
+                  <p><label>Sentence<br><textarea name=s rows=4 class=cycl>~a</textarea></label></p>~
+                  <p><label>Microtheory <input type=text name=mt size=30 value=\"~a\"></label> ~
+                  <label>Rule depth <input type=text name=depth size=2 value=\"~d\"></label> ~
+                  <label>At most <input type=text name=max size=5 value=\"~@[~d~]\"> answers</label> ~
+                  <input type=submit value=Ask></p></form>~
+                  <p class=mt>Example: (#$and (#$isa ?X #$Planet) (#$comment ?X ?C)). ~
+                  The microtheory defaults to EverythingPSC, which sees all of them.</p>"
+            (browser-escape (or text "")) (browser-escape (or mt-text "EverythingPSC"))
+            (or depth 0) max-number)
+    (when text
+      (let* ((sentence (browser-read-cycl text))
+             (mt (browser-read-mt mt-text))
+             (properties (append (list :max-transformation-depth (or depth 0))
+                                 (and max-number (list :max-number max-number))))
+             (start (get-internal-real-time)))
+        (multiple-value-bind (answers halt-reason)
+            (with-api-request-lock
+              (sb-ext:with-timeout *browser-query-seconds*
+                (new-cyc-query sentence mt properties)))
+          (format body "<h2>~:d answer~:p <span class=n>~(~a~), ~,2f s</span></h2>"
+                  (length answers) halt-reason
+                  (/ (- (get-internal-real-time) start) internal-time-units-per-second))
+          (cond ((null answers) (write-string "<p>No answers: not known to be true.</p>" body))
+                ((equal answers '(nil)) (write-string "<p class=ok>True.</p>" body))
+                (t
+                 (let ((variables (mapcar #'car (first answers))))
+                   (format body "<table><tr>~{<th class=cycl>~a</th>~}</tr>"
+                           (mapcar (lambda (v) (browser-escape (princ-to-string v))) variables))
+                   (loop for answer in answers
+                         repeat 2000
+                         do (write-string "<tr>" body)
+                            (dolist (variable variables)
+                              (format body "<td class=cycl>~a</td>"
+                                      (browser-term-html (cdr (assoc variable answer)))))
+                            (write-string "</tr>" body))
+                   (write-string "</table>" body)))))))
+    (browser-page "Query" (get-output-stream-string body))))
+
+(defun browser-do-edit (parameters)
+  "Carry out the change a form asks for and return a line of HTML about it."
+  (let ((action (browser-parameter "action" parameters))
+        (sentence-text (browser-parameter "sentence" parameters))
+        (mt-text (browser-parameter "mt" parameters))
+        (name (browser-parameter "name" parameters)))
+    (with-api-request-lock
+      (cond ((equal action "create")
+             (unless (and name (valid-constant-name-p name)) (error "Not a valid constant name."))
+             (when (find-constant name) (error "~a exists already." name))
+             (let ((constant (cyc-create-new-ephemeral name)))
+               (format nil "<p class=ok>Created <span class=cycl>~a</span>.</p>"
+                       (browser-term-html constant))))
+            ((equal action "kill")
+             (let ((constant (or (and name (find-constant name))
+                                 (error "There is no constant named ~a." name))))
+               (cyc-kill constant)
+               (format nil "<p class=ok>Killed ~a and every assertion that mentioned it.</p>"
+                       (browser-escape name))))
+            ((member action '("assert" "unassert") :test #'equal)
+             (unless (and sentence-text mt-text) (error "Give a sentence and a microtheory."))
+             (let* ((sentence (browser-read-cycl sentence-text))
+                    (mt (browser-read-mt mt-text))
+                    (done? (if (equal action "assert")
+                               (cyc-assert sentence mt)
+                               (cyc-unassert sentence mt))))
+               (format nil "<p class=~a>~a ~a in ~a.</p>"
+                       (if done? "ok" "err")
+                       (cond ((not done?) "The KB did not accept:")
+                             ((equal action "assert") "Asserted")
+                             (t "Unasserted"))
+                       (browser-cycl sentence) (browser-cycl mt))))
+            (t (error "Unknown action."))))))
+
+(defun browser-edit-page (parameters result)
+  (let ((token *browser-token*))
+    (browser-page
+     "Edit"
+     (format nil "<h1>Change the KB</h1>~@[~a~]~
+                  <p class=mt>Changes are recorded in the journal when one is open, as they are for the Lisp functions.</p>~
+                  <h2>Assert or unassert</h2><form method=post action=\"/edit\">~
+                  <input type=hidden name=token value=\"~a\">~
+                  <p><label>Sentence<br><textarea name=sentence rows=3 class=cycl>~a</textarea></label></p>~
+                  <p><label>Microtheory <input type=text name=mt size=30 value=\"~a\"></label> ~
+                  <select name=action aria-label=Action><option value=assert>assert</option><option value=unassert>unassert</option></select> ~
+                  <input type=submit value=Do></p></form>~
+                  <h2>Create a constant</h2><form method=post action=\"/edit\">~
+                  <input type=hidden name=token value=\"~a\"><input type=hidden name=action value=create>~
+                  <p><label>Name <input type=text name=name size=30></label> <input type=submit value=Create></p></form>~
+                  <h2>Kill a constant</h2><form method=post action=\"/edit\">~
+                  <input type=hidden name=token value=\"~a\"><input type=hidden name=action value=kill>~
+                  <p><label>Name <input type=text name=name size=30></label> <input type=submit value=Kill> ~
+                  <span class=mt>removes it and every assertion that mentions it</span></p></form>"
+             result token
+             (browser-escape (or (browser-parameter "sentence" parameters) ""))
+             (browser-escape (or (browser-parameter "mt" parameters) "BaseKB"))
+             token token))))

@@ -567,6 +567,8 @@ and permission notice:
                                      (:file "kb-journal")
                                      ;; [Clyc] new file: saving the running system as an image
                                      (:file "world")
+                                     ;; [Clyc] new file: the KB browser over HTTP
+                                     (:file "kb-browser")
                                      (:file "cyc-kernel")
                                      ;; MISSING-LARKC (:file "inference.harness.prove")
                                      ;; MISSING-LARKC (:file "inference.inference-iterators")
