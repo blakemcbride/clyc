@@ -336,57 +336,84 @@ The browser shows this English on a term's and an assertion's page.
 
 ## Checking Clyc against the server
 
-The OpenCyc 4.0 server is the reference. `tools/tests/` holds pairs of files,
-one for each side, that run the same steps:
+The OpenCyc 4.0 server is the reference. `tools/tests/` holds the tests, each
+with the server's results saved beside it, so that a test runs without the
+server. `tools/tests/run-all.sh` runs them all and prints a line for each; it
+takes about six minutes, because every test rebuilds Clyc and loads the KB.
 
-| Clyc file | Server file | What it covers | Agreement |
-| --- | --- | --- | --- |
-| `taxonomy-clyc.lisp` | `taxonomy-server.subl` | SBHL taxonomy calls | all |
-| `queries-clyc.lisp` | `queries-server.subl` | 13 basic queries | 13 |
-| `queries2-clyc.lisp` | `queries2-server.subl` | 20 queries | 19 |
-| `queries3-clyc.lisp` | `queries3-server.subl` | 30: disjunction, arithmetic | 30 |
-| `queries4-clyc.lisp` | `queries4-server.subl` | 30: meta-sentences, joins, function terms | 27 |
-| `rules-clyc.lisp` | `rules-server.subl` | 6 queries at rule depth 0 and 1 | 11 of 12 |
-| `assert-clyc.lisp` | `assert-server.subl` | create, assert, unassert, rules, kill | all 21 lines |
-| `nart-clyc.lisp` | `nart-server.subl` | new function terms | 9 of 10 lines |
-| `hooks-clyc.lisp` | `hooks-server.subl` | predicates that update the taxonomy | all 6 lines |
-| `preds-clyc.lisp` | `preds-server.subl` | new predicates: argument types, arity, transitive, symmetric, spec-pred, inverse, negation, inter-argument types, variable arity, `#$transitiveViaArgInverse`, `#$relationAllInstance` | all 18 lines |
-| `terms-clyc.lisp` | `terms-server.subl` | new collections, microtheories, rules at depth 1 and 2, a forward rule and its withdrawal, numbers, a function, quantifiers | 15 of 17 lines |
-| `forward-clyc.lisp` | `forward-server.subl` | a forward rule fired through `#$genlPreds`, and what happens when the link is unasserted | all 6 lines |
-| `evaluate-queries.txt` | `evaluate-server.txt` | 250 evaluations: numbers, quantities, dates, strings, lists, sets | 246 |
-| `modules-queries.txt` | `modules-server.txt` | 160 queries on predicates about terms, formulas and assertions, transitive predicates and spec-predicate lookups | 157 |
-| `lookup-queries.txt` | `lookup-server.txt` | 181 queries: one asserted fact from each of 92 binary predicates, asked with each argument open | 181 |
-| `rules1-queries.txt` | `rules1-server.txt` | the same 181 with rules, depth 1 | 181 |
-| `rules2-queries.txt` | `rules2-server.txt` | the same 181 with rules, depth 2 | 179 |
-| `joins-queries.txt` | `joins-server.txt` | 181 two-literal conjunctions built from the same facts | 103, and for the other 78 the server gives nothing and Clyc the answers |
+There are two kinds.
 
-The last six rows compare whole answers, not counts, in any order:
-`tools/tests/answers-test.sh evaluate` (or `modules`, `lookup`, `rules1`,
-`rules2`, `joins`) runs the queries on Clyc
-and prints those that differ from the saved server answers (`--server` asks
-the server again). A file `NAME-props.txt` beside the queries holds the query
-properties for both systems; the rule sets use it for the depth and a time
-limit. The four evaluations that differ are cases where the
-server's answer is nonsense, such as `(#$Radian NaN NaN)` for the arc sine of
-2; Clyc gives no answer for them. The three module queries that differ are
-`(#$termStrings #$Dog ?S)` and `(#$subsetOf ?X ?Y)`, where the server gives
-nothing and Clyc what is asserted, and `(#$subsetOf #$GasGiant #$Planet)`,
-which Clyc finds true because `#$genls` is a spec-pred of `#$subsetOf` and the
-server does not.
+**Query sets** compare whole answers, in any order. `answers-test.sh NAME`
+asks each sentence in `NAME-queries.txt` (in `#$EverythingPSC`, with the query
+properties in `NAME-props.txt` if there is one) and prints the ones whose
+answers differ from `NAME-server.txt`.
 
-The two lines of `terms` that differ are assertion counts: Clyc derives four
-assertions the server does not (`#$arg1SometimesIsa` and `#$argSometimesIsa`
-for the two argument places of a new predicate, by a forward rule reached
-through `#$genlPreds`).
+| Name | What it covers | Same as the server |
+| --- | --- | --- |
+| `basic` | 95 queries: literals, conjunctions, negation, disjunction, arithmetic, meta-sentences, function terms | 91 |
+| `ruleq` | 6 queries with rules, depth 1 | 5 |
+| `evaluate` | 250 evaluations: numbers, quantities, dates, strings, lists, sets | 246 |
+| `modules` | 160 queries on predicates about terms, formulas and assertions, transitive predicates, spec-predicate lookups | 157 |
+| `lookup` | 181 queries: one asserted fact from each of 92 binary predicates, asked with each argument open | 181 |
+| `rules1` | the same 181 with rules, depth 1 | 181 |
+| `rules2` | the same 181 with rules, depth 2 | 179 |
+| `joins` | 181 two-literal conjunctions built from the same facts | 103 |
 
-Run a Clyc file with `tools/run-forms.sh tools/tests/queries-clyc.lisp`, which
-rebuilds, loads the KB and evaluates the file. Run the server side with
-`opencyc-4.0/start.sh --isolated < tools/tests/queries-server.subl`. Compare
-the answer counts, or for the last three pairs the lines that begin `(:`.
+**Step tests** create terms, assert, ask and remove, and print a line for each
+step. `steps-test.sh NAME` runs `NAME-clyc.lisp` and compares its lines with
+`NAME-server.out`. The newer ones (`preds`, `terms`, `forward`) are made from
+a single `NAME-steps.txt`, which is the place to add a step.
 
-The server is not always right. It returns nothing for
-`(#$and (#$isa ?X #$Planet) (#$comment ?X ?C))` though both parts have
-answers; Clyc returns 11.
+| Name | What it covers | Same as the server |
+| --- | --- | --- |
+| `assert` | create, assert, unassert, rules, kill | all 21 lines |
+| `nart` | new function terms | 9 of 10 |
+| `hooks` | predicates that update the taxonomy | all 6 |
+| `preds` | a new predicate given argument types, then made transitive, symmetric, given a spec-pred, an inverse, a negation predicate, inter-argument types, variable arity, `#$transitiveViaArgInverse`, `#$relationAllInstance` | all 18 |
+| `terms` | new collections, microtheories, rules at depth 1 and 2, a forward rule and its withdrawal, numbers, a function, quantifiers | 15 of 17 |
+| `forward` | a forward rule fired through `#$genlPreds`, and the link unasserted | all 6 |
+
+`run-all.sh` also runs the 29 paraphrase examples and the 22 browser checks.
+`taxonomy-clyc.lisp` and `taxonomy-server.subl` are an older pair for the SBHL
+calls, compared by eye; `queries*-clyc.lisp` and `rules-clyc.lisp` are the
+older count-based forms of `basic` and `ruleq`.
+
+To ask the server again, give `--server` to either script. It starts the
+server through `opencyc-4.0/start.sh --isolated`, which has no network. Check
+first that every constant in the queries is in the KB (`grep` the name in
+`opencyc-4.0-kb.lisp`): the server stops in its debugger on an unknown one.
+
+Where they differ:
+
+- `basic`: `(#$and (#$isa ?X #$Planet) (#$comment ?X ?C))`, where the server
+  gives nothing and Clyc 11 answers (see below); `#$termOfUnit` with a
+  variable inside the formula; `#$forAll`; and a join where the server gives
+  one answer more when the query follows others in a session than when asked
+  alone, as here.
+- `ruleq`: Clyc derives `(#$transitiveViaArg #$genlInverse #$genlPreds 2)` and
+  the server does not.
+- `evaluate`: four cases where the server's answer is nonsense, such as
+  `(#$Radian NaN NaN)` for the arc sine of 2; Clyc gives no answer.
+- `modules`: `(#$termStrings #$Dog ?S)` and `(#$subsetOf ?X ?Y)`, where the
+  server gives nothing and Clyc what is asserted, and
+  `(#$subsetOf #$GasGiant #$Planet)`, which Clyc finds true because `#$genls`
+  is a spec-pred of `#$subsetOf`.
+- `rules2`: two `#$requiredArg1Pred` queries that need rules about
+  `#$relationAllExists`.
+- `joins`: in all 78, joins with `#$comment`, the server gives nothing and
+  Clyc the answers.
+- `nart`: an ill-typed function term has no types here, where the server
+  gives it `#$Individual`.
+- `terms`: two assertion counts. Clyc derives four assertions the server does
+  not (`#$arg1SometimesIsa` and `#$argSometimesIsa` for the two argument
+  places of a new predicate, by a forward rule reached through `#$genlPreds`).
+
+The server is not always right. Its empty answer for a join such as
+`(#$and (#$isa ?X #$Planet) (#$comment ?X ?C))` comes from how it ranks the
+two literals: it looks only at the tactics it can afford, the costly lookup of
+every comment is set aside, what is left for that literal finds nothing and so
+looks free, and the planner commits to starting there. Clyc counts the tactics
+that were set aside as well and starts from the other literal.
 
 ## What is not done
 
