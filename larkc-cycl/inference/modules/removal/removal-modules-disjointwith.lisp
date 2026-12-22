@@ -40,8 +40,7 @@ and permission notice:
 ;;; (#$disjointWith <fort> <fort>) against the SBHL, which includes
 ;;; sibling-disjointness, and the collections disjoint with a given one: those
 ;;; asserted disjoint with it or with one of its genls, in either argument
-;;; place. That is what the server gives; it does not go on down to the specs
-;;; of each, nor add sibling-disjoint collections.
+;;; place, and the sibling-disjoint ones; see ALL-DISJOINT-COLLECTIONS.
 
 (defparameter *default-disjointwith-check-cost* *hl-module-check-cost*)
 
@@ -61,6 +60,32 @@ and permission notice:
           :documentation "(#$disjointWith <fort> <fort>)"
           :example "(#$disjointWith #$Dog #$Cat)")))
 
+(defparameter *default-disjointwith-unify-cost* 200)
+
+;; (#$not (#$disjointWith A B)): the server says so when one is a genl of
+;; the other ((#$not (#$disjointWith #$Dog #$Animal)) is true there).
+(defun removal-not-disjointwith-check-expand (asent &optional sense)
+  (declare (ignore sense))
+  (let ((arg1 (atomic-sentence-arg1 asent))
+        (arg2 (atomic-sentence-arg2 asent)))
+    (when (and (collection? arg1) (collection? arg2)
+               (or (genl? arg1 arg2) (genl? arg2 arg1)))
+      (removal-add-node (make-hl-support :genls
+                                         (if (genl? arg1 arg2)
+                                             (list #$genls arg1 arg2)
+                                             (list #$genls arg2 arg1))))))
+  nil)
+
+(toplevel
+  (inference-removal-module :removal-not-disjointwith-check
+    (list :sense :neg
+          :predicate #$disjointWith
+          :required-pattern (list #$disjointWith :fort :fort)
+          :cost-expression '*default-disjointwith-check-cost*
+          :expand 'removal-not-disjointwith-check-expand
+          :documentation "(#$not (#$disjointWith <fort> <fort>)), when one is a genl of the other"
+          :example "(#$not (#$disjointWith #$Dog #$Animal))")))
+
 (defun asserted-disjoint-collections (col)
   (let ((values nil)
         (*mt* #$EverythingPSC)
@@ -71,14 +96,70 @@ and permission notice:
         (pushnew value values :test #'equal)))
     (nreverse values)))
 
+;; Sibling disjointness: two instances of a #$SiblingDisjointCollectionType
+;; are disjoint unless one is a genl of the other, so every other instance
+;; of such a type that COL or one of its genls belongs to is disjoint with
+;; COL. (#$Deer: the other animal taxa; #$Planet, a #$RoundObject: the
+;; other shapes.)
+(defun sibling-disjoint-collections (col)
+  (let ((values nil)
+        (seen-types nil)
+        (*mt* #$EverythingPSC)
+        (*relevant-mt-function* #'relevant-mt-is-everything))
+    (dolist (genl (adjoin col (all-genls col)))
+      (when (fort-p genl)
+        (dolist (type (pred-values genl #$isa 1 2))
+          (when (and (fort-p type)
+                     (not (member type seen-types))
+                     (isa? type #$SiblingDisjointCollectionType))
+            (push type seen-types)
+            (dolist (sibling (all-instances type))
+              (when (and (not (equal sibling genl))
+                         (not (member sibling values :test #'equal))
+                         (fort-p sibling)
+                         ;; sibling-disjoint itself, not merely disjoint:
+                         ;; #$GeometricFigure is disjoint with #$Planet through
+                         ;; an assertion higher up, and the server does not
+                         ;; list it here
+                         (any-isa-common-sdct col sibling))
+                (push sibling values)))))))
+    (nreverse values)))
+
+(defun most-general-collections (cols)
+  "COLS without those that have a proper genl among COLS."
+  (let ((*mt* #$EverythingPSC)
+        (*relevant-mt-function* #'relevant-mt-is-everything)
+        (present (make-hash-table :test #'equal)))
+    (dolist (col cols)
+      (setf (gethash col present) t))
+    (remove-if (lambda (col)
+                 (and (fort-p col)
+                      (some (lambda (genl)
+                              (and (not (equal genl col))
+                                   (gethash genl present)
+                                   ;; not a collection that is its genl's genl too
+                                   (not (and (fort-p genl) (genl? genl col)))))
+                            (all-genls col))))
+               cols)))
+
+;; What the server returns, found by trying the combinations against its
+;; 245 answers for #$Deer, which this gives exactly: the most general of the
+;; asserted ones, and the most general of the sibling-disjoint ones; a
+;; collection of one kind is not dropped for having a genl of the other.
+(defun all-disjoint-collections (col)
+  (remove-duplicates
+   (append (most-general-collections (asserted-disjoint-collections col))
+           (most-general-collections (sibling-disjoint-collections col)))
+   :test #'equal :from-end t))
+
 (defun removal-disjointwith-unify-expand (asent &optional sense)
   (declare (ignore sense))
   (let ((arg1 (atomic-sentence-arg1 asent))
         (arg2 (atomic-sentence-arg2 asent)))
     (cond ((fort-p arg1)
-           (removal-unify-and-add asent (asserted-disjoint-collections arg1) 2 :disjointwith))
+           (removal-unify-and-add asent (all-disjoint-collections arg1) 2 :disjointwith))
           ((fort-p arg2)
-           (removal-unify-and-add asent (asserted-disjoint-collections arg2) 1 :disjointwith))))
+           (removal-unify-and-add asent (all-disjoint-collections arg2) 1 :disjointwith))))
   nil)
 
 (toplevel
@@ -90,7 +171,10 @@ and permission notice:
                                   (list #$disjointWith :not-fully-bound :fort))
           :exclusive 'removal-always-exclusive
           :supplants :all
-          :cost-expression '*clyc-core-module-cost*
+          ;; The answers are only the most general disjoint collections, so
+          ;; in a conjunction this literal should be a check, not the one
+          ;; that binds: it costs more than a walk down a few genls.
+          :cost-expression '*default-disjointwith-unify-cost*
           :expand 'removal-disjointwith-unify-expand
           :documentation "(#$disjointWith <fort> <variable>), either way round"
           :example "(#$disjointWith #$Deer ?X)")))

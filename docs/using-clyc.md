@@ -501,6 +501,7 @@ answers differ from `NAME-server.txt`.
 | `equals` | 34 questions with `#$equals` and `#$different`, most about terms a `#$rewriteOf` assertion makes equal | 33 |
 | `negisa` | 30 negated `#$isa` questions about numbers, strings and lists | 29 |
 | `reflexive` | 36 questions about reflexive predicates, with one, both or no arguments given | 31 |
+| `disjoint` | 24 questions with `#$disjointWith`: one argument open, both given, negated, in a conjunction | 24 |
 | `sentarg` | 44 questions with a compound sentence under `#$ist`, `#$knownSentence`, `#$unknownSentence` and `#$consistent`, and counting quantifiers | 42 |
 | `forall` | 28 universal and conditional sentences, answered by supposing | 22 |
 | `ruleq` | 6 queries with rules, depth 1 | 5 |
@@ -533,12 +534,14 @@ Unit conversion (`#$QuantityConversionFn`) uses the KB's
 and percent only, so lengths and weights do not convert on either system.
 
 `forms-test.sh mts` asks 179 questions each in the microtheory of the fact it
-was made from, where every other set asks across all microtheories; 173 give
+was made from, where every other set asks across all microtheories; 175 give
 the server's number of answers. `tools/tests/sweep.sh` needs no server: it
 takes up to six facts of each predicate, asks each in its own microtheory
 with every argument open in turn, and lists the questions whose asserted
-answer does not come back. About 20 of 1,102 do not, for reasons the server
-shares (the cost limit) or because the fact itself contains variables. It
+answer does not come back. 23 of 1,102 do not, for reasons the server
+shares (the cost limit; `#$disjointWith` with an open argument, which lists
+only the most general disjoint collections) or because the fact itself
+contains variables. It
 then asks about 700 stored facts as closed questions; all but two are true.
 Run it after changing anything in indexing or lookup.
 `tools/tests/browser-sweep.sh` fetches the browser's pages for 1,420 terms
@@ -558,8 +561,8 @@ microtheory. All but 8 are found.
 
 `tools/tests/joins-sweep.sh` makes about 155 two-part questions from pairs
 of stored facts that share a term, `(P a c)` and `(Q c b)` giving
-`(#$and (P a ?X) (Q ?X b))`, and checks that `c` is among the answers. 152
-pass; the other three behave as on the server.
+`(#$and (P a ?X) (Q ?X b))`, and checks that `c` is among the answers. 151
+pass; the other four behave as on the server.
 
 `tools/tests/api-sweep.sh` calls about fifty of the common accessors on 900
 terms and the English generator on 560 assertions, and reports any call that
@@ -715,10 +718,7 @@ that were set aside as well and starts from the other literal.
 - LarKC did not ship about 45 of the files that hold lookup modules. Clyc has
   written the ones listed under "Asking". A predicate whose module is missing
   is answered from assertions alone, so it can return fewer answers than the
-  server. Known cases:
-  `(#$disjointWith #$Deer ?X)`, where Clyc gives
-  the collections asserted disjoint with `#$Deer` or one of its genls and the
-  server a different set that includes sibling-disjoint collections.
+  server.
 - The KB names functions that run after an assertion is added or removed, and
   functions that evaluate terms. The ones that keep the taxonomy and NARTs
   right are written, and so are 192 of the 295 evaluation functions (numbers,

@@ -73,7 +73,7 @@ and permission notice:
 ;; C1 and C2 have a common sibling-disjoint collection type T when some genl G1
 ;; of C1 that is not a genl of C2, and some genl G2 of C2 that is not a genl of
 ;; C1, are both instances of T, T is a #$SiblingDisjointCollectionType, and no
-;; #$siblingDisjointExceptions assertion relates G2 to a genl of C1.
+;; #$siblingDisjointExceptions assertion relates G2 to G1.
 (defun sdc-genls-including-self (col mt tv)
   (adjoin col (all-genls col mt tv)))
 
@@ -93,12 +93,19 @@ and permission notice:
         (dolist (g1 c1-only)
           (dolist (type (all-isa g1 mt tv))
             (when (sdct? type)
-              (setf (gethash type c1-sdcts) t))))
+              (push g1 (gethash type c1-sdcts)))))
         (when (plusp (hash-table-count c1-sdcts))
           (dolist (g2 c2-only)
-            (unless (intersection (direct-sdc-exceptions g2 mt) c1-genls)
+            ;; An exception holds between two collections, G2 and one genl
+            ;; of C1, and takes away that pair only. Before, any exception
+            ;; of G2 with a genl of C1 took G2 out altogether, and
+            ;; #$OneDimensionalThing was not sibling-disjoint with #$Deer:
+            ;; it is excepted from #$PolyDimensionalThing, but it is still
+            ;; a sibling of #$ThreeDimensionalThing.
+            (let ((exceptions (direct-sdc-exceptions g2 mt)))
               (dolist (type (all-isa g2 mt tv))
-                (when (gethash type c1-sdcts)
+                (when (some (lambda (g1) (not (member g1 exceptions)))
+                            (gethash type c1-sdcts))
                   (return-from any-isa-common-sdct-given-genls type))))))))
     nil))
 
