@@ -111,9 +111,13 @@ and permission notice:
         t)))
 
 (defun matches-function-extent-index (assertion term)
-  (declare (ignore term))
+  ;; [Clyc] was (missing-larkc 30226). RECONSTRUCTED from the index it
+  ;; stands in for: the #$termOfUnit assertions of the terms TERM is the
+  ;; function of. Killing any simply indexed term reached it.
   (when (gaf-assertion? assertion)
-    (missing-larkc 30226)))
+    (and (eq (gaf-predicate assertion) #$termOfUnit)
+         (let ((naut (gaf-arg assertion 2)))
+           (and (consp naut) (eq (first naut) term))))))
 
 (defun matches-predicate-rule-index (assertion pred &optional sense mt direction)
   (block nil

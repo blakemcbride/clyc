@@ -95,6 +95,114 @@ two and normalizing introduced no new variables; otherwise NIL."
             nil
             nil)))
 
+;;; [Clyc] Hypothetical reasoning. NEW: the original's code for conditional
+;;; sentences is not in LarKC. This does what the OpenCyc server can be seen
+;;; to do. For (#$forAll ?X BODY) a new constant stands for ?X (the server
+;;; names its own HYP-Planet-188117 and the like). For (#$implies A B) with
+;;; nothing open in A, the conjuncts of A are asserted in a microtheory made
+;;; for the purpose and B is then asked. An antecedent the KB denies makes
+;;; the implication true: on the server, too, supposing that #$PlanetMars is
+;;; a #$Dog proves anything. Unlike the server, which leaves its
+;;; hypothetical terms in the KB, everything made here is removed again, and
+;;; none of it is written to the journal.
+
+(defvar *hypothetical-term-counter* 0)
+
+(defun hypothetical-query-sentence? (sentence)
+  (and (consp sentence)
+       (listp (cdr sentence))
+       (= 3 (length sentence))
+       (or (and (eq (first sentence) #$forAll)
+                (el-var? (second sentence)))
+           (and (eq (first sentence) #$implies)
+                (null (sentence-free-variables (second sentence)))))))
+
+(defun new-hypothetical-constant (prefix)
+  (loop for name = (format nil "~a-~d" prefix (incf *hypothetical-term-counter*))
+        unless (find-constant name)
+          return (cyc-create-new-ephemeral name)))
+
+(defun hypothetical-term-prefix (variable body)
+  "HYP- and the name of the first collection BODY's antecedent puts VARIABLE under."
+  (let ((type nil))
+    (labels ((scan (object)
+               (when (and (consp object) (null type))
+                 (if (and (member (first object) (list #$isa #$genls))
+                          (eq (second object) variable)
+                          (constant-p (third object)))
+                     (setf type (third object))
+                     (mapc #'scan (if (listp (cdr (last object))) object nil))))))
+      (scan (if (and (consp body) (eq (first body) #$implies)) (second body) nil)))
+    (format nil "HYP-~a" (if type (constant-name type) "Thing"))))
+
+(defun new-cyc-query-via-hypothesis (sentence mt query-properties)
+  "Answer SENTENCE, a #$forAll or an #$implies with a closed antecedent, by
+supposing: see the comment above."
+  (let ((made nil)
+        (contradiction? nil)
+        (hypothetical-mt nil)
+        (real-mt? (and mt (fort-p mt) (not (member mt (list #$EverythingPSC #$InferencePSC)))))
+        (*kb-journal-replaying?* t))    ; nothing here goes into the journal
+    (labels ((suppose-mt ()
+               (or hypothetical-mt
+                   (let ((new-mt (new-hypothetical-constant "HypotheticalContext")))
+                     (push new-mt made)
+                     (cyc-assert (list #$isa new-mt #$Microtheory) #$UniversalVocabularyMt)
+                     (when real-mt?
+                       (cyc-assert (list #$genlMt new-mt mt) #$UniversalVocabularyMt))
+                     (setf hypothetical-mt new-mt))))
+             (suppose (antecedent)
+               (cond ((and (consp antecedent) (eq (first antecedent) #$and))
+                      (mapc #'suppose (rest antecedent)))
+                     (t
+                      ;; A term made here has no types of its own. It gets
+                      ;; those the predicate requires of the place it stands
+                      ;; in, or supposing (#$genls X #$Dog) of a new X would
+                      ;; not make X a collection and nothing would follow.
+                      (when (and (consp antecedent) (fort-p (first antecedent)))
+                        (loop for argument in (rest antecedent)
+                              for argnum from 1
+                              when (member argument made)
+                                do (dolist (type (ignore-errors
+                                                  (let ((*relevant-mt-function* #'relevant-mt-is-everything)
+                                                        (*mt* #$EverythingPSC))
+                                                    (argn-isa (first antecedent) argnum))))
+                                     (when (fort-p type)
+                                       (ignore-errors
+                                        (cyc-assert-wff (list #$isa argument type) (suppose-mt)))))))
+                      ;; What the KB already denies cannot be supposed: then
+                      ;; the implication holds whatever it concludes.
+                      (if (ignore-errors
+                           (new-cyc-query (list #$not antecedent)
+                                          (if real-mt? (suppose-mt) mt)
+                                          '(:max-number 1)))
+                          (setf contradiction? t)
+                          (ignore-errors (cyc-assert-wff antecedent (suppose-mt)))))))
+             (ask (sentence)
+               (cond ((and (hypothetical-query-sentence? sentence)
+                           (eq (first sentence) #$forAll))
+                      (destructuring-bind (variable body) (rest sentence)
+                        (let ((term (new-hypothetical-constant
+                                     (hypothetical-term-prefix variable body))))
+                          (push term made)
+                          (ask (subst term variable body)))))
+                     ((hypothetical-query-sentence? sentence)
+                      (suppose (second sentence))
+                      (if contradiction?
+                          (values (list nil) :exhaust-total nil nil)
+                          (ask (third sentence))))
+                     ((and (consp sentence) (eq (first sentence) #$implies) made)
+                      ;; something still open in the antecedent: it cannot be supposed
+                      (values nil :exhaust-total nil nil))
+                     (t
+                      (new-cyc-query sentence
+                                     (if (and hypothetical-mt real-mt?) hypothetical-mt mt)
+                                     query-properties)))))
+      (unwind-protect (ask sentence)
+        (dolist (term made)
+          (when (valid-constant? term)
+            (ignore-errors (cyc-kill term))))))))
+
 (defun new-cyc-query (sentence &optional mt query-properties)
   "[Cyc] Creates, runs, and destroys an inference.  Returns the results,
 whose format is specified by the :return property of QUERY-PROPERTIES.
@@ -113,6 +221,12 @@ one can extract the problem store from the inference
 in the :problem-store property with the value you got from the first
 inference.  Don't forget to @xref destroy-problem-store when you're done.
 @return 3 metrics, format specified by :metrics property"
+  ;; [Clyc] A universally quantified sentence, or an implication with nothing
+  ;; open in its antecedent, is answered by supposing; see
+  ;; NEW-CYC-QUERY-VIA-HYPOTHESIS above.
+  (when (hypothetical-query-sentence? sentence)
+    (return-from new-cyc-query
+      (new-cyc-query-via-hypothesis sentence mt query-properties)))
   ;; [Clyc] A disjunctive query is answered one disjunct at a time; see
   ;; NEW-CYC-QUERY-VIA-DISJUNCTS below.
   (let ((disjuncts (query-top-level-disjuncts sentence mt)))

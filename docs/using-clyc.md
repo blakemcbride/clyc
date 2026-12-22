@@ -143,6 +143,34 @@ The taxonomy can also be asked directly, which is faster than a query:
 `(all-genls col mt)`, `(all-specs col mt)`, `(all-instances col mt)`,
 `(genl-mt? spec genl)`, `(disjoint-with? c1 c2 mt)`.
 
+### Supposing
+
+A sentence that begins with `#$forAll`, and an `#$implies` with nothing open
+in its antecedent, are answered by supposing:
+
+```lisp
+(new-cyc-query '(#$forAll ?X (#$implies (#$isa ?X #$Planet) (#$isa ?X #$Thing)))
+               #$EverythingPSC)                            ; => (NIL), true
+(new-cyc-query '(#$implies (#$isa #$PlanetMars #$Planet) (#$isa #$PlanetMars ?W))
+               #$EverythingPSC)                            ; bindings for ?W
+```
+
+A new constant stands for the quantified variable and gets the types its
+place in the antecedent requires. The antecedent is asserted in a
+microtheory made for the query, the consequent is asked, and then the
+constant and the microtheory are removed; none of it is written to the
+journal. An antecedent the KB denies, such as `(#$isa #$PlanetMars #$Dog)`,
+makes the implication true whatever it concludes. An implication with a
+variable open in its antecedent is still answered as the disjunction "not A,
+or B".
+
+In the `forall` test set 22 of 28 are the same as the server. In five of the
+others Clyc gives the logically correct or fuller answer: the server finds
+nothing when the consequent is a conjunction, an existential or has a
+variable open, and it does not use the symmetry of `#$spouse`. In one the
+server says `(#$implies (#$isa #$Dog #$Collection) (#$isa #$PlanetMars #$Dog))`
+is true, which is unexplained.
+
 ### Getting answers a few at a time
 
 A query made with `:continuable? t` can be stopped and run further. The
@@ -372,7 +400,8 @@ answers differ from `NAME-server.txt`.
 
 | Name | What it covers | Same as the server |
 | --- | --- | --- |
-| `basic` | 95 queries: literals, conjunctions, negation, disjunction, arithmetic, meta-sentences, function terms | 91 |
+| `basic` | 95 queries: literals, conjunctions, negation, disjunction, arithmetic, meta-sentences, function terms | 92 |
+| `forall` | 28 universal and conditional sentences, answered by supposing | 22 |
 | `ruleq` | 6 queries with rules, depth 1 | 5 |
 | `evaluate` | 250 evaluations: numbers, quantities, dates, strings, lists, sets | 246 |
 | `evaluate2` | 123 more: unit conversion, rounding, scientific notation, URL and HTML strings, sorting, mapping a function over a list, chains through a hierarchy, small equation solvers | 123 |
@@ -476,9 +505,9 @@ Where they differ:
 
 - `basic`: `(#$and (#$isa ?X #$Planet) (#$comment ?X ?C))`, where the server
   gives nothing and Clyc 11 answers (see below); `#$termOfUnit` with a
-  variable inside the formula; `#$forAll`; and a join where the server gives
-  one answer more when the query follows others in a session than when asked
-  alone, as here.
+  variable inside the formula; and a join where the server gives one answer
+  more when it follows a `#$forAll` query in the same session, because the
+  server leaves the term it supposed (`#$HYP-Planet-188117`) in its KB.
 - `ruleq`: Clyc derives `(#$transitiveViaArg #$genlInverse #$genlPreds 2)` and
   the server does not.
 - `evaluate`: four cases where the server's answer is nonsense, such as
@@ -511,7 +540,7 @@ that were set aside as well and starts from the other literal.
 - LarKC did not ship about 45 of the files that hold lookup modules. Clyc has
   written the ones listed under "Asking". A predicate whose module is missing
   is answered from assertions alone, so it can return fewer answers than the
-  server. Known cases: `#$forAll`,
+  server. Known cases:
   `#$termOfUnit` with a variable inside the formula, a reflexive predicate
   with both arguments open, and `(#$disjointWith #$Deer ?X)`, where Clyc gives
   the collections asserted disjoint with `#$Deer` or one of its genls and the
