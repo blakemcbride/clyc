@@ -567,6 +567,8 @@ and permission notice:
                                      (:file "kb-journal")
                                      ;; [Clyc] new file: saving the running system as an image
                                      (:file "world")
+                                     ;; [Clyc] new file: Cyc API accessors that had no body
+                                     (:file "api-functions-clyc")
                                      ;; [Clyc] new file: English for terms and sentences
                                      (:file "paraphrase")
                                      ;; [Clyc] new file: the KB browser over HTTP

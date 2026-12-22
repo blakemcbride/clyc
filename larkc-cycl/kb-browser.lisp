@@ -542,21 +542,6 @@ argument is shown."
               (browser-escape (let ((*print-pretty* nil)) (prin1-to-string (assertion-mt assertion))))))
     (browser-page (format nil "Assertion ~d" id) (get-output-stream-string body))))
 
-;; CONSTANT-COMPLETE reaches stripped code, so the names are scanned; with
-;; 188,000 constants that takes a few hundredths of a second.
-(defun browser-constants-matching (text)
-  "Two lists: the constants whose name starts with TEXT, and those that have
-it elsewhere in the name. Case does not count."
-  (let ((starting nil) (containing nil))
-    (do-id-index (id constant (do-constants-table))
-      (let* ((name (and id (constant-p constant) (constant-name constant)))
-             (position (and (stringp name) (search text name :test #'char-equal))))
-        (cond ((null position))
-              ((zerop position) (push constant starting))
-              (t (push constant containing)))))
-    (flet ((by-name (constants) (sort constants #'string-lessp :key #'constant-name)))
-      (values (by-name starting) (by-name containing)))))
-
 (defun browser-search (parameters)
   (let* ((text (or (browser-parameter "q" parameters) ""))
          (text (string-trim " " (if (and (> (length text) 2) (string= "#$" text :end2 2))
@@ -567,7 +552,7 @@ it elsewhere in the name. Case does not count."
         (values "303 See Other" "" "text/plain" (browser-term-url exact))
         (let ((body (make-string-output-stream)))
           (multiple-value-bind (starting containing)
-              (if (plusp (length text)) (browser-constants-matching text) (values nil nil))
+              (if (plusp (length text)) (constants-with-name-matching text) (values nil nil))
             (loop for (matches where) in (list (list starting "starts with")
                                                (list containing "contains"))
                   do (format body "<h2>~:d constant~:p whose name ~a &quot;~a&quot;</h2><p class=cycl>"

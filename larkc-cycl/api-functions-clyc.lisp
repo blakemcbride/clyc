@@ -1,0 +1,322 @@
+#|
+  Copyright (c) 2026 Clyc contributors
+
+  This file is part of Clyc
+
+  Licensed under the Apache License, Version 2.0 (the "License");
+  you may not use this file except in compliance with the License.
+  You may obtain a copy of the License at
+
+      http://www.apache.org/licenses/LICENSE-2.0
+
+  Unless required by applicable law or agreed to in writing, software
+  distributed under the License is distributed on an "AS IS" BASIS,
+  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  See the License for the specific language governing permissions and
+  limitations under the License.
+|#
+
+(in-package :clyc)
+
+;;; [Clyc] Cyc API functions that the port declares, or that clients call,
+;;; and that had no body: the plain accessors for the taxonomy, argument
+;;; types, comments and names. NEW; written from their names and docstrings
+;;; and checked against the OpenCyc 4.0 server's values
+;;; (tools/tests/forms-test.sh api). The fuller relatives of most of them
+;;; (ALL-ISA, ALL-GENLS, GENL?, ...) were ported and are what these call.
+;;;
+;;; An optional MT argument that is not given means the microtheory relevance
+;;; in force, as it does for the ported functions.
+
+(defmacro with-optional-mt-relevance ((mt) &body body)
+  `(let* ((*mt* (update-inference-mt-relevance-mt ,mt))
+          (*relevant-mt-function* (update-inference-mt-relevance-function ,mt))
+          (*relevant-mts* (update-inference-mt-relevance-mt-list ,mt)))
+     ,@body))
+
+(defmacro with-every-mt-relevant (&body body)
+  `(let ((*mt* #$EverythingPSC)
+         (*relevant-mt-function* #'relevant-mt-is-everything))
+     ,@body))
+
+;;; Comments and names
+
+(defun comment (term &optional mt)
+  "The comment string for TERM: in MT if given, otherwise from any microtheory."
+  (find-if #'stringp
+           (if mt
+               (with-optional-mt-relevance (mt) (pred-values term #$comment 1 2))
+               (with-every-mt-relevant (pred-values term #$comment 1 2)))))
+
+(defun constants-with-name-matching (text)
+  "Two lists, each in name order: the constants whose name starts with TEXT,
+and those that have it elsewhere in the name. Case does not count. The names
+are scanned; with 188,000 constants that takes a few hundredths of a second."
+  (let ((starting nil) (containing nil))
+    (do-id-index (id constant (do-constants-table))
+      (let* ((name (and id (constant-p constant) (constant-name constant)))
+             (position (and (stringp name) (search text name :test #'char-equal))))
+        (cond ((null position))
+              ((zerop position) (push constant starting))
+              (t (push constant containing)))))
+    (flet ((by-name (constants) (sort constants #'string-lessp :key #'constant-name)))
+      (values (by-name starting) (by-name containing)))))
+
+(defun constant-apropos (substring)
+  "The constants with SUBSTRING anywhere in their name, in name order."
+  (multiple-value-bind (starting containing) (constants-with-name-matching substring)
+    (sort (append starting containing) #'string-lessp :key #'constant-name)))
+
+;;; #$isa
+
+(defun isa (v-term &optional mt tv)
+  "The collections V-TERM is asserted to be an instance of."
+  (declare (ignore tv))
+  (asserted-isa v-term mt))
+
+(defun min-isa (v-term &optional mt tv)
+  "The most specific collections V-TERM is an instance of."
+  (with-optional-mt-relevance (mt)
+    (minimal-collections (all-isa v-term nil tv))))
+
+(defun max-not-isa (v-term &optional mt tv)
+  "The most general collections V-TERM is asserted not to be an instance of."
+  (declare (ignore tv))
+  (with-optional-mt-relevance (mt)
+    (maximal-collections (remove-if-not #'fort-p (pred-values v-term #$isa 1 2 :false)))))
+
+(defun instances (col &optional mt tv)
+  "The terms asserted to be instances of COL."
+  (declare (ignore tv))
+  (with-optional-mt-relevance (mt)
+    (pred-values col #$isa 2 1)))
+
+;; ASSUMPTION: with no order among individuals, the same as INSTANCES.
+(defun max-instances (col &optional mt tv)
+  (instances col mt tv))
+
+(defun count-all-instances (collection &optional mt tv)
+  (length (all-instances collection mt tv)))
+
+(defun all-instances-in-all-mts (col)
+  (with-every-mt-relevant (all-instances col)))
+
+(defun instance-siblings (v-term &optional mt tv)
+  "The other instances of the collections V-TERM is asserted to be an instance of."
+  (let ((result nil))
+    (dolist (col (isa v-term mt tv))
+      (dolist (instance (instances col mt tv))
+        (unless (eq instance v-term)
+          (pushnew instance result))))
+    (nreverse result)))
+
+(defun individual? (term)
+  (and (isa-in-any-mt? term #$Individual) t))
+
+;;; #$genls
+
+(defun genls (col &optional mt tv)
+  "The collections COL is asserted to be a spec of."
+  (declare (ignore tv))
+  (asserted-genls col mt))
+
+(defun min-genls (col &optional mt tv)
+  "The most specific of the asserted genls of COL."
+  (with-optional-mt-relevance (mt)
+    (minimal-collections (remove col (genls col nil tv)))))
+
+(defun specs (col &optional mt tv)
+  "The collections asserted to be specs of COL."
+  (declare (ignore tv))
+  (with-optional-mt-relevance (mt)
+    (pred-values col #$genls 2 1)))
+
+(defun max-specs (col &optional mt tv)
+  "The most general of the asserted specs of COL."
+  (with-optional-mt-relevance (mt)
+    (maximal-collections (remove col (remove-if-not #'fort-p (specs col nil tv))))))
+
+(defun count-all-specs (collection &optional mt tv)
+  (length (all-specs collection mt tv)))
+
+(defun genl-in-any-mt? (spec genl)
+  (with-every-mt-relevant (genl? spec genl)))
+
+(defun genl-siblings (col &optional mt tv)
+  "The other asserted genls of the asserted specs of COL."
+  (let ((result nil))
+    (dolist (spec (specs col mt tv))
+      (when (fort-p spec)
+        (dolist (genl (genls spec mt tv))
+          (unless (eq genl col)
+            (pushnew genl result)))))
+    (nreverse result)))
+
+(defun spec-siblings (col &optional mt tv)
+  "The other asserted specs of the asserted genls of COL."
+  (let ((result nil))
+    (dolist (genl (genls col mt tv))
+      (when (fort-p genl)
+        (dolist (spec (specs genl mt tv))
+          (unless (eq spec col)
+            (pushnew spec result)))))
+    (nreverse result)))
+
+(defun max-cols (cols &optional mt tv)
+  "The members of COLS that have no proper genl among them."
+  (declare (ignore tv))
+  (with-optional-mt-relevance (mt)
+    (maximal-collections cols)))
+
+(defun min-ceiling-cols (cols &optional candidates mt tv)
+  "The most specific collections that are genls of every one of COLS, among
+CANDIDATES if given."
+  (with-optional-mt-relevance (mt)
+    (let ((common (reduce #'intersection
+                          (mapcar (lambda (col) (adjoin col (all-genls col nil tv))) cols))))
+      (when candidates
+        (setf common (intersection common candidates)))
+      (minimal-collections common))))
+
+(defun max-floor-cols (cols &optional candidates mt tv)
+  "The most general collections that are specs of every one of COLS, among
+CANDIDATES if given."
+  (with-optional-mt-relevance (mt)
+    (let ((common (reduce #'intersection
+                          (mapcar (lambda (col) (adjoin col (all-specs col nil tv))) cols))))
+      (when candidates
+        (setf common (intersection common candidates)))
+      (maximal-collections common))))
+
+(defun collections-disjoint? (col-1 col-2 &optional mt)
+  (and (disjoint-with? col-1 col-2 mt) t))
+
+(defun collections-coextensional? (col-1 col-2 &optional mt)
+  (and (genl? col-1 col-2 mt) (genl? col-2 col-1 mt) t))
+
+;;; Why
+
+(defun asserted-genls-path (spec genl)
+  "The collections on a shortest chain of asserted #$genls links from SPEC to
+GENL, both included, or NIL."
+  (let ((previous (make-hash-table :test #'eq))
+        (frontier (list spec)))
+    (setf (gethash spec previous) spec)
+    (loop while (and frontier (not (gethash genl previous)))
+          do (let ((next nil))
+               (dolist (col frontier)
+                 (dolist (up (asserted-genls col))
+                   (unless (gethash up previous)
+                     (setf (gethash up previous) col)
+                     (push up next))))
+               (setf frontier (nreverse next))))
+    (when (gethash genl previous)
+      (let ((path (list genl)))
+        (loop until (eq (first path) spec)
+              do (push (gethash (first path) previous) path))
+        path))))
+
+(defun why-genl? (spec genl &optional mt tv behavior)
+  "A justification that GENL is a genl of SPEC: the asserted links on a
+shortest chain between them, each as (SENTENCE :TRUE), and, when there is
+more than one link, the support for the transitivity of #$genls."
+  (declare (ignore tv behavior))
+  (with-optional-mt-relevance (mt)
+    (let ((path (and (genl? spec genl) (asserted-genls-path spec genl))))
+      (when (cdr path)
+        (append (loop for (lower upper) on path
+                      while upper
+                      collect (list (list #$genls lower upper) :true))
+                (when (cddr path)
+                  (list (make-hl-support :isa
+                                         (list #$isa #$genls #$TransitiveBinaryPredicate)
+                                         #$UniversalVocabularyMt :true-def))))))))
+
+(defun why-isa? (v-term collection &optional mt tv behavior)
+  "A justification that V-TERM is an instance of COLLECTION: an asserted
+#$isa link and the #$genls chain from there."
+  (declare (ignore tv behavior))
+  (with-optional-mt-relevance (mt)
+    (when (isa? v-term collection)
+      (dolist (col (asserted-isa v-term))
+        (when (or (eq col collection) (and (fort-p col) (genl? col collection)))
+          (return (cons (list (list #$isa v-term col) :true)
+                        (and (not (eq col collection))
+                             (why-genl? col collection)))))))))
+
+;;; Microtheories and predicates
+
+(defun min-genl-mts (mt &optional mt-mt tv)
+  "The most specific of the asserted genl microtheories of MT."
+  (declare (ignore tv))
+  (with-optional-mt-relevance (mt-mt)
+    (nearest-by (remove mt (pred-values mt #$genlMt 1 2)) #'genl-mt?)))
+
+(defun genl-predicates (pred &optional mt tv)
+  "The predicates PRED is asserted to be a spec-pred of."
+  (declare (ignore tv))
+  (with-optional-mt-relevance (mt)
+    (pred-values pred #$genlPreds 1 2)))
+
+(defun min-genl-predicates (pred &optional mt tv)
+  (with-optional-mt-relevance (mt)
+    (nearest-by (remove pred (genl-predicates pred nil tv)) #'genl-predicate?)))
+
+(defun max-spec-predicates (pred &optional mt tv)
+  "The most general of the predicates asserted to be spec-preds of PRED."
+  (declare (ignore tv))
+  (with-optional-mt-relevance (mt)
+    (let ((specs (remove pred (remove-if-not #'fort-p (pred-values pred #$genlPreds 2 1)))))
+      (remove-if (lambda (spec)
+                   (some (lambda (other)
+                           (and (not (eq other spec)) (genl-predicate? spec other)))
+                         specs))
+                 specs))))
+
+(defun genl-inverses (pred &optional mt tv)
+  "The predicates PRED is asserted to be a spec-inverse of."
+  (declare (ignore tv))
+  (with-optional-mt-relevance (mt)
+    (pred-values pred #$genlInverse 1 2)))
+
+(defun genl-inverse? (spec genl &optional mt tv)
+  (and (member genl (all-genl-inverses spec mt tv)) t))
+
+(defun negation-preds (pred &optional mt)
+  (declare (ignore mt))
+  (with-every-mt-relevant (inherited-negation-preds pred)))
+
+(defun reflexive-predicate? (predicate)
+  (and (isa-in-any-mt? predicate #$ReflexiveBinaryPredicate) t))
+
+(defun symmetric-predicate? (predicate)
+  (and (isa-in-any-mt? predicate #$SymmetricBinaryPredicate) t))
+
+;;; Argument and result types
+
+(defun arg1-isa (relation &optional mt)
+  (argn-isa relation 1 mt))
+
+(defun arg2-isa (relation &optional mt)
+  (argn-isa relation 2 mt))
+
+(defun arg1-format (relation &optional mt)
+  (with-optional-mt-relevance (mt)
+    (pred-values relation #$arg1Format 1 2)))
+
+(defun result-genl (functor &optional mt)
+  "The collections that every result of FUNCTOR is a spec of."
+  (when (fort-p functor)
+    (pred-values-in-relevant-mts functor #$resultGenl mt)))
+
+;;; Sentences and queries
+
+(defun el-formula-ok? (formula &optional mt)
+  (and (el-wff? formula (or mt *mt*)) t))
+
+(defun pred-values-in-any-mt (term pred &optional (index-arg 1) (gather-arg 2) (truth :true))
+  (with-every-mt-relevant (pred-values term pred index-arg gather-arg truth)))
+
+(defun cyc-query (sentence &optional mt properties)
+  "The answers to SENTENCE in MT, as NEW-CYC-QUERY gives them."
+  (new-cyc-query sentence mt properties))

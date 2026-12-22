@@ -341,7 +341,7 @@ with the server's results saved beside it, so that a test runs without the
 server. `tools/tests/run-all.sh` runs them all and prints a line for each; it
 takes about six minutes, because every test rebuilds Clyc and loads the KB.
 
-There are two kinds.
+There are three kinds.
 
 **Query sets** compare whole answers, in any order. `answers-test.sh NAME`
 asks each sentence in `NAME-queries.txt` (in `#$EverythingPSC`, with the query
@@ -359,6 +359,13 @@ answers differ from `NAME-server.txt`.
 | `rules2` | the same 181 with rules, depth 2 | 179 |
 | `joins` | 181 two-literal conjunctions built from the same facts | 103 |
 
+**The API set**, `forms-test.sh api`, evaluates the 92 forms in
+`api-forms.txt` on Clyc and compares each value with `api-server.txt`: the
+plain accessors a client program calls, such as `(comment #$Dog)`,
+`(min-isa #$PlanetMars)`, `(genls #$GasGiant)`, `(arg1-isa #$isa)` and
+`(constant-complete "PlanetM")`. 91 are the same; `why-genl?` gives the direct
+link where the server gives a chain of two.
+
 **Step tests** create terms, assert, ask and remove, and print a line for each
 step. `steps-test.sh NAME` runs `NAME-clyc.lisp` and compares its lines with
 `NAME-server.out`. The newer ones (`preds`, `terms`, `forward`) are made from
@@ -374,6 +381,9 @@ a single `NAME-steps.txt`, which is the place to add a step.
 | `forward` | a forward rule fired through `#$genlPreds`, and the link unasserted | all 6 |
 
 `run-all.sh` also runs the 29 paraphrase examples and the 22 browser checks.
+When you write forms for the server, use only functions it has (ask it with
+`fboundp`) and SubL's own operators, `cand` and `cnot` for `and` and `not`: an
+undefined name stops it in its debugger until the timeout.
 `taxonomy-clyc.lisp` and `taxonomy-server.subl` are an older pair for the SBHL
 calls, compared by eye; `queries*-clyc.lisp` and `rules-clyc.lisp` are the
 older count-based forms of `basic` and `ruleq`.

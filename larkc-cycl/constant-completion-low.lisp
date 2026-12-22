@@ -59,11 +59,22 @@ and permission notice:
                  (not (valid-constant-handle? answer)))
       answer)))
 
+;; [Clyc] Rewritten. The original asked the name trie, whose prefix search was
+;; stripped (12474). The names are scanned here; the result is in name order,
+;; as the server's is.
 (defun kb-constant-complete-internal (prefix case-sensitive? exact-length? start end)
-  (let ((answer (trie-prefix *constant-completion-table* prefix case-sensitive? exact-length? start end)))
-    (if *require-valid-constants*
-        (delete-if #'invalid-constant-handle? answer)
-        answer)))
+  (let* ((prefix (subseq prefix (or start 0) end))
+         (length (length prefix))
+         (answer nil))
+    (do-id-index (id constant (do-constants-table))
+      (let ((name (and id (constant-p constant) (constant-name constant))))
+        (when (and (stringp name)
+                   (if exact-length? (= (length name) length) (>= (length name) length))
+                   (if case-sensitive?
+                       (string= prefix name :end2 length)
+                       (string-equal prefix name :end2 length)))
+          (push constant answer))))
+    (sort answer #'string-lessp :key #'constant-name)))
 
 (defun add-constant-to-completions (constant string)
   "[Cyc] Add CONSTANT to the completions table under the name STRING."
