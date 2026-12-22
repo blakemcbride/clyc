@@ -688,8 +688,13 @@ Return the modified EXISTING-DNF."
     (and (syntactically-valid-asent asent)
          (or (not (and (null abduction-allowed?)
                        (atomic-sentence-with-pred-p asent #$termOfUnit)))
-             ;; Likely validates the term-of-unit asent is syntactically valid
-             (missing-larkc 36434)))))
+             ;; [Clyc] was (missing-larkc 36434). RECONSTRUCTED as the same
+             ;; test backward.lisp makes of a #$termOfUnit literal: a variable
+             ;; or a reified term, then a formula or a variable.
+             (let ((arg1 (atomic-sentence-arg1 asent))
+                   (arg2 (atomic-sentence-arg2 asent)))
+               (and (or (cyc-var? arg1) (nart-p arg1))
+                    (or (consp arg2) (cyc-var? arg2) (nart-p arg2))))))))
 
 (defun syntactically-valid-asent (asent)
   (cycl-atomic-sentence-p asent))

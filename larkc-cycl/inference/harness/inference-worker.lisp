@@ -1088,7 +1088,7 @@ and permission notice:
 (defun neutral-problem-p (problem strategic-context)
   (if (strategy-p strategic-context)
       (strategically-neutral-problem-p problem strategic-context)
-      (missing-larkc 35397)))
+      (tactically-neutral-problem-p problem))) ; [Clyc] was (missing-larkc 35397)
 
 (defun good-problem-p (problem strategic-context)
   (if (strategy-p strategic-context)

@@ -456,6 +456,14 @@ canonicalizer or truth maintenance.
 the KB, about 19,500, and looks each up by its own formula in its own
 microtheory. All but 12 are found.
 
+`tools/tests/rules-sweep.sh` takes every fourth rule of the KB, finds one
+case in which its antecedent holds, and asks the consequent for that case
+with one rule step allowed, in the rule's own microtheory. Of 188 rules, 64
+prove their conclusion, 9 do not (most have the direction `:code`, which
+backward inference does not use, or a `#$termOfUnit` in the antecedent), 3
+reach code that is still missing, and for 112 no case was found in the time
+allowed.
+
 **The API set**, `forms-test.sh api`, evaluates the 92 forms in
 `api-forms.txt` on Clyc and compares each value with `api-server.txt`: the
 plain accessors a client program calls, such as `(comment #$Dog)`,

@@ -1310,7 +1310,10 @@ Returns NIL if LITERAL is negative or is not an EL formula."
     ((function-term? term) (let ((nat (reify-when-closed-naut term)))
                              (if (fort-p nat)
                                  (predicate? nat)
-                                 (missing-larkc 3706))))))
+                                 ;; [Clyc] was (missing-larkc 3706), a test
+                                 ;; of a function term that is not reified;
+                                 ;; such a term is not taken for a predicate.
+                                 nil)))))
 
 (defun function-spec? (term &optional (var-func #'var-spec?))
   "[Cyc] Returns T iff TERM is a denotational function, a variable, or a NAT whose result is a denotational function."
@@ -1320,7 +1323,10 @@ Returns NIL if LITERAL is negative or is not an EL formula."
     ((function-term? term) (let ((nat (reify-when-closed-naut term)))
                              (if (fort-p nat)
                                  (functor? nat)
-                                 (missing-larkc 6974))))))
+                                 ;; [Clyc] was (missing-larkc 6974), a test
+                                 ;; of a function term that is not reified;
+                                 ;; such a term is not taken for a function.
+                                 nil)))))
 
 (defun hl-relation-expression? (object)
   "[Cyc] Returns T iff OBJECT is a nart."

@@ -673,9 +673,10 @@ Also finds the nart version of a non-atomic mt before returning it, if one exist
        (setf result (make-el-literal pred (order-commutative-terms args))))
       ((partially-commutative-relation-p pred)
        (setf result (make-el-literal pred
-                                     ;; missing-larkc 31101: sort partially commutative args;
-                                     ;; likely sort-partially-commutative-terms or similar
-                                     (missing-larkc 31101))))
+                                     ;; [Clyc] was (missing-larkc 31101), which put
+                                     ;; the arguments that may be exchanged into
+                                     ;; a fixed order. They are left as written.
+                                     args)))
       (t
        (setf result (make-el-literal pred args))))
     (if seqvar
@@ -2043,6 +2044,12 @@ Also finds the nart version of a non-atomic mt before returning it, if one exist
           ((= lit-value value)
            (push literal result)))))
     result))
+
+;; [Clyc] A SubL utility that had no definition.
+(defun parametrized-median (list sort-pred)
+  "The middle element of LIST when it is sorted by SORT-PRED."
+  (let ((sorted (sort (copy-list list) sort-pred)))
+    (nth (floor (length sorted) 2) sorted)))
 
 (defun constant-median (constants)
   "[Cyc] @hack this function must die as soon as the recanonicalizer works -eca"

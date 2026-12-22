@@ -302,8 +302,11 @@ enabled, prevents the motivation from flowing.")
             do (let ((split-link (do-set-contents-next basis-object state)))
                  (when (do-set-contents-element-valid? state split-link)
                    (when (problem-link-has-type? split-link :split)
-                     ;; Likely propagates new-root motivation down split link -- evidence: iterating argument links for split type
-                     (missing-larkc 35708))))
+                     ;; [Clyc] was (missing-larkc 35708). RECONSTRUCTED: the problems
+                     ;; under the link become new roots as well.
+                     (dolist (mapped-problem (problem-link-supporting-mapped-problems split-link))
+                       (balanced-strategy-possibly-propagate-new-root-motivation-to-problem
+                        strategy (mapped-problem-problem mapped-problem))))))
                (setf state (do-set-contents-update-state state)))))
   ;; iterate over union links
   (let ((set-contents-var (problem-argument-links problem)))
@@ -313,8 +316,10 @@ enabled, prevents the motivation from flowing.")
             do (let ((union-link (do-set-contents-next basis-object state)))
                  (when (do-set-contents-element-valid? state union-link)
                    (when (problem-link-has-type? union-link :union)
-                     ;; Likely propagates new-root motivation down union link -- evidence: iterating argument links for union type
-                     (missing-larkc 35710))))
+                     ;; [Clyc] was (missing-larkc 35710); as for the split link above.
+                     (dolist (mapped-problem (problem-link-supporting-mapped-problems union-link))
+                       (balanced-strategy-possibly-propagate-new-root-motivation-to-problem
+                        strategy (mapped-problem-problem mapped-problem))))))
                (setf state (do-set-contents-update-state state)))))
   ;; iterate over join-ordered links with early removal
   (let ((set-contents-var (problem-argument-links problem)))
@@ -1125,8 +1130,11 @@ enabled, prevents the motivation from flowing.")
        (eq :complete (problem-generalized-removal-completeness
                       (join-ordered-tactic-lookahead-problem (join-ordered-link-tactic link))
                       strategy))
+       ;; [Clyc] was (missing-larkc 35448). RECONSTRUCTED with the test of
+       ;; cheapness this file already has for a logical tactic.
        ;; Likely checks if the lookahead problem is cheap for removal -- evidence: guards early removal qualification
-       (missing-larkc 35448)))
+       (balanced-strategy-logical-tactic-removal-backtracking-cheap?
+        (join-ordered-link-tactic link) strategy)))
 
 (toplevel
   (note-funcall-helper-function 'balanced-strategy-note-new-tactic)

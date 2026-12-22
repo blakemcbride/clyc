@@ -166,8 +166,17 @@ and permission notice:
 (defun trans-predicate-required (asent)
   (not (and *unique-inference-result-bindings*
             (fully-bound-p asent)
-            ;; Likely checks if the GAF truth is already known
-            (missing-larkc 32889))))
+            ;; [Clyc] was (missing-larkc 32889); see CLOSED-ASENT-KNOWN?
+            (closed-asent-known? asent))))
+
+;; [Clyc] NEW: stands for three stripped calls in the REQUIRED functions of
+;; this file. When each answer is wanted once only, a closed sentence that
+;; is already asserted needs no rule. With the calls stripped, no closed
+;; sentence could be proved by a rule at all: (#$arity #$between 3) from
+;; (#$isa #$between #$TernaryPredicate) failed, though asking for the arity
+;; with a variable worked.
+(defun closed-asent-known? (asent)
+  (and (ignore-errors (asserted-gafs-matching asent)) t))
 
 (defun trans-predicate-cost (asent sense)
   (relevant-num-predicate-rule-index (atomic-sentence-predicate asent) sense))
@@ -231,8 +240,8 @@ and permission notice:
 (defun trans-predicate-genlpreds-required (asent)
   (not (and *unique-inference-result-bindings*
             (fully-bound-p asent)
-            ;; Likely checks if the GAF truth is already known
-            (missing-larkc 32890))))
+            ;; [Clyc] was (missing-larkc 32890)
+            (closed-asent-known? asent))))
 
 ;; (defun inference-proper-genl-predicate? (predicate genl-predicate &optional mt) ...) -- active declareFunction, no body
 ;; (defun trans-predicate-negationpreds-neg-required (asent) ...) -- active declareFunction, no body
@@ -364,8 +373,8 @@ and permission notice:
   (and *unbound-rule-backchain-enabled*
        (not (and *unique-inference-result-bindings*
                  (fully-bound-p asent)
-                 ;; Likely checks if the GAF truth is already known
-                 (missing-larkc 32891)))))
+                 ;; [Clyc] was (missing-larkc 32891)
+                 (closed-asent-known? asent)))))
 
 (defun trans-unbound-predicate-cost (sense)
   (relevant-num-unbound-rule-index sense))

@@ -679,10 +679,10 @@ Assumes that the EL variable namespace is bound."
     (if *simplifying-sequence-variables?*
         (setf result formula)
         (if (formula-find-if #'formula-with-sequence-term? formula nil)
-            (if (missing-larkc 30666) ;; likely sequence-var-simplifiable? or related check
-                (let ((*simplifying-sequence-variables?* t))
-                  (setf result (missing-larkc 10689))) ;; likely simplify-sequence-variables-int
-                (setf result nil))
+            ;; [Clyc] The test (missing-larkc 30666) and the simplification
+            ;; (missing-larkc 10689) were both stripped. A formula with a
+            ;; sequence variable, as in (?PRED . ?ARGS), is left as it is.
+            (setf result formula)
             (setf result formula)))
     result))
 

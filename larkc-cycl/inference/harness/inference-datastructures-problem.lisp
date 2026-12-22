@@ -898,6 +898,11 @@ and permission notice:
 (defun tactically-no-good-problem-p (problem)
   (no-good-problem-status-p (problem-status problem)))
 
+;; [Clyc] declared with no body. RECONSTRUCTED from its two neighbours: a
+;; problem is neutral when it is neither good nor no good.
+(defun tactically-neutral-problem-p (problem)
+  (and (not (tactically-good-problem-p problem))
+       (not (tactically-no-good-problem-p problem))))
 ;; (defun tactically-neutral-problem-p (problem) ...) -- active declareFunction, no body
 ;; (defun problem-tactical-status (problem) ...) -- active declareFunction, no body
 ;; (defun tactically-new-problem-p (problem) ...) -- active declareFunction, no body
