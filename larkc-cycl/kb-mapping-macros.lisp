@@ -1864,8 +1864,10 @@ ASSERTION-FUNC: We will (funcall ASSERTION-FUNC assertion term), and the asserti
     (and (or (not predicate-spec)
              (gaf-assertion-has-pred-p gaf predicate-spec))
          (gaf-matches-simple-argnum-spec? gaf term argnum-spec)
+         ;; [Clyc] was (missing-larkc 31008): the assertion is in the
+         ;; microtheory the spec names.
          (or (not mt-spec)
-             (missing-larkc 31008)))))
+             (hlmt-equal (assertion-mt gaf) mt-spec)))))
 
 (defun gaf-matches-simple-argnum-spec? (gaf term argnum-spec)
   "[Cyc] ARGNUM-SPEC is a specification for how TERM must appear in some argunment position of GAF.

@@ -486,6 +486,11 @@ canonicalizer or truth maintenance.
 the KB, about 19,500, and looks each up by its own formula in its own
 microtheory. All but 12 are found.
 
+`tools/tests/joins-sweep.sh` makes about 155 two-part questions from pairs
+of stored facts that share a term, `(P a c)` and `(Q c b)` giving
+`(#$and (P a ?X) (Q ?X b))`, and checks that `c` is among the answers. 152
+pass; the other three behave as on the server.
+
 `tools/tests/clone.sh` copies about sixty terms of many kinds: it makes a
 new constant, asserts of it every fact asserted of the original, and then
 kills it. 792 of 809 facts are accepted, none fails, and every copy is

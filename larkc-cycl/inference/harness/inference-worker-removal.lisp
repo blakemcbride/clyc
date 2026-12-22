@@ -189,12 +189,13 @@ REMOVAL-LINK's unique supporting problem."
                 (when (or (null exclusive-func)
                           (and (function-spec-p exclusive-func)
                                (funcall exclusive-func dnf-clause)))
-                  (when exclusive-func
-                    (multiple-value-setq (exclusive-found? tactic-specs supplanted-hl-modules)
-                      ;; Likely handles exclusive module logic for conjunctive removal
-                      (missing-larkc 36243)))
-                  (let ((cost ;; Likely computes conjunctive removal module cost
-                              (missing-larkc 36414)))
+                  ;; [Clyc] The code that costs a module for a whole
+                  ;; conjunction and makes its tactic was stripped (36243,
+                  ;; 36414, 36413 and NEW-CONJUNCTIVE-REMOVAL-TACTIC), so no
+                  ;; such tactic is made and the conjunction is solved one
+                  ;; literal at a time. As it stood, a conjunction for which
+                  ;; one of these modules applied could not be asked at all.
+                  (let ((cost nil))
                     (when cost
                       (let* ((productivity (productivity-for-number-of-children cost))
                              (completeness ;; Likely computes conjunctive removal module completeness
@@ -237,8 +238,12 @@ REMOVAL-LINK's unique supporting problem."
         (when (hl-module-direction-relevant? hl-module)
           (let ((new-subclause-specs (hl-module-applicable-subclause-specs hl-module contextualized-dnf-clause)))
             (dolist (subclause-spec new-subclause-specs)
-              ;; Likely checks that subclause-spec covers more than one literal
-              (when (missing-larkc 30281)
+              ;; [Clyc] was (missing-larkc 30281). RECONSTRUCTED: this
+              ;; function gives the modules that take the clause as a whole,
+              ;; so the spec must name every literal of it.
+              (when (= (subclause-spec-literal-count subclause-spec)
+                       (+ (length (neg-lits contextualized-dnf-clause))
+                          (length (pos-lits contextualized-dnf-clause))))
                 (push hl-module applicable-modules)))))))
     applicable-modules))
 
@@ -251,8 +256,12 @@ REMOVAL-LINK's unique supporting problem."
           (when (hl-module-direction-relevant? hl-module)
             (let ((new-subclause-specs (hl-module-applicable-subclause-specs hl-module contextualized-dnf-clause)))
               (dolist (subclause-spec new-subclause-specs)
-                ;; Likely checks that subclause-spec covers more than one literal
-                (unless (missing-larkc 30282)
+                ;; [Clyc] was (missing-larkc 30282), most likely the test
+                ;; for a spec that names the whole clause, which the function
+                ;; above handles. Since no tactic can be made for these
+                ;; modules (see DETERMINE-NEW-CONJUNCTIVE-REMOVAL-TACTICS),
+                ;; no part of the clause is singled out for one either.
+                (unless t
                   (pushnew subclause-spec subclause-specs :test #'equal))))))))
     (nreverse subclause-specs)))
 
@@ -272,8 +281,11 @@ REMOVAL-LINK's unique supporting problem."
                   (with-stripped-code-skipped (applicability-method)
                     (funcall applicability-method contextualized-dnf-clause))))))
     (dolist (subclause-spec subclause-specs)
-      ;; Likely checks that subclause-spec is valid (more than one literal)
-      (must (missing-larkc 30264)
+      ;; [Clyc] was (missing-larkc 30264). RECONSTRUCTED from the message:
+      ;; a subclause spec is two lists of literal numbers, negative and
+      ;; positive, and must name more than one literal.
+      (must (and (consp subclause-spec)
+                 (> (+ (length (first subclause-spec)) (length (second subclause-spec))) 1))
             "~s stated its applicability to the subclause spec ~s, which does not specify more than one literal.~%Conjunctive removal modules must apply to more than one literal in the clause."
             hl-module subclause-spec))
     subclause-specs))
