@@ -500,9 +500,22 @@ ADDITIONAL-SUPPORTS ; a list of support-p justifying why :
 ;; (defun forward-not-genlpreds-gaf-rule-filter (asent rule) ...) -- active declareFunction, no body
 ;; (defun forward-not-genlpreds-gaf-expand (asent rule) ...) -- active declareFunction, no body
 
+;; [Clyc] A fact with one of these predicates does not set off the rules about
+;; a more general predicate. On the OpenCyc 4.0 server #$argIsa behaves so:
+;; the KB has 54,660 #$argIsa facts and not one conclusion drawn from one of
+;; them through (#$genlPreds #$argIsa #$argSometimesIsa), while every other
+;; predicate with the chance has some; and asserting (#$arg1Isa P C) there
+;; gives (#$argIsa P 1 C) but no #$argSometimesIsa or #$arg1SometimesIsa.
+;; Full Cyc declares more HL predicates than the list LarKC has
+;; (DECLARE-HL-PREDICATE is stripped), and the module's pattern leaves an HL
+;; predicate out; #$argIsa is presumably one of them.
+(defparameter *forward-genlpreds-untriggering-predicates* (list #$argIsa))
+
 (defun forward-genlpreds-pos-rule-select (asent)
   (let ((pred (atomic-sentence-predicate asent))
         (rules nil))
+    (when (member pred *forward-genlpreds-untriggering-predicates*)
+      (return-from forward-genlpreds-pos-rule-select nil))
     (dolist (genl-pred (delete pred (all-genl-preds pred) :test #'eq))
       (unless (hl-predicate-p genl-pred)
         (dolist (direction (relevant-directions))

@@ -265,7 +265,42 @@ and permission notice:
 ;; (defun add-gen-keyword (argument assertion) ...) -- active declareFunction, no body
 ;; (defun add-ist (argument assertion) ...) -- active declareFunction, no body
 ;; (defun add-ist-el-support (support) ...) -- active declareFunction, no body
-;; (defun add-true-rule (argument assertion) ...) -- active declareFunction, no body
+;; [Clyc] Stripped. RECONSTRUCTED from the sixteen rule assertions the OpenCyc
+;; KB holds that came from it: for (#$trueRule TEMPLATE FORMULA) each rule in
+;; FORMULA (a rule or a conjunction of rules) is an assertion in the same
+;; microtheory, forward, deduced from the #$trueRule fact and the code support
+;; (#$implies (#$trueRule ?TEMPLATE ?FORMULA) ?FORMULA). The rules that tie
+;; #$arg3Isa to (#$argIsa ... 3 ...) come this way, and with them about five
+;; thousand facts for each argument place.
+(defun add-true-rule (argument assertion)
+  (declare (ignore argument))
+  (when (and (valid-assertion assertion)
+             (gaf-assertion? assertion)
+             (eq :true (assertion-truth assertion)))
+    (let* ((formula (gaf-arg assertion 2))
+           (mt (assertion-mt assertion))
+           (rules (if (and (consp formula) (eq (first formula) #$and))
+                      (rest formula)
+                      (list formula)))
+           (supports (list (make-hl-support :code
+                                            (list #$implies
+                                                  (list #$trueRule '?template '?formula)
+                                                  '?formula)
+                                            #$BaseKB :true-mon)
+                           assertion)))
+      (dolist (rule rules)
+        (multiple-value-bind (canon-cnfs canon-mt)
+            (canonicalize-wf-assert-sentence rule mt)
+          (unless (cycl-truth-value-p canon-cnfs)
+            (let ((*forward-inference-assertibles-queue* (create-queue)))
+              (declare (special *forward-inference-assertibles-queue*))
+              (dolist (pair canon-cnfs)
+                (destructuring-bind (canon-cnf &optional binding-list) pair
+                  (handle-forward-deduction-in-mt-as-assertible-int canon-cnf canon-mt supports binding-list)))
+              (dolist (hl-assertible (do-queue-elements-queue-elements
+                                      *forward-inference-assertibles-queue*))
+                (hl-add-assertible hl-assertible))))))))
+  nil)
 ;; (defun true-rule-el-support () ...) -- active declareFunction, no body
 ;; (defun true-rule-support-p (support) ...) -- active declareFunction, no body
 ;; (defun rule-template-direction (rule-template &optional mt) ...) -- active declareFunction, no body

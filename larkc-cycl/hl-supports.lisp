@@ -201,7 +201,9 @@ and permission notice:
                (expression (literal-arg2 literal)))
            (if (not (negated? literal))
                (with-inference-mt-relevance mt
-                 (setf justification (missing-larkc 30327)))
+                 (setf justification ; [Clyc] was (missing-larkc 30327): the evaluation's own
+                       ;; justification. Given as the literal itself, unexplained.
+                       (list (make-hl-support :opaque (literal-atomic-sentence literal) mt))))
                (with-inference-mt-relevance mt
                  (multiple-value-bind (answer valid?)
                      (cyc-evaluate expression)
@@ -217,7 +219,9 @@ and permission notice:
          (let ((atomic-sentence (literal-atomic-sentence literal)))
            (if (not (negated? literal))
                (with-inference-mt-relevance mt
-                 (setf justification (missing-larkc 30328)))
+                 (setf justification ; [Clyc] was (missing-larkc 30328): the evaluation's own
+                       ;; justification. Given as the literal itself, unexplained.
+                       (list (make-hl-support :opaque (literal-atomic-sentence literal) mt))))
                (with-inference-mt-relevance mt
                  (multiple-value-bind (answer valid?)
                      (cyc-evaluate atomic-sentence)

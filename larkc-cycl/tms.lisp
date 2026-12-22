@@ -232,7 +232,9 @@ Return T if ASSERTION should be removed, else NIL"
                  ;; missing-larkc 12462: likely assertions-interface:kb-set-assertion-strength
                  ;; or similar, updates the assertion's strength component of its TV
                  ;; when truth is the same but strength differs (e.g. monotonic vs default)
-                 (missing-larkc 12462))
+                 ;; [Clyc] was (missing-larkc 12462). RECONSTRUCTED as the comment
+                 ;; says: the truth stays and the strength follows the arguments.
+                 (reset-assertion-strength assertion (tv-strength new-tv)))
                 (t
                  (tms-remove-dependents assertion)
                  (setf changed? t)))))

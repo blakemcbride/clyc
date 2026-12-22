@@ -556,6 +556,15 @@ an `#$and` and an `#$or`, under `#$knownSentence`, `#$unknownSentence`,
 `#$different`). 3,898 of the 3,900 questions give the answer they must; the
 other two come from a contradiction in the KB itself.
 
+`tools/tests/forward-sweep.sh` checks forward inference against the KB's
+own records. Each conclusion the KB has drawn is stored with the rule and
+facts it came from; for each of the 63 forward rules with such a record the
+script removes one of the facts, asserts it again and looks for the
+conclusion. 61 conclusions are drawn again, 26 never leave because something
+else also supports them, and 8 do not come back, for reasons the server
+shares (three of the facts are in `#$LogicalTruthMt`, which takes no
+assertions).
+
 `tools/tests/fnrules.sh` asserts two rules with a function term that has a
 variable in it and asks them closed, open and chained.
 
@@ -617,7 +626,7 @@ nothing. A rename is written to the journal as `(:rename "Old" "New")`.
 | `nart` | new function terms | 9 of 10 |
 | `hooks` | predicates that update the taxonomy | all 6 |
 | `preds` | a new predicate given argument types, then made transitive, symmetric, given a spec-pred, an inverse, a negation predicate, inter-argument types, variable arity, `#$transitiveViaArgInverse`, `#$relationAllInstance` | all 18 |
-| `terms` | new collections, microtheories, rules at depth 1 and 2, a forward rule and its withdrawal, numbers, a function, quantifiers | 15 of 17 |
+| `terms` | new collections, microtheories, rules at depth 1 and 2, a forward rule and its withdrawal, numbers, a function, quantifiers | 17 of 17 |
 | `forward` | a forward rule fired through `#$genlPreds`, and the link unasserted | all 6 |
 
 `run-all.sh` also runs the 29 paraphrase examples and the 22 browser checks.
@@ -653,9 +662,6 @@ Where they differ:
   Clyc the answers.
 - `nart`: an ill-typed function term has no types here, where the server
   gives it `#$Individual`.
-- `terms`: two assertion counts. Clyc derives four assertions the server does
-  not (`#$arg1SometimesIsa` and `#$argSometimesIsa` for the two argument
-  places of a new predicate, by a forward rule reached through `#$genlPreds`).
 
 The server is not always right. Its empty answer for a join such as
 `(#$and (#$isa ?X #$Planet) (#$comment ?X ?C))` comes from how it ranks the
