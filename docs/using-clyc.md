@@ -284,6 +284,19 @@ Only top-level calls are written. What a call causes (a NART, a forward
 conclusion, the terms removed by a kill) happens again by itself on replay.
 `tools/clyc.sh --no-journal` starts without it.
 
+### Writing the KB out as text
+
+```lisp
+(export-kb-text "/path/to/kb.lisp")     ; => 1889841 written, 1 skipped
+```
+
+writes every assertion of the running KB, your changes included, as one
+`ke-assert` form to a line: the sentence, the microtheory, the strength and
+the direction. It takes about two minutes and makes a file of about 270 MB.
+The file is a readable record of the KB and a way to carry it to another
+program. Clyc does not start from it: reading 1.9 million forms back through
+`ke-assert` would take hours, and the world and the journal do that job.
+
 ### The world
 
 Replaying a long journal at every start would be slow, so the whole running
@@ -491,6 +504,10 @@ of stored facts that share a term, `(P a c)` and `(Q c b)` giving
 `(#$and (P a ?X) (Q ?X b))`, and checks that `c` is among the answers. 152
 pass; the other three behave as on the server.
 
+`tools/tests/api-sweep.sh` calls about fifty of the common accessors on 900
+terms and the English generator on 560 assertions, and reports any call that
+signals an error; none does.
+
 `tools/tests/clone.sh` copies about sixty terms of many kinds: it makes a
 new constant, asserts of it every fact asserted of the original, and then
 kills it. 792 of 809 facts are accepted, none fails, and every copy is
@@ -614,8 +631,8 @@ that were set aside as well and starts from the other literal.
 
 ## What is not done
 
-- There is no writer for KB dumps in the OpenCyc format. State is kept as a
-  world and a journal instead.
+- There is no writer for KB dumps in the OpenCyc binary format. State is
+  kept as a world and a journal, and `export-kb-text` writes the KB as text.
 - LarKC did not ship about 45 of the files that hold lookup modules. Clyc has
   written the ones listed under "Asking". A predicate whose module is missing
   is answered from assertions alone, so it can return fewer answers than the
