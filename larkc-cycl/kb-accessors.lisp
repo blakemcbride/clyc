@@ -346,7 +346,12 @@ and permission notice:
     (when (some-args-isa-assertion-somewhere? relation)
       (setf result (nconc result (pred-values-in-relevant-mts relation #$argsIsa mt))))
     (when (some-arg-and-rest-isa-assertion-somewhere? relation)
-      (missing-larkc 6808))
+      ;; [Clyc] was (missing-larkc 6808). RECONSTRUCTED from the predicate:
+      ;; (#$argAndRestIsa REL N COL) constrains argument N and all after it.
+      (dolist (tuple (pred-value-tuples-in-relevant-mts relation #$argAndRestIsa 1 '(2 3) mt))
+        (destructuring-bind (start collection) tuple
+          (when (and (integerp start) (integerp argnum) (>= argnum start))
+            (push collection result)))))
     (when (positive-integer-p argnum)
       (let ((arg-isa-pred (arg-isa-pred-int argnum)))
         (when arg-isa-pred

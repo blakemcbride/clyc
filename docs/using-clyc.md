@@ -195,6 +195,10 @@ continued.
 
 ### When an answer looks wrong
 
+- A collection with very many instances gives no answers at all, here and
+  on the server: `(#$isa ?X #$Person)` costs more than the default limit on
+  a single lookup. Pass `(:productivity-limit :positive-infinity)` to get
+  all 12,877.
 - An error inside inference is caught and the query returns no answers. Set
   `*inference-debug?*` to T to see the error.
 - A lookup module that reaches stripped code is skipped, not signalled, and
@@ -412,7 +416,8 @@ answers differ from `NAME-server.txt`.
 | `lookup` | 181 queries: one asserted fact from each of 92 binary predicates, asked with each argument open | 181 |
 | `rules1` | the same 181 with rules, depth 1 | 181 |
 | `rules2` | the same 181 with rules, depth 2 | 179 |
-| `joins` | 181 two-literal conjunctions built from the same facts | 103 |
+| `joins` | 181 two-literal conjunctions built from the same facts | 99 |
+| `quoted` | 22 questions about `#$quotedIsa` and lookups by predicate alone | 22 |
 
 In the `defns` set the 17 that differ are the server's mistakes: it says 5
 is not an instance of `(#$IntegerFromToFn 0 10)` and "abc" not of
@@ -428,6 +433,15 @@ and those cases are kept out of `evaluate2`: `#$HexStringToIntegerFn`,
 Unit conversion (`#$QuantityConversionFn`) uses the KB's
 `#$unitMultiplicationFactor` assertions, and OpenCyc has them for durations
 and percent only, so lengths and weights do not convert on either system.
+
+`forms-test.sh mts` asks 179 questions each in the microtheory of the fact it
+was made from, where every other set asks across all microtheories; 173 give
+the server's number of answers. `tools/tests/sweep.sh` needs no server: it
+takes up to six facts of each predicate, asks each in its own microtheory
+with every argument open in turn, and lists the questions whose asserted
+answer does not come back. About 30 of 1,102 do not, for reasons the server
+shares (the cost limit) or because the fact itself contains variables. Run
+it after changing anything in indexing or lookup.
 
 **The API set**, `forms-test.sh api`, evaluates the 92 forms in
 `api-forms.txt` on Clyc and compares each value with `api-server.txt`: the
@@ -520,7 +534,7 @@ Where they differ:
   is a spec-pred of `#$subsetOf`.
 - `rules2`: two `#$requiredArg1Pred` queries that need rules about
   `#$relationAllExists`.
-- `joins`: in all 78, joins with `#$comment`, the server gives nothing and
+- `joins`: in all 82, joins with `#$comment`, the server gives nothing and
   Clyc the answers.
 - `nart`: an ill-typed function term has no types here, where the server
   gives it `#$Individual`.

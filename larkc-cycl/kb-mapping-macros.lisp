@@ -459,7 +459,13 @@ Return 1: Whether quiescence terminated early due to running out of keys."
   ;; Relevant means that its MT is deemed relevant (relevance is established from outside).
   :relevant-keylist (when-let ((mt (car mt-keys)))
                       (and (relevant-mt? mt)
-                           (list mt))))
+                           (list mt)))
+  ;; [Clyc] There was no step here, so the iterator stood for ever on the
+  ;; first microtheory that was not relevant: any lookup by predicate alone
+  ;; in a particular microtheory ran until its time limit. RECONSTRUCTED
+  ;; after the other iterators: drop that microtheory, done when none is left.
+  :quiesce-step (progn (pop mt-keys)
+                       (not mt-keys)))
 
 (defun* do-predicate-extent-index-key-validator (predicate) (:inline t)
   "[Cyc] Return T iff PREDICATE is a valid key for DO-PREDICATE-EXTENT-INDEX."
@@ -1135,8 +1141,21 @@ Return 1: Whether quiescence terminated early due to running out of keys."
                  (and (not note)
                       (length= mt-keys 1)
                       (not direction-keys)))
-  
-  )
+  ;; [Clyc] The stepping of this iterator's state was stripped; a fully
+  ;; indexed function gets its specs as a list, as the other rule indexes do.
+  :non-simple-form (new-function-rule-final-index-spec-list-iterator function direction))
+
+(defun new-function-rule-final-index-spec-list-iterator (function direction)
+  (let ((specs nil))
+    (dolist (mt-key (if (only-specified-mt-is-relevant?)
+                        (list *mt*)
+                        (key-function-rule-index function)))
+      (when (relevant-mt? mt-key)
+        (dolist (direction-key (if direction
+                                   (list direction)
+                                   (key-function-rule-index function mt-key)))
+          (push (list function (function-rule-top-level-key) mt-key direction-key) specs))))
+    (new-list-iterator (nreverse specs))))
 
 (defun do-function-rule-index-key-validator (function direction)
   (and (fort-p function)

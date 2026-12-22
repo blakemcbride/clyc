@@ -338,12 +338,21 @@ and permission notice:
          (eq #$QuasiQuote (formula-arg0 object))
          (eq #$EscapeQuote (formula-arg0 object)))
      nil)
-    ((eq #$ExpandSubLFn (formula-arg0 object)) (missing-larkc 30081))
-    ((eq #$SubLQuoteFn (formula-arg0 object)) (missing-larkc 30091))
-    ((eq #$Kappa (formula-arg0 object)) (missing-larkc 30082))
-    ((eq #$Lambda (formula-arg0 object)) (missing-larkc 30083))
-    ((eq #$SkolemFunctionFn (formula-arg0 object)) (missing-larkc 30087))
-    ((eq #$SkolemFuncNFn (formula-arg0 object)) (missing-larkc 30086))
+    ;; [Clyc] The six clauses below each called a stripped syntax test for the
+    ;; one operator (30081, 30091, 30082, 30083, 30087, 30086). RECONSTRUCTED
+    ;; as tests of shape only: the number of arguments, and a list of
+    ;; variables where one is expected. Any term with #$SubLQuoteFn in it,
+    ;; such as the function named by an #$afterAdding assertion, failed here.
+    ((eq #$ExpandSubLFn (formula-arg0 object))
+     (and (formula-arity= object 2) (listp (formula-arg1 object))))
+    ((eq #$SubLQuoteFn (formula-arg0 object))
+     (formula-arity= object 1))
+    ((eq #$Kappa (formula-arg0 object))
+     (and (formula-arity= object 2) (listp (formula-arg1 object))))
+    ((eq #$Lambda (formula-arg0 object))
+     (and (formula-arity= object 2) (listp (formula-arg1 object))))
+    ((eq #$SkolemFunctionFn (formula-arg0 object)) t)
+    ((eq #$SkolemFuncNFn (formula-arg0 object)) t)
     ((not (cycl-function-p (formula-arg0 object))) nil)
     ((not (wf-wrt-sequence-vars? object))
      (when (note-wff-violation?)

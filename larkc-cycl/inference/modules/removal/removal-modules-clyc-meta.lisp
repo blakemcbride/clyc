@@ -585,3 +585,38 @@ stated of every instance of a collection the term belongs to"
           :expand 'removal-negation-inverse-inherited-expand
           :documentation "(#$negationInverse <predicate> <variable>), either way round"
           :example "(#$negationInverse #$spouse ?X)")))
+
+;;; #$quotedIsa with the term open: the terms asserted to be quoted instances
+;;; of the collection or of one of its specs. LarKC's own module for this
+;;; pattern was stripped, and the question had no answers at all.
+
+(define-tuple-removal-module :removal-all-quoted-instances #$quotedIsa (:not-fully-bound :fort)
+  "(#$quotedIsa <not fully bound> <fort>)"
+  "(#$quotedIsa ?X #$OpenCycDefinitionalPredicate)"
+  (asent)
+  (let ((collection (formula-arg asent 2)))
+    (mapcar (lambda (term) (list term collection))
+            (removal-quoted-instances collection))))
+
+(defun removal-quoted-instances (collection)
+  "The terms asserted, in a relevant microtheory, to be quoted instances of COLLECTION or of a spec of it."
+  (remove-duplicates
+   (loop for spec in (adjoin collection (all-specs collection))
+         when (fort-p spec)
+           append (pred-values spec #$quotedIsa 2 1))
+   :test #'equal))
+
+;;; #$quotedIsa with both arguments given. The original check modules are
+;;; registered, and their expand functions were stripped.
+
+(define-tuple-removal-module :removal-quoted-isa-check #$quotedIsa (:fully-bound :fort)
+  "(#$quotedIsa <fully bound> <fort>)"
+  "(#$quotedIsa #$isa #$OpenCycDefinitionalPredicate)"
+  (asent)
+  (let ((term (formula-arg asent 1))
+        (collection (formula-arg asent 2)))
+    ;; by assertion, or by the collection's test of the expression itself:
+    ;; #$Dog is a #$CycLConstant though nothing says so
+    (when (or (and (fort-p term) (quoted-isa? term collection))
+              (ignore-errors (quoted-defns-admit? collection term)))
+      (list (list term collection)))))

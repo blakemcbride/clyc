@@ -178,10 +178,10 @@ and permission notice:
         (t :grossly-incomplete)))
 
 (defun removal-all-instances-iterator (collection)
-  (if (> (instance-cardinality collection) *all-instances-lazy-iteration-threshold*)
-      ;; Likely constructs a lazy iterator over instances -- evidence: threshold guards against eager collection.
-      (missing-larkc 288)
-      (new-list-iterator (all-instances collection))))
+  ;; [Clyc] Above *ALL-INSTANCES-LAZY-ITERATION-THRESHOLD* the original made
+  ;; a lazy iterator, which was stripped (288), so a collection with many
+  ;; instances, such as #$Person, had none. The list is made at once.
+  (new-list-iterator (all-instances collection)))
 
 (defun inference-all-instances-cost (collection)
   (let ((instance-iteration-cost (instance-iteration-cost collection)))

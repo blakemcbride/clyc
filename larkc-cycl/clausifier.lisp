@@ -361,9 +361,9 @@ Also assumes that implications and other weird logical operators have been remov
                                                     (missing-larkc 29702)))) ;; 4th arg likely expression-nsubst-free-vars result
          standardized)))
     ((czer-scoping-formula? sentence)
-     (let* ((scoped-vars (missing-larkc 30890)) ;; likely scoping-variables from sentence
+     (let* ((scoped-vars (czer-scoped-vars sentence)) ; [Clyc] was (missing-larkc 30890)
             (unique-vars (mapcar #'el-uniquify-standardize scoped-vars))
-            (scoping-args (missing-larkc 30891)) ;; likely scoping-arg-positions
+            (scoping-args (czer-scoping-args sentence)) ; [Clyc] was (missing-larkc 30891)
             (replace-scoped-vars (mapcar #'el-var-without-quote scoped-vars))
             (replace-unique-vars (mapcar #'el-var-without-quote unique-vars))
             (new-sentence nil))
@@ -375,8 +375,14 @@ Also assumes that implications and other weird logical operators have been remov
                (push arg new-sentence)
                (push (funcall-formula-arg 'recursively-standardize-variables sentence argnum) new-sentence))
            (setf argnum (1+ argnum))))
-       (missing-larkc 30325) ;; likely remember-variables-rename for scoping vars
-       (nreverse (missing-larkc 29720)))) ;; likely expression-nsubst for scoped vars
+       ;; [Clyc] were (missing-larkc 30325), which recorded the renaming, and
+       ;; (missing-larkc 29720), the substitution. RECONSTRUCTED: each
+       ;; variable the formula binds is replaced by its new name throughout.
+       (let ((result (nreverse new-sentence)))
+         (loop for old-var in scoped-vars
+               for new-var in unique-vars
+               do (setf result (subst new-var old-var result :test #'equal)))
+         result)))
     (t
      (pass-through-if-relation-syntax 'recursively-standardize-variables sentence))))
 

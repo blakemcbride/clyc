@@ -474,7 +474,21 @@ what it is attempting to unify."
             (setf found? t)))))
     (not found?)))
 
+;; [Clyc] The ported estimate, kept under another name. For
+;; (#$argIsa ?X 2 #$CharacterString) it gives 21705, which is over the
+;; default limit on a tactic's cost, so the module was never run and 519
+;; answers the server gives were missing. The estimate in use is the number
+;; of assertions the module will look at.
 (defun removal-tva-unify-cost (asent &optional sense)
+  (declare (ignore sense))
+  (multiple-value-bind (assertions allowed)
+      (tva-candidate-assertions asent (tva-specs (atomic-sentence-predicate asent)))
+    (if (and (null assertions) (null allowed))
+        ;; a closure over the limit: nothing will be enumerated
+        0
+        (length assertions))))
+
+(defun removal-tva-unify-cost-ported (asent &optional sense)
   (declare (ignore sense))
   (let* ((tva-asent-pred (atomic-sentence-predicate asent))
          (tva-term-argnums (determine-term-argnums asent)))

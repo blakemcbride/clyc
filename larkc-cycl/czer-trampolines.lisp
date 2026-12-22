@@ -53,13 +53,14 @@ and permission notice:
 
 ;; czer-scoping-args (formula) — active declareFunction, no body in LarKC
 (defun czer-scoping-args (formula)
-  (declare (ignore formula))
-  (missing-larkc 29118))
+  ;; [Clyc] was (missing-larkc 29118). RECONSTRUCTED from its name and
+  ;; SCOPING-ARGS: the argument places of FORMULA's operator that bind variables.
+  (scoping-args (formula-operator formula)))
 
 ;; czer-scoped-vars (formula) — active declareFunction, no body in LarKC
 (defun czer-scoped-vars (formula)
-  (declare (ignore formula))
-  (missing-larkc 29119))
+  ;; [Clyc] was (missing-larkc 29119). RECONSTRUCTED from SCOPED-VARS.
+  (scoped-vars formula))
 
 ;; State-dependent memoized function. The Java has an explicit _internal function
 ;; and memoization wrapper; defun-memoized handles both.

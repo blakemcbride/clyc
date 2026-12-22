@@ -130,15 +130,14 @@ and permission notice:
                     (relevant-mt? (assertion-mt ass)))
            (incf num))))
 
-      (t (let ((good-key-count (number-of-non-null-args-in-order argnum pred)))
-           ;; TODO - macro usage, subtracting constants
-           (if (= good-key-count (- 3 1))
-               (when-let ((mt-subindex (get-gaf-arg-subindex term argnum pred)))
-                 ;; 12807 likely (setf num (relevant-mt-subindex-count mt-subindex))
-                 (missing-larkc 12807))
-               ;; 4718 likely walks gaf-arg-subindex levels manually when good-key-count
-               ;; doesn't match the all-keys-set fast path
-               (missing-larkc 4718)))))
+      ;; [Clyc] Both branches here were stripped (12807 and 4718): the count
+      ;; of a fully indexed term's assertions in the relevant microtheories.
+      ;; REWRITTEN as a plain count of what the gatherer returns under the
+      ;; same relevance. Without it every cost estimate for such a term in
+      ;; a particular microtheory failed, and with it the lookup:
+      ;; (#$genls ?X #$Dog) had 265 answers in #$EverythingPSC and none in
+      ;; #$BaseKB.
+      (t (setf num (length (gather-gaf-arg-index term argnum pred)))))
     num))
 
 (defun relevant-num-gaf-arg-index-with-cutoff (term cutoff &optional argnum pred)

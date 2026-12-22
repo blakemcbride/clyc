@@ -105,10 +105,10 @@ and permission notice:
          (relevant-num-gaf-arg-index collection 2 #$genls))))
 
 (defun removal-all-specs-iterator (collection)
-  (if (> (spec-cardinality collection) *all-specs-lazy-iteration-threshold*)
-      ;; Likely constructs a lazy iterator over specs -- evidence: threshold guards against eager collection.
-      (missing-larkc 287)
-      (new-list-iterator (inference-all-specs collection))))
+  ;; [Clyc] Above *ALL-SPECS-LAZY-ITERATION-THRESHOLD* the original made a
+  ;; lazy iterator, which was stripped (287), so a collection with many
+  ;; specs had none. The list is made at once for any size.
+  (new-list-iterator (inference-all-specs collection)))
 
 ;; (defun removal-not-superset-expand (asent &optional sense) ...) -- active declareFunction, no body
 

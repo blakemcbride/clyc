@@ -1939,10 +1939,8 @@ Also finds the nart version of a non-atomic mt before returning it, if one exist
     ((constant-p atom2) nil)
     ((nart-p atom1)
      (if (nart-p atom2)
-         (< ;; missing-larkc 30867: nart-id or nart-external-id for atom1
-            (missing-larkc 30867)
-            ;; missing-larkc 30868: nart-id or nart-external-id for atom2 (symmetric)
-            (missing-larkc 30868))
+         ;; [Clyc] were (missing-larkc 30867) and (missing-larkc 30868)
+         (< (nart-id atom1) (nart-id atom2))
          t))
     ((nart-p atom2) nil)
     ((el-var? atom1)

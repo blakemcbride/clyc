@@ -38,7 +38,12 @@ and permission notice:
 
 ;; TODO - this file is all about the :overlap indexing style, which was quite missing-larkc in kb-indexing.lisp
 
-(defparameter *index-overlap-enabled?* t)
+;; [Clyc] Was T. Looking up by the overlap of several terms' indexes is an
+;; optimization whose counting and iterating code LarKC stripped
+;; (missing-larkc 5115, 5149 and others), and with it on, a lookup in a
+;; particular microtheory with two or more terms chose that method and found
+;; nothing, or ran until its time limit. Off, the best single index is used.
+(defparameter *index-overlap-enabled?* nil)
 
 (defun good-term-for-overlap-index-p (object)
   (or (indexed-term-p object)
