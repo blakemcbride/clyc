@@ -203,6 +203,10 @@ Return T if the supported assertion was removed, or it was invalid, else NIL."
 (defun tms-remove-assertion-int-2 (assertion)
   "[Cyc] Remove ASSERTION from the KB."
   (declare (type assertion assertion))
+  ;; [Clyc] A defn assertion that goes with a killed term does not pass
+  ;; through its #$afterRemoving hook; the defn tables are told here.
+  (when (and (fboundp 'defn-hook-purge-if-defn) (valid-assertion? assertion))
+    (funcall 'defn-hook-purge-if-defn assertion))
   (remove-term-indices assertion)
   (remqueue-forward-assertion assertion)
   (when (rule-assertion? assertion)

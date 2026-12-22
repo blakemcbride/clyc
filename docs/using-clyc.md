@@ -470,6 +470,7 @@ answers differ from `NAME-server.txt`.
 | `basic` | 95 queries: literals, conjunctions, negation, disjunction, arithmetic, meta-sentences, function terms | 93 |
 | `fnvar` | 36 queries with a variable inside a function term | 32 |
 | `equals` | 34 questions with `#$equals` and `#$different`, most about terms a `#$rewriteOf` assertion makes equal | 33 |
+| `negisa` | 30 negated `#$isa` questions about numbers, strings and lists | 29 |
 | `forall` | 28 universal and conditional sentences, answered by supposing | 22 |
 | `ruleq` | 6 queries with rules, depth 1 | 5 |
 | `typing` | 24 questions on whether a number, string, list, quantity or date is an instance of a collection | 24 |

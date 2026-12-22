@@ -457,3 +457,141 @@ and permission notice:
                    (genl? admitting collection mt)))
              (defn-collections-admitting term))
        t))
+
+;;; [Clyc] The hooks that keep the defn tables in step with the KB. LarKC has
+;;; their names (the KB gives them as the #$afterAdding and #$afterRemoving
+;;; functions of #$defnIff, #$defnSufficient, #$defnNecessary, their quoted
+;;; twins and #$resultIsa) but no bodies, so a defn asserted after start-up
+;;; was never used. RECONSTRUCTED from the tables as the dump fills them:
+;;;   *iff-defns*            collection -> its #$defnIff assertion
+;;;   *suf-defns*            collection -> its #$defnSufficient assertions
+;;;   *nec-defns*            collection -> its #$defnNecessary assertions
+;;;   *suf-defn-cache*       collection -> the iff and sufficient assertions
+;;;                          of the collection and of every spec of it
+;;;   *has-suf-defn-cache*   collection -> how many those are
+;;;   *suf-function-cache*   collection -> the #$resultIsa assertions that
+;;;                          name it or a spec of it
+;;; and the same again for the quoted predicates. The OpenCyc 4.0 server
+;;; uses a new #$defnIff at once: (#$isa 5 C) is true as soon as
+;;; (#$defnIff C (#$SubLQuoteFn integerp)) is asserted, and no longer when it
+;;; is removed.
+
+(defun defn-hook-tables (quoted?)
+  "The iff, suf, nec, spec-list and count tables, made if need be."
+  (macrolet ((table (var) `(or ,var (setf ,var (make-hash-table)))))
+    (if quoted?
+        (values (table *quoted-iff-defns*) (table *quoted-suf-defns*) (table *quoted-nec-defns*)
+                (table *suf-quoted-defn-cache*) (table *has-quoted-suf-defn-cache*))
+        (values (table *iff-defns*) (table *suf-defns*) (table *nec-defns*)
+                (table *suf-defn-cache*) (table *has-suf-defn-cache*)))))
+
+(defun defn-hook-collection-and-genls (col)
+  (let ((*mt* #$EverythingPSC)
+        (*relevant-mt-function* #'relevant-mt-is-everything))
+    (if (fort-p col)
+        (adjoin col (ignore-errors (all-genls col)))
+        (list col))))
+
+(defun defn-hook-note-sufficient (col assertion quoted? add?)
+  "Put ASSERTION on, or take it off, the lists of COL and all its genls."
+  (multiple-value-bind (iff suf nec lists counts) (defn-hook-tables quoted?)
+    (declare (ignore iff suf nec))
+    (dolist (genl (defn-hook-collection-and-genls col))
+      (let ((list (if add?
+                      (adjoin assertion (gethash genl lists))
+                      (remove assertion (gethash genl lists)))))
+        (if list
+            (setf (gethash genl lists) list
+                  (gethash genl counts) (length list))
+            (progn (remhash genl lists) (remhash genl counts))))))
+  (when (fboundp 'clear-defn-space) (funcall 'clear-defn-space))
+  nil)
+
+(defun defn-hook-purge (assertion)
+  "Take ASSERTION, which is no longer readable, out of every table."
+  (dolist (table (list *iff-defns* *quoted-iff-defns*))
+    (when table
+      (maphash (lambda (col value) (when (eq value assertion) (remhash col table))) table)))
+  (dolist (table (list *suf-defns* *quoted-suf-defns* *nec-defns* *quoted-nec-defns*
+                       *suf-defn-cache* *suf-quoted-defn-cache*
+                       *suf-function-cache* *suf-quoted-function-cache*))
+    (when table
+      (maphash (lambda (col value)
+                 (when (and (listp value) (member assertion value))
+                   (let ((rest (remove assertion value)))
+                     (if rest (setf (gethash col table) rest) (remhash col table))
+                     (cond ((eq table *suf-defn-cache*)
+                            (if rest (setf (gethash col *has-suf-defn-cache*) (length rest))
+                                (remhash col *has-suf-defn-cache*)))
+                           ((eq table *suf-quoted-defn-cache*)
+                            (if rest (setf (gethash col *has-quoted-suf-defn-cache*) (length rest))
+                                (remhash col *has-quoted-suf-defn-cache*)))))))
+               table)))
+  nil)
+
+(defun defn-hook (assertion kind quoted? add?)
+  ;; a hook that runs after its assertion is gone (a term was killed)
+  (when (and (not add?) (assertion-p assertion)
+             (not (ignore-errors (and (valid-assertion? assertion) (gaf-assertion? assertion)))))
+    (return-from defn-hook (defn-hook-purge assertion)))
+  (when (and (assertion-p assertion) (gaf-assertion? assertion))
+    (let ((col (gaf-arg assertion 1)))
+      (multiple-value-bind (iff suf nec) (defn-hook-tables quoted?)
+        (ecase kind
+          (:iff (if add?
+                    (setf (gethash col iff) assertion)
+                    (when (eq (gethash col iff) assertion) (remhash col iff)))
+           (defn-hook-note-sufficient col assertion quoted? add?))
+          (:suf (if add?
+                    (pushnew assertion (gethash col suf))
+                    (unless (setf (gethash col suf) (remove assertion (gethash col suf)))
+                      (remhash col suf)))
+           (defn-hook-note-sufficient col assertion quoted? add?))
+          (:nec (if add?
+                    (pushnew assertion (gethash col nec))
+                    (unless (setf (gethash col nec) (remove assertion (gethash col nec)))
+                      (remhash col nec)))
+           (when (fboundp 'clear-defn-space) (funcall 'clear-defn-space)))))))
+  nil)
+
+(defun add-iff-defn (argument assertion) (declare (ignore argument)) (defn-hook assertion :iff nil t))
+(defun remove-iff-defn (argument assertion) (declare (ignore argument)) (defn-hook assertion :iff nil nil))
+(defun add-suf-defn (argument assertion) (declare (ignore argument)) (defn-hook assertion :suf nil t))
+(defun remove-suf-defn (argument assertion) (declare (ignore argument)) (defn-hook assertion :suf nil nil))
+(defun add-nec-defn (argument assertion) (declare (ignore argument)) (defn-hook assertion :nec nil t))
+(defun remove-nec-defn (argument assertion) (declare (ignore argument)) (defn-hook assertion :nec nil nil))
+(defun add-iff-quoted-defn (argument assertion) (declare (ignore argument)) (defn-hook assertion :iff t t))
+(defun remove-iff-quoted-defn (argument assertion) (declare (ignore argument)) (defn-hook assertion :iff t nil))
+(defun add-suf-quoted-defn (argument assertion) (declare (ignore argument)) (defn-hook assertion :suf t t))
+(defun remove-suf-quoted-defn (argument assertion) (declare (ignore argument)) (defn-hook assertion :suf t nil))
+(defun add-nec-quoted-defn (argument assertion) (declare (ignore argument)) (defn-hook assertion :nec t t))
+(defun remove-nec-quoted-defn (argument assertion) (declare (ignore argument)) (defn-hook assertion :nec t nil))
+
+(defun suf-function-hook (assertion quoted? add?)
+  (when (and (not add?) (assertion-p assertion)
+             (not (ignore-errors (and (valid-assertion? assertion) (gaf-assertion? assertion)))))
+    (return-from suf-function-hook (defn-hook-purge assertion)))
+  (when (and (assertion-p assertion) (gaf-assertion? assertion))
+    (let ((table (if quoted?
+                     (or *suf-quoted-function-cache* (setf *suf-quoted-function-cache* (make-hash-table)))
+                     (or *suf-function-cache* (setf *suf-function-cache* (make-hash-table))))))
+      (dolist (genl (defn-hook-collection-and-genls (gaf-arg assertion 2)))
+        (if add?
+            (pushnew assertion (gethash genl table))
+            (unless (setf (gethash genl table) (remove assertion (gethash genl table)))
+              (remhash genl table))))))
+  nil)
+
+(defun add-suf-function (argument assertion) (declare (ignore argument)) (suf-function-hook assertion nil t))
+(defun remove-suf-function (argument assertion) (declare (ignore argument)) (suf-function-hook assertion nil nil))
+(defun add-suf-quoted-function (argument assertion) (declare (ignore argument)) (suf-function-hook assertion t t))
+(defun remove-suf-quoted-function (argument assertion) (declare (ignore argument)) (suf-function-hook assertion t nil))
+
+(defun defn-hook-purge-if-defn (assertion)
+  (when (and (gaf-assertion? assertion)
+             (member (gaf-arg assertion 0)
+                     (list #$defnIff #$defnSufficient #$defnNecessary
+                           #$quotedDefnIff #$quotedDefnSufficient #$quotedDefnNecessary
+                           #$resultIsa #$resultQuotedIsa #$evaluationResultQuotedIsa)))
+    (defn-hook-purge assertion))
+  nil)

@@ -134,9 +134,28 @@ and permission notice:
 ;; (defun removal-isa-naut-collection-lookup-pos-cost (asent &optional sense) ...) -- active declareFunction, no body
 ;; (defun removal-isa-naut-collection-lookup-pos-expand (asent &optional sense) ...) -- active declareFunction, no body
 ;; (defun removal-isa-defn-pos-cost (asent &optional sense) ...) -- active declareFunction, no body
-;; (defun removal-isa-defn-neg-cost (asent &optional sense) ...) -- active declareFunction, no body
 ;; (defun removal-isa-defn-pos-expand (asent &optional sense) ...) -- active declareFunction, no body
-;; (defun removal-isa-defn-neg-expand (asent &optional sense) ...) -- active declareFunction, no body
+;; [Clyc] The negative defn module's two functions had no bodies, so
+;; (#$not (#$isa "a" #$Integer)) had no answer. RECONSTRUCTED from the module's
+;; documentation: the sentence holds when the collection's #$defnIff or a
+;; #$defnNecessary fails for the term. The server answers such questions,
+;; also for a collection whose defn was asserted a moment before.
+(defun removal-isa-defn-neg-cost (asent &optional sense)
+  (declare (ignore asent sense))
+  *cheap-hl-module-check-cost*)
+
+(defun removal-isa-defn-neg-expand (asent &optional sense)
+  (declare (ignore sense))
+  (let ((v-term (atomic-sentence-arg1 asent))
+        (collection (atomic-sentence-arg2 asent)))
+    ;; A number or a string is an instance only of what a defn admits it
+    ;; to: the server denies (#$isa 5 #$Dog) and (#$isa "a" #$Collection).
+    (when (and (not (fort-p v-term))
+               (or (ignore-errors (defns-reject? collection v-term))
+                   (and (or (numberp v-term) (stringp v-term))
+                        (not (ignore-errors (defns-admit? collection v-term))))))
+      (removal-add-node (make-hl-support :defn (make-negation asent)))))
+  nil)
 ;; (defun removal-isa-defn-pos-required (asent &optional sense) ...) -- active declareFunction, no body
 ;; (defun removal-isa-defn-check-expand (asent) ...) -- active declareFunction, no body
 ;; (defun removal-isa-defn-reject-expand (asent) ...) -- active declareFunction, no body
