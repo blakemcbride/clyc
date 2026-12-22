@@ -251,6 +251,35 @@ and permission notice:
 ;; (defun trans-predicate-genlpreds-neg-rule-filter (asent rule) ...) -- active declareFunction, no body
 ;; (defun trans-predicate-genlpreds-neg-expand (asent rule) ...) -- active declareFunction, no body
 
+;; [Clyc] RECONSTRUCTED: the filter and expand functions of the positive
+;; module had no bodies, so a rule that concludes a more specific predicate
+;; was never used for the general one. With one rule step the server gives 79
+;; answers for (#$broaderTerm #$RiverBend-NuclearPowerPlant ?X) (answers-test.sh
+;; prules); Clyc gave the 6 that are asserted. The literal is unified with the
+;; rule's as if it had the more specific predicate, and the #$genlPreds link
+;; goes in as a further support.
+(defun trans-predicate-genlpreds-pos-rule-filter (asent rule)
+  (dolist (spec-pred (inference-all-proper-spec-predicates-with-axiom-index
+                      (atomic-sentence-predicate asent) :pos))
+    (let ((spec-asent (cons spec-pred (atomic-sentence-args asent))))
+      (do-transformation-rule-literals (examine rule :pos :predicate spec-pred)
+        (when (unify-possible spec-asent examine)
+          (return-from trans-predicate-genlpreds-pos-rule-filter t)))))
+  nil)
+
+(defun trans-predicate-genlpreds-pos-expand (asent rule)
+  (let ((predicate (atomic-sentence-predicate asent)))
+    (dolist (spec-pred (inference-all-proper-spec-predicates-with-axiom-index predicate :pos))
+      (let ((spec-asent (cons spec-pred (atomic-sentence-args asent))))
+        (do-transformation-rule-literals (examine rule :pos :predicate spec-pred)
+          (let ((v-bindings (transformation-asent-unify spec-asent examine)))
+            (when v-bindings
+              (transformation-add-node
+               rule examine :pos v-bindings
+               (list (make-hl-support :genlpreds
+                                      (list #$genlPreds spec-pred predicate))))))))))
+  nil)
+
 (defun trans-predicate-genlpreds-required (asent)
   (not (and *unique-inference-result-bindings*
             (fully-bound-p asent)
