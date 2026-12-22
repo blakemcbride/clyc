@@ -1,0 +1,913 @@
+#|
+  Copyright (c) 2026 Clyc contributors
+
+  This file is part of Clyc
+
+  Licensed under the Apache License, Version 2.0 (the "License");
+  you may not use this file except in compliance with the License.
+  You may obtain a copy of the License at
+
+      http://www.apache.org/licenses/LICENSE-2.0
+
+  Unless required by applicable law or agreed to in writing, software
+  distributed under the License is distributed on an "AS IS" BASIS,
+  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  See the License for the specific language governing permissions and
+  limitations under the License.
+|#
+
+(in-package :clyc)
+
+;;; [Clyc] A third file of Cyc API functions that were registered and had no
+;;; body: predicate-value lookups by microtheory, the general-transitivity
+;;; (gt-) family, the older functional interface (fi-), editing, assertions,
+;;; constant names and small utilities. NEW, written from their docstrings
+;;; (kept, marked [Cyc]).
+
+;;; Predicate values in given microtheories
+
+(defmacro with-just-mt-relevant ((mt) &body body)
+  "Only MT itself is relevant, not its genl microtheories."
+  `(let ((*mt* ,mt)
+         (*relevant-mt-function* #'relevant-mt-is-eq))
+     ,@body))
+
+(defun assertion-in-one-of-mts? (assertion mts)
+  (and (member (assertion-mt assertion) mts :test #'equal) t))
+
+(defun pred-value-gafs-in-mts (term pred index-arg truth mts)
+  "The gafs with PRED and TERM in INDEX-ARG, in any of MTS."
+  (with-every-mt-relevant
+    (remove-if-not (lambda (assertion) (assertion-in-one-of-mts? assertion mts))
+                   (gather-gaf-arg-index term index-arg pred nil truth))))
+
+(defun pred-values-in-mt (term pred mt &optional (index-arg 1) (gather-arg 2) (truth :true))
+  "[Cyc] Find all gaf assertions such that: (a) the assertion is in microtheory MT ... return the GATHER-ARG values"
+  (with-just-mt-relevant (mt)
+    (pred-values term pred index-arg gather-arg truth)))
+
+(defun pred-values-in-mts (term pred mts &optional (index-arg 1) (gather-arg 2) (truth :true))
+  "[Cyc] Find all gaf assertions such that: (a) the assertion is in one of the microtheories in MTS ..."
+  (remove-duplicates
+   (mapcar (lambda (assertion) (gaf-arg assertion gather-arg))
+           (pred-value-gafs-in-mts term pred index-arg truth mts))
+   :test #'equal))
+
+(defun fpred-value-in-mt (term pred mt &optional (index-arg 1) (gather-arg 2) (truth :true))
+  "[Cyc] Find the first gaf assertion such that: (a) the assertion is in microtheory MT ..."
+  (first (pred-values-in-mt term pred mt index-arg gather-arg truth)))
+
+(defun fpred-value-in-mts (term pred mts &optional (index-arg 1) (gather-arg 2) (truth :true))
+  "[Cyc] Find the first gaf assertion such that: (a) the assertion is in one of the microtheories in MTS ..."
+  (first (pred-values-in-mts term pred mts index-arg gather-arg truth)))
+
+(defun some-pred-value-in-mt (term pred mt &optional (index-arg 1) (truth :true))
+  "[Cyc] Find the first gaf assertion such that: (a) the assertion is in microtheory MT ... Return T if there is one."
+  (with-just-mt-relevant (mt)
+    (and (some-pred-value term pred index-arg truth) t)))
+
+(defun some-pred-value-in-mts (term pred mts &optional (index-arg 1) (truth :true))
+  "[Cyc] Find the first gaf assertion such that: (a) the assertion is in one of the microtheories in MTS ..."
+  (and (pred-value-gafs-in-mts term pred index-arg truth mts) t))
+
+(defun pred-value-tuples-in-mt (term pred index-arg gather-args mt &optional (truth :true))
+  "[Cyc] Find all gaf assertions such that: (a) the assertion is microtheory MT ... return the tuples of GATHER-ARGS"
+  (with-just-mt-relevant (mt)
+    (pred-value-tuples term pred index-arg gather-args truth)))
+
+(defun pred-value-tuples-in-mts (term pred index-arg gather-args mts &optional (truth :true))
+  "[Cyc] Find all gaf assertions such that: (a) the assertion is in one of the microtheories in MTS ..."
+  (remove-duplicates
+   (mapcar (lambda (assertion)
+             (mapcar (lambda (argnum) (gaf-arg assertion argnum)) gather-args))
+           (pred-value-gafs-in-mts term pred index-arg truth mts))
+   :test #'equal))
+
+(defun pred-value-tuples-in-relevant-mts (term pred index-arg gather-args &optional mt (truth :true))
+  "[Cyc] If MT is NIL, behaves like PRED-VALUE-TUPLES. Otherwise, behaves like PRED-VALUE-TUPLES-IN-MT"
+  (with-optional-mt-relevance (mt)
+    (pred-value-tuples term pred index-arg gather-args truth)))
+
+(defun pred-refs (pred &optional (gather-arg 1) (truth :true))
+  "[Cyc] Find all gaf assertions such that: (a) the assertion is in a relevant microtheory (b) if TRUTH is non-nil, the assertion has TRUTH as its truth value (c) PRED is the predicate. Return the GATHER-ARG values."
+  (remove-duplicates
+   (mapcar (lambda (assertion) (gaf-arg assertion gather-arg))
+           (gather-predicate-extent-index pred nil truth))
+   :test #'equal))
+
+(defun pred-refs-in-any-mt (pred &optional (gather-arg 1) (truth :true))
+  "[Cyc] As PRED-REFS, with the assertion allowed to be in any microtheory"
+  (with-every-mt-relevant (pred-refs pred gather-arg truth)))
+
+(defun pred-refs-in-mt (pred mt &optional (gather-arg 1) (truth :true))
+  "[Cyc] As PRED-REFS, with the assertion in microtheory MT"
+  (with-just-mt-relevant (mt) (pred-refs pred gather-arg truth)))
+
+(defun pred-refs-in-mts (pred mts &optional (gather-arg 1) (truth :true))
+  "[Cyc] As PRED-REFS, with the assertion in one of the microtheories in MTS"
+  (remove-duplicates
+   (mapcar (lambda (assertion) (gaf-arg assertion gather-arg))
+           (with-every-mt-relevant
+             (remove-if-not (lambda (assertion) (assertion-in-one-of-mts? assertion mts))
+                            (gather-predicate-extent-index pred nil truth))))
+   :test #'equal))
+
+(defun pred-refs-in-relevant-mts (pred &optional mt (gather-arg 1) (truth :true))
+  "[Cyc] If MT is NIL, behaves like PRED-REFS. Otherwise, behaves like PRED-REFS-IN-MT"
+  (with-optional-mt-relevance (mt) (pred-refs pred gather-arg truth)))
+
+(defun pred-u-v-holds-in-mt (pred u v mt &optional (u-arg 1) (v-arg 2) (truth :true))
+  "[Cyc] Find the first gaf assertion such that: (a) the assertion is in microtheory MT ... (d) U is in U-ARG and V in V-ARG. Return T if there is one."
+  (with-just-mt-relevant (mt)
+    (and (pred-u-v-holds pred u v u-arg v-arg truth) t)))
+
+(defun pred-u-v-holds-in-mts (pred u v mts &optional (u-arg 1) (v-arg 2) (truth :true))
+  "[Cyc] As PRED-U-V-HOLDS-IN-MT, for one of the microtheories in MTS"
+  (and (some (lambda (assertion) (equal v (gaf-arg assertion v-arg)))
+             (pred-value-gafs-in-mts u pred u-arg truth mts))
+       t))
+
+(defun pred-u-v-holds-in-relevant-mts (pred u v &optional mt (u-arg 1) (v-arg 2) (truth :true))
+  "[Cyc] If MT is NIL, behaves like PRED-U-V-HOLDS. Otherwise, behaves like PRED-U-V-HOLDS-IN-MT"
+  (with-optional-mt-relevance (mt)
+    (and (pred-u-v-holds pred u v u-arg v-arg truth) t)))
+
+;;; General transitivity: the hierarchy of any transitive predicate, read
+;;; from its assertions and those of its spec-preds. A superior of X is a
+;;; value V with (PRED X V); an inferior is a V with (PRED V X).
+
+(defun gt-step (predicate fort direction)
+  "The terms one PREDICATE link above FORT (:UP) or below it (:DOWN)."
+  (let ((result nil))
+    (when (indexed-term-p fort)
+      (dolist (pred (adjoin predicate (ignore-errors (all-spec-predicates predicate))))
+        (dolist (value (if (eq direction :up)
+                           (pred-values fort pred 1 2)
+                           (pred-values fort pred 2 1)))
+          (pushnew value result :test #'equal))))
+    (nreverse result)))
+
+(defun gt-closure (predicate fort direction)
+  "Every term above or below FORT by PREDICATE, without FORT unless it is on a cycle."
+  (let ((seen nil) (frontier (gt-step predicate fort direction)))
+    (loop while frontier
+          do (let ((next nil))
+               (dolist (node frontier)
+                 (unless (member node seen :test #'equal)
+                   (push node seen)
+                   (dolist (further (gt-step predicate node direction))
+                     (unless (member further seen :test #'equal)
+                       (push further next)))))
+               (setf frontier next)))
+    (nreverse seen)))
+
+(defun gt-superiors (predicate fort &optional mt)
+  "[Cyc] Returns direct superiors of FORT via transitive PREDICATE"
+  (with-optional-mt-relevance (mt) (gt-step predicate fort :up)))
+
+(defun gt-inferiors (predicate fort &optional mt)
+  "[Cyc] Returns direct inferiors of FORT via transitive PREDICATE"
+  (with-optional-mt-relevance (mt) (gt-step predicate fort :down)))
+
+(defun gt-all-superiors (predicate fort &optional mt)
+  "[Cyc] Returns all superiors of FORT via PREDICATE"
+  (with-optional-mt-relevance (mt) (gt-closure predicate fort :up)))
+
+(defun gt-all-inferiors (predicate fort &optional mt)
+  "[Cyc] Returns all inferiors of FORT via PREDICATE"
+  (with-optional-mt-relevance (mt) (gt-closure predicate fort :down)))
+
+(defun gt-all-accessible (predicate fort &optional mt)
+  "[Cyc] Returns all superiors and all inferiors of FORT via PREDICATE"
+  (remove-duplicates (append (gt-all-superiors predicate fort mt) (gt-all-inferiors predicate fort mt))
+                     :test #'equal))
+
+(defun gt-has-superior? (predicate inferior superior &optional mt)
+  "[Cyc] Returns whether fort INFERIOR is hierarchically lower (wrt transitive PREDICATE) to fort SUPERIOR?"
+  (and (member superior (gt-all-superiors predicate inferior mt) :test #'equal) t))
+
+(defun gt-has-inferior? (predicate superior inferior &optional mt)
+  "[Cyc] Returns whether fort SUPERIOR is hierarchically higher (wrt transitive PREDICATE) to fort INFERIOR?"
+  (gt-has-superior? predicate inferior superior mt))
+
+(defun gt-cycles? (predicate fort &optional mt)
+  "[Cyc] Returns whether FORT is accessible from itself by one or more PREDICATE gafs?"
+  (and (member fort (gt-all-superiors predicate fort mt) :test #'equal) t))
+
+(defun gt-completes-cycle? (predicate fort1 fort2 &optional mt)
+  "[Cyc] Returns whether a transitive path connect FORT2 to FORT1"
+  (gt-has-superior? predicate fort2 fort1 mt))
+
+(defun gt-nodes-without (nodes below?)
+  "The members of NODES that have none of the others BELOW? them."
+  (remove-if (lambda (node)
+               (some (lambda (other)
+                       (and (not (equal other node)) (funcall below? other node)))
+                     nodes))
+             nodes))
+
+(defun gt-min-nodes (predicate forts &optional mt)
+  "[Cyc] Returns returns the most-subordinate elements of FORTS"
+  (gt-nodes-without forts (lambda (other node) (gt-has-superior? predicate other node mt))))
+
+(defun gt-min-superiors (predicate fort &optional mt)
+  "[Cyc] Returns minimal superiors of FORT via transitive PREDICATE"
+  (gt-min-nodes predicate (gt-superiors predicate fort mt) mt))
+
+(defun gt-max-inferiors (predicate fort &optional mt)
+  "[Cyc] Returns maximal inferiors of FORT via transitive PREDICATE"
+  (gt-nodes-without (gt-inferiors predicate fort mt)
+                    (lambda (other node) (gt-has-superior? predicate node other mt))))
+
+(defun gt-roots (predicate fort &optional mt)
+  "[Cyc] Returns maximal superiors (i.e., roots) of FORT via PREDICATE"
+  (with-optional-mt-relevance (mt)
+    (remove-if (lambda (node) (gt-step predicate node :up)) (gt-closure predicate fort :up))))
+
+(defun gt-leaves (predicate fort &optional mt)
+  "[Cyc] Returns minimal inferiors (i.e., leaves) of FORT via PREDICATE"
+  (with-optional-mt-relevance (mt)
+    (remove-if (lambda (node) (gt-step predicate node :down)) (gt-closure predicate fort :down))))
+
+(defun gt-co-superiors (predicate fort &optional mt)
+  "[Cyc] Returns sibling direct-superiors of direct-inferiors of FORT via PREDICATE, excluding FORT itself"
+  (with-optional-mt-relevance (mt)
+    (remove fort (remove-duplicates (loop for inferior in (gt-step predicate fort :down)
+                                          append (gt-step predicate inferior :up))
+                                    :test #'equal)
+            :test #'equal)))
+
+(defun gt-co-inferiors (predicate fort &optional mt)
+  "[Cyc] Returns sibling direct-inferiors of direct-superiors of FORT via PREDICATE, excluding FORT itself"
+  (with-optional-mt-relevance (mt)
+    (remove fort (remove-duplicates (loop for superior in (gt-step predicate fort :up)
+                                          append (gt-step predicate superior :down))
+                                    :test #'equal)
+            :test #'equal)))
+
+(defun gt-redundant-superiors (predicate fort &optional mt)
+  "[Cyc] Returns direct-superiors of FORT via PREDICATE that are subsumed by other superiors"
+  (let ((superiors (gt-superiors predicate fort mt)))
+    (set-difference superiors (gt-min-nodes predicate superiors mt) :test #'equal)))
+
+(defun gt-redundant-inferiors (predicate fort &optional mt)
+  "[Cyc] Returns direct-inferiors of FORT via PREDICATE that subsumed other inferiors"
+  (let ((inferiors (gt-inferiors predicate fort mt)))
+    (set-difference inferiors (gt-max-inferiors predicate fort mt) :test #'equal)))
+
+(defun gt-min-ceilings (predicate forts &optional candidates mt)
+  "[Cyc] Returns the most-subordinate common superiors of FORTS (when CANDIDATES is non-nil, the result must subset it)"
+  (let ((common (reduce (lambda (a b) (intersection a b :test #'equal))
+                        (mapcar (lambda (fort) (cons fort (gt-all-superiors predicate fort mt))) forts))))
+    (when candidates (setf common (intersection common candidates :test #'equal)))
+    (gt-min-nodes predicate common mt)))
+
+(defun gt-max-floors (predicate forts &optional candidates mt)
+  "[Cyc] Returns the least-subordinate elements or common inferiors of FORTS (when CANDIDATES is non-nil, the result must subset it)"
+  (let ((common (reduce (lambda (a b) (intersection a b :test #'equal))
+                        (mapcar (lambda (fort) (cons fort (gt-all-inferiors predicate fort mt))) forts))))
+    (when candidates (setf common (intersection common candidates :test #'equal)))
+    (gt-nodes-without common (lambda (other node) (gt-has-superior? predicate node other mt)))))
+
+(defun gt-any-superior-path (predicate inferior superior &optional mt)
+  "[Cyc] Returns list of nodes connecting INFERIOR with SUPERIOR"
+  (with-optional-mt-relevance (mt)
+    (let ((previous (list (cons inferior inferior)))
+          (frontier (list inferior)))
+      (loop while (and frontier (not (assoc superior previous :test #'equal)))
+            do (let ((next nil))
+                 (dolist (node frontier)
+                   (dolist (up (gt-step predicate node :up))
+                     (unless (assoc up previous :test #'equal)
+                       (push (cons up node) previous)
+                       (push up next))))
+                 (setf frontier (nreverse next))))
+      (when (and (assoc superior previous :test #'equal) (not (equal inferior superior)))
+        (let ((path (list superior)))
+          (loop until (equal (first path) inferior)
+                do (push (cdr (assoc (first path) previous :test #'equal)) path))
+          ;; the server leaves the starting point out
+          (rest path))))))
+
+(defun gt-why-superior? (predicate superior inferior &optional mt)
+  "[Cyc] Returns justification of why SUPERIOR is superior to (i.e., hierarchically higher than) INFERIOR"
+  (with-optional-mt-relevance (mt)
+    (let ((path (gt-any-superior-path predicate inferior superior)))
+      (when path
+        (loop for (lower upper) on (cons inferior path)
+              while upper
+              collect (gt-link-assertion predicate lower upper))))))
+
+(defun gt-link-assertion (predicate lower upper)
+  "The assertion of (PRED LOWER UPPER) for PREDICATE or one of its spec-preds."
+  (dolist (pred (adjoin predicate (ignore-errors (all-spec-predicates predicate))))
+    (let ((assertion (find-if (lambda (assertion) (equal upper (gaf-arg2 assertion)))
+                              (gather-gaf-arg-index lower 1 pred))))
+      (when assertion (return assertion)))))
+
+(defun gt-why-completes-cycle? (predicate fort1 fort2 &optional mt)
+  "[Cyc] Returns justification that a transitive path connects FORT2 to FORT1"
+  (gt-why-superior? predicate fort1 fort2 mt))
+
+(defun gt-all-dependent-inferiors (predicate fort &optional mt)
+  "[Cyc] Returns all inferiors i of FORT s.t. every path connecting i to any superior of FORT must pass through FORT"
+  (with-optional-mt-relevance (mt)
+    (let ((superiors (gt-closure predicate fort :up)))
+      (remove-if-not
+       (lambda (inferior)
+         (labels ((only-through-fort? (node seen)
+                    (cond ((equal node fort) t)
+                          ((member node superiors :test #'equal) nil)
+                          ((member node seen :test #'equal) t)
+                          (t (let ((ups (gt-step predicate node :up)))
+                               (and ups (every (lambda (up) (only-through-fort? up (cons node seen))) ups)))))))
+           (only-through-fort? inferior nil)))
+       (gt-closure predicate fort :down)))))
+
+(defun gt-max-inferiors-excluding (predicate inferior superior &optional mt)
+  "[Cyc] Returns most-general inferiors of SUPERIOR ignoring INFERIOR"
+  (gt-nodes-without (remove inferior (gt-inferiors predicate superior mt) :test #'equal)
+                    (lambda (other node) (gt-has-superior? predicate node other mt))))
+
+(defun gt-min-superiors-excluding (predicate inferior superior &optional mt)
+  "[Cyc] Returns least-general superiors of INFERIOR ignoring SUPERIOR"
+  (gt-min-nodes predicate (remove superior (gt-superiors predicate inferior mt) :test #'equal) mt))
+
+(defun gt-compose-fn-all-superiors (predicate fort fn &optional (combine-fn #'cons) mt)
+  "[Cyc] Apply fn to each superior of FORT; fn takes a fort as its only arg"
+  (let ((result nil))
+    (dolist (superior (gt-all-superiors predicate fort mt))
+      (setf result (funcall combine-fn (funcall fn superior) result)))
+    result))
+
+(defun gt-compose-fn-all-inferiors (predicate fort fn &optional (combine-fn #'cons) mt)
+  "[Cyc] Apply fn to each inferior of FORT; fn takes a fort as its only arg"
+  (let ((result nil))
+    (dolist (inferior (gt-all-inferiors predicate fort mt))
+      (setf result (funcall combine-fn (funcall fn inferior) result)))
+    result))
+
+(defun gt-compose-pred-all-superiors (predicate fort compose-pred &optional (compose-index-arg 1) (compose-gather-arg 2) mt)
+  "[Cyc] Return the COMPOSE-PRED values of FORT and of each of its superiors"
+  (with-optional-mt-relevance (mt)
+    (remove-duplicates
+     (loop for node in (cons fort (gt-closure predicate fort :up))
+           when (indexed-term-p node)
+             append (pred-values node compose-pred compose-index-arg compose-gather-arg))
+     :test #'equal)))
+
+(defun gt-compose-pred-all-inferiors (predicate fort compose-pred &optional (compose-index-arg 1) (compose-gather-arg 2) mt)
+  "[Cyc] Return the COMPOSE-PRED values of FORT and of each of its inferiors"
+  (with-optional-mt-relevance (mt)
+    (remove-duplicates
+     (loop for node in (cons fort (gt-closure predicate fort :down))
+           when (indexed-term-p node)
+             append (pred-values node compose-pred compose-index-arg compose-gather-arg))
+     :test #'equal)))
+
+;;; Assertions
+
+(defun gaf-arg0 (assertion)
+  "[Cyc] Return arg 0 (the predicate) of the gaf ASSERTION."
+  (gaf-arg assertion 0))
+
+(defun gaf-arg4 (assertion)
+  "[Cyc] Return arg 4 of the gaf ASSERTION."
+  (gaf-arg assertion 4))
+
+(defun gaf-arg5 (assertion)
+  "[Cyc] Return arg 5 of the gaf ASSERTION."
+  (gaf-arg assertion 5))
+
+(defun backward-assertion? (assertion)
+  "[Cyc] Predicate returns T iff ASSERTION's direction is :BACKWARD."
+  (eq :backward (assertion-direction assertion)))
+
+(defun code-assertion? (assertion)
+  "[Cyc] Predicate returns T iff ASSERTION's direction is :CODE."
+  (eq :code (assertion-direction assertion)))
+
+(defun deduced-assertion? (assertion)
+  "[Cyc] Return non-nil IFF assertion has some deduced argument"
+  (and (some (lambda (argument) (not (asserted-argument-p argument)))
+             (assertion-arguments assertion))
+       t))
+
+(defun assertion-has-dependents-p (assertion)
+  "[Cyc] Return non-nil IFF assertion has dependents."
+  (and (assertion-dependents assertion) t))
+
+(defun assertion-ist-formula (assertion)
+  "[Cyc] Return a formula in #$ist format for ASSERTION."
+  (list #$ist (assertion-mt assertion) (assertion-formula assertion)))
+
+(defun assertion-el-ist-formula (assertion)
+  "[Cyc] Return the el formula in #$ist format for ASSERTION."
+  (list #$ist (assertion-mt assertion) (assertion-el-formula assertion)))
+
+(defun assertion-mentions-term? (assertion term)
+  "[Cyc] Return T iff ASSERTION's formula or mt contains TERM. If assertion is a meta-assertion, recurse down sub-assertions."
+  (labels ((mentions? (object)
+             (cond ((equal object term) t)
+                   ((assertion-p object) (assertion-mentions-term? object term))
+                   ((nart-p object) (mentions? (nart-hl-formula object)))
+                   ((consp object) (or (mentions? (car object)) (mentions? (cdr object))))
+                   (t nil))))
+    (or (mentions? (assertion-mt assertion))
+        (mentions? (assertion-formula assertion)))))
+
+(defun assertion-mentions-term (assertion term)
+  (assertion-mentions-term? assertion term))
+
+(defun gather-term-assertions (term &optional mt)
+  "[Cyc] Return a list of all mt-relevant assertions of TERM."
+  (with-optional-mt-relevance (mt)
+    (gather-index term t)))
+
+(defun assertions-mentioning-terms (term-list &optional include-meta-assertions?)
+  "[Cyc] Return a list of assertions that mention every term in TERM-LIST."
+  (declare (ignore include-meta-assertions?))
+  (when term-list
+    (let* ((indexed (remove-if-not #'indexed-term-p term-list))
+           (start (first (sort (copy-list indexed) #'< :key #'num-index))))
+      (when start
+        (with-every-mt-relevant
+          (remove-if-not (lambda (assertion)
+                           (every (lambda (term) (assertion-mentions-term? assertion term)) term-list))
+                         (gather-index start t)))))))
+
+(defun find-all-gafs (gaf-formula)
+  "[Cyc] Return all assertions of GAF-FORMULA or NIL if there aren't any."
+  (asserted-or-deduced-gafs-with-formula gaf-formula))
+
+(defun asserted-or-deduced-gafs-with-formula (gaf-formula)
+  (find-all-assertions-with-cnf (list nil (list gaf-formula)) t))
+
+(defun find-all-assertions (cnf)
+  "[Cyc] Return all assertions that have CNF or NIL if there aren't any."
+  (find-all-assertions-with-cnf cnf t))
+
+(defun map-term (function term)
+  "[Cyc] Apply FUNCTION to each assertion indexed from TERM."
+  (mapc function (with-every-mt-relevant (gather-index term t)))
+  nil)
+
+(defun map-term-selective (function term test &optional truth)
+  "[Cyc] Apply FUNCTION to each assertion indexed from TERM with TRUTH that passes TEST. If TRUTH is nil, all assertions are mapped."
+  (dolist (assertion (with-every-mt-relevant (gather-index term t)))
+    (when (and (or (null truth) (eq truth (assertion-truth assertion)))
+               (funcall test assertion))
+      (funcall function assertion)))
+  nil)
+
+(defun map-term-gafs (function term &optional truth)
+  "[Cyc] Apply FUNCTION to every gaf indexed from TERM. If TRUTH is nil, all assertions are mapped."
+  (map-term-selective function term #'gaf-assertion? truth))
+
+(defun isa-relevant-assertions (term &optional mt)
+  "[Cyc] Return a list of all (e.g., inheritance) rules relevant to TERM by virtue of the collections of which it is an instance."
+  (with-optional-mt-relevance (mt)
+    (remove-duplicates
+     (loop for col in (all-isa term)
+           when (fort-p col)
+             append (append (ignore-errors (gather-isa-rule-index col :neg))
+                            (ignore-errors (gather-isa-rule-index col :pos)))))))
+
+(defun isa-relevant-assertions-wrt-type (term collection &optional mt)
+  "[Cyc] Returns a list of all (e.g., inheritance) rules that may apply to TERM by virtue of it being an instance of COLLECTION"
+  (declare (ignore term))
+  (with-optional-mt-relevance (mt)
+    (remove-duplicates
+     (loop for col in (adjoin collection (all-genls collection))
+           when (fort-p col)
+             append (append (ignore-errors (gather-isa-rule-index col :neg))
+                            (ignore-errors (gather-isa-rule-index col :pos)))))))
+
+(defun support-truth (support)
+  "[Cyc] Return the truth of SUPPORT."
+  (tv-truth (support-tv support)))
+
+(defun argument-equal (argument1 argument2)
+  "[Cyc] Return T iff ARGUMENT1 and ARGUMENT2 are equivalent arguments."
+  (or (eq argument1 argument2)
+      (and (asserted-argument-p argument1) (asserted-argument-p argument2)
+           (eq (asserted-argument-tv argument1) (asserted-argument-tv argument2)))))
+
+(defun kb-lookup-asserted-argument (assertion truth strength)
+  "[Cyc] Return the asserted argument with ASSERTION, TRUTH, and STRENGTH, if it exists. Return NIL otherwise."
+  (find-if (lambda (argument)
+             (and (asserted-argument-p argument)
+                  (eq truth (assertion-truth assertion))
+                  (eq strength (assertion-strength assertion))))
+           (assertion-arguments assertion)))
+
+(defun num-mt-index (term)
+  "[Cyc] Return the number of assertions at the mt index for TERM."
+  (length (ignore-errors (gather-mt-index term))))
+
+(defun num-function-extent-index (func)
+  "[Cyc] Return the function extent of FUNC."
+  (length (ignore-errors (gather-function-extent-index func))))
+
+(defun relevant-num-function-extent-index (func)
+  "[Cyc] Compute the function extent at relevant mts under FUNC."
+  (num-function-extent-index func))
+
+(defun relevant-num-predicate-extent-index (pred)
+  "[Cyc] Compute the assertion count at relevant mts under PRED."
+  (length (gather-predicate-extent-index pred)))
+
+(defun relevant-num-nart-arg-index (term &optional argnum func)
+  "[Cyc] Compute the assertion count at relevant mts under TERM ARGNUM FUNC."
+  (num-nart-arg-index term argnum func))
+
+;;; Clauses and formulas
+
+(defun clause-literal (clause sense num)
+  "[Cyc] Return literal in CLAUSE specified by SENSE and NUM. SENSE must be either :pos or :neg."
+  (nth num (if (eq sense :pos) (pos-lits clause) (neg-lits clause))))
+
+(defun clause-without-literal (clause sense num)
+  "[Cyc] Return a new clause which is CLAUSE without the literal specified by SENSE and NUM. SENSE must be either :pos or :neg."
+  (flet ((without (literals) (append (subseq literals 0 num) (nthcdr (1+ num) literals))))
+    (if (eq sense :pos)
+        (list (neg-lits clause) (without (pos-lits clause)))
+        (list (without (neg-lits clause)) (pos-lits clause)))))
+
+(defun cnf-formula-from-clauses (cnf-clauses)
+  "[Cyc] Return a readable formula from a list of CNF-CLAUSES."
+  (let ((formulas (mapcar #'cnf-formula cnf-clauses)))
+    (if (cdr formulas) (cons #$and formulas) (first formulas))))
+
+(defun dnf-formula-from-clauses (dnf-clauses)
+  "[Cyc] Return a readable formula from a list of DNF-CLAUSES."
+  (let ((formulas (mapcar #'dnf-formula dnf-clauses)))
+    (if (cdr formulas) (cons #$or formulas) (first formulas))))
+
+(defun el-negate (sentence)
+  "The negation of SENTENCE; a negation loses its #$not."
+  (if (and (consp sentence) (eq (first sentence) #$not) (= 2 (length sentence)))
+      (second sentence)
+      (list #$not sentence)))
+
+(defun fort-el-formula (fort)
+  "[Cyc] Return the EL formula for any FORT."
+  (if (nart-p fort) (nart-el-formula fort) fort))
+
+(defun hl-term-p (obj)
+  "[Cyc] Returns T if the OBJ is a valid CycL HL term."
+  (or (fort-p obj) (assertion-p obj) (stringp obj) (numberp obj) (symbolp obj)
+      (and (consp obj) (listp (cdr (last obj))) (every #'hl-term-p obj))
+      nil))
+
+(defun el-query-ok? (formula &optional mt)
+  "[Cyc] Is FORMULA a well-formed el query?"
+  (and (el-wff? formula (or mt *mt*)) t))
+
+(defun el-to-hl (formula &optional mt)
+  "[Cyc] Translate el expression FORMULA into its equivalent canonical hl expressions"
+  (canonicalize-cycl-sentence formula (or mt *mt*)))
+
+(defun el-to-hl-query (formula &optional mt)
+  "[Cyc] Translate el query FORMULA into its equivalent hl expressions"
+  (canonicalize-query-sentence formula (or mt *mt*)))
+
+(defun diagnose-el-formula (sentence &optional mt (io-mode :nl))
+  "[Cyc] Identify how el sentence SENTENCE fails syntactic or semantic constraints"
+  (declare (ignore io-mode))
+  (why-not-wff sentence (or mt *mt*)))
+
+(defun explanation-of-why-not-wff (sentence &optional mt)
+  (why-not-wff sentence (or mt *mt*)))
+
+(defun explanation-of-why-not-wff-ask (sentence &optional mt)
+  (why-not-wff-ask sentence (or mt *mt*)))
+
+;;; Constants and their names
+
+(defun valid-constant (constant &optional robust)
+  "[Cyc] Deprecated in favor of valid-constant? Return T if CONSTANT is a valid constant."
+  (valid-constant? constant robust))
+
+(defun valid-constant-name (string)
+  "[Cyc] Deprecated in favor of valid-constant-name-p Return T iff STRING is a valid name for a constant."
+  (valid-constant-name-p string))
+
+(defun valid-constant-name-char (char)
+  "[Cyc] Deprecated in favor of valid-constant-name-char-p Return T iff CHAR is a character which is allowed in a valid constant name."
+  (valid-constant-name-char-p char))
+
+(defun constant-name-available (name)
+  "[Cyc] Return T iff NAME is a valid constant name currently available for use."
+  (and (stringp name) (valid-constant-name-p name) (null (find-constant name)) t))
+
+(defun uniquify-constant-name (name)
+  "[Cyc] Return a unique, currently unused constant name based on NAME, which must be a valid constant name."
+  ;; As on the server, the name gets a dash and a number picked at random.
+  (if (null (find-constant name))
+      name
+      (loop for range = 10 then (* range 2)
+            for candidate = (format nil "~a-~d" name (1+ (random range)))
+            unless (find-constant candidate) return candidate)))
+
+(defun gentemp-constant (&optional (name "Temp"))
+  "A constant name based on NAME that is not in use."
+  (uniquify-constant-name name))
+
+(defun kb-constant-apropos (substring &optional case-sensitive? (start 0) end)
+  "[Cyc] Return all valid constants with SUBSTRING somewhere in their name. When CASE-SENSITIVE? is non-nil, the comparison is done in a case-sensitive fashion."
+  (let ((substring (subseq substring start end)))
+    (remove-if-not (lambda (constant)
+                     (search substring (constant-name constant)
+                             :test (if case-sensitive? #'char= #'char-equal)))
+                   (constant-apropos substring))))
+
+(defun kb-constant-postfix (postfix &optional case-sensitive? (start 0) end)
+  "[Cyc] Return all valid constants with POSTFIX as a postfix of their name"
+  (let* ((postfix (subseq postfix start end))
+         (length (length postfix)))
+    (remove-if-not (lambda (constant)
+                     (let ((name (constant-name constant)))
+                       (and (>= (length name) length)
+                            (funcall (if case-sensitive? #'string= #'string-equal)
+                                     postfix name :start2 (- (length name) length)))))
+                   (constant-apropos postfix))))
+
+(defun constant-postfix (postfix &optional case-sensitive? (start 0) end)
+  "[Cyc] Return all valid constants with POSTFIX as a postfix of their name"
+  (kb-constant-postfix postfix case-sensitive? start end))
+
+(defun constant-name-char< (char1 char2)
+  "The order of two characters in constant names: by letter, and for one
+letter the capital before the small one."
+  (let ((code1 (char-code (char-downcase char1)))
+        (code2 (char-code (char-downcase char2))))
+    (cond ((< code1 code2) t)
+          ((> code1 code2) nil)
+          (t (and (upper-case-p char1) (lower-case-p char2))))))
+
+(defun constant-name< (name1 name2)
+  "Whether NAME1 comes before NAME2 in the order of constant names."
+  (let ((mismatch (mismatch name1 name2)))
+    (cond ((null mismatch) nil)
+          ((>= mismatch (length name1)) t)
+          ((>= mismatch (length name2)) nil)
+          (t (constant-name-char< (char name1 mismatch) (char name2 mismatch))))))
+
+(defun all-constants-by-name ()
+  "Every constant, in the order of constant names."
+  (let ((constants nil))
+    (do-id-index (id constant (do-constants-table))
+      (when (and id (constant-p constant) (stringp (constant-name constant)))
+        (push constant constants)))
+    (sort constants #'constant-name< :key #'constant-name)))
+
+;; The order was worked out from the server's answers: letters compare
+;; without regard to case, and where two names first differ only in case the
+;; capital comes first. When CASE-SENSITIVE? is NIL the server puts the
+;; string in upper case to find what comes after it and in lower case to find
+;; what comes before it, so (kb-n-constants-after 4 "Dog") begins with
+;; #$DOGDAYAnAdventure-TheGame and not with #$Dog-MixedBreed.
+
+(defun kb-n-constants-after (n string &optional case-sensitive? (start 0) end strict?)
+  "[Cyc] Return the N constants with names after STRING."
+  (let* ((string (subseq string start end))
+         (key (if case-sensitive? string (string-upcase string))))
+    (loop for constant in (all-constants-by-name)
+          when (if strict?
+                   (constant-name< key (constant-name constant))
+                   (not (constant-name< (constant-name constant) key)))
+            collect constant into result
+          when (>= (length result) n) return result
+          finally (return result))))
+
+(defun kb-n-constants-before (n string &optional case-sensitive? (start 0) end strict?)
+  "[Cyc] Return the N constants with names before STRING."
+  (let* ((string (subseq string start end))
+         (key (if case-sensitive? string (string-downcase string)))
+         (before (remove-if-not (lambda (constant)
+                                  (if strict?
+                                      (constant-name< (constant-name constant) key)
+                                      (not (constant-name< key (constant-name constant)))))
+                                (all-constants-by-name))))
+    (last before n)))
+
+(defun constant-info-from-name-strings (name-string-list)
+  "[Cyc] Returns a list of constant info-items corresponding to the NAME-LIST. Each info item is a list of guid-string and name."
+  (loop for name in name-string-list
+        for constant = (find-constant name)
+        collect (and constant (list (constant-guid constant) name))))
+
+(defun creation-time (fort &optional (mt #$BookkeepingMt))
+  "[Cyc] Identify when FORT was created."
+  (bookkeeping-fpred-value #$myCreationTime fort mt))
+
+(defun creator (fort &optional (mt #$BookkeepingMt))
+  "[Cyc] Identify the cyclist who created FORT."
+  (bookkeeping-fpred-value #$myCreator fort mt))
+
+(defun random-constant ()
+  "Some constant of the KB."
+  (loop for constant = (find-constant-by-internal-id (random (max 1 (constant-count))))
+        when (and constant (stringp (constant-name constant))) return constant))
+
+(defun random-nart ()
+  "Some function term of the KB."
+  (loop repeat 1000
+        for nart = (find-nart-by-id (random (max 1 (nart-count))))
+        when nart return nart))
+
+(defun random-assertion ()
+  "Some assertion of the KB."
+  (loop repeat 1000
+        for assertion = (find-assertion-by-id (random (max 1 (assertion-count))))
+        when assertion return assertion))
+
+;;; The older functional interface, and editing. Each fi- function is the
+;;; plain form of a cyc- function.
+
+(defun fi-find (name)
+  "[Cyc] Return the constant indentified by the string NAME."
+  (find-constant name))
+
+(defun fi-complete (prefix &optional case-sensitive?)
+  "[Cyc] Return a list of constants whose name begins with PREFIX. The comparison is performed in a case-insensitive mode unless CASE-SENSITIVE? is non-nil."
+  (constant-complete prefix case-sensitive?))
+
+(defun fi-create (name &optional external-id)
+  "[Cyc] Create a new constant with NAME. If EXTERNAL-ID is non-null it is used, otherwise a unique identifier is generated."
+  (if external-id
+      (cyc-create name external-id)
+      (cyc-create-new-ephemeral name)))
+
+(defun fi-find-or-create (name &optional external-id)
+  "[Cyc] Return constant with NAME if it is present. If not present, then create constant with NAME, using EXTERNAL-ID if given."
+  (or (find-constant name) (fi-create name external-id)))
+
+(defun find-or-create-constant (name &optional external-id)
+  "[Cyc] Return the constant with NAME if it exists, otherwise create it with EXTERNAL-ID."
+  (fi-find-or-create name external-id))
+
+(defun cyc-find-or-create (name external-id)
+  "[Cyc] Return constant with NAME if it is present. If not present, then create constant with NAME, using EXTERNAL-ID if given."
+  (fi-find-or-create name external-id))
+
+(defun cyc-create-new-permanent (name)
+  "[Cyc] Creates a new constant with name NAME, gives it a permanent unique external ID, and adds the constant creation operation to the transcript queue."
+  ;; Here every created constant is recorded in the journal, so this is the
+  ;; same as the ephemeral form.
+  (cyc-create-new-ephemeral name))
+
+(defun fi-kill (fort)
+  "[Cyc] Kill FORT and all its uses from the KB. If FORT is a microtheory, all assertions in that microtheory are removed."
+  (cyc-kill fort))
+
+(defun fi-assert (formula mt &optional (strength :default) direction)
+  "[Cyc] Assert the FORMULA in the specified MT. STRENGTH is :default or :monotonic. DIRECTION is :forward or :backward."
+  (cyc-assert formula mt (append (list :strength strength)
+                                 (and direction (list :direction direction)))))
+
+(defun fi-unassert (formula mt)
+  "[Cyc] Remove the assertions canonicalized from FORMULA in the microtheory MT. Return T if the operation succeeded, otherwise return NIL."
+  (cyc-unassert formula mt))
+
+(defun ke-unassert-now (formula mt)
+  "[Cyc] Unassert FORMULA in MT now and add operation to transcript."
+  (cyc-unassert formula mt))
+
+(defun cyc-edit (old-sentence new-sentence &optional old-mt (new-mt old-mt) properties)
+  "[Cyc] Unassert OLD-SENTENCE in OLD-MT, and assert NEW-SENTENCE in the specified NEW-MT."
+  ;; The OpenCyc 4.0 server's own cyc-edit returns NIL and changes nothing,
+  ;; whatever it is given; this one does what the docstring says.
+  (and (cyc-unassert old-sentence old-mt)
+       (cyc-assert new-sentence new-mt properties)))
+
+(defun fi-edit (old-formula new-formula &optional old-mt (new-mt old-mt) (strength :default) direction)
+  "[Cyc] Unassert the assertions canonicalized from OLD-FORMULA in the microtheory OLD-MT, and assert NEW-FORMULA in NEW-MT."
+  (and (cyc-unassert old-formula old-mt)
+       (fi-assert new-formula new-mt strength direction)))
+
+(defun cyc-rename (constant name)
+  "[Cyc] Change name of CONSTANT to NAME. Return the constant if no error, otherwise return NIL."
+  ;; Seen on the server: a name another constant has is made unique with a
+  ;; number, and renaming a constant to the name it has returns NIL.
+  (when (and (constant-p constant) (valid-constant-name-p name)
+             (not (equal name (constant-name constant))))
+    (let ((old-name (constant-name constant))
+          (name (uniquify-constant-name name)))
+      (with-kb-journal-entry (result (list :rename old-name name))
+        (rename-constant constant name)
+        (setf result constant)))))
+
+(defun fi-rename (constant name)
+  "[Cyc] Change name of CONSTANT to NAME. Return the constant if no error, otherwise return NIL."
+  (cyc-rename constant name))
+
+(defun cyc-rewrite (source-fort target-fort)
+  "[Cyc] 'moves' all asserted arguments from SOURCE-FORT to TARGET-FORT @return fort-p; TARGET-FORT"
+  (dolist (assertion (with-every-mt-relevant (gather-index source-fort t)))
+    (when (and (valid-assertion? assertion) (asserted-assertion? assertion))
+      (let ((formula (assertion-el-formula assertion))
+            (mt (assertion-mt assertion))
+            (strength (assertion-strength assertion))
+            (direction (assertion-direction assertion)))
+        (when (and formula (not (eq mt source-fort)))
+          (let ((new-formula (subst target-fort source-fort formula :test #'equal)))
+            (unless (equal new-formula formula)
+              (cyc-assert new-formula mt (list :strength strength :direction direction))))))))
+  target-fort)
+
+(defun cyc-merge (kill-fort keep-fort)
+  "[Cyc] Move asserted assertions on KILL-TERM onto KEEP-TERM before killing KILL-TERM. @return fort-p; KEEP-FORT"
+  (cyc-rewrite kill-fort keep-fort)
+  (cyc-kill kill-fort)
+  keep-fort)
+
+(defun fi-merge (kill-fort keep-fort)
+  (cyc-merge kill-fort keep-fort))
+
+(defun cyc-remove-all-arguments (sentence &optional mt)
+  "[Cyc] Remove all arguments for SENTENCE within MT, including both those arguments resulting the direct assertion of SENTENCE, and those arguments supporting SENTENCE which were derived through inference."
+  (let ((assertion (find-assertion-cycl sentence (or mt *mt*))))
+    (when assertion
+      (tms-remove-assertion assertion)
+      t)))
+
+(defun fi-blast (formula mt)
+  "[Cyc] Remove all arguments for the FORMULA within MT."
+  (cyc-remove-all-arguments formula mt))
+
+;;; Queries in the older forms
+
+(defun older-query-properties (backchain number time depth)
+  "Query properties for the BACKCHAIN NUMBER TIME DEPTH arguments of the older
+interface: BACKCHAIN is NIL for no rules, a number of rule steps, or T for no
+limit."
+  (declare (ignore depth))
+  (append (list :max-transformation-depth
+                (cond ((null backchain) 0) ((integerp backchain) backchain) (t nil)))
+          (and number (list :max-number number))
+          (and time (list :max-time time))))
+
+(defun fi-ask (formula &optional mt backchain number time depth)
+  "[Cyc] Ask for bindings for free variables which will satisfy FORMULA within MT. If BACKCHAIN is NIL, no inference is performed."
+  (values (new-cyc-query formula mt (older-query-properties backchain number time depth))))
+
+(defun query-template (template sentence &optional mt query-properties)
+  "[Cyc] Ask SENTENCE in MT. Return results of substituting bindings into TEMPLATE."
+  (remove-duplicates
+   (mapcar (lambda (answer) (sublis answer template))
+           (new-cyc-query sentence mt query-properties))
+   :test #'equal))
+
+(defun query-variable (variable-token sentence &optional mt query-properties)
+  "[Cyc] Ask SENTENCE in MT treating VARIABLE-TOKEN as an indicator of the one free variable for which a list of answers is desired."
+  (query-template variable-token sentence mt query-properties))
+
+(defun ask-template (template sentence &optional mt backchain number time depth)
+  "[Cyc] Ask SENTENCE in MT. Return results of substituting bindings into TEMPLATE. Deprecated in favor of query-template."
+  (query-template template sentence mt (older-query-properties backchain number time depth)))
+
+(defun ask-variable (variable-token sentence &optional mt backchain number time depth)
+  "[Cyc] Ask SENTENCE in MT treating VARIABLE-TOKEN as an indicator of the one free variable for which a list of answers is desired."
+  (ask-template variable-token sentence mt backchain number time depth))
+
+(defun query-justified (sentence &optional mt query-properties)
+  "[Cyc] Ask for bindings for free variables which will satisfy SENTENCE within MT. Returns bindings and HL supports."
+  (values (new-cyc-query sentence mt (append (list :return :bindings-and-supports) query-properties))))
+
+(defun ask-justified (sentence &optional mt backchain number time depth)
+  "[Cyc] Ask for bindings for free variables which will satisfy SENTENCE within MT. Returns bindings and HL supports."
+  (query-justified sentence mt (older-query-properties backchain number time depth)))
+
+;;; Small utilities of the API
+
+(defun nil-or-integer-p (object)
+  "[Cyc] Return T iff OBJECT is either an integer or NIL"
+  (or (null object) (integerp object)))
+
+(defvar *api-user-variables-table* (make-hash-table :test #'equal))
+
+(defun put-api-user-variable (var value)
+  "[Cyc] Sets the value of a the user variable VAR to the given VALUE."
+  (setf (gethash var *api-user-variables-table*) value))
+
+(defun get-api-user-variable (var)
+  "[Cyc] Gets the value of a the user variable VAR."
+  (values (gethash var *api-user-variables-table*)))
+
+(defun clear-api-user-variables ()
+  (clrhash *api-user-variables-table*)
+  nil)
+
+(defun valid-api-function-p (operator)
+  "[Cyc] @return boolean T if APPLY or FUNCALL of that OPERATOR would succeed in the most restricted version of the API."
+  (and (symbolp operator) (api-predefined-function-p operator) (fboundp operator) t))
+
+(defun valid-api-macro-p (operator)
+  "[Cyc] @return boolean T iff macro expansion of that OPERATOR would succeed in the most restricted version of the API."
+  (and (symbolp operator) (ignore-errors (api-predefined-macro-p operator)) (macro-function operator) t))
+
+(defun valid-api-operator-p (operator)
+  "[Cyc] @return boolean T if APPLY or FUNCALL of that OPERATOR or use as a MACRO would success in the most restricted version of the API"
+  (or (valid-api-function-p operator) (valid-api-macro-p operator)))

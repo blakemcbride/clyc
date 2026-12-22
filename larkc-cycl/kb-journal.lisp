@@ -38,6 +38,7 @@
 ;;;   (:assert <sentence> <mt> <strength> <direction>)
 ;;;   (:unassert <sentence> <mt>)
 ;;;   (:kill <term>)
+;;;   (:rename "OldName" "NewName")
 
 (defvar *kb-journal-file* nil
   "The pathname the journal is appended to, or NIL when no journal is open.")
@@ -132,6 +133,11 @@ Returns the number applied and the number that failed."
       (:unassert
        (destructuring-bind (sentence mt) args
          (cyc-unassert sentence mt)))
+      (:rename
+       (destructuring-bind (old-name new-name) args
+         (let ((constant (find-constant old-name)))
+           (or (and (null constant) (find-constant new-name))
+               (and constant (cyc-rename constant new-name))))))
       (:kill
        (destructuring-bind (term) args
          (let ((fort (if (consp term) (find-nart term) term)))

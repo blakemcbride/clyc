@@ -1,0 +1,731 @@
+#|
+  Copyright (c) 2026 Clyc contributors
+
+  This file is part of Clyc
+
+  Licensed under the Apache License, Version 2.0 (the "License");
+  you may not use this file except in compliance with the License.
+  You may obtain a copy of the License at
+
+      http://www.apache.org/licenses/LICENSE-2.0
+
+  Unless required by applicable law or agreed to in writing, software
+  distributed under the License is distributed on an "AS IS" BASIS,
+  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  See the License for the specific language governing permissions and
+  limitations under the License.
+|#
+
+(in-package :clyc)
+
+;;; [Clyc] More Cyc API functions that were registered with an argument list
+;;; and a docstring and had no body. NEW; each is written from its docstring,
+;;; which is kept (marked [Cyc]) so that the two can be compared. They are
+;;; built on the ported closures (ALL-GENLS, ALL-ISA, GENL?, ...) and on
+;;; PRED-VALUES. Where a docstring was not enough to settle the behaviour the
+;;; choice made is marked ASSUMPTION.
+
+;;; Sets of collections
+
+(defun all-genls-among (col candidates &optional mt tv)
+  "[Cyc] Returns those genls of COL that are included among CANDIDATES"
+  (let ((genls (all-genls col mt tv)))
+    (remove-if-not (lambda (candidate) (member candidate genls)) candidates)))
+
+(defun all-specs-among (col candidates &optional mt tv)
+  "[Cyc] Returns those specs of COL that are included among CANDIDATEs"
+  (let ((specs (all-specs col mt tv)))
+    (remove-if-not (lambda (candidate) (member candidate specs)) candidates)))
+
+(defun all-genls-if (function col &optional mt tv)
+  "[Cyc] Returns all genls of collection COL that satisfy FUNCTION"
+  (remove-if-not function (all-genls col mt tv)))
+
+(defun all-specs-if (function col &optional mt tv)
+  "[Cyc] Returns all specs of collection COL that satisfy FUNCTION"
+  (remove-if-not function (all-specs col mt tv)))
+
+(defun all-genls-wrt (spec genl &optional mt tv)
+  "[Cyc] Returns all genls of collection SPEC that are also specs of collection GENL"
+  (with-optional-mt-relevance (mt)
+    (remove-if-not (lambda (col) (and (fort-p col) (genl? col genl nil tv)))
+                   (all-genls spec nil tv))))
+
+(defun all-genl? (spec genls &optional mt tv)
+  "[Cyc] Returns T iff (genl? spec genl) for every genl in GENLS"
+  (every (lambda (genl) (genl? spec genl mt tv)) genls))
+
+(defun any-genl? (spec genls &optional mt tv)
+  "[Cyc] (any-genl? spec genls) is t iff (genl? spec genl) for some genl in genls"
+  (and (some (lambda (genl) (genl? spec genl mt tv)) genls) t))
+
+(defun all-spec? (genl specs &optional mt tv)
+  "[Cyc] Returns T iff (spec? genl spec) for every spec in SPECS"
+  (every (lambda (spec) (genl? spec genl mt tv)) specs))
+
+(defun any-genl-any? (specs genls &optional mt tv)
+  "[Cyc] Return T iff (genl? spec genl mt) for any spec in SPECS, genl in GENLS"
+  (and (some (lambda (spec) (any-genl? spec genls mt tv)) specs) t))
+
+(defun any-genl-all? (specs genls &optional mt tv)
+  "[Cyc] Return T iff (genl? spec genl mt) for any spec in SPECS and all genl in GENLS"
+  (and (some (lambda (spec) (all-genl? spec genls mt tv)) specs) t))
+
+(defun all-spec-any? (specs genls &optional mt tv)
+  "[Cyc] Return T iff for each spec in SPECS there is some genl in GENLS s.t. (genl? spec genl mt)"
+  (every (lambda (spec) (any-genl? spec genls mt tv)) specs))
+
+(defun any-all-genls (fn col &optional mt tv)
+  "[Cyc] Return a non-nil result of applying FN to some all-genl of COL"
+  (some fn (all-genls col mt tv)))
+
+(defun any-all-specs (fn col &optional mt tv)
+  "[Cyc] Return a non-nil result of applying FN to some all-spec of COL"
+  (some fn (all-specs col mt tv)))
+
+(defun any-genl-isa (col isa &optional mt tv)
+  "[Cyc] Return some genl of COL that isa instance of ISA (if any such genl exists)"
+  (with-optional-mt-relevance (mt)
+    (find-if (lambda (genl) (and (fort-p genl) (isa? genl isa nil tv)))
+             (all-genls col nil tv))))
+
+(defun map-all-genls (fn col &optional mt tv)
+  "[Cyc] Applies FN to every (all) genls of COL"
+  (mapc fn (all-genls col mt tv))
+  nil)
+
+(defun map-all-specs (fn col &optional mt tv)
+  "[Cyc] Applies FN to every (all) specs of COL"
+  (mapc fn (all-specs col mt tv))
+  nil)
+
+(defun union-all-genls (cols &optional mt tv)
+  "[Cyc] Returns all genls of each collection in COLs"
+  (remove-duplicates (loop for col in cols append (all-genls col mt tv))))
+
+(defun union-all-specs (cols &optional mt tv)
+  "[Cyc] Returns all specs of each collection in COLs"
+  (remove-duplicates (loop for col in cols append (all-specs col mt tv))))
+
+(defun collection-leaves (col &optional mt tv)
+  "[Cyc] Returns the minimally-general (the most specific) among all-specs of COL"
+  (with-optional-mt-relevance (mt)
+    (minimal-collections (remove-if-not #'fort-p (all-specs col nil tv)))))
+
+(defun all-dependent-specs (col &optional mt tv)
+  "[Cyc] Returns all specs s of COL s.t. every path connecting s to any genl of COL must pass through COL"
+  (with-optional-mt-relevance (mt)
+    (let ((genls (remove col (all-genls col nil tv))))
+      (remove-if-not
+       (lambda (spec)
+         ;; every asserted genl of SPEC outside COL's own specs would be a way round COL
+         (and (fort-p spec)
+              (not (eq spec col))
+              (labels ((only-through-col? (node seen)
+                         (cond ((eq node col) t)
+                               ((member node genls) nil)
+                               ((member node seen) t)
+                               (t (let ((ups (remove-if-not #'fort-p (asserted-genls node))))
+                                    (and ups
+                                         (every (lambda (up) (only-through-col? up (cons node seen)))
+                                                ups)))))))
+                (only-through-col? spec nil))))
+       (all-specs col nil tv)))))
+
+(defun min-col (cols &optional mt tv)
+  "[Cyc] Returns the single minimally-general (the most specific) among reified collections COLS. Ties are broken by comparing the number of all-genls."
+  (with-optional-mt-relevance (mt)
+    (let ((candidates (minimal-collections cols)))
+      (first (sort (copy-list candidates) #'> :key (lambda (col) (length (all-genls col nil tv))))))))
+
+(defun lighter-col (col-a col-b)
+  "[Cyc] Return COL-B iff it has fewer specs than COL-A, else return COL-A"
+  (if (< (length (all-specs col-b)) (length (all-specs col-a))) col-b col-a))
+
+(defun lightest-of-cols (cols)
+  "[Cyc] Return the collection having the fewest specs given a list of collections."
+  (when cols (reduce #'lighter-col cols)))
+
+(defun shallower-col (col-a col-b)
+  "[Cyc] Return COL-B iff it has fewer genls than COL-A, else return COL-A"
+  (if (< (length (all-genls col-b)) (length (all-genls col-a))) col-b col-a))
+
+(defun collections-intersect? (col-1 col-2 &optional mt)
+  "[Cyc] Do collections COL-1 and COL-2 intersect? (uses only sbhl graphs)"
+  (with-optional-mt-relevance (mt)
+    (and (intersection (adjoin col-1 (all-specs col-1)) (adjoin col-2 (all-specs col-2))) t)))
+
+(defun any-disjoint-collection-pair? (cols &optional mt)
+  "[Cyc] Are any two collections in COLS disjoint?"
+  (loop for (col . rest) on cols
+        thereis (some (lambda (other) (disjoint-with? col other mt)) rest)))
+
+(defun why-collections-disjoint? (c1 c2 &optional mt)
+  "[Cyc] @see why-disjoint-with?"
+  (with-optional-mt-relevance (mt)
+    (when (disjoint-with? c1 c2)
+      (list (make-hl-support :disjointwith (list #$disjointWith c1 c2))))))
+
+(defun set-or-collection? (term)
+  "[Cyc] Return T iff TERM is a set or collection (i.e., *not* an individual)."
+  (and (isa-in-any-mt? term #$SetOrCollection) t))
+
+;;; Instances
+
+(defun any-isa? (term collections &optional mt tv)
+  "[Cyc] Returns whether TERM is an instance of any collection in COLLECTIONS"
+  (and (some (lambda (collection) (isa? term collection mt tv)) collections) t))
+
+(defun isa-any? (term collections &optional mt tv)
+  "[Cyc] Returns whether TERM is an instance of any collection in COLLECTIONS"
+  (any-isa? term collections mt tv))
+
+(defun any-isa-any? (terms collections &optional mt tv)
+  "[Cyc] @return booleanp; whether any term in TERMS is an instance of any collection in COLLECTIONS"
+  (and (some (lambda (term) (any-isa? term collections mt tv)) terms) t))
+
+(defun isa-in-mts? (term collection mts)
+  "[Cyc] is <term> an element of <collection> via assertions in any mt in <mts>"
+  (and (some (lambda (mt) (isa? term collection mt)) mts) t))
+
+(defun instances? (collection &optional mt tv)
+  "[Cyc] Returns whether COLLECTION has any direct instances"
+  (and (instances collection mt tv) t))
+
+(defun all-instances-among (col terms &optional mt tv)
+  "[Cyc] Returns those elements of TERMS that include COL as an all-isa"
+  (remove-if-not (lambda (term) (isa? term col mt tv)) terms))
+
+(defun not-isa-among (term collections &optional mt tv)
+  "[Cyc] Returns those elements of COLLECTIONS that do NOT include TERM"
+  (remove-if (lambda (collection) (isa? term collection mt tv)) collections))
+
+(defun all-isas-wrt (term isa &optional mt tv)
+  "[Cyc] Returns all isa of term TERM that are also instances of collection ISA"
+  (with-optional-mt-relevance (mt)
+    (remove-if-not (lambda (col) (and (fort-p col) (isa? col isa nil tv)))
+                   (all-isa term nil tv))))
+
+(defun any-wrt-all-isa (function term &optional mt tv)
+  "[Cyc] Return the first encountered non-nil result of applying FUNCTION to the all-isa of TERM"
+  (some function (all-isa term mt tv)))
+
+(defun map-all-isa (fn term &optional mt tv)
+  "[Cyc] Apply FUNCTION to every all-isa of TERM"
+  (mapc fn (all-isa term mt tv))
+  nil)
+
+(defun map-all-instances (fn col &optional mt tv)
+  "[Cyc] Apply FUNCTION to each unique instance of all specs of COLLECTION."
+  (mapc fn (all-instances col mt tv))
+  nil)
+
+(defun map-instances (function term &optional mt tv)
+  "[Cyc] apply FUNCTION to every (least general) #$isa of TERM"
+  (mapc function (min-isa term mt tv))
+  nil)
+
+(defun union-all-isa (terms &optional mt tv)
+  "[Cyc] Returns all collections that include any term in TERMS"
+  (remove-duplicates (loop for term in terms append (all-isa term mt tv))))
+
+(defun union-all-instances (cols &optional mt tv)
+  "[Cyc] Returns set of all instances of each collection in COLS"
+  (remove-duplicates (loop for col in cols append (all-instances col mt tv))))
+
+(defun isa-siblings (term &optional mt tv)
+  "[Cyc] Returns the direct isas of those collections of which TERM is a direct instance"
+  (let ((result nil))
+    (dolist (col (isa term mt tv))
+      (when (fort-p col)
+        (dolist (meta (isa col mt tv))
+          (pushnew meta result))))
+    (nreverse result)))
+
+;;; Quoted instances
+
+(defun quoted-instances (col &optional mt tv)
+  "[Cyc] Returns the asserted instances of COL"
+  (declare (ignore tv))
+  (with-optional-mt-relevance (mt)
+    (pred-values col #$quotedIsa 2 1)))
+
+(defun all-quoted-instances (col &optional mt tv)
+  "[Cyc] Returns all instances of COLLECTION (expensive)"
+  (with-optional-mt-relevance (mt)
+    (remove-duplicates
+     (loop for spec in (adjoin col (all-specs col nil tv))
+           when (fort-p spec)
+             append (pred-values spec #$quotedIsa 2 1)))))
+
+(defun count-all-quoted-instances (collection &optional mt tv)
+  "[Cyc] Counts the number of quoted instances in COLLECTION and then returns the count."
+  (length (all-quoted-instances collection mt tv)))
+
+(defun union-all-quoted-instances (cols &optional mt tv)
+  "[Cyc] Returns set of all quoted instances of each collection in COLS"
+  (remove-duplicates (loop for col in cols append (all-quoted-instances col mt tv))))
+
+(defun all-quoted-isa? (term collections &optional mt tv)
+  "[Cyc] Returns whether TERM is a quoted instance of all collections in COLLECTIONS"
+  (every (lambda (collection) (quoted-isa? term collection mt tv)) collections))
+
+(defun any-quoted-isa? (term collections &optional mt tv)
+  "[Cyc] Returns whether TERM is an instance of any collection in COLLECTIONS"
+  (and (some (lambda (collection) (quoted-isa? term collection mt tv)) collections) t))
+
+(defun quoted-isa-any? (term collections &optional mt tv)
+  "[Cyc] Returns whether TERM is an instance of any collection in COLLECTIONS"
+  (any-quoted-isa? term collections mt tv))
+
+(defun all-quoted-isa-among (term collections &optional mt tv)
+  "[Cyc] Returns those elements of COLLECTIONS that include TERM as an all-quoted-instance"
+  (remove-if-not (lambda (collection) (quoted-isa? term collection mt tv)) collections))
+
+(defun all-quoted-isas-wrt (term isa &optional mt tv)
+  "[Cyc] Returns all quoted isa of term TERM that are also instances of collection ISA"
+  (with-optional-mt-relevance (mt)
+    (remove-if-not (lambda (col) (and (fort-p col) (isa? col isa nil tv)))
+                   (all-quoted-isa term nil tv))))
+
+(defun map-all-quoted-isa (fn term &optional mt tv)
+  "[Cyc] Apply FUNCTION to every all-quoted-isa of TERM"
+  (mapc fn (all-quoted-isa term mt tv))
+  nil)
+
+;;; What is asserted not to hold. Only what is asserted false is reported:
+;;; these do not close over the taxonomy as the originals' docstrings describe.
+
+(defun asserted-false-values (term pred index-arg gather-arg mt)
+  (with-optional-mt-relevance (mt)
+    (pred-values term pred index-arg gather-arg :false)))
+
+(defun not-genl? (col not-genl &optional mt tv)
+  "[Cyc] Return whether collection NOT-GENL is not a genl of COL."
+  (declare (ignore tv))
+  (and (member not-genl (asserted-false-values col #$genls 1 2 mt)) t))
+
+(defun any-not-genl? (col not-genls &optional mt tv)
+  "[Cyc] Returns whether any collection in NOT-GENLS is not a genl of COL."
+  (and (some (lambda (not-genl) (not-genl? col not-genl mt tv)) not-genls) t))
+
+(defun max-not-genls (col &optional mt tv)
+  "[Cyc] Returns the least-specific negated genls of collection COL"
+  (declare (ignore tv))
+  (with-optional-mt-relevance (mt)
+    (maximal-collections (remove-if-not #'fort-p (asserted-false-values col #$genls 1 2 nil)))))
+
+(defun all-not-genls (col &optional mt tv)
+  "[Cyc] Returns all negated genls of collection COL"
+  (declare (ignore tv))
+  (asserted-false-values col #$genls 1 2 mt))
+
+(defun min-not-specs (col &optional mt tv)
+  "[Cyc] Returns the most-specific negated specs of collection COL"
+  (declare (ignore tv))
+  (with-optional-mt-relevance (mt)
+    (minimal-collections (remove-if-not #'fort-p (asserted-false-values col #$genls 2 1 nil)))))
+
+(defun all-not-specs (col &optional mt tv)
+  "[Cyc] Returns all negated specs of collection COL"
+  (declare (ignore tv))
+  (asserted-false-values col #$genls 2 1 mt))
+
+(defun all-not-spec? (col not-specs &optional mt tv)
+  "[Cyc] Return whether every collection in NOT-SPECS is not a spec of COL."
+  (let ((negated (all-not-specs col mt tv)))
+    (every (lambda (not-spec) (member not-spec negated)) not-specs)))
+
+(defun all-not-isa (term &optional mt tv)
+  "[Cyc] Returns all collections that do not include TERM"
+  (declare (ignore tv))
+  (asserted-false-values term #$isa 1 2 mt))
+
+(defun all-not-instances (col &optional mt tv)
+  "[Cyc] Returns all terms that are not members of col (by assertion)"
+  (declare (ignore tv))
+  (asserted-false-values col #$isa 2 1 mt))
+
+(defun min-not-instances (col &optional mt tv)
+  "[Cyc] Returns the most-specific negated instances of collection COL"
+  (all-not-instances col mt tv))
+
+(defun not-quoted-isa? (term collection &optional mt tv)
+  "[Cyc] @return booleanp; whether TERM is known to not be an instance of COLLECTION"
+  (declare (ignore tv))
+  (and (member collection (asserted-false-values term #$quotedIsa 1 2 mt)) t))
+
+;;; Predicates
+
+(defun spec-predicates (pred &optional mt tv)
+  "[Cyc] Returns the specPreds of PRED"
+  (declare (ignore tv))
+  (with-optional-mt-relevance (mt)
+    (pred-values pred #$genlPreds 2 1)))
+
+(defun spec-inverses (pred &optional mt tv)
+  "[Cyc] Returns the specInverses of PRED"
+  (declare (ignore tv))
+  (with-optional-mt-relevance (mt)
+    (pred-values pred #$genlInverse 2 1)))
+
+(defun spec-predicate? (genl spec &optional mt tv)
+  "[Cyc] Is GENL a genlPred of SPEC?"
+  (genl-predicate? spec genl mt tv))
+
+(defun spec-inverse? (genl spec &optional mt tv)
+  "[Cyc] Is GENL a genlInverse of SPEC?"
+  (genl-inverse? spec genl mt tv))
+
+(defun any-genl-predicate? (spec genls &optional mt tv)
+  "[Cyc] Returns T iff (genl-predicate? SPEC GENL) for some genl in GENLS"
+  (and (some (lambda (genl) (genl-predicate? spec genl mt tv)) genls) t))
+
+(defun all-genl-preds-among (pred candidates &optional mt tv)
+  "[Cyc] Returns those genlPreds of PRED that are included among CANDIDATEs"
+  (let ((genls (all-genl-predicates pred mt tv)))
+    (remove-if-not (lambda (candidate) (member candidate genls)) candidates)))
+
+(defun predicate-roots-among (preds)
+  "The members of PREDS with no proper genl-pred among them."
+  (remove-if (lambda (pred)
+               (some (lambda (other)
+                       (and (not (eq other pred)) (fort-p pred) (fort-p other)
+                            (genl-predicate? pred other)
+                            (not (genl-predicate? other pred))))
+                     preds))
+             preds))
+
+(defun predicate-leaves-among (preds)
+  "The members of PREDS with no proper spec-pred among them."
+  (remove-if (lambda (pred)
+               (some (lambda (other)
+                       (and (not (eq other pred)) (fort-p pred) (fort-p other)
+                            (genl-predicate? other pred)
+                            (not (genl-predicate? pred other))))
+                     preds))
+             preds))
+
+(defun genl-predicate-roots (pred &optional mt tv)
+  "[Cyc] Returns the most general genlPreds of PRED."
+  (with-optional-mt-relevance (mt)
+    (predicate-roots-among (all-genl-predicates pred nil tv))))
+
+(defun genl-inverse-roots (pred &optional mt tv)
+  "[Cyc] Returns the most general genlInverses of PRED."
+  (with-optional-mt-relevance (mt)
+    (predicate-roots-among (all-genl-inverses pred nil tv))))
+
+(defun min-genl-inverses (pred &optional mt tv)
+  "[Cyc] Returns the most-specific local genlInverses of PRED"
+  (with-optional-mt-relevance (mt)
+    (predicate-leaves-among (remove-if-not #'fort-p (genl-inverses pred nil tv)))))
+
+(defun max-spec-inverses (pred &optional mt tv)
+  "[Cyc] Returns the most-general specInverses of PRED"
+  (with-optional-mt-relevance (mt)
+    (predicate-roots-among (remove-if-not #'fort-p (spec-inverses pred nil tv)))))
+
+(defun genl-predicate-siblings (pred &optional mt tv)
+  "[Cyc] Returns the direct #$genlPreds of those predicates having direct spec-preds PRED"
+  (let ((result nil))
+    (dolist (spec (spec-predicates pred mt tv))
+      (when (fort-p spec)
+        (dolist (genl (genl-predicates spec mt tv))
+          (unless (eq genl pred) (pushnew genl result)))))
+    (nreverse result)))
+
+(defun spec-predicate-siblings (pred &optional mt tv)
+  "[Cyc] Returns the direct spec-preds of those collections having direct #$genlPreds PRED"
+  (let ((result nil))
+    (dolist (genl (genl-predicates pred mt tv))
+      (when (fort-p genl)
+        (dolist (spec (spec-predicates genl mt tv))
+          (unless (eq spec pred) (pushnew spec result)))))
+    (nreverse result)))
+
+(defun genl-inverse-siblings (pred &optional mt tv)
+  "[Cyc] Returns the direct #$genlInverse of those predicates having direct spec-inverses PRED"
+  (let ((result nil))
+    (dolist (spec (spec-inverses pred mt tv))
+      (when (fort-p spec)
+        (dolist (genl (genl-inverses spec mt tv))
+          (unless (eq genl pred) (pushnew genl result)))))
+    (nreverse result)))
+
+(defun spec-inverse-siblings (pred &optional mt tv)
+  "[Cyc] Returns the direct spec-inverses of those collections having direct #$genlInverse PRED"
+  (let ((result nil))
+    (dolist (genl (genl-inverses pred mt tv))
+      (when (fort-p genl)
+        (dolist (spec (spec-inverses genl mt tv))
+          (unless (eq spec pred) (pushnew spec result)))))
+    (nreverse result)))
+
+(defun map-all-genl-preds (pred fn &optional mt tv)
+  "[Cyc] Apply FN to each genlPred of PRED"
+  (mapc fn (all-genl-predicates pred mt tv))
+  nil)
+
+(defun map-all-spec-preds (pred fn &optional mt tv)
+  "[Cyc] Apply FN to each specPred of PRED"
+  (mapc fn (all-spec-predicates pred mt tv))
+  nil)
+
+(defun some-all-genl-preds (pred fn &optional mt tv)
+  "[Cyc] Apply FN to each genlPred of PRED until FN returns a non-nil result"
+  (some fn (all-genl-predicates pred mt tv)))
+
+(defun some-all-spec-preds (pred fn &optional mt tv)
+  "[Cyc] Apply FN to each specPred of PRED until FN returns a non-nil result"
+  (some fn (all-spec-predicates pred mt tv)))
+
+(defun some-all-genl-inverses (pred fn &optional mt tv)
+  "[Cyc] Apply FN to each genlInverse of PRED until FN returns a non-nil result"
+  (some fn (all-genl-inverses pred mt tv)))
+
+(defun union-all-genl-predicates (preds &optional mt tv)
+  "[Cyc] Returns all genl-predicates of each predicate in PREDS"
+  (remove-duplicates (loop for pred in preds append (all-genl-predicates pred mt tv))))
+
+(defun union-all-spec-predicates (preds &optional mt tv)
+  "[Cyc] Returns all spec-predicates of each predicate in PREDS"
+  (remove-duplicates (loop for pred in preds append (all-spec-predicates pred mt tv))))
+
+(defun union-all-genl-inverses (preds &optional mt tv)
+  "[Cyc] Returns all genl-inverses of each predicate in PREDS"
+  (remove-duplicates (loop for pred in preds append (all-genl-inverses pred mt tv))))
+
+(defun union-all-spec-inverses (preds &optional mt tv)
+  "[Cyc] Returns all spec-inverses of each predicate in PREDS"
+  (remove-duplicates (loop for pred in preds append (all-spec-inverses pred mt tv))))
+
+(defun min-ceiling-predicates (preds &optional candidates mt tv)
+  "[Cyc] Returns the most-specific common generalizations (ceilings) of PREDS"
+  (with-optional-mt-relevance (mt)
+    (let ((common (reduce #'intersection
+                          (mapcar (lambda (pred) (adjoin pred (all-genl-predicates pred nil tv))) preds))))
+      (when candidates (setf common (intersection common candidates)))
+      (predicate-leaves-among common))))
+
+(defun max-floor-predicates (preds &optional candidates mt tv)
+  "[Cyc] Returns the most-general common specializations (floors) of PREDS"
+  (with-optional-mt-relevance (mt)
+    (let ((common (reduce #'intersection
+                          (mapcar (lambda (pred) (adjoin pred (all-spec-predicates pred nil tv))) preds))))
+      (when candidates (setf common (intersection common candidates)))
+      (predicate-roots-among common))))
+
+(defun not-genl-predicates (pred &optional mt tv)
+  "[Cyc] Returns the local negated genlPreds of PRED"
+  (declare (ignore tv))
+  (asserted-false-values pred #$genlPreds 1 2 mt))
+
+(defun not-genl-inverses (pred &optional mt tv)
+  "[Cyc] Returns the local negated genlInverses of PRED"
+  (declare (ignore tv))
+  (asserted-false-values pred #$genlInverse 1 2 mt))
+
+(defun not-spec-predicates (pred &optional mt tv)
+  "[Cyc] Returns the negated specPreds of PRED"
+  (declare (ignore tv))
+  (asserted-false-values pred #$genlPreds 2 1 mt))
+
+(defun not-spec-inverses (pred &optional mt tv)
+  "[Cyc] Returns the negated specInverses of PRED"
+  (declare (ignore tv))
+  (asserted-false-values pred #$genlInverse 2 1 mt))
+
+(defun max-not-genl-predicates (pred &optional mt tv)
+  "[Cyc] Returns the most-general local negated genlPreds of PRED"
+  (predicate-roots-among (not-genl-predicates pred mt tv)))
+
+(defun max-not-genl-inverses (pred &optional mt tv)
+  "[Cyc] Returns the most-general local negated genlInverses of PRED"
+  (predicate-roots-among (not-genl-inverses pred mt tv)))
+
+(defun min-not-spec-predicates (pred &optional mt tv)
+  "[Cyc] Returns the most-specific negated specPreds of PRED"
+  (predicate-leaves-among (not-spec-predicates pred mt tv)))
+
+(defun min-not-spec-inverses (pred &optional mt tv)
+  "[Cyc] Returns the most-specific negated specInverses of PRED"
+  (predicate-leaves-among (not-spec-inverses pred mt tv)))
+
+(defun all-not-genl-predicates (pred &optional mt tv)
+  "[Cyc] Returns all negated genlPreds of predicate PRED"
+  (not-genl-predicates pred mt tv))
+
+(defun all-not-genl-inverses (pred &optional mt tv)
+  "[Cyc] Returns all negated genlInverses of predicate PRED"
+  (not-genl-inverses pred mt tv))
+
+(defun all-not-spec-predicates (pred &optional mt tv)
+  "[Cyc] Returns all negated specPreds of predicate PRED"
+  (not-spec-predicates pred mt tv))
+
+(defun all-not-spec-inverses (pred &optional mt tv)
+  "[Cyc] Returns all predicates having PRED as a negated genlInverse"
+  (not-spec-inverses pred mt tv))
+
+(defun not-genl-predicate? (spec not-genl &optional mt tv)
+  "[Cyc] Is NOT-GENL known to be not a genlPred of SPEC?"
+  (and (member not-genl (not-genl-predicates spec mt tv)) t))
+
+(defun not-genl-inverse? (spec not-genl &optional mt tv)
+  "[Cyc] Is NOT-GENL a negated genlInverse of SPEC?"
+  (and (member not-genl (not-genl-inverses spec mt tv)) t))
+
+(defun any-not-genl-predicate? (pred not-genls &optional mt tv)
+  "[Cyc] Is any predicate in NOT-GENLS not a genlPred of PRED?"
+  (and (some (lambda (not-genl) (not-genl-predicate? pred not-genl mt tv)) not-genls) t))
+
+(defun commutative-function? (function)
+  "[Cyc] Return T iff FUNCTION is a commutative function."
+  (and (isa-in-any-mt? function #$CommutativeRelation) t))
+
+(defun intersecting-predicates? (pred1 pred2 &optional mt)
+  "[Cyc] Does the extension of PRED1 include some tuple in the extension of PRED2?"
+  (with-optional-mt-relevance (mt)
+    (let ((tuples (mapcar (lambda (assertion) (rest (gaf-formula assertion)))
+                          (gather-predicate-extent-index pred1))))
+      (and (some (lambda (assertion)
+                   (member (rest (gaf-formula assertion)) tuples :test #'equal))
+                 (gather-predicate-extent-index pred2))
+           t))))
+
+(defun any-genl-mt? (spec genls &optional (mt-mt *mt-mt*) tv)
+  "[Cyc] (any-genl-mt? spec genls) is t iff (genl-mt? spec genl) for some genl in genls"
+  (and (some (lambda (genl) (genl-mt? spec genl mt-mt tv)) genls) t))
+
+;;; Why
+
+(defun why-genl-predicate? (spec genl &optional mt tv behavior)
+  "[Cyc] A justification of (genlPreds SPEC GENL)"
+  (declare (ignore behavior))
+  (when (genl-predicate? spec genl mt tv)
+    (list (make-genl-preds-support spec genl))))
+
+(defun why-genl-inverse? (pred genl-inverse &optional mt tv behavior)
+  "[Cyc] A justification of (genlInverse PRED GENL-INVERSE)"
+  (declare (ignore behavior))
+  (when (genl-inverse? pred genl-inverse mt tv)
+    (list (make-genl-inverse-support pred genl-inverse))))
+
+(defun why-not-genl? (spec genl &optional mt tv behavior)
+  "[Cyc] Justification of (not (genls SPEC GENL))"
+  (declare (ignore behavior))
+  (when (not-genl? spec genl mt tv)
+    (list (list (list #$not (list #$genls spec genl)) :true))))
+
+(defun why-not-isa? (term collection &optional mt tv behavior)
+  "[Cyc] Returns justification of (not (isa TERM COLLECTION))"
+  (declare (ignore tv behavior))
+  (when (member collection (asserted-false-values term #$isa 1 2 mt))
+    (list (list (list #$not (list #$isa term collection)) :true))))
+
+(defun why-not-genl-predicate? (spec genl &optional mt tv behavior)
+  "[Cyc] A justification of (not (genlPreds SPEC GENL))"
+  (declare (ignore behavior))
+  (when (not-genl-predicate? spec genl mt tv)
+    (list (list (list #$not (list #$genlPreds spec genl)) :true))))
+
+(defun why-not-genl-inverse? (spec genl &optional mt tv behavior)
+  "[Cyc] A justification of (not (genlInverse SPEC GENL)"
+  (declare (ignore behavior))
+  (when (not-genl-inverse? spec genl mt tv)
+    (list (list (list #$not (list #$genlInverse spec genl)) :true))))
+
+(defun why-collections-intersect? (c1 c2 &optional mt)
+  "A collection that is a spec of both, as (SENTENCE :TRUE) pairs, when they intersect."
+  (with-optional-mt-relevance (mt)
+    (let ((common (first (intersection (adjoin c1 (all-specs c1)) (adjoin c2 (all-specs c2))))))
+      (when common
+        (list (list (list #$genls common c1) :true)
+              (list (list #$genls common c2) :true))))))
+
+(defun why-not-assert-genls? (spec genl &optional mt)
+  "[Cyc] Justification of why asserting (genls SPEC GENL) is not consistent"
+  (with-optional-mt-relevance (mt)
+    (cond ((disjoint-with? spec genl)
+           (list (make-hl-support :disjointwith (list #$disjointWith spec genl))))
+          ((not-genl? spec genl)
+           (list (list (list #$not (list #$genls spec genl)) :true))))))
+
+;;; Argument types and definitions
+
+(defun argn-isa-of (collection argnum &optional mt)
+  "[Cyc] Returns the relations for which COLLECTION is a local isa constraint applied to argument ARGNUM."
+  (with-optional-mt-relevance (mt)
+    (let ((pred (nth (1- argnum) (list #$arg1Isa #$arg2Isa #$arg3Isa #$arg4Isa #$arg5Isa #$arg6Isa))))
+      (remove-duplicates
+       (append (and pred (pred-values collection pred 2 1))
+               (mapcar (lambda (assertion) (gaf-arg1 assertion))
+                       (remove-if-not (lambda (assertion) (eql argnum (gaf-arg2 assertion)))
+                                      (gather-gaf-arg-index collection 3 #$argIsa))))))))
+
+(defun argn-genl-of (collection argnum &optional mt)
+  "[Cyc] Returns a list of the predicates for which COLLECTION is a local genl constraint applied to the Nth argument."
+  (with-optional-mt-relevance (mt)
+    (let ((pred (nth (1- argnum) (list #$arg1Genl #$arg2Genl #$arg3Genl #$arg4Genl #$arg5Genl #$arg6Genl))))
+      (remove-duplicates
+       (append (and pred (pred-values collection pred 2 1))
+               (mapcar (lambda (assertion) (gaf-arg1 assertion))
+                       (remove-if-not (lambda (assertion) (eql argnum (gaf-arg2 assertion)))
+                                      (gather-gaf-arg-index collection 3 #$argGenl))))))))
+
+(defun min-argn-isa (relation n &optional mt)
+  "[Cyc] Returns a list of the most specific local isa-constraints applicable to argument N of RELATION."
+  (with-optional-mt-relevance (mt)
+    (minimal-collections (remove-if-not #'fort-p (argn-isa relation n)))))
+
+(defun min-argn-genl (relation n &optional mt)
+  "[Cyc] Return a list of the most specific local genl constraints applicable to the argument N of RELATION."
+  (with-optional-mt-relevance (mt)
+    (minimal-collections (remove-if-not #'fort-p (argn-genl relation n)))))
+
+(defun arg2-format (relation &optional mt)
+  (with-optional-mt-relevance (mt)
+    (pred-values relation #$arg2Format 1 2)))
+
+(defun inter-arg-isa1-2 (relation &optional mt)
+  "[Cyc] return a list of pairs of (<arg1-isa> <arg2-isa>) that are the #$interArgIsa1-2 constraints of RELATION"
+  (with-optional-mt-relevance (mt)
+    (mapcar (lambda (assertion) (list (gaf-arg2 assertion) (gaf-arg3 assertion)))
+            (gather-gaf-arg-index relation 1 #$interArgIsa1-2))))
+
+(defun result-quoted-isa (functor &optional mt)
+  "[Cyc] return the collections that include as quoted instances the results of non-predicate function constant FUNCTOR."
+  (when (fort-p functor)
+    (pred-values-in-relevant-mts functor #$resultQuotedIsa mt)))
+
+(defun evaluation-result-quoted-isa (functor &optional mt)
+  "[Cyc] return the collections that include as quoted instances the evaluation results of non-predicate function constant FUNCTOR."
+  (when (fort-p functor)
+    (pred-values-in-relevant-mts functor #$evaluationResultQuotedIsa mt)))
+
+(defun defn-names (col pred mt)
+  (with-optional-mt-relevance (mt)
+    (mapcar (lambda (value) (if (and (consp value) (eq (first value) #$SubLQuoteFn)) (second value) value))
+            (pred-values col pred 1 2))))
+
+(defun defining-defns (col &optional mt)
+  "[Cyc] Return a list of the local defining (necessary and sufficient definitions) of collection COL."
+  (defn-names col #$defnIff mt))
+
+(defun necessary-defns (col &optional mt)
+  "[Cyc] Return a list of the local necessary definitions of collection COL."
+  (defn-names col #$defnNecessary mt))
+
+(defun sufficient-defns (col &optional mt)
+  "[Cyc] Return a list of the local sufficient definitions of collection COL."
+  (defn-names col #$defnSufficient mt))
+
+(defun all-sufficient-defns (col &optional mt)
+  "[Cyc] Return a list of all sufficient definitions of collection COL."
+  (with-optional-mt-relevance (mt)
+    (remove-duplicates
+     (loop for spec in (adjoin col (all-specs col))
+           when (fort-p spec)
+             append (append (defn-names spec #$defnSufficient nil)
+                            (defn-names spec #$defnIff nil))))))

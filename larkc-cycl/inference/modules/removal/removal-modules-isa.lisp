@@ -83,8 +83,10 @@ and permission notice:
   (declare (ignore bindable-vars strategic-context))
   (let ((col (atomic-sentence-arg2 asent)))
     (cond ((and (cycl-nat-p col)
-                ;; Likely checks if collection is a reifiable NAT -- evidence: parallel to genls module pattern.
-                (missing-larkc 32825))
+                ;; [Clyc] was (missing-larkc 32825). ASSUMPTION: the test is
+                ;; for a function term that is not reified, which has no
+                ;; instances to list. A NART is treated as any collection.
+                (not (nart-p col)))
            :preferred)
           ((collection-p col)
            (completeness-to-preference-level

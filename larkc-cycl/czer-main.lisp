@@ -1575,9 +1575,8 @@ Also finds the nart version of a non-atomic mt before returning it, if one exist
     ((funcall var-p object) 3)
     ((nart-p object)
      (+ 5 (/ (el-complexity-score
-              ;; missing-larkc 10403: nart-formula or nart-hl-formula;
-              ;; converts NART to its formula for complexity scoring
-              (missing-larkc 10403)
+              ;; [Clyc] was (missing-larkc 10403): the formula of the NART
+              (nart-hl-formula object)
               var-p factor)
              2)))
     ((stringp object)

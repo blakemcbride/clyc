@@ -952,7 +952,12 @@ c) if DIRECTION is non-nil, then DIRECTION must be its direction."
               (*mt* term))
           (map-mt-contents #'gather-assertions (hlmt-monad-mt term))
           *mapping-answer*))
-      (missing-larkc 12735)))
+      ;; [Clyc] was (missing-larkc 12735): a fully indexed term keeps the
+      ;; assertions of its microtheory under the one key :ist.
+      (let ((result nil))
+        (do-final-index-from-spec (assertion (mt-final-index-spec term))
+          (push assertion result))
+        result)))
 
 (defun gather-other-index (term)
   "[Cyc] Return a list of other assertions mentioning TERM but not indexed in any other more useful manner."

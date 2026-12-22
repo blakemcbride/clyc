@@ -366,10 +366,34 @@ plain accessors a client program calls, such as `(comment #$Dog)`,
 `(constant-complete "PlanetM")`. 91 are the same; `why-genl?` gives the direct
 link where the server gives a chain of two.
 
+`forms-test.sh api2` does the same for 140 calls of the less common API
+functions (`api2-forms.txt`): tests over sets of collections
+(`all-genls-among`, `any-genl?`, `union-all-specs`, `min-col`), predicate
+hierarchies (`spec-predicates`, `genl-predicate-roots`,
+`min-ceiling-predicates`), lookups in named microtheories
+(`pred-values-in-mt`, `pred-u-v-holds-in-mts`, `pred-refs-in-mt`), the
+hierarchy of any transitive predicate (`gt-all-superiors`, `gt-roots`,
+`gt-min-ceilings`, `gt-why-superior?`), assertions, constant names
+(`kb-n-constants-after`, `constant-postfix`) and the older query forms
+(`query-variable`, `query-template`, `ask-template`). All 140 are the same.
+These functions are in `api-functions2-clyc.lisp` and
+`api-functions3-clyc.lisp`, written from their docstrings. A few calls were
+left out of the set because the server's own answer is useless:
+`all-spec-any?` and `isa-siblings` return NIL for everything, `instances?`
+signals an error, and the `fi-` functions only queue their work when typed at
+the server's prompt. Of the 1,443 functions registered in the API tables, 321
+still have no definition.
+
 **Step tests** create terms, assert, ask and remove, and print a line for each
 step. `steps-test.sh NAME` runs `NAME-clyc.lisp` and compares its lines with
 `NAME-server.out`. The newer ones (`preds`, `terms`, `forward`) are made from
-a single `NAME-steps.txt`, which is the place to add a step.
+a single `NAME-steps.txt`, which is the place to add a step. `edit` covers
+`cyc-find-or-create`, `cyc-rename` (a name that is taken gets a dash and a
+number, as on the server), `cyc-merge` and `uniquify-constant-name`: 8 of 8
+lines the same. `cyc-edit`, `fi-edit`, `fi-blast` and
+`cyc-remove-all-arguments` are checked by Clyc alone (the `EDIT` line of
+`edit-clyc.lisp`), because the server's `cyc-edit` returns NIL and changes
+nothing. A rename is written to the journal as `(:rename "Old" "New")`.
 
 | Name | What it covers | Same as the server |
 | --- | --- | --- |

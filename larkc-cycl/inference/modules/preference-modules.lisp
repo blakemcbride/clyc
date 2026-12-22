@@ -114,7 +114,10 @@ and permission notice:
         (dolist (prefmod relevant-modules)
           (when disallowed?
             (return))
-          (let ((preference-level (preference-module-compute-preference-level prefmod asent bindable-vars strategic-context)))
+          ;; [Clyc] a preference function that reaches stripped code gives no
+          ;; opinion (and is counted) where it used to fail the whole query.
+          (let ((preference-level (with-stripped-code-skipped ((preference-module-name prefmod))
+                                    (preference-module-compute-preference-level prefmod asent bindable-vars strategic-context))))
             (when preference-level
               (when (preference-level-< preference-level min-preference-level)
                 (setf min-preference-level preference-level)

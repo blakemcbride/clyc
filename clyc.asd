@@ -569,6 +569,8 @@ and permission notice:
                                      (:file "world")
                                      ;; [Clyc] new file: Cyc API accessors that had no body
                                      (:file "api-functions-clyc")
+                                     (:file "api-functions2-clyc")
+                                     (:file "api-functions3-clyc")
                                      ;; [Clyc] new file: English for terms and sentences
                                      (:file "paraphrase")
                                      ;; [Clyc] new file: the KB browser over HTTP
