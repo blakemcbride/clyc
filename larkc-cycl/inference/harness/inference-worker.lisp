@@ -482,8 +482,9 @@ and permission notice:
           (join-tactic-lookahead-problems logical-tactic)
         (let ((first-completeness (problem-generalized-removal-completeness first-problem strategic-context))
               (second-completeness (problem-generalized-removal-completeness second-problem strategic-context)))
-          ;; Likely combines the two completeness values
-          (missing-larkc 36504)))
+          ;; [Clyc] stripped (36504). RECONSTRUCTED: a join is no more complete
+          ;; than the less complete of its two sides.
+          (min2-completeness first-completeness second-completeness)))
       (problem-generalized-removal-completeness
        (logical-tactic-lookahead-problem logical-tactic)
        strategic-context)))

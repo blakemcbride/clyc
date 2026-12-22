@@ -243,7 +243,9 @@ gaf formulas are expanded into CNFs."
 and update the GAF flag. Assumes that NEW-FORMULA-DATA is either a CNF clause,
 a gaf formula, a clause-struc, or NIL."
   (cond
-    ((clause-struc-p new-formula-data) (missing-larkc 32000))
+    ((clause-struc-p new-formula-data)
+     (reset-assertion-formula-data assertion new-formula-data)
+     (set-assertion-gaf-p assertion (determine-cnf-gaf-p (clause-struc-cnf new-formula-data))))
     ((not new-formula-data) (annihilate-assertion-formula-data assertion))
     ((cnf-p new-formula-data) (reset-assertion-cnf assertion new-formula-data))
     ((el-formula-p new-formula-data) (reset-assertion-gaf-formula assertion new-formula-data))
@@ -578,15 +580,22 @@ using the bit in the flags.")
 (defun connect-assertion-formula-data (assertion formula-data-hook)
   (let ((formula-data formula-data-hook))
     (cond
+      ;; [Clyc] The clause-struc calls in this function, in
+      ;; UPDATE-ASSERTION-FORMULA-DATA and in DISCONNECT-ASSERTION-FORMULA-DATA
+      ;; were stripped (11315, 11343, 11316, 11317, 32001, 32000, 11355), so a
+      ;; sentence could not be asserted in a second microtheory. RECONSTRUCTED:
+      ;; assertions with the same clause share one clause-struc, which holds
+      ;; the clause and the assertions that use it. The first sharing makes
+      ;; the struc; when only one assertion is left it gets the clause back.
       ((clause-struc-p formula-data-hook)
-       (missing-larkc 11315))
+       (push assertion (cls-assertions formula-data-hook)))
       ((assertion-p formula-data-hook)
        (let* ((cnf (assertion-cnf formula-data-hook))
-              (new-clause-struc (missing-larkc 11343)))
-         (missing-larkc 11316)
-         (missing-larkc 11317)
+              (new-clause-struc (make-clause-struc-shell cnf)))
+         (push formula-data-hook (cls-assertions new-clause-struc))
+         (reset-assertion-formula-data formula-data-hook new-clause-struc)
          (setf formula-data new-clause-struc)
-         (missing-larkc 32001)))
+         (push assertion (cls-assertions new-clause-struc))))
       ((cnf-p formula-data-hook))
       ((el-formula-p formula-data-hook))
       (t (error "Unexpected formula data hook: ~S" formula-data-hook)
@@ -611,8 +620,16 @@ using the bit in the flags.")
   assertion)
 
 (defun disconnect-assertion-formula-data (assertion)
-  (when (assertion-clause-struc assertion)
-    (missing-larkc 11355))
+  (let ((clause-struc (assertion-clause-struc assertion)))
+    (when clause-struc
+      (setf (cls-assertions clause-struc)
+            (delete assertion (cls-assertions clause-struc)))
+      (let ((remaining (cls-assertions clause-struc)))
+        (when (null (cdr remaining))
+          (when remaining
+            (reset-assertion-cnf (first remaining) (clause-struc-cnf clause-struc)))
+          (when (cls-id clause-struc)
+            (id-index-remove *clause-struc-from-id* (cls-id clause-struc)))))))
   (annihilate-assertion-formula-data assertion)
   assertion)
 

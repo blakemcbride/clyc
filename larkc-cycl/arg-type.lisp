@@ -295,13 +295,27 @@ an instance of every applicable arg-type."
                    (*relevant-mts* (update-inference-mt-relevance-mt-list mt))
                    (*at-arg-type* :weak-fort))
               (when (not isa-ok?)
-                (if (or admit-consistent-nart?
-                        (asserted-isa? arg mt))
-                    (setf isa-ok? (arg-test-ok? reln arg argnum :not-isa-disjoint))
+                (cond
+                  ((or admit-consistent-nart?
+                       (asserted-isa? arg mt))
+                   (setf isa-ok? (arg-test-ok? reln arg argnum :not-isa-disjoint)))
+                  ;; [Clyc] Not in the port. A term with no #$isa visible in
+                  ;; the microtheory fell to the strict test below and was
+                  ;; refused. The server, which checks leniently, accepts it:
+                  ;; with nothing known of the term, nothing can be shown
+                  ;; disjoint with the required type. Seen for a constant
+                  ;; with no #$isa at all and for one typed only in a more
+                  ;; specific microtheory.
+                  ;; A function term is left to the test below: it has the
+                  ;; result types of its function, and the server refuses one
+                  ;; whose result type is disjoint with the type required.
+                  ((and (wff-lenient?) (constant-p arg))
+                   (setf isa-ok? t))
+                  (t
                     (let ((*at-check-arg-quoted-isa?* nil)
                           (*at-check-arg-genls?* nil)
                           (*at-check-arg-format?* nil))
-                      (setf isa-ok? (opaque-arg-types-ok? reln arg argnum mt)))))
+                      (setf isa-ok? (opaque-arg-types-ok? reln arg argnum mt))))))
               (when (not (at-finished? (not isa-ok?)))
                 (when (not quoted-isa-ok?)
                   (if (or admit-consistent-nart?

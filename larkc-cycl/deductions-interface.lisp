@@ -61,8 +61,13 @@ Hook up the indexing for the new deduction."
          (remove-assertion-argument deduction-assertion deduction)))
       ((hl-support-p deduction-assertion)
        (let ((kb-hl-support (find-kb-hl-support deduction-assertion)))
-         (when kb-hl-support
-           (missing-larkc 11044)))))
+         ;; [Clyc] stripped (11044). RECONSTRUCTED: this deduction is what
+         ;; justified the stored support, so the support goes too, with
+         ;; whatever rests on it.
+         (when (and kb-hl-support (kb-hl-support-id kb-hl-support))
+           (let ((content (kb-hl-support-content kb-hl-support)))
+             (when (and content (eq deduction (kb-hl-support-content-get-argument content)))
+               (remove-unjustified-kb-hl-support kb-hl-support)))))))
     (kb-remove-deduction-internal deduction)))
 
 ;; Reusing helper macro from assertions-interface

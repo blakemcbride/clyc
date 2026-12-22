@@ -88,7 +88,9 @@ What works, each checked against the server:
   `#$genlPreds`, `#$genlInverse`, `#$nearestIsa`, `#$nearestGenls`,
   `#$quotedIsa`.
 - Function terms: a closed one is looked up or, as on the server, given a NART.
-- Rules, with `:max-transformation-depth` 1 or more.
+- Rules, with `:max-transformation-depth` 1 or more, including a rule whose
+  body needs further rules for more than one of its parts.
+- The same sentence asserted in more than one microtheory.
 - Negation of an ordinary predicate: `(#$not (P a b))` holds when a predicate
   linked to P by `#$negationPreds` or `#$negationInverse` is known of a and b.
 - Transitive and reflexive predicates such as `#$superTaxons` and
@@ -349,6 +351,8 @@ one for each side, that run the same steps:
 | `nart-clyc.lisp` | `nart-server.subl` | new function terms | 9 of 10 lines |
 | `hooks-clyc.lisp` | `hooks-server.subl` | predicates that update the taxonomy | all 6 lines |
 | `preds-clyc.lisp` | `preds-server.subl` | new predicates: argument types, arity, transitive, symmetric, spec-pred, inverse, negation, inter-argument types, variable arity, `#$transitiveViaArgInverse`, `#$relationAllInstance` | all 18 lines |
+| `terms-clyc.lisp` | `terms-server.subl` | new collections, microtheories, rules at depth 1 and 2, a forward rule and its withdrawal, numbers, a function, quantifiers | 15 of 17 lines |
+| `forward-clyc.lisp` | `forward-server.subl` | a forward rule fired through `#$genlPreds`, and what happens when the link is unasserted | all 6 lines |
 | `evaluate-queries.txt` | `evaluate-server.txt` | 250 evaluations: numbers, quantities, dates, strings, lists, sets | 246 |
 | `modules-queries.txt` | `modules-server.txt` | 160 queries on predicates about terms, formulas and assertions, transitive predicates and spec-predicate lookups | 157 |
 | `lookup-queries.txt` | `lookup-server.txt` | 181 queries: one asserted fact from each of 92 binary predicates, asked with each argument open | 181 |
@@ -369,6 +373,11 @@ server's answer is nonsense, such as `(#$Radian NaN NaN)` for the arc sine of
 nothing and Clyc what is asserted, and `(#$subsetOf #$GasGiant #$Planet)`,
 which Clyc finds true because `#$genls` is a spec-pred of `#$subsetOf` and the
 server does not.
+
+The two lines of `terms` that differ are assertion counts: Clyc derives four
+assertions the server does not (`#$arg1SometimesIsa` and `#$argSometimesIsa`
+for the two argument places of a new predicate, by a forward rule reached
+through `#$genlPreds`).
 
 Run a Clyc file with `tools/run-forms.sh tools/tests/queries-clyc.lisp`, which
 rebuilds, loads the KB and evaluates the file. Run the server side with

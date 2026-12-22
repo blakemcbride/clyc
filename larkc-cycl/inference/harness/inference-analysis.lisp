@@ -399,7 +399,15 @@ and permission notice:
 ;; (defun historically-connected-rules (rule) ...) -- active declareFunction, no body
 ;; (defun rule-historical-connectedness-ratio (rule) ...) -- active declareFunction, no body
 ;; (defun rule-historical-connectedness-percentage (rule) ...) -- active declareFunction, no body
-;; (defun note-rules-historically-connected (rule1 rule2) ...) -- active declareFunction, no body
+;; [Clyc] The body was stripped, with the rest of the record of which rules
+;; have been used together. RECONSTRUCTED as a plain table from a rule to the
+;; rules it has answered with; nothing reads it yet (the heuristic that would,
+;; STRATEGIC-HEURISTIC-RULE-HISTORICAL-CONNECTEDNESS, is stripped too).
+(defglobal *rule-historical-connectivity* (make-hash-table :test #'eq))
+
+(defun note-rules-historically-connected (rule1 rule2)
+  (pushnew rule2 (gethash rule1 *rule-historical-connectivity*))
+  nil)
 
 (defun note-inference-answer-proof-rules (rules)
   "[Cyc] Notes that the rules in RULE-SET-CONTENTS have been successfully used together in an inference answer proof."
@@ -407,8 +415,7 @@ and permission notice:
     (dolist (rule rules)
       (dolist (connected-rule rules)
         (unless (eq rule connected-rule)
-          ;; Likely calls note-rules-historically-connected to record the edge in the connectivity graph.
-          (missing-larkc 32992))))
+          (note-rules-historically-connected rule connected-rule))))
     t))
 
 ;; (defun show-transformation-rule-historical-connectivity-graph (&optional stream) ...) -- active declareFunction, no body

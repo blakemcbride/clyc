@@ -44,8 +44,8 @@ and permission notice:
 
 (defmethod sxhash ((object clause-struc))
   (declare (ignore object))
-  ;; TODO - simple ID accessor?  why is this missing-larkc?  reconstructable
-  (missing-larkc 11340))
+  ;; [Clyc] stripped (11340). RECONSTRUCTED: the id.
+  (or (cls-id object) 0))
 
 (deflexical *clause-struc-free-list* nil
     "[Cyc] Free list for CLAUSE-STRUC objects.")
@@ -92,8 +92,9 @@ and permission notice:
   (lookup-clause-struc id))
 
 (defun make-clause-struc-shell (cnf &optional id)
+  ;; [Clyc] stripped (11351). RECONSTRUCTED: with no id given, take the next.
   (unless id
-    (missing-larkc 11351))
+    (setf id (id-index-reserve *clause-struc-from-id*)))
   (let ((clause-struc (get-clause-struc)))
     (register-clause-struc-id clause-struc id)
     (setf (cls-cnf clause-struc) cnf)
@@ -133,7 +134,7 @@ and permission notice:
   (let ((next-id (1+ (or max-clause-struc-id
                          (let ((max -1))
                            (do-id-index (id clause-struc (clause-struc-table))
-                             (setf max (max max (missing-larkc 11338))))
+                             (setf max (max max (or (cls-id clause-struc) -1)))) ; [Clyc] was stripped (11338)
                            max)))))
     (set-id-index-next-id *clause-struc-from-id* next-id)
     next-id))

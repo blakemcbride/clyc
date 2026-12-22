@@ -172,11 +172,31 @@
 ;;; its own. Only an atomic sentence is handled, through REMOVAL-ASK.
 
 (defun removal-recursive-ask (sentence mt)
-  "A list of (BINDINGS SUPPORTS) for the atomic SENTENCE asked in MT."
-  (when (and (el-formula-p sentence)
-             (fort-p (formula-arg0 sentence))
-             (predicate? (formula-arg0 sentence)))
-    (ignore-errors (removal-ask sentence mt))))
+  "A list of (BINDINGS SUPPORTS) for the atomic SENTENCE asked in MT. A
+sentence of the form (#$thereExists VAR SENTENCE) is asked as its body, any
+answer for which shows that something exists; the quantified variables are
+replaced by variables of the inference for the asking and their bindings are
+left out of the result."
+  (let ((quantified nil))
+    (loop while (and (el-formula-p sentence)
+                     (eq (formula-arg0 sentence) #$thereExists)
+                     (= 3 (length sentence)))
+          do (push (second sentence) quantified)
+             (setf sentence (third sentence)))
+    (when (and (el-formula-p sentence)
+               (fort-p (formula-arg0 sentence))
+               (predicate? (formula-arg0 sentence)))
+      (let* ((fresh (loop for variable in quantified
+                          for id from 90
+                          collect (cons variable (find-variable-by-id id))))
+             (sentence (sublis fresh sentence))
+             (fresh-variables (mapcar #'cdr fresh)))
+        (mapcar (lambda (result)
+                  (destructuring-bind (v-bindings supports) result
+                    (list (remove-if (lambda (binding) (member (car binding) fresh-variables))
+                                     v-bindings)
+                          supports)))
+                (ignore-errors (removal-ask sentence mt)))))))
 
 (defun removal-known-sentence-expand (asent &optional sense)
   (declare (ignore sense))

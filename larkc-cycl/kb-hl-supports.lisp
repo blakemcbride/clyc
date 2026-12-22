@@ -435,6 +435,28 @@ and permission notice:
       (free-kb-hl-support-content content)))
   (clear-kb-hl-support-id-tables))
 
+;; [Clyc] NEW, for KB-REMOVE-DEDUCTION: the deduction that justified
+;; KB-HL-SUPPORT is being removed. The support is taken out of the index while
+;; its sentence can still be read from that deduction; then the deduction is
+;; detached, so that destroying the support does not remove it a second time;
+;; then everything resting on the support is removed, and the support itself.
+(defun remove-unjustified-kb-hl-support (kb-hl-support)
+  (let ((id (kb-hl-support-id kb-hl-support))
+        (content (kb-hl-support-content kb-hl-support))
+        (dependents nil))
+    (unindex-kb-hl-support kb-hl-support)
+    (kb-hl-support-content-set-argument content nil)
+    (do-set (deduction (do-kb-hl-support-dependents-helper kb-hl-support))
+      (push deduction dependents))
+    (dolist (deduction dependents)
+      (when (valid-deduction? deduction)
+        (tms-remove-argument deduction (deduction-assertion deduction))))
+    (when (kb-hl-support-id kb-hl-support)
+      (remove-kb-hl-support kb-hl-support)
+      (deregister-kb-hl-support-id id)
+      (deregister-kb-hl-support-content id)))
+  nil)
+
 (defparameter *unreify-kb-hl-supports?* nil)
 
 (defun possibly-unreify-kb-hl-supports (justification)
@@ -453,12 +475,19 @@ and permission notice:
       (when (kb-hl-support-id kb-hl-support)
         (missing-larkc 11060)))))
 
+;; [Clyc] The body of the loop was stripped (12446). RECONSTRUCTED: a stored
+;; support that is going away takes with it every deduction that rests on it,
+;; each removed as an argument of what it concludes. The deductions are
+;; listed first because removing one edits the set being walked.
 (defun tms-remove-kb-hl-support (kb-hl-support)
-  (do-set (deduction (do-kb-hl-support-dependents-helper kb-hl-support))
-    (missing-larkc 12446)
-    ;; can't declare ignore as this &body isn't at the top of the scope.  Could add another field to do-set for declarations, though.
-    deduction)
-  (destroy-kb-hl-support kb-hl-support))
+  (let ((dependents nil))
+    (do-set (deduction (do-kb-hl-support-dependents-helper kb-hl-support))
+      (push deduction dependents))
+    (dolist (deduction dependents)
+      (when (valid-deduction? deduction)
+        (tms-remove-argument deduction (deduction-assertion deduction)))))
+  (when (kb-hl-support-id kb-hl-support)
+    (destroy-kb-hl-support kb-hl-support)))
 
 (defun create-sample-invalid-kb-hl-support ()
   "[Cyc] Create a sample invalid KB HL support."

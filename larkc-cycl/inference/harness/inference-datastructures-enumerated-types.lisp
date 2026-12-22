@@ -950,7 +950,10 @@ and permission notice:
   (completeness-< completeness2 completeness1))
 
 ;; (defun min-completeness (completenesses) ...) -- active declareFunction, no body
-;; (defun min2-completeness (completeness1 completeness2) ...) -- active declareFunction, no body
+;; [Clyc] The body was stripped. RECONSTRUCTED from its name.
+(defun min2-completeness (completeness1 completeness2)
+  "The less complete of the two."
+  (if (completeness-< completeness1 completeness2) completeness1 completeness2))
 ;; (defun max-completeness (completenesses) ...) -- active declareFunction, no body
 ;; (defun max2-completeness (completeness1 completeness2) ...) -- active declareFunction, no body
 
