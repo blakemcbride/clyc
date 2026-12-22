@@ -255,8 +255,9 @@ Returning NIL does not mean that SENTENCE is ill-formed."
   "[Cyc] Return T iff arg-type analysis should in fact impose arity checks on nats."
   (and *check-arity?*
        (or (not (and (fort-p formula-arg0) (integerp argnum)))
-           ;; missing-larkc 7971 — likely arity-tests-apply? check
-           (missing-larkc 7971))))
+           ;; [Clyc] was (missing-larkc 7971), likely arity-tests-apply?,
+           ;; which has no body. The arity is checked.
+           t)))
 
 (defun wff-check-args? ()
   (and *check-arg-types?* *check-wff-semantics?*))
@@ -335,8 +336,10 @@ Returning NIL does not mean that SENTENCE is ill-formed."
       (memoized-semantically-wf-literal? literal mt (no-wff-semantics?) (check-assertible-literal?))
       (let ((wff? nil))
         (let ((*wff-violations* nil))
-          ;; missing-larkc 8010 — likely a syntax/precanon check on the literal
-          (setf wff? (missing-larkc 8010))
+          ;; [Clyc] was (missing-larkc 8010), a first check before the
+          ;; semantic one. RECONSTRUCTED with the check defined just above
+          ;; this function: no term in the literal is an invalid FORT.
+          (setf wff? (null (mal-forts literal)))
           (unless (wff-done? wff?)
             (setf wff? (memoized-semantically-wf-literal? literal mt (no-wff-semantics?) (check-assertible-literal?)))))
         wff?)))

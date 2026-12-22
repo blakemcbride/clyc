@@ -370,3 +370,64 @@ literal characters."
                ((= 3 (length words))
                 (list (number (third words)) (date-month-named (first words)) (number (second words))))
                (t (throw-unevaluatable)))))))))
+
+;;; Microtheories with a time dimension, such as
+;;;   (#$MtSpace #$PeopleDataMt (#$MtTimeDimFn (#$TimeIntervalInclusiveFn (#$YearFn 2003) #$Now)))
+;;; [Clyc] NEW. About 14,000 assertions of the OpenCyc KB are in such
+;;; microtheories. The rule below is the one the server can be seen to follow:
+;;; a fact with a time is seen from every-microtheory contexts, and from a
+;;; microtheory that has a time of its own lying inside the fact's; it is not
+;;; seen from the plain microtheory, even when its time runs to #$Now. A fact
+;;; with no time is seen from a time-qualified microtheory as from the plain one.
+
+(defun hlmt-parts (mt)
+  "Two values: the microtheory proper of MT, and the time its time dimension
+gives, or NIL."
+  (if (and (consp mt) (eq (first mt) #$MtSpace) (listp (cdr (last mt))))
+      (let ((monad nil) (time nil))
+        (dolist (part (rest mt))
+          (cond ((and (consp part)
+                      (member (first part) (list #$MtTimeDimFn #$MtTimeWithGranularityDimFn)))
+                 (setf time (second part)))
+                ((null monad) (setf monad part))))
+        (values (or monad mt) time))
+      (values mt nil)))
+
+(defun time-term-seconds (term)
+  "Two values, the first and the last second of the time TERM stands for, or
+NIL when it is not a date, an interval of dates or #$Now."
+  (let ((term (nart-expand term)))
+    (cond ((eq term #$Now)
+           (multiple-value-bind (second minute hour day month year) (decode-universal-time (get-universal-time) 0)
+             (let ((now (date-seconds (list year month day hour minute second))))
+               (values now now))))
+          ((and (consp term) (eq (first term) #$TimeIntervalInclusiveFn) (= 3 (length term)))
+           (let ((start (time-term-seconds (second term))))
+             (multiple-value-bind (end-start end-end) (time-term-seconds (third term))
+               (declare (ignore end-start))
+               (and start end-end (values start end-end)))))
+          (t
+           (let ((date (catch :unevaluatable (parse-date term))))
+             (and (consp date)
+                  (values (date-seconds date) (1- (date-end-seconds date)))))))))
+
+(defun time-term-within? (inner outer)
+  "Whether the time INNER lies wholly inside the time OUTER."
+  (multiple-value-bind (inner-start inner-end) (time-term-seconds inner)
+    (multiple-value-bind (outer-start outer-end) (time-term-seconds outer)
+      (and inner-start inner-end outer-start outer-end
+           (>= inner-start outer-start)
+           (<= inner-end outer-end)))))
+
+(defun relevant-time-qualified-mt? (query-mt assertion-mt)
+  "Whether what is asserted in ASSERTION-MT is seen from QUERY-MT, when at
+least one of the two has dimensions."
+  (multiple-value-bind (query-monad query-time) (hlmt-parts query-mt)
+    (multiple-value-bind (assertion-monad assertion-time) (hlmt-parts assertion-mt)
+      (and (or (equal query-monad assertion-monad)
+               (and (fort-p query-monad) (fort-p assertion-monad)
+                    (relevant-monad-mt-is-genl-mt query-monad assertion-monad)))
+           (or (null assertion-time)
+               (and query-time
+                    (or (equal query-time assertion-time)
+                        (time-term-within? query-time assertion-time))))))))

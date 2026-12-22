@@ -143,6 +143,33 @@ The taxonomy can also be asked directly, which is faster than a query:
 `(all-genls col mt)`, `(all-specs col mt)`, `(all-instances col mt)`,
 `(genl-mt? spec genl)`, `(disjoint-with? c1 c2 mt)`.
 
+### Microtheories with a time
+
+About 14,000 facts of the KB are in a microtheory with a time attached, for
+example that Abraham Lincoln was a `#$MaleHuman` from 1809 to 1865:
+
+```lisp
+(#$MtSpace #$HistoricalPeopleDataMt
+           (#$MtTimeWithGranularityDimFn
+            (#$TimeIntervalInclusiveFn (#$DayFn 12 (#$MonthFn #$February (#$YearFn 1809)))
+                                       (#$DayFn 14 (#$MonthFn #$April (#$YearFn 1865))))
+            #$TimePoint))
+```
+
+Such a fact is found when you ask in `#$EverythingPSC` or `#$InferencePSC`,
+and when you ask in a microtheory with a time of its own that lies inside
+the fact's:
+
+```lisp
+(new-cyc-query '(#$isa #$AbrahamLincoln #$MaleHuman)
+               '(#$MtSpace #$HistoricalPeopleDataMt (#$MtTimeDimFn (#$YearFn 1850))))  ; true
+```
+
+It is not found from the plain microtheory `#$HistoricalPeopleDataMt`, nor
+with `(#$YearFn 1950)`. A fact whose time runs to `#$Now` is the same: it
+needs a time in the question. This is how the server behaves
+(`forms-test.sh timemt`, 28 of 28). You can assert in such a microtheory too.
+
 ### Supposing
 
 A sentence that begins with `#$forAll`, and an `#$implies` with nothing open
@@ -458,6 +485,13 @@ canonicalizer or truth maintenance.
 `tools/tests/refind.sh` changes nothing: it takes every 97th assertion of
 the KB, about 19,500, and looks each up by its own formula in its own
 microtheory. All but 12 are found.
+
+`tools/tests/clone.sh` copies about sixty terms of many kinds: it makes a
+new constant, asserts of it every fact asserted of the original, and then
+kills it. 792 of 809 facts are accepted, none fails, and every copy is
+removed without trace. The 17 refused are facts that use the copy as a
+collection or inside a function term before the fact that makes that well
+formed has been asserted.
 
 `tools/tests/rules-sweep.sh` takes every fourth rule of the KB, finds one
 case in which its antecedent holds, and asks the consequent for that case

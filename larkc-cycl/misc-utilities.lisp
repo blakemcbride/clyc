@@ -105,7 +105,9 @@ and permission notice:
 
 (defun system-code-hl-initializations ()
   "[Cyc] System code initializations that have to do with HL level reasoning."
-  (disable-hlmts)
+  ;; [Clyc] LarKC called (disable-hlmts) here. The OpenCyc 4.0 KB has about
+  ;; 14,000 assertions in microtheories with a time dimension, so support
+  ;; for them stays on; see HLMT-P-TIME in hlmt.lisp.
   (initialize-sbhl-modules)
   t)
 

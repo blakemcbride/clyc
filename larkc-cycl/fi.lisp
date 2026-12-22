@@ -245,7 +245,8 @@ NIL means that the current second is to be used.")
                 (null existing-by-id))
            ;; missing-larkc 31585 likely calls unique-name-wrt-case to generate
            ;; a new name that avoids the clash
-           (let ((new-name (missing-larkc 31585)))
+           ;; [Clyc] was (missing-larkc 31585)
+           (let ((new-name (uniquify-constant-name name)))
              (setf ans (create-constant new-name external-id))
              (setf *fi-last-constant* ans)
              (signal-fi-warning (list :name-clash "NAME clash for ~S ; renaming to ~S" name new-name)))))))

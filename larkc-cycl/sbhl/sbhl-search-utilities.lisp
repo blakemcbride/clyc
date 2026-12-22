@@ -600,7 +600,10 @@ and subsequently marking them. Applies sbhl-mapping-function."
                                           (list node link-node-2)))))))))))))))))
             ((cnat-p nd)
              ;; NAUT branch — generating functions
-             (dolist (generating-fn (missing-larkc 2709))
+             ;; [Clyc] was (missing-larkc 2709), the functions that give the
+             ;; links of a function term that is not reified. None are
+             ;; known here, so such a term has no links of its own.
+             (dolist (generating-fn nil)
                (unless *sbhl-finished?*
                  (let ((*sbhl-link-generator* generating-fn))
                    (let ((link-nodes (funcall generating-fn nd)))

@@ -111,6 +111,15 @@ NOTE: Returns true iff OBJECT actually is an HLMT."
       (hlmt-p-time object)
       (hlmt-p-no-time object)))
 
+;; [Clyc] Called above and never defined. RECONSTRUCTED: a microtheory
+;; constant or reified term, or a closed microtheory expression.
+(defun hlmt-p-time (object)
+  (or (valid-fort? object)
+      (and (consp object)
+           (hlmt-naut-p object)
+           (closed? object)
+           t)))
+
 (defun hlmt-p-no-time (object)
   (or (valid-fort? object)
       (mt-union-naut-p object)))
@@ -168,7 +177,12 @@ NOTE: Returns true iff OBJECT actually is an HLMT."
 
 (defun hlmt?-int (object)
   (if *hlmts-supported?*
-      (missing-larkc 12280)
+      ;; [Clyc] was (missing-larkc 12280). RECONSTRUCTED after the no-time
+      ;; version below: the microtheory proper must be one.
+      (and (hlmt-p object)
+           (or (fort-p object)
+               (let ((monad (ignore-errors (hlmt-monad-mt object))))
+                 (or (not (fort-p monad)) (and (monad-mt? monad) t)))))
       (hlmt?-no-time object)))
 
 (defun hlmt?-no-time (object)
@@ -194,7 +208,19 @@ NOTE: Returns true iff OBJECT actually is an HLMT."
     ((and (monad-mt-p object0)
           (monad-mt-p object1))
      nil)
-    (t (missing-larkc 12276))))
+    ;; [Clyc] was (missing-larkc 12276): at least one of the two has
+    ;; dimensions beyond its microtheory, as (#$MtSpace M (#$MtTimeDimFn ...))
+    ;; has. RECONSTRUCTED from the docstring: the microtheories are the same
+    ;; and so are the other dimensions, in any order. Listing the assertions
+    ;; of a term that has one in such a microtheory failed here.
+    (t (flet ((other-dimensions (object)
+                (if (and (consp object) (listp (cdr (last object))))
+                    (remove (ignore-errors (hlmt-monad-mt object)) (rest object) :test #'equal)
+                    nil)))
+         (and (equal (ignore-errors (hlmt-monad-mt object0))
+                     (ignore-errors (hlmt-monad-mt object1)))
+              (null (set-exclusive-or (other-dimensions object0) (other-dimensions object1)
+                                      :test #'equal)))))))
 
 (defun get-hlmt-dimension (dim hlmt)
   "[Cyc] Returns the dimension of HLMT specified by DIM."
@@ -258,45 +284,12 @@ NOTE: Result is destructible."
         (return monad))
       (when (eq monad hlmt)
         (return hlmt)))
-    (let ((substantial-dimensions nil))
-      (cond
-        ((monad-mt-p hlmt)
-         (let ((dim :monad) (val hlmt))
-           (declare (ignore dim))
-           (unless (missing-larkc 12270)
-             (push (missing-larkc 12332) substantial-dimensions))))
-        ((missing-larkc 12294)
-         (let ((dim (missing-larkc 12290)) (val hlmt))
-           (declare (ignore dim))
-           (unless (missing-larkc 12271)
-             (push (missing-larkc 12333) substantial-dimensions))))
-        ((mt-space-naut-p hlmt)
-         (let ((args (missing-larkc 29823)))
-           (dolist (arg args)
-             (let ((dim (missing-larkc 12298)) (val arg))
-               (declare (ignore dim))
-               (unless (missing-larkc 12272)
-                 (push (missing-larkc 12334) substantial-dimensions))))))
-        ((or (anytime-psc-p hlmt) (anytime-during-psc-fn-naut-p hlmt))
-         (let ((dim :time) (val hlmt))
-           (declare (ignore dim))
-           (unless (missing-larkc 12273)
-             (push (missing-larkc 12335) substantial-dimensions))))
-        ((missing-larkc 12258)
-         (let ((dim :monad) (val hlmt))
-           (declare (ignore dim))
-           (unless (missing-larkc 12274)
-             (push (missing-larkc 12336) substantial-dimensions))))
-        (t
-         (let ((dim :unknown) (val hlmt))
-           (declare (ignore dim))
-           (unless (missing-larkc 12275)
-             (push (missing-larkc 12337) substantial-dimensions)))))
-      (if (singleton-p substantial-dimensions)
-          (first substantial-dimensions)
-          (if substantial-dimensions
-              (missing-larkc 12323)
-              (hlmt-monad-mt hlmt))))))
+    ;; [Clyc] The rest of this function, which dropped the dimensions of
+    ;; HLMT that have their default values, was stripped (missing-larkc
+    ;; 12270 to 12337). A microtheory with dimensions is kept as it is given:
+    ;; the KB's own are stored without their defaults already. Left
+    ;; stripped, nothing could be asserted in such a microtheory.
+    hlmt))
 
 (defun transform-mt-union-nauts (hlmt minimize-mt-union-mts?)
   (cond

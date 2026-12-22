@@ -492,6 +492,24 @@ Returns OBJECT itself if no substitutions can be made."
                             (make-gaf-cnf (list type-pred nart col))
                             (assertion-mt result-assertion)
                             :forward)))))))
+            ;; [Clyc] The types that depend on an argument:
+            ;; (#$resultIsaArg F N) makes the term an instance of its Nth
+            ;; argument and (#$resultGenlArg F N) a spec of it.
+            (flet ((propagate-arg (result-pred type-pred)
+                     (dolist (result-assertion (gather-gaf-arg-index functor 1 result-pred))
+                       (when (and (valid-assertion result-assertion)
+                                  (eq :true (assertion-truth result-assertion)))
+                         (let* ((argnum (gaf-arg2 result-assertion))
+                                (col (and (integerp argnum) (< 0 argnum (length formula))
+                                          (nth argnum formula))))
+                           (when (and (fort-p col) (collection? col))
+                             (hl-add-argument
+                              (create-deduction-spec (list assertion result-assertion))
+                              (make-gaf-cnf (list type-pred nart col))
+                              (assertion-mt result-assertion)
+                              :forward)))))))
+              (propagate-arg #$resultIsaArg #$isa)
+              (propagate-arg #$resultGenlArg #$genls))
             (propagate #$resultIsa #$isa)
             (propagate #$resultGenl #$genls))))))
   nil)

@@ -196,8 +196,8 @@ create-and-store-sbhl-link. Will not add redundant links."
                      (create-and-store-sbhl-link gather-arg index-arg backward-direction mt tv module)))))))))
     ((isa-to-naut-conditions? arg1 arg2)
      (with-rw-write-lock (*sbhl-rw-lock*)
-       ;; missing-larkc 1914 — store-isa-arg2-naut
-       (missing-larkc 1914))))
+       ;; [Clyc] was (missing-larkc 1914)
+       (store-isa-arg2-naut arg1 arg2 mt tv))))
   nil)
 
 ;; (defun make-all-sbhl-links () ...) -- commented declareFunction, no body
@@ -299,8 +299,8 @@ corresponding to MODULE."
           (arg2 (gaf-arg assertion 2)))
       (with-sbhl-module (module)
         (if (isa-to-naut-conditions? arg1 arg2)
-            ;; missing-larkc 1807 — remove-isa-arg2-naut
-            (missing-larkc 1807)
+            ;; [Clyc] was (missing-larkc 1807)
+            (remove-isa-arg2-naut arg1 arg2 mt tv)
             (remove-sbhl-link arg1 arg2 mt tv)))))
   nil)
 
@@ -321,8 +321,8 @@ corresponding to MODULE."
         (arg2 (gaf-arg assertion 2)))
     (with-sbhl-module (module)
       (if (isa-to-naut-conditions? arg1 arg2)
-          ;; missing-larkc 1808 — remove-quoted-isa-arg2-naut
-          (missing-larkc 1808)
+          ;; [Clyc] was (missing-larkc 1808)
+          (remove-isa-arg2-naut arg1 arg2 mt old-tv)
           (remove-sbhl-link arg1 arg2 mt old-tv))
       (add-sbhl-link arg1 arg2 mt tv)))
   nil)
@@ -343,8 +343,25 @@ corresponding to MODULE."
   (and (hash-table-p *isa-arg2-naut-table*)
        (and (gethash v-term *isa-arg2-naut-table*) t)))
 
-;; (defun store-isa-arg2-naut (arg1 arg2 arg3 arg4) ...) -- commented declareFunction, no body
-;; (defun remove-isa-arg2-naut (arg1 arg2 arg3 arg4) ...) -- commented declareFunction, no body
+;; [Clyc] The two functions below had no bodies. RECONSTRUCTED from the
+;; reader of the table (ISAS-FROM-NAUT-ARG2 in isa.lisp) and from the note on
+;; DO-ISAS-FROM-NAUT-ARG2 further down: a term's entry is a list of
+;; (NAUT MT TV), one for each fact that the term is an instance of a
+;; function term that is not reified. Asserting or removing such a fact
+;; failed without them.
+(defun store-isa-arg2-naut (term naut mt tv)
+  (unless (hash-table-p *isa-arg2-naut-table*)
+    (initialize-isa-arg2-naut-table))
+  (pushnew (list naut mt tv) (gethash term *isa-arg2-naut-table*) :test #'equal)
+  term)
+
+(defun remove-isa-arg2-naut (term naut mt tv)
+  (when (hash-table-p *isa-arg2-naut-table*)
+    (let ((left (remove (list naut mt tv) (gethash term *isa-arg2-naut-table*) :test #'equal)))
+      (if left
+          (setf (gethash term *isa-arg2-naut-table*) left)
+          (remhash term *isa-arg2-naut-table*))))
+  term)
 
 (defun isa-to-naut-conditions? (arg1 arg2)
   "[Cyc] Whether looking for (isa ARG1 ARG2) in the NAUT table is applicable."

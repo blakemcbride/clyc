@@ -109,6 +109,14 @@ and permission notice:
   (and (indexed-term-p object)
        (not (unindexed-syntax-constant-p object))))
 
+;; [Clyc] Called in kb-indexing.lisp and never defined. RECONSTRUCTED: a term
+;; inside a microtheory expression is indexed like any other, but for the
+;; constants such expressions are built with (#$MtSpace, #$MtTimeDimFn ...).
+(defun fully-indexed-hlmt-term-p (object)
+  (and (fully-indexed-term-p object)
+       (not (and (boundp '*unindexed-hlmt-syntax-constants*)
+                 (member object (symbol-value '*unindexed-hlmt-syntax-constants*))))))
+
 (defun valid-fully-indexed-term-p (object)
   "[Cyc] Return T iff OBJECT is the type which will be indexed in the other index, if necessary, and is valid."
   (and (valid-indexed-term? object)

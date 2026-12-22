@@ -72,7 +72,17 @@ and permission notice:
 
 (defun relevant-mt-is-genl-mt (mt)
   (or (eq mt *mt*)
-      (let ((spec-core? (core-microtheory-p *mt*))
+      ;; [Clyc] A microtheory with a time dimension on either side; see
+      ;; RELEVANT-TIME-QUALIFIED-MT? in date-defns-clyc.lisp.
+      (if (or (consp mt) (consp *mt*))
+          (relevant-time-qualified-mt? *mt* mt)
+          (relevant-monad-mt-is-genl-mt *mt* mt))))
+
+(defun relevant-monad-mt-is-genl-mt (spec-mt mt)
+  "The test of RELEVANT-MT-IS-GENL-MT for two microtheories without dimensions."
+  (or (eq mt spec-mt)
+      (let ((*mt* spec-mt)
+            (spec-core? (core-microtheory-p spec-mt))
             (genl-core? (core-microtheory-p mt)))
         (cond
           ((and spec-core? genl-core?) (core-genl-mt? mt *mt*))

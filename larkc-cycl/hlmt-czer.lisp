@@ -53,8 +53,9 @@ and permission notice:
     mt))
 
 (defun canonicalize-hlmt-int (hlmt)
-  (when (mt-space-naut-p hlmt)
-    (missing-larkc 12283))
+  ;; [Clyc] A further step for a microtheory with dimensions, an
+  ;; (#$MtSpace ...) term, was stripped (12283). Such a microtheory is kept
+  ;; as it is given.
   (unless (and (within-assert?)
                (hlmt-with-anytime-psc-p hlmt))
     hlmt))
