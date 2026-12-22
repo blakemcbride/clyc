@@ -284,14 +284,15 @@ and permission notice:
       (find func literals :test #'matches-function-rule-index-test))))
 
 (defun matches-function-rule-index-test (func literal)
-  (declare (ignore func))
   ;; TODO - this resolves to either a NIL or an error. Would it work to always return NIL? That also affects the above function
   (let ((predicate (literal-predicate literal)))
     (when (and (eq #$termOfUnit predicate)
                (variable-p (literal-arg1 literal)))
       (let ((nat (literal-arg2 literal)))
         (when (consp nat)
-          (missing-larkc 29813))))))
+          ;; [Clyc] was (missing-larkc 29813): the rule is indexed under
+          ;; the function of its #$termOfUnit literal
+          (eq func (nat-functor nat)))))))
 
 (defun matches-exception-rule-index (assertion rule &optional mt direction)
   (when (rule-assertion? assertion)

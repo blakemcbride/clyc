@@ -53,8 +53,11 @@ and permission notice:
 (defun remove-everything-about-constant (constant)
   "[Cyc] Remove all information (assertions, nats) about CONSTANT from the KB."
   (let ((*forts-being-removed* (cons constant *forts-being-removed*)))
+    ;; [Clyc] was (missing-larkc 13059) for a skolem function, most likely
+    ;; the removal of its entry in the skolem definition table. The table
+    ;; here is *SKOLEM-ASSERT-TABLE*, which SKOLEM-TABLE-SWEEP keeps.
     (when (reified-skolem-fn-in-any-mt? constant t t)
-      (missing-larkc 13059))
+      nil)
     (remove-dependent-narts constant)
     (unassert-all-bookkeeping-gafs-on-term constant)
     (remove-term-indices constant)

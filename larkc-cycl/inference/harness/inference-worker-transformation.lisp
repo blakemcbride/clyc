@@ -396,16 +396,20 @@ If :total-productivity, returns a productivity-p which is the sum of all the app
                        (hl-module-required-mt-relevant? hl-module)
                        (hl-module-direction-relevant? hl-module))
               (let ((exclusive-func (hl-module-exclusive-func hl-module)))
+                ;; [Clyc] The #$abnormal module is declared :exclusive t, which
+                ;; was neither NIL nor a function, so the module never applied;
+                ;; and for one that did apply the handling was stripped (36244).
+                ;; RECONSTRUCTED: T, or a function that holds of the literal,
+                ;; makes this the only module used for it. What was gathered
+                ;; from the others is dropped and the search stops.
                 (when (or (null exclusive-func)
+                          (eq exclusive-func t)
                           (and (function-spec-p exclusive-func)
                                (funcall exclusive-func asent)))
                   (when exclusive-func
-                    (multiple-value-bind (exclusive-found?-val tactic-specs-val supplanted-modules-val)
-                        ;; Likely handles exclusive module logic
-                        (missing-larkc 36244)
-                      (setf exclusive-found? exclusive-found?-val)
-                      (setf tactic-specs tactic-specs-val)
-                      (setf supplanted-modules supplanted-modules-val)))
+                    (setf exclusive-found? t)
+                    (setf tactic-specs nil)
+                    (setf total-productivity 0))
                   (let ((required-func (hl-module-required-func hl-module)))
                     (when (or (null required-func)
                               (and (function-spec-p required-func)

@@ -625,6 +625,18 @@ and permission notice:
 ;; (defun subst-skolem-in (arg0 arg1 arg2) ...) -- active declareFunction, no body
 ;; (defun skolem-function-dependent-vars (arg0) ...) -- active declareFunction, no body
 ;; (defun skolem-function-var (arg0) ...) -- active declareFunction, no body
+;; [Clyc] RECONSTRUCTED from its use in AT-VAR-TYPE-REPACKAGE-CNFS, where it
+;; replaces an unreified skolem term, (#$SkolemFunctionFn <args> <variable>
+;; ...), by the variable it stands for. No such term is made here
+;; (SKOLEM-ASSERT below uses the function constant at once), but the function
+;; object is taken whenever a rule has more than one positive literal, and
+;; that failed for every rule with a disjunctive conclusion.
+(defun skolem-function-var (unreified-sk-term)
+  (if (and (consp unreified-sk-term)
+           (proper-list-p unreified-sk-term)
+           (<= 3 (length unreified-sk-term)))
+      (third unreified-sk-term)
+      unreified-sk-term))
 ;; (defun skolem-args (arg0 arg1 arg2) ...) -- no body, commented declareFunction
 ;; (defun canonicalize-skolem-term (arg0 arg1 arg2 arg3) ...) -- no body, commented declareFunction
 ;; (defun replace-unreified-skolem-terms-with-variables (arg0) ...) -- no body, commented declareFunction
@@ -771,3 +783,250 @@ and permission notice:
 (toplevel
   (note-globally-cached-function 'formula-constant-str)
   (note-memoized-function 'diagnose-just-this-skolem))
+
+;;; [Clyc] Skolemization on assert. NEW: every function of this file was
+;;; stripped. This does what the OpenCyc 4.0 server can be seen to do when a
+;;; sentence with an existential is asserted (tools/tests/steps-test.sh
+;;; rulekinds):
+;;;
+;;;   (#$implies (#$isa ?X A) (#$thereExists ?Y (#$and (#$isa ?Y C) (P ?X ?Y))))
+;;;
+;;; makes a constant SKF-<ten digits>, an instance of
+;;; #$FixedAritySkolemFunction whose arity is the number of universal
+;;; variables of the sentence (all of them, in order of appearance, not only
+;;; those the existential mentions), with an #$argNIsa for what the sentence
+;;; requires of each of those variables and a #$resultIsa for what it requires
+;;; of ?Y; and the sentence is stored with (SKF ?X) for ?Y, which the
+;;; canonicalizer turns into rules with a (#$termOfUnit ?V (SKF ?X)) literal.
+;;; A sentence with no universal variable gives a function of no arguments
+;;; and a fact about its one term.
+;;;
+;;; The same sentence (same variable names) asserted again makes nothing new;
+;;; one with other variable names makes another function, as on the server.
+;;; Unasserting the sentence, or killing a term so that one of its assertions
+;;; goes, kills the function. *SKOLEM-ASSERT-TABLE* is what remembers which
+;;; sentence made which function; it is part of a saved world, and replaying
+;;; the journal builds it again (with new function names).
+
+(defvar *skolem-assert-table* (make-hash-table :test #'equal)
+  "(MT SENTENCE) -> (SKOLEM-CONSTANTS SKOLEMIZED-SENTENCE ASSERTIONS).")
+
+(defun skolem-quantified-sentence? (sentence quantifier)
+  (and (consp sentence)
+       (eq (car sentence) quantifier)
+       (proper-list-p sentence)
+       (= 3 (length sentence))
+       (el-var? (second sentence))))
+
+(defun skolem-free-variables (sentence)
+  "The variables of SENTENCE that no quantifier binds, in order of appearance."
+  (let ((bound nil)
+        (seen nil))
+    (labels ((note-bound (s)
+               (when (and (consp s) (proper-list-p s))
+                 (when (or (skolem-quantified-sentence? s #$thereExists)
+                           (skolem-quantified-sentence? s #$forAll))
+                   (pushnew (second s) bound))
+                 (mapc #'note-bound s)))
+             (gather (s)
+               (cond ((el-var? s) (pushnew s seen))
+                     ((consp s)
+                      (gather (car s))
+                      (gather (cdr s))))))
+      (note-bound sentence)
+      (gather sentence))
+    (remove-if (lambda (v) (member v bound)) (nreverse seen))))
+
+(defun skolemize-el-sentence (sentence)
+  "SENTENCE with each existential variable in a positive place replaced by a
+placeholder term (MARKER . UNIVERSAL-VARIABLES), and the list of
+(MARKER VARIABLE UNIVERSAL-VARIABLES) made; or :UNSUPPORTED as second value
+for a quantifier under #$equiv or #$xor."
+  (let ((skolems nil))
+    (labels ((skolemize (variable body positive? scope)
+               (let* ((marker (make-symbol "SKOLEM"))
+                      (placeholder (cons marker (copy-list scope))))
+                 (push (list marker variable (copy-list scope)) skolems)
+                 (walk (subst placeholder variable body) positive? scope)))
+             (walk (s positive? scope)
+               (cond ((or (atom s) (not (proper-list-p s)))
+                      s)
+                     ((and (eq (car s) #$not) (= 2 (length s)))
+                      (list #$not (walk (second s) (not positive?) scope)))
+                     ((member (car s) (list #$and #$or))
+                      (cons (car s) (mapcar (lambda (arg) (walk arg positive? scope)) (cdr s))))
+                     ((and (eq (car s) #$implies) (= 3 (length s)))
+                      (list #$implies
+                            (walk (second s) (not positive?) scope)
+                            (walk (third s) positive? scope)))
+                     ;; A variable that is universal where it stands (a
+                     ;; #$forAll, or a #$thereExists in an antecedent)
+                     ;; loses its quantifier: a free variable is universal.
+                     ((skolem-quantified-sentence? s #$thereExists)
+                      (if positive?
+                          (skolemize (second s) (third s) positive? scope)
+                          (walk (third s) positive? (append scope (list (second s))))))
+                     ((skolem-quantified-sentence? s #$forAll)
+                      (if positive?
+                          (walk (third s) positive? (append scope (list (second s))))
+                          (skolemize (second s) (third s) positive? scope)))
+                     ((member (car s) (list #$equiv #$xor))
+                      (when (tree-find-if (lambda (x) (member x (list #$thereExists #$forAll))) s)
+                        (return-from skolemize-el-sentence (values sentence :unsupported)))
+                      s)
+                     (t s))))
+      (let ((new (walk sentence t (skolem-free-variables sentence))))
+        (values new (nreverse skolems))))))
+
+(defun skolem-term-isa-constraints (term sentence mt)
+  "The collections SENTENCE requires TERM, a variable or a placeholder term,
+to be an instance of: the argument types of the places it stands in, and the
+collection of an (#$isa TERM <collection>) literal."
+  (let ((constraints nil))
+    (labels ((note (col)
+               (when (and (fort-p col) (not (member col constraints)))
+                 (push col constraints)))
+             (walk (s)
+               (when (and (consp s) (proper-list-p s))
+                 (let ((operator (car s)))
+                   (when (and (fort-p operator)
+                              (ignore-errors (predicate? operator)))
+                     (loop for arg in (cdr s)
+                           for argnum from 1
+                           when (equal arg term)
+                             do (dolist (col (ignore-errors
+                                              (with-inference-mt-relevance mt
+                                                (argn-isa operator argnum))))
+                                  (note col))
+                                (when (and (eq operator #$isa) (= argnum 1) (= 3 (length s)))
+                                  (note (third s))))))
+                 (mapc #'walk s))))
+      (walk sentence))
+    (nreverse constraints)))
+
+(defun new-skolem-function-name ()
+  (loop for name = (format nil "SKF-~10,'0d" (random 10000000000))
+        unless (find-constant name) return name))
+
+(defun sentence-to-skolemize? (sentence)
+  (and (consp sentence)
+       (tree-find-if (lambda (x) (member x (list #$thereExists #$forAll))) sentence)
+       (multiple-value-bind (new skolems) (skolemize-el-sentence sentence)
+         (declare (ignore new))
+         (and (consp skolems) t))))
+
+(defun sentence-without-universal-quantifiers (sentence)
+  "SENTENCE with its #$forAll and antecedent #$thereExists quantifiers taken
+off, when it has such quantifiers and no existential to skolemize; else NIL."
+  (when (and (consp sentence)
+             (tree-find-if (lambda (x) (member x (list #$thereExists #$forAll))) sentence))
+    (multiple-value-bind (new skolems) (skolemize-el-sentence sentence)
+      (and (null skolems)
+           (not (equal new sentence))
+           new))))
+
+(defun skolem-assert-entry (sentence mt)
+  "The table entry for SENTENCE in MT when its functions and at least one of
+its assertions are still in the KB."
+  (let ((entry (gethash (list mt sentence) *skolem-assert-table*)))
+    (when (and entry
+               (every #'valid-constant? (first entry))
+               (third entry)
+               (every #'valid-assertion? (third entry)))
+      entry)))
+
+(defun skolem-assert (sentence mt strength direction)
+  "Assert SENTENCE, which has an existential to skolemize, in MT."
+  (let ((entry (skolem-assert-entry sentence mt)))
+    (when entry
+      (return-from skolem-assert
+        (let ((*inhibit-skolem-asserts?* nil))
+          (fi-assert-int (second entry) mt strength direction)))))
+  (multiple-value-bind (skolemized skolems) (skolemize-el-sentence sentence)
+    (let ((constants nil)
+          (result nil)
+          (first-new-id nil))
+      (dolist (skolem skolems)
+        (destructuring-bind (marker variable arg-variables) skolem
+          (declare (ignore variable))
+          (let* ((constant (cyc-create-new-ephemeral (new-skolem-function-name)))
+                 (placeholder (cons marker arg-variables)))
+            (push constant constants)
+            (cyc-assert (list #$isa constant #$FixedAritySkolemFunction)
+                        #$UniversalVocabularyMt '(:strength :monotonic))
+            (cyc-assert (list #$arity constant (length arg-variables))
+                        #$UniversalVocabularyMt '(:strength :monotonic))
+            ;; the server also holds (#$skolem SKF) in #$BaseKB, not as an
+            ;; asserted fact; here it is deduced from the #$isa
+            (let ((isa-assertion (ignore-errors
+                                  (find-gaf (list #$isa constant #$FixedAritySkolemFunction)
+                                                  #$UniversalVocabularyMt))))
+              (when (assertion-p isa-assertion)
+                (ignore-errors
+                 (hl-add-argument (create-deduction-spec (list isa-assertion))
+                                  (make-gaf-cnf (list #$skolem constant))
+                                  #$BaseKB
+                                  :forward))))
+            (loop for arg-variable in arg-variables
+                  for argnum from 1
+                  do (dolist (col (skolem-term-isa-constraints arg-variable skolemized mt))
+                       (ignore-errors
+                        (cyc-assert (if (<= argnum 6)
+                                        (list (arg-isa-pred-int argnum) constant col)
+                                        (list #$argIsa constant argnum col))
+                                    mt))))
+            ;; #$Thing is asserted as an argument type and not as a result
+            ;; type; that is what the server shows
+            (dolist (col (remove #$Thing (skolem-term-isa-constraints placeholder skolemized mt)))
+              (ignore-errors (cyc-assert (list #$resultIsa constant col) mt)))
+            (setf skolemized (subst constant marker skolemized :test #'eq)))))
+      (setf first-new-id (id-index-next-id *assertion-from-id*))
+      ;; a sentence that mentions a skolem function is otherwise refused
+      (setf result (let ((*inhibit-skolem-asserts?* nil))
+                     (fi-assert-int skolemized mt strength direction)))
+      (cond (result
+             (setf (gethash (list mt sentence) *skolem-assert-table*)
+                   (list (reverse constants)
+                         skolemized
+                         (loop for id from first-new-id below (id-index-next-id *assertion-from-id*)
+                               for assertion = (find-assertion-by-id id)
+                               when (and assertion
+                                         (valid-assertion? assertion)
+                                         (asserted-assertion? assertion)
+                                         (not (and (gaf-assertion? assertion)
+                                                   (eq #$termOfUnit (gaf-arg0 assertion)))))
+                                 collect assertion))))
+            (t
+             (dolist (constant constants)
+               (when (valid-constant? constant)
+                 (ignore-errors (fi-kill-int constant))))))
+      result)))
+
+(defun skolem-unassert (sentence mt)
+  "Remove what SKOLEM-ASSERT made for SENTENCE in MT; NIL when it made nothing."
+  (let ((entry (skolem-assert-entry sentence mt)))
+    (when entry
+      (let ((*inhibit-skolem-asserts?* nil))
+        (fi-unassert-int (second entry) mt))
+      (dolist (constant (first entry))
+        (when (valid-constant? constant)
+          (ignore-errors (fi-kill-int constant))))
+      (remhash (list mt sentence) *skolem-assert-table*)
+      t)))
+
+(defun skolem-table-sweep ()
+  "Kill the functions of every sentence that has lost one of its assertions:
+the server kills the function of (#$thereExists ?Y (#$and (#$isa ?Y C) (Q A ?Y)))
+when A is killed, though the #$isa fact about its term could have stayed."
+  (when (plusp (hash-table-count *skolem-assert-table*))
+    (let ((dead nil))
+      (maphash (lambda (key entry)
+                 (unless (and (third entry)
+                              (every #'valid-assertion? (third entry)))
+                   (push (cons key entry) dead)))
+               *skolem-assert-table*)
+      (dolist (pair dead)
+        (remhash (car pair) *skolem-assert-table*)
+        (dolist (constant (first (cdr pair)))
+          (when (valid-constant? constant)
+            (ignore-errors (fi-kill-int constant))))))))

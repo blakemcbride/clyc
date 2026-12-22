@@ -448,7 +448,8 @@ Returning NIL does not mean that SENTENCE is ill-formed."
     (if (within-negation?)
         (when
             ;; missing-larkc 8096 — likely sbhl-true? check (asserting negation conflicts with known truth)
-            (missing-larkc 8096)
+            ;; [Clyc] was (missing-larkc 8096). No negated fact could be asserted.
+            (sbhl-true? literal mt)
           ;; [Clyc] was stripped (8088); the note's shape is an assumption
           (note-wff-violation (list :conflict-asserting-false-sbhl))
           (setf conflict? t))
@@ -459,6 +460,18 @@ Returning NIL does not mean that SENTENCE is ill-formed."
     conflict?))
 
 ;; (defun sbhl-true? (asent &optional mt) ...) -- commented declaration, no body
+;; [Clyc] RECONSTRUCTED after SBHL-FALSE? below.
+(defun sbhl-true? (asent &optional mt)
+  "[Cyc] Return T iff ASENT is known to be true via sbhl inference."
+  (let ((pred (literal-predicate asent))
+        (arg1 (literal-arg1 asent))
+        (arg2 (literal-arg2 asent)))
+    (when (and (sbhl-non-time-predicate-p pred)
+               (el-fort-p arg1)
+               (el-fort-p arg2))
+      (and (ignore-errors
+            (sbhl-predicate-relation-p (get-sbhl-module pred) arg1 arg2 mt))
+           t))))
 
 (defun sbhl-false? (asent &optional mt)
   "[Cyc] Return T iff ASENT is known to be false via sbhl inference."
@@ -589,7 +602,9 @@ of the non-atomic sentence NASENT are semantically well-formed."
            (unless (subsentence-semantically-wf? nasent subsentence argnum mt)
              (setf wff? nil)))))
       ;; missing-larkc 30062 — likely cycl-quantifier-p check
-      ((missing-larkc 30062)
+      ;; [Clyc] was (missing-larkc 30062). No sentence with a quantifier
+      ;; inside a logical operator passed this check.
+      ((cyc-const-quantifier-p truth-function)
        (let ((subsentence (quantified-sub-sentence nasent))
              (argnum (quantified-sub-sentence-argnum nasent)))
          (unless (subsentence-semantically-wf? nasent subsentence argnum mt)

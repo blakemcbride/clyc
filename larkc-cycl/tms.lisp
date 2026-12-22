@@ -216,6 +216,24 @@ Return T if the supported assertion was removed, or it was invalid, else NIL."
 
 ;; (defun tms-remove-deduction (deduction) ...) -- no body, commented declareFunction (1 0)
 ;; (defun tms-change-asserted-argument-tv (assertion argument tv) ...) -- no body, commented declareFunction (3 0)
+;; [Clyc] RECONSTRUCTED. A sentence asserted false and then asserted true (or
+;; the reverse) is one assertion whose asserted argument changes its truth
+;; value; on the server the second assert succeeds and the first is gone.
+;; What rested on the old truth is withdrawn, the hooks for the removal and
+;; for the addition run, and a forward assertion is queued again.
+(defun tms-change-asserted-argument-tv (assertion argument tv)
+  (ignore-errors (handle-after-removings argument assertion))
+  (kb-remove-asserted-argument assertion argument)
+  (let ((new-argument (kb-create-asserted-argument-with-tv assertion tv)))
+    (let ((new-tv (compute-assertion-tv assertion)))
+      (unless (eq (cyc-assertion-tv assertion) new-tv)
+        (tms-remove-dependents assertion)
+        (reset-assertion-tv assertion new-tv)))
+    (when new-argument
+      (handle-after-addings new-argument assertion))
+    (when (eq (assertion-direction assertion) :forward)
+      (queue-forward-assertion assertion))
+    new-argument))
 
 (defun tms-recompute-assertion-tv (assertion)
   "[Cyc] Recompute ASSERTION's tv and perform necessary truth maintenance.

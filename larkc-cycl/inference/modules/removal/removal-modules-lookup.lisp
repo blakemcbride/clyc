@@ -217,9 +217,194 @@ and permission notice:
     (when result
       (new-list-iterator result))))
 
-;; (defun removal-lookup-neg-completeness (asent) ...) -- active declareFunction, no body
-;; (defun removal-lookup-neg-cost (asent &optional sense) ...) -- active declareFunction, no body
-;; (defun removal-lookup-neg-iterator (asent) ...) -- active declareFunction, no body
+;; [Clyc] The three functions of the negative lookup module had no bodies, so
+;; the module was dropped and a stored false assertion could not be found:
+;; (#$not (P a b)) had no answer after (#$not (P a b)) was asserted.
+;; RECONSTRUCTED after the positive ones above; the iterator is the same code
+;; with the truth of the other sense. The orphan constants below
+;; (:grossly-incomplete, :incomplete) say what the completeness function
+;; returned; which for which case is an assumption.
+(defun removal-lookup-neg-completeness (asent)
+  (if (fully-bound-p asent)
+      :incomplete
+      :grossly-incomplete))
+
+(defun removal-lookup-neg-cost (asent &optional sense)
+  (declare (ignore sense))
+  (if (fully-bound-p asent)
+      *cheap-hl-module-check-cost*
+      (inference-num-gaf-lookup-index asent :neg)))
+
+(defun removal-lookup-neg-iterator (asent)
+  (let* ((result nil)
+         (l-index (inference-gaf-lookup-index asent :neg))
+         (method (do-gli-extract-method l-index)))
+    (case method
+      (:gaf-arg
+       (multiple-value-bind (term argnum predicate) (do-gli-vga-extract-keys l-index)
+         (cond
+           (argnum
+            (if predicate
+                (let ((pred-var predicate))
+                  (when (do-gaf-arg-index-key-validator term argnum pred-var)
+                    (let ((iterator-var (new-gaf-arg-final-index-spec-iterator term argnum pred-var))
+                          (done-var nil)
+                          (token-var nil))
+                      (until done-var
+                        (let* ((final-index-spec (iteration-next-without-values-macro-helper iterator-var token-var))
+                               (valid (not (eq token-var final-index-spec))))
+                          (when valid
+                            (let ((final-index-iterator nil))
+                              (unwind-protect
+                                   (progn
+                                     (setf final-index-iterator
+                                           (new-final-index-iterator final-index-spec :gaf (sense-truth :neg) nil))
+                                     (let ((done-var-1 nil)
+                                           (token-var-2 nil))
+                                       (until done-var-1
+                                         (let* ((assertion (iteration-next-without-values-macro-helper
+                                                            final-index-iterator token-var-2))
+                                                (valid-3 (not (eq token-var-2 assertion))))
+                                           (when valid-3
+                                             (when (direction-is-relevant assertion)
+                                               (when (gaf-asent-unify asent (gaf-formula assertion))
+                                                 (push assertion result))))
+                                           (setf done-var-1 (not valid-3))))))
+                                (when final-index-iterator
+                                  (destroy-final-index-iterator final-index-iterator)))))
+                          (setf done-var (not valid)))))))
+                ;; no predicate
+                (let ((pred-var nil))
+                  (when (do-gaf-arg-index-key-validator term argnum pred-var)
+                    (let ((iterator-var (new-gaf-arg-final-index-spec-iterator term argnum pred-var))
+                          (done-var nil)
+                          (token-var nil))
+                      (until done-var
+                        (let* ((final-index-spec (iteration-next-without-values-macro-helper iterator-var token-var))
+                               (valid (not (eq token-var final-index-spec))))
+                          (when valid
+                            (let ((final-index-iterator nil))
+                              (unwind-protect
+                                   (progn
+                                     (setf final-index-iterator
+                                           (new-final-index-iterator final-index-spec :gaf (sense-truth :neg) nil))
+                                     (let ((done-var-4 nil)
+                                           (token-var-5 nil))
+                                       (until done-var-4
+                                         (let* ((assertion (iteration-next-without-values-macro-helper
+                                                            final-index-iterator token-var-5))
+                                                (valid-6 (not (eq token-var-5 assertion))))
+                                           (when valid-6
+                                             (when (direction-is-relevant assertion)
+                                               (when (gaf-asent-unify asent (gaf-formula assertion))
+                                                 (push assertion result))))
+                                           (setf done-var-4 (not valid-6))))))
+                                (when final-index-iterator
+                                  (destroy-final-index-iterator final-index-iterator)))))
+                          (setf done-var (not valid)))))))))
+           ;; no argnum
+           (predicate
+            (let ((pred-var predicate))
+              (when (do-gaf-arg-index-key-validator term nil pred-var)
+                (let ((iterator-var (new-gaf-arg-final-index-spec-iterator term nil pred-var))
+                      (done-var nil)
+                      (token-var nil))
+                  (until done-var
+                    (let* ((final-index-spec (iteration-next-without-values-macro-helper iterator-var token-var))
+                           (valid (not (eq token-var final-index-spec))))
+                      (when valid
+                        (let ((final-index-iterator nil))
+                          (unwind-protect
+                               (progn
+                                 (setf final-index-iterator
+                                       (new-final-index-iterator final-index-spec :gaf (sense-truth :neg) nil))
+                                 (let ((done-var-7 nil)
+                                       (token-var-8 nil))
+                                   (until done-var-7
+                                     (let* ((assertion (iteration-next-without-values-macro-helper
+                                                        final-index-iterator token-var-8))
+                                            (valid-9 (not (eq token-var-8 assertion))))
+                                       (when valid-9
+                                         (when (direction-is-relevant assertion)
+                                           (when (gaf-asent-unify asent (gaf-formula assertion))
+                                             (push assertion result))))
+                                       (setf done-var-7 (not valid-9))))))
+                            (when final-index-iterator
+                              (destroy-final-index-iterator final-index-iterator)))))
+                      (setf done-var (not valid))))))))
+           ;; no argnum, no predicate
+           (t
+            (let ((pred-var nil))
+              (when (do-gaf-arg-index-key-validator term nil pred-var)
+                (let ((iterator-var (new-gaf-arg-final-index-spec-iterator term nil pred-var))
+                      (done-var nil)
+                      (token-var nil))
+                  (until done-var
+                    (let* ((final-index-spec (iteration-next-without-values-macro-helper iterator-var token-var))
+                           (valid (not (eq token-var final-index-spec))))
+                      (when valid
+                        (let ((final-index-iterator nil))
+                          (unwind-protect
+                               (progn
+                                 (setf final-index-iterator
+                                       (new-final-index-iterator final-index-spec :gaf (sense-truth :neg) nil))
+                                 (let ((done-var-10 nil)
+                                       (token-var-11 nil))
+                                   (until done-var-10
+                                     (let* ((assertion (iteration-next-without-values-macro-helper
+                                                        final-index-iterator token-var-11))
+                                            (valid-12 (not (eq token-var-11 assertion))))
+                                       (when valid-12
+                                         (when (direction-is-relevant assertion)
+                                           (when (gaf-asent-unify asent (gaf-formula assertion))
+                                             (push assertion result))))
+                                       (setf done-var-10 (not valid-12))))))
+                            (when final-index-iterator
+                              (destroy-final-index-iterator final-index-iterator)))))
+                      (setf done-var (not valid)))))))))))
+      (:predicate-extent
+       (let ((pred-var (do-gli-vpe-extract-key l-index)))
+         (when (do-predicate-extent-index-key-validator pred-var)
+           (let ((iterator-var (new-predicate-extent-final-index-spec-iterator pred-var))
+                 (done-var nil)
+                 (token-var nil))
+             (until done-var
+               (let* ((final-index-spec (iteration-next-without-values-macro-helper iterator-var token-var))
+                      (valid (not (eq token-var final-index-spec))))
+                 (when valid
+                   (let ((final-index-iterator nil))
+                     (unwind-protect
+                          (progn
+                            (setf final-index-iterator
+                                  (new-final-index-iterator final-index-spec :gaf (sense-truth :neg) nil))
+                            (let ((done-var-13 nil)
+                                  (token-var-14 nil))
+                              (until done-var-13
+                                (let* ((assertion (iteration-next-without-values-macro-helper
+                                                   final-index-iterator token-var-14))
+                                       (valid-15 (not (eq token-var-14 assertion))))
+                                  (when valid-15
+                                    (when (direction-is-relevant assertion)
+                                      (when (gaf-asent-unify asent (gaf-formula assertion))
+                                        (push assertion result))))
+                                  (setf done-var-13 (not valid-15))))))
+                       (when final-index-iterator
+                         (destroy-final-index-iterator final-index-iterator)))))
+                 (setf done-var (not valid))))))))
+      (:overlap
+       ;; Likely iterates over overlapping GAF assertions from an overlap index.
+       (dolist (assertion (missing-larkc 5137))
+         (when (or (null (sense-truth :neg))
+                   (assertion-has-truth assertion (sense-truth :neg)))
+           (when (direction-is-relevant assertion)
+             (when (gaf-asent-unify asent (gaf-formula assertion))
+               (push assertion result))))))
+      (otherwise
+       ;; Likely signals an error for an unknown lookup index method.
+       (missing-larkc 30370)))
+    (when result
+      (new-list-iterator result))))
+
 ;; (defun removal-lookup-expand-internal (asent sense) ...) -- active declareFunction, no body
 ;; (defun removal-pred-unbound-cost (asent &optional sense) ...) -- active declareFunction, no body
 ;; (defun removal-pred-unbound-iterator (asent) ...) -- active declareFunction, no body

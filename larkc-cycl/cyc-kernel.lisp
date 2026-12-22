@@ -74,7 +74,8 @@ and permission notice:
   (declare (type (satisfies fort-p) fort))
   (let ((journal-term (ignore-errors (kb-journal-term fort))))
     (with-kb-journal-entry (result (list :kill journal-term))
-      (setf result (fi-kill-int fort)))))
+      (setf result (fi-kill-int fort))
+      (skolem-table-sweep))))
 
 ;; (defun cyc-rewrite (source-fort target-fort) ...) -- active declareFunction, no body
 ;; (defun cyc-merge (kill-fort keep-fort) ...) -- active declareFunction, no body
@@ -82,6 +83,35 @@ and permission notice:
 
 (defun get-assert-property (properties indicator &optional default)
   (getf properties indicator default))
+
+;; [Clyc] Exceptions to a rule. NEW: the canonicalizer's part for
+;; #$exceptWhen and #$exceptFor is not in LarKC. The server stores
+;; (#$exceptWhen P RULE) as a rule from P to
+;; (#$abnormal (#$TheList <the rule's variables>) <the rule assertion>), and
+;; (#$exceptFor TERM RULE), for a rule with one variable, as the fact
+;; (#$abnormal (#$TheList TERM) <the rule assertion>). RULE must already be
+;; asserted in the microtheory, and P names the rule's variables as the rule
+;; itself does. The inference harness (abnormal.lisp) then drops a proof
+;; that uses the rule for values it can prove abnormal.
+(defun exception-sentence-translation (sentence mt)
+  "The #$abnormal sentence that SENTENCE, an #$exceptWhen or #$exceptFor,
+stands for; NIL for any other sentence or when its rule is not in MT."
+  (when (and (consp sentence)
+             (member (car sentence) (list #$exceptWhen #$exceptFor))
+             (proper-list-p sentence)
+             (= 3 (length sentence)))
+    (let* ((rule-sentence (third sentence))
+           (rule (if (assertion-p rule-sentence)
+                     rule-sentence
+                     (ignore-errors (find-assertion-cycl rule-sentence mt)))))
+      (when (and (assertion-p rule) (rule-assertion? rule))
+        (let ((variables (mapcar (lambda (name) (intern (string-upcase name) :clyc))
+                                 (assertion-variable-names rule))))
+          (cond ((eq (car sentence) #$exceptWhen)
+                 (list #$implies (second sentence)
+                       (list #$abnormal (cons #$TheList variables) rule)))
+                ((= 1 (length variables))
+                 (list #$abnormal (list #$TheList (second sentence)) rule))))))))
 
 (defun cyc-assert (sentence &optional mt properties)
   "[Cyc] Assert SENTENCE in the specified MT.
@@ -102,7 +132,18 @@ and permission notice:
                                            (kb-journal-term right-sentence)
                                            (kb-journal-term right-mt)
                                            strength direction))
-        (setf result (fi-assert-int right-sentence right-mt strength direction))
+        ;; [Clyc] a sentence with an existential gets a skolem function
+        ;; first (see the end of skolems.lisp), and an exception is stored
+        ;; as a sentence about #$abnormal
+        (let ((exception (exception-sentence-translation right-sentence right-mt)))
+          (setf result (cond (exception
+                              (fi-assert-int exception right-mt strength direction))
+                             ((sentence-to-skolemize? right-sentence)
+                              (skolem-assert right-sentence right-mt strength direction))
+                             (t
+                              (fi-assert-int (or (sentence-without-universal-quantifiers right-sentence)
+                                                 right-sentence)
+                                             right-mt strength direction)))))
         (perform-assertion-bookkeeping result)))))
 
 (defun cyc-assert-wff (sentence &optional mt properties)
@@ -122,7 +163,14 @@ and permission notice:
     (with-kb-journal-entry (result (list :unassert
                                          (kb-journal-term right-sentence)
                                          (kb-journal-term right-mt)))
-      (setf result (fi-unassert-int right-sentence right-mt)))))
+      (setf result (let ((exception (exception-sentence-translation right-sentence right-mt)))
+                     (if exception
+                         (fi-unassert-int exception right-mt)
+                         (or (skolem-unassert right-sentence right-mt)
+                             (fi-unassert-int (or (sentence-without-universal-quantifiers right-sentence)
+                                                  right-sentence)
+                                              right-mt)))))
+      (skolem-table-sweep))))
 
 ;; (defun cyc-edit (old-sentence new-sentence &optional old-mt new-mt properties) ...) -- active declareFunction, no body
 ;; (defun cyc-add-argument (sentence cycl-supports &optional mt properties verify-supports) ...) -- active declareFunction, no body

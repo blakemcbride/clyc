@@ -546,17 +546,23 @@ and permission notice:
           (let ((valid? (or (not *eager-proof-validation?*)
                             (missing-larkc 35238))))
             (if (not valid?)
-                (missing-larkc 35345)
+                (reject-proof new-proof :ill-formed) ; [Clyc] was (missing-larkc 35345)
                 (let ((circular? (proof-circular? new-proof)))
                   (if circular?
-                      (missing-larkc 35344)
+                      (reject-proof new-proof :circular) ; [Clyc] was (missing-larkc 35344)
                       (let ((supported-problem (problem-link-supported-problem link)))
                         (cond ((tactically-no-good-problem-p supported-problem)
                                (missing-larkc 35346))
                               ((reject-proof-due-to-non-abducible-rule? link supported-problem subproofs)
                                (missing-larkc 35348))
+                              ;; [Clyc] was (and (modus-tollens-transformation-proof-p
+                              ;; new-proof) (missing-larkc 1297)) -> (missing-larkc 35347):
+                              ;; a proof by a rule read backwards was rejected when a
+                              ;; stripped test held, most likely that the sentence it
+                              ;; denies is not well formed. The test is taken to fail, so
+                              ;; such proofs stand; before, every one hit the stripped call.
                               ((and (modus-tollens-transformation-proof-p new-proof)
-                                    (missing-larkc 1297))
+                                    nil)
                                (missing-larkc 35347))
                               (t (consider-that-problem-could-be-good supported-problem)
                                  (consider-that-subproofs-may-be-unprocessed new-proof)))))))
@@ -607,6 +613,19 @@ and permission notice:
 ;; (defun reject-proof-due-to-non-abducible-rule (proof) ...) -- active declareFunction, no body
 ;; (defun reject-proof-due-to-modus-tollens-with-non-wff (proof) ...) -- active declareFunction, no body
 ;; (defun reject-proof (proof reason) ...) -- active declareFunction, no body
+;; [Clyc] RECONSTRUCTED from PROOF-REJECTED?, which looks the proof up in the
+;; store's table of rejected proofs: the proof is entered there with the
+;; reason, and so is every proof built on it. The five calls that reject a
+;; proof (circular, ill-formed, abnormal and so on) were stripped, so a
+;; circular proof or an exception to a rule stopped the whole query with an
+;; error instead of dropping one proof.
+(defun reject-proof (proof reason)
+  (unless (proof-rejected? proof)
+    (dictionary-enter (problem-store-rejected-proofs (proof-store proof)) proof reason)
+    (dolist (dependent (prf-dependents proof))
+      (when (proof-p dependent)
+        (reject-proof dependent :rejected-subproof))))
+  proof)
 ;; (defun propagate-proof-rejected (proof) ...) -- active declareFunction, no body
 ;; (defun proof-note-proven-query-no-good-due-to-ill-formedness (proof) ...) -- active declareFunction, no body
 ;; (defun problem-force-no-goodness (problem) ...) -- active declareFunction, no body
@@ -844,14 +863,19 @@ and permission notice:
   (let ((*within-abnormality-checking?* t))
     (dolist (subproof (proof-direct-subproofs proof))
       (reject-abnormal-subproofs subproof))
+    ;; [Clyc] a proof with a rejected subproof is rejected too
+    (when (some #'proof-rejected? (proof-direct-subproofs proof))
+      (reject-proof proof :rejected-subproof))
     (when (or (and (transformation-proof-p proof)
                    (transformation-proof-abnormal? proof))
+              ;; [Clyc] the test for a residual transformation proof was
+              ;; stripped (35098); none is made here, see the residual link
               (and (residual-transformation-proof-p proof)
-                   (missing-larkc 35098)))
-      (missing-larkc 35343))
+                   nil))
+      (reject-proof proof :abnormal)) ; [Clyc] was (missing-larkc 35343)
     (when (and (abnormality-except-support-enabled?)
                (proof-depends-on-excepted-assertion? proof))
-      (missing-larkc 35340)))
+      (reject-proof proof :excepted-assertion))) ; [Clyc] was (missing-larkc 35340)
   nil)
 
 ;; (defun reject-proof-due-to-abnormality (proof) ...) -- active declareFunction, no body

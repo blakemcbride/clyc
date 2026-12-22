@@ -307,6 +307,52 @@ Each returns T on success and NIL when the change was refused.
 - `cyc-kill` removes a term, every assertion that mentions it, and every NART
   built from it.
 
+### Kinds of rule
+
+A rule need not be a plain `(#$implies <facts> <fact>)`.
+
+- **Something exists.** A conclusion may say that a thing exists:
+
+  ```lisp
+  (cyc-assert '(#$implies (#$isa ?X #$Planet)
+                 (#$thereExists ?Y (#$and (#$isa ?Y #$Star) (#$orbits ?X ?Y))))
+              #$UniverseDataMt)
+  ```
+
+  Clyc makes a function for the unnamed thing, a constant called `SKF-` and
+  ten digits (a skolem function), whose arguments are the rule's other
+  variables, and stores the rule with `(SKF-... ?X)` in place of `?Y`. Asked
+  with one rule step, `(#$orbits #$PlanetMars ?Y)` then answers
+  `(SKF-... #$PlanetMars)`, and that term is a `#$Star`. A sentence with no
+  other variable, `(#$thereExists ?Y (#$orbits #$PlanetMars ?Y))`, makes a
+  function of no arguments and a fact about its one term. Unasserting the
+  sentence removes the function, and so does killing a term the sentence
+  mentions. The same sentence asserted twice makes one function; written
+  with other variable names it makes a second.
+- **One of several things.** `(#$implies A (#$or B C))` is used to prove B
+  when C is known to be false, and C when B is.
+- **A negation.** `(cyc-assert '(#$not (P a b)) mt)` stores a false fact,
+  and `(#$not (P a b))` is then true when asked. Asserting `(P a b)`
+  afterwards replaces it. A rule may conclude a negation,
+  `(#$implies A (#$not B))`, and an ordinary rule is also read backwards:
+  from `(#$implies A B)` and `(#$not B)`, `(#$not A)` follows with one rule
+  step.
+- **Both ways.** `(#$equiv A B)` is the two rules.
+- **Exceptions.** A rule holds by default, and an exception takes cases out:
+
+  ```lisp
+  (cyc-assert '(#$exceptWhen (#$isa ?X #$DwarfPlanet) <the rule>) mt)
+  (cyc-assert '(#$exceptFor #$PlanetMars <the rule>) mt)
+  ```
+
+  where `<the rule>` is the rule sentence as it was asserted, in the same
+  microtheory and with the same variable names. `#$exceptFor` is for a rule
+  with one variable. An answer the rule would give for an excepted case is
+  dropped. Pass `:allow-abnormality-checking? nil` in the query properties
+  to ignore exceptions.
+- A forward rule whose conclusion says that something exists draws nothing,
+  here or on the server: a term is not invented for each case.
+
 ### The journal
 
 Clyc can load a KB dump but cannot yet write one. So that changes outlast the
@@ -514,7 +560,7 @@ answers differ from `NAME-server.txt`.
 | `modules` | 160 queries on predicates about terms, formulas and assertions, transitive predicates, spec-predicate lookups | 157 |
 | `lookup` | 181 queries: one asserted fact from each of 92 binary predicates, asked with each argument open | 181 |
 | `rules1` | the same 181 with rules, depth 1 | 181 |
-| `rules2` | the same 181 with rules, depth 2 | 179 |
+| `rules2` | the same 181 with rules, depth 2 | 180 |
 | `joins` | 181 two-literal conjunctions built from the same facts | 99 |
 | `quoted` | 22 questions about `#$quotedIsa` and lookups by predicate alone | 22 |
 
@@ -671,6 +717,8 @@ nothing. A rename is written to the journal as `(:rename "Old" "New")`.
 | `preds` | a new predicate given argument types, then made transitive, symmetric, given a spec-pred, an inverse, a negation predicate, inter-argument types, variable arity, `#$transitiveViaArgInverse`, `#$relationAllInstance` | all 18 |
 | `terms` | new collections, microtheories, rules at depth 1 and 2, a forward rule and its withdrawal, numbers, a function, quantifiers | 17 of 17 |
 | `forward` | a forward rule fired through `#$genlPreds`, and the link unasserted | all 6 |
+| `rulekinds` | rules that say something exists, with `#$or`, `#$equiv` or a negation in the conclusion, asserted negations, `#$exceptWhen` and `#$exceptFor`, a contradiction refused | all 16 |
+| `skolems` | what is made and removed for a sentence with an existential: the function, its argument and result types, the counts of constants and assertions | all 16 |
 
 `run-all.sh` also runs the 29 paraphrase examples, 29 checks of the API macros, the guardian and `cyc-rename-variables` (`macros-clyc.lisp`), and the 28 browser checks.
 When you write forms for the server, use only functions it has (ask it with
@@ -699,7 +747,7 @@ Where they differ:
   server gives nothing and Clyc what is asserted, and
   `(#$subsetOf #$GasGiant #$Planet)`, which Clyc finds true because `#$genls`
   is a spec-pred of `#$subsetOf`.
-- `rules2`: two `#$requiredArg1Pred` queries that need rules about
+- `rules2`: one `#$requiredArg1Pred` query that needs rules about
   `#$relationAllExists`.
 - `joins`: in all 82, joins with `#$comment`, the server gives nothing and
   Clyc the answers.

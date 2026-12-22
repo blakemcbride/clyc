@@ -50,8 +50,11 @@ and permission notice:
   (and (rule-assertion? rule)
        (assertion-has-meta-assertions? rule)
        (or (plusp (num-gaf-arg-index rule 2 #$abnormal))
-           ;; [Clyc] A second count, of a predicate that cannot be told
-           ;; from what is left, was stripped here (12775).
+           ;; [Clyc] A second count was stripped here (12775). It is taken
+           ;; to be the rules that conclude #$abnormal of this rule, which
+           ;; is how an #$exceptWhen is stored; without it only an
+           ;; #$exceptFor, a fact, counted as an exception.
+           (plusp (or (ignore-errors (num-exception-rule-index rule)) 0))
            (and (abnormality-except-support-enabled?)
                 (excepted-assertion? rule)))))
 

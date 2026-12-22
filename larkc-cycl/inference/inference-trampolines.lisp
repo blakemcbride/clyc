@@ -66,6 +66,11 @@ and permission notice:
       (inference-partially-commutative-predicate-p predicate)))
 
 ;; (defun inference-asymmetric-predicate? (predicate) ...) -- commented declareFunction, no body
+;; [Clyc] RECONSTRUCTED after its neighbours. Three module patterns test with
+;; it, and an undefined pattern test failed every negated literal that
+;; reached the transformation modules.
+(defun inference-asymmetric-predicate? (predicate)
+  (asymmetric-binary-predicate-p predicate))
 
 (defun inference-transitive-predicate? (predicate)
   (transitive-binary-predicate-p predicate))

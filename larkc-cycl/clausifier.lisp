@@ -184,7 +184,8 @@ Any sentence not meeting any of the above criteria is negated by simply wrapping
     ((eq sentence #$True) #$False)
     ((eq sentence #$False) #$True)
     ((encapsulate-formula? sentence)
-     (missing-larkc 30311)) ;; likely negates an encapsulated formula
+     ;; [Clyc] was (missing-larkc 30311): likely negates an encapsulated formula
+     (make-negation sentence))
     ((el-conjunction-p sentence)
      (negate-conjunction sentence))
     ((el-disjunction-p sentence)

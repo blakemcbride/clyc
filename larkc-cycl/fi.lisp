@@ -430,7 +430,10 @@ NIL means that the current second is to be used.")
         (declare (ignore skolem-function))
         ;; missing-larkc 11190 likely calls fi-perform-assert-post-processing-for-skolem
         ;; to set up defining assertions (isa, arity, arg-type constraints) for the skolem function
-        (missing-larkc 11190))))
+        ;; [Clyc] was (missing-larkc 11190). SKOLEM-ASSERT (skolems.lisp)
+        ;; makes those assertions before the sentence is asserted, so
+        ;; there is nothing to do here.
+        nil)))
   nil)
 
 ;; (defun perform-assert-post-processing-for-skolem (assertions-found-or-created deductions-found-or-created) ...) -- no body, commented declareFunction
@@ -476,7 +479,8 @@ NIL means that the current second is to be used.")
               (signal-fi-warning '(:redundant-local-assertion)))
             ;; missing-larkc 12457 likely changes the TV of the existing asserted argument,
             ;; e.g. calls tms-change-asserted-argument-tv
-            (missing-larkc 12457))
+            ;; [Clyc] was (missing-larkc 12457)
+            (tms-change-asserted-argument-tv assertion existing-asserted-argument hl-tv))
         (tms-create-asserted-argument-with-tv assertion hl-tv))
     (when (not (eq direction current-direction))
       (tms-change-direction assertion direction)))

@@ -157,11 +157,25 @@ and permission notice:
 (defun trans-predicate-pos-expand (asent rule)
   (trans-predicate-expand asent :pos rule))
 
-;; (defun trans-predicate-neg-required (asent) ...) -- active declareFunction, no body
-;; (defun trans-predicate-neg-cost (asent) ...) -- active declareFunction, no body
-;; (defun trans-predicate-neg-rule-select (asent) ...) -- active declareFunction, no body
-;; (defun trans-predicate-neg-rule-filter (asent rule) ...) -- active declareFunction, no body
-;; (defun trans-predicate-neg-expand (asent rule) ...) -- active declareFunction, no body
+;; [Clyc] The five functions of the negative module had no bodies, so no
+;; rule was ever used to prove a negated literal: neither a rule that
+;; concludes (#$not (P ...)) nor one with P in its antecedent read
+;; backwards. RECONSTRUCTED as the positive ones above with the other sense;
+;; the shared functions they call take the sense as an argument.
+(defun trans-predicate-neg-required (asent)
+  (trans-predicate-required asent))
+
+(defun trans-predicate-neg-cost (asent)
+  (trans-predicate-cost asent :neg))
+
+(defun trans-predicate-neg-rule-select (asent)
+  (trans-predicate-rule-select asent :neg))
+
+(defun trans-predicate-neg-rule-filter (asent rule)
+  (trans-predicate-rule-filter asent :neg rule))
+
+(defun trans-predicate-neg-expand (asent rule)
+  (trans-predicate-expand asent :neg rule))
 
 (defun trans-predicate-required (asent)
   (not (and *unique-inference-result-bindings*
@@ -431,11 +445,36 @@ and permission notice:
 ;; (defun trans-genl-mt-neg-expand-int (asent rule) ...) -- active declareFunction, no body
 ;; (defun trans-genl-mt-neg-rule-filter (asent rule) ...) -- active declareFunction, no body
 ;; (defun trans-genl-mt-neg-expand (asent rule) ...) -- active declareFunction, no body
-;; (defun trans-abnormal-cost (asent) ...) -- active declareFunction, no body
-;; (defun trans-abnormal-rule-select (asent) ...) -- active declareFunction, no body
-;; (defun trans-abnormal-expand-int (asent rule) ...) -- active declareFunction, no body
-;; (defun trans-abnormal-rule-filter (asent rule) ...) -- active declareFunction, no body
-;; (defun trans-abnormal-expand (asent rule) ...) -- active declareFunction, no body
+;; [Clyc] The functions of the #$abnormal module had no bodies.
+;; RECONSTRUCTED: (#$abnormal <values> <rule>) is proved from the rules that
+;; conclude #$abnormal of that rule, which is how an #$exceptWhen is stored;
+;; they are kept in the rule's exception index, not under the predicate.
+(defun trans-abnormal-rules (asent)
+  (let ((rule (atomic-sentence-arg2 asent)))
+    (when (assertion-p rule)
+      (ignore-errors (gather-exception-rule-index rule)))))
+
+(defun trans-abnormal-cost (asent)
+  (length (trans-abnormal-rules asent)))
+
+(defun trans-abnormal-rule-select (asent)
+  (copy-list (trans-abnormal-rules asent)))
+
+(defun trans-abnormal-expand-int (asent rule)
+  (do-transformation-rule-literals (examine rule :pos :predicate #$abnormal)
+    (let ((v-bindings (transformation-asent-unify asent examine)))
+      (when v-bindings
+        (transformation-add-node rule examine :pos v-bindings))))
+  nil)
+
+(defun trans-abnormal-rule-filter (asent rule)
+  (do-transformation-rule-literals (examine rule :pos :predicate #$abnormal)
+    (when (unify-possible asent examine)
+      (return-from trans-abnormal-rule-filter t)))
+  nil)
+
+(defun trans-abnormal-expand (asent rule)
+  (trans-abnormal-expand-int asent rule))
 ;; (defun transformation-abduction-to-specs-required (asent &optional mt) ...) -- active declareFunction, no body
 ;; (defun find-genls-definitional-rules () ...) -- active declareFunction, no body
 ;; (defun transformation-abduction-to-specs-rule-select (asent) ...) -- active declareFunction, no body

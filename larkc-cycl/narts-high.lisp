@@ -531,5 +531,8 @@ Returns OBJECT itself if no substitutions can be made."
               (propagate-arg #$resultIsaArg #$isa)
               (propagate-arg #$resultGenlArg #$genls))
             (propagate #$resultIsa #$isa)
-            (propagate #$resultGenl #$genls))))))
+            (propagate #$resultGenl #$genls)
+            ;; [Clyc] seen on the server for the term of a skolem function:
+            ;; (#$quotedIsa <nart> #$IndeterminateTerm) from #$resultQuotedIsa
+            (propagate #$resultQuotedIsa #$quotedIsa))))))
   nil)

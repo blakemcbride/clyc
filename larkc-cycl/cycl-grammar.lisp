@@ -274,7 +274,11 @@ and permission notice:
 
 (defun cycl-logical-operator-p (object)
   (or (cyc-const-logical-operator-p object)
-      (missing-larkc 30706)))
+      ;; [Clyc] was (missing-larkc 30706): a logical connective that is not
+      ;; one of the predefined ones. Reached for a quantifier, whose test
+      ;; comes after this one.
+      (and (fort-p object)
+           (logical-connective-p object))))
 
 (defun* cycl-regular-quantifier-p (object) (:inline t)
   (or (cyc-const-regular-quantifier-p object)))

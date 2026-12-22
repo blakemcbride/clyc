@@ -99,7 +99,8 @@ and permission notice:
   (when (nart-p term)
     (let ((functor (nat-functor term)))
       (when (has-skolem-name? functor)
-        (missing-larkc 31578)))))
+        ;; [Clyc] was (missing-larkc 31578); as FAST-REIFIED-SKOLEM? above
+        (reified-skolem-fn-in-any-mt? functor)))))
 
 (defun fast-skolem-nat? (term)
   "[Cyc] Like skolem-nart except this assumes that all skolem functions begin with SKF."

@@ -367,8 +367,12 @@ and permission notice:
                          ((and (cyc-const-quantifier-p relation)
                                (= argnum (quantified-sub-sentence-argnum-for-operator relation)))
                           (list #$CyclSentence-Assertible))
+                         ;; [Clyc] was (missing-larkc 30632): what the variable
+                         ;; place of a quantifier must be. No constraint is
+                         ;; given; any sentence with a quantifier in a place
+                         ;; that is checked this way failed before.
                          ((cyc-const-quantifier-p relation)
-                          (missing-larkc 30632))
+                          nil)
                          (t (let ((result nil))
                               (dolist (arg-quoted-isa-pred (arg-quoted-isa-preds argnum relation mt))
                                 (cond
