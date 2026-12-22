@@ -185,10 +185,12 @@ and permission notice:
            (rplaca tuple (inference-bindings-hl-to-el v-bindings))))))
     ((inference-template-return-type-p return-type)
      (let ((template (second return-type)))
-       (declare (ignore template))
        (setf result (removal-ask-result-return-type-ntransform result v-bindings :bindings answer-language))
        ;; Likely applies the template to result bindings
-       (setf result (missing-larkc 36250))))
+       ;; [Clyc] was (missing-larkc 36250): as the full harness does
+       (setf result (mapcar (lambda (answer-bindings)
+                              (inference-one-result-from-bindings-via-template answer-bindings template))
+                            result))))
     (t
      (error "unexpected return type ~S" return-type)))
   result)

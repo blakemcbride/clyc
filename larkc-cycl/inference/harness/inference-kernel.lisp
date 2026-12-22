@@ -540,7 +540,8 @@ the reason it stopped, the inference and the metrics."
            ((inference-template-return-type-p return-type)
             (let ((template
                     ;; Likely extracts the template from the return type spec
-                    (missing-larkc 36251)))
+                    ;; [Clyc] was (missing-larkc 36251): (:template <template>)
+                    (second return-type)))
               (setf result (inference-result-from-answers-via-template answers template))))
            ;; Likely checks for some other special return type
            ((missing-larkc 36499)

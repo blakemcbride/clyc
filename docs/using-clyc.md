@@ -76,7 +76,9 @@ A third argument gives query properties as a property list:
 | `:max-transformation-depth` | How many rule steps a proof may use. The default is 0: no rules. |
 | `:max-number` | Stop after this many answers. |
 | `:max-time` | Stop after this many seconds. The halt reason is then `:max-time`. |
-| `:return` | `:bindings` (the default), `:supports`, or `:bindings-and-supports`. |
+| `:return` | `:bindings` (the default), `:supports`, `:bindings-and-supports`, or `(:template X)`: X once for each answer with the answer's values put in for its variables, so `(:template ?Y)` gives a plain list of values. |
+| `:inference-mode` | `:minimal` (no rules), `:shallow` or `:extended` (rules, to a depth the mode sets) in place of setting the limits one by one. |
+| `:allow-abnormality-checking?` | NIL to ignore the exceptions to rules. |
 
 What works, each checked against the server:
 
@@ -352,6 +354,21 @@ A rule need not be a plain `(#$implies <facts> <fact>)`.
   to ignore exceptions.
 - A forward rule whose conclusion says that something exists draws nothing,
   here or on the server: a term is not invented for each case.
+
+### What the KB says about what it knows
+
+A few predicates tell the engine how to treat a predicate or collection.
+
+- `(#$completeExtentAsserted P)`, `(#$completeExtentEnumerable P)` and
+  `(#$completeExtentDecidable P)` say that everything true of P can be
+  found by looking. `(#$not (P a b))` is then true when `(P a b)` is not
+  found: a closed world for that predicate. For `#$isa`, the same follows
+  from `(#$completelyEnumerableCollection C)` or
+  `(#$completelyDecidableCollection C)`. Only a sentence with nothing open
+  is denied this way.
+- `(#$backchainRequired P)` says that facts of P are to come from rules: a
+  question about P gets no answer from stored facts, only from a rule step.
+- `(#$backchainForbidden P)` says the opposite: no rule is used to prove P.
 
 ### The journal
 
@@ -718,6 +735,7 @@ nothing. A rename is written to the journal as `(:rename "Old" "New")`.
 | `terms` | new collections, microtheories, rules at depth 1 and 2, a forward rule and its withdrawal, numbers, a function, quantifiers | 17 of 17 |
 | `forward` | a forward rule fired through `#$genlPreds`, and the link unasserted | all 6 |
 | `rulekinds` | rules that say something exists, with `#$or`, `#$equiv` or a negation in the conclusion, asserted negations, `#$exceptWhen` and `#$exceptFor`, a contradiction refused | all 16 |
+| `directives` | closed-world negation, `#$backchainRequired` and `#$backchainForbidden`, a rule with `#$unknownSentence`, query properties (`:max-number`, `:max-proof-depth`, `:inference-mode`, `:return` templates) and halt reasons | all 21 |
 | `skolems` | what is made and removed for a sentence with an existential: the function, its argument and result types, the counts of constants and assertions | all 16 |
 
 `run-all.sh` also runs the 29 paraphrase examples, 29 checks of the API macros, the guardian and `cyc-rename-variables` (`macros-clyc.lisp`), and the 28 browser checks.

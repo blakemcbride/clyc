@@ -168,6 +168,100 @@
       (removal-add-node (make-hl-support :opaque asent))))
   nil)
 
+;;; Negation by a closed world. The module :REMOVAL-COMPLETELY-DECIDABLE-NEG
+;;; is named by the #$isa module file and was not shipped. NEW, from what the
+;;; server does: (#$not (P a b)) is true when the KB says that everything
+;;; true of P is known (#$completeExtentAsserted, #$completeExtentEnumerable
+;;; or #$completeExtentDecidable of P, or for #$isa that the collection is a
+;;; #$completelyEnumerableCollection or #$completelyDecidableCollection) and
+;;; (P a b) cannot be found without rules. Only a sentence with nothing
+;;; open: with a variable the server gives no answers either.
+
+(defun removal-completely-decidable-neg-gaf (asent)
+  "A gaf that says ASENT's truth can be decided by looking, or NIL."
+  (let ((mt (inference-relevant-mt)))
+    (or (ignore-errors (inference-completely-asserted-asent-gaf asent mt))
+        (ignore-errors (inference-completely-decidable-asent-gaf asent mt))
+        (let ((gafs (ignore-errors (inference-completely-enumerable-asent-gaf asent mt))))
+          (if (listp gafs) (first gafs) gafs)))))
+
+;; Not for a literal with a sentence among its arguments: #$knownSentence is
+;; #$completeExtentDecidable in the KB, yet the server does not answer
+;; (#$not (#$knownSentence (#$isa #$PlanetMars #$Dog))).
+(defun removal-completely-decidable-neg-required (asent &optional sense)
+  (declare (ignore sense))
+  (and (fully-bound-p asent)
+       (notany (lambda (arg)
+                 (and (consp arg)
+                      (not (and (fort-p (car arg))
+                                (ignore-errors (function? (car arg)))))))
+               (atomic-sentence-args asent))
+       (removal-completely-decidable-neg-gaf asent)
+       t))
+
+(defun removal-completely-decidable-neg-expand (asent &optional sense)
+  (declare (ignore sense))
+  (let ((gaf (removal-completely-decidable-neg-gaf asent)))
+    (when (and gaf
+               (null (removal-recursive-ask asent *mt*)))
+      (removal-add-node (make-hl-support :opaque (list #$not asent))
+                        nil
+                        (and (assertion-p gaf) (list gaf)))))
+  nil)
+
+(toplevel
+  (inference-removal-module :removal-completely-decidable-neg
+    (list :sense :neg
+          :required-pattern (cons :fort :fully-bound)
+          :required 'removal-completely-decidable-neg-required
+          :cost-expression '*clyc-core-module-cost*
+          :completeness :complete
+          :expand 'removal-completely-decidable-neg-expand
+          :documentation "(#$not (<predicate> . <fully bound>)), when the KB says the predicate's
+extent, or for #$isa the collection, is completely known, and the sentence is not found"
+          :example "(#$not (#$elInverse #$isa #$genls))")))
+
+;; #$isa uses its own modules only; the #$isa file asks for this one by name
+;; before it exists, so the request is made again here.
+(toplevel
+  (inference-removal-module-use-generic #$isa :removal-completely-decidable-neg))
+
+;;; (#$backchainRequired P): what is true of P is to come from rules, not
+;;; from looking. LarKC did not ship removal-modules-backchain-required. NEW,
+;;; from what the server does: with the assertion, a literal of P gets no
+;;; answers from lookup, the stored facts of P included, and only a rule
+;;; step proves it. The module applies to such a literal, takes the place of
+;;; every other removal module and adds nothing.
+
+(defun removal-backchain-required-asent? (asent &optional sense)
+  (declare (ignore sense))
+  (let ((predicate (atomic-sentence-predicate asent)))
+    (and (fort-p predicate)
+         (or (ignore-errors (backchain-required? predicate nil))
+             (and (eq predicate #$isa)
+                  (fort-p (atomic-sentence-arg2 asent))
+                  (ignore-errors (collection-isa-backchain-required? (atomic-sentence-arg2 asent)))))
+         t)))
+
+(defun removal-backchain-required-prune-expand (asent &optional sense)
+  (declare (ignore asent sense))
+  nil)
+
+(toplevel
+  (inference-removal-module :removal-backchain-required-prune
+    (list :sense :pos
+          :required-pattern (cons :fort :anything)
+          :required 'removal-backchain-required-asent?
+          :exclusive 'removal-backchain-required-asent?
+          :supplants :all
+          :cost-expression 0
+          :completeness :grossly-incomplete
+          :expand 'removal-backchain-required-prune-expand
+          :documentation "(<predicate> . <anything>) where the predicate is #$backchainRequired:
+no answers from lookup"
+          :example "(#$backchainRequired #$resultIsa)"))
+  (inference-removal-module-use-generic #$isa :removal-backchain-required-prune))
+
 ;;; Sentence-valued predicates. The sentence argument is asked as a query of
 ;;; its own. Only an atomic sentence is handled, through REMOVAL-ASK.
 

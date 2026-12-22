@@ -722,7 +722,9 @@ and permission notice:
 (defun problem-store-property-p (object)
   ;; Likely checks both static and dynamic problem-store properties -- evidence: pattern
   ;; matches query-static-property-p / query-dynamic-property-p which combine sub-predicates.
-  (missing-larkc 36505))
+  ;; [Clyc] was (missing-larkc 36505)
+  (or (problem-store-static-property-p object)
+      (problem-store-dynamic-property-p object)))
 
 ;; (defun problem-store-properties-p (object) ...) -- active declareFunction, no body
 ;; (defun all-problem-store-properties () ...) -- active declareFunction, no body
