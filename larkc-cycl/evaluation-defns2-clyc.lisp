@@ -629,3 +629,115 @@ single other characters, which stand for themselves."
             (setf position end))
           (incf position)))
     (list #$SecondsDuration total)))
+
+;;; [Clyc] A further group, fitted to the OpenCyc 4.0 server's answers
+;;; (tools/tests/evaluate3-queries.txt).
+
+(define-evaluation-function cyc-strings-to-phrase (list)
+  (let ((strings (mapcar #'evaluation-string (evaluation-list-items list))))
+    (unless strings (throw-unevaluatable))
+    (format nil "~{~a~^ ~}" strings)))
+
+(defun english-vowel-p (char)
+  (find (char-downcase char) "aeiou"))
+
+(defun english-add-suffix (base suffix)
+  "BASE with SUFFIX, by the usual spelling rules: boxes, tried, making, running."
+  (let* ((n (length base))
+         (last (and (plusp n) (char base (1- n))))
+         (before (and (> n 1) (char base (- n 2))))
+         (consonant-y? (and last before (char-equal last #\y) (not (english-vowel-p before)))))
+    (cond ((or (zerop n) (zerop (length suffix))) (concatenate 'string base suffix))
+          ((string-equal suffix "s")
+           (cond ((or (find (char-downcase last) "sxz")
+                      (and before (member (string-downcase (subseq base (- n 2))) '("ch" "sh")
+                                          :test #'string=)))
+                  (concatenate 'string base "es"))
+                 (consonant-y? (concatenate 'string (subseq base 0 (1- n)) "ies"))
+                 (t (concatenate 'string base "s"))))
+          ((and consonant-y? (not (char-equal (char suffix 0) #\i)))
+           (concatenate 'string (subseq base 0 (1- n)) "i" suffix))
+          ((not (english-vowel-p (char suffix 0)))
+           (concatenate 'string base suffix))
+          ((and (char-equal last #\e) before (not (english-vowel-p before)))
+           (concatenate 'string (subseq base 0 (1- n)) suffix))
+          ;; one vowel then one final consonant: the consonant is doubled
+          ((and (>= n 3) (not (english-vowel-p last))
+                (not (find (char-downcase last) "wxy"))
+                (english-vowel-p before)
+                (not (english-vowel-p (char base (- n 3))))
+                (= 1 (count-if #'english-vowel-p base)))
+           (concatenate 'string base (string last) suffix))
+          (t (concatenate 'string base suffix)))))
+
+(define-evaluation-function cyc-add-english-suffix (base suffix)
+  (english-add-suffix (evaluation-string base) (evaluation-string suffix)))
+
+(defun url-safe-base64 (bytes)
+  "BYTES in base 64 with - and _ for + and /, without padding."
+  (let ((alphabet "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_")
+        (n (length bytes)))
+    (with-output-to-string (out)
+      (loop for i from 0 below n by 3
+            do (let* ((b0 (aref bytes i))
+                      (b1 (if (< (+ i 1) n) (aref bytes (+ i 1)) 0))
+                      (b2 (if (< (+ i 2) n) (aref bytes (+ i 2)) 0))
+                      (word (logior (ash b0 16) (ash b1 8) b2)))
+                 (write-char (char alphabet (ldb (byte 6 18) word)) out)
+                 (write-char (char alphabet (ldb (byte 6 12) word)) out)
+                 (when (< (+ i 1) n) (write-char (char alphabet (ldb (byte 6 6) word)) out))
+                 (when (< (+ i 2) n) (write-char (char alphabet (ldb (byte 6 0) word)) out)))))))
+
+(defun compact-hl-external-id-string (object)
+  "[Cyc] The externalized CFASL encoding of OBJECT as a short string; the same
+on every Cyc image. This is the last part of an OpenCyc URI."
+  (url-safe-base64
+   (flexi-streams:with-output-to-sequence (stream)
+     (let ((*terse-guid-serialization-enabled?* t))
+       (cfasl-output-externalized object stream)))))
+
+(defun opencyc-uri-for-term (v-term)
+  (concatenate 'string "http://sw.opencyc.org/concept/"
+               (compact-hl-external-id-string (if (consp v-term) (or (find-nart v-term) v-term) v-term))))
+
+(define-evaluation-function open-cyc-uri-for-term (v-term) (opencyc-uri-for-term v-term))
+(define-evaluation-function canonical-uri-for-term (v-term) (opencyc-uri-for-term v-term))
+
+;; The option list (the first or last argument) is not used: the server's
+;; answers with an empty list show only the bare tags.
+(defun html-wrap (tag contents)
+  (format nil "<~a>~{~a~}</~a>" tag (mapcar #'evaluation-string contents) tag))
+
+(define-evaluation-function cyc-html-table-data (options content)
+  (declare (ignore options))
+  (html-wrap "td" (list content)))
+
+(defun cyc-html-table-row-variable-arity (&rest args)
+  (let ((args (arithmetic-args args)))
+    (format nil "~a~%" (html-wrap "tr" (rest args)))))
+
+(defun cyc-html-table-variable-arity (&rest args)
+  (html-wrap "table" (rest (arithmetic-args args))))
+
+(defun cyc-html-division-variable-arity (&rest args)
+  (html-wrap "div" (rest (arithmetic-args args))))
+
+(define-evaluation-function cyc-html-image (src options)
+  (declare (ignore options))
+  (format nil "<img src=\"~a\"></img>" (evaluation-string src)))
+
+;; Not a function in the mathematical sense: each call for a term gives the
+;; next integer. The counts live in this image only.
+(defvar *next-integer-in-sequence* (make-hash-table :test #'equal))
+
+(defun next-integer-in-sequence (v-term start)
+  (let ((next (gethash v-term *next-integer-in-sequence* start)))
+    (setf (gethash v-term *next-integer-in-sequence*) (1+ next))
+    next))
+
+(define-evaluation-function cyc-next-integer-in-sequence (v-term)
+  (next-integer-in-sequence v-term 0))
+
+(define-evaluation-function cyc-next-integer-in-sequence-starting-at (v-term start)
+  (unless (integerp start) (throw-unevaluatable))
+  (next-integer-in-sequence v-term start))

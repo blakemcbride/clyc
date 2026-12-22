@@ -474,6 +474,7 @@ answers differ from `NAME-server.txt`.
 | `typing` | 24 questions on whether a number, string, list, quantity or date is an instance of a collection | 24 |
 | `evaluate` | 250 evaluations: numbers, quantities, dates, strings, lists, sets | 246 |
 | `evaluate2` | 123 more: unit conversion, rounding, scientific notation, URL and HTML strings, sorting, mapping a function over a list, chains through a hierarchy, small equation solvers | 123 |
+| `evaluate3` | 43 more: English suffixes (`#$EnglishSuffixationFn`), HTML tags, integer sequences, the OpenCyc URI of a term | 43 |
 | `defns` | 52 membership questions answered by a test function: integer ranges, strings and lists of a given length, lists and sets of a given type, days of the week, quantities | 35 |
 | `modules` | 160 queries on predicates about terms, formulas and assertions, transitive predicates, spec-predicate lookups | 157 |
 | `lookup` | 181 queries: one asserted fact from each of 92 binary predicates, asked with each argument open | 181 |
@@ -673,7 +674,7 @@ that were set aside as well and starts from the other literal.
   server a different set that includes sibling-disjoint collections.
 - The KB names functions that run after an assertion is added or removed, and
   functions that evaluate terms. The ones that keep the taxonomy and NARTs
-  right are written, and so are 172 of the 295 evaluation functions (numbers,
+  right are written, and so are 184 of the 295 evaluation functions (numbers,
   quantities, unit conversion, scientific notation, dates, strings, lists,
   sets, sorting and mapping, formulas). Most of the rest, 137 of
   154 after-adding functions and the other evaluation functions, are not; they
