@@ -192,8 +192,13 @@ and permission notice:
               (setf aggregate-happiness (potentially-infinite-integer-plus aggregate-happiness scaled-happiness)))))))
     aggregate-happiness))
 
+;; [Clyc] A heuristic whose function was stripped (several are declared with
+;; no body) has no say: it scores 0 and is counted in *MISSING-LARKC-SKIPPED*.
 (defun happiness-funcall (function strategy tactic)
-  (funcall function strategy tactic))
+  (if (and (symbolp function) (not (fboundp function)))
+      (progn (incf (gethash (cons function :undefined) *missing-larkc-skipped* 0))
+             0)
+      (funcall function strategy tactic)))
 
 (defun heuristic-balanced-strategy-transformation-strategem-happiness (strategy strategem)
   (declare (type heuristic-balanced-strategy-p strategy))
@@ -206,7 +211,9 @@ and permission notice:
      ;; Likely computes transformation happiness for a logical tactic -- evidence:
      ;; parallel to the transformation-tactic case, and the sibling function
      ;; heuristic-balanced-strategy-logical-tactic-transformation-happiness exists (no body)
-     (missing-larkc 36531))
+     ;; [Clyc] stripped (36531). RECONSTRUCTED as the generic measure, which is
+     ;; what the transformation-tactic case above comes to as well.
+     (heuristic-balanced-strategy-generic-tactic-happiness strategem strategy))
     ((transformation-link-p strategem)
      (let ((transformation-link strategem))
        (heuristic-balanced-strategy-transformation-link-happiness transformation-link strategy)))

@@ -294,16 +294,21 @@ This is equal to the total number of PROBLEM's dependent* transformation links."
                        (setf total-count (+ total-count 1))
                        (when (problem-relevant-to-inference? problem inference)
                          (cond
+                           ;; [Clyc] The three tests here were stripped: whether the
+                           ;; rule of the link is marked highly relevant, irrelevant,
+                           ;; or has a recorded utility. None is taken to hold, so a
+                           ;; rule counts neither for nor against; this only orders
+                           ;; the work.
                            ;; Likely checks if the transformation link's rule is highlyRelevantAssertion
-                           ((missing-larkc 36263)
+                           (nil ; [Clyc] stripped (36263)
                             (setf relevance-count (+ relevance-count 1)))
                            ;; Likely checks if the transformation link's rule is irrelevantAssertion
-                           ((missing-larkc 36262)
+                           (nil ; [Clyc] stripped (36262)
                             (setf relevance-count (- relevance-count 1)))
                            ;; Likely checks if the transformation link's rule has utility
-                           ((missing-larkc 36261)
+                           (nil ; [Clyc] stripped (36261)
                             ;; Likely returns the a priori utility value for the transformation link's rule
-                            (setf relevance-count (+ relevance-count (missing-larkc 36264)))))))
+                            (setf relevance-count (+ relevance-count 0))))))
                      (unless (answer-link-p dependent-link)
                        (multiple-value-bind (best-sub-relevance-count best-sub-total-count)
                            (count-a-priori-utility-recursive supported-problem inference)
@@ -578,7 +583,20 @@ This is equal to the total number of PROBLEM's dependent* transformation links."
 ;; (defun problem-rule-sets-relevant-to-inference (problem inference) ...) -- active declareFunction, no body
 ;; (defun tactic-lookahead-rule-sets-relevant-to-inference (tactic inference) ...) -- active declareFunction, no body
 ;; (defun problem-link-path-rule-set (path) ...) -- active declareFunction, no body
-;; (defun strategic-heuristic-literal-count (strategy logical-tactic) ...) -- active declareFunction, no body
+;; [Clyc] The body was stripped. RECONSTRUCTED from the heuristic's comment,
+;; "Prefer working on problems with a smaller number of literals", and the
+;; rule version below: the score for the number of literals in the problem the
+;; tactic would work on next.
+(defun strategic-heuristic-literal-count (strategy logical-tactic)
+  (declare (ignore strategy))
+  (if (not (logical-tactic-p logical-tactic))
+      0
+      (let* ((problem (if (logical-tactic-with-unique-lookahead-problem-p logical-tactic)
+                          (logical-tactic-lookahead-problem logical-tactic)
+                          (tactic-problem logical-tactic)))
+             (literal-count (loop for clause in (problem-query problem)
+                                  sum (+ (length (first clause)) (length (second clause))))))
+        (strategic-heuristic-happiness-due-to-literal-count (max 1 literal-count)))))
 
 (defun strategic-heuristic-rule-literal-count (strategy transformation-tactic)
   (declare (ignore strategy))

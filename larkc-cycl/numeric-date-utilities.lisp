@@ -84,6 +84,12 @@ and permission notice:
   "[Cyc] Return T iff OBJECT is an internal real time."
   (typep object '(integer 0)))
 
+;; [Clyc] Called by the inference time limit and never defined (it is a
+;; commented declaration in the Java). RECONSTRUCTED from its name.
+(defun internal-real-time-has-arrived? (internal-real-time)
+  "Whether the clock has reached INTERNAL-REAL-TIME."
+  (>= (get-internal-real-time) internal-real-time))
+
 (defun elapsed-internal-real-time (reference-time &optional (comparison-time (get-internal-real-time)))
   "[Cyc] Return the number of elapsed internal real time units from COMPARISON-TIME to REFERENCE-TIME."
   (- comparison-time reference-time))

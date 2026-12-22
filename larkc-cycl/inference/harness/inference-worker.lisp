@@ -1360,7 +1360,9 @@ and permission notice:
     (let ((max-transformation-depth (inference-max-transformation-depth inference)))
       (cond ((null max-transformation-depth) t)
             ((zerop max-transformation-depth) nil)
-            (t (let ((transformation-depth (missing-larkc 35417)))
+            ;; [Clyc] stripped (35417); see the function called.
+            (t (let ((transformation-depth
+                       (logical-tactic-lookahead-min-transformation-depth logical-tactic inference)))
                  (if (not (numberp transformation-depth))
                      t
                      (transformation-depth-< transformation-depth max-transformation-depth))))))))

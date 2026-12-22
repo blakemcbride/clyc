@@ -75,6 +75,7 @@ A third argument gives query properties as a property list:
 | --- | --- |
 | `:max-transformation-depth` | How many rule steps a proof may use. The default is 0: no rules. |
 | `:max-number` | Stop after this many answers. |
+| `:max-time` | Stop after this many seconds. The halt reason is then `:max-time`. |
 | `:return` | `:bindings` (the default), `:supports`, or `:bindings-and-supports`. |
 
 What works, each checked against the server:
@@ -348,11 +349,16 @@ one for each side, that run the same steps:
 | `evaluate-queries.txt` | `evaluate-server.txt` | 250 evaluations: numbers, quantities, dates, strings, lists, sets | 246 |
 | `modules-queries.txt` | `modules-server.txt` | 160 queries on predicates about terms, formulas and assertions, transitive predicates and spec-predicate lookups | 158 |
 | `lookup-queries.txt` | `lookup-server.txt` | 181 queries: one asserted fact from each of 92 binary predicates, asked with each argument open | 181 |
+| `rules1-queries.txt` | `rules1-server.txt` | the same 181 with rules, depth 1 | 181 |
+| `rules2-queries.txt` | `rules2-server.txt` | the same 181 with rules, depth 2 | 179 |
 
-The last three rows compare whole answers, not counts, in any order:
-`tools/tests/answers-test.sh evaluate` (or `modules`, `lookup`) runs the queries on Clyc
+The last five rows compare whole answers, not counts, in any order:
+`tools/tests/answers-test.sh evaluate` (or `modules`, `lookup`, `rules1`,
+`rules2`) runs the queries on Clyc
 and prints those that differ from the saved server answers (`--server` asks
-the server again). The four evaluations that differ are cases where the
+the server again). A file `NAME-props.txt` beside the queries holds the query
+properties for both systems; the rule sets use it for the depth and a time
+limit. The four evaluations that differ are cases where the
 server's answer is nonsense, such as `(#$Radian NaN NaN)` for the arc sine of
 2; Clyc gives no answer for them. The two module queries that differ are
 `(#$termStrings #$Dog ?S)` and `(#$subsetOf ?X ?Y)`, where the server gives

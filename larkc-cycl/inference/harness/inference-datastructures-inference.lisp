@@ -1310,8 +1310,11 @@ and permission notice:
     (set-inference-start-internal-real-time inference real-time-now)
     (set-inference-start-universal-time inference now)
     (let* ((max-time (inference-max-time inference))
-           ;; Likely computes real-time-now + max-time * internal-time-units-per-second
-           (end-time (when max-time (missing-larkc 23123))))
+           ;; [Clyc] stripped (23123). RECONSTRUCTED: the time now plus MAX-TIME
+           ;; seconds, in internal time units.
+           (end-time (when max-time
+                       (+ real-time-now
+                          (round (* max-time internal-time-units-per-second))))))
       (set-inference-end-internal-real-time inference end-time))
     (let ((pad-time (compute-inference-pad-internal-real-time inference)))
       (set-inference-pad-internal-real-time inference pad-time)))

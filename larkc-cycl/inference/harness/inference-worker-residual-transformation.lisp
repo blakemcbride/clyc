@@ -82,7 +82,7 @@ and permission notice:
           ;; Likely calls possibly-add-residual-transformation-link with join-ordered-link
           ;; and transformation-link, returning whether one was added.
           ;; Evidence: the parallel function below has the same structure and same missing-larkc pattern.
-          (when (missing-larkc 35056)
+          (when (possibly-add-residual-transformation-link join-ordered-link transformation-link)
             (incf total)))))
     total))
 
@@ -98,11 +98,19 @@ and permission notice:
             ;; Likely calls possibly-add-residual-transformation-link with join-ordered-link
             ;; and transformation-link, returning whether one was added.
             ;; Evidence: parallel to the function above; both iterate links and conditionally add rt links.
-            (when (missing-larkc 35057)
+            (when (possibly-add-residual-transformation-link join-ordered-link transformation-link)
               (incf total))))))
     total))
 
-;; (defun possibly-add-residual-transformation-link (join-ordered-link transformation-link) ...) -- active declareFunction, no body
+;; [Clyc] The body, and everything it would call to build a residual
+;; transformation link, was stripped. Such a link is a short cut: when the
+;; focal literal of a join is rewritten by a rule, it joins the rule's
+;; antecedent with the rest of the conjunction as one problem. Without it the
+;; rule is still applied to the focal literal on its own and its answers reach
+;; the join as focal proofs, so this adds no link and says so.
+(defun possibly-add-residual-transformation-link (join-ordered-link transformation-link)
+  (declare (ignore join-ordered-link transformation-link))
+  nil)
 ;; (defun compute-residual-transformation-link-query (join-ordered-link transformation-link) ...) -- active declareFunction, no body
 ;; (defun compute-residual-conjunction-literal-map (residual-conjunction-query motivating-conjunction-query residual-conjunction-variable-map motivating-conjunction-variable-map) ...) -- active declareFunction, no body
 ;; (defun compute-residual-conjunction-literal-map-internal (residual-conjunction-query motivating-conjunction-query residual-conjunction-variable-map motivating-conjunction-variable-map) ...) -- active declareFunction, no body

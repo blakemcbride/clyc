@@ -69,10 +69,25 @@ and permission notice:
 ;; $sym21 = CUNWIND-PROTECT, $list22 = ((*WITH-TIMEOUT-NESTING-DEPTH* (+ 1 *WITH-TIMEOUT-NESTING-DEPTH*)))
 ;; $sym23 = CSETQ, $sym24 = WITH-TIMEOUT-START-TIMER, $sym25 = WITH-TIMEOUT-STOP-TIMER
 ;; Verified against expansion site in inference_trivial.java:190-287
-;; Note: helper functions (with-timeout-make-tag, with-timeout-start-timer,
-;; with-timeout-stop-timer) are missing-larkc; this macro is structurally correct
-;; but the timeout mechanism will not function without them.
-;; TODO - maybe use SBCL calls for this than manually implement it?
+;; [Clyc] The three functions WITH-TIMEOUT calls were part of the SubL runtime
+;; and had no definition here, so a query with :MAX-TIME failed at once. They
+;; are written with an SBCL timer that throws, in the thread that started it,
+;; to the tag WITH-TIMEOUT catches.
+(defun with-timeout-make-tag ()
+  (gensym "TIMEOUT"))
+
+(defun with-timeout-start-timer (seconds tag)
+  (let ((timer (sb-ext:make-timer (lambda () (throw tag t))
+                                  :thread sb-thread:*current-thread*
+                                  :name "with-timeout")))
+    (sb-ext:schedule-timer timer seconds)
+    timer))
+
+(defun with-timeout-stop-timer (timer)
+  (when timer
+    (sb-ext:unschedule-timer timer))
+  nil)
+
 (defmacro with-timeout ((time timed-out-var) &body body)
   (with-temp-vars (tag timer)
     `(let ((,tag (with-timeout-make-tag)))

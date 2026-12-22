@@ -177,7 +177,8 @@ Assumes that GAF-ASSERTION is a gaf and that equality can be tested with #'eq."
     ;; Check exceptMt
     (when (and (fort-p mt)
                (some-pred-assertion-somewhere? #$exceptMt mt 1))
-      (let ((exceptions (missing-larkc 30025)))
+      ;; [Clyc] stripped (30025). RECONSTRUCTED: the (#$exceptMt MT) assertions.
+      (let ((exceptions (gather-gaf-arg-index mt 1 #$exceptMt)))
         (unless excepted-assertion?
           (dolist (exception exceptions)
             (when excepted-assertion? (return))
@@ -186,7 +187,9 @@ Assumes that GAF-ASSERTION is a gaf and that equality can be tested with #'eq."
     ;; Check except
     (unless excepted-assertion?
       (when (some-pred-assertion-somewhere? #$except assertion 1)
-        (let ((exceptions (missing-larkc 30026)))
+        ;; [Clyc] stripped (30026). RECONSTRUCTED: the (#$except ASSERTION)
+        ;; assertions.
+        (let ((exceptions (gather-gaf-arg-index assertion 1 #$except)))
           (unless excepted-assertion?
             (dolist (exception exceptions)
               (when excepted-assertion? (return))
