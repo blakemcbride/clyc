@@ -615,8 +615,11 @@ stated of every instance of a collection the term belongs to"
   "(#$definingTimeUnit <calendar unit> <duration unit>)"
   "(#$definingTimeUnit #$CalendarMillennium ?X)"
   (asent)
-  (mapcar (lambda (assertion) (rest (gaf-formula assertion)))
-          (gather-predicate-extent-index (atomic-sentence-predicate asent))))
+  ;; with both arguments open the server gives nothing
+  (when (or (fully-bound-p (formula-arg asent 1))
+            (fully-bound-p (formula-arg asent 2)))
+    (mapcar (lambda (assertion) (rest (gaf-formula assertion)))
+            (gather-predicate-extent-index (atomic-sentence-predicate asent)))))
 
 ;;; #$elementOf with a collection: its instances.
 

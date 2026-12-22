@@ -151,6 +151,8 @@ and permission notice:
   "A closure with more terms than this is not used: the literal is too general
 for this module to enumerate.")
 
+(defvar *tva-closure-follows-inverses?* t)
+
 (defun tva-specs (pred)
   "A list of (ARGNUM TRANSITIVE-PREDICATE DIRECTION) for PRED. DIRECTION is :UP
 when an asserted argument may be replaced by anything above it and :DOWN when
@@ -174,10 +176,33 @@ by anything below it."
 predicate TRANS, without NODE; or :TOO-MANY."
   (let ((nodes
           (cond ((not (fort-p node)) nil)
-                ((eq trans #$genls)
-                 (if (eq direction :up) (all-genls node) (all-specs node)))
+                ;; [Clyc] Going down #$genls the server decides by the KB's
+                ;; estimate of the number of specs, and the line is 20,000:
+                ;; it closes (#$arg1Isa ?X #$Artifact-NonAgentive) (estimate
+                ;; 19,758, 13,502 specs) and not (#$arg1Isa ?X #$Action)
+                ;; (20,180, 10,957 specs). answers-test.sh tvap, tvap2.
+                ((and (eq trans #$genls) (eq direction :down))
+                 (return-from tva-closure
+                   (if (> (or (ignore-errors (spec-cardinality node)) 0) 20000)
+                       :too-many
+                       (remove node (all-specs node)))))
+                ((eq trans #$genls) (all-genls node))
                 ((eq trans #$genlPreds)
-                 (if (eq direction :up) (all-genl-predicates node) (all-spec-predicates node)))
+                 ;; [Clyc] the server's closure also follows #$genlInverse
+                 ;; links: (#$typedGenlInverse ?X #$parts) includes #$runsOS,
+                 ;; whose asserted value reaches #$parts only that way
+                 ;; (not for #$genlInverse and #$genlPreds themselves,
+                 ;; which the server answers from the hierarchy)
+                 (cond ((not *tva-closure-follows-inverses?*)
+                        (if (eq direction :up)
+                            (all-genl-predicates node)
+                            (all-spec-predicates node)))
+                       ((eq direction :up)
+                        (union (all-genl-predicates node)
+                               (ignore-errors (all-genl-inverses node))))
+                       (t
+                        (union (all-spec-predicates node)
+                               (ignore-errors (all-spec-inverses node))))))
                 ((and (eq trans #$genlMt) (eq direction :up)) (all-genl-mts node))
                 ;; Any other transitive predicate: walk its assertions and
                 ;; those of its more specific predicates (#$genlFuncs under
@@ -208,7 +233,8 @@ predicate TRANS, without NODE; or :TOO-MANY."
   "VALUE and the terms that stand in for it in argument ARGNUM of PRED. WAY is
 :LOOKUP for the asserted values that give VALUE, and :ANSWER for the values an
 asserted VALUE gives. :TOO-MANY when a closure is over the limit."
-  (let ((values (list value)))
+  (let ((values (list value))
+        (*tva-closure-follows-inverses?* (not (member pred (list #$genlInverse #$genlPreds)))))
     (loop for (spec-argnum trans direction) in specs
           do (when (= spec-argnum argnum)
                (let ((closure (tva-closure trans value
@@ -234,7 +260,14 @@ place). NIL when a closure is over the limit."
                                     nil))))
     (when (member :too-many allowed)
       (return-from tva-candidate-assertions (values nil nil)))
-    (let ((best-argnum nil) (best-size nil))
+    (let ((best-argnum nil) (best-size nil)
+          ;; a long list of allowed values is tested through a table
+          (tables (mapcar (lambda (values)
+                            (when (> (length values) 20)
+                              (let ((table (make-hash-table :test #'equal)))
+                                (dolist (value values) (setf (gethash value table) t))
+                                table)))
+                          allowed)))
       (loop for values in allowed
             for argnum from 1
             do (when (and values (every #'indexed-term-p values)
@@ -243,7 +276,13 @@ place). NIL when a closure is over the limit."
       ;; An assertion of a more specific predicate counts as one of PRED.
       (let ((candidates
               (loop for candidate-pred in (adjoin pred (ignore-errors (all-spec-predicates pred)))
-                    append (if best-argnum
+                    append (if (and best-argnum
+                                    ;; with more values than the predicate has
+                                    ;; assertions, walk the assertions
+                                    (<= best-size
+                                        (or (ignore-errors
+                                             (num-predicate-extent-index candidate-pred))
+                                            0)))
                                (loop for value in (nth (1- best-argnum) allowed)
                                      append (gather-gaf-arg-index value best-argnum candidate-pred))
                                (gather-predicate-extent-index candidate-pred)))))
@@ -251,9 +290,11 @@ place). NIL when a closure is over the limit."
                  (lambda (assertion)
                    (let ((formula (gaf-formula assertion)))
                      (and (= (length formula) (1+ (length args)))
-                          (every (lambda (values asserted)
-                                   (or (null values) (member asserted values :test #'equal)))
-                                 allowed (rest formula)))))
+                          (every (lambda (values table asserted)
+                                   (cond ((null values) t)
+                                         (table (gethash asserted table))
+                                         (t (member asserted values :test #'equal))))
+                                 allowed tables (rest formula)))))
                  candidates)
                 allowed)))))
 

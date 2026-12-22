@@ -600,6 +600,8 @@ answers differ from `NAME-server.txt`.
 | `wide` | 358 questions made from facts spread evenly over the KB (every 331st assertion, up to 14 for a predicate), each asked with either argument open | 358 |
 | `wide2` | 178 more of the same kind, from a second sample of the KB | 178 |
 | `collfns` | 30 questions with collections given by a condition or a function: `#$TheCollectionOf` (instances, checks, negation, `#$genls`, `#$extentCardinality`) and the `#$SubcollectionOfWithRelation...Fn` family | 27 |
+| `pairs` | 119 two-literal chains made from pairs of facts that share a term, and 20 of their single literals | 138 |
+| `tvap` | 63 questions with a general collection given to predicates that inherit along `#$genls` (`#$arg1Isa`, `#$resultGenl`, `#$argIsa` and others) | 63 |
 | `disjoint` | 24 questions with `#$disjointWith`: one argument open, both given, negated, in a conjunction | 24 |
 | `sentarg` | 44 questions with a compound sentence under `#$ist`, `#$knownSentence`, `#$unknownSentence` and `#$consistent`, and counting quantifiers | 42 |
 | `forall` | 28 universal and conditional sentences, answered by supposing | 22 |
