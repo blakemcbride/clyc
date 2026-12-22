@@ -452,6 +452,10 @@ again are not always the ones the KB held; and two are facts asserted in
 two microtheories. Run it after changing anything in the type checker, the
 canonicalizer or truth maintenance.
 
+`tools/tests/refind.sh` changes nothing: it takes every 97th assertion of
+the KB, about 19,500, and looks each up by its own formula in its own
+microtheory. All but 12 are found.
+
 **The API set**, `forms-test.sh api`, evaluates the 92 forms in
 `api-forms.txt` on Clyc and compares each value with `api-server.txt`: the
 plain accessors a client program calls, such as `(comment #$Dog)`,

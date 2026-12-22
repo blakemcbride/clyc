@@ -104,7 +104,88 @@ and permission notice:
      ;; missing-larkc 30480 likely extracts the designated mt from the literal
      (find-kb-assertions (missing-larkc 30500) (missing-larkc 30480)))
     (t
-     (find-assertions-cycl sentence mt))))
+     (or (find-assertions-cycl sentence mt)
+         ;; [Clyc] see below
+         (find-gaf-assertions-robustly sentence mt)))))
+
+;;; [Clyc] NEW. The lookup above canonicalizes the sentence and compares the
+;;; result with what is stored. A check over 19,000 stored assertions showed
+;;; that about 500 could not be found by their own formulas, of four kinds:
+;;; a false assertion, written (#$not ...); a fact of a symmetric predicate,
+;;; stored with its arguments in an order the canonicalizer does not
+;;; reproduce; a fact in a microtheory with a time dimension; and a fact
+;;; with a term that binds variables. This second look, made only when the
+;;; first finds nothing, goes through the facts of the predicate that
+;;; mention one of the sentence's terms and compares them more loosely.
+
+(defun robust-comparison-form (formula)
+  "FORMULA with its NARTs written out and its variables numbered in order of
+first appearance, so that two formulas that differ only in the names of
+their variables come out the same."
+  (let ((names nil))
+    (labels ((walk (object)
+               (cond ((nart-p object) (walk (nart-hl-formula object)))
+                     ((and (symbolp object) object (cyc-var? object))
+                      (let ((seen (assoc object names)))
+                        (unless seen
+                          (setf seen (cons object (length names)))
+                          (push seen names))
+                        (list :var (cdr seen))))
+                     ((consp object) (cons (walk (car object)) (walk (cdr object))))
+                     (t object))))
+      (walk formula))))
+
+(defun robust-formulas-match? (stored sought)
+  (let ((stored (robust-comparison-form stored))
+        (sought (robust-comparison-form sought)))
+    (or (equal stored sought)
+        (and (consp stored) (consp sought)
+             (equal (first stored) (first sought))
+             (= (length stored) (length sought))
+             (if (and (fort-p (first sought)) (commutative-relation? (first sought)))
+                 (terms-equal-modulo-order? (cons #$TheSet (rest stored))
+                                            (cons #$TheSet (rest sought)))
+                 (every #'terms-equal-modulo-order? (rest stored) (rest sought)))))))
+
+(defun find-gaf-assertions-robustly (sentence mt)
+  "The assertions in MT of the atomic sentence SENTENCE, or of its negation
+when SENTENCE is a #$not, compared as ROBUST-FORMULAS-MATCH? compares."
+  (let* ((negated? (and (consp sentence) (eq (first sentence) #$not) (= 2 (length sentence))))
+         (asent (if negated? (second sentence) sentence))
+         (truth (if negated? :false :true)))
+    (when (and (consp asent)
+               (listp (cdr (last asent)))
+               (fort-p (first asent))
+               (not (member (first asent) (list #$and #$or #$not #$implies #$forAll #$thereExists))))
+      (let* ((pred (first asent))
+             (terms (remove-duplicates
+                     (remove-if-not #'indexed-term-p
+                                    (mapcar (lambda (arg)
+                                              (if (and (consp arg) (ignore-errors (find-nart arg)))
+                                                  (find-nart arg)
+                                                  arg))
+                                            (rest asent)))))
+             (candidates
+               (let ((*relevant-mt-function* #'relevant-mt-is-everything)
+                     (*mt* #$EverythingPSC))
+                 (if terms
+                     ;; the term with the fewest facts of this predicate
+                     (let ((best nil) (best-size nil))
+                       (dolist (term terms)
+                         (let ((found (loop for argnum from 1 to (length (rest asent))
+                                            append (ignore-errors
+                                                    (gather-gaf-arg-index term argnum pred nil truth)))))
+                           (when (or (null best-size) (< (length found) best-size))
+                             (setf best found best-size (length found)))))
+                       best)
+                     (ignore-errors (gather-predicate-extent-index pred nil truth))))))
+        (remove-duplicates
+         (remove-if-not (lambda (assertion)
+                          (and (valid-assertion? assertion)
+                               (eq truth (assertion-truth assertion))
+                               (or (null mt) (hlmt-equal (assertion-mt assertion) mt))
+                               (robust-formulas-match? (gaf-formula assertion) asent)))
+                        candidates))))))
 
 ;; (defun find-visible-kb-assertions (sentence &optional mt) ...) -- no body, commented declareFunction
 ;; (defun find-visible-sibling-mt-assertions (sentence) ...) -- no body, commented declareFunction

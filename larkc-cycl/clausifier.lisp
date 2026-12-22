@@ -375,14 +375,13 @@ Also assumes that implications and other weird logical operators have been remov
                (push arg new-sentence)
                (push (funcall-formula-arg 'recursively-standardize-variables sentence argnum) new-sentence))
            (setf argnum (1+ argnum))))
-       ;; [Clyc] were (missing-larkc 30325), which recorded the renaming, and
-       ;; (missing-larkc 29720), the substitution. RECONSTRUCTED: each
-       ;; variable the formula binds is replaced by its new name throughout.
-       (let ((result (nreverse new-sentence)))
-         (loop for old-var in scoped-vars
-               for new-var in unique-vars
-               do (setf result (subst new-var old-var result :test #'equal)))
-         result)))
+       ;; [Clyc] were (missing-larkc 30325), which recorded a renaming of the
+       ;; variables the formula binds, and (missing-larkc 29720), which made
+       ;; it. The renaming is not made: the stored KB has such terms with the
+       ;; names they were written with, as in (#$Kappa (?X ?Y) ...), so a
+       ;; renamed term would not be found again.
+       (progn unique-vars
+              (nreverse new-sentence))))
     (t
      (pass-through-if-relation-syntax 'recursively-standardize-variables sentence))))
 
