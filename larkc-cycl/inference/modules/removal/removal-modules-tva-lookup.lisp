@@ -298,6 +298,26 @@ place). NIL when a closure is over the limit."
                  candidates)
                 allowed)))))
 
+(defun tva-cases (asent)
+  "A list of (ASENT-FOR-Q SPECS): ASENT with each predicate Q that has
+transitivity declarations put for its own, Q being ASENT's predicate or one of
+its more specific predicates. A fact of Q is a fact of the predicate, so what
+Q inherits the predicate has too: the server answers
+(#$argSometimesIsa ?X 1 #$IntelligentAgent) with what #$argIsa inherits
+(answers-test.sh ternary)."
+  (let* ((pred (atomic-sentence-predicate asent))
+         (spec-preds (and (fort-p pred) (ignore-errors (all-spec-predicates pred))))
+         (cases nil))
+    ;; not for #$genlInverse and #$genlPreds, which the server answers from
+    ;; the predicate hierarchy alone
+    (dolist (q (cons pred (and (<= (length spec-preds) 200)
+                               (not (member pred (list #$genlInverse #$genlPreds)))
+                               (remove pred spec-preds))))
+      (let ((specs (tva-specs q)))
+        (when specs
+          (push (list (cons q (atomic-sentence-args asent)) specs) cases))))
+    (nreverse cases)))
+
 (defun removal-tva-unify-iterator (asent)
   "A list of bindings for ASENT, one for each answer that transitiveViaArg
 reasoning gives and a plain lookup does not. An open argument takes the
@@ -305,32 +325,33 @@ asserted value only: going on from it to everything above or below is the
 work of :REMOVAL-TVA-UNIFY-CLOSURE, which an inference does not use unless its
 transitive closure mode asks for it, and whose code was stripped."
   (let* ((args (atomic-sentence-args asent))
-         (specs (tva-specs (atomic-sentence-predicate asent)))
-         (results nil))
-    (when specs
-      (multiple-value-bind (assertions allowed) (tva-candidate-assertions asent specs)
-        (dolist (assertion assertions)
-          (let* ((asserted (rest (gaf-formula assertion)))
-                 (tuple (loop for arg in args
-                              for value in asserted
-                              for values in allowed
-                              collect (if values arg value))))
-            ;; the assertion itself is the lookup module's answer
-            (unless (equal tuple asserted)
-              (let ((v-bindings (term-unify args tuple t t)))
-                (when v-bindings
-                  (pushnew v-bindings results :test #'equal))))))))
-    (nreverse results)))
+         (results (make-hash-table :test #'equal))
+         (ordered nil))
+    (loop for (case-asent specs) in (tva-cases asent)
+          do (multiple-value-bind (assertions allowed) (tva-candidate-assertions case-asent specs)
+               (dolist (assertion assertions)
+                 (let* ((asserted (rest (gaf-formula assertion)))
+                        (tuple (loop for arg in args
+                                     for value in asserted
+                                     for values in allowed
+                                     collect (if values arg value))))
+                   ;; the assertion itself is the lookup module's answer
+                   (unless (equal tuple asserted)
+                     (let ((v-bindings (term-unify args tuple t t)))
+                       (when (and v-bindings (not (gethash v-bindings results)))
+                         (setf (gethash v-bindings results) t)
+                         (push v-bindings ordered))))))))
+    (nreverse ordered)))
 
 (defun tva-unify-useful? (asent)
   "Whether some bound argument of ASENT is in a transitivity place of its
 predicate, as the original's docstring says."
-  (let ((specs (tva-specs (atomic-sentence-predicate asent))))
-    (loop for arg in (atomic-sentence-args asent)
-          for argnum from 1
-          thereis (and (fully-bound-p arg)
-                       (find argnum specs :key #'first)
-                       t))))
+  (loop for (nil specs) in (tva-cases asent)
+        thereis (loop for arg in (atomic-sentence-args asent)
+                      for argnum from 1
+                      thereis (and (fully-bound-p arg)
+                                   (find argnum specs :key #'first)
+                                   t))))
 
 (defun possible-tva-check-solved-by-other-hl-module (asent &optional sense)
   "Whether ASENT is asserted as it stands, so that the lookup module answers it."
@@ -342,12 +363,12 @@ predicate, as the original's docstring says."
 
 (defun removal-tva-check-expand (asent &optional sense)
   (declare (ignore sense))
-  (let ((specs (tva-specs (atomic-sentence-predicate asent))))
-    (when specs
-      (let ((assertion (first (tva-candidate-assertions asent specs))))
-        (when (and assertion
-                   (not (equal (gaf-formula assertion) asent)))
-          (removal-add-node (make-hl-support :tva asent) nil (list assertion))))))
+  (loop for (case-asent specs) in (tva-cases asent)
+        do (let ((assertion (first (tva-candidate-assertions case-asent specs))))
+             (when (and assertion
+                        (not (equal (gaf-formula assertion) asent)))
+               (removal-add-node (make-hl-support :tva asent) nil (list assertion))
+               (return))))
   nil)
 
 (defun removal-tva-unify-required (asent &optional sense)
@@ -522,12 +543,9 @@ what it is attempting to unify."
 ;; of assertions the module will look at.
 (defun removal-tva-unify-cost (asent &optional sense)
   (declare (ignore sense))
-  (multiple-value-bind (assertions allowed)
-      (tva-candidate-assertions asent (tva-specs (atomic-sentence-predicate asent)))
-    (if (and (null assertions) (null allowed))
-        ;; a closure over the limit: nothing will be enumerated
-        0
-        (length assertions))))
+  ;; a closure over the limit gives no assertions: nothing will be enumerated
+  (loop for (case-asent specs) in (tva-cases asent)
+        sum (length (tva-candidate-assertions case-asent specs))))
 
 (defun removal-tva-unify-cost-ported (asent &optional sense)
   (declare (ignore sense))

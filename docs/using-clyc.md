@@ -603,6 +603,7 @@ answers differ from `NAME-server.txt`.
 | `pairs` | 119 two-literal chains made from pairs of facts that share a term, and 20 of their single literals | 138 |
 | `pairs2` | A second sample of 110 chains, some starting from `#$isa`, and 23 single literals | 118 |
 | `tvap` | 63 questions with a general collection given to predicates that inherit along `#$genls` (`#$arg1Isa`, `#$resultGenl`, `#$argIsa` and others) | 63 |
+| `ternary` | 58 questions from facts of 29 predicates with three or four arguments, one and two places open | 57 |
 | `disjoint` | 24 questions with `#$disjointWith`: one argument open, both given, negated, in a conjunction | 24 |
 | `sentarg` | 44 questions with a compound sentence under `#$ist`, `#$knownSentence`, `#$unknownSentence` and `#$consistent`, and counting quantifiers | 42 |
 | `forall` | 28 universal and conditional sentences, answered by supposing | 22 |
