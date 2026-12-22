@@ -404,7 +404,8 @@ Note that OBJECT does not need to be well-formed."
   "[Cyc] Return T iff OBJECT is a ternary formula whose arg0 is one of the predefined bounded existential quantifiers."
   (and (el-formula-p object)
        (cyc-const-bounded-existential-operator-p (formula-arg0 object))
-       (missing-larkc 30547)))
+       ;; [Clyc] was (missing-larkc 30547): the ternary-formula test
+       (= 4 (length object))))
 
 (defun cyc-const-general-existential-operator-p (object)
   "[Cyc} Return T iff OBJECT is one fo the predefined existentials, either regular or bounded."
@@ -998,10 +999,12 @@ Return 1: Boolean, whetehr FORMULA was aletered."
 (defun pass-through-if-bounded-existential (function formula)
   "[Cyc] Return 0: FORMULA with FUNCTION applied to its quantified subformula iff FORMULA is a bounded existential formula and its quantified subformula is not opaque.
 Return 1: Boolean, whether FORMULA was altered."
-  (declare (ignore function))
   (if (and (el-bounded-existential-p formula)
            (not (opaque-arg? formula (quantified-sub-sentence-argnum formula))))
-      (missing-larkc 30588)
+      ;; [Clyc] was (missing-larkc 30588)
+      (values (list (first formula) (second formula) (third formula)
+                    (funcall function (fourth formula)))
+              t)
       (values formula nil)))
 
 (defun pass-through-if-junction (function formula)

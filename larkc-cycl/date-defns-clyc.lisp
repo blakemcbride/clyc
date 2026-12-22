@@ -431,3 +431,74 @@ least one of the two has dimensions."
                (and query-time
                     (or (equal query-time assertion-time)
                         (time-term-within? query-time assertion-time))))))))
+
+;;; [Clyc] Calendar intervals by type. NEW, fitted to the server's answers
+;;; (answers-test.sh evaluate4): the first or last month, day and so on of a
+;;; date, and the year, month, day, decade or century N after or before the
+;;; one a date lies in.
+
+(defun date-calendar-types ()
+  "The calendar type for each precision, coarsest first."
+  (list #$CalendarYear #$CalendarMonth #$CalendarDay #$CalendarHour
+        #$CalendarMinute #$CalendarSecond))
+
+(defun date-edge-subinterval (interval type last?)
+  "The first (or last) subinterval of TYPE in the date INTERVAL, as a date.
+TYPE must be finer than the date."
+  (let* ((date (parse-date interval))
+         (precision (position type (date-calendar-types))))
+    (unless precision (throw-unevaluatable))
+    (incf precision)
+    (unless (> precision (length date)) (throw-unevaluatable))
+    (if last?
+        (date-from-seconds (1- (date-end-seconds date)) precision)
+        (date-from-seconds (date-seconds date) precision))))
+
+(define-date-function cyc-interval-started-by-first-subinterval-of-type (interval type)
+  (list #$IntervalStartedByFn (date-term (date-edge-subinterval interval type nil))))
+(define-date-function cyc-el-interval-started-by-first-subinterval-of-type (interval type)
+  (list #$IntervalStartedByFn (date-term (date-edge-subinterval interval type nil))))
+(define-date-function cyc-interval-ended-by-last-subinterval-of-type (interval type)
+  (list #$IntervalEndedByFn (date-term (date-edge-subinterval interval type t))))
+(define-date-function cyc-el-interval-ended-by-last-subinterval-of-type (interval type)
+  (list #$IntervalEndedByFn (date-term (date-edge-subinterval interval type t))))
+
+(defun date-nth-interval-of-type (n interval type direction)
+  "The interval of TYPE that lies N such intervals after (DIRECTION 1) or
+before (-1) the one INTERVAL is or lies in."
+  (let ((interval (nart-expand interval))
+        (precision (position type (date-calendar-types))))
+    (unless (and (integerp n) (>= n 0)) (throw-unevaluatable))
+    (flet ((year-of (term)
+             (first (parse-date term))))
+      (cond (precision
+             (let ((date (parse-date interval)))
+               (incf precision)
+               (unless (>= (length date) precision) (throw-unevaluatable))
+               (let ((date (subseq date 0 precision)))
+                 (incf (nth (1- precision) date) (* direction n))
+                 (date-term (date-normalize date)))))
+            ((eq type #$CalendarDecade)
+             (list #$DecadeFn
+                   (+ (* direction n)
+                      (if (and (consp interval) (eq (first interval) #$DecadeFn)
+                               (integerp (second interval)))
+                          (second interval)
+                          (floor (year-of interval) 10)))))
+            ((eq type #$CalendarCentury)
+             (list #$CenturyFn
+                   (+ (* direction n)
+                      (if (and (consp interval) (eq (first interval) #$CenturyFn)
+                               (integerp (second interval)))
+                          (second interval)
+                          (1+ (floor (1- (year-of interval)) 100))))))
+            (t (throw-unevaluatable))))))
+
+(define-date-function cyc-nth-metrically-succeeding-time-interval-of-type (n interval type)
+  (date-nth-interval-of-type n interval type 1))
+(define-date-function cyc-el-nth-metrically-succeeding-time-interval-of-type (n interval type)
+  (date-nth-interval-of-type n interval type 1))
+(define-date-function cyc-nth-metrically-preceding-time-interval-of-type (n interval type)
+  (date-nth-interval-of-type n interval type -1))
+(define-date-function cyc-el-nth-metrically-preceding-time-interval-of-type (n interval type)
+  (date-nth-interval-of-type n interval type -1))

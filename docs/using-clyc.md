@@ -95,7 +95,10 @@ What works, each checked against the server:
   linked to P by `#$negationPreds` or `#$negationInverse` is known of a and b.
 - Transitive and reflexive predicates such as `#$superTaxons` and
   `#$genlFuncs`: the closure from either argument, and a check of two given
-  terms.
+  terms. A reflexive predicate with both arguments open pairs each instance
+  of its smallest argument type with itself, when there are few enough of
+  them: `(#$genlFunctions ?X ?Y)` gives about 4,900 pairs,
+  `(#$ableToAffect ?X ?Y)` none, as on the server.
 - A predicate answered from the assertions of its more specific predicates
   and inverses, with or without a bound argument.
 - Inheritance along `#$transitiveViaArg` and `#$transitiveViaArgInverse`:
@@ -134,9 +137,17 @@ What works, each checked against the server:
   and so on), `#$extentCardinality`, `#$negationPreds` and
   `#$negationInverse`. `#$isa` also answers for a number or string, by the
   collection's defining function, and for an unreified function term.
-- Sentence-valued predicates over an atomic sentence: `#$ist` with the
-  microtheory given or open, `#$knownSentence`, `#$unknownSentence`,
-  `#$trueSentence`, `#$assertedSentence`.
+- Sentence-valued predicates: `#$ist` with the microtheory given or open,
+  `#$knownSentence`, `#$unknownSentence`, `#$trueSentence`,
+  `#$assertedSentence`, `#$consistent`. The sentence may be atomic or built
+  with `#$and`, `#$or`, `#$not`, `#$implies`, `#$thereExists` and `#$forAll`:
+  `(#$knownSentence (#$not (#$isa #$PlanetMars #$Dog)))`,
+  `(#$ist ?MT (#$and (#$isa ?X #$Planet) (#$isa ?X #$Individual)))`. A
+  compound sentence is asked as a query of its own.
+- The counting quantifiers `#$thereExistExactly`, `#$thereExistAtLeast` and
+  `#$thereExistAtMost` are asked as `#$thereExists`; the number is not
+  checked. The server does the same (it says there are exactly 3 planets
+  and at least 30).
 
 The taxonomy can also be asked directly, which is faster than a query:
 `(isa? term col mt)`, `(genl? spec genl mt)`, `(all-isa term mt)`,
@@ -479,12 +490,15 @@ answers differ from `NAME-server.txt`.
 | `fnvar` | 36 queries with a variable inside a function term | 32 |
 | `equals` | 34 questions with `#$equals` and `#$different`, most about terms a `#$rewriteOf` assertion makes equal | 33 |
 | `negisa` | 30 negated `#$isa` questions about numbers, strings and lists | 29 |
+| `reflexive` | 36 questions about reflexive predicates, with one, both or no arguments given | 31 |
+| `sentarg` | 44 questions with a compound sentence under `#$ist`, `#$knownSentence`, `#$unknownSentence` and `#$consistent`, and counting quantifiers | 42 |
 | `forall` | 28 universal and conditional sentences, answered by supposing | 22 |
 | `ruleq` | 6 queries with rules, depth 1 | 5 |
 | `typing` | 24 questions on whether a number, string, list, quantity or date is an instance of a collection | 24 |
 | `evaluate` | 250 evaluations: numbers, quantities, dates, strings, lists, sets | 246 |
 | `evaluate2` | 123 more: unit conversion, rounding, scientific notation, URL and HTML strings, sorting, mapping a function over a list, chains through a hierarchy, small equation solvers | 123 |
 | `evaluate3` | 43 more: English suffixes (`#$EnglishSuffixationFn`), HTML tags, integer sequences, the OpenCyc URI of a term | 43 |
+| `evaluate4` | 21 more: the first or last month or day of a date (`#$IntervalStartedByFirstSubintervalOfTypeFn`), the year, month, day, decade or century N after or before one (`#$NthMetricallySucceedingTimeIntervalOfTypeFn`) | 21 |
 | `defns` | 52 membership questions answered by a test function: integer ranges, strings and lists of a given length, lists and sets of a given type, days of the week, quantities | 35 |
 | `modules` | 160 queries on predicates about terms, formulas and assertions, transitive predicates, spec-predicate lookups | 157 |
 | `lookup` | 181 queries: one asserted fact from each of 92 binary predicates, asked with each argument open | 181 |
@@ -687,12 +701,12 @@ that were set aside as well and starts from the other literal.
   written the ones listed under "Asking". A predicate whose module is missing
   is answered from assertions alone, so it can return fewer answers than the
   server. Known cases:
-  a reflexive predicate with both arguments open, and `(#$disjointWith #$Deer ?X)`, where Clyc gives
+  `(#$disjointWith #$Deer ?X)`, where Clyc gives
   the collections asserted disjoint with `#$Deer` or one of its genls and the
   server a different set that includes sibling-disjoint collections.
 - The KB names functions that run after an assertion is added or removed, and
   functions that evaluate terms. The ones that keep the taxonomy and NARTs
-  right are written, and so are 184 of the 295 evaluation functions (numbers,
+  right are written, and so are 192 of the 295 evaluation functions (numbers,
   quantities, unit conversion, scientific notation, dates, strings, lists,
   sets, sorting and mapping, formulas). Most of the rest, 137 of
   154 after-adding functions and the other evaluation functions, are not; they
@@ -706,7 +720,6 @@ that were set aside as well and starts from the other literal.
   goes.
 - Quantities in different units do not combine, and there are no weeks in
   date arithmetic; both as on the server.
-- The sentence-valued predicates take an atomic sentence only.
 - English is produced from names and templates only (see "English"), and
   there is no parsing of English into CycL.
 - The browser has no page for a microtheory's contents, for a predicate's

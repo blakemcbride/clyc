@@ -56,8 +56,14 @@ new-cyc-trivial-query-int for trivial queries. Eventually should stay T.")
   "The disjuncts of SENTENCE in disjunctive normal form, when there are at least
 two and normalizing introduced no new variables; otherwise NIL."
   (when (and (consp sentence)
-             (tree-find-if (lambda (x) (member x (list #$or #$implies #$equiv #$xor)))
-                           sentence))
+             (or (tree-find-if (lambda (x) (member x (list #$or #$implies #$equiv #$xor)))
+                               sentence)
+                 ;; [Clyc] a negated conjunction is a disjunction too
+                 (tree-find-if (lambda (x)
+                                 (and (consp x) (eq (car x) #$not)
+                                      (consp (cdr x)) (consp (cadr x))
+                                      (eq (car (cadr x)) #$and)))
+                               sentence)))
     (let ((dnf (ignore-errors
                 (let ((*el-symbol-suffix-table* (make-hash-table :size 32 :test #'eql))
                       (*standardize-variables-memory* nil))
@@ -203,6 +209,29 @@ supposing: see the comment above."
           (when (valid-constant? term)
             (ignore-errors (cyc-kill term))))))))
 
+;; [Clyc] The server answers (#$thereExistExactly 3 ?X (#$isa ?X #$Planet)),
+;; and the same with #$thereExistAtLeast 30 and #$thereExistAtMost 3, as true:
+;; in a query the number is not looked at. The same is done here.
+(defun query-plain-existentials (sentence)
+  "SENTENCE with each counting quantifier among its logical operators made a
+#$thereExists; SENTENCE itself when it has none."
+  (cond ((or (atom sentence) (not (proper-list-p sentence)))
+         sentence)
+        ((and (member (first sentence)
+                      (list #$thereExistExactly #$thereExistAtLeast #$thereExistAtMost))
+              (= 4 (length sentence))
+              (el-var? (third sentence)))
+         (list #$thereExists (third sentence)
+               (query-plain-existentials (fourth sentence))))
+        ((member (first sentence)
+                 (list #$and #$or #$not #$implies #$equiv #$xor #$forAll #$thereExists
+                       #$ist #$knownSentence #$unknownSentence))
+         (let ((args (mapcar #'query-plain-existentials (rest sentence))))
+           (if (every #'eq args (rest sentence))
+               sentence
+               (cons (first sentence) args))))
+        (t sentence)))
+
 (defun new-cyc-query (sentence &optional mt query-properties)
   "[Cyc] Creates, runs, and destroys an inference.  Returns the results,
 whose format is specified by the :return property of QUERY-PROPERTIES.
@@ -224,6 +253,22 @@ inference.  Don't forget to @xref destroy-problem-store when you're done.
   ;; [Clyc] A universally quantified sentence, or an implication with nothing
   ;; open in its antecedent, is answered by supposing; see
   ;; NEW-CYC-QUERY-VIA-HYPOTHESIS above.
+  ;; [Clyc] A counting quantifier is asked as #$thereExists, and a compound
+  ;; sentence under #$ist with a given microtheory is asked in that
+  ;; microtheory; both as the server can be seen to do.
+  (let ((plain (query-plain-existentials sentence)))
+    (unless (eq plain sentence)
+      (return-from new-cyc-query (new-cyc-query plain mt query-properties))))
+  (when (and (consp sentence)
+             (eq (first sentence) #$ist)
+             (proper-list-p sentence)
+             (= 3 (length sentence))
+             (hlmt-p (second sentence))
+             (consp (third sentence))
+             (member (first (third sentence))
+                     (list #$and #$or #$not #$implies #$equiv #$xor #$forAll #$thereExists)))
+    (return-from new-cyc-query
+      (new-cyc-query (third sentence) (second sentence) query-properties)))
   (when (hypothetical-query-sentence? sentence)
     (return-from new-cyc-query
       (new-cyc-query-via-hypothesis sentence mt query-properties)))

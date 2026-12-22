@@ -807,10 +807,12 @@ REMOVAL-BINDINGS: current tactic's problem vars -> content"
 
 (defun possibly-replace-ist-supports (problem removal-bindings supports)
   (when (ist-problem-p problem)
+    ;; [Clyc] was (missing-larkc 1272), which likely computed #$ist supports
+    ;; from the bound sentence. The #$ist module here already gives a
+    ;; support for the bound #$ist sentence, so the supports stay.
     (let* ((asent (single-literal-problem-atomic-sentence problem))
            (sentence (apply-bindings removal-bindings asent)))
-      ;; Likely computes IST supports from the bound sentence
-      (setf supports (missing-larkc 1272))))
+      (declare (ignorable sentence))))
   supports)
 
 (defun maybe-new-restriction-and-removal-link (problem tactic removal-bindings supports)

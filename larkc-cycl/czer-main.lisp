@@ -748,6 +748,11 @@ Also finds the nart version of a non-atomic mt before returning it, if one exist
     ((subl-escape-p term) term)
     ((naut-p term)
      (canonicalize-nat-commutative-terms term))
+    ;; [Clyc] A negation that is an argument keeps its #$not: the literal
+    ;; version below works on the sentence under it and would drop the sign
+    ;; ((#$knownSentence (#$not P)) became (#$knownSentence P)).
+    ((and (el-negation-p term) (= 2 (length term)))
+     (list #$not (canonicalize-term-commutative-terms (second term))))
     ((el-relation-expression-p term)
      ;; [Clyc] Was stripped (31059). The literal version does the same job
      ;; for a relation expression that is an argument.

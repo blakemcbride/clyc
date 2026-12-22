@@ -62,9 +62,48 @@ and permission notice:
                               v-bindings
                               justification)))))))
 
-;; (defun removal-reflexive-map-cost (asent &optional sense) ...) -- active declareFunction, no body
-;; (defun removal-reflexive-map-iterator (asent) ...) -- active declareFunction, no body
-;; (defun best-reflexive-pred-arg-type (pred) ...) -- active declareFunction, no body
+;; [Clyc] The three functions below had no bodies. RECONSTRUCTED from the
+;; module's documentation ("by iterating over the instances of the arg-types
+;; of <reflexive predicate>") and the server's answers: (#$genlFunctions ?X ?Y)
+;; gives each function paired with itself, and (#$ableToAffect ?X ?Y), whose
+;; argument types have too many instances, gives nothing.
+(defun best-reflexive-pred-arg-type (pred)
+  "The argument type of PRED with the fewest instances, or NIL when it has none."
+  (let ((best nil)
+        (best-count nil))
+    (dolist (type (append (ignore-errors (argn-isa pred 1))
+                          (ignore-errors (argn-isa pred 2))))
+      (when (fort-p type)
+        (let ((count (instance-cardinality type)))
+          (when (or (null best-count) (< count best-count))
+            (setf best type
+                  best-count count)))))
+    best))
+
+(defun removal-reflexive-map-cost (asent &optional sense)
+  (declare (ignore sense))
+  (let ((type (best-reflexive-pred-arg-type (atomic-sentence-predicate asent))))
+    (if type
+        (instance-cardinality type)
+        most-positive-fixnum)))
+
+(defun removal-reflexive-map-iterator (pred)
+  "The terms PRED holds of reflexively: the instances of its smallest argument type."
+  (let ((type (best-reflexive-pred-arg-type pred)))
+    (when type
+      ;; constants and NARTs only, as on the server
+      (remove-if-not #'fort-p (all-instances type)))))
+
+(defun removal-reflexive-map-expand (asent &optional sense)
+  (declare (ignore sense))
+  (let ((pred (atomic-sentence-predicate asent))
+        (args (list (atomic-sentence-arg1 asent) (atomic-sentence-arg2 asent))))
+    (dolist (instance (removal-reflexive-map-iterator pred))
+      (let ((v-bindings (term-unify args (list instance instance) t t)))
+        (when v-bindings
+          (removal-add-node (make-hl-support :reflexive (list pred instance instance))
+                            v-bindings))))
+    nil))
 
 (defparameter *default-irreflexive-both-cost* *hl-module-check-cost*)
 
@@ -145,12 +184,10 @@ via
                                    ((:test inference-reflexive-predicate?) . :anything))
           :cost 'removal-reflexive-map-cost
           :completeness :grossly-incomplete
-          :input-extract-pattern '(:template ((:bind predicate) :anything :anything)
-                                             (:value predicate))
-          :output-generate-pattern '(:call removal-reflexive-map-iterator :input)
-          :output-decode-pattern '((:value predicate) :input :input)
-          :support-module :reflexive
-          :support-strength :default
+          ;; [Clyc] The original gave input, output-generate and
+          ;; output-decode patterns around REMOVAL-REFLEXIVE-MAP-ITERATOR; a
+          ;; plain expand function does the same.
+          :expand 'removal-reflexive-map-expand
           :documentation "(<reflexive predicate> <not-fully-bound> <not-fully-bound>)
 by iterating over the instances of the arg-types of <reflexive predicate>"
           :example "(#$subCultures ?X ?Y)")))

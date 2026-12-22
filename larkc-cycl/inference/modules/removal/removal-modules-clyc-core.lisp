@@ -183,6 +183,13 @@ left out of the result."
                      (= 3 (length sentence)))
           do (push (second sentence) quantified)
              (setf sentence (third sentence)))
+    (when (removal-recursive-ask-compound? sentence)
+      (return-from removal-recursive-ask
+        (removal-recursive-ask-compound
+         (let ((whole sentence))
+           (dolist (variable quantified whole)
+             (setf whole (list #$thereExists variable whole))))
+         mt)))
     (when (and (el-formula-p sentence)
                (fort-p (formula-arg0 sentence))
                (predicate? (formula-arg0 sentence)))
@@ -197,6 +204,40 @@ left out of the result."
                                      v-bindings)
                           supports)))
                 (ignore-errors (removal-ask sentence mt)))))))
+
+;; [Clyc] A sentence that is not atomic (#$and, #$or, #$not, #$implies, a
+;; quantifier) is asked as a whole query of its own. The variables of the
+;; outer inference in it are given EL names for the asking and the answers
+;; are turned back. The support is the sentence itself, since the inner
+;; proofs belong to another problem store.
+(defun removal-recursive-ask-compound? (sentence)
+  (and (el-formula-p sentence)
+       (let ((operator (formula-arg0 sentence)))
+         (or (member operator (list #$and #$or #$not #$implies #$equiv #$xor
+                                    #$forAll #$thereExists #$thereExistExactly
+                                    #$thereExistAtLeast #$thereExistAtMost))))))
+
+(defvar *removal-recursive-ask-depth* 0)
+
+(defun removal-recursive-ask-compound (sentence mt)
+  (when (< *removal-recursive-ask-depth* 4)
+    (let* ((*removal-recursive-ask-depth* (1+ *removal-recursive-ask-depth*))
+           (hl-variables (remove-duplicates (tree-gather sentence #'variable-p)))
+           (names (loop for variable in hl-variables
+                        for id from 0
+                        collect (cons variable
+                                      (intern (format nil "?RECURSIVE-ASK-~d" id) :clyc))))
+           (el-sentence (sublis names sentence))
+           (answers (ignore-errors (new-cyc-query el-sentence mt nil))))
+      (mapcar (lambda (answer)
+                (let ((v-bindings (loop for (el-variable . value) in answer
+                                        for pair = (rassoc el-variable names)
+                                        when pair collect (cons (car pair) value))))
+                  (list v-bindings
+                        (list (make-hl-support :opaque
+                                               (subst-bindings v-bindings sentence)
+                                               mt)))))
+              answers))))
 
 (defun removal-known-sentence-expand (asent &optional sense)
   (declare (ignore sense))
@@ -231,6 +272,26 @@ left out of the result."
                                                    (formula-arg2 bound-sentence)))
           (t nil))))
 
+;; [Clyc] A conjunction with the microtheory open: the microtheories each
+;; conjunct is credited to are the candidates, and the answers are the most
+;; general of them in which every conjunct holds. The server gives
+;; #$SimpleAstronomyDataVocabularyMt for two planets asserted there.
+(defun removal-ist-conjunction-mts (conjunction)
+  (let ((conjuncts (formula-args conjunction))
+        (candidates nil))
+    (when (every (lambda (conjunct)
+                   (and (el-formula-p conjunct) (fully-bound-p conjunct)))
+                 conjuncts)
+      (dolist (conjunct conjuncts)
+        (dolist (result (removal-recursive-ask conjunct #$EverythingPSC))
+          (dolist (mt (removal-ist-support-mts conjunct (second result)))
+            (pushnew mt candidates :test #'equal))))
+      (max-mts-where candidates
+                     (lambda (mt)
+                       (every (lambda (conjunct)
+                                (removal-recursive-ask conjunct mt))
+                              conjuncts))))))
+
 (defun removal-ist-expand (asent &optional sense)
   (declare (ignore sense))
   (let ((mt-arg (atomic-sentence-arg1 asent))
@@ -243,7 +304,10 @@ left out of the result."
         (dolist (result (removal-recursive-ask sentence #$EverythingPSC))
           (destructuring-bind (v-bindings supports) result
             (let ((bound-sentence (subst-bindings v-bindings sentence)))
-              (dolist (mt (removal-ist-support-mts bound-sentence supports))
+              (dolist (mt (if (and (consp bound-sentence)
+                                   (eq (formula-arg0 bound-sentence) #$and))
+                              (removal-ist-conjunction-mts bound-sentence)
+                              (removal-ist-support-mts bound-sentence supports)))
                 (let ((mt-bindings (term-unify mt-arg mt t t)))
                   (when mt-bindings
                     (let ((all-bindings (append (remove-if (lambda (b) (eq (car b) t)) mt-bindings)

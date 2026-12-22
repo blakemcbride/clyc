@@ -297,7 +297,10 @@ returns and that unify with the literal."
     (when (and (el-formula-p sentence)
                (fort-p (formula-arg0 sentence))
                (ignore-errors (el-wff? sentence *mt*))
-               (not (ignore-errors (removal-ask sentence *mt* :false))))
+               ;; [Clyc] a compound sentence is denied by asking its negation
+               (not (if (removal-recursive-ask-compound? sentence)
+                        (removal-recursive-ask-compound (list #$not sentence) *mt*)
+                        (ignore-errors (removal-ask sentence *mt* :false)))))
       (list (list sentence)))))
 
 ;; ASSUMPTION: true of a sentence that holds without being asserted itself.
@@ -496,12 +499,32 @@ returns and that unify with the literal."
               (push (list (list #$RelationExistsAllFn arg2 pred col-1 col-2) arg2) tuples))))))
     (removal-add-tuples asent (nreverse tuples))))
 
+;; With a term given the cost is small. With neither given every instance of
+;; the collections is an answer, and the cost is their number, so that the
+;; productivity limit can refuse it: (#$subsetOf ?X ?Y) would pair
+;; #$TheEmptySet with all 118,000 sets and collections, and the server
+;; returns nothing for it.
+(defun removal-relation-type-cost (asent &optional sense)
+  (declare (ignore sense))
+  (let ((pred (atomic-sentence-predicate asent)))
+    (if (or (fully-bound-p (atomic-sentence-arg1 asent))
+            (fully-bound-p (atomic-sentence-arg2 asent)))
+        *clyc-core-module-cost*
+        (let ((cost *clyc-core-module-cost*))
+          (dolist (assertion (relation-type-gafs pred #$relationAllInstance))
+            (let ((col (third (gaf-formula assertion))))
+              (when (fort-p col) (incf cost (instance-cardinality col)))))
+          (dolist (assertion (relation-type-gafs pred #$relationInstanceAll))
+            (let ((col (fourth (gaf-formula assertion))))
+              (when (fort-p col) (incf cost (instance-cardinality col)))))
+          cost))))
+
 (toplevel
   (inference-removal-module :removal-relation-type
     (list :sense :pos
           :required-pattern '(:fort :anything :anything)
           :required 'removal-relation-type-required
-          :cost-expression '*clyc-core-module-cost*
+          :cost 'removal-relation-type-cost
           :expand 'removal-relation-type-expand
           :documentation "(<predicate> <term> <variable>), either way round, from what is
 stated of every instance of a collection the term belongs to"
