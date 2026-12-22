@@ -417,9 +417,10 @@ Use this when we know object is syntactically well formed"
     ((not (formula-arity= object 1))
      (when (note-wff-violation?)
        (missing-larkc 8061)))
-    ;; The missing-larkc was in the conditional, so this always fails,
-    ;; even though there were following conditionals
-    (t (missing-larkc 30084))))
+    ;; [Clyc] was (missing-larkc 30084), in the test of a further clause.
+    ;; ASSUMPTION: what remained was a check of the quoted expression, and
+    ;; any expression may be quoted, so a #$Quote of one argument passes.
+    (t t)))
 
 (defun quasi-quote-syntax-p (object)
   (cond

@@ -375,11 +375,22 @@ answers differ from `NAME-server.txt`.
 | `basic` | 95 queries: literals, conjunctions, negation, disjunction, arithmetic, meta-sentences, function terms | 91 |
 | `ruleq` | 6 queries with rules, depth 1 | 5 |
 | `evaluate` | 250 evaluations: numbers, quantities, dates, strings, lists, sets | 246 |
+| `evaluate2` | 123 more: unit conversion, rounding, scientific notation, URL and HTML strings, sorting, mapping a function over a list, chains through a hierarchy, small equation solvers | 123 |
 | `modules` | 160 queries on predicates about terms, formulas and assertions, transitive predicates, spec-predicate lookups | 157 |
 | `lookup` | 181 queries: one asserted fact from each of 92 binary predicates, asked with each argument open | 181 |
 | `rules1` | the same 181 with rules, depth 1 | 181 |
 | `rules2` | the same 181 with rules, depth 2 | 179 |
 | `joins` | 181 two-literal conjunctions built from the same facts | 103 |
+
+Some evaluation functions give nothing on the server although the KB's
+comment says plainly what they are for; Clyc's versions follow the comment,
+and those cases are kept out of `evaluate2`: `#$HexStringToIntegerFn`,
+`#$SortFn`, `#$ExtremeMemberFn` and the `#$MapFunctionOver...` functions with
+`#$SquaredFn`, the case-insensitive prefix and suffix tests, and
+`#$TimeElapsedEncodeStringFn` with a template such as "HH:MM:SS" or "MMSS".
+Unit conversion (`#$QuantityConversionFn`) uses the KB's
+`#$unitMultiplicationFactor` assertions, and OpenCyc has them for durations
+and percent only, so lengths and weights do not convert on either system.
 
 **The API set**, `forms-test.sh api`, evaluates the 92 forms in
 `api-forms.txt` on Clyc and compares each value with `api-server.txt`: the
@@ -501,8 +512,9 @@ that were set aside as well and starts from the other literal.
   server a different set that includes sibling-disjoint collections.
 - The KB names functions that run after an assertion is added or removed, and
   functions that evaluate terms. The ones that keep the taxonomy and NARTs
-  right are written, and so are 119 of the 289 evaluation functions (numbers,
-  quantities, dates, strings, lists, sets, formulas). Most of the rest, 137 of
+  right are written, and so are 172 of the 295 evaluation functions (numbers,
+  quantities, unit conversion, scientific notation, dates, strings, lists,
+  sets, sorting and mapping, formulas). Most of the rest, 137 of
   154 after-adding functions and the other evaluation functions, are not; they
   serve natural language, external data sources and caches. An undefined one is
   skipped silently.

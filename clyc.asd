@@ -636,6 +636,7 @@ and permission notice:
                                      (:file "evaluation-defns-clyc")
                                      ;; [Clyc] new file: the date functions
                                      (:file "date-defns-clyc")
+                                     (:file "evaluation-defns2-clyc")
                                      (:file "hl-storage-module-declarations")
                                      (:file "bookkeeping-store")
                                      (:file "dumper")

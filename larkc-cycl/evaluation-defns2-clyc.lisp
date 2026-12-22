@@ -1,0 +1,631 @@
+#|
+  Copyright (c) 2026 Clyc contributors
+
+  This file is part of Clyc
+
+  Licensed under the Apache License, Version 2.0 (the "License");
+  you may not use this file except in compliance with the License.
+  You may obtain a copy of the License at
+
+      http://www.apache.org/licenses/LICENSE-2.0
+
+  Unless required by applicable law or agreed to in writing, software
+  distributed under the License is distributed on an "AS IS" BASIS,
+  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  See the License for the specific language governing permissions and
+  limitations under the License.
+|#
+
+(in-package :clyc)
+
+;;; [Clyc] A second file of functions the KB names with #$evaluationDefn and
+;;; that LarKC did not ship. NEW. Each was asked of the OpenCyc 4.0 server
+;;; (tools/tests/answers-test.sh evaluate2) and written to give the same
+;;; value; where the server's own function gives nothing although the KB's
+;;; comment says what it should do, this one does what the comment says, and
+;;; a note says so.
+
+(defun evaluation-apply (function &rest arguments)
+  "The value of the evaluatable FUNCTION on ARGUMENTS, or a throw to :UNEVALUATABLE."
+  (multiple-value-bind (value valid?) (cyc-evaluate (cons function arguments))
+    (if valid? value (throw-unevaluatable))))
+
+(defun evaluation-holds? (predicate arg1 arg2)
+  "Whether (PREDICATE ARG1 ARG2) is true. Numbers are compared directly."
+  (cond ((and (realp arg1) (realp arg2) (eq predicate #$greaterThan)) (> arg1 arg2))
+        ((and (realp arg1) (realp arg2) (eq predicate #$lessThan)) (< arg1 arg2))
+        ((and (realp arg1) (realp arg2) (eq predicate #$greaterThanOrEqualTo)) (>= arg1 arg2))
+        ((and (realp arg1) (realp arg2) (eq predicate #$lessThanOrEqualTo)) (<= arg1 arg2))
+        (t (and (new-cyc-query (list predicate arg1 arg2) #$EverythingPSC) t))))
+
+(defun evaluation-el-list (items)
+  (if items (cons #$TheList items) #$TheEmptyList))
+
+(defun evaluation-list-items (object)
+  (if (eq object #$TheEmptyList) nil (arithmetic-el-list-items object)))
+
+;;; Strings
+
+(defun map-words (function string)
+  "STRING with each run of non-space characters replaced by FUNCTION of it."
+  (with-output-to-string (out)
+    (let ((start 0) (length (length string)))
+      (loop while (< start length)
+            do (let ((end (or (position #\Space string :start start) length)))
+                 (when (> end start)
+                   (write-string (funcall function (subseq string start end)) out))
+                 (when (< end length) (write-char #\Space out))
+                 (setf start (1+ end)))))))
+
+;; The KB's comment says small words (of, the) are left alone. The server
+;; capitalizes every word, having no lexicon to tell which are small.
+(define-evaluation-function cyc-capitalize-smart (string)
+  (map-words (lambda (word) (concatenate 'string (string (char-upcase (char word 0))) (subseq word 1)))
+             (evaluation-string string)))
+
+(define-evaluation-function cyc-recapitalize-smart (string)
+  (map-words (lambda (word)
+               (concatenate 'string (string (char-upcase (char word 0))) (string-downcase (subseq word 1))))
+             (evaluation-string string)))
+
+(defun url-encode-string (string)
+  "Letters, digits and - _ . = stay; every other character becomes %HH."
+  (with-output-to-string (out)
+    (loop for char across string
+          do (if (or (and (alphanumericp char) (< (char-code char) 128))
+                     (find char "-_.="))
+                 (write-char char out)
+                 (format out "%~:@(~2,'0x~)" (char-code char))))))
+
+(define-evaluation-function cyc-http-url-encode (string)
+  (url-encode-string (evaluation-string string)))
+
+(define-evaluation-function cyc-html-url-encode (string)
+  (url-encode-string (evaluation-string string)))
+
+(define-evaluation-function cyc-http-url-decode (string)
+  (let ((string (evaluation-string string)))
+    (with-output-to-string (out)
+      (let ((i 0) (length (length string)))
+        (loop while (< i length)
+              do (let ((char (char string i)))
+                   (cond ((char= char #\+) (write-char #\Space out) (incf i))
+                         ((and (char= char #\%) (<= (+ i 3) length)
+                               (parse-integer string :start (1+ i) :end (+ i 3) :radix 16 :junk-allowed t))
+                          (write-char (code-char (parse-integer string :start (1+ i) :end (+ i 3) :radix 16)) out)
+                          (incf i 3))
+                         (t (write-char char out) (incf i)))))))))
+
+(define-evaluation-function cyc-remove-html-tags (string)
+  (let ((string (evaluation-string string)) (in-tag? nil))
+    (with-output-to-string (out)
+      (loop for char across string
+            do (cond ((char= char #\<) (setf in-tag? t))
+                     ((char= char #\>) (setf in-tag? nil))
+                     ((not in-tag?) (write-char char out)))))))
+
+(defun stringify-term (object out)
+  (let ((object (if (nart-p object) (nart-hl-formula object) object)))
+    (cond ((stringp object) (write-string object out))
+          ((constant-p object) (write-string (constant-name object) out))
+          ((consp object)
+           (write-char #\( out)
+           (loop for (item . rest) on object
+                 do (if (stringp item) (prin1 item out) (stringify-term item out))
+                    (when rest (write-char #\Space out)))
+           (write-char #\) out))
+          (t (let ((*print-pretty* nil)) (princ object out))))))
+
+;; A string is itself; anything else is as it prints, constants with their
+;; #$: the server gives "#$Dog" for #$Dog.
+(define-evaluation-function cyc-stringify-fn (object)
+  (if (stringp object)
+      object
+      (let ((*print-pretty* nil) (*package* (find-package :clyc)))
+        (prin1-to-string (nart-expand object)))))
+
+;; The server gives nothing for this function. Written from the KB's comment.
+(define-evaluation-function hex-int-from-string (string)
+  (parse-integer (evaluation-string string) :radix 16))
+
+;; The two below give nothing on the server, even for the plainest case.
+;; Written from their names and from the case-sensitive pair.
+(define-evaluation-function cyc-prefix-substring-case-insensitive (sub string)
+  (let ((sub (evaluation-string sub)) (string (evaluation-string string)))
+    (and (<= (length sub) (length string))
+         (string-equal sub string :end2 (length sub)))))
+
+(define-evaluation-function cyc-suffix-substring-case-insensitive (sub string)
+  (let ((sub (evaluation-string sub)) (string (evaluation-string string)))
+    (and (<= (length sub) (length string))
+         (string-equal sub string :start2 (- (length string) (length sub))))))
+
+(define-evaluation-function cyc-subword-predicate (sub string)
+  "Whether SUB occurs in STRING with white space or an end of the string on each side."
+  (let ((sub (evaluation-string sub)) (string (evaluation-string string)))
+    (and (plusp (length sub))
+         (loop for start = 0 then (1+ position)
+               for position = (search sub string :start2 start)
+               while position
+               thereis (and (or (zerop position)
+                                (char= #\Space (char string (1- position))))
+                            (or (= (+ position (length sub)) (length string))
+                                (char= #\Space (char string (+ position (length sub))))))))))
+
+;;; Lists and sets
+
+(define-evaluation-function cyc-list-second (list)
+  (let ((items (arithmetic-el-list-items list)))
+    (if (cdr items) (second items) (throw-unevaluatable))))
+
+(defun evaluation-term< (a b)
+  "An order for the items of a set: numbers by value and before everything
+else, the rest by how they print."
+  (cond ((and (realp a) (realp b)) (< a b))
+        ((realp a) t)
+        ((realp b) nil)
+        (t (string< (with-output-to-string (out) (stringify-term a out))
+                    (with-output-to-string (out) (stringify-term b out))))))
+
+;; The server gives (#$TheList 1 2 3) for (#$TheSet 3 1 2).
+(define-evaluation-function cyc-set-element-list (set)
+  (evaluation-el-list (sort (copy-list (evaluation-set-items set)) #'evaluation-term<)))
+
+(define-evaluation-function cyc-sort-set-via-bin-pred-fn (set predicate)
+  (evaluation-el-list
+   (stable-sort (sort (copy-list (evaluation-set-items set)) #'evaluation-term<)
+                (lambda (a b) (evaluation-holds? predicate a b)))))
+
+(defun evaluation-sort-by (items predicate function)
+  (mapcar #'car
+          (stable-sort (mapcar (lambda (item) (cons item (evaluation-apply function item))) items)
+                       (lambda (a b) (evaluation-holds? predicate a b))
+                       :key #'cdr)))
+
+;; The server gives #$TheEmptyList for every #$SortFn expression tried and
+;; nothing for #$ExtremeMemberFn and the two map functions. These four do
+;; what the KB's comments describe.
+(define-evaluation-function cyc-sort (set predicate function)
+  (evaluation-el-list
+   (evaluation-sort-by (sort (copy-list (evaluation-set-items set)) #'evaluation-term<)
+                       predicate function)))
+
+(define-evaluation-function cyc-extreme-member (list predicate function)
+  (let ((sorted (evaluation-sort-by (copy-list (evaluation-list-items list)) predicate function)))
+    (if sorted (first sorted) (throw-unevaluatable))))
+
+(define-evaluation-function cyc-map-function-over-list (function list)
+  (evaluation-el-list
+   (mapcar (lambda (item) (evaluation-apply function item)) (evaluation-list-items list))))
+
+(define-evaluation-function cyc-map-function-over-set (function set)
+  (evaluation-make-set
+   (sort (mapcar (lambda (item) (evaluation-apply function item)) (evaluation-set-items set))
+         #'evaluation-term<)))
+
+;; The function gets the item first and the running result second:
+;; with #$DifferenceFn, the list 2 4 6 8 and the seed 1 the server gives 5.
+(define-evaluation-function cyc-apply-function-recursively (list seed function)
+  (let ((result seed))
+    (dolist (item (evaluation-list-items list))
+      (setf result (evaluation-apply function item result)))
+    result))
+
+(define-evaluation-function cyc-n-random-integers (n max)
+  (let ((pool (loop for i from 0 below max collect i))
+        (result nil))
+    (loop repeat (min n max)
+          do (let ((pick (nth (random (length pool)) pool)))
+               (push pick result)
+               (setf pool (remove pick pool))))
+    (evaluation-el-list (nreverse result))))
+
+(define-evaluation-function el-list-to-subl-list (list)
+  (copy-list (evaluation-list-items list)))
+
+;;; Formulas and terms
+
+(define-evaluation-function cyc-relation-expression-arity (formula)
+  (let ((formula (nart-expand formula)))
+    (if (consp formula) (length (cdr formula)) (throw-unevaluatable))))
+
+(define-evaluation-function cyc-quoted-relation-expression-arity (formula)
+  (let* ((formula (nart-expand formula))
+         (formula (if (and (consp formula) (eq (first formula) #$Quote)) (second formula) formula)))
+    (if (consp formula) (length (cdr formula)) (throw-unevaluatable))))
+
+(defun substitute-at-arg-position (formula position new)
+  (if (null position)
+      new
+      (let ((n (first position)))
+        (unless (and (consp formula) (integerp n) (< -1 n (length formula)))
+          (throw-unevaluatable))
+        (append (subseq formula 0 n)
+                (list (substitute-at-arg-position (nth n formula) (rest position) new))
+                (nthcdr (1+ n) formula)))))
+
+(define-evaluation-function cyc-substitute-formula-arg-position (arg-position new formula)
+  (substitute-at-arg-position (nart-expand formula) (evaluation-list-items arg-position) new))
+
+(define-evaluation-function cyc-substitute-from-list (expression pairs)
+  (let ((result (nart-expand expression)))
+    (dolist (pair (evaluation-list-items pairs))
+      (destructuring-bind (new old) (evaluation-list-items pair)
+        (setf result (subst new old result :test #'equal))))
+    result))
+
+(define-evaluation-function cyc-el-variable-fn (constant)
+  (if (constant-p constant)
+      (intern (concatenate 'string "?" (string-upcase (constant-name constant))) :clyc)
+      (throw-unevaluatable)))
+
+(define-evaluation-function cycl-to-el-fn (object)
+  (cond ((assertion-p object) (assertion-el-formula object))
+        (t (nart-expand object))))
+
+;; For #$definingTimeUnit, whose assertions all have the direction :code,
+;; the server gives the empty list; assertions of that direction are left out.
+(define-evaluation-function cyc-relation-tuples (predicate)
+  (evaluation-el-list
+   (loop for assertion in (gather-predicate-extent-index predicate)
+         unless (eq :code (assertion-direction assertion))
+           collect (evaluation-el-list (copy-list (rest (gaf-formula assertion)))))))
+
+(define-evaluation-function cyc-collection-denoting-unary-function-for (collection)
+  (let ((functions (with-every-mt-relevant (pred-values collection #$resultGenl 2 1))))
+    (if (and functions (null (cdr functions)))
+        (first functions)
+        (throw-unevaluatable))))
+
+(define-evaluation-function cyc-individual-denoting-unary-function-for (collection)
+  (let ((functions (remove-if-not (lambda (function)
+                                    (and (fort-p function)
+                                         (isa-in-any-mt? function #$IndividualDenotingFunction)))
+                                  (with-every-mt-relevant (pred-values collection #$resultIsa 2 1)))))
+    (if (and functions (null (cdr functions)))
+        (first functions)
+        (throw-unevaluatable))))
+
+(define-evaluation-function generate-phrase-defn (object)
+  (or (generate-phrase object) (throw-unevaluatable)))
+
+(define-evaluation-function generate-names-for-term (term)
+  (evaluation-el-list
+   (remove-duplicates
+    (remove-if-not #'stringp
+                   (with-every-mt-relevant
+                     (loop for predicate in (adjoin #$termStrings (all-spec-predicates #$termStrings))
+                           when (fort-p predicate)
+                             append (pred-values term predicate 1 2))))
+    :test #'equal :from-end t)))
+
+(defun wff-assertive? (&rest arguments)
+  "Whether the well-formedness checker makes assertions of its own to admit a sentence. It does not."
+  (declare (ignore arguments))
+  nil)
+
+;;; Chains through a hierarchy
+
+(defun specialization-lists (items below?)
+  "Every maximal chain among ITEMS, most specific first. BELOW? says whether
+its first argument is properly under its second."
+  (flet ((covers (item)
+           (let ((above (remove-if-not (lambda (other) (funcall below? item other)) items)))
+             (remove-if (lambda (candidate)
+                          (some (lambda (other) (funcall below? other candidate)) above))
+                        above))))
+    (let ((result nil))
+      (labels ((walk (item path)
+                 (let ((next (covers item)))
+                   (if next
+                       (dolist (up next) (walk up (cons item path)))
+                       (push (reverse (cons item path)) result)))))
+        (dolist (item items)
+          (unless (some (lambda (other) (funcall below? other item)) items)
+            (walk item nil))))
+      (nreverse result))))
+
+(define-evaluation-function cyc-collection-subsumption-paths (set)
+  (let ((items (evaluation-set-items set)))
+    (evaluation-make-set
+     (mapcar #'evaluation-el-list
+             (specialization-lists items
+                                   (lambda (a b)
+                                     (and (not (equal a b))
+                                          (with-every-mt-relevant (genl? a b))
+                                          (not (with-every-mt-relevant (genl? b a))))))))))
+
+(define-evaluation-function cyc-predicate-subsumption-paths (set)
+  (let ((items (evaluation-set-items set)))
+    (evaluation-make-set
+     (mapcar #'evaluation-el-list
+             (specialization-lists items
+                                   (lambda (a b)
+                                     (and (not (equal a b))
+                                          (with-every-mt-relevant (genl-predicate? a b))
+                                          (not (with-every-mt-relevant (genl-predicate? b a))))))))))
+
+(define-evaluation-function cyc-provable-via-defns (sentence)
+  (let ((sentence (nart-expand sentence)))
+    (unless (and (consp sentence) (= 3 (length sentence)) (fort-p (third sentence)))
+      (throw-unevaluatable))
+    ;; Without the shortcut that admits a term merely asserted to be an
+    ;; instance: (#$isa #$Dog #$Collection) is not provable this way.
+    (cond ((eq (first sentence) #$isa)
+           (let ((*permitting-denotational-terms-admitted-by-defn-via-isa?* nil))
+             (and (defns-admit? (third sentence) (second sentence) #$EverythingPSC) t)))
+          ((eq (first sentence) #$quotedIsa)
+           (let ((*permitting-denotational-terms-admitted-by-defn-via-isa?* nil))
+             (and (quoted-defns-admit? (third sentence) (second sentence) #$EverythingPSC) t)))
+          (t (throw-unevaluatable)))))
+
+(define-evaluation-function cyc-kb-orthogonal (col1 col2)
+  (and (fort-p col1) (fort-p col2)
+       (not (genl? col1 col2))
+       (not (genl? col2 col1))
+       (not (disjoint-with? col1 col2))))
+
+;;; Numbers
+
+(defun round-to-power-of-ten (number power)
+  "NUMBER to the nearest multiple of ten to the POWER, a half going to the even side."
+  (let* ((unit (expt 10 power))
+         (rounded (* unit (round (rational number) unit))))
+    (if (and (floatp number) (not (integerp rounded)))
+        (coerce rounded 'double-float)
+        rounded)))
+
+(define-evaluation-function cyc-round-closest-to-nth-decimal (quantity places)
+  (multiple-value-bind (unit low high) (parse-quantity quantity)
+    (make-quantity unit
+                   (round-to-power-of-ten low (- places))
+                   (round-to-power-of-ten high (- places)))))
+
+(defun round-to-significant-digits (number digits)
+  (if (zerop number)
+      number
+      (let ((magnitude (floor (log (abs (rational number)) 10))))
+        ;; LOG of a rational can be a hair off at an exact power of ten
+        (when (>= (abs (rational number)) (expt 10 (1+ magnitude))) (incf magnitude))
+        (when (< (abs (rational number)) (expt 10 magnitude)) (decf magnitude))
+        (round-to-power-of-ten number (- magnitude (1- digits))))))
+
+(define-evaluation-function cyc-significant-digits (digits quantity)
+  (multiple-value-bind (unit low high) (parse-quantity quantity)
+    (make-quantity unit
+                   (round-to-significant-digits low digits)
+                   (round-to-significant-digits high digits))))
+
+;; The result keeps its floats: (#$ToleranceFn (#$Mile 100) 0.01) is (#$Mile 99.0 101.0).
+(define-evaluation-function cyc-tolerance (quantity fraction)
+  (multiple-value-bind (unit low high) (parse-quantity quantity)
+    (let ((fraction (evaluation-number fraction)))
+      (make-quantity unit (- low (* low fraction)) (+ high (* high fraction)) t))))
+
+(defun unit-conversion-factor (from to)
+  "The number of TO units in one FROM unit, from #$unitMultiplicationFactor
+assertions, each of which says how many of its first unit make one of its
+second. NIL when the two are not connected."
+  (if (equal from to)
+      1
+      (let ((seen (list from))
+            (frontier (list (cons from 1))))
+        (loop while frontier
+              do (let ((next nil))
+                   (loop for (unit . factor) in frontier
+                         do (flet ((visit (other step)
+                                     (let ((other (nart-expand other)))
+                                       (when (and (realp step) (not (zerop step))
+                                                  (not (member other seen :test #'equal)))
+                                         (when (equal other to)
+                                           (return-from unit-conversion-factor (* factor step)))
+                                         (push other seen)
+                                         (push (cons other (* factor step)) next)))))
+                              (let ((term (or (and (consp unit) (find-nart unit)) unit)))
+                                (when (indexed-term-p term)
+                                  (with-every-mt-relevant
+                                    ;; (factor SMALL TERM n): one TERM is n SMALL
+                                    (dolist (assertion (gather-gaf-arg-index term 2 #$unitMultiplicationFactor))
+                                      (visit (gaf-arg1 assertion) (rational (gaf-arg3 assertion))))
+                                    ;; (factor TERM BIG n): one TERM is 1/n BIG
+                                    (dolist (assertion (gather-gaf-arg-index term 1 #$unitMultiplicationFactor))
+                                      (when (and (realp (gaf-arg3 assertion)) (not (zerop (gaf-arg3 assertion))))
+                                        (visit (gaf-arg2 assertion) (/ (rational (gaf-arg3 assertion)))))))))))
+                   (setf frontier next)))
+        nil)))
+
+;; Going to a smaller unit multiplies and keeps whole numbers whole; going to
+;; a larger one divides and gives a float even when it comes out whole:
+;; (#$HoursDuration 2.0) for 7200 seconds, as on the server. A plain number
+;; is a quantity of #$Unity.
+(define-evaluation-function cyc-quantity-conversion (unit quantity)
+  (multiple-value-bind (from low high) (parse-quantity quantity)
+    (let* ((to (nart-expand unit))
+           (factor (unit-conversion-factor (or from #$Unity) to))
+           (to (if (eq to #$Unity) nil to)))
+      (unless factor (throw-unevaluatable))
+      (if (integerp factor)
+          (make-quantity to (* low factor) (* high factor))
+          (make-quantity to
+                         (coerce (* low factor) 'double-float)
+                         (coerce (* high factor) 'double-float)
+                         t)))))
+
+;;; Numbers in scientific notation: (#$ScientificNumberFn SIGNIFICAND EXPONENT)
+;;; stands for d.ddd times ten to the EXPONENT, where the d are the digits of
+;;; SIGNIFICAND. Trailing zeros count: "1200" is (#$ScientificNumberFn 1200 3).
+
+(defun parse-scientific-string (string)
+  "The significand and exponent that the number string STRING stands for."
+  (let* ((string (string-trim " " string))
+         (negative? (and (plusp (length string)) (char= (char string 0) #\-)))
+         (body (string-left-trim "+-" string))
+         (marker (position-if (lambda (char) (find char "eEdD")) body))
+         (mantissa (subseq body 0 marker))
+         (exponent (if marker (parse-integer body :start (1+ marker)) 0))
+         (point (position #\. mantissa))
+         (whole (string-left-trim "0" (subseq mantissa 0 point)))
+         (fraction (if point (subseq mantissa (1+ point)) "")))
+    (unless (and (plusp (length (remove #\. mantissa)))
+                 (every #'digit-char-p (remove #\. mantissa)))
+      (throw-unevaluatable))
+    (let* ((digits (if (plusp (length whole))
+                       (concatenate 'string whole fraction)
+                       (string-left-trim "0" fraction)))
+           (shift (if (plusp (length whole))
+                      (1- (length whole))
+                      (- (1+ (- (length fraction) (length (string-left-trim "0" fraction))))))))
+      (if (zerop (length digits))
+          (values 0 0)
+          (values (* (if negative? -1 1) (parse-integer digits))
+                  (+ exponent shift))))))
+
+(defun scientific-number-parts (object)
+  (let ((object (nart-expand object)))
+    (if (and (consp object) (eq (first object) #$ScientificNumberFn)
+             (= 3 (length object)) (integerp (second object)) (integerp (third object)))
+        (values (second object) (third object))
+        (throw-unevaluatable))))
+
+(defun scientific-number-string (significand exponent marker)
+  (let ((digits (princ-to-string (abs significand))))
+    (format nil "~a~a~a~a~a~d"
+            (if (minusp significand) "-" "")
+            (char digits 0)
+            (if (> (length digits) 1) "." "")
+            (subseq digits 1)
+            marker
+            exponent)))
+
+(define-evaluation-function cyc-scientific-number-from-string (string)
+  (multiple-value-bind (significand exponent) (parse-scientific-string (evaluation-string string))
+    (list #$ScientificNumberFn significand exponent)))
+
+(define-evaluation-function cyc-scientific-number-from-subl-real (number)
+  (multiple-value-bind (significand exponent)
+      (parse-scientific-string
+       (let ((*read-default-float-format* 'double-float))
+         (if (integerp (evaluation-number number))
+             (princ-to-string number)
+             (princ-to-string (coerce number 'double-float)))))
+    (list #$ScientificNumberFn significand exponent)))
+
+(define-evaluation-function cyc-scientific-number-significant-digit-count (number)
+  (length (princ-to-string (abs (scientific-number-parts number)))))
+
+;; The relation has no fixed arity, so the arguments come as one list: the
+;; number, which is itself a list, and perhaps the exponent marker.
+(defun cyc-scientific-number-to-string (&rest args)
+  (let* ((args (if (and (= 1 (length args)) (consp (first args))
+                        (not (eq (first (first args)) #$ScientificNumberFn)))
+                   (first args)
+                   args))
+         (marker (if (cdr args) (second args) "e")))
+    (multiple-value-bind (significand exponent) (scientific-number-parts (first args))
+      (scientific-number-string significand exponent (evaluation-string marker)))))
+
+(define-evaluation-function cyc-scientific-number-to-subl-real (number)
+  (multiple-value-bind (significand exponent) (scientific-number-parts number)
+    (let ((*read-eval* nil)
+          (*read-default-float-format* 'double-float))
+      (coerce (read-from-string (scientific-number-string significand exponent "d")) 'double-float))))
+
+;;; Equations
+
+(define-evaluation-function cyc-matrix-solution (matrix)
+  "The solution of the linear equations whose rows are the lists of MATRIX,
+each the coefficients and then the right-hand side: the numerators of the
+unknowns and then their common denominator."
+  (let* ((rows (mapcar (lambda (row) (mapcar #'rational (evaluation-list-items row)))
+                       (evaluation-list-items matrix)))
+         (n (length rows)))
+    (unless (and (plusp n) (every (lambda (row) (= (length row) (1+ n))) rows))
+      (throw-unevaluatable))
+    (let ((m (make-array (list n (1+ n)) :initial-contents rows)))
+      (dotimes (column n)
+        (let ((pivot (loop for row from column below n
+                           unless (zerop (aref m row column)) return row)))
+          (unless pivot (throw-unevaluatable))
+          (dotimes (k (1+ n)) (rotatef (aref m column k) (aref m pivot k)))
+          (let ((divisor (aref m column column)))
+            (dotimes (k (1+ n)) (setf (aref m column k) (/ (aref m column k) divisor))))
+          (dotimes (row n)
+            (unless (= row column)
+              (let ((factor (aref m row column)))
+                (dotimes (k (1+ n))
+                  (decf (aref m row k) (* factor (aref m column k)))))))))
+      (let* ((solution (loop for row below n collect (aref m row n)))
+             (denominator (reduce #'lcm (mapcar #'denominator solution))))
+        (evaluation-el-list (append (mapcar (lambda (x) (* x denominator)) solution)
+                                    (list denominator)))))))
+
+(define-evaluation-function cyc-quad-coeff (point1 point2 point3)
+  "The coefficients a, b and c of the parabola y = ax^2 + bx + c through three points."
+  (destructuring-bind ((x1 y1) (x2 y2) (x3 y3))
+      (mapcar (lambda (point) (mapcar #'rational (evaluation-list-items point)))
+              (list point1 point2 point3))
+    (let* ((denominator (* (- x1 x2) (- x1 x3) (- x2 x3))))
+      (when (zerop denominator) (throw-unevaluatable))
+      (let* ((a (/ (+ (* x3 (- y2 y1)) (* x2 (- y1 y3)) (* x1 (- y3 y2))) denominator))
+             (b (/ (+ (* x3 x3 (- y1 y2)) (* x2 x2 (- y3 y1)) (* x1 x1 (- y2 y3))) denominator))
+             (c (/ (+ (* x2 x3 (- x2 x3) y1) (* x3 x1 (- x3 x1) y2) (* x1 x2 (- x1 x2) y3)) denominator)))
+        (evaluation-el-list (mapcar #'arithmetic-result (list a b c)))))))
+
+;;; Dates and durations
+
+(define-evaluation-function cyc-date-to-seconds-since-1970 (date)
+  (- (date-seconds (parse-date date)) (date-seconds '(1970 1 1))))
+
+(defun duration-seconds (quantity)
+  (multiple-value-bind (unit low high) (parse-quantity quantity)
+    (unless (= low high) (throw-unevaluatable))
+    (* low (cond ((eq unit #$SecondsDuration) 1)
+                 ((eq unit #$MinutesDuration) 60)
+                 ((eq unit #$HoursDuration) 3600)
+                 ((eq unit #$DaysDuration) 86400)
+                 (t (throw-unevaluatable))))))
+
+(defun elapsed-template-fields (template)
+  "TEMPLATE as a list of (LETTER . WIDTH) for runs of D, H, M and S and of
+single other characters, which stand for themselves."
+  (let ((fields nil) (i 0))
+    (loop while (< i (length template))
+          do (let ((char (char-upcase (char template i))))
+               (if (find char "DHMS")
+                   (let ((end (or (position-if-not (lambda (c) (char-equal c char)) template :start i)
+                                  (length template))))
+                     (push (cons char (- end i)) fields)
+                     (setf i end))
+                   (progn (push (char template i) fields) (incf i)))))
+    (nreverse fields)))
+
+(defun elapsed-unit-seconds (letter)
+  (ecase letter (#\D 86400) (#\H 3600) (#\M 60) (#\S 1)))
+
+;; The server answers for a template of letters only ("HHMM") and gives
+;; nothing for one with other characters ("HH:MM:SS"). Here those characters
+;; stand for themselves.
+(define-evaluation-function cyc-time-elapsed-encode-string (template quantity)
+  (let ((remaining (duration-seconds quantity))
+        (fields (elapsed-template-fields (evaluation-string template))))
+    (unless (and (integerp remaining) (some #'consp fields)) (throw-unevaluatable))
+    (with-output-to-string (out)
+      (dolist (field fields)
+        (if (consp field)
+            (multiple-value-bind (count rest) (floor remaining (elapsed-unit-seconds (car field)))
+              (format out "~v,'0d" (cdr field) count)
+              (setf remaining rest))
+            (write-char field out))))))
+
+(define-evaluation-function cyc-time-elapsed-decode-string (template string)
+  (let ((string (evaluation-string string))
+        (position 0)
+        (total 0))
+    (dolist (field (elapsed-template-fields (evaluation-string template)))
+      (if (consp field)
+          (let ((end (+ position (cdr field))))
+            (incf total (* (elapsed-unit-seconds (car field))
+                           (parse-integer string :start position :end end)))
+            (setf position end))
+          (incf position)))
+    (list #$SecondsDuration total)))
