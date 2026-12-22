@@ -232,6 +232,24 @@ supposing: see the comment above."
                (cons (first sentence) args))))
         (t sentence)))
 
+;; [Clyc] ((#$Kappa (?A ?B) <sentence>) x y) is <sentence> with x for ?A and
+;; y for ?B, and ((#$Lambda (?A) <term>) x) likewise for a term. The server
+;; answers such queries; nothing in LarKC expands them.
+(defun query-apply-kappas (object)
+  (cond ((or (atom object) (not (proper-list-p object)))
+         object)
+        ((and (consp (car object))
+              (proper-list-p (car object))
+              (member (caar object) (list #$Kappa #$Lambda))
+              (= 3 (length (car object)))
+              (listp (second (car object)))
+              (every #'el-var? (second (car object)))
+              (= (length (second (car object))) (length (cdr object))))
+         (query-apply-kappas
+          (sublis (mapcar #'cons (second (car object)) (cdr object))
+                  (third (car object)))))
+        (t (mapcar #'query-apply-kappas object))))
+
 (defun new-cyc-query (sentence &optional mt query-properties)
   "[Cyc] Creates, runs, and destroys an inference.  Returns the results,
 whose format is specified by the :return property of QUERY-PROPERTIES.
@@ -259,6 +277,11 @@ inference.  Don't forget to @xref destroy-problem-store when you're done.
   (let ((plain (query-plain-existentials sentence)))
     (unless (eq plain sentence)
       (return-from new-cyc-query (new-cyc-query plain mt query-properties))))
+  ;; [Clyc] a #$Kappa or #$Lambda expression applied to arguments is
+  ;; replaced by its body with the arguments put in
+  (let ((applied (query-apply-kappas sentence)))
+    (unless (equal applied sentence)
+      (return-from new-cyc-query (new-cyc-query applied mt query-properties))))
   (when (and (consp sentence)
              (eq (first sentence) #$ist)
              (proper-list-p sentence)

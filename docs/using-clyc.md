@@ -146,6 +146,15 @@ What works, each checked against the server:
   `(#$knownSentence (#$not (#$isa #$PlanetMars #$Dog)))`,
   `(#$ist ?MT (#$and (#$isa ?X #$Planet) (#$isa ?X #$Individual)))`. A
   compound sentence is asked as a query of its own.
+- Sets and predicates given by a condition. `(#$elementOf ?X (#$TheSetOf ?Y
+  <sentence>))` gives what meets the sentence, a closed `#$elementOf` checks
+  one thing, `(#$not (#$elementOf ...))` works for both kinds of set, and
+  `(#$extentCardinality (#$TheSetOf ...) ?N)` counts.
+  `((#$Kappa (?A ?B) <sentence>) x y)` is asked as the sentence with `x` and
+  `y` put in, and `((#$Lambda (?A) <term>) x)` is the term with `x` put in.
+  As on the server, `#$isa` does not look inside `#$CollectionUnionFn`,
+  `#$CollectionIntersection2Fn`, `#$CollectionDifferenceFn` or
+  `#$CollectionSubsetFn`: such a question has no answers.
 - The counting quantifiers `#$thereExistExactly`, `#$thereExistAtLeast` and
   `#$thereExistAtMost` are asked as `#$thereExists`; the number is not
   checked. The server does the same (it says there are exactly 3 planets
@@ -564,6 +573,7 @@ answers differ from `NAME-server.txt`.
 | `equals` | 34 questions with `#$equals` and `#$different`, most about terms a `#$rewriteOf` assertion makes equal | 33 |
 | `negisa` | 30 negated `#$isa` questions about numbers, strings and lists | 29 |
 | `reflexive` | 36 questions about reflexive predicates, with one, both or no arguments given | 31 |
+| `setfns` | 44 questions with sets and predicates given by a condition: `#$elementOf` with `#$TheSet` and `#$TheSetOf`, `#$Kappa`, `#$Lambda`, the collection functions, `#$extentCardinality`, `#$subsetOf` | 43 |
 | `disjoint` | 24 questions with `#$disjointWith`: one argument open, both given, negated, in a conjunction | 24 |
 | `sentarg` | 44 questions with a compound sentence under `#$ist`, `#$knownSentence`, `#$unknownSentence` and `#$consistent`, and counting quantifiers | 42 |
 | `forall` | 28 universal and conditional sentences, answered by supposing | 22 |

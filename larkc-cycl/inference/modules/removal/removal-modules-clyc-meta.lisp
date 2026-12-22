@@ -124,10 +124,35 @@ returns and that unify with the literal."
   (asent)
   (let ((subset (removal-formula-arg asent 1))
         (set (removal-formula-arg asent 2)))
-    (when (and (eq (first subset) #$TheSet)
-               (eq (first set) #$TheSet)
-               (subsetp (rest subset) (rest set) :test #'equal))
-      (list (formula-args asent)))))
+    (cond ((and (consp subset) (consp set)
+                (eq (first subset) #$TheSet)
+                (eq (first set) #$TheSet))
+           (when (subsetp (rest subset) (rest set) :test #'equal)
+             (list (formula-args asent))))
+          ;; [Clyc] a set given by a condition is within a collection when
+          ;; whatever meets the condition is an instance: asked by supposing,
+          ;; as the server does
+          ((and (consp subset)
+                (eq (first subset) #$TheSetOf)
+                (= 3 (length subset))
+                (setf set (formula-arg asent 2))
+                (fort-p set)
+                (collection? set)
+                (< *removal-recursive-ask-depth* 4))
+           (let* ((*removal-recursive-ask-depth* (1+ *removal-recursive-ask-depth*))
+                  (variable (second subset))
+                  (el-variable (if (el-var? variable)
+                                   variable
+                                   (intern "?THE-SET-OF-ELEMENT" :clyc)))
+                  (condition (if (el-var? variable)
+                                 (third subset)
+                                 (subst el-variable variable (third subset)))))
+             (when (ignore-errors
+                    (new-cyc-query (list #$forAll el-variable
+                                         (list #$implies condition
+                                               (list #$isa el-variable set)))
+                                   *mt* nil))
+               (list (formula-args asent))))))))
 
 (define-tuple-removal-module :removal-concatenate-strings #$concatenateStrings
   (:anything :fully-bound :fully-bound)
@@ -416,6 +441,14 @@ returns and that unify with the literal."
   (let ((col (formula-arg asent 1)))
     (when (collection? col)
       (list (list col (length (all-instances col)))))))
+
+(define-tuple-removal-module :removal-extent-cardinality-of-set #$extentCardinality
+  ((cons #$TheSetOf :fully-bound) :anything)
+  "(#$extentCardinality (#$TheSetOf <variable> <sentence>) <number of elements>)"
+  "(#$extentCardinality (#$TheSetOf ?X (#$isa ?X #$GasGiant)) ?N)"
+  (asent)
+  (let ((set (formula-arg asent 1)))
+    (list (list set (length (the-set-of-elements-by-query set *mt*))))))
 
 ;;; #$isa of a term that is not a constant or NART. A number or string is
 ;;; tested with the collection's defn function; a function term has the result

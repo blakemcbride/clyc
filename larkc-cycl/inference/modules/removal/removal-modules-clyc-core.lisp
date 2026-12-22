@@ -262,6 +262,66 @@ no answers from lookup"
           :example "(#$backchainRequired #$resultIsa)"))
   (inference-removal-module-use-generic #$isa :removal-backchain-required-prune))
 
+;;; Sets given by a condition: (#$TheSetOf ?X <sentence>). The expand
+;;; functions of the #$elementOf modules for such a set, and of the negative
+;;; check for a (#$TheSet ...), had no bodies. NEW: the sentence is asked as
+;;; a query of its own and its answers for the variable are the elements.
+
+(defun the-set-of-elements-by-query (set-expression mt)
+  "The elements of (#$TheSetOf VAR SENTENCE): the values of VAR for which SENTENCE holds in MT."
+  (when (and (consp set-expression)
+             (= 3 (length set-expression))
+             (< *removal-recursive-ask-depth* 4))
+    (let* ((*removal-recursive-ask-depth* (1+ *removal-recursive-ask-depth*))
+           (variable (second set-expression))
+           (el-variable (if (el-var? variable)
+                            variable
+                            (intern "?THE-SET-OF-ELEMENT" :clyc)))
+           (sentence (if (el-var? variable)
+                         (third set-expression)
+                         (subst el-variable variable (third set-expression))))
+           (answers (ignore-errors (new-cyc-query sentence mt nil))))
+      (remove-duplicates (loop for answer in answers
+                               for pair = (assoc el-variable answer)
+                               when pair collect (cdr pair))
+                         :test #'equal))))
+
+(defun removal-elementof-thesetof-check-expand (asent &optional sense)
+  (declare (ignore sense))
+  (when (member (atomic-sentence-arg1 asent)
+                (the-set-of-elements-by-query (atomic-sentence-arg2 asent) *mt*)
+                :test #'equal)
+    (removal-add-node (make-hl-support :opaque asent)))
+  nil)
+
+(defun removal-not-elementof-thesetof-check-expand (asent &optional sense)
+  (declare (ignore sense))
+  (unless (member (atomic-sentence-arg1 asent)
+                  (the-set-of-elements-by-query (atomic-sentence-arg2 asent) *mt*)
+                  :test #'equal)
+    (removal-add-node (make-hl-support :opaque (list #$not asent))))
+  nil)
+
+(defun removal-elementof-thesetof-unify-cost (asent &optional sense)
+  (declare (ignore asent sense))
+  *expensive-hl-module-check-cost*)
+
+(defun removal-elementof-thesetof-unify-expand (asent &optional sense)
+  (declare (ignore sense))
+  (removal-unify-and-add asent
+                         (the-set-of-elements-by-query (atomic-sentence-arg2 asent) *mt*)
+                         1 :opaque)
+  nil)
+
+;; (#$not (#$elementOf X (#$TheSet ...))): X is none of the listed things.
+(defun removal-not-elementof-check-expand (asent &optional sense)
+  (declare (ignore sense))
+  (unless (member (atomic-sentence-arg1 asent)
+                  (formula-args (atomic-sentence-arg2 asent))
+                  :test #'equal)
+    (removal-add-node (make-hl-support :opaque (list #$not asent))))
+  nil)
+
 ;;; Sentence-valued predicates. The sentence argument is asked as a query of
 ;;; its own. Only an atomic sentence is handled, through REMOVAL-ASK.
 
