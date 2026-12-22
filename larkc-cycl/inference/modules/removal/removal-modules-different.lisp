@@ -42,7 +42,11 @@ and permission notice:
   (duplicates? (atomic-sentence-args asent) #'equal))
 
 ;; (defun make-binary-different-eval-support (arg1 arg2) ...) -- active declareFunction, no body
-;; (defun different-delay-pos-preference (asent bindable-vars strategic-context) ...) -- active declareFunction, no body
+;; [Clyc] Stripped. RECONSTRUCTED from the name: the literal waits until
+;; its arguments are bound.
+(defun different-delay-pos-preference (asent bindable-vars strategic-context)
+  (declare (ignore asent bindable-vars strategic-context))
+  :disallowed)
 ;;   Orphan constants: HL-VARIABLE-P, :DISALLOWED, :PREFERRED — likely tests args for hl-variable-p
 ;;   and returns :disallowed or :preferred
 
@@ -50,7 +54,11 @@ and permission notice:
   (declare (ignore sense))
   (asent-duplicate-args-p asent))
 
-;; (defun different-symbols-delay-pos-preference (asent bindable-vars strategic-context) ...) -- active declareFunction, no body
+;; [Clyc] Stripped. RECONSTRUCTED from the name: the literal waits until
+;; its arguments are bound.
+(defun different-symbols-delay-pos-preference (asent bindable-vars strategic-context)
+  (declare (ignore asent bindable-vars strategic-context))
+  :disallowed)
 ;; (defun removal-different-symbols-duplicate-exclusive (asent &optional sense) ...) -- active declareFunction, no body
 ;; (defun cyc-possibly-evaluate (term) ...) -- active declareFunction, no body
 ;; (defun cyc-possibly-evaluate-args (asent) ...) -- active declareFunction, no body

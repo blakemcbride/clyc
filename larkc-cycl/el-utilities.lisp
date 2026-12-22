@@ -1232,7 +1232,9 @@ Returns NIL if LITERAL is negative or is not an EL formula."
        (binary-lit-p literal)
        (naut? (literal-arg2 literal))
        (or (funcall var? (literal-arg1 literal))
-           (missing-larkc 30469))))
+           ;; [Clyc] was (missing-larkc 30469); RECONSTRUCTED from the docstring
+           (stringp (literal-arg1 literal))
+           (numberp (literal-arg1 literal)))))
 
 (defun ist-sentence-p (sentence)
   (and (possibly-sentence-p sentence)

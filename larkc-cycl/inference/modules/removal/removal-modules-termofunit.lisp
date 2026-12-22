@@ -45,7 +45,16 @@ and permission notice:
 ;; Orphan constants :disallowed, :preferred likely used by nat-lookup-pos-preference.
 ;; Orphan constants :equality, :true-mon likely used by make-term-of-unit-support.
 
-;; (defun nat-lookup-pos-preference (asent bindable-vars strategic-context) ...) -- active declareFunction, no body
+;; [Clyc] Stripped. RECONSTRUCTED from the server's answers and the orphan
+;; constants :disallowed and :preferred: while another literal can still bind
+;; a variable inside the formula, looking up the existing NARTs is not allowed
+;; (each binding is answered on its own, see REMOVAL-SKOLEMIZE-CREATE);
+;; when nothing else can bind them, the lookup is the way to go.
+(defun nat-lookup-pos-preference (asent bindable-vars strategic-context)
+  (declare (ignore strategic-context))
+  (if (tree-find-any bindable-vars (atomic-sentence-arg2 asent))
+      :disallowed
+      :preferred))
 ;; (defun make-term-of-unit-support (nart naut) ...) -- active declareFunction, no body
 ;; (defun tou-analog-asents? (asent1 asent2) ...) -- active declareFunction, no body
 ;; (defun tou-sibling-asents? (asent1 asent2) ...) -- active declareFunction, no body
@@ -110,8 +119,18 @@ and permission notice:
 ;; Orphan constants :nart-arg, :gaf, :function-extent, :overlap likely used by the lookup/expand functions.
 
 (defun removal-nat-lookup-completeness (asent)
-  (declare (ignore asent))
-  :complete)
+  ;; [Clyc] was always :complete. A closed formula with no NART can still be
+  ;; answered with the formula itself, so the lookup is not the whole story
+  ;; then (the orphan constant :grossly-incomplete points the same way), nor
+  ;; while the formula is still open: each closed instance of it is an answer.
+  (let ((naut (atomic-sentence-arg2 asent)))
+    (cond ((removal-skolemize-create-required asent) :grossly-incomplete)
+          ((and (consp naut)
+                (not (fully-bound-p naut))
+                (fort-p (nat-functor naut))
+                (skolemization-allowed (nat-functor naut)))
+           :grossly-incomplete)
+          (t :complete))))
 
 (defun removal-nat-lookup-cost (asent &optional sense)
   (declare (ignore sense))
@@ -129,7 +148,44 @@ and permission notice:
         (dolist (nart (narts-with-functor (nat-functor naut)))
           (removal-term-of-unit-add-node asent nart))))
   nil)
-;; (defun removal-nat-unify-expand (asent &optional sense) ...) -- active declareFunction, no body
+;; [Clyc] The next three were stripped. RECONSTRUCTED from the server's answers:
+;; (#$termOfUnit ?X <closed formula>) with no NART for the formula gives ?X the
+;; formula itself; no NART is made (the server's NART count stays the same),
+;; and with :new-terms-allowed? nil there is no answer. A formula that still
+;; has an EL variable in it, as the canonicalizer leaves a #$termOfUnit
+;; question asked alone, is given back the same way.
+(defun removal-skolemize-create-required (asent &optional sense)
+  (declare (ignore sense))
+  (let ((naut (atomic-sentence-arg2 asent)))
+    (and (consp naut)
+         (fully-bound-p naut)
+         (fort-p (nat-functor naut))
+         (isa-reifiable-function? (nat-functor naut) nil)
+         (skolemization-allowed (nat-functor naut))
+         (not (nart-p (find-nart naut))))))
+
+(defun removal-skolemize-create-expand (asent &optional sense)
+  (declare (ignore sense))
+  (let ((naut (atomic-sentence-arg2 asent)))
+    (multiple-value-bind (v-bindings unify-justification)
+        (term-unify (atomic-sentence-arg1 asent) naut t t)
+      (when v-bindings
+        (removal-add-node (make-hl-support :opaque (list #$termOfUnit naut naut))
+                          v-bindings
+                          unify-justification))))
+  nil)
+
+(defun removal-nat-unify-expand (asent &optional sense)
+  (declare (ignore sense))
+  (let ((arg1 (atomic-sentence-arg1 asent))
+        (arg2 (atomic-sentence-arg2 asent)))
+    (multiple-value-bind (v-bindings unify-justification)
+        (term-unify arg2 arg1 t t)
+      (when v-bindings
+        (removal-add-node (make-hl-support :opaque (list #$termOfUnit arg1 arg1))
+                          v-bindings
+                          unify-justification))))
+  nil)
 
 ;; Setup phase
 

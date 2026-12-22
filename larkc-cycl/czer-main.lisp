@@ -857,6 +857,28 @@ Also finds the nart version of a non-atomic mt before returning it, if one exist
           (push var-name result))))
     result))
 
+;; [Clyc] New helpers for ADD-TERM-OF-UNIT-LITS-1.
+(defun czer-existing-nat-lit? (pred fn-term lits)
+  (dolist (lit lits nil)
+    (when (and (consp lit) (eq (first lit) pred)
+               (cyc-var? (second lit))
+               (equal (third lit) fn-term))
+      (return t))))
+
+(defun czer-new-fn-term-var (functor)
+  "A new EL variable named after FUNCTOR, not among *CLAUSE-EL-VAR-NAMES*."
+  (let* ((base (concatenate 'string "?"
+                            (remove-if #'invalid-variable-name-char
+                                       (string-upcase (if (constant-p functor)
+                                                          (constant-name functor)
+                                                          "FN")))))
+         (name base)
+         (n 0))
+    (loop while (member name *clause-el-var-names* :test #'string=)
+          do (incf n) (setf name (format nil "~a-~d" base n)))
+    (push name *clause-el-var-names*)
+    (make-el-var name)))
+
 (defun add-term-of-unit-lits-1 (clause)
   "[Cyc] inference requires
    . one termOfUnit neg-lit whenever an axiom quantifies into a reifiable function
@@ -869,28 +891,28 @@ Also finds the nart version of a non-atomic mt before returning it, if one exist
         (multiple-value-bind (neg-lits pos-lits)
             (unmake-clause clause)
           (let ((target-lits (if (within-query?) pos-lits neg-lits)))
-            (dolist (fn-term quantified-fn-terms)
-              (cond
-                ;; [Clyc] stripped (31091 and the calls under it): adding a
-                ;; #$termOfUnit or #$evaluate literal for a function term that
-                ;; contains variables. NOT RECONSTRUCTED; such terms are left as
-                ;; they are, so this branch and the next never run.
-                ((progn fn-term nil)
-                 ;; missing-larkc 8821: existing-tou-lit-p or similar;
-                 ;; checks if a termOfUnit literal for fn-term already exists
-                 (unless (missing-larkc 8821)
-                   ;; missing-larkc 8841: make-tou-lit or make-term-of-unit-literal;
-                   ;; creates the termOfUnit literal for fn-term
-                   (setf target-lits (nadd-to-end (missing-larkc 8841) target-lits))))
-                ;; missing-larkc 31084: evaluatable-function-term? check;
-                ;; determines if fn-term is an evaluatable function needing evaluate literal
-                ((progn fn-term nil)
-                 ;; missing-larkc 8819: existing-evaluate-lit-p check
-                 (unless (missing-larkc 8819)
-                   ;; missing-larkc 8820: evaluate-lit-needed-p or similar additional check
-                   (when (missing-larkc 8820)
-                     ;; missing-larkc 8839: make-evaluate-lit; creates the evaluate literal
-                     (setf target-lits (nadd-to-end (missing-larkc 8839) target-lits)))))))
+            ;; [Clyc] stripped (31091, 8821, 8841, 31084, 8819, 8820, 8839).
+            ;; RECONSTRUCTED from what the OpenCyc 4.0 server's
+            ;; canonicalize-ask returns: a function term with a variable in it
+            ;; gets (#$termOfUnit ?FN <term>) when its function is reifiable
+            ;; and (#$evaluate ?FN <term>) when it is evaluatable, unless the
+            ;; clause already has such a literal for it. The variable is named
+            ;; after the function. CANONICALIZE-CLAUSE-TOU-TERMS then puts the
+            ;; variable where the term stood.
+            (dolist (fn-term (sort (copy-list quantified-fn-terms) #'> :key #'tree-count-atoms))
+              (let ((functor (nat-functor fn-term)))
+                (cond
+                  ((not (fort-p functor)))
+                  ((isa-reifiable-function? functor nil)
+                   (unless (czer-existing-nat-lit? #$termOfUnit fn-term target-lits)
+                     (setf target-lits
+                           (nadd-to-end (list #$termOfUnit (czer-new-fn-term-var functor) fn-term)
+                                        target-lits))))
+                  ((evaluatable-function-term? fn-term)
+                   (unless (czer-existing-nat-lit? #$evaluate fn-term target-lits)
+                     (setf target-lits
+                           (nadd-to-end (list #$evaluate (czer-new-fn-term-var functor) fn-term)
+                                        target-lits)))))))
             (if (within-query?)
                 (setf pos-lits target-lits)
                 (setf neg-lits target-lits)))
@@ -1138,15 +1160,37 @@ Also finds the nart version of a non-atomic mt before returning it, if one exist
       (nmapcar #'canonicalize-clause-tou-terms clauses)
       clauses))
 
-;; [Clyc] The body needed three stripped calls (31081, 31055, 31056) that
-;; rewrite #$termOfUnit and #$evaluate literals. NOT RECONSTRUCTED: the clause is
-;; returned as it is, which is right when those literals are already in the
-;; form the inference modules expect and wrong otherwise.
+;; [Clyc] The body needed three stripped calls (31081, 31055, 31056).
+;; RECONSTRUCTED from the server's canonicalize-ask: where the clause has
+;; (#$termOfUnit ?V <term>) or (#$evaluate ?V <term>) with variables in <term>,
+;; every other occurrence of <term> becomes ?V, also inside the other such
+;; literals (a nested term). Larger terms go first.
 (defun canonicalize-clause-tou-terms (clause)
   "[Cyc] replace references in <clause>
    . to reifiable nats with their reifications
    . to evaluatable nats with their evaluations"
-  clause)
+  (let ((pairs (remove-if-not (lambda (pair) ; the lists are not changed
+                                (and (cyc-var? (first pair))
+                                     (consp (second pair))
+                                     (not (no-free-variables? (second pair)))))
+                              (nat-atoms clause))))
+    (if (null pairs)
+        clause
+        (multiple-value-bind (neg-lits pos-lits)
+            (unmake-clause clause)
+          (setf neg-lits (copy-tree neg-lits) pos-lits (copy-tree pos-lits))
+          (dolist (pair (sort (copy-list pairs) #'> :key (lambda (p) (tree-count-atoms (second p)))))
+            (let ((var (first pair))
+                  (nat (second pair)))
+              (flet ((fix (lit)
+                       (if (and (consp lit)
+                                (member (first lit) (list #$termOfUnit #$evaluate))
+                                (eq (second lit) var))
+                           lit
+                           (subst var nat lit :test #'equal))))
+                (setf neg-lits (mapcar #'fix neg-lits)
+                      pos-lits (mapcar #'fix pos-lits)))))
+          (list neg-lits pos-lits)))))
 
 (defun nat-atoms (clause)
   "[Cyc] Return nat atoms (termOfUnit/evaluate args) found in clause."

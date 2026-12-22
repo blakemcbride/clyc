@@ -74,7 +74,45 @@ and permission notice:
       (removal-add-node (make-hl-support :genls asent))))
   nil)
 
-;; (defun removal-nat-genls-expand (asent &optional sense) ...) -- active declareFunction, no body
+;; [Clyc] The two expand functions for a function term that has no NART were
+;; stripped. RECONSTRUCTED from the modules' documentation ("via #$resultGenl
+;; and #$resultGenlArg") and the server's answers, which count the term among
+;; its own genls.
+(defun naut-direct-genls (naut)
+  "[Clyc] The collections (#$resultGenl F C) and (#$resultGenlArg F N) give NAUT."
+  (let ((functor (nat-functor naut))
+        (result nil))
+    (when (and (fort-p functor)
+               (naut-args-well-typed-anywhere? naut))
+      (dolist (assertion (gather-gaf-arg-index functor 1 #$resultGenl))
+        (when (and (valid-assertion assertion)
+                   (eq :true (assertion-truth assertion)))
+          (pushnew (gaf-arg2 assertion) result :test #'equal)))
+      (dolist (assertion (gather-gaf-arg-index functor 1 #$resultGenlArg))
+        (when (and (valid-assertion assertion)
+                   (eq :true (assertion-truth assertion)))
+          (let ((argnum (gaf-arg2 assertion)))
+            (when (and (integerp argnum) (< 0 argnum (length naut)))
+              (pushnew (nth argnum naut) result :test #'equal))))))
+    (nreverse result)))
+
+(defun naut-all-genls (naut)
+  "[Clyc] NAUT and every genl of its result collections."
+  (let ((result (list naut)))
+    (dolist (col (naut-direct-genls naut))
+      (dolist (genl (cond ((fort-p col) (inference-all-genls col))
+                          ((consp col) (naut-all-genls col))
+                          (t nil)))
+        (pushnew genl result :test #'equal)))
+    (nreverse result)))
+
+(defun removal-nat-genls-expand (asent &optional sense)
+  (declare (ignore sense))
+  (let ((spec (atomic-sentence-arg1 asent))
+        (genl (atomic-sentence-arg2 asent)))
+    (when (member genl (naut-all-genls spec) :test #'equal)
+      (removal-add-node (make-hl-support :genls asent))))
+  nil)
 
 (defun removal-all-genls-cost (asent &optional sense)
   (declare (ignore sense))
@@ -96,7 +134,18 @@ and permission notice:
                               unify-justification))))))
   nil)
 
-;; (defun removal-nat-all-genls-expand (asent &optional sense) ...) -- active declareFunction, no body
+(defun removal-nat-all-genls-expand (asent &optional sense)
+  (declare (ignore sense))
+  (let ((subset (atomic-sentence-arg1 asent))
+        (arg2 (atomic-sentence-arg2 asent)))
+    (dolist (collection (naut-all-genls subset))
+      (multiple-value-bind (v-bindings unify-justification)
+          (term-unify arg2 collection t t)
+        (when v-bindings
+          (removal-add-node (make-hl-support :genls (list #$genls subset (subst-bindings v-bindings arg2)))
+                            v-bindings
+                            unify-justification)))))
+  nil)
 
 (defun removal-all-specs-cost (asent &optional sense)
   (declare (ignore sense))

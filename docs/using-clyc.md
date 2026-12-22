@@ -143,6 +143,27 @@ The taxonomy can also be asked directly, which is faster than a query:
 `(all-genls col mt)`, `(all-specs col mt)`, `(all-instances col mt)`,
 `(genl-mt? spec genl)`, `(disjoint-with? c1 c2 mt)`.
 
+### Function terms with a variable inside
+
+A function term may have a variable in it:
+
+```lisp
+(new-cyc-query '(#$isa (#$TerritoryFn ?Y) #$GeographicalRegion) #$EverythingPSC)   ; 1,226 answers
+(new-cyc-query '(#$and (#$isa ?Y #$Planet) (#$equals ?X (#$TerritoryFn ?Y))) #$EverythingPSC)
+```
+
+As on the server, the term is taken out of the sentence and a
+`(#$termOfUnit ?V <term>)` literal put in its place (`(#$evaluate ?V <term>)`
+for a function that computes its value, such as `#$PlusFn`). When nothing
+else in the sentence can bind the variable, the answers are the terms of that
+shape the KB already has; when another part binds it, as `?Y` above, each
+binding gives the term whether the KB has it or not, and no new term is
+stored. `:new-terms-allowed? nil` in the query properties limits the answers
+to terms the KB already has. A rule may have such a term too.
+`answers-test.sh fnvar` compares 36 of these with the server: 31 the same. Two such literals that could each bind the other's variable wait for each other and give nothing, as on the server.
+A `#$termOfUnit` sentence asked alone with a variable in its formula gives
+the odd answer the server gives (the formula back, variable and all).
+
 ### Microtheories with a time
 
 About 14,000 facts of the KB are in a microtheory with a time attached, for
@@ -446,7 +467,8 @@ answers differ from `NAME-server.txt`.
 
 | Name | What it covers | Same as the server |
 | --- | --- | --- |
-| `basic` | 95 queries: literals, conjunctions, negation, disjunction, arithmetic, meta-sentences, function terms | 92 |
+| `basic` | 95 queries: literals, conjunctions, negation, disjunction, arithmetic, meta-sentences, function terms | 93 |
+| `fnvar` | 36 queries with a variable inside a function term | 31 |
 | `forall` | 28 universal and conditional sentences, answered by supposing | 22 |
 | `ruleq` | 6 queries with rules, depth 1 | 5 |
 | `typing` | 24 questions on whether a number, string, list, quantity or date is an instance of a collection | 24 |
@@ -517,11 +539,14 @@ formed has been asserted.
 
 `tools/tests/rules-sweep.sh` takes every fourth rule of the KB, finds one
 case in which its antecedent holds, and asks the consequent for that case
-with one rule step allowed, in the rule's own microtheory. Of 188 rules, 64
-prove their conclusion, 9 do not (most have the direction `:code`, which
-backward inference does not use, or a `#$termOfUnit` in the antecedent), 3
-reach code that is still missing, and for 112 no case was found in the time
-allowed.
+with one rule step allowed, in the rule's own microtheory. Of 188 rules, 60
+prove their conclusion, 8 do not (most have the direction `:code`, which
+backward inference does not use), 3 reach code that is still missing, and
+for 116 no case was found (four of those have `#$termOfUnit` antecedents
+that wait for each other, which the server cannot ask either).
+
+`tools/tests/fnrules.sh` asserts two rules with a function term that has a
+variable in it and asks them closed, open and chained.
 
 **The API set**, `forms-test.sh api`, evaluates the 92 forms in
 `api-forms.txt` on Clyc and compares each value with `api-server.txt`: the
@@ -600,8 +625,7 @@ first that every constant in the queries is in the KB (`grep` the name in
 Where they differ:
 
 - `basic`: `(#$and (#$isa ?X #$Planet) (#$comment ?X ?C))`, where the server
-  gives nothing and Clyc 11 answers (see below); `#$termOfUnit` with a
-  variable inside the formula; and a join where the server gives one answer
+  gives nothing and Clyc 11 answers (see below); and a join where the server gives one answer
   more when it follows a `#$forAll` query in the same session, because the
   server leaves the term it supposed (`#$HYP-Planet-188117`) in its KB.
 - `ruleq`: Clyc derives `(#$transitiveViaArg #$genlInverse #$genlPreds 2)` and
@@ -637,8 +661,7 @@ that were set aside as well and starts from the other literal.
   written the ones listed under "Asking". A predicate whose module is missing
   is answered from assertions alone, so it can return fewer answers than the
   server. Known cases:
-  `#$termOfUnit` with a variable inside the formula, a reflexive predicate
-  with both arguments open, and `(#$disjointWith #$Deer ?X)`, where Clyc gives
+  a reflexive predicate with both arguments open, and `(#$disjointWith #$Deer ?X)`, where Clyc gives
   the collections asserted disjoint with `#$Deer` or one of its genls and the
   server a different set that includes sibling-disjoint collections.
 - The KB names functions that run after an assertion is added or removed, and

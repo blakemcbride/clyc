@@ -289,19 +289,23 @@ and permission notice:
                (string< (symbol-name symbol1)
                         (symbol-name symbol2))))
       (and (not (keywordp symbol2))
-           (or (and (missing-larkc 32021)
-                    (or (not (missing-larkc 32022))
+           (or (and (el-var? symbol1) ; [Clyc] these three were stripped (32021-32023); RECONSTRUCTED as tests for a variable symbol
+                    (or (not (el-var? symbol2))
                         (and (not *sort-terms-ignore-variable-symbols*)
                              (string< (symbol-name symbol1)
                                       (symbol-name symbol2)))))
-               (and (not (missing-larkc 32023))
+               (and (not (el-var? symbol2))
                     (string< (symbol-name symbol1)
                              (symbol-name symbol2)))))))
 
 (defun fort-sort-pred (fort1 fort2)
   (if (nart-p fort1)
       (if (nart-p fort2)
-          (missing-larkc 4905)
+          ;; [Clyc] was (missing-larkc 4905). RECONSTRUCTED: two NARTs go by
+          ;; their formulas, or by id when ids are asked for.
+          (if *sort-terms-by-internal-id?*
+              (< (nart-id fort1) (nart-id fort2))
+              (form-sort-pred (nart-hl-formula fort1) (nart-hl-formula fort2)))
           nil)
       (if (nart-p fort2)
           t
@@ -309,7 +313,8 @@ and permission notice:
 
 (defun constant-sort-pred (constant1 constant2)
   (if *sort-terms-by-internal-id?*
-      (missing-larkc 31624)
+      ;; [Clyc] was (missing-larkc 31624)
+      (< (constant-internal-id constant1) (constant-internal-id constant2))
       (if *sort-terms-constants-by-name*
           (atom-sort-pred (constant-name constant1)
                           (constant-name constant2))

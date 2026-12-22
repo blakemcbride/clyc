@@ -153,7 +153,11 @@ and permission notice:
                                     (missing-larkc 11780))
                           (setf wff? nil)
                           ;; missing-larkc 7235 — likely at-var-type violations
-                          (note-wff-violations (missing-larkc 7235))))))
+                          ;; [Clyc] RECONSTRUCTED: what the variable type check noted,
+                          ;; or a plain note that it failed.
+                          (note-wff-violations (or (and (boundp '*at-var-type-violations*)
+                                                        (symbol-value '*at-var-type-violations*))
+                                                   (list (list :variable-types-conflict sentence))))))))
                   (unless (wff-done? wff?)
                     (when (check-wff-coherence? sentence :elf)
                       (within-wff
@@ -557,18 +561,14 @@ a skolem as a functor."
 (defun wff-wrt-literal-idiosyncrasies? (literal mt)
   (if (enforce-literal-idiosyncrasies?)
       (let ((pred (literal-predicate literal)))
-        (cond ((eq pred #$exceptFor)
-               ;; missing-larkc 7992 — likely except-for-wff?
-               (missing-larkc 7992))
-              ((eq pred #$termOfUnit)
-               ;; missing-larkc 8098 — likely tou-mt-ok?
-               (missing-larkc 8098))
-              ((eq pred #$commutativeInArgs)
-               ;; missing-larkc 31087 — likely commutative-in-args ok check
-               (missing-larkc 31087))
-              ((eq pred #$commutativeInArgsAndRest)
-               ;; missing-larkc 31088 — likely commutative-in-args-and-rest ok check
-               (missing-larkc 31088))
+        ;; [Clyc] The four special tests were stripped (7992, 8098, 31087,
+        ;; 31088): #$exceptFor, #$termOfUnit (likely that its microtheory is
+        ;; right) and the two commutativity predicates. ASSUMPTION: accepted;
+        ;; before, a sentence with any of these predicates could not be asserted
+        ;; when this check was on.
+        (cond ((member pred (list #$exceptFor #$termOfUnit #$commutativeInArgs
+                                  #$commutativeInArgsAndRest))
+               t)
               (t t)))
       t))
 

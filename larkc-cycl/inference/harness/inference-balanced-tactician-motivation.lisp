@@ -143,10 +143,17 @@ principled fix.")
     (when (split-tactic-p link-head)
       (let ((split-tactic link-head))
         ;; Likely propagates transformation motivation down a split link -- evidence: split tactic handling during T motivation
-        (missing-larkc 35707)
+        ;; [Clyc] was (missing-larkc 35707). RECONSTRUCTED after the declared
+        ;; but bodiless
+        ;; balanced-strategy-possibly-propagate-new-root-motivation-down-split-link:
+        ;; the conjunct this tactic stands for becomes a new root.
+        (let ((mapped-problem (find-split-tactic-supporting-mapped-problem split-tactic)))
+          (when mapped-problem
+            (balanced-strategy-possibly-make-new-root strategy (mapped-problem-problem mapped-problem))))
         (when (balanced-strategy-problem-motivated-wrt-removal? strategy (tactic-problem split-tactic))
-          ;; Likely propagates removal motivation through the split tactic -- evidence: conditional on R motivation
-          (missing-larkc 35711))))
+          ;; [Clyc] was (missing-larkc 35711). RECONSTRUCTED: the tactic gets
+          ;; removal motivation too.
+          (balanced-strategy-possibly-propagate-motivation-to-link-head strategy :removal split-tactic))))
     (when (union-tactic-p link-head)
       (let ((union-tactic link-head))
         (declare (ignore union-tactic))
@@ -304,9 +311,14 @@ enabled, prevents the motivation from flowing.")
                    (when (problem-link-has-type? split-link :split)
                      ;; [Clyc] was (missing-larkc 35708). RECONSTRUCTED: the problems
                      ;; under the link become new roots as well.
+                     ;; A conjunct nobody has looked at yet is left out: with no
+                     ;; tactics it would be thrown away at once, and the split
+                     ;; tactic reaches it in the ordinary way (a rule whose
+                     ;; antecedent has two unconnected parts proved nothing).
                      (dolist (mapped-problem (problem-link-supporting-mapped-problems split-link))
-                       (balanced-strategy-possibly-propagate-new-root-motivation-to-problem
-                        strategy (mapped-problem-problem mapped-problem))))))
+                       (unless (tactically-unexamined-problem-p (mapped-problem-problem mapped-problem))
+                         (balanced-strategy-possibly-propagate-new-root-motivation-to-problem
+                          strategy (mapped-problem-problem mapped-problem)))))))
                (setf state (do-set-contents-update-state state)))))
   ;; iterate over union links
   (let ((set-contents-var (problem-argument-links problem)))

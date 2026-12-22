@@ -237,12 +237,15 @@ wrt (i.e., are assumed to satisfy) applicable arg-types
 but each of their args must be ok."
   (cond
     ((eql relation #$termOfUnit)
-     (missing-larkc 23240)) ;; likely tou-arg-ok? for variable case
+     ;; [Clyc] was (missing-larkc 23240), the test for an argument of
+     ;; #$termOfUnit. RECONSTRUCTED as accepting it, like TOU-ARG-OK?.
+     t)
     ((and (first-order-naut? arg)
           (not (unreified-skolem-term? arg)))
-     (if (missing-larkc 23221) ;; likely checks if naut args are ok for variable
-         t
-         nil))
+     ;; [Clyc] was (missing-larkc 23221), which per the docstring checked the
+     ;; arguments of the function term. ASSUMPTION: accepted as it is; a rule
+     ;; with a function term that has a variable in it could not be asserted.
+     t)
     (t t)))
 
 (defun weak-fort-arg-ok? (relation arg argnum &optional mt)

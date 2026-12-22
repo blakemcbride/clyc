@@ -89,3 +89,19 @@ and permission notice:
           :expand 'removal-not-equals-expand
           :documentation "(#$not (#$equals <closed term> <closed term>))"
           :example "(#$not (#$equals #$Dog #$Cat))")))
+
+;; [Clyc] NEW. With a variable on both sides there is nothing to unify yet, so
+;; the literal waits until another literal has bound one side; without this
+;; the planner tried it first, found nothing and gave up on the conjunction
+;; ((#$equals ?X (#$TerritoryFn ?Y)), which the canonicalizer turns into
+;; #$equals plus #$termOfUnit).
+(defun equals-delay-pos-preference (asent bindable-vars strategic-context)
+  (declare (ignore asent bindable-vars strategic-context))
+  :disallowed)
+
+(toplevel
+  (inference-preference-module :equals-delay-pos
+    (list :sense :pos
+          :predicate #$equals
+          :required-pattern (list #$equals :not-fully-bound :not-fully-bound)
+          :preference 'equals-delay-pos-preference)))

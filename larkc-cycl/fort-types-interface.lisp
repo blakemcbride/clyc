@@ -84,7 +84,12 @@ and permission notice:
   (if (fort-p term)
       (collection? term)
       (or (isa? term #$Collection mt)
-          (missing-larkc 5373))))
+          ;; [Clyc] was (missing-larkc 5373), which made this an error for
+          ;; any term that failed the first test. RECONSTRUCTED: a function
+          ;; term is judged by the types its function gives it.
+          (and (consp term)
+               (member #$Collection (ignore-errors (naut-all-isa term)))
+               t))))
 
 (defun predicate-in-any-mt? (fort)
   "[Cyc] Is FORT a predicate in any mt?"
@@ -104,7 +109,12 @@ and permission notice:
   (if (fort-p term)
       (predicate-p term)
       (or (isa? term #$Predicate mt)
-          (missing-larkc 5375))))
+          ;; [Clyc] was (missing-larkc 5375), which made this an error for
+          ;; any term that failed the first test. RECONSTRUCTED: a function
+          ;; term is judged by the types its function gives it.
+          (and (consp term)
+               (member #$Predicate (ignore-errors (naut-all-isa term)))
+               t))))
 
 (defun function-in-any-mt? (fort)
   "[Cyc] Is FORT in the *FORTS-TYPED-FUNCTION-DENOTATIONAL*"
@@ -139,7 +149,12 @@ Note Currently (2/00) we assume that microtheories must be defined as such in th
     ((fort-p term) (mt? term))
     ((hlmt-naut-p term) (hlmt? term))
     (t (or (isa? term #$Microtheory)
-           (missing-larkc 5377)))))
+           ;; [Clyc] was (missing-larkc 5377), which made this an error for
+          ;; any term that failed the first test. RECONSTRUCTED: a function
+          ;; term is judged by the types its function gives it.
+          (and (consp term)
+               (member #$Microtheory (ignore-errors (naut-all-isa term)))
+               t)))))
 
 (defun relation-p (fort)
   "[Cyc] Is FORT a relation?"

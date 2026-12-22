@@ -677,7 +677,13 @@ Return tuples of (VAR MT COLLECTIONS) for the isa constraints on VAR."
          (when (eq var arg1)
            ;; missing-larkc 6973 likely returns the isa constraints derived from the
            ;; function applied via termOfUnit or evaluate predicate on arg1.
-           (setf result (nconc result (missing-larkc 6973)))))))
+           ;; [Clyc] was (missing-larkc 6973). RECONSTRUCTED: the variable
+           ;; stands for a value of the function, so it has the function's
+           ;; #$resultIsa collections.
+           (let* ((naut (literal-arg2 literal))
+                  (functor (and (consp naut) (nat-functor naut))))
+             (when (fort-p functor)
+               (setf result (nconc result (copy-list (result-isa functor mt))))))))))
     (setf result (delete-duplicate-forts result))
     result))
 
@@ -697,14 +703,21 @@ Return tuples of (VAR MT COLLECTIONS) for the isa constraints on VAR."
            (evaluate-lit? literal))
        (let ((arg1 (vt-unskolemize-term (literal-arg1 literal))))
          (when (eq var arg1)
-           (let ((nat-functor (nat-functor (literal-arg2 literal)))
+           (let* ((nat-functor (nat-functor (literal-arg2 literal)))
                  ;; missing-larkc 6863 likely returns the quoted-isa constraints from evaluating
                  ;; the function NAT, e.g., evaluation-quoted-isas for the functor.
-                 (evaluation-quoted-isas (missing-larkc 6863))
+                 (evaluation-quoted-isas ; [Clyc] was (missing-larkc 6863); RECONSTRUCTED
+                  (and (fort-p nat-functor)
+                       (evaluate-lit? literal)
+                       (copy-list (evaluation-result-quoted-isa nat-functor mt))))
                  ;; missing-larkc 7005 likely returns additional quoted-isa constraints
                  ;; from the NAT functor beyond evaluation constraints.
-                 (quoted-isas (missing-larkc 7005)))
-             (declare (ignore nat-functor))
+                 (quoted-isas ; [Clyc] was (missing-larkc 7005). Left empty: the
+                  ;; function's #$resultQuotedIsa would be the guess, but the KB
+                  ;; gives #$JuvenileFn one for atomic terms, which conflicts
+                  ;; with #$termOfUnit's own (a non-atomic term) and would
+                  ;; refuse every rule about a #$JuvenileFn term.
+                  nil))
              (setf result (nconc result evaluation-quoted-isas quoted-isas)))))))
     (setf result (delete-duplicate-forts result))
     result))
@@ -731,7 +744,12 @@ Return tuples of (VAR MT COLLECTIONS) for the isa constraints on VAR."
          (when (eq var arg1)
            ;; missing-larkc 6946 likely returns the genl constraints derived from the
            ;; function applied via termOfUnit or evaluate predicate on arg1.
-           (setf result (nconc result (missing-larkc 6946)))))))
+           ;; [Clyc] was (missing-larkc 6946). RECONSTRUCTED: the function's
+           ;; #$resultGenl collections.
+           (let* ((naut (literal-arg2 literal))
+                  (functor (and (consp naut) (nat-functor naut))))
+             (when (fort-p functor)
+               (setf result (nconc result (copy-list (result-genl functor mt))))))))))
     (setf result (delete-duplicate-forts result))
     result))
 
