@@ -264,7 +264,10 @@ Note Currently (2/00) we assume that microtheories must be defined as such in th
   (if (fort-p term)
       (reifiable-function-p term)
       (or (isa? term #$ReifiableFunction mt)
-          (missing-larkc 5407))))
+          ;; [Clyc] was (missing-larkc 5407); as ISA-PREDICATE? above
+          (and (consp term)
+               (member #$ReifiableFunction (ignore-errors (naut-all-isa term)))
+               t))))
 
 (defun scoping-relation-p (fort)
   "[Cyc] Is FORT a scoping relation?"

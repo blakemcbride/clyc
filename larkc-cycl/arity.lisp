@@ -159,7 +159,9 @@ and permission notice:
          (initialize-arity-max-for-relation relation)))
 
     ((reifiable-nat? relation #'cyc-var? *anect-mt*)
-     (missing-larkc 10322))))
+     ;; [Clyc] was (missing-larkc 10322). A function term used as a relation,
+     ;; such as (#$Milli #$Meter): no maximum is known.
+     nil)))
 
 ;; (defun initialize-max-arities () ...) -- commented declaration, no body
 ;; (defun initialize-arity-max-from-assertion (assertion) ...) -- commented declaration, no body

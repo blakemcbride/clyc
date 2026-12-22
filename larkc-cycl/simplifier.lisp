@@ -374,7 +374,7 @@ Assumes that the EL variable namespace is bound."
       (setf argnum (1+ argnum)))
     (setf result (nreverse result))
     (when sequence-var
-      (setf result (missing-larkc 30615))) ;; likely nconc with sequence var handling
+      (setf result (append result sequence-var))) ; [Clyc] was (missing-larkc 30615): the sequence variable goes back on as the tail
     result))
 
 (defun simplify-cycl-term (v-term &optional (var? #'cyc-var?))
@@ -405,7 +405,7 @@ Assumes that the EL variable namespace is bound."
          (incf arg))
        (setf new-term (nreverse new-term))
        (when sequence-var
-         (setf new-term (missing-larkc 30616))) ;; likely nconc with sequence var handling
+         (setf new-term (append new-term sequence-var))) ; [Clyc] was (missing-larkc 30616), as 30615
        new-term))
     ((relation-expression? v-term)
      (multiple-value-bind (simplified-term changed?)

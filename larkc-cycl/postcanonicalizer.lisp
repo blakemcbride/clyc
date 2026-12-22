@@ -64,14 +64,16 @@ Canonicalizes the pragmatic requirement condition as a high level query."
                 ;; missing-larkc 8556: likely calls postcanonicalize-possible-disjunction
                 ;; on each conjunct with mt, to handle pragmatic requirements within
                 ;; individual conjuncts that might be disjunctions
-                (missing-larkc 8556)
+                ;; [Clyc] NOT RECONSTRUCTED: the conjunct is kept as written.
+                conjunct
                 conjuncts))
              (setf sentence (make-conjunction (nreverse conjuncts)))))
           ((el-disjunction-p sentence)
            ;; missing-larkc 8557: likely calls postcanonicalize-possible-disjunction
            ;; on the entire disjunctive sentence with mt, to handle pragmatic
            ;; requirements within disjunctions
-           (setf sentence (missing-larkc 8557))))
+           ;; [Clyc] NOT RECONSTRUCTED: the disjunction is kept as written.
+           sentence))
         (values sentence mt))))
 
 ;; (defun postcanonicalize-possible-disjunction (sentence mt) ...) -- no body, commented declareFunction

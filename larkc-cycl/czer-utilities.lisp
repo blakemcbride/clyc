@@ -326,7 +326,7 @@ definition of variable the canonicalizer is using at the time."
                ;; (e.g. strip-sequence-var or similar), since the code then recurses
                ;; on the stripped formula to check encapsulation.
                (tempformula (if (sequence-var formula)
-                                (missing-larkc 30663)
+                                (ignore-sequence-vars formula) #| [Clyc] was (missing-larkc 30663) |#
                                 formula)))
            (setf result (encapsulate-formula? tempformula))
            result)))

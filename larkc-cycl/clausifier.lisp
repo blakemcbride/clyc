@@ -88,16 +88,16 @@ Converts (#$implies <form1> <form2>) to (#$or (#$not <form1>) <form2>).
 Does not simplify nested negations, disjunctions, or conjunctions."
   (cond
     ((encapsulate-formula? sentence)
-     (if (missing-larkc 30299) ;; likely handles encapsulated formula implications
-         (quantified-sub-sentence sentence)
-         (missing-larkc 8799))) ;; likely returns the encapsulated sentence unchanged
+     ;; [Clyc] two stripped calls (30299, 8799). RECONSTRUCTED as the second
+     ;; branch is described: the encapsulated sentence is left as it is.
+     sentence)
     ((not (el-formula-p sentence))
      sentence)
     (t
      (let* ((seqvar (sequence-var sentence))
             (tempformula sentence)
             (sentence-1 (if seqvar
-                            (missing-larkc 30654) ;; likely strips sequence var from formula
+                            (ignore-sequence-vars tempformula) #| [Clyc] was (missing-larkc 30654) |# ;; likely strips sequence var from formula
                             tempformula))
             (result nil))
        (cond
@@ -121,7 +121,7 @@ Does not simplify nested negations, disjunctions, or conjunctions."
          (t
           (setf result (pass-through-if-logical-op-or-quantified #'do-implications-recursive sentence-1))))
        (if seqvar
-           (missing-larkc 30604) ;; likely re-adds sequence var to result
+           (readd-sequence-var result seqvar) #| [Clyc] was (missing-larkc 30604) |# ;; likely re-adds sequence var to result
            result)))))
 
 ;; (defun eliminate-existential-with-var-only-in-antecedent? (arg1 arg2 arg3) ...) -- active declareFunction, no body
@@ -132,12 +132,12 @@ Does not simplify nested negations, disjunctions, or conjunctions."
   (let* ((seqvar (sequence-var sentence))
          (tempformula sentence)
          (sentence-4 (if seqvar
-                         (missing-larkc 30655) ;; likely strips sequence var from formula
+                         (ignore-sequence-vars tempformula) #| [Clyc] was (missing-larkc 30655) |# ;; likely strips sequence var from formula
                          tempformula))
          (result nil))
     (cond
       ((encapsulate-formula? sentence-4)
-       (setf result (missing-larkc 8800))) ;; likely handles encapsulated formula negations
+       (setf result sentence-4)) ; [Clyc] was (missing-larkc 8800); left as it is, like 30299
       ((not (el-formula-p sentence-4))
        (setf result sentence-4))
       ((true-negated-var? sentence-4)
@@ -163,7 +163,7 @@ Does not simplify nested negations, disjunctions, or conjunctions."
       (t
        (setf result (pass-through-if-logical-op-or-quantified #'do-negations-destructive sentence-4))))
     (if seqvar
-        (missing-larkc 30605) ;; likely re-adds sequence var to result
+        (readd-sequence-var result seqvar) #| [Clyc] was (missing-larkc 30605) |# ;; likely re-adds sequence var to result
         result)))
 
 (defun negate-formula (sentence)
@@ -298,14 +298,14 @@ Assumes that the EL variable namespace is bound.
   (let* ((seqvar (sequence-var sentence))
          (tempformula sentence)
          (sentence-5 (if seqvar
-                         (missing-larkc 30656) ;; likely strips sequence var from formula
+                         (ignore-sequence-vars tempformula) #| [Clyc] was (missing-larkc 30656) |# ;; likely strips sequence var from formula
                          tempformula))
          (result nil))
     (initialize-symbol-suffix-table sentence-5)
     (setf result (recursively-standardize-variables sentence-5))
     (setf result (el-nununiquify-vars-int result t))
     (if seqvar
-        (missing-larkc 30606) ;; likely re-adds sequence var to result
+        (readd-sequence-var result seqvar) #| [Clyc] was (missing-larkc 30606) |# ;; likely re-adds sequence var to result
         result)))
 
 (defun recursively-standardize-variables (sentence)
@@ -953,7 +953,7 @@ It puts them into <neg-lits> and puts the rest into <pos-lits>.
   "[Cyc] Tests whether SENTENCE is a fast GAF that can bypass full canonicalization."
   (let* ((seqvar (sequence-var sentence))
          (tempformula (if seqvar
-                         (append (missing-larkc 30657) ;; likely formula-without-sequence-var
+                         (append (ignore-sequence-vars sentence) #| [Clyc] was (missing-larkc 30657) |# ;; likely formula-without-sequence-var
                                  (list seqvar))
                          sentence))
          (sentence-12 tempformula))

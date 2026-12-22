@@ -519,7 +519,7 @@ canonicalizer or truth maintenance.
 
 `tools/tests/refind.sh` changes nothing: it takes every 97th assertion of
 the KB, about 19,500, and looks each up by its own formula in its own
-microtheory. All but 12 are found.
+microtheory. All but 8 are found.
 
 `tools/tests/joins-sweep.sh` makes about 155 two-part questions from pairs
 of stored facts that share a term, `(P a c)` and `(Q c b)` giving
@@ -541,8 +541,8 @@ formed has been asserted.
 case in which its antecedent holds, and asks the consequent for that case
 with one rule step allowed, in the rule's own microtheory. Of 188 rules, 60
 prove their conclusion, 8 do not (most have the direction `:code`, which
-backward inference does not use), 3 reach code that is still missing, and
-for 116 no case was found (four of those have `#$termOfUnit` antecedents
+backward inference does not use), none reaches missing code, and
+for 119 no case was found (four of those have `#$termOfUnit` antecedents
 that wait for each other, which the server cannot ask either).
 
 `tools/tests/logic-sweep.sh` takes 300 stored facts and asks each inside

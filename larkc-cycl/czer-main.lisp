@@ -660,7 +660,7 @@ Also finds the nart version of a non-atomic mt before returning it, if one exist
          (literal2 (if seqvar
                        ;; missing-larkc 30659: expand sequence var in literal before sorting;
                        ;; likely (el-strip-sequence-var literal) or similar
-                       (missing-larkc 30659)
+                       (ignore-sequence-vars tempformula) #| [Clyc] was (missing-larkc 30659) |#
                        tempformula))
          (result nil)
          (pred (literal-predicate literal2))
@@ -682,7 +682,7 @@ Also finds the nart version of a non-atomic mt before returning it, if one exist
     (if seqvar
         ;; missing-larkc 30608: re-attach sequence var after commutative sorting;
         ;; inverse of 30659 above
-        (missing-larkc 30608)
+        (readd-sequence-var result seqvar) #| [Clyc] was (missing-larkc 30608) |#
         result)))
 
 (defun canonicalize-literal-commutative-args (lit)
@@ -692,7 +692,7 @@ Also finds the nart version of a non-atomic mt before returning it, if one exist
            (tempformula literal)
            (literal2 (if seqvar
                          ;; missing-larkc 30660: expand sequence var (parallel to 30659)
-                         (missing-larkc 30660)
+                         (ignore-sequence-vars tempformula) #| [Clyc] was (missing-larkc 30660) |#
                          tempformula))
            (result nil)
            (pred (literal-predicate literal2))
@@ -709,7 +709,7 @@ Also finds the nart version of a non-atomic mt before returning it, if one exist
          (setf result (make-el-literal pred args))))
       (if seqvar
           ;; missing-larkc 30609: re-attach sequence var (inverse of 30660)
-          (missing-larkc 30609)
+          (readd-sequence-var result seqvar) #| [Clyc] was (missing-larkc 30609) |#
           result))))
 
 (defun order-commutative-terms (terms)

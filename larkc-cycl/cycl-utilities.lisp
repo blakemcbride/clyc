@@ -413,10 +413,10 @@ See file-level documentation for explanation of PENETRATE-HL-STRUCTURES? and #$E
            expression))))
     
     (t (let* ((seqvar (sequence-var expression))
-              (substituted-seqvar (if (and seqvar
-                                           (missing-larkc 29829))
-                                      ;; missing-larkc kills that anyway
-                                      nil ;;(expression-nsublis-free-vars-int alist seqvar test)
+              ;; [Clyc] the test was (missing-larkc 29829). RECONSTRUCTED: a
+              ;; sequence variable that the list gives a value for takes it.
+              (substituted-seqvar (if (and seqvar (assoc seqvar alist :test test))
+                                      (expression-nsublis-free-vars-int alist seqvar test)
                                       seqvar)))
          (loop for rest-of-expression on expression
             for term = (car rest-of-expression)

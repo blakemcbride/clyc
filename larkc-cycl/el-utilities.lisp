@@ -678,6 +678,13 @@ Example: (maybe-add-sequence-var-to-end NIL (#$different #$Muffet #$Pace)) => (#
   "[Cyc] Return T iff FORMULA contains someting in sequence variable position, but it's not a variable."
   (sequence-non-var formula))
 
+;; [Clyc] NEW: the inverse of IGNORE-SEQUENCE-VARS, for the stripped calls that
+;; put a sequence variable back after a formula was worked on without it.
+(defun readd-sequence-var (formula seqvar)
+  (if (and seqvar (consp formula) (null (cdr (last formula))))
+      (append formula seqvar)
+      formula))
+
 (defun ignore-sequence-vars (formula)
   "[Cyc] e.g. transforms (<pref> ?X ?Y . ?Z) into (<pred> ?X ?Y)."
   (if (sequence-var formula)
@@ -1070,11 +1077,11 @@ This is constructive."
 This is destructive."
   (let* ((seqvar (sequence-var formula))
          (formula (if seqvar
-                      (missing-larkc 30665)
+                      (ignore-sequence-vars formula) #| [Clyc] was (missing-larkc 30665) |#
                       formula))
          (result (nreplace-nth argnum new-arg formula)))
     (if seqvar
-        (missing-larkc 30614) result)))
+        (readd-sequence-var result seqvar) #| [Clyc] was (missing-larkc 30614) |# result)))
 
 (defun literal-atomic-sentence (literal)
   "[Cyc] Returns the atomic formula within LITERAL. This will either be LITERAL itself or (if LITERAL is a negation) the atomic formula inside the negation.
