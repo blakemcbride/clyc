@@ -351,10 +351,11 @@ one for each side, that run the same steps:
 | `lookup-queries.txt` | `lookup-server.txt` | 181 queries: one asserted fact from each of 92 binary predicates, asked with each argument open | 181 |
 | `rules1-queries.txt` | `rules1-server.txt` | the same 181 with rules, depth 1 | 181 |
 | `rules2-queries.txt` | `rules2-server.txt` | the same 181 with rules, depth 2 | 179 |
+| `joins-queries.txt` | `joins-server.txt` | 181 two-literal conjunctions built from the same facts | 103, and for the other 78 the server gives nothing and Clyc the answers |
 
-The last five rows compare whole answers, not counts, in any order:
+The last six rows compare whole answers, not counts, in any order:
 `tools/tests/answers-test.sh evaluate` (or `modules`, `lookup`, `rules1`,
-`rules2`) runs the queries on Clyc
+`rules2`, `joins`) runs the queries on Clyc
 and prints those that differ from the saved server answers (`--server` asks
 the server again). A file `NAME-props.txt` beside the queries holds the query
 properties for both systems; the rule sets use it for the depth and a time
