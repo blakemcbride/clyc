@@ -621,6 +621,27 @@ stated of every instance of a collection the term belongs to"
     (mapcar (lambda (assertion) (rest (gaf-formula assertion)))
             (gather-predicate-extent-index (atomic-sentence-predicate asent)))))
 
+;; The server also denies a closed one that is not among them (the other
+;; strictly functional predicates asked, #$rewriteOf and #$definingMt, it
+;; does not deny: answers-test.sh negs).
+(defun removal-defining-time-unit-neg-expand (asent &optional sense)
+  (declare (ignore sense))
+  (unless (member (formula-args asent)
+                  (mapcar (lambda (assertion) (rest (gaf-formula assertion)))
+                          (gather-predicate-extent-index #$definingTimeUnit))
+                  :test #'equal)
+    (removal-add-node (make-hl-support :opaque (list #$not asent))))
+  nil)
+
+(toplevel
+  (inference-removal-module :removal-defining-time-unit-neg
+    (list :sense :neg :predicate #$definingTimeUnit
+          :required-pattern (list #$definingTimeUnit :fully-bound :fully-bound)
+          :cost-expression '*clyc-core-module-cost*
+          :expand 'removal-defining-time-unit-neg-expand
+          :documentation "(#$not (#$definingTimeUnit <calendar unit> <duration unit>))"
+          :example "(#$not (#$definingTimeUnit #$CalendarDay #$YearsDuration))")))
+
 ;;; #$elementOf with a collection: its instances.
 
 (defun removal-element-of-collection-expand (asent &optional sense)
