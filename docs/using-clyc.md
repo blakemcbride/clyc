@@ -285,6 +285,14 @@ Each returns T on success and NIL when the change was refused.
   function.
 - Predicates that specialize a taxonomy predicate update the taxonomy:
   asserting `(#$coExtensional A B)` adds `#$genls` both ways.
+- `(#$rewriteOf A B)` carries what is known of B over to A, as deduced
+  facts, and makes the two equal for `#$equals`.
+- `(#$trueRule TEMPLATE FORMULA)` makes the rules in FORMULA assertions.
+- A test function given to a collection with `#$defnIff`,
+  `#$defnSufficient` or `#$defnNecessary` decides at once which numbers,
+  strings and lists are instances: after
+  `(#$defnIff C (#$SubLQuoteFn integerp))`, `(#$isa 5 C)` is true and
+  `(#$not (#$isa "a" C))` too. The function must be one Clyc has.
 - `cyc-kill` removes a term, every assertion that mentions it, and every NART
   built from it.
 
