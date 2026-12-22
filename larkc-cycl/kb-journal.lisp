@@ -97,22 +97,25 @@ operation and RESULT-VAR ends up true, write FORM-WHEN-SUCCESSFUL."
            (warn "KB change not written to the journal: ~a" e))))
      ,result-var))
 
-(defun replay-kb-journal (file)
-  "Apply the changes recorded in FILE. Returns the number applied and the number
-that failed."
+(defun replay-kb-journal (file &optional (skip 0))
+  "Apply the changes recorded in FILE, leaving out the first SKIP entries.
+Returns the number applied and the number that failed."
   (let ((applied 0)
         (failed 0)
+        (seen 0)
         (*kb-journal-replaying?* t)
         (*package* (find-package :clyc)))
     (with-open-file (stream file :direction :input :if-does-not-exist nil)
       (when stream
         (loop for form = (read stream nil :eof)
               until (eq form :eof)
-              do (if (ignore-errors (kb-journal-apply form))
-                     (incf applied)
-                     (progn
-                       (incf failed)
-                       (warn "Journal entry not applied: ~s" form))))))
+              do (incf seen)
+                 (when (> seen skip)
+                   (if (ignore-errors (kb-journal-apply form))
+                       (incf applied)
+                       (progn
+                         (incf failed)
+                         (warn "Journal entry not applied: ~s" form)))))))
     (values applied failed)))
 
 (defun kb-journal-apply (form)

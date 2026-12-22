@@ -29,8 +29,10 @@ tools/clyc.sh              # start; builds the image first if there is none
 tools/clyc.sh --rebuild    # recompile Clyc, then start
 ```
 
-This loads the KB (about a second), replays the journal (see below) and leaves
-you at an SBCL prompt in package `CLYC`. Quit with `(sb-ext:exit)`.
+This starts the system, replays the journal (see below) and leaves you at an
+SBCL prompt in package `CLYC`. Quit with `(sb-ext:exit)`. It starts from the
+world when there is one (see "The world") and otherwise loads the KB dump,
+which takes about a second.
 
 Always use `--rebuild` after changing a source file. The port inlines many
 functions, so a partial rebuild leaves stale code; the build script recompiles
@@ -153,8 +155,29 @@ the file is replayed at the next start. The same is available from Lisp:
 
 Only top-level calls are written. What a call causes (a NART, a forward
 conclusion, the terms removed by a kill) happens again by itself on replay.
-Start-up slows as the journal grows, since every change is made again.
 `tools/clyc.sh --no-journal` starts without it.
+
+### The world
+
+Replaying a long journal at every start would be slow, so the whole running
+system can be saved as a world, as Cyc does: an SBCL image of about 700 MB
+that holds the engine and the KB as it stands and starts in a few seconds.
+
+```lisp
+(save-world)        ; at the prompt of tools/clyc.sh: saves and exits
+```
+
+or `tools/clyc.sh --save-world` from the shell. The next start uses the world
+and replays only the journal entries made after it was saved.
+
+The world is a snapshot; the journal stays the record, and is never
+shortened. Two things follow:
+
+- A world holds the compiled code it was saved with. After a source change,
+  `tools/clyc.sh --rebuild` discards it and replays the whole journal on the
+  KB dump. Save a new world afterwards.
+- KB content that has not been touched is still read on demand from the dump
+  files, so a world needs the dump directory it was loaded from, unchanged.
 
 ## Checking Clyc against the server
 
@@ -184,7 +207,8 @@ answers; Clyc returns 11.
 
 ## What is not done
 
-- There is no KB dump writer; the journal stands in for it.
+- There is no writer for KB dumps in the OpenCyc format. State is kept as a
+  world and a journal instead.
 - LarKC did not ship about 45 of the files that hold lookup modules. Clyc has
   written the ones listed under "Asking". A predicate whose module is missing
   is answered from assertions alone, so it can return fewer answers than the
@@ -218,6 +242,7 @@ answers; Clyc returns 11.
   `NOT RECONSTRUCTED` a stripped step that is passed over.
 - Files that are wholly new: `stripped-predicates.lisp` at the top level; in
   `larkc-cycl/`, `arithmetic.lisp`, `defn-functions.lisp` and
-  `kb-journal.lisp`; and under
+  `kb-journal.lisp` and
+  `world.lisp`; and under
   `inference/modules/removal/` the files `removal-modules-clyc-core.lisp`,
   `-evaluate`, `-integer-between`, `-equals`, `-genlmt` and `-disjointwith`.

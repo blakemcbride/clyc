@@ -563,6 +563,8 @@ and permission notice:
                                      (:file "cyc-bookkeeping")
                                      ;; [Clyc] new file: a journal of KB changes
                                      (:file "kb-journal")
+                                     ;; [Clyc] new file: saving the running system as an image
+                                     (:file "world")
                                      (:file "cyc-kernel")
                                      ;; MISSING-LARKC (:file "inference.harness.prove")
                                      ;; MISSING-LARKC (:file "inference.inference-iterators")
