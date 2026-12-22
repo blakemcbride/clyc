@@ -222,9 +222,9 @@ Two cautions:
   who can reach a port can run code as you. They therefore listen on
   127.0.0.1 only. `*tcp-server-bind-host*` changes that; do so only on a
   network you trust.
-- Each request runs in its own thread, and nothing yet keeps two changes to
-  the KB, or a change and the prompt, from running at once. Make changes from
-  one client at a time.
+- Requests are evaluated one at a time, whichever client they come from. The
+  Lisp prompt is outside that arrangement: do not change the KB at the prompt
+  while API clients are working.
 
 ## Checking Clyc against the server
 

@@ -536,7 +536,9 @@ and abort their processing tasks."
                            (catch :terminate-prematurely
                              (let ((err nil))
                                (catch-error-message (err)
-                                 (setf response (eval-with-bindings (ti-bindings task-info) request eval-fn)))
+                                 ;; [Clyc] one request at a time; see api-kernel.lisp
+                                 (setf response (with-api-request-lock
+                                                  (eval-with-bindings (ti-bindings task-info) request eval-fn))))
                                (setf error-message err))
                              nil))
                      (when abort-reason

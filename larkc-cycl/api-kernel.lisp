@@ -206,9 +206,19 @@ and permission notice:
         ((streamp sink) (default-api-output-protocol sink result error?))
         ((listp sink) (push (list error? result) *api-message-sink*))))))
 
+;; [Clyc] NEW. Each API connection and each task runs in its own thread, and
+;; the engine was not written for two of them changing the KB, or one changing
+;; it under another's query. Requests are therefore evaluated one at a time.
+;; The Lisp prompt does not take this lock.
+(deflexical *api-request-lock* (bt:make-recursive-lock "API request lock"))
+
+(defmacro with-api-request-lock (&body body)
+  `(bt:with-recursive-lock-held (*api-request-lock*)
+     ,@body))
+
 (defun perform-api-request (api-request)
   (reset-fi-error-state)
-  (let ((result (cyc-api-eval api-request)))
+  (let ((result (with-api-request-lock (cyc-api-eval api-request))))
     ;; [Clyc] The stripped call (11154) turned an FI error into an API error.
     (when (fi-error-signaled?)
       (reset-fi-error-state))
