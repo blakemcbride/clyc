@@ -155,7 +155,11 @@ remove from boxes during selection if necessary. (quiescence)
         (cond
           ((eql reason :set-aside)
            ;; Likely sets aside the strategem for later reconsideration wrt transformation
-           (missing-larkc 36525))
+           ;; [Clyc] was (missing-larkc 36525). RECONSTRUCTED as the set-aside
+           ;; branch of BALANCED-STRATEGY-POSSIBLY-ACTIVATE-STRATEGEMS-WRT-TRANSFORMATION.
+           (balanced-strategy-note-strategem-set-aside-wrt-transformation strategy candidate-strategem)
+           (when (tactic-p candidate-strategem)
+             (set-tactic-set-aside-wrt candidate-strategem strategy :transformation)))
           ((eql reason :throw-away)
            ;; No-op in Java for throw-away wrt transformation
            ))

@@ -102,15 +102,92 @@ and permission notice:
               (incf total))))))
     total))
 
-;; [Clyc] The body, and everything it would call to build a residual
-;; transformation link, was stripped. Such a link is a short cut: when the
-;; focal literal of a join is rewritten by a rule, it joins the rule's
-;; antecedent with the rest of the conjunction as one problem. Without it the
-;; rule is still applied to the focal literal on its own and its answers reach
-;; the join as focal proofs, so this adds no link and says so.
+;; [Clyc] NEW, not a reconstruction. The body, and everything it would call to
+;; build a residual transformation link, was stripped. Such a link is made
+;; when the focal literal of a join is rewritten by a rule: it joins the
+;; rule's antecedent with the rest of the conjunction as one problem, so that
+;; another literal of the conjunction can bind a variable before the
+;; antecedent is asked. Without it
+;;   (#$and (#$arg2Genl ?W ?X) (#$requiredArg1Pred ?X #$subSituations))
+;; with one rule step gave 420 of the server's 1,114 answers
+;; (answers-test.sh prules).
+;;
+;; The link type itself is not built here. The same thing is said with an
+;; ordinary transformation link on the conjunction: the conjunction is proved
+;; by the rule from the residual conjunction, and the transformation worker's
+;; own code for bindings, proofs and depth does the rest. The bindings of the
+;; motivating link are in the focal problem's variables and are moved into
+;; the conjunction's through the join link's variable map; the rule's
+;; variables (the non-base ones) stay as they are.
+(defglobal *clyc-residual-link-motivations* (make-hash-table :test #'eq :weakness :key)
+  "[Clyc] A transformation link that stands for a residual transformation
+link -> the transformation link on the focal problem that motivated it.")
+
+(defun clyc-residual-link-motivating-transformation-link (link)
+  (car (gethash link *clyc-residual-link-motivations*)))
+
 (defun possibly-add-residual-transformation-link (join-ordered-link transformation-link)
-  (declare (ignore join-ordered-link transformation-link))
-  nil)
+  (let* ((problem (problem-link-supported-problem join-ordered-link))
+         (store (problem-store problem))
+         (focal-mapped-problem (join-ordered-link-focal-mapped-problem join-ordered-link))
+         (antecedent-mapped-problem
+           (transformation-link-supporting-mapped-problem transformation-link)))
+    (when (and focal-mapped-problem
+               antecedent-mapped-problem
+               (null (clyc-residual-link-motivating-transformation-link transformation-link))
+               (eq (mapped-problem-problem focal-mapped-problem)
+                   (problem-link-supported-problem transformation-link))
+               (singleton? (problem-query problem))
+               (singleton? (problem-query (mapped-problem-problem antecedent-mapped-problem)))
+               ;; once for each pair
+               (not (do-set (link (problem-argument-links problem))
+                      (let ((motivation (gethash link *clyc-residual-link-motivations*)))
+                        (when (and motivation
+                                   (eq (car motivation) transformation-link)
+                                   (eq (cdr motivation) join-ordered-link))
+                          (return t))))))
+      (let* ((focal-map (mapped-problem-variable-map focal-mapped-problem))
+             (non-focal-mapped-problem
+               (join-ordered-link-non-focal-mapped-problem join-ordered-link))
+             (non-focal-clause
+               (apply-bindings (mapped-problem-variable-map non-focal-mapped-problem)
+                               (problem-sole-clause
+                                (mapped-problem-problem non-focal-mapped-problem))))
+             ;; focal problem's variables -> the conjunction's
+             (transformation-bindings
+               (apply-bindings focal-map
+                               (copy-tree (transformation-link-bindings transformation-link))))
+             (antecedent-clause
+               (apply-bindings focal-map
+                               (apply-bindings
+                                (mapped-problem-variable-map antecedent-mapped-problem)
+                                (copy-tree (problem-sole-clause
+                                            (mapped-problem-problem antecedent-mapped-problem))))))
+             (restricted-non-focal-clause (apply-bindings transformation-bindings
+                                                          (copy-tree non-focal-clause)))
+             (residual-clause (make-clause (append (neg-lits antecedent-clause)
+                                                   (neg-lits restricted-non-focal-clause))
+                                           (append (pos-lits antecedent-clause)
+                                                   (pos-lits restricted-non-focal-clause))))
+             (residual-mapped-problem
+               (find-or-create-problem
+                store (new-problem-query-from-contextualized-clause residual-clause))))
+        (when residual-mapped-problem
+          (let ((link (new-problem-link :transformation problem)))
+            (new-transformation-link-data link)
+            (set-transformation-link-hl-module
+             link (transformation-link-hl-module transformation-link))
+            (set-transformation-link-bindings link transformation-bindings)
+            (set-transformation-link-supports
+             link (transformation-link-supports transformation-link))
+            (set-transformation-link-non-explanatory-subquery link nil)
+            (setf (gethash link *clyc-residual-link-motivations*)
+                  (cons transformation-link join-ordered-link))
+            (connect-supporting-mapped-problem-with-dependent-link residual-mapped-problem link)
+            (problem-link-open-all link)
+            (propagate-problem-link link)
+            link))))))
+
 ;; (defun compute-residual-transformation-link-query (join-ordered-link transformation-link) ...) -- active declareFunction, no body
 ;; (defun compute-residual-conjunction-literal-map (residual-conjunction-query motivating-conjunction-query residual-conjunction-variable-map motivating-conjunction-variable-map) ...) -- active declareFunction, no body
 ;; (defun compute-residual-conjunction-literal-map-internal (residual-conjunction-query motivating-conjunction-query residual-conjunction-variable-map motivating-conjunction-variable-map) ...) -- active declareFunction, no body

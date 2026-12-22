@@ -384,18 +384,22 @@ enabled, prevents the motivation from flowing.")
                          (when (do-problem-link-open-match? t link-var mapped-problem)
                            (when (eq problem-var (mapped-problem-problem mapped-problem))
                              ;; Likely checks if join-ordered link is the focal link -- evidence: guards proof-based motivation propagation
-                             (when (missing-larkc 35704)
-                               (let ((status-var :proven))
-                                 (maphash (lambda (v-bindings proof-list)
-                                            (declare (ignore v-bindings))
-                                            (dolist (proof proof-list)
-                                              (when (proof-has-status? proof status-var)
-                                                (let* ((restricted-non-focal-mapped-problem
-                                                         ;; Likely gets the restricted non-focal mapped problem for the proof -- evidence: feeds into removal motivation propagation
-                                                         (missing-larkc 36362))
-                                                       (restricted-non-focal-problem (mapped-problem-problem restricted-non-focal-mapped-problem)))
-                                                  (balanced-strategy-possibly-propagate-removal-motivation-to-problem strategy restricted-non-focal-problem)))))
-                                          (problem-proof-bindings-index problem)))))))))))
+                             ;; [Clyc] was (missing-larkc 35704), and 36362 inside
+                             ;; it. RECONSTRUCTED: when the problem is the focal
+                             ;; problem of a join-ordered link that has removal
+                             ;; motivation, each restricted non-focal problem its
+                             ;; proofs have already made gets removal motivation.
+                             ;; The link's own index (restriction link ->
+                             ;; triggering proof) stands for the walk over the
+                             ;; problem's proofs.
+                             (when (and (eq problem-var (join-ordered-link-focal-problem link-var))
+                                        (balanced-strategy-link-motivates-lookahead-problem?
+                                         strategy link-var :removal))
+                               (dolist (restriction-link (join-ordered-link-restricted-non-focal-links link-var))
+                                 (when (join-ordered-link-restricted-non-focal-triggering-proof
+                                        link-var restriction-link)
+                                   (balanced-strategy-possibly-propagate-removal-motivation-to-problem
+                                    strategy (problem-link-sole-supporting-problem restriction-link))))))))))))
                (setf state (do-set-contents-update-state state)))))
   ;; iterate over transformation argument links
   (let ((set-contents-var (problem-argument-links problem)))
@@ -406,7 +410,11 @@ enabled, prevents the motivation from flowing.")
                  (when (do-set-contents-element-valid? state transformation-link)
                    (when (problem-link-has-type? transformation-link :transformation)
                      ;; Likely checks if the transformation link should propagate motivation -- evidence: guards new root creation
-                     (when (missing-larkc 35698)
+                     ;; [Clyc] was (missing-larkc 35698). RECONSTRUCTED: a link
+                     ;; that already has transformation motivation.
+                     (when (and (problem-link-with-supporting-problem-p transformation-link)
+                                (balanced-strategy-link-head-motivated-wrt-transformation?
+                                 strategy transformation-link))
                        (let ((supporting-transformed-problem (transformation-link-supporting-problem transformation-link)))
                          (balanced-strategy-possibly-make-new-root strategy supporting-transformed-problem))))))
                (setf state (do-set-contents-update-state state)))))
@@ -728,7 +736,8 @@ enabled, prevents the motivation from flowing.")
     (unless (balanced-strategy-chooses-to-throw-away-tactic? strategy transformation-tactic :transformation)
       (if (balanced-strategy-chooses-to-set-aside-tactic? strategy transformation-tactic :transformation nil nil t)
           ;; Likely notes transformation link set-aside -- evidence: parallel to activation below
-          (missing-larkc 36527)
+          ;; [Clyc] was (missing-larkc 36527). RECONSTRUCTED.
+          (balanced-strategy-note-strategem-set-aside-wrt-transformation strategy transformation-link)
           (balanced-strategy-activate-strategem-wrt-transformation strategy transformation-link))))
   nil)
 

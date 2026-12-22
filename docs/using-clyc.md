@@ -601,12 +601,12 @@ answers differ from `NAME-server.txt`.
 | `wide2` | 178 more of the same kind, from a second sample of the KB | 178 |
 | `collfns` | 30 questions with collections given by a condition or a function: `#$TheCollectionOf` (instances, checks, negation, `#$genls`, `#$extentCardinality`) and the `#$SubcollectionOfWithRelation...Fn` family | 27 |
 | `pairs` | 119 two-literal chains made from pairs of facts that share a term, and 20 of their single literals | 138 |
-| `pairs2` | A second sample of 110 chains, some starting from `#$isa`, and 23 single literals | 118 |
+| `pairs2` | A second sample of 110 chains, some starting from `#$isa`, and 23 single literals and six probe joins | 122 |
 | `tvap` | 63 questions with a general collection given to predicates that inherit along `#$genls` (`#$arg1Isa`, `#$resultGenl`, `#$argIsa` and others) | 63 |
 | `ternary` | 58 questions from facts of 29 predicates with three or four arguments, one and two places open | 57 |
 | `negs` | 146 negated questions: sampled facts with an argument taken from another fact of the same predicate, or the arguments swapped | 146 |
 | `wrules` | 89 of the `wide2` questions asked with one rule step | 89 |
-| `prules` | 78 questions with one rule step: two-literal chains and their single literals | 69 |
+| `prules` | 78 questions with one rule step: two-literal chains and their single literals | 71 |
 | `disjoint` | 24 questions with `#$disjointWith`: one argument open, both given, negated, in a conjunction | 24 |
 | `sentarg` | 44 questions with a compound sentence under `#$ist`, `#$knownSentence`, `#$unknownSentence` and `#$consistent`, and counting quantifiers | 42 |
 | `forall` | 28 universal and conditional sentences, answered by supposing | 22 |
@@ -620,7 +620,7 @@ answers differ from `NAME-server.txt`.
 | `modules` | 160 queries on predicates about terms, formulas and assertions, transitive predicates, spec-predicate lookups | 157 |
 | `lookup` | 181 queries: one asserted fact from each of 92 binary predicates, asked with each argument open | 181 |
 | `rules1` | the same 181 with rules, depth 1 | 181 |
-| `rules2` | the same 181 with rules, depth 2 | 180 |
+| `rules2` | the same 181 with rules, depth 2 | 181 |
 | `joins` | 181 two-literal conjunctions built from the same facts | 99 |
 | `quoted` | 22 questions about `#$quotedIsa` and lookups by predicate alone | 22 |
 

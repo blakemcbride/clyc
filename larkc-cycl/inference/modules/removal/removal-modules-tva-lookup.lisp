@@ -78,7 +78,8 @@ and permission notice:
             (tva-applicable-to-some-bindable-arg? asent bindable-vars))
        (cond
          ((not (tva-asent-has-fully-bound-arg? asent))
-          :disallowed)
+          ;; [Clyc] EXPERIMENT was :disallowed
+          :grossly-dispreferred)
          ((eq :tactical strategic-context)
           :dispreferred)
          ((and unify-closure-allowed?

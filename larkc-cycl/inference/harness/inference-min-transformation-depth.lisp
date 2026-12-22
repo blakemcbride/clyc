@@ -107,12 +107,24 @@ and permission notice:
              (missing-larkc 35424))))))
 
 (defun propagate-mtds-via-transformation-link (parent-mtds t-link inference)
-  (must (single-literal-problem-query-depth-signature-p parent-mtds)
+  ;; [Clyc] A link that stands for a residual transformation link is on a
+  ;; conjunction, whose signature has a depth for each literal; the residual
+  ;; conjunction gets one more than the deepest (the original gave each
+  ;; literal its own, in stripped code).
+  (must (or (single-literal-problem-query-depth-signature-p parent-mtds)
+            (clyc-residual-link-motivating-transformation-link t-link))
         "Time to support ~S propagation" parent-mtds)
   (when (problem-link-with-supporting-problem-p t-link)
     (let* ((supporting-problem (problem-link-sole-supporting-problem t-link))
            (supporting-problem-query (problem-query supporting-problem))
-           (parent-depth parent-mtds)
+           (parent-depth (if (single-literal-problem-query-depth-signature-p parent-mtds)
+                             parent-mtds
+                             (let ((deepest 0))
+                               (labels ((walk (x)
+                                          (cond ((integerp x) (setf deepest (max deepest x)))
+                                                ((consp x) (walk (car x)) (walk (cdr x))))))
+                                 (walk parent-mtds))
+                               deepest)))
            (child-mtds (new-initial-pqds supporting-problem-query (1+ parent-depth))))
       (propagate-min-transformation-depth-signature supporting-problem child-mtds inference))))
 

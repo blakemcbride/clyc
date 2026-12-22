@@ -136,6 +136,11 @@ TRANSFORMATION-LINK's unique supporting problem."
 
 (defun transformation-link-tactic (transformation-link)
   (declare (type problem-link transformation-link))
+  ;; [Clyc] a link that stands for a residual transformation link has the
+  ;; tactic of the link that motivated it
+  (let ((motivating-link (clyc-residual-link-motivating-transformation-link transformation-link)))
+    (when motivating-link
+      (return-from transformation-link-tactic (transformation-link-tactic motivating-link))))
   (let* ((problem (problem-link-supported-problem transformation-link))
          (hl-module (transformation-link-hl-module transformation-link))
          (rule (transformation-link-rule-assertion transformation-link)))
@@ -167,7 +172,9 @@ TRANSFORMATION-LINK's unique supporting problem."
       (mapped-problem-variable-map supporting-mapped-problem))))
 
 (defun transformation-link-transformation-mt (transformation-link)
-  (let ((problem (problem-link-supported-problem transformation-link)))
+  (let ((problem (problem-link-supported-problem
+                  (or (clyc-residual-link-motivating-transformation-link transformation-link)
+                      transformation-link))))
     (single-literal-problem-mt problem)))
 
 ;; (defun transformation-link-supporting-problem-wholly-explanatory? (transformation-link) ...) -- active declareFunction, no body
