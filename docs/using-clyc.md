@@ -416,6 +416,14 @@ BASE+2. It is new code, not a port of Cyc's browser, which LarKC did not ship.
   term) shows its comment and its assertions grouped by the argument place the
   term fills and then by predicate, twelve to a group with a link to the rest.
   Every term on a page is a link, and each assertion has a "detail" link.
+  A predicate or function also gets a table of its argument places: what an
+  argument must be an instance of, a spec of, and the place's format, with
+  the result types of a function.
+- **A microtheory's page** (`/mt?c=UniverseDataMt`, linked from the term's
+  page) lists the assertions made in it, a hundred to a page, with the
+  microtheories it sees and is seen from. For `#$BaseKB` and
+  `#$UniversalVocabularyMt`, which have no index of their own, the first page
+  takes about five seconds.
 - **An assertion's page** gives its microtheory, truth, strength and
   direction, says whether it was asserted or what it follows from, and lists
   what rests on it. An asserted one has a button to unassert it.
@@ -424,7 +432,9 @@ BASE+2. It is new code, not a port of Cyc's browser, which LarKC did not ship.
   name starts with the text and those that contain it. Case does not count.
 - **Query** takes a sentence, a microtheory (EverythingPSC if left alone), a
   rule depth and a limit on the number of answers, and shows the answers as a
-  table. A query is stopped after 60 seconds (`*browser-query-seconds*`).
+  table. With "show why" ticked each answer also lists what its proof rests
+  on: assertions (linked) and facts worked out by the taxonomy or another
+  module. A query is stopped after 60 seconds (`*browser-query-seconds*`).
 - **Edit** has forms to assert and unassert a sentence, create a constant and
   kill one. They call the functions described under "Changing the KB", so the
   same checks apply and the changes go into the journal.
@@ -447,7 +457,7 @@ Requests take the same lock as API requests, one at a time.
 
 `tools/tests/browser-test.sh` starts a browser on port 3702, fetches each
 kind of page, runs the edit forms against a scratch journal and prints a line
-for each of its 22 checks.
+for each of its 28 checks.
 
 ## English
 
@@ -722,8 +732,8 @@ that were set aside as well and starts from the other literal.
   date arithmetic; both as on the server.
 - English is produced from names and templates only (see "English"), and
   there is no parsing of English into CycL.
-- The browser has no page for a microtheory's contents, for a predicate's
-  argument constraints laid out as a table, or for the steps of an inference.
+- The browser shows what an answer rests on, not the steps of the inference
+  that found it.
 - Two rules about forward conclusions were worked out from the server's
   behaviour rather than from source. They are marked ASSUMPTION in
   `larkc-cycl/inference/harness/forward.lisp` and

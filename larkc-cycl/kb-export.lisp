@@ -50,7 +50,10 @@ KE-ASSERT forms, one to a line. Returns the number written and the number
 that could not be written."
   (let ((written 0)
         (skipped 0)
-        (end (or end (assertion-count))))
+        ;; [Clyc] one past the highest id in use. The count is too small
+        ;; once assertions have been removed and others added: the new ones
+        ;; get higher ids and were left out.
+        (end (or end (id-index-next-id *assertion-from-id*))))
     (with-open-file (out file :direction :output :if-exists :supersede
                               :external-format :utf-8)
       (let ((*package* (find-package :clyc))

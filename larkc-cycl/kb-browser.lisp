@@ -315,6 +315,7 @@ input,textarea,select{background:#22262a;color:#ddd;border:1px solid #555}}")
         ((string= path "/term") (values "200 OK" (with-browser-kb (browser-term-page parameters))))
         ((string= path "/gafs") (values "200 OK" (with-browser-kb (browser-gafs-page parameters))))
         ((string= path "/rules") (values "200 OK" (with-browser-kb (browser-rules-page parameters))))
+        ((string= path "/mt") (values "200 OK" (with-browser-kb (browser-mt-page parameters))))
         ((string= path "/assertion")
          (values "200 OK" (with-browser-kb (browser-assertion-page parameters))))
         ((string= path "/search") (browser-search parameters))
@@ -373,6 +374,106 @@ argument is shown."
         (format nil " ~d" position)
         (if (constant-p pred) (string-downcase (constant-name pred)) "~"))))
 
+;; A relation's argument constraints laid out as a table: one row for each
+;; argument place, with the collections an argument must be an instance of
+;; (#$argNIsa), a spec of (#$argNGenl), and the place's format.
+(defun browser-terms-html (terms)
+  (format nil "~{~a~^<br>~}" (mapcar #'browser-term-html terms)))
+
+(defun browser-relation-table-html (term)
+  (if (not (and (fort-p term) (ignore-errors (relation? term))))
+      ""
+      (let* ((arity (ignore-errors (arity term)))
+             (places (or arity
+                         (loop for n from 5 downto 1
+                               when (or (ignore-errors (argn-isa term n))
+                                        (ignore-errors (argn-genl term n)))
+                                 return n)
+                         0))
+             (out (make-string-output-stream)))
+        (format out "<h2>Arguments</h2><p>~a</p>"
+                (if arity
+                    (format nil "Arity ~d." arity)
+                    (format nil "Variable arity~@[, at least ~d~]~@[, at most ~d~]."
+                            (ignore-errors (arity-min term)) (ignore-errors (arity-max term)))))
+        (when (plusp places)
+          (write-string "<table><tr><th>Place</th><th>Instance of</th><th>Spec of</th><th>Format</th></tr>" out)
+          (loop for n from 1 to places
+                do (format out "<tr><th>~d</th><td class=cycl>~a</td><td class=cycl>~a</td><td class=cycl>~a</td></tr>"
+                           n
+                           (browser-terms-html (ignore-errors (argn-isa term n)))
+                           (browser-terms-html (ignore-errors (argn-genl term n)))
+                           (browser-terms-html
+                            (ignore-errors (pred-values term (argn-format-pred n) 1 2)))))
+          (write-string "</table>" out))
+        (let ((rest-isa (ignore-errors (pred-values term #$argsIsa 1 2))))
+          (when rest-isa
+            (format out "<p>Every argument is an instance of <span class=cycl>~a</span>.</p>"
+                    (browser-terms-html rest-isa))))
+        (when (ignore-errors (function? term))
+          (let ((result-isa (ignore-errors (result-isa term)))
+                (result-genl (ignore-errors (result-genl term))))
+            (when result-isa
+              (format out "<p>Its value is an instance of <span class=cycl>~{~a~^, ~}</span>.</p>"
+                      (mapcar #'browser-term-html result-isa)))
+            (when result-genl
+              (format out "<p>Its value is a spec of <span class=cycl>~{~a~^, ~}</span>.</p>"
+                      (mapcar #'browser-term-html result-genl)))))
+        (get-output-stream-string out))))
+
+;; The contents of a microtheory, a page at a time. A broad microtheory
+;; (#$BaseKB, #$UniversalVocabularyMt) has no index of its own, so for one
+;; whose index gives nothing every assertion is looked at; that takes about
+;; a second.
+(defvar *browser-broad-mt-cache* nil
+  "(MT COUNT NEXT-ID ASSERTIONS) for the broad microtheory last listed, so
+that paging through it scans the KB once.")
+
+(defun browser-mt-assertions (mt)
+  (or (ignore-errors (gather-mt-index mt))
+      (let ((count (assertion-count))
+            (next-id (id-index-next-id *assertion-from-id*)))
+        (destructuring-bind (&optional cached-mt cached-count cached-next-id assertions)
+            *browser-broad-mt-cache*
+          (if (and (eq mt cached-mt) (eql count cached-count) (eql next-id cached-next-id))
+              assertions
+              (let ((result nil))
+                (loop for id from 0 below next-id
+                      for assertion = (find-assertion-by-id id)
+                      do (when (and assertion (eq mt (assertion-mt assertion)))
+                           (push assertion result)))
+                (setf result (nreverse result))
+                (setf *browser-broad-mt-cache* (list mt count next-id result))
+                result))))))
+
+(defun browser-mt-page (parameters)
+  (let* ((term (browser-requested-term parameters))
+         (start (parse-integer (or (browser-parameter "start" parameters) "0")))
+         (assertions (browser-mt-assertions term))
+         (count (length assertions))
+         (body (make-string-output-stream)))
+    (format body "<h1>~:d assertion~:p in <span class=cycl>~a</span></h1>"
+            count (browser-term-html term))
+    (let ((genl-mts (ignore-errors (pred-values term #$genlMt 1 2)))
+          (spec-mts (ignore-errors (pred-values term #$genlMt 2 1))))
+      (when genl-mts
+        (format body "<p>It sees what is in: <span class=cycl>~{~a~^, ~}</span></p>"
+                (mapcar #'browser-term-html genl-mts)))
+      (when spec-mts
+        (format body "<p>It is seen from: <span class=cycl>~{~a~^, ~}</span></p>"
+                (mapcar #'browser-term-html
+                        (if (> (length spec-mts) 100) (subseq spec-mts 0 100) spec-mts)))))
+    (write-string "<ul>" body)
+    (loop for assertion in (nthcdr start assertions)
+          repeat *browser-page-size*
+          do (format body "<li>~a</li>" (browser-support-html assertion)))
+    (write-string "</ul>" body)
+    (when (> count (+ start *browser-page-size*))
+      (format body "<p><a href=\"/mt?~a&amp;start=~d\">next ~d</a></p>"
+              (browser-term-parameters term)
+              (+ start *browser-page-size*) *browser-page-size*))
+    (browser-page "Microtheory" (get-output-stream-string body))))
+
 (defun browser-term-page (parameters)
   (let* ((term (browser-requested-term parameters))
          (term-parameters (browser-term-parameters term))
@@ -391,6 +492,10 @@ argument is shown."
         (format body "<p>~a</p>" (browser-escape comment))))
     (let ((total (ignore-errors (num-index term))))
       (format body "<p class=mt>~:d assertion~:p indexed on this term.</p>" (or total 0)))
+    (write-string (browser-relation-table-html term) body)
+    (when (and (fort-p term) (ignore-errors (isa? term #$Microtheory)))
+      (format body "<p><a href=\"/mt?~a\">The assertions in this microtheory</a></p>"
+              term-parameters))
     ;; GAFs by the argument place the term fills and then by predicate
     (dolist (argnum (sort (copy-list (ignore-errors (key-gaf-arg-index term))) #'<))
       (format body "<h2>As argument ~d</h2>" argnum)
@@ -570,22 +675,25 @@ argument is shown."
          (mt-text (browser-parameter "mt" parameters))
          (depth (parse-integer (or (browser-parameter "depth" parameters) "0") :junk-allowed t))
          (max-number (parse-integer (or (browser-parameter "max" parameters) "") :junk-allowed t))
+         (why? (and (browser-parameter "why" parameters) t))
          (body (make-string-output-stream)))
     (format body "<h1>Query</h1><form action=\"/query\">~
                   <p><label>Sentence<br><textarea name=s rows=4 class=cycl>~a</textarea></label></p>~
                   <p><label>Microtheory <input type=text name=mt size=30 value=\"~a\"></label> ~
                   <label>Rule depth <input type=text name=depth size=2 value=\"~d\"></label> ~
                   <label>At most <input type=text name=max size=5 value=\"~@[~d~]\"> answers</label> ~
+                  <label><input type=checkbox name=why value=1~:[~; checked~]> show why</label> ~
                   <input type=submit value=Ask></p></form>~
                   <p class=mt>Example: (#$and (#$isa ?X #$Planet) (#$comment ?X ?C)). ~
                   The microtheory defaults to EverythingPSC, which sees all of them.</p>"
             (browser-escape (or text "")) (browser-escape (or mt-text "EverythingPSC"))
-            (or depth 0) max-number)
+            (or depth 0) max-number why?)
     (when text
       (let* ((sentence (browser-read-cycl text))
              (mt (browser-read-mt mt-text))
              (properties (append (list :max-transformation-depth (or depth 0))
-                                 (and max-number (list :max-number max-number))))
+                                 (and max-number (list :max-number max-number))
+                                 (and why? (list :return :bindings-and-supports))))
              (start (get-internal-real-time)))
         (multiple-value-bind (answers halt-reason)
             (with-api-request-lock
@@ -594,20 +702,35 @@ argument is shown."
           (format body "<h2>~:d answer~:p <span class=n>~(~a~), ~,2f s</span></h2>"
                   (length answers) halt-reason
                   (/ (- (get-internal-real-time) start) internal-time-units-per-second))
-          (cond ((null answers) (write-string "<p>No answers: not known to be true.</p>" body))
-                ((equal answers '(nil)) (write-string "<p class=ok>True.</p>" body))
-                (t
-                 (let ((variables (mapcar #'car (first answers))))
-                   (format body "<table><tr>~{<th class=cycl>~a</th>~}</tr>"
-                           (mapcar (lambda (v) (browser-escape (princ-to-string v))) variables))
-                   (loop for answer in answers
-                         repeat 2000
-                         do (write-string "<tr>" body)
-                            (dolist (variable variables)
-                              (format body "<td class=cycl>~a</td>"
-                                      (browser-term-html (cdr (assoc variable answer)))))
-                            (write-string "</tr>" body))
-                   (write-string "</table>" body)))))))
+          ;; With "show why" each answer is (BINDINGS SUPPORTS): the
+          ;; assertions and computed facts its proof rests on.
+          (flet ((answer-bindings (answer) (if why? (first answer) answer))
+                 (why-html (answer)
+                   (format nil "<ul>~{<li>~a</li>~}</ul>"
+                           (mapcar #'browser-support-html (second answer)))))
+            (cond ((null answers) (write-string "<p>No answers: not known to be true.</p>" body))
+                  ((every (lambda (answer) (null (answer-bindings answer))) answers)
+                   (write-string "<p class=ok>True.</p>" body)
+                   (when why?
+                     (loop for answer in answers
+                           repeat 20
+                           do (format body "<p>Because:</p>~a" (why-html answer)))))
+                  (t
+                   (let ((variables (mapcar #'car (answer-bindings (first answers)))))
+                     (format body "<table><tr>~{<th class=cycl>~a</th>~}~:[~;<th>Because</th>~]</tr>"
+                             (mapcar (lambda (v) (browser-escape (princ-to-string v))) variables)
+                             why?)
+                     (loop for answer in answers
+                           repeat 2000
+                           do (write-string "<tr>" body)
+                              (dolist (variable variables)
+                                (format body "<td class=cycl>~a</td>"
+                                        (browser-term-html
+                                         (cdr (assoc variable (answer-bindings answer))))))
+                              (when why?
+                                (format body "<td>~a</td>" (why-html answer)))
+                              (write-string "</tr>" body))
+                     (write-string "</table>" body))))))))
     (browser-page "Query" (get-output-stream-string body))))
 
 (defun browser-do-edit (parameters)
