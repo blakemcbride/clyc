@@ -601,6 +601,7 @@ answers differ from `NAME-server.txt`.
 | `wide2` | 178 more of the same kind, from a second sample of the KB | 178 |
 | `collfns` | 30 questions with collections given by a condition or a function: `#$TheCollectionOf` (instances, checks, negation, `#$genls`, `#$extentCardinality`) and the `#$SubcollectionOfWithRelation...Fn` family | 27 |
 | `pairs` | 119 two-literal chains made from pairs of facts that share a term, and 20 of their single literals | 138 |
+| `pairs2` | A second sample of 110 chains, some starting from `#$isa`, and 23 single literals | 118 |
 | `tvap` | 63 questions with a general collection given to predicates that inherit along `#$genls` (`#$arg1Isa`, `#$resultGenl`, `#$argIsa` and others) | 63 |
 | `disjoint` | 24 questions with `#$disjointWith`: one argument open, both given, negated, in a conjunction | 24 |
 | `sentarg` | 44 questions with a compound sentence under `#$ist`, `#$knownSentence`, `#$unknownSentence` and `#$consistent`, and counting quantifiers | 42 |
@@ -639,7 +640,7 @@ was made from, where every other set asks across all microtheories; 176 give
 the server's number of answers. `tools/tests/sweep.sh` needs no server: it
 takes up to six facts of each predicate, asks each in its own microtheory
 with every argument open in turn, and lists the questions whose asserted
-answer does not come back. 29 of 1,102 do not, for reasons the server
+answer does not come back. 30 of 1,102 do not, for reasons the server
 shares (the cost limit; `#$disjointWith` with an open argument, which lists
 only the most general disjoint collections) or because the fact itself
 contains variables. It

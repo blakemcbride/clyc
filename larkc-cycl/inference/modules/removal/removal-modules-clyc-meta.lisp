@@ -696,6 +696,58 @@ stated of every instance of a collection the term belongs to"
           :documentation "(#$negationInverse <predicate> <variable>), either way round"
           :example "(#$negationInverse #$spouse ?X)")))
 
+;;; (#$negationPreds P ?X), either way round, the same way: what is asserted
+;;; for P or a more general predicate, and the negation inverses of the
+;;; general inverses of P, less what is subsumed. The ported hierarchy walk
+;;; left out the second part (answers-test.sh pairs2).
+
+(defun inherited-negation-preds (pred)
+  (let ((values nil))
+    (dolist (genl (adjoin pred (all-genl-predicates pred)))
+      (dolist (value (append (pred-values genl #$negationPreds 1 2)
+                             (pred-values genl #$negationPreds 2 1)))
+        (pushnew value values)))
+    (dolist (genl (all-genl-inverses pred))
+      (dolist (value (append (pred-values genl #$negationInverse 1 2)
+                             (pred-values genl #$negationInverse 2 1)))
+        (pushnew value values)))
+    (remove-if (lambda (value)
+                 (some (lambda (other)
+                         (and (not (eq other value))
+                              (fort-p value)
+                              (genl-predicate? value other)))
+                       values))
+               values)))
+
+(defun removal-negation-preds-inherited-expand (asent &optional sense)
+  (declare (ignore sense))
+  (let* ((arg1 (atomic-sentence-arg1 asent))
+         (arg2 (atomic-sentence-arg2 asent))
+         (*mt* #$EverythingPSC)
+         (*relevant-mt-function* #'relevant-mt-is-everything))
+    (cond ((and (fort-p arg1) (fort-p arg2))
+           (when (some (lambda (value) (and (fort-p value) (genl-predicate? arg2 value)))
+                       (inherited-negation-preds arg1))
+             (removal-add-node (make-hl-support :opaque asent))))
+          ((fort-p arg1)
+           (removal-unify-and-add asent (inherited-negation-preds arg1) 2 :opaque))
+          ((fort-p arg2)
+           (removal-unify-and-add asent (inherited-negation-preds arg2) 1 :opaque))))
+  nil)
+
+(toplevel
+  (inference-removal-module :removal-negation-preds-inherited
+    (list :sense :pos :predicate #$negationPreds
+          :required-pattern (list :or
+                                  (list #$negationPreds :fort :anything)
+                                  (list #$negationPreds :anything :fort))
+          :exclusive 'removal-always-exclusive
+          :supplants :all
+          :cost-expression '*clyc-core-module-cost*
+          :expand 'removal-negation-preds-inherited-expand
+          :documentation "(#$negationPreds <predicate> <variable>), either way round"
+          :example "(#$negationPreds #$postSeasonGames ?X)")))
+
 ;;; #$quotedIsa with the term open: the terms asserted to be quoted instances
 ;;; of the collection or of one of its specs. LarKC's own module for this
 ;;; pattern was stripped, and the question had no answers at all.
