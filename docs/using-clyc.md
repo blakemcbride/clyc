@@ -299,6 +299,27 @@ Requests take the same lock as API requests, one at a time.
 kind of page, runs the edit forms against a scratch journal and prints a line
 for each of its 22 checks.
 
+## English
+
+`(generate-phrase x)` gives English for a term, a sentence or an assertion,
+and `(generate-sentence x)` the same with a capital letter and a full stop:
+
+```lisp
+(generate-sentence '(#$isa #$PlanetMars #$Planet))        ; "Mars is a planet."
+(generate-sentence '(#$bordersOn #$France #$Germany))     ; "France borders on Germany."
+(generate-sentence '(#$implies (#$isa ?X #$Dog) (#$isa ?X #$Animal)))
+                                                          ; "If X is a dog, then X is an animal."
+(generate-phrase '(#$DayFn 3 (#$MonthFn #$March (#$YearFn 2001))))   ; "March 3, 2001"
+```
+
+It is new code. A term's name comes from the KB (`#$prettyString-Canonical`,
+then `#$prettyString`, then the words of the constant's own name), a relation
+with an English `#$genFormat` template uses it, and the rest follows a few
+fixed patterns. Nothing is inflected, so a sentence can read oddly ("France
+capital city Paris, France"); the OpenCyc KB has no lexicon to do better with.
+The browser shows this English on a term's and an assertion's page.
+`tools/run-forms.sh tools/tests/paraphrase-clyc.lisp` checks 29 examples.
+
 ## Checking Clyc against the server
 
 The OpenCyc 4.0 server is the reference. `tools/tests/` holds pairs of files,
@@ -359,7 +380,8 @@ answers; Clyc returns 11.
 - Quantities in different units do not combine, and there are no weeks in
   date arithmetic; both as on the server.
 - The sentence-valued predicates take an atomic sentence only.
-- Natural-language generation is not working. The browser shows CycL only.
+- English is produced from names and templates only (see "English"), and
+  there is no parsing of English into CycL.
 - The browser has no page for a microtheory's contents, for a predicate's
   argument constraints laid out as a table, or for the steps of an inference.
 - Two rules about forward conclusions were worked out from the server's
@@ -377,7 +399,8 @@ answers; Clyc returns 11.
   `NOT RECONSTRUCTED` a stripped step that is passed over.
 - Files that are wholly new: `stripped-predicates.lisp` at the top level; in
   `larkc-cycl/`, `arithmetic.lisp`, `evaluation-defns-clyc.lisp`,
-  `date-defns-clyc.lisp`, `defn-functions.lisp` and
+  `date-defns-clyc.lisp`, `kb-browser.lisp`, `paraphrase.lisp`,
+  `defn-functions.lisp` and
   `kb-journal.lisp` and
   `world.lisp`; and under
   `inference/modules/removal/` the files `removal-modules-clyc-core.lisp`,

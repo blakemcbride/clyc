@@ -381,6 +381,9 @@ argument is shown."
             (if (constant-p term)
                 (browser-escape (constant-name term))
                 (browser-term-html (nart-el-formula term))))
+    (let ((english (ignore-errors (generate-phrase term))))
+      (when (and english (not (and (constant-p term) (string= english (constant-name term)))))
+        (format body "<p>In English: ~a</p>" (browser-escape english))))
     (when (constant-p term)
       (format body "<p class=mt>GUID ~a</p>" (string-downcase (guid-to-string (constant-guid term)))))
     (dolist (comment (ignore-errors (pred-values term #$comment 1 2)))
@@ -501,6 +504,9 @@ argument is shown."
          (formula (assertion-el-formula assertion))
          (body (make-string-output-stream)))
     (format body "<h1>Assertion ~d</h1><p class=cycl>~a</p>" id (browser-term-html formula))
+    (let ((english (ignore-errors (generate-sentence formula))))
+      (when english
+        (format body "<p>~a</p>" (browser-escape english))))
     (format body "<table><tr><th>Microtheory</th><td class=cycl>~a</td></tr>~
                   <tr><th>Truth</th><td>~(~a~)</td></tr><tr><th>Strength</th><td>~(~a~)</td></tr>~
                   <tr><th>Direction</th><td>~(~a~)</td></tr></table>"
