@@ -166,7 +166,11 @@ What works, each checked against the server:
 - Sets and predicates given by a condition. `(#$elementOf ?X (#$TheSetOf ?Y
   <sentence>))` gives what meets the sentence, a closed `#$elementOf` checks
   one thing, `(#$not (#$elementOf ...))` works for both kinds of set, and
-  `(#$extentCardinality (#$TheSetOf ...) ?N)` counts.
+  `(#$extentCardinality (#$TheSetOf ...) ?N)` counts. A collection given
+  by a condition works the same way with `#$isa`:
+  `(#$isa ?X (#$TheCollectionOf ?Y <sentence>))`, and
+  `(#$genls (#$TheCollectionOf ?Y <sentence>) C)` is true when whatever
+  meets the sentence must be an instance of `C`.
   `((#$Kappa (?A ?B) <sentence>) x y)` is asked as the sentence with `x` and
   `y` put in, and `((#$Lambda (?A) <term>) x)` is the term with `x` put in.
   As on the server, `#$isa` does not look inside `#$CollectionUnionFn`,
@@ -595,6 +599,7 @@ answers differ from `NAME-server.txt`.
 | `setfns` | 44 questions with sets and predicates given by a condition: `#$elementOf` with `#$TheSet` and `#$TheSetOf`, `#$Kappa`, `#$Lambda`, the collection functions, `#$extentCardinality`, `#$subsetOf` | 43 |
 | `wide` | 358 questions made from facts spread evenly over the KB (every 331st assertion, up to 14 for a predicate), each asked with either argument open | 358 |
 | `wide2` | 178 more of the same kind, from a second sample of the KB | 178 |
+| `collfns` | 30 questions with collections given by a condition or a function: `#$TheCollectionOf` (instances, checks, negation, `#$genls`, `#$extentCardinality`) and the `#$SubcollectionOfWithRelation...Fn` family | 27 |
 | `disjoint` | 24 questions with `#$disjointWith`: one argument open, both given, negated, in a conjunction | 24 |
 | `sentarg` | 44 questions with a compound sentence under `#$ist`, `#$knownSentence`, `#$unknownSentence` and `#$consistent`, and counting quantifiers | 42 |
 | `forall` | 28 universal and conditional sentences, answered by supposing | 22 |

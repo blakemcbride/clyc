@@ -269,8 +269,12 @@ no answers from lookup"
 
 (defun the-set-of-elements-by-query (set-expression mt)
   "The elements of (#$TheSetOf VAR SENTENCE): the values of VAR for which SENTENCE holds in MT."
+  ;; a (#$TheCollectionOf ...) term gets a NART
+  (when (nart-p set-expression)
+    (setf set-expression (nart-el-formula set-expression)))
   (when (and (consp set-expression)
              (= 3 (length set-expression))
+             (member (first set-expression) (list #$TheSetOf #$TheCollectionOf))
              (< *removal-recursive-ask-depth* 4))
     (let* ((*removal-recursive-ask-depth* (1+ *removal-recursive-ask-depth*))
            (variable (second set-expression))
@@ -310,6 +314,36 @@ no answers from lookup"
   (declare (ignore sense))
   (removal-unify-and-add asent
                          (the-set-of-elements-by-query (atomic-sentence-arg2 asent) *mt*)
+                         1 :opaque)
+  nil)
+
+;; [Clyc] The same for a collection given by a condition,
+;; (#$isa X (#$TheCollectionOf ?Y <sentence>)); the modules are declared in
+;; removal-modules-isa.lisp and had no expand functions.
+(defun removal-isa-thecollectionof-check-expand (asent &optional sense)
+  (declare (ignore sense))
+  (when (member (atomic-sentence-arg1 asent)
+                (the-set-of-elements-by-query (formula-arg asent 2) *mt*)
+                :test #'equal)
+    (removal-add-node (make-hl-support :opaque asent)))
+  nil)
+
+(defun removal-not-isa-thecollectionof-check-expand (asent &optional sense)
+  (declare (ignore sense))
+  (unless (member (atomic-sentence-arg1 asent)
+                  (the-set-of-elements-by-query (formula-arg asent 2) *mt*)
+                  :test #'equal)
+    (removal-add-node (make-hl-support :opaque (list #$not asent))))
+  nil)
+
+(defun removal-isa-thecollectionof-unify-cost (asent &optional sense)
+  (declare (ignore asent sense))
+  *expensive-hl-module-check-cost*)
+
+(defun removal-isa-thecollectionof-unify-expand (asent &optional sense)
+  (declare (ignore sense))
+  (removal-unify-and-add asent
+                         (the-set-of-elements-by-query (formula-arg asent 2) *mt*)
                          1 :opaque)
   nil)
 

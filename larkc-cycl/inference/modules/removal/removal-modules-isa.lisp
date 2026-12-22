@@ -580,7 +580,7 @@ via the KB assertion
           :predicate #$isa
           :required-pattern (list #$isa :fully-bound
                                   (list :nat (cons #$TheCollectionOf :fully-bound)))
-          :exclusive t
+          :exclusive 'removal-always-exclusive ; [Clyc] was T, which is no function
           :supplants (list :removal-all-instances)
           :cost-expression '*expensive-hl-module-check-cost*
           :expand 'removal-isa-thecollectionof-check-expand
@@ -707,7 +707,7 @@ where arg2 is not a collection"
           :predicate #$isa
           :required-pattern (list #$isa :not-fully-bound
                                   (list :nat (cons #$TheCollectionOf :fully-bound)))
-          :exclusive t
+          :exclusive 'removal-always-exclusive ; [Clyc] was T
           :supplants (list :removal-all-instances)
           :cost 'removal-isa-thecollectionof-unify-cost
           :expand 'removal-isa-thecollectionof-unify-expand

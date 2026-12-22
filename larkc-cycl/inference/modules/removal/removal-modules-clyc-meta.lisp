@@ -154,6 +154,38 @@ returns and that unify with the literal."
                                    *mt* nil))
                (list (formula-args asent))))))))
 
+;; [Clyc] A collection given by a condition is a spec of a collection when
+;; whatever meets the condition is an instance of it (asked by supposing, as
+;; the server does).
+(define-tuple-removal-module :removal-genls-thecollectionof #$genls
+  (:fully-bound :fort)
+  "(#$genls (#$TheCollectionOf <variable> <sentence>) <collection>)"
+  "(#$genls (#$TheCollectionOf ?X (#$isa ?X #$GasGiant)) #$Planet)"
+  (asent)
+  (let* ((arg1 (formula-arg asent 1))
+         (spec (if (nart-p arg1) (nart-el-formula arg1) arg1))
+         (genl (formula-arg asent 2)))
+    (when (and (consp spec)
+               (eq (first spec) #$TheCollectionOf)
+               (= 3 (length spec))
+               (fort-p genl)
+               (collection? genl)
+               (< *removal-recursive-ask-depth* 4))
+      (let* ((*removal-recursive-ask-depth* (1+ *removal-recursive-ask-depth*))
+             (variable (second spec))
+             (el-variable (if (el-var? variable)
+                              variable
+                              (intern "?THE-SET-OF-ELEMENT" :clyc)))
+             (condition (if (el-var? variable)
+                            (third spec)
+                            (subst el-variable variable (third spec)))))
+        (when (ignore-errors
+               (new-cyc-query (list #$forAll el-variable
+                                    (list #$implies condition
+                                          (list #$isa el-variable genl)))
+                              *mt* nil))
+          (list (formula-args asent)))))))
+
 (define-tuple-removal-module :removal-concatenate-strings #$concatenateStrings
   (:anything :fully-bound :fully-bound)
   "(#$concatenateStrings <result> <string> <string>)"
@@ -439,7 +471,10 @@ returns and that unify with the literal."
   "(#$extentCardinality #$GasGiant ?N)"
   (asent)
   (let ((col (formula-arg asent 1)))
-    (when (collection? col)
+    (when (and (collection? col)
+               ;; [Clyc] a collection given by a condition has its own module
+               (not (and (nart-p col)
+                         (eq (first (nart-el-formula col)) #$TheCollectionOf))))
       (list (list col (length (all-instances col)))))))
 
 (define-tuple-removal-module :removal-extent-cardinality-of-set #$extentCardinality
@@ -449,6 +484,16 @@ returns and that unify with the literal."
   (asent)
   (let ((set (formula-arg asent 1)))
     (list (list set (length (the-set-of-elements-by-query set *mt*))))))
+
+(define-tuple-removal-module :removal-extent-cardinality-of-collection-of #$extentCardinality
+  (:fully-bound :anything)
+  "(#$extentCardinality (#$TheCollectionOf <variable> <sentence>) <number of instances>)"
+  "(#$extentCardinality (#$TheCollectionOf ?X (#$isa ?X #$GasGiant)) ?N)"
+  (asent)
+  (let* ((set (formula-arg asent 1))
+         (formula (if (nart-p set) (nart-el-formula set) set)))
+    (when (and (consp formula) (eq (first formula) #$TheCollectionOf))
+      (list (list set (length (the-set-of-elements-by-query formula *mt*)))))))
 
 ;;; #$isa of a term that is not a constant or NART. A number or string is
 ;;; tested with the collection's defn function; a function term has the result
