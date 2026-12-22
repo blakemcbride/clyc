@@ -594,6 +594,7 @@ answers differ from `NAME-server.txt`.
 | `timepreds2` | 33 more: negated time relations, decades, centuries, quarters, intervals made from two dates or open at one end, joins | 33 |
 | `setfns` | 44 questions with sets and predicates given by a condition: `#$elementOf` with `#$TheSet` and `#$TheSetOf`, `#$Kappa`, `#$Lambda`, the collection functions, `#$extentCardinality`, `#$subsetOf` | 43 |
 | `wide` | 358 questions made from facts spread evenly over the KB (every 331st assertion, up to 14 for a predicate), each asked with either argument open | 358 |
+| `wide2` | 178 more of the same kind, from a second sample of the KB | 178 |
 | `disjoint` | 24 questions with `#$disjointWith`: one argument open, both given, negated, in a conjunction | 24 |
 | `sentarg` | 44 questions with a compound sentence under `#$ist`, `#$knownSentence`, `#$unknownSentence` and `#$consistent`, and counting quantifiers | 42 |
 | `forall` | 28 universal and conditional sentences, answered by supposing | 22 |
