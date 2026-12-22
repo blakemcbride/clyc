@@ -237,12 +237,16 @@ and permission notice:
 (defun propagate-to-negationpreds (argument assertion)
   (declare (ignore argument))
   (propagate-sbhl-spec-pred-use assertion #$negationPreds nil))
+;; [Clyc] These two swapped the arguments at first. The KB shows otherwise:
+;; (#$typedGenlInverse #$wife #$spouse) supports (#$genlInverse #$wife #$spouse),
+;; through (#$genlPreds #$typedGenlInverse #$genlInverse). Only the
+;; PROPAGATE-INVERSE-TO- hooks swap.
 (defun propagate-to-genlinverse (argument assertion)
   (declare (ignore argument))
-  (propagate-sbhl-spec-pred-use assertion #$genlInverse t))
+  (propagate-sbhl-spec-pred-use assertion #$genlInverse nil))
 (defun propagate-to-negationinverse (argument assertion)
   (declare (ignore argument))
-  (propagate-sbhl-spec-pred-use assertion #$negationInverse t))
+  (propagate-sbhl-spec-pred-use assertion #$negationInverse nil))
 (defun propagate-inverse-to-isa (argument assertion)
   (declare (ignore argument))
   (propagate-sbhl-spec-pred-use assertion #$isa t))

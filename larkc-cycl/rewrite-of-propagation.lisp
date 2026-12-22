@@ -47,20 +47,83 @@ and permission notice:
 (defparameter *propagate-rewrite-of-target-term* nil)
 (defparameter *propagate-rewrite-of-assertion* nil)
 
+;; [Clyc] The propagation was stripped (4713 and the bodiless functions listed
+;; in this file). RECONSTRUCTED from its results in the OpenCyc 4.0 KB, which
+;; holds 23,570 assertions deduced this way: for (#$rewriteOf A B) and a true
+;; GAF about B, the same GAF about A is deduced, supported by the GAF and the
+;; #$rewriteOf assertion, forward, in the microtheory a forward conclusion
+;; from those two supports goes to (nearly always the GAF's own). B may be at
+;; any argument place, and the GAF may itself have been deduced. No
+;; #$termOfUnit, #$rewriteOf or #$comment is carried over (the KB has none),
+;; nor a GAF that would relate A to itself.
+(defparameter *rewrite-of-unpropagated-predicates*
+  (list #$termOfUnit #$rewriteOf #$comment))
+
+(defun propagate-assertion-via-rewrite-of (source-term target-term assertion rewrite-of-assertion)
+  (when (and (valid-assertion assertion)
+             (gaf-assertion? assertion)
+             (not (eq assertion rewrite-of-assertion))
+             (eq :true (assertion-truth assertion))
+             (not (member (gaf-arg assertion 0) *rewrite-of-unpropagated-predicates*)))
+    (let* ((formula (gaf-formula assertion))
+           (new-formula (subst target-term source-term formula :test #'equal)))
+      (unless (or (equal new-formula formula)
+                  (and (= 3 (length new-formula))
+                       (equal (second new-formula) (third new-formula))))
+        (let ((supports (list assertion rewrite-of-assertion)))
+          (dolist (mt (ignore-errors (compute-mts-from-supports supports)))
+            (handler-case
+                ;; as a forward conclusion is added: canonicalized, checked
+                ;; and filed through the assertibles queue
+                (let ((*forward-inference-assertibles-queue* (create-queue)))
+                  ;; the variable is defined in a later file
+                  (declare (special *forward-inference-assertibles-queue*))
+                  (handle-forward-deduction-in-mt-as-assertible new-formula :true mt supports)
+                  (dolist (hl-assertible (do-queue-elements-queue-elements
+                                          *forward-inference-assertibles-queue*))
+                    (unless (tree-find-if #'invalid-assertion? (hl-assertible-argument-spec hl-assertible))
+                      (hl-add-assertible hl-assertible))))
+              (error (e)
+                (when (symbol-value '*debug-after-addings?*) (error e)))))))))
+  nil)
+
+(defun source-rewrite-of-assertions (source-term)
+  "[Clyc] The true (#$rewriteOf A SOURCE-TERM) assertions, in any microtheory."
+  (let ((*mt* #$EverythingPSC)
+        (*relevant-mt-function* #'relevant-mt-is-everything))
+    (remove-if-not (lambda (a) (and (valid-assertion a) (eq :true (assertion-truth a))))
+                   (gather-gaf-arg-index source-term 2 #$rewriteOf))))
+
 (defun perform-rewrite-of-propagation (assertion)
   "[Cyc] Propagate ASSERTION across rewriteOf links."
-  (when *enable-rewrite-of-propagation?*
-    (let ((forts-with-rewrite-of (expression-gather assertion
+  (when (and *enable-rewrite-of-propagation?*
+             (valid-assertion assertion)
+             (gaf-assertion? assertion))
+    (let ((forts-with-rewrite-of (expression-gather (gaf-formula assertion)
                                                     #'fort-with-some-source-rewrite-of-assertions
                                                     t)))
-      (when forts-with-rewrite-of
-        ;; [Clyc] The propagation itself was stripped (4713): it copied the
-        ;; assertion onto the terms that a #$rewriteOf assertion equates
-        ;; with one it mentions. It is not done; left as an error it stopped
-        ;; every assertion that mentions such a term.
-        (dolist (fort forts-with-rewrite-of)
-          (incf (gethash (cons 'perform-rewrite-of-propagation fort) *missing-larkc-skipped* 0))))))
+      (dolist (source-term (remove-duplicates forts-with-rewrite-of))
+        (dolist (rewrite-of-assertion (source-rewrite-of-assertions source-term))
+          (propagate-assertion-via-rewrite-of source-term (gaf-arg rewrite-of-assertion 1)
+                                              assertion rewrite-of-assertion)))))
   assertion)
+
+(defun rewrite-of-after-adding (argument assertion)
+  "[Cyc] The #$afterAdding of #$rewriteOf: what is known of the source term is
+carried over to the target."
+  (declare (ignore argument))
+  (when (and *enable-rewrite-of-propagation?*
+             (valid-assertion assertion)
+             (gaf-assertion? assertion)
+             (eq :true (assertion-truth assertion)))
+    (let ((target-term (gaf-arg assertion 1))
+          (source-term (gaf-arg assertion 2)))
+      (when (fort-p source-term)
+        (dolist (gaf (let ((*mt* #$EverythingPSC)
+                           (*relevant-mt-function* #'relevant-mt-is-everything))
+                       (gather-index source-term t)))
+          (propagate-assertion-via-rewrite-of source-term target-term gaf assertion)))))
+  nil)
 
 (defun fort-with-some-source-rewrite-of-assertions (fort)
   (some-source-rewrite-of-assertions-somewhere? fort))

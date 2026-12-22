@@ -537,7 +537,9 @@ new constant, asserts of it every fact asserted of the original, and then
 kills it. 792 of 809 facts are accepted, none fails, and every copy is
 removed without trace. The 17 refused are facts that use the copy as a
 collection or inside a function term before the fact that makes that well
-formed has been asserted.
+formed has been asserted. It also checks that the facts the KB had deduced
+about the original (by forward rules and hooks) come out for the copy: 81
+of 89 do.
 
 `tools/tests/rules-sweep.sh` takes every fourth rule of the KB, finds one
 case in which its antecedent holds, and asks the consequent for that case
@@ -684,8 +686,9 @@ that were set aside as well and starts from the other literal.
 - `#$equals` holds between a term and itself and between the two terms of
   a `#$rewriteOf` assertion (`#$CatholicismMt` and
   `(#$MtOfBeliefSystemFn #$Catholicism)`), as on the server. Other equalities
-  are not derived, and the facts of one such term are not carried over to
-  the other.
+  are not derived. What is known of B is carried over to A when
+  `(#$rewriteOf A B)` holds, as deduced facts that go when either support
+  goes.
 - Quantities in different units do not combine, and there are no weeks in
   date arithmetic; both as on the server.
 - The sentence-valued predicates take an atomic sentence only.

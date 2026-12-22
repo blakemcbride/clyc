@@ -261,11 +261,16 @@ link between them."
   (let ((spec-card (total-instance-cardinality spec))
         (genl-card (total-instance-cardinality genl)))
     (when (> spec-card genl-card)
-      (missing-larkc 3953)))
+      ;; [Clyc] was (missing-larkc 3953), the bodiless
+      ;; set-total-instance-cardinality: a genl has at least its spec's
+      ;; instances. Before, putting a collection under one with fewer
+      ;; instances was an error.
+      (setf (gethash genl *total-instance-cardinality*) spec-card)))
   (let ((spec-card (total-quoted-instance-cardinality spec))
         (genl-card (total-quoted-instance-cardinality genl)))
     (when (> spec-card genl-card)
-      (missing-larkc 3954)))
+      ;; [Clyc] was (missing-larkc 3954), as 3953
+      (setf (gethash genl *total-quoted-instance-cardinality*) spec-card)))
   nil)
 
 (defun update-spec-cardinality (spec genl)
