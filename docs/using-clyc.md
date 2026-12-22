@@ -656,13 +656,13 @@ nothing. A rename is written to the journal as `(:rename "Old" "New")`.
 | Name | What it covers | Same as the server |
 | --- | --- | --- |
 | `assert` | create, assert, unassert, rules, kill | all 21 lines |
-| `nart` | new function terms | 9 of 10 |
+| `nart` | new function terms | 10 of 10 |
 | `hooks` | predicates that update the taxonomy | all 6 |
 | `preds` | a new predicate given argument types, then made transitive, symmetric, given a spec-pred, an inverse, a negation predicate, inter-argument types, variable arity, `#$transitiveViaArgInverse`, `#$relationAllInstance` | all 18 |
 | `terms` | new collections, microtheories, rules at depth 1 and 2, a forward rule and its withdrawal, numbers, a function, quantifiers | 17 of 17 |
 | `forward` | a forward rule fired through `#$genlPreds`, and the link unasserted | all 6 |
 
-`run-all.sh` also runs the 29 paraphrase examples and the 22 browser checks.
+`run-all.sh` also runs the 29 paraphrase examples, 29 checks of the API macros, the guardian and `cyc-rename-variables` (`macros-clyc.lisp`), and the 28 browser checks.
 When you write forms for the server, use only functions it has (ask it with
 `fboundp`) and SubL's own operators, `cand` and `cnot` for `and` and `not`: an
 undefined name stops it in its debugger until the timeout.
@@ -693,8 +693,6 @@ Where they differ:
   `#$relationAllExists`.
 - `joins`: in all 82, joins with `#$comment`, the server gives nothing and
   Clyc the answers.
-- `nart`: an ill-typed function term has no types here, where the server
-  gives it `#$Individual`.
 
 The server is not always right. Its empty answer for a join such as
 `(#$and (#$isa ?X #$Planet) (#$comment ?X ?C))` comes from how it ranks the

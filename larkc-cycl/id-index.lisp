@@ -377,6 +377,15 @@ If the insert fills up the old objects vector, grow the vector."
 ;; (defun new-id-index-new-objects-iterator (id-index) ...) -- commented declareFunction, no body
 ;; (defun new-id-index-new-objects-values-iterator (id-index) ...) -- commented declareFunction, no body
 ;; (defmacro old-do-id-index ((id object id-index &key tombstone progress-message) &body body) ...) -- commented declareMacro, no body
+;; [Clyc] DO-KB-SUID-TABLE was named by DO-ASSERTIONS and its relatives and
+;; had no definition, so none of them could be used. It walks the table
+;; with DO-ID-INDEX and stops when the DONE form becomes true.
+(defmacro do-kb-suid-table ((var table &key progress-message done) &body body)
+  (alexandria:with-gensyms (id)
+    `(do-id-index (,id ,var ,table :progress-message ,progress-message)
+       ,@(when done `((when ,done (return nil))))
+       ,@body)))
+
 ;; (defmacro do-id-index-old-objects ((id object id-index &key tombstone progress-message) &body body) ...) -- commented declareMacro, no body
 ;; (defmacro do-id-index-new-objects ((id object id-index &key tombstone progress-message) &body body) ...) -- commented declareMacro, no body
 ;; (defun id-index-new-object-ids (id-index) ...) -- commented declareFunction, no body

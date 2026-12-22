@@ -687,3 +687,291 @@ the KB; the assertion goes with its last argument."
 (defun write-image (filename)
   "Save the running system, KB included, as an image in FILENAME."
   (save-world filename))
+
+;;; Iteration and relevance macros of the API that had no definition
+
+(defmacro do-constants ((var &optional (progress-message "mapping Cyc constants") &key done)
+                        &body body)
+  "[Cyc] Iterate over all HL constant datastructures, executing BODY within the scope of VAR."
+  `(do-kb-suid-table (,var (do-constants-table) :progress-message ,progress-message :done ,done)
+     ,@body))
+
+(defmacro do-narts ((var &optional (progress-message "mapping Cyc NARTs") &key done)
+                    &body body)
+  "[Cyc] Iterate over all HL NART datastructures, executing BODY within the scope of VAR."
+  `(do-kb-suid-table (,var (do-narts-table) :progress-message ,progress-message :done ,done)
+     ,@body))
+
+(defmacro do-deductions ((var &optional (progress-message "mapping Cyc deductions") &key done)
+                         &body body)
+  "[Cyc] Iterate over all HL deduction datastructures, executing BODY within the scope of VAR."
+  `(do-kb-suid-table (,var (do-deductions-table) :progress-message ,progress-message :done ,done)
+     ,@body))
+
+(defmacro do-forts ((var &optional (progress-message "mapping Cyc FORTs") &key done)
+                    &body body)
+  "[Cyc] Iterate over all HL FORT datastructures, executing BODY within the scope of VAR.
+Iteration halts as soon as DONE becomes non-nil."
+  (alexandria:with-gensyms (visit)
+    `(flet ((,visit (,var) ,@body))
+       (do-constants (,var ,progress-message :done ,done) (,visit ,var))
+       (unless ,done
+         (do-narts (,var ,progress-message :done ,done) (,visit ,var))))))
+
+(defmacro do-all-instances ((instance-var term &optional mt tv done-var search-type) &body body)
+  "[Cyc] Iterator: INSTANCE-VAR is bound to each instance of TERM. NIL as DONE-VAR means no early stop."
+  (declare (ignore search-type))
+  `(dolist (,instance-var (all-instances ,term ,mt ,tv))
+     ,@(when done-var `((when ,done-var (return nil))))
+     ,@body))
+
+(defmacro do-all-fort-instances ((instance-var term &optional mt tv done-var search-type) &body body)
+  "[Cyc] Like @xref do-all-instances except only iterates over forts. Deprecated."
+  `(do-all-instances (,instance-var ,term ,mt ,tv ,done-var ,search-type)
+     (when (fort-p ,instance-var)
+       ,@body)))
+
+(defmacro do-all-quoted-instances ((instance-var term &optional mt tv done-var search-type) &body body)
+  "[Cyc] Iterator over the quoted instances of TERM."
+  (declare (ignore search-type))
+  `(dolist (,instance-var (all-quoted-instances ,term ,mt ,tv))
+     ,@(when done-var `((when ,done-var (return nil))))
+     ,@body))
+
+(defmacro with-genl-mts (mt &body body)
+  "[Cyc] MT and all its genl mts are relevant within BODY."
+  `(let ((*mt* ,mt)
+         (*relevant-mt-function* #'relevant-mt-is-genl-mt))
+     ,@body))
+
+(defmacro with-mt (mt &body body)
+  "[Cyc] MT and all its genl mts are relevant within BODY."
+  `(with-genl-mts ,mt ,@body))
+
+(defmacro with-just-mt (mt &body body)
+  "[Cyc] Only MT is relevant within BODY (no genl mts)."
+  `(let ((*mt* ,mt)
+         (*relevant-mt-function* #'relevant-mt-is-eq))
+     ,@body))
+
+(defmacro with-any-mt (&body body)
+  "[Cyc] Any mt can be used for relevance for a particular inference within &BODY."
+  `(let ((*mt* #$InferencePSC)
+         (*relevant-mt-function* #'relevant-mt-is-any-mt))
+     ,@body))
+
+(defun relevant-mt-is-one-of-the-listed (mt)
+  "MT is one of *RELEVANT-MTS*."
+  (and (member mt *relevant-mts* :test #'equal) t))
+
+(defmacro with-mt-list (mt-list &body body)
+  "[Cyc] Each mt in the list MT-LIST is relevant within BODY (no genl mts)."
+  `(let ((*relevant-mts* ,mt-list)
+         (*relevant-mt-function* #'relevant-mt-is-one-of-the-listed))
+     ,@body))
+
+(defmacro map-mts ((var) &body body)
+  "[Cyc] Iterate over all microtheories, binding VAR to an mt and executing BODY."
+  `(dolist (,var (with-every-mt-relevant (all-instances #$Microtheory)))
+     ,@body))
+
+(defun reviewer (fort &optional (mt #$BookkeepingMt))
+  "[Cyc] Identify the cyclist who reviewed FORT."
+  (bookkeeping-fpred-value #$myReviewer fort mt))
+
+;;; The guardian: a thread that calls each request's checker every
+;;; *GUARDIAN-TIMESLICE* seconds and, the first time one returns NIL, calls
+;;; its notification function and drops it. The API functions were
+;;; registered (guardian.lisp) and had no bodies.
+
+(defvar *guardian-lock* (bt:make-recursive-lock "guardian"))
+(defvar *guardian-request-counter* 0)
+
+(defun schedule-guardian-request (checker-fn parameter notification-fn &optional process interrupt-p)
+  "[Cyc] Schedule a guardian request. (funcall checker-fn parameter) will be called
+until it returns NIL. In this case, the requesting process is notified, either via FUNCALL or
+INTERRUPT-PROCESS-WITH-ARGS and passed the parameter one last time; the INTERRUPT-P flag
+decides which one it is; FUNCALL is default.
+@return the ticket for the guardian request"
+  (bt:with-recursive-lock-held (*guardian-lock*)
+    (let ((request (make-guardian-request :id (incf *guardian-request-counter*)
+                                          :checker-fn checker-fn
+                                          :parameter parameter
+                                          :notification-fn notification-fn
+                                          :interrupt-p interrupt-p
+                                          :process (or process (bt:current-thread)))))
+      (push request *guarding-requests*)
+      (guardian-request-id request))))
+
+(defun guardian-request-id-p (request-id)
+  "[Cyc] Return T iff REQUEST-ID is a valid guardian request id."
+  (and (integerp request-id) (plusp request-id)))
+
+(defun cancel-guardian-request (request-id)
+  "[Cyc] Cancel a guardian request, using the ticket provided earlier."
+  (bt:with-recursive-lock-held (*guardian-lock*)
+    (let ((request (find request-id *guarding-requests* :key #'guardian-request-id)))
+      (when request
+        (setf *guarding-requests* (remove request *guarding-requests*))
+        t))))
+
+(defun active-guardian-requests ()
+  "[Cyc] Return a list of active guardian requests."
+  (bt:with-recursive-lock-held (*guardian-lock*)
+    (copy-list *guarding-requests*)))
+
+(defun check-guardian-request (request)
+  "Call REQUEST's checker; when it returns NIL notify and drop the request. A
+checker that signals an error is dropped without notification."
+  (let ((parameter (guardian-request-parameter request)))
+    (multiple-value-bind (still-guarding? problem)
+        (ignore-errors (values (funcall (guardian-request-checker-fn request) parameter) nil))
+      (cond (problem
+             (cancel-guardian-request (guardian-request-id request)))
+            ((not still-guarding?)
+             (cancel-guardian-request (guardian-request-id request))
+             (let ((notification-fn (guardian-request-notification-fn request))
+                   (process (guardian-request-process request)))
+               (ignore-errors
+                (if (and (guardian-request-interrupt-p request)
+                         process
+                         (bt:thread-alive-p process))
+                    (bt:interrupt-thread process (lambda () (funcall notification-fn parameter)))
+                    (funcall notification-fn parameter)))))))))
+
+(defun guardian-handler ()
+  (loop while (eq *guardian-process* (bt:current-thread))
+        do (dolist (request (active-guardian-requests))
+             (check-guardian-request request))
+           (sleep *guardian-timeslice*)))
+
+(defun current-guardian-process ()
+  *guardian-process*)
+
+(defun start-guardian ()
+  "[Cyc] Start the guardian process."
+  (bt:with-recursive-lock-held (*guardian-lock*)
+    (unless (and *guardian-process* (bt:thread-alive-p *guardian-process*))
+      (setf *guardian-process*
+            (bt:make-thread (lambda ()
+                              ;; wait until the variable names this thread
+                              (loop until *guardian-process* do (sleep 0.01))
+                              (guardian-handler))
+                            :name "Guardian")))
+    *guardian-process*))
+
+(defun stop-guardian ()
+  "[Cyc] Stop the guardian process. It ends within one timeslice."
+  (bt:with-recursive-lock-held (*guardian-lock*)
+    (setf *guardian-process* nil)))
+
+(defun ensure-guardian-running ()
+  "[Cyc] Start the guardian process unless it is running."
+  (start-guardian))
+
+(defun initialize-guardian ()
+  "[Cyc] Forget all requests and start the guardian."
+  (bt:with-recursive-lock-held (*guardian-lock*)
+    (setf *guarding-requests* nil))
+  (start-guardian))
+
+;;; Renaming the variables of a rule
+
+(defun cyc-rename-variables (sentence rename-variable-list &optional mt)
+  "[Cyc] Rename the variables in SENTENCE by resetting the EL variable names of SENTENCE assertion,
+if it is provably possible to do so without changing the logical intent of SENTENCE.
+@return booleanp; T if the operation succeeded, NIL if there was an error.
+RENAME-VARIABLE-LIST is a list of (OLD . NEW) pairs of EL variables. [Clyc] Nothing is
+done when two variables would get the same name. The change is not written to the journal."
+  (let ((assertion (ignore-errors (find-assertion-cycl sentence (or mt *mt*)))))
+    (when (and (assertion-p assertion) (listp rename-variable-list))
+      (flet ((bare (name)
+               (string-upcase (string-left-trim "?" (string name)))))
+        (let* ((old-names (assertion-variable-names assertion))
+               (new-names (mapcar (lambda (name)
+                                    (let ((pair (assoc (bare name) rename-variable-list
+                                                       :key #'bare :test #'string=)))
+                                      (if pair
+                                          (if (and (plusp (length name)) (char= #\? (char name 0)))
+                                              (format nil "?~a" (bare (cdr pair)))
+                                              (bare (cdr pair)))
+                                          name)))
+                                  old-names)))
+          (when (and old-names
+                     (every #'stringp old-names)
+                     (= (length new-names)
+                        (length (remove-duplicates new-names :test #'string=))))
+            (reset-assertion-variable-names assertion new-names)
+            t))))))
+
+;;; GAFs about a term by the kind of their predicate
+
+(defmacro do-gafs-wrt-pred-type ((assertion-var term pred-type &key mt truth done) &body body)
+  "[Cyc] iterate over every gaf assertion mentioning TERM and having as a predicate some instance of PRED-TYPE"
+  (alexandria:with-gensyms (visit term-var type-var mt-var truth-var argnum pred seen)
+    `(let ((,term-var ,term) (,type-var ,pred-type) (,mt-var ,mt) (,truth-var ,truth)
+           (,seen (make-hash-table :test #'eq)))
+       (block nil
+         (flet ((,visit (,assertion-var) ,@body))
+           (dolist (,argnum (ignore-errors (key-gaf-arg-index ,term-var)))
+             (dolist (,pred (key-gaf-arg-index ,term-var ,argnum))
+               (when (and (fort-p ,pred)
+                          (with-every-mt-relevant (isa? ,pred ,type-var)))
+                 (dolist (,assertion-var (gather-gaf-arg-index ,term-var ,argnum ,pred))
+                   ,@(when done `((when ,done (return nil))))
+                   (when (and (not (gethash ,assertion-var ,seen))
+                              (or (null ,mt-var) (equal ,mt-var (assertion-mt ,assertion-var)))
+                              (or (null ,truth-var) (eq ,truth-var (assertion-truth ,assertion-var))))
+                     (setf (gethash ,assertion-var ,seen) t)
+                     (,visit ,assertion-var)))))))))))
+
+;;; Status displays and a client for another image's API
+
+(defun display-api-task-processors ()
+  "[Cyc] Displays the API task processors. [Clyc] Requests are evaluated one at a
+time under *API-REQUEST-LOCK*, so there is no pool to show; this prints the
+servers that are listening."
+  (maphash (lambda (port socket)
+             (declare (ignore socket))
+             (format t "~&TCP server on port ~d~%" port))
+           *port-to-server-socket-process-map*)
+  nil)
+
+(defun show-api-task-processors ()
+  "[Cyc] Provides a convenient alias for DISPLAY-API-TASK-PROCESSORS."
+  (display-api-task-processors))
+
+(defun show-java-api-service-leases ()
+  "[Cyc] Displays the current java api leases."
+  (dolist (key (ignore-errors (dictionary-keys *java-api-leases*)))
+    (format t "~&lease ~a: ~a~%" key (gethash key *java-api-leases*)))
+  nil)
+
+(defun show-java-api-sockets ()
+  "[Cyc] Displays the java api sockets."
+  (dolist (key (ignore-errors (dictionary-keys *java-api-sockets*)))
+    (format t "~&socket ~a~%" key))
+  nil)
+
+(defun cyc-api-remote-eval (api-request machine port)
+  "[Cyc] Evaluate API-REQUEST on MACHINE using the CYC-API server at TCP PORT.
+[Clyc] PORT is the text port of that image (its base port plus 1). The form is
+sent as one line and the value read back from the answer line; an answer that
+starts with 500 is signalled as an error."
+  (let ((connection (usocket:socket-connect machine port :element-type 'character)))
+    (unwind-protect
+         (let ((stream (usocket:socket-stream connection))
+               (*package* (find-package :clyc)))
+           (let ((*print-pretty* nil) (*print-length* nil) (*print-level* nil))
+             (prin1 api-request stream))
+           (terpri stream)
+           (force-output stream)
+           (let* ((line (read-line stream))
+                  (space (position #\Space line))
+                  (code (subseq line 0 (or space (length line))))
+                  (rest (if space (subseq line (1+ space)) "")))
+             (if (string= code "200")
+                 (let ((*read-eval* nil))
+                   (values (read-from-string rest nil nil)))
+                 (error "Remote API error from ~a:~d: ~a" machine port rest))))
+      (ignore-errors (usocket:socket-close connection)))))

@@ -474,6 +474,26 @@ Returns OBJECT itself if no substitutions can be made."
              (gaf-assertion? assertion))
     (let ((nart (gaf-arg1 assertion))
           (formula (gaf-arg2 assertion)))
+      ;; [Clyc] A term whose arguments do not meet the argument types gets
+      ;; no result types, but the server still says what kind of thing it
+      ;; is, from the kind of its function: (#$isa <nart> #$Individual) in
+      ;; #$UniversalVocabularyMt for an #$IndividualDenotingFunction
+      ;; ((#$TerritoryFn #$PlanetMars)), #$Collection for a
+      ;; #$CollectionDenotingFunction ((#$JuvenileFn #$PlanetMars)).
+      (when (and (nart-p nart)
+                 (consp formula)
+                 (fort-p (car formula))
+                 (not (naut-args-well-typed-anywhere? formula)))
+        (let* ((functor (car formula))
+               (kind (let ((*relevant-mt-function* #'relevant-mt-is-everything)
+                           (*mt* #$EverythingPSC))
+                       (cond ((isa? functor #$IndividualDenotingFunction) #$Individual)
+                             ((isa? functor #$CollectionDenotingFunction) #$Collection)))))
+          (when kind
+            (hl-add-argument (create-deduction-spec (list assertion))
+                             (make-gaf-cnf (list #$isa nart kind))
+                             #$UniversalVocabularyMt
+                             :forward))))
       (when (and (nart-p nart)
                  (consp formula)
                  (fort-p (car formula))
