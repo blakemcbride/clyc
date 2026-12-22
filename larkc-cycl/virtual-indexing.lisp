@@ -62,7 +62,11 @@ BEST-COUNT: The smallest count of assertions indexed via the best other index."
     ((too-few-terms-for-index-overlap? formula) nil)
     ((and best-count
           (all-mts-are-relevant?))
-     (missing-larkc 6920))
+     ;; [Clyc] was (missing-larkc 6920), a further test of whether the
+     ;; overlap of the terms' indexes beats the best single index. Saying
+     ;; no is always safe: the single index is then used. Left stripped,
+     ;; it cost the lookup module the whole literal.
+     nil)
     (t t)))
 
 (defun too-few-terms-for-index-overlap? (formula)

@@ -277,7 +277,11 @@ and permission notice:
                                                    (equal pred1-arg2 isa-arg1)
                                                    ;; Likely checks whether a relation-instance-exists assertion
                                                    ;; is available for the predicate and collection
-                                                   (missing-larkc 32730))
+                                                   ;; [Clyc] was (missing-larkc 32730).
+                                                   ;; The expansion this test
+                                                   ;; guards was stripped too, so
+                                                   ;; the answer is no.
+                                                   nil)
                                           (if (< index0 index1)
                                               (push (list nil (list index0 index1)) subclause-specs)
                                               (push (list nil (list index1 index0)) subclause-specs))))))))))

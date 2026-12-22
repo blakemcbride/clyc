@@ -550,7 +550,9 @@ Return tuples of (VAR MT COLLECTIONS) for the isa constraints on VAR."
                 (destructuring-bind (mt asent) contextualized-literal
                   ;; missing-larkc 11714 likely returns neg-lit isa constraints for var in asent,
                   ;; analogous to cnf-neg-lit-variable-isa-constraints but for DNF contextualized lits.
-                  (dolist (col (missing-larkc 11714))
+                  ;; [Clyc] was (missing-larkc 11714); see
+                  ;; DNF-NEG-LIT-VARIABLE-ISA-CONSTRAINTS below.
+                  (dolist (col (dnf-neg-lit-variable-isa-constraints var asent mt))
                     (dictionary-push dict mt col))))
               (dolist (contextualized-literal pos-lits)
                 (destructuring-bind (mt asent) contextualized-literal
@@ -625,7 +627,13 @@ Return tuples of (VAR MT COLLECTIONS) for the isa constraints on VAR."
   "[Cyc] Return the genl constraints on VAR in positive literal LITERAL."
   (neg-lit-variable-genl-constraints var literal mt))
 
-;; (defun dnf-neg-lit-variable-isa-constraints (var literal mt) ...) -- 3 required, 0 optional, commented declareFunction, no body
+;; [Clyc] declared with no body. RECONSTRUCTED as the mirror image of
+;; CNF-NEG-LIT-VARIABLE-ISA-CONSTRAINTS: in a conjunction a negated literal
+;; constrains its variable only when the clause is part of a disjunction.
+(defun dnf-neg-lit-variable-isa-constraints (var literal mt)
+  (if (within-disjunction?)
+      (neg-lit-variable-isa-constraints var literal mt)
+      nil))
 ;; (defun dnf-neg-lit-variable-quoted-isa-constraints (var literal mt) ...) -- 3 required, 0 optional, commented declareFunction, no body
 ;; (defun dnf-neg-lit-variable-genl-constraints (var literal mt) ...) -- 3 required, 0 optional, commented declareFunction, no body
 
@@ -783,7 +791,8 @@ Return tuples of (VAR MT COLLECTIONS) for the isa constraints on VAR."
                        (setf result (nconc result (missing-larkc 11787))))))
                   ((sentence-arg? predicate argnum mt)
                    ;; missing-larkc 8768 likely tests whether the sentence arg contains var.
-                   (when (missing-larkc 8768)
+                   ;; [Clyc] was (missing-larkc 8768)
+                   (when (tree-find var arg #'equal)
                      (if (mt-designating-literal? literal)
                          (let ((mt-arg (missing-larkc 30474))
                                (subformula (missing-larkc 30496)))
@@ -795,22 +804,40 @@ Return tuples of (VAR MT COLLECTIONS) for the isa constraints on VAR."
                                ;; missing-larkc 11759 likely returns isa constraints from within
                                ;; the mt-designated subformula.
                                (setf result (nconc result (missing-larkc 11759))))))
-                         ;; missing-larkc 11760 likely returns isa constraints from within
-                         ;; the sentence arg.
-                         (setf result (nconc result (missing-larkc 11760))))))
+                         ;; [Clyc] was (missing-larkc 11760): the constraints
+                         ;; the sentence in this argument puts on the variable.
+                         (setf result (nconc result (vt-sentence-variable-isa-constraints var arg mt))))))
                   ((arg-types-prescribe-tacit-term-list? predicate argnum))
                   ((tree-find var arg #'equal)
                    ;; missing-larkc 11788/11789/11790 likely returns isa constraints from
                    ;; within the arg structure that contains var.
-                   (let ((items (missing-larkc 11788)))
-                     (if (vectorp items)
-                         (let ((items2 (missing-larkc 11789)))
-                           (dotimes (i (length items2))
-                             (push (aref items2 i) result)))
-                         (dolist (item (missing-larkc 11790))
-                           (push item result)))))))
+                   ;; [Clyc] were (missing-larkc 11788) to 11790: the
+                   ;; constraints the function term in this argument puts
+                   ;; on the variable.
+                   (dolist (item (vt-term-variable-isa-constraints var arg))
+                     (push item result)))))
               (setf result (delete-duplicate-forts result)))))))
     result))
+
+;; [Clyc] The two functions below replace stripped calls in the function
+;; above. RECONSTRUCTED from what their callers do with the result.
+(defun vt-sentence-variable-isa-constraints (var sentence mt)
+  "The collections VAR must be an instance of to stand where it does in SENTENCE."
+  (cond ((not (consp sentence)) nil)
+        ((member (first sentence) (list #$and #$or #$not #$implies #$thereExists #$forAll))
+         (loop for part in (rest sentence)
+               append (vt-sentence-variable-isa-constraints var part mt)))
+        ((fort-p (first sentence))
+         (copy-list (pos-lit-variable-isa-constraints var sentence mt)))
+        (t nil)))
+
+(defun vt-term-variable-isa-constraints (var term)
+  "The collections VAR must be an instance of to stand where it does in the function term TERM."
+  (when (and (consp term) (fort-p (first term)) (listp (cdr (last term))))
+    (loop for arg in (rest term)
+          for argnum from 1
+          append (cond ((equal arg var) (copy-list (at-argn-isa (first term) argnum)))
+                       ((consp arg) (vt-term-variable-isa-constraints var arg))))))
 
 (defun pos-lit-variable-isa-constraints-memoized (var literal mt)
   "[Cyc] Memoized version of pos-lit-variable-isa-constraints."

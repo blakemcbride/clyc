@@ -53,8 +53,12 @@ and permission notice:
          ;; some-equality-assertions-with-truth? or similar predicate filter.
          ;; missing-larkc 4403 — likely a second filter for equality assertions,
          ;; possibly checking a different truth value or direction.
-         (or (missing-larkc 4402)
-             (missing-larkc 4403)))))
+         ;; [Clyc] were (missing-larkc 4402) and (missing-larkc 4403).
+         ;; RECONSTRUCTED: the set above is a quick filter over all
+         ;; microtheories; these look for an #$equals assertion with OBJ in
+         ;; either place among the relevant ones.
+         (or (and (some-pred-value obj #$equals 1) t)
+             (and (some-pred-value obj #$equals 2) t)))))
 
 (defun some-equality-assertions-somewhere? (obj)
   "[Cyc] Return T iff OBJ is known to have any equality assertions stated about it at all."

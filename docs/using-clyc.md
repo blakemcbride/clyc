@@ -199,7 +199,9 @@ continued.
   `*inference-debug?*` to T to see the error.
 - A lookup module that reaches stripped code is skipped, not signalled, and
   counted in the hash table `*missing-larkc-skipped*`. Look there when a query
-  returns fewer answers than you expect.
+  returns fewer answers than you expect. `tools/tests/skipped.sh` runs all the
+  test queries in one image and prints that table; at present the only entry
+  is a planning heuristic that has no body and scores zero.
 - Do not print an inference, strategy or problem structure without binding
   `*print-circle*` or a small `*print-level*`. They are circular.
 

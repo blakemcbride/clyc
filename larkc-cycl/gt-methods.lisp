@@ -126,18 +126,23 @@ and permission notice:
 (defun gt-max-nodes-down (nodes &optional mt)
   "[Cyc] Returns the least-subordinate elements of <nodes>
    (permit search downwards in the hierarchy: expensive)"
-  (let ((result nil)
-        (mt-var mt))
+  ;; [Clyc] The marking calls in the body were stripped (3581, 3565).
+  ;; REWRITTEN from the docstring without the marking table: a node goes
+  ;; when it lies under another of the nodes. A predicate with no
+  ;; assertions, as #$genlRules has none in OpenCyc, removes nothing.
+  (let ((mt-var mt))
     (let* ((*mt* (update-inference-mt-relevance-mt mt-var))
            (*relevant-mt-function* (update-inference-mt-relevance-function mt-var))
            (*relevant-mts* (update-inference-mt-relevance-mt-list mt-var)))
-      (dolist (node nodes)
-        (when (not (gt-searched? node))
-          (missing-larkc 3581)
-          (when (gt-searched? node)
-            (missing-larkc 3565))))
-      (setf result (remove-if #'gt-searched? nodes)))
-    result))
+      (if (or (null *gt-pred*)
+              (zerop (num-predicate-extent-index *gt-pred*)))
+          nodes
+          (let ((below (make-hash-table :test #'equal)))
+            (dolist (node nodes)
+              (dolist (inferior (gt-closure *gt-pred* node :down))
+                (unless (equal inferior node)
+                  (setf (gethash inferior below) t))))
+            (remove-if (lambda (node) (gethash node below)) nodes))))))
 
 ;; (defun gt-max-nodes-up-with-hash (nodes &optional mt) ...) -- no body, commented declareFunction
 ;; (defun gt-max-nodes-up (nodes &optional mt) ...) -- no body, commented declareFunction
