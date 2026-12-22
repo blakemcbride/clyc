@@ -111,7 +111,8 @@ and permission notice:
         (cfasl-raw-write-byte *cfasl-opcode-constant* stream)
         (if (within-cfasl-externalization-p)
             (cfasl-output-constant-recipe constant stream)
-            (missing-larkc 32180))))
+            ;; [Clyc] was stripped (32180): the internal handle
+            (cfasl-output (constant-suid constant) stream))))
   constant)
 
 (defun cfasl-output-object-constant-method (object stream)
@@ -189,8 +190,15 @@ and permission notice:
 
 (defun cfasl-output-object-nart-method (object stream)
   "[Cyc] CFASL output method for NARTs."
-  (declare (ignore object stream))
-  (missing-larkc 32184))
+  ;; [Clyc] Body was stripped (32184). For a client the NART is written as its
+  ;; formula, which is the form the OpenCyc 4.0 server sends (captured from
+  ;; it); otherwise as its id. The same holds for the assertion and variable
+  ;; writers below.
+  (cfasl-raw-write-byte *cfasl-opcode-nart* stream)
+  (if (or (within-cfasl-externalization-p) (within-complete-cfasl-objects-p))
+      (cfasl-output (nart-hl-formula object) stream)
+      (cfasl-output (nart-id object) stream))
+  object)
 
 ;; cfasl-invalid-nart () — active, no body
 
@@ -198,7 +206,8 @@ and permission notice:
   "[Cyc] Input a NART from STREAM in CFASL format."
   (let ((nart nil))
     (if (within-cfasl-externalization-p)
-        (setf nart (missing-larkc 32172))
+        (setf nart (let ((formula (cfasl-input stream))) ; [Clyc] was stripped (32172)
+                     (and (consp formula) (find-nart formula))))
         (setf nart (cfasl-input-nart-handle stream)))
     (unless nart
       (setf nart *sample-invalid-nart*))
@@ -235,8 +244,13 @@ and permission notice:
 
 (defun cfasl-output-object-assertion-method (object stream)
   "[Cyc] CFASL output method for assertions."
-  (declare (ignore object stream))
-  (missing-larkc 32178))
+  (cfasl-raw-write-byte *cfasl-opcode-assertion* stream)
+  (if (or (within-cfasl-externalization-p) (within-complete-cfasl-objects-p))
+      (progn
+        (cfasl-output (assertion-cnf object) stream)
+        (cfasl-output (assertion-mt object) stream))
+      (cfasl-output (assertion-id object) stream))
+  object)
 
 ;; cfasl-invalid-assertion () — active, no body
 
@@ -244,7 +258,9 @@ and permission notice:
   "[Cyc] Input an assertion from STREAM in CFASL format."
   (let ((assertion nil))
     (if (within-cfasl-externalization-p)
-        (setf assertion (missing-larkc 32166))
+        (setf assertion (let* ((cnf (cfasl-input stream)) ; [Clyc] was stripped (32166)
+                               (mt (cfasl-input stream)))
+                          (find-assertion cnf mt)))
         (setf assertion (cfasl-input-assertion-handle stream)))
     (unless assertion
       (setf assertion *sample-invalid-assertion*))
@@ -281,8 +297,11 @@ and permission notice:
 
 (defun cfasl-output-object-deduction-method (object stream)
   "[Cyc] CFASL output method for deductions."
-  (declare (ignore object stream))
-  (missing-larkc 32182))
+  ;; [Clyc] Body was stripped (32182). Written by id only; this object has no
+  ;; form for clients.
+  (cfasl-raw-write-byte *cfasl-opcode-deduction* stream)
+  (cfasl-output (deduction-id object) stream)
+  object)
 
 ;; cfasl-invalid-deduction () — active, no body
 
@@ -327,8 +346,11 @@ and permission notice:
 
 (defun cfasl-output-object-kb-hl-support-method (object stream)
   "[Cyc] CFASL output method for KB-HL-supports."
-  (declare (ignore object stream))
-  (missing-larkc 32183))
+  ;; [Clyc] Body was stripped (32183). Written by id only; this object has no
+  ;; form for clients.
+  (cfasl-raw-write-byte *cfasl-opcode-kb-hl-support* stream)
+  (cfasl-output (kb-hl-support-id object) stream)
+  object)
 
 ;; cfasl-invalid-kb-hl-support () — active, no body
 
@@ -370,8 +392,11 @@ and permission notice:
 
 (defun cfasl-output-object-clause-struc-method (object stream)
   "[Cyc] CFASL output method for clause-strucs."
-  (declare (ignore object stream))
-  (missing-larkc 32179))
+  ;; [Clyc] Body was stripped (32179). Written by id only; this object has no
+  ;; form for clients.
+  (cfasl-raw-write-byte *cfasl-opcode-clause-struc* stream)
+  (cfasl-output (cls-id object) stream)
+  object)
 
 ;; cfasl-invalid-clause-struc () — active, no body
 
@@ -417,8 +442,15 @@ and permission notice:
 
 (defun cfasl-output-object-variable-method (object stream)
   "[Cyc] CFASL output method for variables."
-  (declare (ignore object stream))
-  (missing-larkc 32187))
+  (if (or (within-cfasl-externalization-p) (within-complete-cfasl-objects-p))
+      (progn
+        (cfasl-raw-write-byte *cfasl-opcode-complete-variable* stream)
+        (cfasl-output (variable-id object) stream)
+        (cfasl-output (format nil "?var~d" (variable-id object)) stream))
+      (progn
+        (cfasl-raw-write-byte *cfasl-opcode-variable* stream)
+        (cfasl-output (variable-id object) stream)))
+  object)
 
 (defun cfasl-input-variable (stream)
   "[Cyc] Input a variable from STREAM in CFASL format."

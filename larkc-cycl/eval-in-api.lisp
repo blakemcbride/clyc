@@ -181,3 +181,9 @@ would succeed in the most restricted version of the API.
     "Gets the value of a the user variable VAR."
     'nil
     'nil)
+
+;; [Clyc] The Java client asks for this when it connects, to describe the
+;; inference parameters to its users. The table behind it is not in LarKC; an
+;; empty answer lets the client carry on.
+(defun get-inference-parameter-information ()
+  nil)

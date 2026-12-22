@@ -59,20 +59,34 @@ and permission notice:
 (defvar *tcp-server-bind-host* "127.0.0.1"
   "The address TCP servers listen on.")
 
+(defun tcp-server-serve-connection (connection handler)
+  "Run HANDLER on CONNECTION's stream, then close it unless the handler asked to
+keep it by setting *RETAIN-CLIENT-SOCKET?*, as the Java API's passive socket does."
+  (let ((*retain-client-socket?* nil)
+        (stream (usocket:socket-stream connection)))
+    (unwind-protect
+         (ignore-errors (funcall handler stream stream))
+      (unless *retain-client-socket?*
+        (ignore-errors (usocket:socket-close connection))))))
+
 (defun start-tcp-server (port handler &optional (element-type 'character))
-  ;; usocket calls its handler with one two-way stream; the Cyc handlers take
-  ;; an input and an output stream.
-  (let ((socket (nth-value 1 (usocket:socket-server
-                              *tcp-server-bind-host* port
-                              (lambda (stream)
-                                (ignore-errors (funcall handler stream stream)))
-                              nil
-                              :element-type element-type
-                              :in-new-thread t
-                              :multi-threading t
-                              :name (format nil "Socket Server (port: ~a handler: ~a)"
-                                            port handler)))))
-    (setf (gethash port *port-to-server-socket-process-map*) socket)))
+  ;; [Clyc] Rewritten. The first version used USOCKET:SOCKET-SERVER, which ran
+  ;; in the calling thread, bound every interface, passed the handler one
+  ;; stream where the Cyc handlers take two, and always closed the connection.
+  (let* ((listener (usocket:socket-listen *tcp-server-bind-host* port
+                                          :reuse-address t
+                                          :element-type element-type))
+         (name (format nil "Socket Server (port: ~a handler: ~a)" port handler)))
+    (bt:make-thread
+     (lambda ()
+       (unwind-protect
+            (loop
+              (let ((connection (usocket:socket-accept listener :element-type element-type)))
+                (bt:make-thread (lambda () (tcp-server-serve-connection connection handler))
+                                :name (format nil "~a connection" name))))
+         (ignore-errors (usocket:socket-close listener))))
+     :name name)
+    (setf (gethash port *port-to-server-socket-process-map*) listener)))
 
 (defun stop-tcp-server (port)
   (or (sb-ext:with-locked-hash-table (*port-to-server-socket-process-map*)

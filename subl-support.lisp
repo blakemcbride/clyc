@@ -701,6 +701,13 @@ Same condition-variable wakeup mechanism as process-wait."
                                         '(satisfies ,(intern (format nil "~a-P" n) :clyc)))))))
   (def continuable-inference direction dnf fort simplest-inference new-inference))
 
+;; [Clyc] SubL runtime switches that the API servers bind. They had no
+;; definitions, so the bindings were lexical and did nothing; they still do
+;; nothing here, but are now the special bindings the code means.
+(cl:defvar *ignore-warns?* nil)
+(cl:defvar *ignore-breaks?* nil)
+(cl:defvar *continue-cerror?* nil)
+
 ;;; [Clyc] SubL forms that API clients send. The port's own code was translated
 ;;; out of these, so they had no definitions; a request such as
 ;;; (clet ((x 1)) (csetq x 2)) needs them.

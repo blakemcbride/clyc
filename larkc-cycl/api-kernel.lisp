@@ -311,13 +311,22 @@ and permission notice:
 
 ;;; [Clyc] Starting the servers. NEW. LarKC starts them from Java.
 
-(defun start-api-server (&optional (port (api-port)))
+(defun default-unset-system-parameters ()
+  "Give every system parameter that no parameters file has set its declared default."
+  (dolist (entry *system-parameters*)
+    (let ((name (first entry)))
+      (when (and (boundp name)
+                 (system-parameter-value-unset-p (symbol-value name)))
+        (setf (symbol-value name) (second entry)))))
+  nil)
+
+(defun start-api-server (&optional (port (progn (default-unset-system-parameters) (api-port))))
   "Start the text API server: a client sends one form per request and gets back
 one line, 200 and the result or 500 and an error message. Returns the port."
   (start-tcp-server port 'api-server-top-level)
   port)
 
-(defun start-cfasl-server (&optional (port (cfasl-port)))
+(defun start-cfasl-server (&optional (port (progn (default-unset-system-parameters) (cfasl-port))))
   "Start the binary (CFASL) API server, the one the Java client uses."
   (start-tcp-server port 'cfasl-server-top-level '(unsigned-byte 8))
   port)

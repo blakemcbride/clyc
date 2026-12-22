@@ -741,8 +741,21 @@ request originated."
                (format nil "Sending api response ~S to socket ~S~% identified by ~A~%"
                        (get-task-info-response task-info) socket uuid-string)
                *api-task-process-pool*))
+            ;; [Clyc] A result that cannot be encoded is reported to the
+            ;; client as an error; left unhandled it ended the thread.
             (bt:with-recursive-lock-held (lock)
-              (send-cfasl-result socket task-processor-response nil)))
+              (let ((encoded (handler-case
+                                 (flexi-streams:with-output-to-sequence (buffer)
+                                   (send-cfasl-result buffer task-processor-response nil))
+                               (error (e)
+                                 (setf (sixth task-processor-response) nil
+                                       (seventh task-processor-response)
+                                       (format nil "The result could not be sent: ~a"
+                                               (remove #\Newline (princ-to-string e))))
+                                 (flexi-streams:with-output-to-sequence (buffer)
+                                   (send-cfasl-result buffer task-processor-response nil))))))
+                (write-sequence encoded socket)
+                (force-output socket))))
           (when (> (get-task-processor-verbosity) 0)
             (push-tpool-background-msg
              (format nil "Dropping api response ~S, socket ~S~% identified by ~A is not available~%"

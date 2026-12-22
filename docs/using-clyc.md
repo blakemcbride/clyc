@@ -179,28 +179,52 @@ shortened. Two things follow:
 - KB content that has not been touched is still read on demand from the dump
   files, so a world needs the dump directory it was loaded from, unchanged.
 
-## The API server
+## The API servers
 
-`tools/clyc.sh --api` starts the text API server on port 3601 (`--api=PORT`
-for another), or call `(start-api-server)` at the prompt. A client sends one
-form and reads one line back: `200` and the printed result, or `500` and an
-error message in quotes.
+`tools/clyc.sh --api` starts both of Cyc's API servers, on Cyc's usual ports:
+the text server on 3601 and the binary (CFASL) server on 3614. `--api=BASE`
+moves them to BASE+1 and BASE+14. From Lisp, `(start-api-server)` and
+`(start-cfasl-server)` do the same.
+
+**Text.** A client sends one form and reads one line back: `200` and the
+printed result, or `500` and an error message in quotes. A connection can
+carry any number of requests.
 
 ```
 $ echo '(length (all-genls #$Dog #$EverythingPSC))' | nc 127.0.0.1 3601
 200 113
 ```
 
-A connection can carry any number of requests. The forms are read in package
-`CLYC`; besides Lisp, the SubL forms `clet`, `csetq`, `cdolist`, `pif`,
-`pwhen`, `cand`, `cor` and a few more are defined.
+**Binary.** This is the protocol of the OpenCyc Java client library
+(`org.opencyc.api.CycAccess`), and the library from the OpenCyc 4.0 release
+works against Clyc unchanged:
 
-The server evaluates whatever it is sent, as the Cyc API does, so anyone who
-can reach the port can run code as you. It therefore listens on 127.0.0.1
-only. `*tcp-server-bind-host*` changes that; do so only on a network you
-trust.
+```java
+CycAccess cyc = new CycAccess("127.0.0.1", 3600);
+cyc.converseList("(new-cyc-query '(#$isa ?X #$GasGiant) #$EverythingPSC)");
+cyc.isa(cyc.getKnownConstantByName("Dog"), cyc.getKnownConstantByName("Collection"));
+```
 
-The binary (CFASL) server that the Java client uses is not working yet.
+`tools/tests/java-api-test.sh` runs twelve such calls (queries, a NART, create,
+assert, kill, an error) and prints the same results against Clyc as against
+the OpenCyc server. Constants, NARTs, assertions and variables are sent in the
+form that server sends them.
+
+Requests are read in package `CLYC`. Besides Lisp, the SubL forms `clet`,
+`csetq`, `cdolist`, `pif`, `pwhen`, `cand`, `cor` and a few more are defined.
+Only the functions the client library calls at connection time and those in
+this guide have been tried; the library's many convenience methods each call
+some Cyc function by name, and one that Clyc lacks comes back as an error.
+
+Two cautions:
+
+- The servers evaluate whatever they are sent, as the Cyc API does, so anyone
+  who can reach a port can run code as you. They therefore listen on
+  127.0.0.1 only. `*tcp-server-bind-host*` changes that; do so only on a
+  network you trust.
+- Each request runs in its own thread, and nothing yet keeps two changes to
+  the KB, or a change and the prompt, from running at once. Make changes from
+  one client at a time.
 
 ## Checking Clyc against the server
 
@@ -248,8 +272,7 @@ answers; Clyc returns 11.
   `(#$and (#$equals ?X #$GasGiant) (#$isa ?Y ?X))`, returns nothing. Arithmetic handles plain numbers, not
   quantities with units.
 - The sentence-valued predicates take an atomic sentence only.
-- The binary API server (for the Java client), the HTML browser and
-  natural-language generation are not working.
+- The HTML browser and natural-language generation are not working.
 - Two rules about forward conclusions were worked out from the server's
   behaviour rather than from source. They are marked ASSUMPTION in
   `larkc-cycl/inference/harness/forward.lisp` and

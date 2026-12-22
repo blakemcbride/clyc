@@ -244,6 +244,11 @@ and permission notice:
 (defun cfasl-output-object-integer-method (object stream)
   (cfasl-output-integer object stream))
 
+;; [Clyc] The port defined the integer writer without attaching it to the
+;; generic function, so no integer could be written.
+(defmethod cfasl-output-object ((object integer) stream)
+  (cfasl-output-integer object stream))
+
 (defun cfasl-output-integer (integer stream)
   (if (cfasl-immediate-fixnump integer)
       (cfasl-output-immediate-fixnum integer stream)
@@ -478,7 +483,12 @@ and permission notice:
 (declare-cfasl-opcode *cfasl-opcode-dotted-list* 17 'cfasl-input-dotted-list)
 
 (defun cfasl-output-dotted-list (object stream)
-  (let ((length (dotted-length object)))
+  ;; [Clyc] The count written is the number of conses, which is what
+  ;; CFASL-INPUT-DOTTED-LIST and the Java client read. DOTTED-LENGTH gave one
+  ;; more, so (a . b) could not be written.
+  (let ((length (loop for cell = object then (cdr cell)
+                      while (consp cell)
+                      count t)))
     (cfasl-raw-write-byte *cfasl-opcode-dotted-list* stream)
     (cfasl-output-integer length stream)
     (let ((cons (cons nil object)))
@@ -654,3 +664,7 @@ and permission notice:
 
 (defun register-cfasl-guid-denoted-type-input-function (cfasl-guid-opcode function)
   (setf (gethash cfasl-guid-opcode *cfasl-guid-denoted-type-input-method-table*) function))
+
+;; [Clyc] Likewise for GUIDs.
+(defmethod cfasl-output-object ((object guid) stream)
+  (cfasl-output-guid object stream))

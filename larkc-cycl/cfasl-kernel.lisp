@@ -118,7 +118,7 @@ Submits the REQUEST form to the task request queue with ID, PRIORITY, REQUESTOR,
                                   (*continue-cerror?* t)
                                   (*standard-output* *null-output*)
                                   (*error-output* *null-output*)
-                                  (*package* (find-package :cyc))))))
+                                  (*package* (find-package :clyc)))))) ; [Clyc] the port's package
     (api-task-processor-request request id priority requestor
                                 (append server-bindings client-bindings)
                                 uuid-string)
