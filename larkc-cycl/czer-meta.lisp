@@ -196,6 +196,29 @@ This could happen for example when SENTENCE is a conjunction.
       (setf missing? t))
     (values (nreverse all-assertions) missing?)))
 
+;; [Clyc] RECONSTRUCTED: stands for three stripped calls in the function below.
+(defun find-all-assertions-with-cnf (cnf any-mt?)
+  "The assertions whose clause is CNF, in every microtheory when ANY-MT? and
+otherwise in the relevant ones."
+  (flet ((find-them ()
+           (if (pos-atomic-cnf-p cnf)
+               (let* ((asent (atomic-cnf-asent cnf))
+                      (pred (atomic-sentence-predicate asent))
+                      (argnum (position-if #'indexed-term-p (atomic-sentence-args asent)))
+                      (candidates (cond (argnum
+                                         (gather-gaf-arg-index (nth argnum (atomic-sentence-args asent))
+                                                               (1+ argnum)
+                                                               (and (fort-p pred) pred)))
+                                        ((fort-p pred) (gather-predicate-extent-index pred)))))
+                 (remove-if-not (lambda (assertion) (equal asent (gaf-formula assertion)))
+                                candidates))
+               (non-null-answer-to-singleton (find-cnf cnf)))))
+    (if any-mt?
+        (let ((*mt* #$EverythingPSC)
+              (*relevant-mt-function* #'relevant-mt-is-everything))
+          (find-them))
+        (find-them))))
+
 (defun find-assertions-from-cnf (cnf blist mt include-genl-mts?)
   "[Cyc] Find assertions from a specific CNF clause."
   (let ((assertions-for-cnf nil))
@@ -210,18 +233,22 @@ This could happen for example when SENTENCE is a conjunction.
     ;; Handle decontextualized literals
     (if (decontextualized-atomic-cnf? cnf)
         (let ((new-assertions
-                ;; missing-larkc 9632 likely calls find-assertions-from-decontextualized-literal
-                (missing-larkc 9632)))
+                ;; [Clyc] stripped (9632): FIND-ASSERTIONS-FROM-DECONTEXTUALIZED-LITERAL.
+                ;; A decontextualized literal is the same wherever it is
+                ;; asserted, so every assertion of it is found.
+                (find-all-assertions-with-cnf cnf t)))
           (setf assertions-for-cnf (nconc assertions-for-cnf new-assertions)))
         ;; Normal case
         (let ((new-assertions
                 (cond
                   ((all-mts-are-relevant?)
-                   ;; missing-larkc 12712 likely finds assertions across all mts
-                   (missing-larkc 12712))
+                   ;; [Clyc] stripped (12712): the assertions in any mt
+                   (find-all-assertions-with-cnf cnf t))
                   (include-genl-mts?
-                   ;; missing-larkc 12714 likely finds assertions in mt and genl-mts
-                   (missing-larkc 12714))
+                   ;; [Clyc] stripped (12714): the assertions in MT and its genl mts
+                   (let ((*mt* mt)
+                         (*relevant-mt-function* #'relevant-mt-is-genl-mt))
+                     (find-all-assertions-with-cnf cnf nil)))
                   (t
                    (non-null-answer-to-singleton (find-assertion cnf mt))))))
           (when new-assertions

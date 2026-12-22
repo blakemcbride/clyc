@@ -222,11 +222,11 @@ If JUSTIFY? is non-nil, then a justification will be returned (if appropriate).
      ;; missing-larkc 31783 — likely unify-term-variable
      (missing-larkc 31783))
     ((fort-p obj1)
-     ;; missing-larkc 31779 — likely unify-fort for fort obj1 against obj2
-     (missing-larkc 31779))
+     ;; [Clyc] stripped (31779): see UNIFY-FORT.
+     (unify-fort obj1 obj2 v-bindings))
     ((fort-p obj2)
-     ;; missing-larkc 31780 — likely unify-fort for fort obj2 against obj1
-     (missing-larkc 31780))
+     ;; [Clyc] stripped (31780)
+     (unify-fort obj2 obj1 v-bindings))
     ((and (consp obj1) (consp obj2))
      (unify-cons obj1 obj2 v-bindings))
     ((and (atom obj1) (atom obj2))
@@ -241,7 +241,9 @@ If JUSTIFY? is non-nil, then a justification will be returned (if appropriate).
     ((variable-bound-p variable v-bindings)
      ;; missing-larkc 31853 — likely variable-binding to get the current binding
      ;; of variable, then recurse with that value
-     (unify-recursive (missing-larkc 31853) object v-bindings))
+     ;; [Clyc] stripped (31853): VARIABLE-LOOKUP, the value VARIABLE is bound to.
+     (unify-recursive (variable-binding-value (get-variable-binding variable v-bindings))
+                      object v-bindings))
     ((and (variable-p object)
           (variable-bound-p object v-bindings))
      (unify-variable object variable v-bindings))
@@ -275,6 +277,15 @@ If JUSTIFY? is non-nil, then a justification will be returned (if appropriate).
     (multiple-value-bind (full-bindings cdr-justification)
         (unify-recursive (rest cons1) (rest cons2) car-bindings)
       (values full-bindings (append car-justification cdr-justification)))))
+
+;; [Clyc] RECONSTRUCTED: stands for two stripped calls in UNIFY-RECURSIVE. A
+;; constant unifies only with itself, which the caller has ruled out by now; a
+;; NART unifies with a formula that its own formula unifies with.
+(defun unify-fort (fort object v-bindings)
+  (cond ((eq fort object) (values v-bindings nil))
+        ((and (nart-p fort) (consp object))
+         (unify-recursive (nart-hl-formula fort) object v-bindings))
+        (t (unify-failure fort object))))
 
 (defun unify-atom (atom1 atom2 v-bindings)
   "[Cyc] Unify atoms ATOM1 and ATOM2 assuming BINDINGS."

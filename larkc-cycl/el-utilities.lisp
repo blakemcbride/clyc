@@ -681,7 +681,11 @@ Example: (maybe-add-sequence-var-to-end NIL (#$different #$Muffet #$Pace)) => (#
 (defun ignore-sequence-vars (formula)
   "[Cyc] e.g. transforms (<pref> ?X ?Y . ?Z) into (<pred> ?X ?Y)."
   (if (sequence-var formula)
-      (missing-larkc 30664)
+      ;; [Clyc] stripped (30664). RECONSTRUCTED from the docstring: the
+      ;; formula without its dotted tail.
+      (let ((copy (copy-list formula)))
+        (setf (cdr (last copy)) nil)
+        copy)
       formula))
 
 (defun term-is-one-of-args? (term formula)

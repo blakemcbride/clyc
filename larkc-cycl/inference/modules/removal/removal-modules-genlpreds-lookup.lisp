@@ -439,14 +439,87 @@ and permission notice:
 ;; (defun removal-genlinverse-pred-index-neg-cost (asent &optional sense) ...) -- active declareFunction, no body
 ;; (defun removal-genlinverse-pred-index-neg-iterator (asent) ...) -- active declareFunction, no body
 ;; (defun removal-genlinverse-pred-index-iterator (asent sense) ...) -- active declareFunction, no body
-;; (defun removal-negationpreds-lookup-completeness (asent) ...) -- active declareFunction, no body
-;; (defun removal-negationpreds-lookup-cost (asent &optional sense) ...) -- active declareFunction, no body
-;; (defun removal-negationpreds-lookup-iterator (asent) ...) -- active declareFunction, no body
-;; (defun removal-negationpreds-gaf-iterator-internal (asent) ...) -- active declareFunction, no body
-;; (defun removal-negationpreds-lookup-supports (asent assertion) ...) -- active declareFunction, no body
-;; (defun removal-negationinverse-lookup-iterator (asent) ...) -- active declareFunction, no body
-;; (defun removal-negationinverse-gaf-iterator-internal (asent) ...) -- active declareFunction, no body
-;; (defun removal-negationinverse-lookup-supports (asent assertion) ...) -- active declareFunction, no body
+;; [Clyc] The bodies of the eight negation functions were stripped. NEW, from
+;; the meaning of the two predicates: (#$negationPreds Q P) says that Q of two
+;; things rules out P of them, and (#$negationInverse Q P) that Q of them
+;; rules out P of them the other way round. So (#$not (P a b)) holds when
+;; some Q is asserted of a and b (or of b and a), where Q is, or is a spec-pred
+;; of, a predicate with such a link to P or to a genl-pred of P.
+
+(defun negation-lookup-predicates (pred meta-pred)
+  "The predicates whose assertion rules out PRED by META-PRED, which is
+#$negationPreds or #$negationInverse."
+  (let ((result nil)
+        (*mt* #$EverythingPSC)
+        (*relevant-mt-function* #'relevant-mt-is-everything))
+    (dolist (genl (adjoin pred (ignore-errors (all-genl-predicates pred))))
+      (dolist (linked (append (ignore-errors (pred-values genl meta-pred 1 2))
+                              (ignore-errors (pred-values genl meta-pred 2 1))))
+        (when (fort-p linked)
+          (dolist (spec (adjoin linked (ignore-errors (all-spec-predicates linked))))
+            (pushnew spec result)))))
+    result))
+
+(defun inference-some-negation-pred-or-inverse? (pred)
+  (and (fort-p pred)
+       (or (negation-lookup-predicates pred #$negationPreds)
+           (negation-lookup-predicates pred #$negationInverse))
+       t))
+
+(defun negation-linked-predicates (pred meta-pred)
+  "The predicates linked by META-PRED to PRED or to a genl-pred of PRED."
+  (let ((result nil)
+        (*mt* #$EverythingPSC)
+        (*relevant-mt-function* #'relevant-mt-is-everything))
+    (dolist (genl (adjoin pred (ignore-errors (all-genl-predicates pred))))
+      (dolist (linked (append (ignore-errors (pred-values genl meta-pred 1 2))
+                              (ignore-errors (pred-values genl meta-pred 2 1))))
+        (when (fort-p linked)
+          (pushnew linked result))))
+    result))
+
+(defun negation-lookup-results (asent meta-pred)
+  "A list of (BINDINGS SUPPORTS), one for each way a predicate that rules
+ASENT out is known to hold of its arguments. Each such predicate is asked as a
+query of its own, so what follows from its spec-preds and inverses counts as
+well as what is asserted."
+  (let* ((inverse? (eq meta-pred #$negationInverse))
+         (args (atomic-sentence-args (if inverse? (symmetric-asent asent) asent)))
+         (results nil))
+    (when (or (not inverse?) (= 2 (length args)))
+      (dolist (pred (negation-linked-predicates (atomic-sentence-predicate asent) meta-pred))
+        (dolist (result (ignore-errors (removal-ask (cons pred args) *mt*)))
+          (destructuring-bind (v-bindings supports) result
+            (push (list v-bindings
+                        (append supports
+                                (list (make-hl-support
+                                       :opaque
+                                       (list meta-pred pred (atomic-sentence-predicate asent))))))
+                  results)))))
+    (nreverse results)))
+
+(defun removal-negationpreds-lookup-completeness (asent)
+  (declare (ignore asent))
+  :incomplete)
+
+(defun removal-negationpreds-lookup-cost (asent &optional sense)
+  (declare (ignore asent sense))
+  *typical-hl-module-check-cost*)
+
+(defun removal-negationpreds-lookup-iterator (asent)
+  (negation-lookup-results asent #$negationPreds))
+
+(defun removal-negationpreds-lookup-supports (asent supports)
+  "The second item of a result is the list of supports already."
+  (declare (ignore asent))
+  supports)
+
+(defun removal-negationinverse-lookup-iterator (asent)
+  (negation-lookup-results asent #$negationInverse))
+
+(defun removal-negationinverse-lookup-supports (asent supports)
+  (declare (ignore asent))
+  supports)
 
 ;; Setup / toplevel forms
 

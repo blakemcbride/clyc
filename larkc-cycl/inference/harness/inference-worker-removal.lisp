@@ -393,8 +393,7 @@ REMOVAL-LINK's unique supporting problem."
          ;; Likely expands reflexive-on checks
          (missing-larkc 32705))
         ((eq func 'removal-tva-check-expand)
-         ;; Likely expands TVA checks
-         (missing-larkc 32696))
+         (removal-tva-check-expand asent sense)) ; [Clyc] was stripped (32696)
         (t
          (possibly-cyc-api-funcall-2 func asent sense))))
 

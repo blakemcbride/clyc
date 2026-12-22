@@ -624,10 +624,10 @@ allow-escape-quote-when-quote-predicate + with-sbhl-resourced-marking-spaces dan
                               ((defns-admit? dep-arg-isa dep-arg))
                               (t
                                (when *noting-at-violations?*
-                                 ;; missing-larkc 11290 likely notes inter-arg-isa violations
-                                 (missing-larkc 11290)
-                                 ;; missing-larkc 11291 likely notes wff-violations
-                                 (missing-larkc 11291))
+                                 ;; missing-larkc 11290 likely notes inter-arg-isa violations -- [Clyc] RECONSTRUCTED below
+                                 (note-at-violation (list :inter-arg-isa reln ind-argnum ind-arg dep-argnum dep-arg))
+                                 ;; missing-larkc 11291 likely notes wff-violations -- [Clyc] RECONSTRUCTED below
+                                 nil)
                                (setf result t)
                                (setf done? (at-finished? result)))))))))))))
           ;; Non-Quote branch
@@ -650,10 +650,10 @@ allow-escape-quote-when-quote-predicate + with-sbhl-resourced-marking-spaces dan
                             ((defns-admit? dep-arg-isa dep-arg))
                             (t
                              (when *noting-at-violations?*
-                               ;; missing-larkc 11292 likely notes inter-arg-isa violations
-                               (missing-larkc 11292)
-                               ;; missing-larkc 11293 likely notes wff-violations
-                               (missing-larkc 11293))
+                               ;; missing-larkc 11292 likely notes inter-arg-isa violations -- [Clyc] RECONSTRUCTED below
+                               (note-at-violation (list :inter-arg-isa reln ind-argnum ind-arg dep-argnum dep-arg))
+                               ;; missing-larkc 11293 likely notes wff-violations -- [Clyc] RECONSTRUCTED below
+                               nil)
                              (setf result t)
                              (setf done? (at-finished? result))))))))))))))
     result))
@@ -701,10 +701,10 @@ allow-escape-quote-when-quote-predicate + with-sbhl-resourced-marking-spaces dan
                                  (setf done? (at-finished? result))))
                               (when module
                                 (when *noting-at-violations?*
-                                  ;; missing-larkc 11294 likely notes inter-arg-not-isa violations
-                                  (missing-larkc 11294)
-                                  ;; missing-larkc 11295 likely notes wff-violations
-                                  (missing-larkc 11295)))))))))))))
+                                  ;; missing-larkc 11294 likely notes inter-arg-not-isa violations -- [Clyc] RECONSTRUCTED below
+                                  (note-at-violation (list :inter-arg-not-isa reln ind-argnum ind-arg dep-argnum dep-arg))
+                                  ;; missing-larkc 11295 likely notes wff-violations -- [Clyc] RECONSTRUCTED below
+                                  nil))))))))))))
           ;; Non-Quote branch
           (let ((already-resourcing-p *resourcing-sbhl-marking-spaces-p*))
             (let* ((*resourced-sbhl-marking-space-limit* (determine-resource-limit already-resourcing-p 10))
@@ -732,10 +732,10 @@ allow-escape-quote-when-quote-predicate + with-sbhl-resourced-marking-spaces dan
                                (setf done? (at-finished? result))))
                             (when module
                               (when *noting-at-violations?*
-                                ;; missing-larkc 11296 likely notes inter-arg-not-isa violations
-                                (missing-larkc 11296)
-                                ;; missing-larkc 11297 likely notes wff-violations
-                                (missing-larkc 11297))))))))))))))
+                                ;; missing-larkc 11296 likely notes inter-arg-not-isa violations -- [Clyc] RECONSTRUCTED below
+                                (note-at-violation (list :inter-arg-not-isa reln ind-argnum ind-arg dep-argnum dep-arg))
+                                ;; missing-larkc 11297 likely notes wff-violations -- [Clyc] RECONSTRUCTED below
+                                nil)))))))))))))
     result))
 
 (defun some-inter-arg-not-isa-constraint-somewhere? (reln)
@@ -779,8 +779,8 @@ allow-escape-quote-when-quote-predicate + with-sbhl-resourced-marking-spaces dan
                           (let ((isa-collections (arg-collections dep-arg :isa *at-arg-type* (mt-info))))
                             (when (any-disjoint-with? isa-collections dep-arg-isa)
                               (when *noting-at-violations?*
-                                ;; missing-larkc 11298 likely notes inter-arg-not-isa-disjoint violations
-                                (missing-larkc 11298))
+                                ;; missing-larkc 11298 likely notes inter-arg-not-isa-disjoint violations -- [Clyc] RECONSTRUCTED below
+                                (note-at-violation (list :inter-arg-not-isa-disjoint reln ind-argnum ind-arg dep-argnum dep-arg)))
                               (setf result t)
                               (setf done? (at-finished? result))))
                           (let ((*wff-violations* nil))
@@ -790,10 +790,10 @@ allow-escape-quote-when-quote-predicate + with-sbhl-resourced-marking-spaces dan
                                       (formula-find-if #'variable-term-wrt-arg-type? dep-arg)))
                                 ((defns-reject? dep-arg-isa dep-arg)
                                  (when *noting-at-violations?*
-                                   ;; missing-larkc 11299 likely notes defn-reject violations
-                                   (missing-larkc 11299)
-                                   ;; missing-larkc 11300 likely notes wff-violations
-                                   (missing-larkc 11300))
+                                   ;; missing-larkc 11299 likely notes defn-reject violations -- [Clyc] RECONSTRUCTED below
+                                   (note-at-violation (list :defn-reject reln ind-argnum ind-arg dep-argnum dep-arg))
+                                   ;; missing-larkc 11300 likely notes wff-violations -- [Clyc] RECONSTRUCTED below
+                                   nil)
                                  (setf result t)
                                  (setf done? (at-finished? result))))))))))))))
           ;; Non-Quote branch
@@ -812,8 +812,8 @@ allow-escape-quote-when-quote-predicate + with-sbhl-resourced-marking-spaces dan
                         (let ((isa-collections (arg-collections dep-arg :isa *at-arg-type* (mt-info))))
                           (when (any-disjoint-with? isa-collections dep-arg-isa)
                             (when *noting-at-violations?*
-                              ;; missing-larkc 11301 likely notes inter-arg-not-isa-disjoint violations
-                              (missing-larkc 11301))
+                              ;; missing-larkc 11301 likely notes inter-arg-not-isa-disjoint violations -- [Clyc] RECONSTRUCTED below
+                              (note-at-violation (list :inter-arg-not-isa-disjoint reln ind-argnum ind-arg dep-argnum dep-arg)))
                             (setf result t)
                             (setf done? (at-finished? result))))
                         (let ((*wff-violations* nil))
@@ -823,10 +823,10 @@ allow-escape-quote-when-quote-predicate + with-sbhl-resourced-marking-spaces dan
                                     (formula-find-if #'variable-term-wrt-arg-type? dep-arg)))
                               ((defns-reject? dep-arg-isa dep-arg)
                                (when *noting-at-violations?*
-                                 ;; missing-larkc 11302 likely notes defn-reject violations
-                                 (missing-larkc 11302)
-                                 ;; missing-larkc 11303 likely notes wff-violations
-                                 (missing-larkc 11303))
+                                 ;; missing-larkc 11302 likely notes defn-reject violations -- [Clyc] RECONSTRUCTED below
+                                 (note-at-violation (list :defn-reject reln ind-argnum ind-arg dep-argnum dep-arg))
+                                 ;; missing-larkc 11303 likely notes wff-violations -- [Clyc] RECONSTRUCTED below
+                                 nil)
                                (setf result t)
                                (setf done? (at-finished? result)))))))))))))
           ))
@@ -865,8 +865,8 @@ allow-escape-quote-when-quote-predicate + with-sbhl-resourced-marking-spaces dan
                         (declare (ignore ind-arg-isa))
                         (when (not (memoized-format-ok? dep-arg-format *at-formula* dep-argnum *mt*))
                           (when *noting-at-violations?*
-                            ;; missing-larkc 11304 likely notes inter-arg-format violations
-                            (missing-larkc 11304))
+                            ;; missing-larkc 11304 likely notes inter-arg-format violations -- [Clyc] RECONSTRUCTED below
+                            (note-at-violation (list :inter-arg-format reln ind-argnum ind-arg dep-argnum dep-arg)))
                           (setf result t)
                           (setf done? (at-finished? result))))))))))
           ;; Non-Quote branch
@@ -883,8 +883,8 @@ allow-escape-quote-when-quote-predicate + with-sbhl-resourced-marking-spaces dan
                       (declare (ignore ind-arg-isa))
                       (when (not (memoized-format-ok? dep-arg-format *at-formula* dep-argnum *mt*))
                         (when *noting-at-violations?*
-                          ;; missing-larkc 11305 likely notes inter-arg-format violations
-                          (missing-larkc 11305))
+                          ;; missing-larkc 11305 likely notes inter-arg-format violations -- [Clyc] RECONSTRUCTED below
+                          (note-at-violation (list :inter-arg-format reln ind-argnum ind-arg dep-argnum dep-arg)))
                         (setf result t)
                         (setf done? (at-finished? result)))))))))))
     result))
@@ -933,8 +933,8 @@ allow-escape-quote-when-quote-predicate + with-sbhl-resourced-marking-spaces dan
                                    (eq argnum2 ind-argnum))
                           (when (equals? dep-arg ind-arg)
                             (when *noting-at-violations?*
-                              ;; missing-larkc 11306 likely notes inter-arg-different violations (Quote branch)
-                              (missing-larkc 11306))
+                              ;; missing-larkc 11306 likely notes inter-arg-different violations (Quote branch) -- [Clyc] RECONSTRUCTED below
+                              (note-at-violation (list :inter-arg-different reln ind-argnum ind-arg dep-argnum dep-arg)))
                             (setf result t)
                             (setf done? (at-finished? result)))))))))))
           ;; Non-Quote branch
@@ -952,8 +952,8 @@ allow-escape-quote-when-quote-predicate + with-sbhl-resourced-marking-spaces dan
                                  (eq argnum2 ind-argnum))
                         (when (equals? dep-arg ind-arg)
                           (when *noting-at-violations?*
-                            ;; missing-larkc 11307 likely notes inter-arg-different violations (non-Quote)
-                            (missing-larkc 11307))
+                            ;; missing-larkc 11307 likely notes inter-arg-different violations (non-Quote) -- [Clyc] RECONSTRUCTED below
+                            (note-at-violation (list :inter-arg-different reln ind-argnum ind-arg dep-argnum dep-arg)))
                           (setf result t)
                           (setf done? (at-finished? result)))))))))))
       result)))

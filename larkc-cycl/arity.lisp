@@ -119,9 +119,15 @@ and permission notice:
 (defun arity-min-int (relation)
   (cond
     ((fort-p relation)
-     ;; [Clyc] The stripped fallback (12071) is dropped: no stored minimum
-     ;; means none.
-     (arity-min-lookup relation))
+     ;; [Clyc] stripped (12071), by its place INITIALIZE-ARITY-MIN-FOR-RELATION.
+     ;; RECONSTRUCTED as for the maximum below: read the value from the KB
+     ;; and record it. A relation with no #$arityMin has none.
+     (or (arity-min-lookup relation)
+         (let ((arity-min (fpred-value-in-any-mt relation #$arityMin)))
+           (when (integerp arity-min)
+             (when (hash-table-p *kb-arity-min-table*)
+               (setf (gethash relation *kb-arity-min-table*) arity-min))
+             arity-min))))
 
     ((reifiable-nat? relation #'cyc-var? *anect-mt*)
      nil))) ; [Clyc] the stripped case (10321), for a function term, gives none
@@ -159,8 +165,13 @@ and permission notice:
 ;; (defun initialize-arity-max-from-assertion (assertion) ...) -- commented declaration, no body
 
 (defun initialize-arity-max-for-relation (relation)
-  (and (fpred-value-in-any-mt relation #$arityMax)
-       (missing-larkc 12068)))
+  ;; [Clyc] stripped (12068): INITIALIZE-ARITY-MAX-FOR-RELATION-GUTS, which by
+  ;; its name records the value. RECONSTRUCTED: record it and return it.
+  (let ((arity-max (fpred-value-in-any-mt relation #$arityMax)))
+    (when (integerp arity-max)
+      (when (hash-table-p *kb-arity-max-table*)
+        (setf (gethash relation *kb-arity-max-table*) arity-max))
+      arity-max)))
 
 ;; (defun initialize-arity-max-for-relation-guts (relation arity-max) ...) -- commented declaration, no body
 ;; (defun maybe-add-arity-max-for-relation (relation arity-max) ...) -- commented declaration, no body

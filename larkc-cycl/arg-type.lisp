@@ -716,7 +716,8 @@ an instance of every applicable arg-type."
             (pushnew assertion *at-predicate-violations* :test #'eql)
             (let ((*at-pred* #$negationPreds))
               (when *at-pred*
-                (missing-larkc 7157)))) ;; likely reports at-violation
+                ;; [Clyc] stripped (7157): the report of the violation.
+                (note-at-violation (list :negation-pred-violation pred negation-pred args)))))
           (push negation-pred violations)
           (when (not *accumulating-at-violations?*)
             (setf done? t)))))

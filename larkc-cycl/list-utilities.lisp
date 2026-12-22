@@ -629,7 +629,11 @@ and permission notice:
 (declaim (inline alist-has-key?))
 (defun alist-has-key? (alist key &optional (test #'eql))
   "[Cyc] Returns whether KEY is a key in the association list ALIST."
-  (member key alist :test test))
+  ;; [Clyc] Was (member key alist), which compares KEY with the pairs and so
+  ;; was never true. One effect: no predicate was taken to have a "somewhere"
+  ;; cache, so a new #$genlPreds assertion did not update it and
+  ;; GENL-PREDICATE? denied the link.
+  (and (assoc key alist :test test) t))
 
 (defun alist-enter (alist key value &optional (test #'eql))
   "[Cyc] Note that VALUE is associated with KEY in ALIST (using TEST for key equality).
@@ -670,7 +674,11 @@ and permission notice:
   (let ((pair (assoc key alist :test test)))
     (if pair
         (rplacd pair (cons value (rest pair)))
-        (setf alist (acons key value alist)))
+        ;; [Clyc] A new key gets a list holding VALUE, as the docstring says.
+        ;; The port stored VALUE itself, so every first entry was a dotted
+        ;; pair where callers expect a list (the arg-type cache failed on any
+        ;; newly declared predicate).
+        (setf alist (acons key (list value) alist)))
     (values alist pair)))
 
 (declaim (inline alist-keys))

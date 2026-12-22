@@ -89,6 +89,8 @@ What works, each checked against the server:
   `#$quotedIsa`.
 - Function terms: a closed one is looked up or, as on the server, given a NART.
 - Rules, with `:max-transformation-depth` 1 or more.
+- Negation of an ordinary predicate: `(#$not (P a b))` holds when a predicate
+  linked to P by `#$negationPreds` or `#$negationInverse` is known of a and b.
 - Transitive and reflexive predicates such as `#$superTaxons` and
   `#$genlFuncs`: the closure from either argument, and a check of two given
   terms.
@@ -346,8 +348,9 @@ one for each side, that run the same steps:
 | `assert-clyc.lisp` | `assert-server.subl` | create, assert, unassert, rules, kill | all 21 lines |
 | `nart-clyc.lisp` | `nart-server.subl` | new function terms | 9 of 10 lines |
 | `hooks-clyc.lisp` | `hooks-server.subl` | predicates that update the taxonomy | all 6 lines |
+| `preds-clyc.lisp` | `preds-server.subl` | new predicates: argument types, arity, transitive, symmetric, spec-pred, inverse, negation, inter-argument types, variable arity, `#$transitiveViaArgInverse`, `#$relationAllInstance` | all 18 lines |
 | `evaluate-queries.txt` | `evaluate-server.txt` | 250 evaluations: numbers, quantities, dates, strings, lists, sets | 246 |
-| `modules-queries.txt` | `modules-server.txt` | 160 queries on predicates about terms, formulas and assertions, transitive predicates and spec-predicate lookups | 158 |
+| `modules-queries.txt` | `modules-server.txt` | 160 queries on predicates about terms, formulas and assertions, transitive predicates and spec-predicate lookups | 157 |
 | `lookup-queries.txt` | `lookup-server.txt` | 181 queries: one asserted fact from each of 92 binary predicates, asked with each argument open | 181 |
 | `rules1-queries.txt` | `rules1-server.txt` | the same 181 with rules, depth 1 | 181 |
 | `rules2-queries.txt` | `rules2-server.txt` | the same 181 with rules, depth 2 | 179 |
@@ -361,9 +364,11 @@ the server again). A file `NAME-props.txt` beside the queries holds the query
 properties for both systems; the rule sets use it for the depth and a time
 limit. The four evaluations that differ are cases where the
 server's answer is nonsense, such as `(#$Radian NaN NaN)` for the arc sine of
-2; Clyc gives no answer for them. The two module queries that differ are
+2; Clyc gives no answer for them. The three module queries that differ are
 `(#$termStrings #$Dog ?S)` and `(#$subsetOf ?X ?Y)`, where the server gives
-nothing and Clyc what is asserted.
+nothing and Clyc what is asserted, and `(#$subsetOf #$GasGiant #$Planet)`,
+which Clyc finds true because `#$genls` is a spec-pred of `#$subsetOf` and the
+server does not.
 
 Run a Clyc file with `tools/run-forms.sh tools/tests/queries-clyc.lisp`, which
 rebuilds, loads the KB and evaluates the file. Run the server side with

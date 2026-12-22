@@ -55,10 +55,26 @@ and permission notice:
 
 ;; Functions in declareFunction order:
 
-;; (defun decache-after-addings (argument assertion) ...) -- active declareFunction, no body
-;; (defun decache-after-removings (argument assertion) ...) -- active declareFunction, no body
-;; (defun decache-rule-after-addings (argument assertion) ...) -- active declareFunction, no body
-;; (defun decache-rule-after-removings (argument assertion) ...) -- active declareFunction, no body
+;; [Clyc] The bodies of the four hooks below were stripped. RECONSTRUCTED from
+;; their names: an #$afterAdding or #$afterRemoving assertion has changed, so
+;; the table that maps a predicate to its hooks is dropped and is built again
+;; when next wanted.
+(defun decache-after-addings (argument assertion)
+  (declare (ignore argument assertion))
+  (setf *gaf-after-addings-hash* nil)
+  nil)
+(defun decache-after-removings (argument assertion)
+  (declare (ignore argument assertion))
+  (setf *gaf-after-removings-hash* nil)
+  nil)
+(defun decache-rule-after-addings (argument assertion)
+  (declare (ignore argument assertion))
+  (clear-rule-after-addings)
+  nil)
+(defun decache-rule-after-removings (argument assertion)
+  (declare (ignore argument assertion))
+  (clear-rule-after-removings)
+  nil)
 
 (defun clear-mt-dependent-caches (argument assertion)
   "[Cyc] possibly clear all mt dependent caches"
@@ -133,10 +149,25 @@ and permission notice:
 ;; (defun remove-transitive-via-arg (argument assertion) ...) -- active declareFunction, no body
 ;; (defun add-transitive-via-arg-inverse (argument assertion) ...) -- active declareFunction, no body
 ;; (defun remove-transitive-via-arg-inverse (argument assertion) ...) -- active declareFunction, no body
-;; (defun clear-cached-tva-checks (argument assertion) ...) -- active declareFunction, no body
-;; (defun clear-cached-some-tva-checks (argument assertion) ...) -- active declareFunction, no body
-;; (defun clear-cached-cva-checks (argument assertion) ...) -- active declareFunction, no body
-;; (defun clear-cached-some-cva-checks (argument assertion) ...) -- active declareFunction, no body
+;; [Clyc] The bodies of the four hooks below were stripped. RECONSTRUCTED from
+;; their names. The only such caches here are the two "is there any
+;; transitive-via assertion for this predicate" tables.
+(defun clear-cached-tva-checks (argument assertion)
+  (declare (ignore argument assertion))
+  (clear-cached-some-tva-for-predicate)
+  nil)
+(defun clear-cached-some-tva-checks (argument assertion)
+  (declare (ignore argument assertion))
+  (clear-cached-some-tva-for-predicate)
+  nil)
+(defun clear-cached-cva-checks (argument assertion)
+  (declare (ignore argument assertion))
+  (clear-cached-some-cva-for-predicate)
+  nil)
+(defun clear-cached-some-cva-checks (argument assertion)
+  (declare (ignore argument assertion))
+  (clear-cached-some-cva-for-predicate)
+  nil)
 ;; (defun skolem-after-removing (argument assertion) ...) -- active declareFunction, no body
 
 (defun add-old-constant-name (argument assertion)
@@ -255,14 +286,42 @@ and permission notice:
       (maybe-remove-arity-for-relation relation v-arity)))
   assertion)
 
-;; (defun add-arity-min (argument assertion) ...) -- active declareFunction, no body
-;; (defun remove-arity-min (argument assertion) ...) -- active declareFunction, no body
-;; (defun add-arity-max (argument assertion) ...) -- active declareFunction, no body
-;; (defun remove-arity-max (argument assertion) ...) -- active declareFunction, no body
-;; (defun inter-arg-isa-after-adding (argument assertion) ...) -- active declareFunction, no body
-;; (defun inter-arg-isa-after-removing (argument assertion) ...) -- active declareFunction, no body
-;; (defun inter-arg-format-after-adding (argument assertion) ...) -- active declareFunction, no body
-;; (defun inter-arg-format-after-removing (argument assertion) ...) -- active declareFunction, no body
+;; [Clyc] The bodies of the eight hooks below were stripped. RECONSTRUCTED from
+;; their names and from ADD-ARITY above. The arity tables are refilled from
+;; the KB when next asked (see arity.lisp), so a change only has to drop the
+;; stale entry. The inter-argument caches record which relations have such a
+;; constraint at all; a relation is added when one is asserted and is left in
+;; when one is removed, which costs a wasted check and no wrong answer.
+(defun add-arity-min (argument assertion)
+  (declare (ignore argument))
+  (when (hash-table-p *kb-arity-min-table*)
+    (remhash (gaf-arg1 assertion) *kb-arity-min-table*))
+  assertion)
+(defun remove-arity-min (argument assertion)
+  (add-arity-min argument assertion))
+(defun add-arity-max (argument assertion)
+  (declare (ignore argument))
+  (when (hash-table-p *kb-arity-max-table*)
+    (remhash (gaf-arg1 assertion) *kb-arity-max-table*))
+  assertion)
+(defun remove-arity-max (argument assertion)
+  (add-arity-max argument assertion))
+(defun inter-arg-isa-after-adding (argument assertion)
+  (declare (ignore argument))
+  (when (inter-arg-isa-cache-initialized?)
+    (some-inter-arg-isa-assertion-somewhere-cache-add-int (gaf-arg1 assertion)))
+  assertion)
+(defun inter-arg-isa-after-removing (argument assertion)
+  (declare (ignore argument))
+  assertion)
+(defun inter-arg-format-after-adding (argument assertion)
+  (declare (ignore argument))
+  (when (inter-arg-format-cache-initialized?)
+    (set-add (gaf-arg1 assertion) *some-inter-arg-format-assertion-somewhere-cache*))
+  assertion)
+(defun inter-arg-format-after-removing (argument assertion)
+  (declare (ignore argument))
+  assertion)
 ;; (defun add-to-contraction-ht (argument assertion) ...) -- active declareFunction, no body
 ;; (defun remove-from-contraction-ht (argument assertion) ...) -- active declareFunction, no body
 ;; (defun add-gen-template-expansion (argument assertion) ...) -- active declareFunction, no body
