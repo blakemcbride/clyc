@@ -160,7 +160,7 @@ shape the KB already has; when another part binds it, as `?Y` above, each
 binding gives the term whether the KB has it or not, and no new term is
 stored. `:new-terms-allowed? nil` in the query properties limits the answers
 to terms the KB already has. A rule may have such a term too.
-`answers-test.sh fnvar` compares 36 of these with the server: 31 the same. Two such literals that could each bind the other's variable wait for each other and give nothing, as on the server.
+`answers-test.sh fnvar` compares 36 of these with the server: 32 the same. Two such literals that could each bind the other's variable wait for each other and give nothing, as on the server.
 A `#$termOfUnit` sentence asked alone with a variable in its formula gives
 the odd answer the server gives (the formula back, variable and all).
 
@@ -468,7 +468,8 @@ answers differ from `NAME-server.txt`.
 | Name | What it covers | Same as the server |
 | --- | --- | --- |
 | `basic` | 95 queries: literals, conjunctions, negation, disjunction, arithmetic, meta-sentences, function terms | 93 |
-| `fnvar` | 36 queries with a variable inside a function term | 31 |
+| `fnvar` | 36 queries with a variable inside a function term | 32 |
+| `equals` | 34 questions with `#$equals` and `#$different`, most about terms a `#$rewriteOf` assertion makes equal | 33 |
 | `forall` | 28 universal and conditional sentences, answered by supposing | 22 |
 | `ruleq` | 6 queries with rules, depth 1 | 5 |
 | `typing` | 24 questions on whether a number, string, list, quantity or date is an instance of a collection | 24 |
@@ -680,7 +681,11 @@ that were set aside as well and starts from the other literal.
   154 after-adding functions and the other evaluation functions, are not; they
   serve natural language, external data sources and caches. An undefined one is
   skipped silently.
-- `#$equals` works by unification only.
+- `#$equals` holds between a term and itself and between the two terms of
+  a `#$rewriteOf` assertion (`#$CatholicismMt` and
+  `(#$MtOfBeliefSystemFn #$Catholicism)`), as on the server. Other equalities
+  are not derived, and the facts of one such term are not carried over to
+  the other.
 - Quantities in different units do not combine, and there are no weeks in
   date arithmetic; both as on the server.
 - The sentence-valued predicates take an atomic sentence only.

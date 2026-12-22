@@ -83,6 +83,35 @@ and permission notice:
 ;; (defun any-direct-rewrite-of? (fort1 fort2 &optional mt) ...) -- active declareFunction, no body
 ;; (defun simplest-forts-wrt-rewrite (fort &optional mt) ...) -- active declareFunction, no body
 
+;; [Clyc] NEW, in place of the bodiless ALL-EQUALS and DIRECT-REWRITE-OF?. The
+;; OpenCyc 4.0 server takes the two terms of a (#$rewriteOf A B) assertion to
+;; be equal: (#$equals #$CatholicismMt ?X) gives both #$CatholicismMt and
+;; (#$MtOfBeliefSystemFn #$Catholicism), and #$different of the two is false.
+;; An asserted (#$equals A B) is not used that way there.
+(defun rewrite-equal-terms (v-term)
+  "[Clyc] The other terms that #$rewriteOf assertions, in any microtheory, make
+equal to V-TERM; function terms are given as formulas."
+  (let ((start (if (consp v-term) (or (find-nart v-term) v-term) v-term)))
+    (when (fort-p start)
+      (let ((seen (list start))
+            (queue (list start))
+            (*mt* #$EverythingPSC)
+            (*relevant-mt-function* #'relevant-mt-is-everything))
+        (loop while queue
+              do (let ((fort (pop queue)))
+                   (dolist (pair '((1 . 2) (2 . 1)))
+                     (dolist (assertion (gather-gaf-arg-index fort (car pair) #$rewriteOf))
+                       (when (and (valid-assertion assertion)
+                                  (eq :true (assertion-truth assertion)))
+                         (let ((other (gaf-arg assertion (cdr pair))))
+                           (unless (member other seen :test #'equal)
+                             (push other seen)
+                             (when (fort-p other) (push other queue)))))))))
+        (mapcar #'nart-expand (remove start seen))))))
+
+(defun rewrite-equal? (term1 term2)
+  (and (member (nart-expand term2) (rewrite-equal-terms term1) :test #'equal) t))
+
 (defun different? (objects &optional unknown-value)
   (let ((result t)
         (failure? nil))
@@ -105,6 +134,7 @@ and permission notice:
 (defun different?-binary (obj1 obj2 &optional unknown-value)
   (cond
     ((term-unify obj1 obj2) nil)
+    ((rewrite-equal? obj1 obj2) nil) ; [Clyc] see REWRITE-EQUAL-TERMS
     ((and (subl-strict-atomic-term-p obj1)
           (subl-strict-atomic-term-p obj2))
      t)
@@ -144,6 +174,7 @@ and permission notice:
 (defun why-different-binary (obj1 obj2)
   (cond
     ((term-unify obj1 obj2) nil)
+    ((rewrite-equal? obj1 obj2) nil) ; [Clyc] see REWRITE-EQUAL-TERMS
     ((and (subl-strict-atomic-term-p obj1)
           (subl-strict-atomic-term-p obj2))
      (let ((support (make-hl-support :opaque (make-binary-formula #$different obj1 obj2))))

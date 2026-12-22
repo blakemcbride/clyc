@@ -58,7 +58,18 @@ and permission notice:
       (when v-bindings
         (removal-add-node (make-hl-support :equality (subst-bindings v-bindings asent))
                           v-bindings
-                          unify-justification))))
+                          unify-justification)))
+    ;; terms a #$rewriteOf assertion makes equal to the closed side
+    (flet ((try (closed other)
+             (dolist (equal-term (rewrite-equal-terms closed))
+               (multiple-value-bind (v-bindings unify-justification)
+                   (term-unify other equal-term t t)
+                 (when v-bindings
+                   (removal-add-node (make-hl-support :equality (subst-bindings v-bindings asent))
+                                     v-bindings
+                                     unify-justification))))))
+      (cond ((fully-bound-p arg1) (try arg1 arg2))
+            ((fully-bound-p arg2) (try arg2 arg1)))))
   nil)
 
 (toplevel
@@ -82,7 +93,8 @@ and permission notice:
   (declare (ignore sense))
   (let ((arg1 (atomic-sentence-arg1 asent))
         (arg2 (atomic-sentence-arg2 asent)))
-    (unless (term-unify arg1 arg2 t t)
+    (unless (or (term-unify arg1 arg2 t t)
+                (rewrite-equal? arg1 arg2))
       (removal-add-node (make-hl-support :equality (make-negation asent)))))
   nil)
 
