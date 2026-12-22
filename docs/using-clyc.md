@@ -146,6 +146,23 @@ What works, each checked against the server:
   `(#$knownSentence (#$not (#$isa #$PlanetMars #$Dog)))`,
   `(#$ist ?MT (#$and (#$isa ?X #$Planet) (#$isa ?X #$Individual)))`. A
   compound sentence is asked as a query of its own.
+- Time. Twenty-one relations between two intervals are worked out from the
+  calendar when both are given: `#$temporallySubsumes`,
+  `#$temporallyIntersects`, `#$temporallyDisjoint`, `#$startsAfterEndingOf`,
+  `#$startsAfterStartingOf`, `#$endsAfterEndingOf`, `#$endsAfterStartingOf`,
+  `#$startsDuring`, `#$endsDuring`, `#$contiguousAfter`,
+  `#$temporallyCoterminal`, `#$temporallyCooriginating`,
+  `#$temporallyStartedBy`, `#$temporallyFinishedBy`, `#$cotemporal`,
+  `#$overlapsStart`, `#$startingDate`, `#$endingDate` and the three
+  `#$temporalBounds...` predicates. An interval may be a date of any
+  precision (`(#$YearFn 2004)` down to a second), `(#$DecadeFn 200)`,
+  `(#$CenturyFn 21)`, `(#$QuarterFn 1 (#$YearFn 2004))`,
+  `(#$TimeIntervalInclusiveFn A B)`, `(#$TimeIntervalBetweenFn A B)`,
+  `(#$IntervalStartedByFn A)`, `(#$IntervalEndedByFn A)` or
+  `#$Always-TimeInterval`. The negation is worked out too:
+  `(#$not (#$temporallySubsumes (#$MonthFn #$March (#$YearFn 2004))
+  (#$YearFn 2004)))` is true. With an argument open there is no answer
+  unless something else in the question supplies the interval.
 - Sets and predicates given by a condition. `(#$elementOf ?X (#$TheSetOf ?Y
   <sentence>))` gives what meets the sentence, a closed `#$elementOf` checks
   one thing, `(#$not (#$elementOf ...))` works for both kinds of set, and
@@ -572,7 +589,9 @@ answers differ from `NAME-server.txt`.
 | `fnvar` | 36 queries with a variable inside a function term | 32 |
 | `equals` | 34 questions with `#$equals` and `#$different`, most about terms a `#$rewriteOf` assertion makes equal | 33 |
 | `negisa` | 30 negated `#$isa` questions about numbers, strings and lists | 29 |
-| `reflexive` | 36 questions about reflexive predicates, with one, both or no arguments given | 31 |
+| `reflexive` | 36 questions about reflexive predicates, with one, both or no arguments given | 32 |
+| `timepreds` | 175 questions: 25 time relations between pairs of calendar dates | 175 |
+| `timepreds2` | 33 more: negated time relations, decades, centuries, quarters, intervals made from two dates or open at one end, joins | 33 |
 | `setfns` | 44 questions with sets and predicates given by a condition: `#$elementOf` with `#$TheSet` and `#$TheSetOf`, `#$Kappa`, `#$Lambda`, the collection functions, `#$extentCardinality`, `#$subsetOf` | 43 |
 | `disjoint` | 24 questions with `#$disjointWith`: one argument open, both given, negated, in a conjunction | 24 |
 | `sentarg` | 44 questions with a compound sentence under `#$ist`, `#$knownSentence`, `#$unknownSentence` and `#$consistent`, and counting quantifiers | 42 |

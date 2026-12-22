@@ -502,3 +502,56 @@ before (-1) the one INTERVAL is or lies in."
   (date-nth-interval-of-type n interval type -1))
 (define-date-function cyc-el-nth-metrically-preceding-time-interval-of-type (n interval type)
   (date-nth-interval-of-type n interval type -1))
+
+;;; [Clyc] Time intervals as pairs of seconds, for the predicates that compare
+;;; two intervals (the module is in removal-modules-clyc-core.lisp). NEW.
+
+(defparameter *time-interval-infinity* (expt 10 30))
+
+(defun time-interval-bounds (term)
+  "The first second of the interval TERM and the first second after it, or
+NIL when TERM is not an interval whose place on the calendar is known: a
+date, a decade, century or quarter, an interval made from two of these, one
+open at an end, or #$Always-TimeInterval."
+  (let ((term (nart-expand term)))
+    (flet ((year-span (first-year last-year)
+             (values (date-seconds (list first-year)) (date-end-seconds (list last-year)))))
+      (cond ((eq term #$Always-TimeInterval)
+             (values (- *time-interval-infinity*) *time-interval-infinity*))
+            ((not (and (consp term) (proper-list-p term)))
+             nil)
+            ((and (eq (first term) #$DecadeFn) (= 2 (length term)) (integerp (second term)))
+             (year-span (* 10 (second term)) (+ 9 (* 10 (second term)))))
+            ((and (eq (first term) #$CenturyFn) (= 2 (length term)) (integerp (second term)))
+             (year-span (1+ (* 100 (1- (second term)))) (* 100 (second term))))
+            ((and (eq (first term) #$QuarterFn) (= 3 (length term))
+                  (member (second term) '(1 2 3 4)))
+             (let ((year (catch :unevaluatable (parse-date (third term)))))
+               (when (and (consp year) (= 1 (length year)))
+                 (values (date-seconds (list (first year) (- (* 3 (second term)) 2)))
+                         (date-end-seconds (list (first year) (* 3 (second term))))))))
+            ((and (eq (first term) #$TimeIntervalInclusiveFn) (= 3 (length term)))
+             (multiple-value-bind (start-1 end-1) (time-interval-bounds (second term))
+               (declare (ignore end-1))
+               (multiple-value-bind (start-2 end-2) (time-interval-bounds (third term))
+                 (declare (ignore start-2))
+                 (when (and start-1 end-2 (< start-1 end-2))
+                   (values start-1 end-2)))))
+            ((and (eq (first term) #$TimeIntervalBetweenFn) (= 3 (length term)))
+             (multiple-value-bind (start-1 end-1) (time-interval-bounds (second term))
+               (declare (ignore start-1))
+               (multiple-value-bind (start-2 end-2) (time-interval-bounds (third term))
+                 (declare (ignore end-2))
+                 (when (and end-1 start-2 (< end-1 start-2))
+                   (values end-1 start-2)))))
+            ((and (eq (first term) #$IntervalStartedByFn) (= 2 (length term)))
+             (let ((start (time-interval-bounds (second term))))
+               (when start (values start *time-interval-infinity*))))
+            ((and (eq (first term) #$IntervalEndedByFn) (= 2 (length term)))
+             (multiple-value-bind (start end) (time-interval-bounds (second term))
+               (declare (ignore start))
+               (when end (values (- *time-interval-infinity*) end))))
+            (t
+             (let ((date (catch :unevaluatable (parse-date term))))
+               (when (consp date)
+                 (values (date-seconds date) (date-end-seconds date)))))))))

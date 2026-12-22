@@ -322,6 +322,109 @@ no answers from lookup"
     (removal-add-node (make-hl-support :opaque (list #$not asent))))
   nil)
 
+;;; Two intervals of time compared. NEW, from the server's answers
+;;; (answers-test.sh timepreds, timepreds2): when both arguments are intervals
+;;; whose place on the calendar is known (TIME-INTERVAL-BOUNDS in
+;;; date-defns-clyc.lisp) the relation is worked out, and so is its negation.
+;;; An open argument gets no answers, as on the server. S1 E1 and S2 E2 are
+;;; the first second of each interval and the first second after it.
+
+(defun time-interval-relations ()
+  (list (cons #$temporallySubsumes (lambda (s1 e1 s2 e2) (and (<= s1 s2) (<= e2 e1))))
+        (cons #$startsAfterEndingOf (lambda (s1 e1 s2 e2) (declare (ignore e1 s2)) (>= s1 e2)))
+        (cons #$endsAfterEndingOf (lambda (s1 e1 s2 e2) (declare (ignore s1 s2)) (> e1 e2)))
+        (cons #$startsAfterStartingOf (lambda (s1 e1 s2 e2) (declare (ignore e1 e2)) (> s1 s2)))
+        (cons #$endsAfterStartingOf (lambda (s1 e1 s2 e2) (declare (ignore s1 e2)) (> e1 s2)))
+        (cons #$startsDuring (lambda (s1 e1 s2 e2) (declare (ignore e1)) (< s2 s1 e2)))
+        (cons #$endsDuring (lambda (s1 e1 s2 e2) (declare (ignore s1)) (< s2 e1 e2)))
+        (cons #$temporallyIntersects (lambda (s1 e1 s2 e2) (and (< s1 e2) (< s2 e1))))
+        (cons #$temporalBoundsIntersect (lambda (s1 e1 s2 e2) (and (< s1 e2) (< s2 e1))))
+        (cons #$temporallyDisjoint (lambda (s1 e1 s2 e2) (not (and (< s1 e2) (< s2 e1)))))
+        (cons #$temporalBoundsContain (lambda (s1 e1 s2 e2) (and (< s1 s2) (< e2 e1))))
+        (cons #$temporalBoundsIdentical (lambda (s1 e1 s2 e2) (and (= s1 s2) (= e1 e2))))
+        (cons #$cotemporal (lambda (s1 e1 s2 e2) (and (= s1 s2) (= e1 e2))))
+        (cons #$contiguousAfter (lambda (s1 e1 s2 e2) (declare (ignore e1 s2)) (= s1 e2)))
+        (cons #$temporallyCoterminal (lambda (s1 e1 s2 e2) (declare (ignore s1 s2)) (= e1 e2)))
+        (cons #$temporallyCooriginating (lambda (s1 e1 s2 e2) (declare (ignore e1 e2)) (= s1 s2)))
+        (cons #$temporallyFinishedBy (lambda (s1 e1 s2 e2) (and (= e1 e2) (< s1 s2))))
+        (cons #$temporallyStartedBy (lambda (s1 e1 s2 e2) (and (= s1 s2) (< e2 e1))))
+        (cons #$startingDate (lambda (s1 e1 s2 e2) (declare (ignore e1)) (and (<= s2 s1) (< s1 e2))))
+        (cons #$endingDate (lambda (s1 e1 s2 e2) (declare (ignore s1)) (and (< s2 e1) (<= e1 e2))))
+        (cons #$overlapsStart (lambda (s1 e1 s2 e2) (and (< s1 s2) (< s2 e1) (< e1 e2))))))
+
+(defvar *time-interval-relation-table* nil)
+
+(defun time-interval-relation-holds (asent)
+  "T or NIL as the relation of ASENT holds of its two intervals, and a second
+value T when that could be worked out."
+  (unless *time-interval-relation-table*
+    (setf *time-interval-relation-table* (time-interval-relations)))
+  (let ((test (cdr (assoc (atomic-sentence-predicate asent) *time-interval-relation-table*))))
+    (when (and test (= 2 (length (atomic-sentence-args asent))))
+      (multiple-value-bind (s1 e1) (ignore-errors (time-interval-bounds (atomic-sentence-arg1 asent)))
+        (multiple-value-bind (s2 e2) (ignore-errors (time-interval-bounds (atomic-sentence-arg2 asent)))
+          (if (and s1 e1 s2 e2)
+              (values (and (funcall test s1 e1 s2 e2) t) t)
+              (values nil nil)))))))
+
+(defun time-interval-relation-delay-preference (asent bindable-vars strategic-context)
+  (declare (ignore asent bindable-vars strategic-context))
+  :grossly-dispreferred)
+
+(defun removal-time-interval-relation-required (asent &optional sense)
+  (declare (ignore sense))
+  (and (fully-bound-p asent)
+       (nth-value 1 (time-interval-relation-holds asent))))
+
+(defun removal-time-interval-relation-pos-expand (asent &optional sense)
+  (declare (ignore sense))
+  (multiple-value-bind (holds? known?) (time-interval-relation-holds asent)
+    (when (and known? holds?)
+      (removal-add-node (make-hl-support :opaque asent))))
+  nil)
+
+(defun removal-time-interval-relation-neg-expand (asent &optional sense)
+  (declare (ignore sense))
+  (multiple-value-bind (holds? known?) (time-interval-relation-holds asent)
+    (when (and known? (not holds?))
+      (removal-add-node (make-hl-support :opaque (list #$not asent)))))
+  nil)
+
+(toplevel
+  (dolist (pair (time-interval-relations))
+    (let ((predicate (car pair)))
+      (inference-removal-module
+       (intern (format nil "REMOVAL-TIME-INTERVAL-~a-POS" (string-upcase (constant-name predicate))) :keyword)
+       (list :sense :pos :predicate predicate
+             :required-pattern (list predicate :fully-bound :fully-bound)
+             :required 'removal-time-interval-relation-required
+             :cost-expression '*clyc-core-module-cost*
+             :completeness :complete
+             :expand 'removal-time-interval-relation-pos-expand
+             :documentation "(<time relation> <interval> <interval>), by the calendar"
+             :example "(#$temporallySubsumes (#$YearFn 2004) (#$MonthFn #$March (#$YearFn 2004)))"))
+      (inference-removal-module
+       (intern (format nil "REMOVAL-TIME-INTERVAL-~a-NEG" (string-upcase (constant-name predicate))) :keyword)
+       (list :sense :neg :predicate predicate
+             :required-pattern (list predicate :fully-bound :fully-bound)
+             :required 'removal-time-interval-relation-required
+             :cost-expression '*clyc-core-module-cost*
+             :completeness :complete
+             :expand 'removal-time-interval-relation-neg-expand
+             :documentation "(#$not (<time relation> <interval> <interval>)), by the calendar"
+             :example "(#$not (#$temporallySubsumes (#$MonthFn #$March (#$YearFn 2004)) (#$YearFn 2004)))"))
+      ;; With an argument open there is nothing to work out, so in a
+      ;; conjunction the literal should wait for another to bind it. Without
+      ;; this the planner tried it first whenever the other literal looked
+      ;; dearer, found nothing by lookup and gave up on the conjunction.
+      (inference-preference-module
+       (intern (format nil "TIME-INTERVAL-~a-DELAY-POS" (string-upcase (constant-name predicate))) :keyword)
+       (list :sense :pos :predicate predicate
+             :required-pattern (list :or
+                                     (list predicate :not-fully-bound :anything)
+                                     (list predicate :anything :not-fully-bound))
+             :preference 'time-interval-relation-delay-preference)))))
+
 ;;; Sentence-valued predicates. The sentence argument is asked as a query of
 ;;; its own. Only an atomic sentence is handled, through REMOVAL-ASK.
 

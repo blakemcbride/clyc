@@ -55,7 +55,13 @@ and permission notice:
     (let ((arg1 (atomic-sentence-arg1 asent))
           (arg2 (atomic-sentence-arg2 asent)))
       (multiple-value-bind (v-bindings justification)
-          (term-unify arg1 arg2 t t)
+          ;; [Clyc] Only when the given argument is a constant or NART: the
+          ;; server answers (#$ableToAffect #$PlanetMars ?X) with
+          ;; #$PlanetMars and gives nothing for (#$temporallySubsumes
+          ;; (#$YearFn 2004) ?X) or (#$greaterThanOrEqualTo 3 ?X). Without
+          ;; this the planner took the one answer for a join and stopped.
+          (and (or (fort-p arg1) (fort-p arg2))
+               (term-unify arg1 arg2 t t))
         (when v-bindings
           (let ((formula (subst-bindings v-bindings asent)))
             (removal-add-node (make-hl-support :reflexive formula)
