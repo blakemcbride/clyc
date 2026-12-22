@@ -253,6 +253,12 @@ returns and that unify with the literal."
   "(#$assertedSentence (#$isa #$PlanetMars ?X))"
   (asent)
   (let ((sentence (formula-arg asent 1)))
+    ;; The canonicalizer reifies the second argument of a closed #$termOfUnit
+    ;; sentence too; the stored fact has the formula there.
+    (when (and (consp sentence) (eq (first sentence) #$termOfUnit)
+               (nart-p (third sentence)))
+      (setf sentence (list (first sentence) (second sentence)
+                           (nart-hl-formula (third sentence)))))
     (when (el-formula-p sentence)
       (mapcar (lambda (assertion) (list (gaf-formula assertion)))
               (asserted-gafs-matching sentence)))))

@@ -49,6 +49,12 @@ and permission notice:
         (arg2 (atomic-sentence-arg2 asent)))
     (multiple-value-bind (v-bindings unify-justification)
         (term-unify arg1 arg2 t t)
+      ;; a NART and its own formula written out are the same term
+      (unless v-bindings
+        (let ((e1 (nart-expand arg1)) (e2 (nart-expand arg2)))
+          (unless (and (equal e1 arg1) (equal e2 arg2))
+            (multiple-value-setq (v-bindings unify-justification)
+              (term-unify e1 e2 t t)))))
       (when v-bindings
         (removal-add-node (make-hl-support :equality (subst-bindings v-bindings asent))
                           v-bindings

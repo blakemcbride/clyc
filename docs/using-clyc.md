@@ -545,6 +545,14 @@ backward inference does not use), 3 reach code that is still missing, and
 for 116 no case was found (four of those have `#$termOfUnit` antecedents
 that wait for each other, which the server cannot ask either).
 
+`tools/tests/logic-sweep.sh` takes 300 stored facts and asks each inside
+thirteen logical forms (negated, doubly negated, under `#$thereExists`, in
+an `#$and` and an `#$or`, under `#$knownSentence`, `#$unknownSentence`,
+`#$assertedSentence` and `#$ist`, and joined with `#$equals` and
+`#$different`). 3,892 of the 3,900 questions give the answer they must; six
+of the others are about `#$termOfUnit` facts and two come from a
+contradiction in the KB itself.
+
 `tools/tests/fnrules.sh` asserts two rules with a function term that has a
 variable in it and asks them closed, open and chained.
 
