@@ -571,6 +571,7 @@ and permission notice:
                                      (:file "api-functions-clyc")
                                      (:file "api-functions2-clyc")
                                      (:file "api-functions3-clyc")
+                                     (:file "api-functions4-clyc")
                                      ;; [Clyc] new file: English for terms and sentences
                                      (:file "paraphrase")
                                      ;; [Clyc] new file: the KB browser over HTTP

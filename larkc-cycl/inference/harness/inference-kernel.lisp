@@ -288,7 +288,22 @@ canonicalized DNF as input.
 (defun extract-problem-store-properties-from-query-static-properties (query-static-properties)
   (filter-plist query-static-properties #'problem-store-property-p))
 
-;; (defun continue-inference (inference &optional query-properties) ...) -- active declareFunction, no body
+;; [Clyc] declared with no body. RECONSTRUCTED after NEW-CYC-QUERY, which
+;; passes the same two property lists.
+(defun continue-inference (inference &optional query-properties)
+  "Run a suspended continuable INFERENCE further, under QUERY-PROPERTIES
+(:max-number, :max-time and the other dynamic ones). Returns the new answers,
+the reason it stopped, the inference and the metrics."
+  ;; Whether it can be continued again is itself one of the properties set on
+  ;; each run, so it stays on unless the caller turns it off.
+  (let ((dynamic-properties (extract-query-dynamic-properties
+                             (if (eq (getf query-properties :continuable? :unset) :unset)
+                                 (list* :continuable? t query-properties)
+                                 query-properties))))
+    (if (continuable-inference-p inference)
+        (continue-inference-int inference dynamic-properties dynamic-properties)
+        ;; nothing more to be had: no answers, and why it stopped
+        (values nil (inference-suspend-status inference) inference nil))))
 
 (defun continue-inference-int (inference input-dynamic-properties overridden-dynamic-properties)
   (inference-update-properties inference input-dynamic-properties overridden-dynamic-properties)

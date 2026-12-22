@@ -317,6 +317,14 @@ more than one link, the support for the transitivity of #$genls."
 (defun pred-values-in-any-mt (term pred &optional (index-arg 1) (gather-arg 2) (truth :true))
   (with-every-mt-relevant (pred-values term pred index-arg gather-arg truth)))
 
+(defvar *last-cyc-query-inference* nil
+  "The inference of the most recent continuable query made with CYC-QUERY.")
+
 (defun cyc-query (sentence &optional mt properties)
-  "The answers to SENTENCE in MT, as NEW-CYC-QUERY gives them."
-  (new-cyc-query sentence mt properties))
+  "The answers to SENTENCE in MT, as NEW-CYC-QUERY gives them. A continuable
+query is remembered, for CYC-CONTINUE-QUERY."
+  (multiple-value-bind (answers halt-reason inference metrics)
+      (new-cyc-query sentence mt properties)
+    (when (inference-p inference)
+      (setf *last-cyc-query-inference* inference))
+    (values answers halt-reason inference metrics)))

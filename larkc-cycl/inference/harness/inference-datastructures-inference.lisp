@@ -160,8 +160,8 @@ and permission notice:
         (if (eq :suspended status)
             (when (inference-continuable? object)
               (let ((suspend-status (inference-suspend-status object)))
-                ;; Likely checks continuable-inference-suspend-status-p
-                (missing-larkc 36495)))
+                ;; [Clyc] was (missing-larkc 36495)
+                (continuable-inference-suspend-status-p suspend-status)))
             t)))))
 
 ;; (defun exhausted-inference-p (object) ...) -- active declareFunction, no body
@@ -1114,7 +1114,11 @@ and permission notice:
 (defun inference-answer-count (inference)
   (id-index-count (inference-answer-id-index inference)))
 
-;; (defun inference-new-answer-count (inference) ...) -- active declareFunction, no body
+;; [Clyc] declared with no body. RECONSTRUCTED from the two ids it lies between.
+(defun inference-new-answer-count (inference)
+  "The number of answers found since INFERENCE was last started or continued."
+  (- (inference-next-new-answer-id inference)
+     (inference-new-answer-id-start inference)))
 ;; (defun inference-new-justification-count (inference) ...) -- active declareFunction, no body
 ;; (defun inference-new-result-count (inference) ...) -- active declareFunction, no body
 

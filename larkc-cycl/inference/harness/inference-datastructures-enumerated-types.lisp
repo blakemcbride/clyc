@@ -773,7 +773,9 @@ and permission notice:
   (or (eq status :suspended)
       (eq status :tautology)))
 
-;; (defun continuable-inference-suspend-status-p (object) ...) -- active declareFunction, no body
+;; [Clyc] declared with no body. RECONSTRUCTED from the list it tests.
+(defun continuable-inference-suspend-status-p (object)
+  (member-eq? object *continuable-inference-suspend-statuses*))
 ;; (defun exhausted-inference-suspend-status-p (object) ...) -- active declareFunction, no body
 ;; (defun inference-error-suspend-status-p (object) ...) -- active declareFunction, no body
 

@@ -976,6 +976,22 @@ to JOIN-ORDERED-LINK."
 ;; (defun join-ordered-link-no-good-case-1? (jo-link strategic-context residual-transformation-allowed?) ...) -- active declareFunction, no body
 ;; (defun join-ordered-link-no-good-case-2? (jo-link strategic-context residual-transformation-allowed?) ...) -- active declareFunction, no body
 
+;; [Clyc] The four calls below that were (missing-larkc 36373) to 36376 all
+;; asked for this list. RECONSTRUCTED from the docstrings of their callers.
+(defun join-ordered-link-non-focal-vars-bound-by-focal (join-ordered-link)
+  "The variables of the non-focal problem, in its own naming, that the focal
+problem also has and so binds first."
+  (when (join-ordered-link-has-non-focal-mapped-problem? join-ordered-link)
+    (let ((focal-map (mapped-problem-variable-map
+                      (join-ordered-link-focal-mapped-problem join-ordered-link)))
+          (non-focal-map (mapped-problem-variable-map
+                          (join-ordered-link-non-focal-mapped-problem join-ordered-link)))
+          (result nil))
+      (dolist (pair non-focal-map)
+        (when (rassoc (cdr pair) focal-map)
+          (push (car pair) result)))
+      (nreverse result))))
+
 (defun join-ordered-link-with-non-focal-unbound-predicate? (join-ordered-link)
   "[Cyc] Return booleanp; whether JOIN-ORDERED-LINK's non-focal problem has an unbound predicate
 that would be bound by its focal problem."
@@ -988,7 +1004,7 @@ that would be bound by its focal problem."
           (let ((pred (atomic-sentence-predicate asent)))
             (when (hl-var? pred)
               ;; Likely checks if pred is in the list of focal vars shared by non-focal
-              (when (member-eq? pred (missing-larkc 36373))
+              (when (member-eq? pred (join-ordered-link-non-focal-vars-bound-by-focal join-ordered-link))
                 (return-from join-ordered-link-with-non-focal-unbound-predicate? t))))))
       (dolist (contextualized-asent (pos-lits contextualized-clause))
         (destructuring-bind (mt asent) contextualized-asent
@@ -996,7 +1012,7 @@ that would be bound by its focal problem."
           (let ((pred (atomic-sentence-predicate asent)))
             (when (hl-var? pred)
               ;; Likely checks if pred is in the list of focal vars shared by non-focal
-              (when (member-eq? pred (missing-larkc 36374))
+              (when (member-eq? pred (join-ordered-link-non-focal-vars-bound-by-focal join-ordered-link))
                 (return-from join-ordered-link-with-non-focal-unbound-predicate? t)))))))
     nil))
 
@@ -1011,25 +1027,25 @@ the ?var1 is restricted by the focal problem."
         (destructuring-bind (mt asent) contextualized-asent
           (declare (ignore mt))
           (let ((pred (atomic-sentence-predicate asent))
-                (arg1 (atomic-sentence-arg2 asent))
+                (arg1 (atomic-sentence-arg1 asent)) ; [Clyc] the port had arg2 here
                 (arg2 (atomic-sentence-arg2 asent)))
             (when (and (eq pred (reader-make-constant-shell "isa"))
                        (variable-p arg1)
                        (variable-p arg2)
                        ;; Likely checks if arg2 is in the list of focal vars shared by non-focal
-                       (member-eq? arg2 (missing-larkc 36375)))
+                       (member-eq? arg2 (join-ordered-link-non-focal-vars-bound-by-focal join-ordered-link)))
               (return-from join-ordered-link-with-non-focal-isa-unbound-unbound-where-arg2-is-restricted? t)))))
       (dolist (contextualized-asent (pos-lits contextualized-clause))
         (destructuring-bind (mt asent) contextualized-asent
           (declare (ignore mt))
           (let ((pred (atomic-sentence-predicate asent))
-                (arg1 (atomic-sentence-arg2 asent))
+                (arg1 (atomic-sentence-arg1 asent)) ; [Clyc] the port had arg2 here
                 (arg2 (atomic-sentence-arg2 asent)))
             (when (and (eq pred (reader-make-constant-shell "isa"))
                        (variable-p arg1)
                        (variable-p arg2)
                        ;; Likely checks if arg2 is in the list of focal vars shared by non-focal
-                       (member-eq? arg2 (missing-larkc 36376)))
+                       (member-eq? arg2 (join-ordered-link-non-focal-vars-bound-by-focal join-ordered-link)))
               (return-from join-ordered-link-with-non-focal-isa-unbound-unbound-where-arg2-is-restricted? t))))))
     nil))
 

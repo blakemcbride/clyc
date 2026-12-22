@@ -438,10 +438,10 @@ initially active."
     (when (valid-problem-p problem)
       (set-problem-recompute-thrown-away-wrt-all-relevant-strategies-and-all-motivations problem)
       (set-problem-tactics-recompute-thrown-away-wrt-all-relevant-strategies-and-all-motivations problem)
-      ;; Likely recomputes set-aside status for the problem
-      (missing-larkc 36451)
-      ;; Likely recomputes set-aside status for the problem's tactics
-      (missing-larkc 36456)))
+      ;; [Clyc] was (missing-larkc 36451)
+      (set-problem-recompute-set-aside-wrt-all-relevant-strategies-and-all-motivations problem)
+      ;; [Clyc] was (missing-larkc 36456)
+      (set-problem-tactics-recompute-set-aside-wrt-all-relevant-strategies-and-all-motivations problem)))
   (set-inference-status inference :ready)
   inference)
 
@@ -598,7 +598,10 @@ seconds and forcefully aborts it instead."
   (let ((max-number (inference-max-number inference)))
     (when max-number
       (let ((number
-              (inference-answer-count inference))) ; [Clyc] was stripped (35772)
+              ;; [Clyc] was stripped (35772). The limit is on the answers of
+              ;; this run: the server gives four more answers when a query
+              ;; is continued with :max-number 4.
+              (inference-new-answer-count inference)))
         (when (>= number max-number)
           (return-from inference-max-number-reached? t)))))
   nil)

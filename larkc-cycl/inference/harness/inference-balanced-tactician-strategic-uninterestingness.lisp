@@ -920,14 +920,28 @@ because then the intended completeness of META-REMOVAL-TACTIC is inapplicable."
     (strategy-clear-set-asides strategy)
     (let ((thrown-away-count 0))
       (dolist (set-aside-problem set-aside-problems)
-        (if ;; Likely calls a function to check if the problem should be reconsidered
-            (missing-larkc 35574)
-            ;; Likely calls a function to re-motivate the problem
-            (missing-larkc 35462)
+        (if ;; [Clyc] were (missing-larkc 35574) and (missing-larkc 35462).
+            ;; RECONSTRUCTED: a problem that is still only set aside is
+            ;; noted again (the set was cleared above); the others count as
+            ;; thrown away.
+            (balanced-strategy-chooses-to-leave-problem-set-aside? strategy set-aside-problem)
+            (strategy-note-problem-set-aside strategy set-aside-problem)
             (setf thrown-away-count (+ thrown-away-count 1))))
       thrown-away-count)))
 
-;; (defun balanced-strategy-chooses-to-leave-problem-set-aside? (strategy problem) ...) -- active declareFunction, no body
+;; [Clyc] declared with no body. ASSUMPTION: a problem stays set aside when
+;; the strategy would still set it aside for one of its motivations. With
+;; this the halt reason of a finished continuable query is :EXHAUST-TOTAL, as
+;; on the server; keeping every problem that is not thrown away for both
+;; motivations gave :EXHAUST.
+;; A strategy that sets aside all transformation (a continuable query with no
+;; rule steps allowed) would keep every problem by the second test, and the
+;; server does not: its finished join is :EXHAUST-TOTAL. So that blanket
+;; reason is not counted.
+(defun balanced-strategy-chooses-to-leave-problem-set-aside? (strategy problem)
+  (or (balanced-strategy-chooses-to-set-aside-problem? strategy problem :removal)
+      (and (not (strategy-sets-aside-all-transformation? strategy))
+           (balanced-strategy-chooses-to-set-aside-problem? strategy problem :transformation))))
 
 (defun balanced-strategy-reconsider-set-asides (strategy)
   (balanced-strategy-clear-set-aside-problems strategy)
@@ -939,15 +953,19 @@ because then the intended completeness of META-REMOVAL-TACTIC is inapplicable."
              (set-aside-problems-in-order (sort set-aside-problems #'< :key #'problem-suid)))
         (declare (ignore _))
         (dolist (set-aside-problem set-aside-problems-in-order)
-          (when ;; Likely calls a function to reconsider the set-aside problem
-              (missing-larkc 35629)
+          (when ;; [Clyc] was (missing-larkc 35629)
+              (balanced-strategy-reconsider-one-set-aside strategy set-aside-problem)
             (setf reactivated-count (+ reactivated-count 1))))))
     reactivated-count))
 
 (defun balanced-strategy-set-aside-problems-to-reconsider (strategy)
   (strategy-all-valid-set-aside-problems strategy))
 
-;; (defun balanced-strategy-reconsider-one-set-aside (strategy problem) ...) -- active declareFunction, no body
+;; [Clyc] declared with no body. RECONSTRUCTED: the caller has just cleared
+;; the set-aside tables, which makes the problem no longer pending, so it can
+;; be activated again under the new limits. Returns whether it was.
+(defun balanced-strategy-reconsider-one-set-aside (strategy problem)
+  (balanced-strategy-possibly-activate-problem strategy problem))
 
 
 ;;;; Setup

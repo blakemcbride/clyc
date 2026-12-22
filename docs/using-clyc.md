@@ -143,6 +143,28 @@ The taxonomy can also be asked directly, which is faster than a query:
 `(all-genls col mt)`, `(all-specs col mt)`, `(all-instances col mt)`,
 `(genl-mt? spec genl)`, `(disjoint-with? c1 c2 mt)`.
 
+### Getting answers a few at a time
+
+A query made with `:continuable? t` can be stopped and run further. The
+inference is the third value of `new-cyc-query`:
+
+```lisp
+(multiple-value-bind (answers why inference)
+    (new-cyc-query '(#$isa ?X #$Planet) #$EverythingPSC
+                   '(:continuable? t :max-number 3))
+  ...)                                         ; 3 answers, :MAX-NUMBER
+(continue-inference inference '(:max-number 4)) ; 4 more, :MAX-NUMBER
+(continue-inference inference)                  ; the last 4, :EXHAUST-TOTAL
+```
+
+`:max-number` counts the answers of each run, and only new answers are
+returned. Once the reason is `:exhaust-total` there is nothing more, and
+`continue-inference` returns no answers. `cyc-query` remembers its last
+continuable inference, so `(cyc-continue-query :last '(:max-number 4))` does
+the same without holding the inference. The server needs `:continuable? t`
+passed again on each call; Clyc keeps it on. Disjunctive queries cannot be
+continued.
+
 ### When an answer looks wrong
 
 - An error inside inference is caught and the query returns no answers. Set
@@ -381,8 +403,24 @@ These functions are in `api-functions2-clyc.lisp` and
 left out of the set because the server's own answer is useless:
 `all-spec-any?` and `isa-siblings` return NIL for everything, `instances?`
 signals an error, and the `fi-` functions only queue their work when typed at
-the server's prompt. Of the 1,443 functions registered in the API tables, 321
-still have no definition.
+the server's prompt.
+
+`forms-test.sh api3` has 80 more (`api-functions4-clyc.lisp`): the SubL
+primitives (`add1`, `int/`, `creduce`, `cmerge`, `string-substitute`,
+`set-nth`), locks and processes, dictionaries, `cycl-nart-p` and
+`cycl-naut-p`, `constant-namespace`, `fort-for-string`,
+`max-floor-mts-of-isa-paths` and its three relatives,
+`all-spec-preds-wrt-type` and continued queries. All 80 are the same. Most of
+these functions were registered by name only, so their behaviour was taken
+from the server. Functions the server cannot be asked about (`seize-lock`,
+`process-block`, `cyc-add-argument`, `cyc-remove-argument`,
+`cyc-tms-reconsider-sentence`, `fi-justify`, `fi-lookup`) were tried by hand.
+
+Of the 1,443 functions registered in the API tables, 204 still have no
+definition. Most belong to natural language, formula templates, external
+data sources (SKSI) and Cycorp's own tools. `cyc-true-subl` and
+`cyc-evaluate-subl` are left out on purpose: with them a query could run
+Lisp, and the browser's query page asks for no token.
 
 **Step tests** create terms, assert, ask and remove, and print a line for each
 step. `steps-test.sh NAME` runs `NAME-clyc.lisp` and compares its lines with

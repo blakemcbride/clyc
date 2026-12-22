@@ -1483,6 +1483,31 @@ and permission notice:
 ;; (defun set-problem-tactics-recompute-set-aside-wrt-all-relevant-strategies-and-all-motivations (problem) ...) -- active declareFunction, no body
 ;; (defun set-problem-recompute-set-aside-wrt-all-relevant-strategies-and-all-motivations (problem) ...) -- active declareFunction, no body
 
+;; [Clyc] The three above were declared with no body. RECONSTRUCTED after
+;; their thrown-away twins. They are needed to continue a suspended inference.
+(defun set-problem-tactics-recompute-set-aside-wrt-all-motivations (problem strategy)
+  (dolist (tactic (problem-tactics problem))
+    (set-tactic-recompute-set-aside-wrt-all-motivations tactic strategy))
+  nil)
+
+(defun set-problem-tactics-recompute-set-aside-wrt-all-relevant-strategies-and-all-motivations (problem)
+  (let* ((store (problem-store problem))
+         (idx (problem-store-inference-id-index store)))
+    (do-id-index (_id inference idx)
+      (when (problem-relevant-to-inference? problem inference)
+        (do-set (strategy (inference-strategy-set inference))
+          (set-problem-tactics-recompute-set-aside-wrt-all-motivations problem strategy)))))
+  nil)
+
+(defun set-problem-recompute-set-aside-wrt-all-relevant-strategies-and-all-motivations (problem)
+  (let* ((store (problem-store problem))
+         (idx (problem-store-inference-id-index store)))
+    (do-id-index (_id inference idx)
+      (when (problem-relevant-to-inference? problem inference)
+        (do-set (strategy (inference-strategy-set inference))
+          (set-problem-recompute-set-aside-wrt-all-motivations problem strategy)))))
+  nil)
+
 ;; (defun problem-strategically-possible-tactic-count (problem strategy) ...) -- active declareFunction, no body
 
 (defun problem-note-tactic-strategically-possible (problem tactic strategy)
