@@ -119,11 +119,12 @@ and permission notice:
 (defun arity-min-int (relation)
   (cond
     ((fort-p relation)
-     (or (arity-min-lookup relation)
-         (missing-larkc 12071)))
+     ;; [Clyc] The stripped fallback (12071) is dropped: no stored minimum
+     ;; means none.
+     (arity-min-lookup relation))
 
     ((reifiable-nat? relation #'cyc-var? *anect-mt*)
-     (missing-larkc 10321))))
+     nil))) ; [Clyc] the stripped case (10321), for a function term, gives none
 
 ;; (defun initialize-min-arities () ...) -- commented declaration, no body
 ;; (defun initialize-arity-min-from-assertion (assertion) ...) -- commented declaration, no body

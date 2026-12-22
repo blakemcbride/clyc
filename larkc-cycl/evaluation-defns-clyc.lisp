@@ -1,0 +1,294 @@
+#|
+  Copyright (c) 2026 Clyc contributors
+
+  This file is part of Clyc
+
+  Licensed under the Apache License, Version 2.0 (the "License");
+  you may not use this file except in compliance with the License.
+  You may obtain a copy of the License at
+
+      http://www.apache.org/licenses/LICENSE-2.0
+
+  Unless required by applicable law or agreed to in writing, software
+  distributed under the License is distributed on an "AS IS" BASIS,
+  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  See the License for the specific language governing permissions and
+  limitations under the License.
+|#
+
+(in-package :clyc)
+
+;;; [Clyc] More #$evaluationDefn functions. NEW, like arithmetic.lisp, whose
+;;; conventions these follow: arguments come spread or as one list, a list is
+;;; (#$TheList ...), a set is (#$TheSet ...), and a function that cannot
+;;; evaluate its arguments throws :UNEVALUATABLE. Each was checked against the
+;;; OpenCyc 4.0 server (tools/tests/answers-test.sh evaluate); where the server's result
+;;; is not what one would guess, a comment says so. Numbers and quantities
+;;; are in arithmetic.lisp and dates in date-defns-clyc.lisp; the
+;;; natural-language functions are not written.
+
+(defmacro define-evaluation-function (name lambda-list &body body)
+  "Define NAME to take its arguments spread or as one list and bind them to
+LAMBDA-LIST; a wrong number or kind of argument is unevaluatable."
+  ;; Only a function of variable arity is called with one list of arguments.
+  ;; One of fixed arity gets them spread, and a lone argument that is itself a
+  ;; list (a formula, a #$TheList) must not be taken for the argument list.
+  (let ((args (gensym "ARGS")))
+    `(defun ,name (&rest ,args)
+       (handler-case
+           (destructuring-bind ,lambda-list
+               ,(cond ((eq (first lambda-list) '&rest)
+                       `(arithmetic-args ,args))
+                      ;; A relation with no stored arity is called with one
+                      ;; list even when its function takes a fixed number.
+                      (t `(evaluation-spread-args ,args
+                                                  ,(or (position-if (lambda (x) (member x '(&optional &rest)))
+                                                                    lambda-list)
+                                                       (length lambda-list)))))
+             ,@body)
+         (error () (throw-unevaluatable))))))
+
+(defun evaluation-spread-args (args required)
+  "ARGS as given to a function with REQUIRED required parameters: unwrapped when
+they arrived as one list of arguments and not as one argument that is a list."
+  (let ((only (and (= 1 (length args)) (first args))))
+    (if (and (consp only)
+             (listp (cdr (last only)))
+             (if (= required 1)
+                 (and (= 1 (length only)) (not (fort-p (first only))))
+                 (and (/= required 1) (>= (length only) required) (not (fort-p (first only))))))
+        only
+        args)))
+
+(defun evaluation-number (object)
+  (if (realp object) object (throw-unevaluatable)))
+
+(defun evaluation-string (object)
+  (if (stringp object) object (throw-unevaluatable)))
+
+(defun evaluation-set-items (object)
+  (if (and (consp object) (eq (car object) #$TheSet))
+      (cdr object)
+      (throw-unevaluatable)))
+
+(defun evaluation-make-set (items)
+  (cons #$TheSet (remove-duplicates items :test #'equal :from-end t)))
+
+(defun evaluation-make-list (items)
+  (cons #$TheList items))
+
+;;; Numbers
+
+(define-evaluation-function cyc-sqrt (x)
+  (let ((x (evaluation-number x)))
+    (when (minusp x) (throw-unevaluatable))
+    (arithmetic-result (sqrt (coerce x 'double-float)))))
+
+(define-evaluation-function cyc-inverse (x)
+  (arithmetic-result (/ 1 (evaluation-number x))))
+
+(define-evaluation-function cyc-percent (x)
+  (arithmetic-result (/ (evaluation-number x) 100)))
+
+(define-evaluation-function cyc-residue (x y)
+  (arithmetic-result (rem (evaluation-number x) (evaluation-number y))))
+
+(define-evaluation-function cyc-greatest-common-divisor (&rest numbers)
+  (unless (every #'integerp numbers) (throw-unevaluatable))
+  (apply #'gcd numbers))
+
+(define-evaluation-function cyc-least-common-multiple (&rest numbers)
+  (unless (every #'integerp numbers) (throw-unevaluatable))
+  (apply #'lcm numbers))
+
+(define-evaluation-function cyc-random-integer (n)
+  (unless (and (integerp n) (plusp n)) (throw-unevaluatable))
+  (random n))
+
+;;; Strings
+
+(define-evaluation-function cyc-string-upcase (s) (string-upcase (evaluation-string s)))
+(define-evaluation-function cyc-string-downcase (s) (string-downcase (evaluation-string s)))
+
+(define-evaluation-function cyc-trim-whitespace (s)
+  (string-trim '(#\Space #\Tab #\Newline #\Return) (evaluation-string s)))
+
+(define-evaluation-function cyc-string-concat (&rest strings)
+  (apply #'concatenate 'string (mapcar #'evaluation-string strings)))
+
+(define-evaluation-function cyc-substring (string start &optional end)
+  (let ((string (evaluation-string string)))
+    (subseq string start end)))
+
+(define-evaluation-function cyc-string-to-integer (s)
+  (let ((value (parse-integer (evaluation-string s) :junk-allowed nil)))
+    value))
+
+(define-evaluation-function cyc-string-to-real-number (s)
+  (let* ((*read-eval* nil)
+         (*read-default-float-format* 'double-float)
+         (s (evaluation-string s)))
+    (unless (every (lambda (c) (or (digit-char-p c) (find c "+-.eEdD/"))) s)
+      (throw-unevaluatable))
+    (let ((value (read-from-string s)))
+      (if (realp value) (arithmetic-result value) (throw-unevaluatable)))))
+
+(define-evaluation-function cyc-real-number-to-string (x)
+  (princ-to-string (evaluation-number x)))
+
+(define-evaluation-function cyc-replace-substring (string old new)
+  (let ((string (evaluation-string string))
+        (old (evaluation-string old))
+        (new (evaluation-string new)))
+    (when (zerop (length old)) (throw-unevaluatable))
+    (with-output-to-string (out)
+      (loop with start = 0
+            for position = (search old string :start2 start)
+            do (write-string string out :start start :end (or position (length string)))
+            while position
+            do (write-string new out)
+               (setf start (+ position (length old)))))))
+
+(define-evaluation-function cyc-pre-remove (string prefix)
+  (let ((string (evaluation-string string))
+        (prefix (evaluation-string prefix)))
+    (if (and (<= (length prefix) (length string))
+             (string= prefix string :end2 (length prefix)))
+        (subseq string (length prefix))
+        string)))
+
+(define-evaluation-function cyc-post-remove (string suffix)
+  (let ((string (evaluation-string string))
+        (suffix (evaluation-string suffix)))
+    (if (and (<= (length suffix) (length string))
+             (string= suffix string :start2 (- (length string) (length suffix))))
+        (subseq string 0 (- (length string) (length suffix)))
+        string)))
+
+(define-evaluation-function cyc-string-tokenize (string)
+  (evaluation-make-list
+   (loop with string = (evaluation-string string)
+         with start = 0
+         for end = (position #\Space string :start start)
+         for token = (subseq string start end)
+         unless (zerop (length token)) collect token
+         while end
+         do (setf start (1+ end)))))
+
+(define-evaluation-function cyc-substring-predicate (sub string)
+  (and (search (evaluation-string sub) (evaluation-string string)) t))
+
+(define-evaluation-function cyc-substring-case-insensitive-predicate (sub string)
+  (and (search (evaluation-string sub) (evaluation-string string) :test #'char-equal) t))
+
+(define-evaluation-function cyc-prefix-substring (sub string)
+  (let ((sub (evaluation-string sub)) (string (evaluation-string string)))
+    (and (<= (length sub) (length string))
+         (string= sub string :end2 (length sub)))))
+
+(define-evaluation-function cyc-suffix-substring (sub string)
+  (let ((sub (evaluation-string sub)) (string (evaluation-string string)))
+    (and (<= (length sub) (length string))
+         (string= sub string :start2 (- (length string) (length sub))))))
+
+(define-evaluation-function cyc-string-precedes (a b)
+  (and (string< (evaluation-string a) (evaluation-string b)) t))
+
+(define-evaluation-function cyc-string-precedes-case-insensitive (a b)
+  (and (string-lessp (evaluation-string a) (evaluation-string b)) t))
+
+;;; Lists
+
+(define-evaluation-function cyc-list-rest (list)
+  (let ((items (arithmetic-el-list-items list)))
+    (if items (evaluation-make-list (rest items)) (throw-unevaluatable))))
+
+(define-evaluation-function cyc-list-reverse (list)
+  (evaluation-make-list (reverse (arithmetic-el-list-items list))))
+
+(define-evaluation-function cyc-list-member-set (list)
+  (evaluation-make-set (copy-list (arithmetic-el-list-items list))))
+
+;; Positions count from 1 and the end is included, as on the server:
+;; (#$SublistFromToFn (#$TheList 1 2 3 4) 1 3) is (#$TheList 1 2 3).
+(define-evaluation-function cyc-list-subseq (list start end)
+  (evaluation-make-list (subseq (arithmetic-el-list-items list) (1- start) end)))
+
+(define-evaluation-function cyc-position (item list)
+  (let ((position (position item (arithmetic-el-list-items list) :test #'equal)))
+    (if position (1+ position) (throw-unevaluatable))))
+
+(define-evaluation-function cyc-list-search (sublist list)
+  (let ((sub (arithmetic-el-list-items sublist))
+        (items (arithmetic-el-list-items list)))
+    (evaluation-make-list
+     (loop for start from 0 to (- (length items) (length sub))
+           when (equal sub (subseq items start (+ start (length sub))))
+             collect (1+ start)))))
+
+;; ASSUMPTION for this and the next: the list comes first and the sublist
+;; second. The server says (#$subLists (#$TheList 2 3) (#$TheList 1 2 3)) is
+;; not true, which fits that order and not the other.
+(define-evaluation-function cyc-sublist? (list sublist)
+  (and (search (arithmetic-el-list-items sublist) (arithmetic-el-list-items list) :test #'equal) t))
+
+(define-evaluation-function cyc-initial-sublist? (list sublist)
+  (let ((sub (arithmetic-el-list-items sublist))
+        (items (arithmetic-el-list-items list)))
+    (and (<= (length sub) (length items))
+         (equal sub (subseq items 0 (length sub))))))
+
+;;; Sets
+
+(define-evaluation-function cyc-set-union (&rest sets)
+  (evaluation-make-set (loop for set in sets append (evaluation-set-items set))))
+
+(define-evaluation-function cyc-set-intersection (a b)
+  (let ((b-items (evaluation-set-items b)))
+    (evaluation-make-set (remove-if-not (lambda (item) (member item b-items :test #'equal))
+                                        (evaluation-set-items a)))))
+
+(define-evaluation-function cyc-set-difference (a b)
+  (let ((b-items (evaluation-set-items b)))
+    (evaluation-make-set (remove-if (lambda (item) (member item b-items :test #'equal))
+                                    (evaluation-set-items a)))))
+
+;; The server returns the set itself for an explicit set.
+(define-evaluation-function cyc-set-extent (set)
+  (evaluation-make-set (copy-list (evaluation-set-items set))))
+
+;;; Formulas
+
+(define-evaluation-function cyc-relation-arg (n formula)
+  (unless (and (integerp n) (consp formula) (<= 0 n) (< n (length formula)))
+    (throw-unevaluatable))
+  (nth n (nart-expand formula)))
+
+(define-evaluation-function cyc-relation-args-list (formula)
+  (let ((formula (nart-expand formula)))
+    (unless (consp formula) (throw-unevaluatable))
+    (evaluation-make-list (copy-list (cdr formula)))))
+
+(define-evaluation-function cyc-relation-arg-set (formula)
+  (let ((formula (nart-expand formula)))
+    (unless (consp formula) (throw-unevaluatable))
+    (evaluation-make-set (copy-list (cdr formula)))))
+
+(define-evaluation-function cyc-make-formula (operator args)
+  (cons operator (copy-list (arithmetic-el-list-items args))))
+
+(define-evaluation-function cyc-substitute-formula (new old formula)
+  (subst new old (nart-expand formula) :test #'equal))
+
+;; The server's argument order: (#$SubstituteFormulaArgFn 2 #$Thing <formula>).
+(define-evaluation-function cyc-substitute-formula-arg (n new formula)
+  (let ((formula (copy-list (nart-expand formula))))
+    (unless (and (integerp n) (<= 0 n) (< n (length formula))) (throw-unevaluatable))
+    (setf (nth n formula) new)
+    formula))
+
+;; CYC-DIFFERENT is in evaluation-defns.lisp.
+
+(define-evaluation-function cyc-different-symbols (&rest items)
+  (loop for (item . rest) on items
+        never (member item rest :test #'equal)))

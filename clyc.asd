@@ -621,6 +621,10 @@ and permission notice:
                                      ;; MISSING-LARKC (:file "scientific-number-utilities")
                                      ;; MISSING-LARKC (:file "extended-numbers")
                                      (:file "arithmetic") ;; [Clyc] new; missing in LarKC
+                                     ;; [Clyc] new file: more #$evaluationDefn functions
+                                     (:file "evaluation-defns-clyc")
+                                     ;; [Clyc] new file: the date functions
+                                     (:file "date-defns-clyc")
                                      (:file "hl-storage-module-declarations")
                                      (:file "bookkeeping-store")
                                      (:file "dumper")

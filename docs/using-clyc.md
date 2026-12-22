@@ -90,6 +90,20 @@ What works, each checked against the server:
 - Arithmetic and comparison: `#$evaluate` with `#$PlusFn`, `#$TimesFn` and the
   like, `#$greaterThan`, `#$lessThan`, `#$integerBetween`, `#$different`,
   `#$equals`, `#$elementOf` over `#$TheSet`.
+- Quantities with a unit and ranges: `(#$PlusFn (#$Meter 2) (#$Meter 3))` is
+  `(#$Meter 5)`, `(#$Meter 1 3)` is the range from 1 to 3 metres, and a range
+  is greater than another when all of it is. Only equal units combine (the
+  server does the same; the OpenCyc KB has no conversion factors).
+  `(#$Maximum SET FUNCTION)`, `#$Minimum`, `#$Average`, `#$Median`, `#$PlusAll`
+  and `#$TimesAll` work over a `#$TheSet` or `#$TheList`. The trigonometric
+  functions take `(#$Radian n)`.
+- Dates such as `(#$DayFn 28 (#$MonthFn #$February (#$YearFn 2001)))`:
+  `#$DateAfterFn` and `#$DateBeforeFn` with a duration (`#$DaysDuration` and
+  the like), `#$TimeElapsedFn`, `#$laterThan`, `#$dateSubsumes`, the day of the
+  week, the parts of a date, and dates to and from strings.
+- Strings, lists (`#$TheList`), sets and formulas: `#$SubstringFn`,
+  `#$StringReplaceSubstringFn`, `#$ReverseListFn`, `#$SetOrCollectionUnionFn`,
+  `#$FormulaArgFn`, `#$SubstituteFormulaFn` and about sixty more.
 - Sentence-valued predicates over an atomic sentence: `#$ist` with the
   microtheory given or open, `#$knownSentence`, `#$unknownSentence`,
   `#$trueSentence`, `#$assertedSentence`.
@@ -242,6 +256,13 @@ one for each side, that run the same steps:
 | `assert-clyc.lisp` | `assert-server.subl` | create, assert, unassert, rules, kill | all 21 lines |
 | `nart-clyc.lisp` | `nart-server.subl` | new function terms | 9 of 10 lines |
 | `hooks-clyc.lisp` | `hooks-server.subl` | predicates that update the taxonomy | all 6 lines |
+| `evaluate-queries.txt` | `evaluate-server.txt` | 250 evaluations: numbers, quantities, dates, strings, lists, sets | 246 |
+
+The last row compares whole answers, not counts: `tools/tests/answers-test.sh
+evaluate` runs the queries on Clyc and prints those that differ from the saved
+server answers (`--server` asks the server again). The four that differ are
+cases where the server's answer is nonsense, such as `(#$Radian NaN NaN)` for
+the arc sine of 2; Clyc gives no answer for them.
 
 Run a Clyc file with `tools/run-forms.sh tools/tests/queries-clyc.lisp`, which
 rebuilds, loads the KB and evaluates the file. Run the server side with
@@ -264,13 +285,14 @@ answers; Clyc returns 11.
   formula.
 - The KB names functions that run after an assertion is added or removed, and
   functions that evaluate terms. The ones that keep the taxonomy and NARTs
-  right are written. Most of the rest, 137 of 154 after-adding functions and
-  261 of 289 evaluation functions, are not; they serve natural language and
-  caches. An undefined one is skipped silently.
-- `#$equals` works by unification only, and a conjunction that relies on it
-  to bind a variable for another literal, such as
-  `(#$and (#$equals ?X #$GasGiant) (#$isa ?Y ?X))`, returns nothing. Arithmetic handles plain numbers, not
-  quantities with units.
+  right are written, and so are 119 of the 289 evaluation functions (numbers,
+  quantities, dates, strings, lists, sets, formulas). Most of the rest, 137 of
+  154 after-adding functions and the other evaluation functions, are not; they
+  serve natural language, external data sources and caches. An undefined one is
+  skipped silently.
+- `#$equals` works by unification only.
+- Quantities in different units do not combine, and there are no weeks in
+  date arithmetic; both as on the server.
 - The sentence-valued predicates take an atomic sentence only.
 - The HTML browser and natural-language generation are not working.
 - Two rules about forward conclusions were worked out from the server's
@@ -287,7 +309,8 @@ answers; Clyc returns 11.
   rebuilt from what is left of the original; `ASSUMPTION` marks a guess, and
   `NOT RECONSTRUCTED` a stripped step that is passed over.
 - Files that are wholly new: `stripped-predicates.lisp` at the top level; in
-  `larkc-cycl/`, `arithmetic.lisp`, `defn-functions.lisp` and
+  `larkc-cycl/`, `arithmetic.lisp`, `evaluation-defns-clyc.lisp`,
+  `date-defns-clyc.lisp`, `defn-functions.lisp` and
   `kb-journal.lisp` and
   `world.lisp`; and under
   `inference/modules/removal/` the files `removal-modules-clyc-core.lisp`,

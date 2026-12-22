@@ -64,6 +64,7 @@ and permission notice:
                                   (list #$equals :fully-bound :not-fully-bound)
                                   (list #$equals :fully-bound :fully-bound))
           :cost-expression '*default-equals-cost*
+          :completeness :complete
           :expand 'removal-equals-unify-expand
           :documentation "(#$equals <term> <term>), where at most one side has variables"
           :example "(#$equals ?X #$Dog)")))

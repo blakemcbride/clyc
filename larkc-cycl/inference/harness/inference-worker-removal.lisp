@@ -446,8 +446,21 @@ REMOVAL-LINK's unique supporting problem."
         (t
          (literal-simple-removal-candidate-hl-modules asent sense))))
 
+;; [Clyc] A module whose expand function LarKC never shipped can answer
+;; nothing, so it is not applicable. Left in, it was only skipped when run,
+;; and one that claims to be complete (:REMOVAL-EVALUATABLE-FCP-UNIFY on an
+;; #$equals literal) then told the planner that the literal has no answers.
+(defun hl-module-has-no-code? (hl-module)
+  (let ((expand (hl-module-expand-func hl-module)))
+    (and (null (hl-module-expand-pattern hl-module))
+         (null (hl-module-output-generate-pattern hl-module))
+         (symbolp expand)
+         expand
+         (not (fboundp expand)))))
+
 (defun hl-module-applicable-to-asent? (hl-module asent)
-  (and (hl-module-predicate-relevant-p hl-module (atomic-sentence-predicate asent))
+  (and (not (hl-module-has-no-code? hl-module))
+       (hl-module-predicate-relevant-p hl-module (atomic-sentence-predicate asent))
        (hl-module-arity-relevant-p hl-module asent)
        (hl-module-required-pattern-matched-p hl-module asent)
        (hl-module-required-mt-relevant? hl-module)

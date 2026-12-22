@@ -38,28 +38,15 @@ and permission notice:
 
 ;;; [Clyc] LarKC did not ship this file. The functions here are NEW: they are
 ;;; the #$evaluationDefn functions that the KB names for arithmetic, numeric
-;;; comparison and simple list and string operations. They work on plain
-;;; numbers only; quantities with units (#$Meter and so on), which Cyc handles
-;;; in its stripped extended-numbers code, make them throw :UNEVALUATABLE.
+;;; comparison and simple list and string operations, over plain numbers and
+;;; over quantities with units and ranges ((#$Meter 2), (#$Meter 1 3)), which
+;;; Cyc handles in its stripped extended-numbers code.
 ;;;
 ;;; A relation of fixed arity is called with its arguments spread, and one of
 ;;; variable arity with a single list, so each function takes either.
 
 (defun throw-unevaluatable ()
   (throw :unevaluatable t))
-
-(defun arithmetic-args (args)
-  "ARGS as passed to an evaluation function, as a flat list of its arguments."
-  (if (and (= 1 (length args)) (listp (first args)))
-      (first args)
-      args))
-
-(defun arithmetic-numbers (args)
-  "The arguments as numbers, or a throw to :UNEVALUATABLE."
-  (let ((numbers (arithmetic-args args)))
-    (unless (every #'realp numbers)
-      (throw-unevaluatable))
-    numbers))
 
 (defun arithmetic-result (number)
   "Cyc gives an integer where the result is whole and a float otherwise."
@@ -70,61 +57,284 @@ and permission notice:
          (truncate number))
         (t number)))
 
-(defmacro define-arithmetic-function (name (numbers-var) &body body)
+;;; Quantities. A quantity is a plain number, (UNIT n) or (UNIT min max), where
+;;; UNIT is an instance of #$UnitOfMeasure or a (#$PerFn unit unit) term. Every
+;;; quantity is handled as a range; a plain number is a range of #$Unity whose
+;;; ends are the same. The rules below are the OpenCyc 4.0 server's, found by
+;;; asking it (tools/tests/answers-test.sh evaluate): only equal units combine, since the
+;;; OpenCyc KB has no conversion factors the server would use.
+
+(defun arithmetic-args (args)
+  "ARGS as passed to an evaluation function, as a flat list of its arguments."
+  (let ((only (first args)))
+    (if (and (= 1 (length args))
+             (listp only)
+             (not (fort-p (first only))))
+        only
+        args)))
+
+(defun evaluation-unit-p (object)
+  (cond ((fort-p object) (and (isa-in-any-mt? object #$UnitOfMeasure) t))
+        ((consp object) (eq (car object) #$PerFn))))
+
+(defun parse-quantity (object)
+  "The unit (NIL for a plain number or #$Unity), minimum and maximum of OBJECT,
+or a throw to :UNEVALUATABLE."
+  (let ((object (nart-expand object)))
+    (cond ((realp object) (values nil object object))
+          ((and (consp object)
+                (listp (cdr object))
+                (member (length object) '(2 3))
+                (every #'realp (cdr object))
+                (evaluation-unit-p (car object)))
+           (let ((unit (if (eq (car object) #$Unity) nil (car object)))
+                 (low (second object))
+                 (high (or (third object) (second object))))
+             (when (> low high) (throw-unevaluatable))
+             (values unit low high)))
+          (t (throw-unevaluatable)))))
+
+(defun make-quantity (unit low high &optional raw?)
+  "RAW? keeps a whole float as a float, as the server does for logarithms and
+the trigonometric functions."
+  (let ((low (if raw? low (arithmetic-result low)))
+        (high (if raw? high (arithmetic-result high))))
+    (cond ((and (null unit) (= low high)) low)
+          ((= low high) (list (or unit #$Unity) low))
+          (t (list (or unit #$Unity) low high)))))
+
+(defun parse-number (object)
+  "OBJECT as a plain number: no unit and no range."
+  (multiple-value-bind (unit low high) (parse-quantity object)
+    (if (and (null unit) (= low high))
+        low
+        (throw-unevaluatable))))
+
+(defun same-unit-quantities (objects)
+  "The common unit of OBJECTS and the lists of their minimums and maximums."
+  (let ((unit nil) (lows nil) (highs nil) (first? t))
+    (dolist (object objects)
+      (multiple-value-bind (u low high) (parse-quantity object)
+        (cond (first? (setf unit u first? nil))
+              ((not (equal u unit)) (throw-unevaluatable)))
+        (push low lows)
+        (push high highs)))
+    (values unit (nreverse lows) (nreverse highs))))
+
+(defmacro define-arithmetic-function (name lambda-list &body body)
+  "An evaluation function whose arithmetic errors are unevaluatable."
   `(defun ,name (&rest args)
-     (let ((,numbers-var (arithmetic-numbers args)))
-       (handler-case (arithmetic-result (progn ,@body))
-         (arithmetic-error () (throw-unevaluatable))))))
+     (handler-case
+         (destructuring-bind ,lambda-list (arithmetic-args args)
+           ,@body)
+       (error () (throw-unevaluatable)))))
 
-(defmacro define-arithmetic-predicate (name (numbers-var) &body body)
-  `(defun ,name (&rest args)
-     (let ((,numbers-var (arithmetic-numbers args)))
-       (and (progn ,@body) t))))
+(define-arithmetic-function cyc-plus (&rest quantities)
+  (multiple-value-bind (unit lows highs) (same-unit-quantities quantities)
+    (make-quantity unit (apply #'+ lows) (apply #'+ highs))))
 
-(define-arithmetic-function cyc-plus (numbers) (apply #'+ numbers))
-(define-arithmetic-function cyc-plus-all (numbers) (apply #'+ numbers))
-(define-arithmetic-function cyc-times (numbers) (apply #'* numbers))
-(define-arithmetic-function cyc-difference (numbers)
-  (unless (= 2 (length numbers)) (throw-unevaluatable))
-  (- (first numbers) (second numbers)))
-(define-arithmetic-function cyc-minus (numbers)
-  (unless (= 1 (length numbers)) (throw-unevaluatable))
-  (- (first numbers)))
-(define-arithmetic-function cyc-quotient (numbers)
-  (unless (= 2 (length numbers)) (throw-unevaluatable))
-  (/ (first numbers) (second numbers)))
-(define-arithmetic-function cyc-modulo (numbers)
-  (unless (= 2 (length numbers)) (throw-unevaluatable))
-  (mod (first numbers) (second numbers)))
-(define-arithmetic-function cyc-absolute-value (numbers)
-  (unless (= 1 (length numbers)) (throw-unevaluatable))
-  (abs (first numbers)))
-(define-arithmetic-function cyc-maximum (numbers)
-  (unless numbers (throw-unevaluatable))
-  (apply #'max numbers))
-(define-arithmetic-function cyc-minimum (numbers)
-  (unless numbers (throw-unevaluatable))
-  (apply #'min numbers))
-(define-arithmetic-function cyc-average (numbers)
-  (unless numbers (throw-unevaluatable))
-  (/ (apply #'+ numbers) (length numbers)))
-(define-arithmetic-function cyc-exponent (numbers)
-  (unless (= 2 (length numbers)) (throw-unevaluatable))
-  (expt (first numbers) (second numbers)))
-(define-arithmetic-function cyc-logarithm (numbers)
-  (unless (and (= 1 (length numbers)) (plusp (first numbers))) (throw-unevaluatable))
-  (log (coerce (first numbers) 'double-float)))
+(define-arithmetic-function cyc-difference (a b)
+  (multiple-value-bind (unit lows highs) (same-unit-quantities (list a b))
+    (make-quantity unit
+                   (- (first lows) (second highs))
+                   (- (first highs) (second lows)))))
 
-(define-arithmetic-predicate cyc-greater-than (numbers)
-  (and (= 2 (length numbers)) (> (first numbers) (second numbers))))
-(define-arithmetic-predicate cyc-greater-than-or-equal-to (numbers)
-  (and (= 2 (length numbers)) (>= (first numbers) (second numbers))))
-(define-arithmetic-predicate cyc-less-than (numbers)
-  (and (= 2 (length numbers)) (< (first numbers) (second numbers))))
-(define-arithmetic-predicate cyc-less-than-or-equal-to (numbers)
-  (and (= 2 (length numbers)) (<= (first numbers) (second numbers))))
-(define-arithmetic-predicate cyc-numerically-equal (numbers)
-  (and (= 2 (length numbers)) (= (first numbers) (second numbers))))
+(defun range-product (low-1 high-1 low-2 high-2)
+  (let ((products (list (* low-1 low-2) (* low-1 high-2) (* high-1 low-2) (* high-1 high-2))))
+    (values (apply #'min products) (apply #'max products))))
+
+(define-arithmetic-function cyc-times (&rest quantities)
+  ;; A unit times a plain number keeps the unit; two units do not multiply.
+  (let ((unit nil) (low 1) (high 1))
+    (dolist (quantity quantities)
+      (multiple-value-bind (u l h) (parse-quantity quantity)
+        (when u
+          (when unit (throw-unevaluatable))
+          (setf unit u))
+        (multiple-value-setq (low high) (range-product low high l h))))
+    (make-quantity unit low high)))
+
+(define-arithmetic-function cyc-quotient (a b)
+  (multiple-value-bind (unit-a low-a high-a) (parse-quantity a)
+    (multiple-value-bind (unit-b low-b high-b) (parse-quantity b)
+      (when (<= low-b 0 high-b) (throw-unevaluatable))
+      (multiple-value-bind (low high)
+          (range-product low-a high-a (/ 1 high-b) (/ 1 low-b))
+        (make-quantity (cond ((equal unit-a unit-b) nil)
+                             ((null unit-b) unit-a)
+                             (t (list #$PerFn (or unit-a #$Unity) unit-b)))
+                       low high)))))
+
+(define-arithmetic-function cyc-minus (a)
+  (multiple-value-bind (unit low high) (parse-quantity a)
+    (make-quantity unit (- high) (- low))))
+
+(define-arithmetic-function cyc-absolute-value (a)
+  (multiple-value-bind (unit low high) (parse-quantity a)
+    (cond ((>= low 0) (make-quantity unit low high))
+          ((<= high 0) (make-quantity unit (- high) (- low)))
+          (t (make-quantity unit 0 (max (- low) high))))))
+
+(define-arithmetic-function cyc-modulo (a b)
+  (arithmetic-result (mod (parse-number a) (parse-number b))))
+
+(define-arithmetic-function cyc-exponent (a b)
+  (let ((base (parse-number a))
+        (power (parse-number b)))
+    (arithmetic-result (if (integerp power)
+                           (expt base power)
+                           (let ((result (expt (coerce base 'double-float)
+                                               (coerce power 'double-float))))
+                             (if (realp result) result (throw-unevaluatable)))))))
+
+(define-arithmetic-function cyc-logarithm (a b)
+  ;; (#$LogarithmFn NUMBER BASE). The result is always a float.
+  (let ((number (parse-number a))
+        (base (parse-number b)))
+    (unless (and (plusp number) (plusp base) (/= base 1)) (throw-unevaluatable))
+    (log (coerce number 'double-float) (coerce base 'double-float))))
+
+(defmacro define-rounding-function (name function)
+  `(define-arithmetic-function ,name (a)
+     (multiple-value-bind (unit low high) (parse-quantity a)
+       (make-quantity unit (,function low) (,function high)))))
+
+(define-rounding-function cyc-round-down floor)
+(define-rounding-function cyc-round-up ceiling)
+(define-rounding-function cyc-round-closest round)
+(define-rounding-function cyc-round-truncate truncate)
+
+;;; Comparison. A range is greater than another when all of it is.
+
+(defmacro define-arithmetic-predicate (name (low-1 high-1 low-2 high-2) &body body)
+  `(define-arithmetic-function ,name (a b)
+     (multiple-value-bind (unit lows highs) (same-unit-quantities (list a b))
+       (declare (ignore unit))
+       (let ((,low-1 (first lows)) (,high-1 (first highs))
+             (,low-2 (second lows)) (,high-2 (second highs)))
+         (declare (ignorable ,low-1 ,high-1 ,low-2 ,high-2))
+         (and (progn ,@body) t)))))
+
+(define-arithmetic-predicate cyc-greater-than (low-1 high-1 low-2 high-2)
+  (> low-1 high-2))
+(define-arithmetic-predicate cyc-greater-than-or-equal-to (low-1 high-1 low-2 high-2)
+  (>= low-1 high-2))
+(define-arithmetic-predicate cyc-less-than (low-1 high-1 low-2 high-2)
+  (< high-1 low-2))
+(define-arithmetic-predicate cyc-less-than-or-equal-to (low-1 high-1 low-2 high-2)
+  (<= high-1 low-2))
+(define-arithmetic-predicate cyc-numerically-equal (low-1 high-1 low-2 high-2)
+  (and (= low-1 low-2) (= high-1 high-2)))
+(define-arithmetic-predicate cyc-quantity-subsumes (low-1 high-1 low-2 high-2)
+  (and (<= low-1 low-2) (<= high-2 high-1)))
+(define-arithmetic-predicate cyc-quantity-intersects (low-1 high-1 low-2 high-2)
+  (and (<= low-1 high-2) (<= low-2 high-1)))
+
+(define-arithmetic-function cyc-min-quant-value (a)
+  (multiple-value-bind (unit low high) (parse-quantity a)
+    (declare (ignore high))
+    (make-quantity unit low low)))
+
+(define-arithmetic-function cyc-max-quant-value (a)
+  (multiple-value-bind (unit low high) (parse-quantity a)
+    (declare (ignore low))
+    (make-quantity unit high high)))
+
+;; The server returns its argument unchanged for these two.
+(define-arithmetic-function cyc-min-range (a)
+  (multiple-value-bind (unit low high) (parse-quantity a)
+    (make-quantity unit low high)))
+
+(define-arithmetic-function cyc-max-range (a)
+  (multiple-value-bind (unit low high) (parse-quantity a)
+    (make-quantity unit low high)))
+
+;;; Functions over a set or list: (#$Maximum SET FUNCTION) applies FUNCTION to
+;;; each member and combines the results.
+
+(defun collection-values (collection function)
+  (let ((collection (nart-expand collection)))
+    (unless (and (consp collection)
+                 (member (car collection) (list #$TheSet #$TheList))
+                 (cdr collection))
+      (throw-unevaluatable))
+    (mapcar (lambda (item)
+              (if (eq function #$IdentityFn)
+                  item
+                  (multiple-value-bind (value valid?) (cyc-evaluate (list function item))
+                    (if valid? value (throw-unevaluatable)))))
+            (cdr collection))))
+
+(define-arithmetic-function cyc-plus-all (collection function)
+  (multiple-value-bind (unit lows highs)
+      (same-unit-quantities (collection-values collection function))
+    (make-quantity unit (apply #'+ lows) (apply #'+ highs))))
+
+(define-arithmetic-function cyc-times-all (collection function)
+  (apply #'cyc-times (collection-values collection function)))
+
+(define-arithmetic-function cyc-average (collection function)
+  (multiple-value-bind (unit lows highs)
+      (same-unit-quantities (collection-values collection function))
+    (make-quantity unit
+                   (/ (apply #'+ lows) (length lows))
+                   (/ (apply #'+ highs) (length highs)))))
+
+(defun sorted-collection-values (collection function)
+  "The values, smallest first; they must share a unit."
+  (let ((values (collection-values collection function)))
+    (same-unit-quantities values)
+    (sort (copy-list values) #'< :key (lambda (value) (nth-value 1 (parse-quantity value))))))
+
+(define-arithmetic-function cyc-maximum (collection function)
+  (car (last (sorted-collection-values collection function))))
+
+(define-arithmetic-function cyc-minimum (collection function)
+  (first (sorted-collection-values collection function)))
+
+(define-arithmetic-function cyc-median (collection function)
+  (let* ((sorted (sorted-collection-values collection function))
+         (n (length sorted)))
+    (if (oddp n)
+        (nth (floor n 2) sorted)
+        (cyc-quotient (cyc-plus (nth (1- (floor n 2)) sorted) (nth (floor n 2) sorted)) 2))))
+
+;;; Trigonometry. An angle is (#$Radian n); the result is always a float.
+
+(defun parse-radians (object)
+  (multiple-value-bind (unit low high) (parse-quantity object)
+    (if (and (eq unit #$Radian) (= low high))
+        (coerce low 'double-float)
+        (throw-unevaluatable))))
+
+(defmacro define-trigonometric-function (name (angle) form)
+  `(define-arithmetic-function ,name (a)
+     (let ((,angle (parse-radians a)))
+       ,form)))
+
+(define-trigonometric-function cyc-sine (x) (sin x))
+(define-trigonometric-function cyc-cosine (x) (cos x))
+(define-trigonometric-function cyc-tangent (x) (tan x))
+(define-trigonometric-function cyc-cosecant (x) (/ 1 (sin x)))
+(define-trigonometric-function cyc-secant (x) (/ 1 (cos x)))
+(define-trigonometric-function cyc-cotangent (x) (/ 1 (tan x)))
+
+(defmacro define-inverse-trigonometric-function (name (number) form)
+  `(define-arithmetic-function ,name (a)
+     (let* ((,number (coerce (parse-number a) 'double-float))
+            (result ,form))
+       ;; Outside the function's domain the server answers (#$Radian NaN NaN);
+       ;; here that is unevaluatable.
+       (if (realp result)
+           (list #$Radian result)
+           (throw-unevaluatable)))))
+
+(define-inverse-trigonometric-function cyc-arc-sine (x) (asin x))
+(define-inverse-trigonometric-function cyc-arc-cosine (x) (acos x))
+(define-inverse-trigonometric-function cyc-arc-tangent (x) (atan x))
+(define-inverse-trigonometric-function cyc-arc-cosecant (x) (asin (/ 1 x)))
+(define-inverse-trigonometric-function cyc-arc-secant (x) (acos (/ 1 x)))
+(define-inverse-trigonometric-function cyc-arc-cotangent (x) (atan (/ 1 x)))
 
 ;;; Lists. An EL list is (#$TheList item ...); a set is (#$TheSet item ...).
 
@@ -134,14 +344,14 @@ and permission notice:
       (throw-unevaluatable)))
 
 (defun cyc-list-length (&rest args)
-  (length (arithmetic-el-list-items (first (arithmetic-args args)))))
+  (length (arithmetic-el-list-items (first args))))
 
 (defun cyc-list-first (&rest args)
-  (let ((items (arithmetic-el-list-items (first (arithmetic-args args)))))
+  (let ((items (arithmetic-el-list-items (first args))))
     (if items (first items) (throw-unevaluatable))))
 
 (defun cyc-list-last (&rest args)
-  (let ((items (arithmetic-el-list-items (first (arithmetic-args args)))))
+  (let ((items (arithmetic-el-list-items (first args))))
     (if items (car (last items)) (throw-unevaluatable))))
 
 (defun cyc-list-nth (&rest args)
@@ -165,11 +375,11 @@ and permission notice:
     (apply #'concatenate 'string strings)))
 
 (defun cyc-length (&rest args)
-  (let ((string (first (arithmetic-args args))))
+  (let ((string (first args)))
     (if (stringp string) (length string) (throw-unevaluatable))))
 
 (defun cyc-integer-to-string (&rest args)
-  (let ((integer (first (arithmetic-args args))))
+  (let ((integer (first args)))
     (if (integerp integer) (princ-to-string integer) (throw-unevaluatable))))
 
 (defun cyc-identity (&rest args)

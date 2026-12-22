@@ -1,0 +1,372 @@
+#|
+  Copyright (c) 2026 Clyc contributors
+
+  This file is part of Clyc
+
+  Licensed under the Apache License, Version 2.0 (the "License");
+  you may not use this file except in compliance with the License.
+  You may obtain a copy of the License at
+
+      http://www.apache.org/licenses/LICENSE-2.0
+
+  Unless required by applicable law or agreed to in writing, software
+  distributed under the License is distributed on an "AS IS" BASIS,
+  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  See the License for the specific language governing permissions and
+  limitations under the License.
+|#
+
+(in-package :clyc)
+
+;;; [Clyc] The #$evaluationDefn functions for calendar dates. NEW: Cyc's own
+;;; date code was not in the LarKC release. The behaviour is the OpenCyc 4.0
+;;; server's, found by asking it (tools/tests/answers-test.sh evaluate).
+;;;
+;;; A date is a nest of function terms, coarsest innermost:
+;;;   (#$SecondFn 7 (#$MinuteFn 9 (#$HourFn 23 (#$DayFn 28 (#$MonthFn #$February (#$YearFn 2001))))))
+;;; and any outer part may be left off, so (#$YearFn 2001) is a date too. Here
+;;; a date is a list (year month day hour minute second) cut to the fields it
+;;; has; its length is its precision, 1 for a year to 6 for a second. The
+;;; calendar is the Gregorian one throughout, with no time zones.
+
+(defun date-month-constants ()
+  (list #$January #$February #$March #$April #$May #$June #$July #$August
+        #$September #$October #$November #$December))
+
+(defun date-day-of-week-constants ()
+  "Monday first."
+  (list #$Monday #$Tuesday #$Wednesday #$Thursday #$Friday #$Saturday #$Sunday))
+
+(defun date-duration-units ()
+  "The duration unit for each precision, coarsest first."
+  (list #$YearsDuration #$MonthsDuration #$DaysDuration #$HoursDuration
+        #$MinutesDuration #$SecondsDuration))
+
+(defun date-functions ()
+  (list #$YearFn #$MonthFn #$DayFn #$HourFn #$MinuteFn #$SecondFn))
+
+(defun parse-date (object)
+  "OBJECT, a date term, as a list of its fields, or a throw to :UNEVALUATABLE."
+  (let ((object (nart-expand object)))
+    (labels ((fail () (throw-unevaluatable))
+             (parse (term)
+               (unless (and (consp term) (listp (cdr term))) (fail))
+               (let ((precision (position (car term) (date-functions))))
+                 (cond ((null precision) (fail))
+                       ((zerop precision)
+                        (unless (and (= 2 (length term)) (integerp (second term))) (fail))
+                        (list (second term)))
+                       (t
+                        (unless (= 3 (length term)) (fail))
+                        (let ((outer (parse (third term)))
+                              (value (if (= precision 1)
+                                         (let ((month (position (second term) (date-month-constants))))
+                                           (and month (1+ month)))
+                                         (second term))))
+                          (unless (and (integerp value) (= precision (length outer))) (fail))
+                          (append outer (list value))))))))
+      (let ((date (parse object)))
+        (unless (equal date (date-normalize date)) (fail))
+        date))))
+
+(defun date-term (date)
+  "The date term for DATE, a list of fields."
+  (let ((term (list #$YearFn (first date))))
+    (loop for value in (rest date)
+          for function in (rest (date-functions))
+          do (setf term (list function
+                              (if (eq function #$MonthFn)
+                                  (nth (1- value) (date-month-constants))
+                                  value)
+                              term)))
+    term))
+
+(defun date-day-number (year month day)
+  "Days from 1 March of year 0 to the given day; MONTH and DAY may be out of range."
+  (multiple-value-bind (extra-years month-index) (floor (1- month) 12)
+    (let* ((year (+ year extra-years))
+           (month (1+ month-index))
+           (y (if (<= month 2) (1- year) year))
+           (m (if (<= month 2) (+ month 9) (- month 3))))
+      (+ (* 365 y) (floor y 4) (- (floor y 100)) (floor y 400)
+         (floor (+ (* 153 m) 2) 5)
+         (1- day)))))
+
+(defun date-from-day-number (day-number)
+  "The year, month and day of DAY-NUMBER."
+  (let* ((era (floor day-number 146097))
+         (day-of-era (- day-number (* era 146097)))
+         (year-of-era (floor (- day-of-era
+                                (floor day-of-era 1460)
+                                (- (floor day-of-era 36524))
+                                (floor day-of-era 146096))
+                             365))
+         (day-of-year (- day-of-era (+ (* 365 year-of-era) (floor year-of-era 4)
+                                       (- (floor year-of-era 100)))))
+         (m (floor (+ (* 5 day-of-year) 2) 153))
+         (day (1+ (- day-of-year (floor (+ (* 153 m) 2) 5))))
+         (month (if (< m 10) (+ m 3) (- m 9)))
+         (year (+ year-of-era (* era 400) (if (<= month 2) 1 0))))
+    (values year month day)))
+
+(defun date-seconds (date)
+  "Seconds from the start of 1 March of year 0 to the start of DATE."
+  (destructuring-bind (year &optional (month 1) (day 1) (hour 0) (minute 0) (second 0)) date
+    (+ (* 86400 (date-day-number year month day)) (* 3600 hour) (* 60 minute) second)))
+
+(defun date-from-seconds (seconds precision)
+  (multiple-value-bind (day-number rest) (floor seconds 86400)
+    (multiple-value-bind (year month day) (date-from-day-number day-number)
+      (multiple-value-bind (hour rest) (floor rest 3600)
+        (multiple-value-bind (minute second) (floor rest 60)
+          (subseq (list year month day hour minute second) 0 precision))))))
+
+(defun date-normalize (date)
+  "DATE with fields that are out of range carried into the next: 30 February
+of a year with 28 days in February is 2 March."
+  (date-from-seconds (date-seconds date) (length date)))
+
+(defun date-end-seconds (date)
+  "Seconds to the start of the period that follows DATE."
+  (let ((next (copy-list date)))
+    (incf (car (last next)))
+    (date-seconds next)))
+
+(defun date-shift (date unit-term direction)
+  "DATE moved by the duration UNIT-TERM, forward when DIRECTION is 1 and back
+when it is -1. The result has the precision of DATE. A duration in the date's
+own unit or a coarser one is added to that field (a whole number only); one in
+a finer unit is first rounded up to a whole number of the date's own unit, so a
+year and a day later is the next year."
+  (multiple-value-bind (unit low high) (parse-quantity unit-term)
+    (let ((unit-precision (position unit (date-duration-units)))
+          (precision (length date))
+          (date (copy-list date)))
+      (unless (and unit-precision (= low high) (>= low 0)) (throw-unevaluatable))
+      (incf unit-precision)
+      (cond ((<= unit-precision precision)
+             (unless (integerp low) (throw-unevaluatable))
+             (incf (nth (1- unit-precision) date) (* direction low)))
+            (t
+             (incf (nth (1- precision) date)
+                   (* direction (ceiling (date-duration-in-unit low unit-precision precision))))))
+      (date-normalize date))))
+
+(defun date-duration-in-unit (amount from to)
+  "AMOUNT of the unit of precision FROM in the coarser unit of precision TO.
+ASSUMPTION: a month is taken as 30 days and a year as 365 days or 12 months;
+the server's answers fit that but do not settle it."
+  (let ((seconds-per '(nil nil 86400 3600 60 1)))
+    (cond ((= from 2) (/ amount 12))
+          ((= to 1) (/ (* amount (nth (1- from) seconds-per)) (* 365 86400)))
+          ((= to 2) (/ (* amount (nth (1- from) seconds-per)) (* 30 86400)))
+          (t (/ (* amount (nth (1- from) seconds-per)) (nth (1- to) seconds-per))))))
+
+(defmacro define-date-function (name lambda-list &body body)
+  `(defun ,name (&rest args)
+     (handler-case
+         (destructuring-bind ,lambda-list
+             (evaluation-spread-args args ,(length lambda-list))
+           ,@body)
+       (error () (throw-unevaluatable)))))
+
+(define-date-function cyc-date-after (date duration)
+  (date-term (date-shift (parse-date date) duration 1)))
+
+(define-date-function cyc-date-before (date duration)
+  (date-term (date-shift (parse-date date) duration -1)))
+
+(define-date-function cyc-later-than (a b)
+  ;; A is later than B when A starts after B has ended.
+  (>= (date-seconds (parse-date a)) (date-end-seconds (parse-date b))))
+
+(define-date-function cyc-date-subsumes (a b)
+  (let ((a (parse-date a)) (b (parse-date b)))
+    (and (<= (date-seconds a) (date-seconds b))
+         (<= (date-end-seconds b) (date-end-seconds a)))))
+
+(define-date-function cyc-time-elapsed (a b)
+  ;; The time between the starts of the two dates, in the unit of the finer one.
+  (let* ((a (parse-date a))
+         (b (parse-date b))
+         (precision (max (length a) (length b)))
+         (amount (case precision
+                   (1 (- (first b) (first a)))
+                   (2 (- (+ (* 12 (first b)) (or (second b) 1))
+                         (+ (* 12 (first a)) (or (second a) 1))))
+                   (t (/ (- (date-seconds b) (date-seconds a))
+                         (nth (- precision 3) '(86400 3600 60 1)))))))
+    (list (nth (1- precision) (date-duration-units)) (abs amount))))
+
+(define-date-function cyc-year-of-date (date)
+  (first (parse-date date)))
+
+(define-date-function cyc-month-of-date (date)
+  (let ((date (parse-date date)))
+    (if (>= (length date) 2)
+        (nth (1- (second date)) (date-month-constants))
+        (throw-unevaluatable))))
+
+(define-date-function cyc-day-number-of-date (date)
+  (let ((date (parse-date date)))
+    (if (>= (length date) 3) (third date) (throw-unevaluatable))))
+
+(define-date-function cyc-day-of-date (date)
+  (let ((date (parse-date date)))
+    (if (>= (length date) 3)
+        (date-term (subseq date 0 3))
+        (throw-unevaluatable))))
+
+(defun date-day-of-week (date)
+  "0 for Monday to 6 for Sunday. DATE has a day."
+  (unless (>= (length date) 3) (throw-unevaluatable))
+  ;; Day number 0, 1 March of year 0, was a Wednesday.
+  (mod (+ 2 (date-day-number (first date) (second date) (third date))) 7))
+
+(define-date-function cyc-day-of-week-of-date (date)
+  (nth (date-day-of-week (parse-date date)) (date-day-of-week-constants)))
+
+(defun date-seek-day-of-week (day-of-week date direction inclusive?)
+  "The nearest day in DIRECTION from DATE that is a DAY-OF-WEEK."
+  (let* ((date (parse-date date))
+         (wanted (position day-of-week (date-day-of-week-constants)))
+         (day (subseq date 0 (min 3 (length date)))))
+    (unless wanted (throw-unevaluatable))
+    (let* ((distance (mod (* direction (- wanted (date-day-of-week day))) 7))
+           (distance (if (and (zerop distance) (not inclusive?)) 7 distance)))
+      (incf (third day) (* direction distance))
+      (date-term (date-normalize day)))))
+
+(define-date-function cyc-day-of-week-after-date (day-of-week date)
+  (date-seek-day-of-week day-of-week date 1 nil))
+(define-date-function cyc-day-of-week-after-date-inclusive (day-of-week date)
+  (date-seek-day-of-week day-of-week date 1 t))
+(define-date-function cyc-day-of-week-prior-to-date (day-of-week date)
+  (date-seek-day-of-week day-of-week date -1 nil))
+(define-date-function cyc-day-of-week-prior-to-date-inclusive (day-of-week date)
+  (date-seek-day-of-week day-of-week date -1 t))
+
+(define-date-function cyc-date-initial-second (date)
+  (date-term (date-from-seconds (date-seconds (parse-date date)) 6)))
+
+(define-date-function cyc-date-final-second (date)
+  (date-term (date-from-seconds (1- (date-end-seconds (parse-date date))) 6)))
+
+(define-date-function cyc-seconds-since-1970-to-date (seconds)
+  (unless (integerp seconds) (throw-unevaluatable))
+  (date-term (date-from-seconds (+ seconds (date-seconds '(1970))) 6)))
+
+(define-date-function cyc-date-from-integer (integer)
+  ;; YYYYMMDD. The server gives nonsense for a shorter number; here that is
+  ;; unevaluatable.
+  (unless (and (integerp integer) (<= 10000101 integer 99991231)) (throw-unevaluatable))
+  (multiple-value-bind (year rest) (floor integer 10000)
+    (multiple-value-bind (month day) (floor rest 100)
+      (date-term (parse-date (date-term (list year month day)))))))
+
+(define-date-function cyc-minimal-time-interval-covering-dates (a b)
+  (let ((date-a (parse-date a)) (date-b (parse-date b)))
+    (cond ((equal date-a date-b) (date-term date-a))
+          ((<= (date-seconds date-a) (date-seconds date-b))
+           (list #$TimeIntervalInclusiveFn (date-term date-a) (date-term date-b)))
+          (t (list #$TimeIntervalInclusiveFn (date-term date-b) (date-term date-a))))))
+
+(define-date-function cyc-temporal-intersection (a b)
+  ;; Two calendar dates either nest or do not meet.
+  (let ((date-a (parse-date a)) (date-b (parse-date b)))
+    (cond ((and (<= (date-seconds date-a) (date-seconds date-b))
+                (<= (date-end-seconds date-b) (date-end-seconds date-a)))
+           (date-term date-b))
+          ((and (<= (date-seconds date-b) (date-seconds date-a))
+                (<= (date-end-seconds date-a) (date-end-seconds date-b)))
+           (date-term date-a))
+          (t #$TheEmptyTimeInterval))))
+
+;;; Dates as strings. A template is made of the fields YYYY, MM, DD, HH, MM
+;;; and SS with any punctuation between; MM is the month until an HH has been
+;;; seen and the minute after it. Other letters (MMM, YY) are not supported,
+;;; as on the server.
+
+(defun date-template-fields (template)
+  "TEMPLATE as a list of field indexes (0 for the year to 5 for the second) and
+literal characters."
+  (let ((fields nil) (hour-seen? nil) (i 0) (n (length template)))
+    (flet ((token? (token)
+             (and (<= (+ i (length token)) n)
+                  (string= token template :start2 i :end2 (+ i (length token)))
+                  (or (= (+ i (length token)) n)
+                      (not (alpha-char-p (char template (+ i (length token)))))))))
+      (loop while (< i n)
+            do (cond ((token? "YYYY") (push 0 fields) (incf i 4))
+                     ((token? "MM") (push (if hour-seen? 4 1) fields) (incf i 2))
+                     ((token? "DD") (push 2 fields) (incf i 2))
+                     ((token? "HH") (push 3 fields) (setf hour-seen? t) (incf i 2))
+                     ((token? "SS") (push 5 fields) (incf i 2))
+                     ((alpha-char-p (char template i)) (throw-unevaluatable))
+                     (t (push (char template i) fields) (incf i)))))
+    (nreverse fields)))
+
+(define-date-function cyc-date-encode-string (template date)
+  (let ((date (parse-date date)))
+    (with-output-to-string (out)
+      (dolist (field (date-template-fields (evaluation-string template)))
+        (cond ((characterp field) (write-char field out))
+              ((>= field (length date)) (throw-unevaluatable))
+              (t (format out "~v,'0d" (if (zerop field) 4 2) (nth field date))))))))
+
+(define-date-function cyc-date-decode-string (template string)
+  (let ((values (make-list 6 :initial-element nil))
+        (string (evaluation-string string))
+        (i 0))
+    (dolist (field (date-template-fields (evaluation-string template)))
+      (if (characterp field)
+          (progn (unless (and (< i (length string)) (char= field (char string i)))
+                   (throw-unevaluatable))
+                 (incf i))
+          (let ((end (+ i (if (zerop field) 4 2))))
+            (setf (nth field values) (parse-integer string :start i :end end))
+            (setf i end))))
+    (unless (= i (length string)) (throw-unevaluatable))
+    (date-term (parse-date (date-term (date-leading-fields values))))))
+
+(defun date-leading-fields (values)
+  "The fields of VALUES up to the first missing one; none may follow it."
+  (let ((count (or (position nil values) (length values))))
+    (when (or (zerop count) (some #'identity (nthcdr count values)))
+      (throw-unevaluatable))
+    (subseq values 0 count)))
+
+(defun date-month-named (name)
+  (let ((position (position name (date-month-constants)
+                            :key #'constant-name :test #'string-equal)))
+    (if position (1+ position) (throw-unevaluatable))))
+
+(define-date-function cyc-date-from-string (string)
+  ;; "2001", "2001-03-05", "March 2001", "5 March 2001" and "March 5, 2001".
+  (let* ((string (evaluation-string string))
+         (words (loop with start = 0
+                      for end = (position-if (lambda (c) (find c " ,")) string :start start)
+                      for word = (subseq string start end)
+                      unless (zerop (length word)) collect word
+                      while end
+                      do (setf start (1+ end)))))
+    (flet ((number (word) (parse-integer word)))
+      (date-term
+       (parse-date
+        (date-term
+         (cond ((and (= 1 (length words)) (find #\- string))
+                (destructuring-bind (year month day)
+                    (loop with start = 0
+                          for end = (position #\- string :start start)
+                          collect (parse-integer string :start start :end end)
+                          while end
+                          do (setf start (1+ end)))
+                  (list year month day)))
+               ((= 1 (length words)) (list (number (first words))))
+               ((= 2 (length words))
+                (list (number (second words)) (date-month-named (first words))))
+               ((and (= 3 (length words)) (digit-char-p (char (first words) 0)))
+                (list (number (third words)) (date-month-named (second words)) (number (first words))))
+               ((= 3 (length words))
+                (list (number (third words)) (date-month-named (first words)) (number (second words))))
+               (t (throw-unevaluatable)))))))))

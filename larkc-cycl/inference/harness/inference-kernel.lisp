@@ -223,9 +223,14 @@ canonicalized DNF as input.
       (if (continuable-inference-p inference)
           (multiple-value-setq (results halt-reason continued-inference metrics)
             (continue-inference-int inference input-dynamic-properties query-dynamic-properties))
-          (multiple-value-setq (results halt-reason metrics)
-            ;; Likely runs the inference as a non-continuable query
-            (missing-larkc 36247)))
+          ;; [Clyc] stripped (36247). RECONSTRUCTED: an inference that cannot be
+          ;; run was settled when it was prepared, so its status is the answer:
+          ;; an ill-formed or contradictory query has no results and a
+          ;; tautology has the one empty binding set.
+          (let ((status (inference-status inference)))
+            (setf results (if (eq status :tautology) (list nil) nil)
+                  halt-reason status
+                  metrics nil)))
       (let ((inference-problem-store (inference-problem-store inference))
             (destroy-inference? (not browsable?)))
         (when destroy-inference?

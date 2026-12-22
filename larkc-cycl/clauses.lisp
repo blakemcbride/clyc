@@ -129,7 +129,8 @@ and permission notice:
 
 (defun dnf-clauses-p (object)
   "[Cyc] @return boolean; t iff OBJECT is a non-empty list of DNF clauses."
-  (when (non-dotted-list-p object)
+  ;; [Clyc] LISTP first: the canonicalizer can hand over :ILL-FORMED.
+  (when (and (listp object) (non-dotted-list-p object))
     (dolist (clause object t)
       (unless (dnf-p clause)
         (return nil)))))
