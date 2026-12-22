@@ -53,14 +53,24 @@ and permission notice:
   ;; java.net.ServerSocket deals with bytes
   (usocket:socket-connect host port :element-type '(unsigned-byte 8)))
 
-(defun start-tcp-server (port handler)
-  ;; TODO - test what the handler protocol is.  usocket passes a stream object to it.  The java interface seems to pass the stream into it twice, maybe a reader & writer stream separately?
-  ;; TODO - Error capture & reporting? The Java SafeRunnable seems to just enable Lisp conditions to catch exceptions, and print errors to stdout if not caught.
-  ;; socket-server returns the thread & the socket, when multithreading is enabled
+;; [Clyc] The servers evaluate what a client sends, so by default they listen on
+;; the loopback address only. Bind this to another address (or NIL for every
+;; interface) only on a network you trust.
+(defvar *tcp-server-bind-host* "127.0.0.1"
+  "The address TCP servers listen on.")
+
+(defun start-tcp-server (port handler &optional (element-type 'character))
+  ;; usocket calls its handler with one two-way stream; the Cyc handlers take
+  ;; an input and an output stream.
   (let ((socket (nth-value 1 (usocket:socket-server
-                              nil port handler nil
+                              *tcp-server-bind-host* port
+                              (lambda (stream)
+                                (ignore-errors (funcall handler stream stream)))
+                              nil
+                              :element-type element-type
+                              :in-new-thread t
                               :multi-threading t
-                              :name (format nil "Socket Server (port: ~a handler: ~a"
+                              :name (format nil "Socket Server (port: ~a handler: ~a)"
                                             port handler)))))
     (setf (gethash port *port-to-server-socket-process-map*) socket)))
 

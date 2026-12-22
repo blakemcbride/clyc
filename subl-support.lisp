@@ -701,6 +701,22 @@ Same condition-variable wakeup mechanism as process-wait."
                                         '(satisfies ,(intern (format nil "~a-P" n) :clyc)))))))
   (def continuable-inference direction dnf fort simplest-inference new-inference))
 
+;;; [Clyc] SubL forms that API clients send. The port's own code was translated
+;;; out of these, so they had no definitions; a request such as
+;;; (clet ((x 1)) (csetq x 2)) needs them.
+(defmacro clet (bindings &body body) `(let* ,bindings ,@body))
+(defmacro csetq (&rest pairs) `(setq ,@pairs))
+(defmacro cmultiple-value-bind (vars form &body body) `(multiple-value-bind ,vars ,form ,@body))
+(defmacro cor (&rest forms) `(or ,@forms))
+(defmacro cnot (form) `(not ,form))
+(defmacro cdotimes ((var count &optional result) &body body) `(dotimes (,var ,count ,result) ,@body))
+(defmacro punless (test &body body) `(unless ,test ,@body))
+(defmacro pcond (&rest clauses) `(cond ,@clauses))
+(defmacro cinc (place &optional (delta 1)) `(incf ,place ,delta))
+(defmacro cdec (place &optional (delta 1)) `(decf ,place ,delta))
+(defmacro cpush (item place) `(push ,item ,place))
+(defmacro cpop (place) `(pop ,place))
+
 ;; [Clyc] SubL's IGNORE is a function that takes any arguments and returns NIL.
 ;; In CL the symbol names a declaration only, so the port's 'IGNORE handlers
 ;; were calls to an undefined function.

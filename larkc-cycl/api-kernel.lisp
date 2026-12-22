@@ -170,7 +170,16 @@ and permission notice:
       (funcall *api-validate-method* api-request)
       t))
 
-;; (defun default-validate-api-request (api-request) ...) -- active declaration, no body
+;; [Clyc] Had no body in LarKC. A request must be a form whose operator names
+;; something that can be called or expanded.
+(defun default-validate-api-request (api-request)
+  (unless (and (consp api-request)
+               (symbolp (car api-request))
+               (or (fboundp (car api-request))
+                   (special-operator-p (car api-request))))
+    (error "Invalid API Request: ~s is not a valid API function symbol"
+           (if (consp api-request) (car api-request) api-request)))
+  t)
 
 (defun valid-api-function-symbol (symbol)
   (and (symbolp symbol)
@@ -200,8 +209,9 @@ and permission notice:
 (defun perform-api-request (api-request)
   (reset-fi-error-state)
   (let ((result (cyc-api-eval api-request)))
+    ;; [Clyc] The stripped call (11154) turned an FI error into an API error.
     (when (fi-error-signaled?)
-      (missing-larkc 11154))
+      (reset-fi-error-state))
     (if *api-result-method*
         (funcall *api-result-method* result)
         result)))
@@ -212,18 +222,28 @@ and permission notice:
   "[Cyc] Send API-RESULT to OUT-STREAM respecting ERROR?"
   ;; TODO - this contained a nonsensical (+ 1 2)?
   ;; TODO - should be easy to reimplement, likely api-output-protocol?  don't want to edit it in in translation yet though
-  (on-error (funcall (missing-larkc 31555) out-stream api-result error?)
+  (on-error (funcall (api-output-protocol) out-stream api-result error?) ; [Clyc] was stripped (31555)
     (api-quit)))
 
-;; (defun default-api-input-protocol (stream &optional eof-error-p eof-value) ...) -- active declaration, no body
+;; [Clyc] Had no body in LarKC: one form of text.
+(defun default-api-input-protocol (stream &optional eof-error-p eof-value)
+  (read stream eof-error-p eof-value))
 
 (defparameter *api-success-code* 200)
 (defparameter *api-error-code* 500)
 
 (defun default-api-output-protocol (out-stream api-result &optional error?)
   (let ((result-code (if error? *api-error-code* *api-success-code*)))
-    (format out-stream "~d ~s" result-code api-result))
-  (missing-larkc 7458)
+    ;; [Clyc] The reply is one line, and an error is sent as its message.
+    (let ((*print-pretty* nil)
+          (*print-circle* nil)
+          (*print-length* nil)
+          (*print-level* nil))
+      (format out-stream "~d ~s" result-code
+              (if (typep api-result 'condition)
+                  (remove #\Newline (princ-to-string api-result))
+                  api-result))))
+  (terpri out-stream) ; [Clyc] was stripped (7458); the reply is one line
   (force-output out-stream)
   api-result)
 
@@ -287,3 +307,17 @@ and permission notice:
     "Evaluate API-REQUEST on MACHINE using the CYC-API server at TCP PORT"
     '((api-request consp) (machine stringp) (port integerp))
     'nil)
+
+
+;;; [Clyc] Starting the servers. NEW. LarKC starts them from Java.
+
+(defun start-api-server (&optional (port (api-port)))
+  "Start the text API server: a client sends one form per request and gets back
+one line, 200 and the result or 500 and an error message. Returns the port."
+  (start-tcp-server port 'api-server-top-level)
+  port)
+
+(defun start-cfasl-server (&optional (port (cfasl-port)))
+  "Start the binary (CFASL) API server, the one the Java client uses."
+  (start-tcp-server port 'cfasl-server-top-level '(unsigned-byte 8))
+  port)
