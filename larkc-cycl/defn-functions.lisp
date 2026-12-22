@@ -244,3 +244,157 @@ and permission notice:
        t))
 (define-defn cyc-extended-number-p (object)
   (or (realp object) (cyc-scientific-number-p object)))
+
+;;; Defns that test against the collection itself: the collection is a
+;;; function term such as (#$IntegerFromToFn 0 10) and the function reads its
+;;; arguments from *DEFN-COLLECTION*, which the type checker binds.
+
+(defun defn-collection-formula ()
+  "The collection now being tested for, as a formula when it is a function term."
+  (let ((collection *defn-collection*))
+    (if (nart-p collection) (nart-hl-formula collection) collection)))
+
+(defun defn-collection-args (functor)
+  "The arguments of the collection being tested for when it is a term of FUNCTOR."
+  (let ((formula (defn-collection-formula)))
+    (and (consp formula) (eq (first formula) functor) (rest formula))))
+
+(defun defn-el-list-items (object)
+  "The items of OBJECT if it is a #$TheList term or the empty list, else :NONE."
+  (cond ((eq object #$TheEmptyList) nil)
+        ((and (consp object) (eq (first object) #$TheList) (listp (cdr (last object)))) (rest object))
+        (t :none)))
+
+(defun defn-instance? (object collection)
+  "Whether OBJECT is an instance of COLLECTION, by assertion or by a defn."
+  (let ((collection (if (and (consp collection) (find-nart collection)) (find-nart collection) collection)))
+    (and (fort-p collection)
+         (or (and (indexed-term-p object) (isa-in-any-mt? object collection))
+             ;; a check of another term: its own history tables, since the
+             ;; checker remembers what each function said about the term in hand
+             (with-new-defn-space
+               (let ((*defn-collection* collection))
+                 (ignore-errors (defns-admit? collection object #$EverythingPSC)))))
+         t)))
+
+(define-defn cyc-integer-range (object)
+  (let ((bounds (defn-collection-args #$IntegerFromToFn)))
+    (and (integerp object) (= 2 (length bounds)) (every #'realp bounds)
+         (<= (first bounds) object (second bounds)))))
+
+(define-defn cyc-number-range (object)
+  (let ((bounds (defn-collection-args #$IntervalOnNumberLineFromFn)))
+    (and (realp object) (= 2 (length bounds)) (every #'realp bounds)
+         (<= (first bounds) object (second bounds)))))
+
+(define-defn cyc-string-is-length (object)
+  (let ((n (first (defn-collection-args #$StringOfLengthFn))))
+    (and (stringp object) (integerp n) (= (length object) n))))
+
+(define-defn cyc-string-is-maximum-length (object)
+  (let ((n (first (defn-collection-args #$StringOfMaximumLengthFn))))
+    (and (stringp object) (integerp n) (<= (length object) n))))
+
+(define-defn cyc-string-is-minimum-length (object)
+  (let ((n (first (defn-collection-args #$StringOfMinimumLengthFn))))
+    (and (stringp object) (integerp n) (>= (length object) n))))
+
+(define-defn cyc-list-is-length (object)
+  (let ((n (first (defn-collection-args #$ListOfLengthFn)))
+        (items (defn-el-list-items object)))
+    (and (listp items) (integerp n) (= (length items) n))))
+
+(define-defn cyc-list-is-maximum-length (object)
+  (let ((n (first (defn-collection-args #$ListOfMaximumLengthFn)))
+        (items (defn-el-list-items object)))
+    (and (listp items) (integerp n) (<= (length items) n))))
+
+(define-defn cyc-list-is-minimum-length (object)
+  (let ((n (first (defn-collection-args #$ListOfMinimumLengthFn)))
+        (items (defn-el-list-items object)))
+    (and (listp items) (integerp n) (>= (length items) n))))
+
+(define-defn cyc-list-of-type-sufficient (object)
+  (let ((type (first (defn-collection-args #$ListOfTypeFn)))
+        (items (defn-el-list-items object)))
+    (and (listp items)
+         (cond (type (every (lambda (item) (defn-instance? item type)) items))
+               ;; the same function is named for #$List itself
+               (t (eq (defn-collection-formula) #$List))))))
+
+(define-defn cyc-set-of-type-sufficient (object)
+  (let ((type (first (defn-collection-args #$SetOfTypeFn))))
+    (and type
+         (consp object) (eq (first object) #$TheSet) (listp (cdr (last object)))
+         (every (lambda (item) (defn-instance? item type)) (rest object)))))
+
+(define-defn cyc-set-of-type-necessary (object)
+  (let ((type (first (defn-collection-args #$SetOfTypeFn))))
+    (or (null type)
+        (not (and (consp object) (eq (first object) #$TheSet)))
+        (every (lambda (item) (defn-instance? item type)) (rest object)))))
+
+(define-defn cyc-list-without-repetition (object)
+  (let ((items (defn-el-list-items object)))
+    (and (listp items)
+         (= (length items) (length (remove-duplicates items :test #'equal))))))
+
+(define-defn cyc-list-of-lists (object)
+  (and (listp object) (listp (cdr (last object))) (every #'listp object)))
+
+(define-defn cyc-list-of-2-real-numbers (object)
+  (let ((items (defn-el-list-items object)))
+    (and (listp items) (= 2 (length items)) (every #'realp items))))
+
+(define-defn cyc-list-of-3-real-numbers (object)
+  (let ((items (defn-el-list-items object)))
+    (and (listp items) (= 3 (length items)) (every #'realp items))))
+
+(define-defn cyc-day-of-week-defn (object)
+  "Whether OBJECT is a calendar day that falls on the day of the week being tested for."
+  (let ((date (catch :unevaluatable (parse-date object))))
+    (and (consp date)
+         (= 3 (length date))
+         (eq (defn-collection-formula)
+             (nth (date-day-of-week date) (date-day-of-week-constants))))))
+
+(defun defn-quantity-bounds (object)
+  "The minimum and maximum of the number or quantity OBJECT, or NIL."
+  (let ((result (catch :unevaluatable
+                  (multiple-value-bind (unit low high) (parse-quantity object)
+                    (declare (ignore unit))
+                    (list low high)))))
+    (and (consp result) result)))
+
+(define-defn ibqe? (object)
+  (and (defn-quantity-bounds object) t))
+
+(define-defn scalar-point-value? (object)
+  (let ((bounds (defn-quantity-bounds object)))
+    (and bounds (= (first bounds) (second bounds)))))
+
+(define-defn positive-scalar-interval? (object)
+  (let ((bounds (defn-quantity-bounds object)))
+    (and bounds (plusp (first bounds)))))
+
+(define-defn non-negative-scalar-interval? (object)
+  (let ((bounds (defn-quantity-bounds object)))
+    (and bounds (>= (first bounds) 0))))
+
+(define-defn cyc-naics-code (object)
+  "A string of two to six digits. A number is not a code, as on the server."
+  (and (stringp object) (<= 2 (length object) 6) (every #'digit-char-p object)))
+
+(define-defn cyc-subl-tv-p (object) (and (tv-p object) t))
+(define-defn cyc-subl-query-property-p (object) (and (query-property-p object) t))
+(define-defn cyc-subl-hl-support-module-p (object) (and (hl-support-module-p object) t))
+(define-defn cyc-subl-asserted-argument-token-p (object) (and (asserted-argument-token-p object) t))
+
+;; The checker remembers each function's answer for the term in hand. These
+;; give a different answer for each collection, so they must not be remembered.
+(dolist (defn '(cyc-integer-range cyc-number-range cyc-string-is-length
+                cyc-string-is-maximum-length cyc-string-is-minimum-length
+                cyc-list-is-length cyc-list-is-maximum-length cyc-list-is-minimum-length
+                cyc-list-of-type-sufficient cyc-set-of-type-sufficient
+                cyc-set-of-type-necessary cyc-day-of-week-defn))
+  (pushnew defn *at-collection-specific-defns*))

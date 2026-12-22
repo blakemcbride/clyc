@@ -376,11 +376,17 @@ answers differ from `NAME-server.txt`.
 | `ruleq` | 6 queries with rules, depth 1 | 5 |
 | `evaluate` | 250 evaluations: numbers, quantities, dates, strings, lists, sets | 246 |
 | `evaluate2` | 123 more: unit conversion, rounding, scientific notation, URL and HTML strings, sorting, mapping a function over a list, chains through a hierarchy, small equation solvers | 123 |
+| `defns` | 52 membership questions answered by a test function: integer ranges, strings and lists of a given length, lists and sets of a given type, days of the week, quantities | 35 |
 | `modules` | 160 queries on predicates about terms, formulas and assertions, transitive predicates, spec-predicate lookups | 157 |
 | `lookup` | 181 queries: one asserted fact from each of 92 binary predicates, asked with each argument open | 181 |
 | `rules1` | the same 181 with rules, depth 1 | 181 |
 | `rules2` | the same 181 with rules, depth 2 | 179 |
 | `joins` | 181 two-literal conjunctions built from the same facts | 103 |
+
+In the `defns` set the 17 that differ are the server's mistakes: it says 5
+is not an instance of `(#$IntegerFromToFn 0 10)` and "abc" not of
+`(#$StringOfLengthFn 3)`, and that a list of three is an instance of
+`(#$ListOfLengthFn 2)`. Clyc follows the definitions.
 
 Some evaluation functions give nothing on the server although the KB's
 comment says plainly what they are for; Clyc's versions follow the comment,
