@@ -398,3 +398,62 @@ and permission notice:
                 cyc-list-of-type-sufficient cyc-set-of-type-sufficient
                 cyc-set-of-type-necessary cyc-day-of-week-defn))
   (pushnew defn *at-collection-specific-defns*))
+
+;;; A term that is not a FORT (a number, a string, a list, a formula) is an
+;;; instance of a collection when a collection under it has a test that admits
+;;; the term: 5 is an #$Individual because it is an #$Integer. The ported
+;;; walk down from the collection does not find this for a collection with
+;;; very many specs, and the server says yes. So the question is turned
+;;; round: the few hundred collections that have a test are tried on the
+;;; term, and those that admit it are looked for under the collection.
+
+(defvar *defn-collections* nil
+  "Every collection with a #$defnIff or #$defnSufficient assertion, or :UNBUILT.")
+
+(defvar *defn-collections-of-term* (make-hash-table :test #'equal)
+  "For a term that is not a FORT, the collections whose own test admits it.")
+
+(defun defn-collections ()
+  (or *defn-collections*
+      (setf *defn-collections*
+            (let ((*relevant-mt-function* #'relevant-mt-is-everything)
+                  (*mt* #$EverythingPSC))
+              (remove-duplicates
+               (remove-if-not #'fort-p
+                              (append (pred-refs #$defnIff 1)
+                                      (pred-refs #$defnSufficient 1))))))))
+
+(defun clear-defn-collections ()
+  "Forget which collections have tests; call after a #$defnIff or
+#$defnSufficient assertion is added or removed."
+  (setf *defn-collections* nil)
+  (clrhash *defn-collections-of-term*)
+  nil)
+
+(defun defn-collections-admitting (term)
+  "The collections whose own #$defnIff or #$defnSufficient test admits TERM."
+  (multiple-value-bind (cached found?) (gethash term *defn-collections-of-term*)
+    (if found?
+        cached
+        (progn
+          (when (> (hash-table-count *defn-collections-of-term*) 5000)
+            (clrhash *defn-collections-of-term*))
+          (setf (gethash term *defn-collections-of-term*)
+                (let ((*relevant-mt-function* #'relevant-mt-is-everything)
+                      (*mt* #$EverythingPSC))
+                  (remove-if-not
+                   (lambda (collection)
+                     (ignore-errors
+                      (with-new-defn-space
+                        (let ((*defn-collection* collection))
+                          (or (eq :admitted (defining-defns-admits? collection term #$EverythingPSC nil))
+                              (suf-defn-admits? collection term #$EverythingPSC nil))))))
+                   (defn-collections))))))))
+
+(defun defns-admit-via-spec? (collection term mt)
+  "Whether a collection under COLLECTION has a test of its own that admits TERM."
+  (and (some (lambda (admitting)
+               (or (eq admitting collection)
+                   (genl? admitting collection mt)))
+             (defn-collections-admitting term))
+       t))

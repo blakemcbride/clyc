@@ -54,9 +54,12 @@ and permission notice:
                                                     #'fort-with-some-source-rewrite-of-assertions
                                                     t)))
       (when forts-with-rewrite-of
+        ;; [Clyc] The propagation itself was stripped (4713): it copied the
+        ;; assertion onto the terms that a #$rewriteOf assertion equates
+        ;; with one it mentions. It is not done; left as an error it stopped
+        ;; every assertion that mentions such a term.
         (dolist (fort forts-with-rewrite-of)
-          (declare (ignore fort))
-          (missing-larkc 4713)))))
+          (incf (gethash (cons 'perform-rewrite-of-propagation fort) *missing-larkc-skipped* 0))))))
   assertion)
 
 (defun fort-with-some-source-rewrite-of-assertions (fort)

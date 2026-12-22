@@ -105,8 +105,10 @@ Result is destructible"
           (when success?
             (note-successful-hl-storage-module hl-module)))
         ;; outside CSOME loop
+        ;; [Clyc] was (missing-larkc 31649), most likely a note that no
+        ;; storage module took the assertion. The caller gets NIL.
         (unless success?
-          (missing-larkc 31649))))
+          nil)))
     success?))
 
 (defun apply-hl-storage-module (hl-module argument-spec cnf mt direction variable-map action default)

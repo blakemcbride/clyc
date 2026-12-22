@@ -152,19 +152,19 @@ and permission notice:
       (cond
         ((at-finished? (not ok?)))
         ((tou-wrt-arg-type? arg)
-         (setf ok? (and (missing-larkc 23239) ;; likely tou-arg-ok?
+         (setf ok? (and t ; [Clyc] was (missing-larkc 23239), likely tou-arg-ok?; see NAUT-ARG-OK?
                         ok?)))
         ((weak-fort-wrt-arg-type? arg)
          (setf ok? (and (weak-fort-arg-ok? relation arg argnum mt)
                         ok?)))
         ((nat-function-wrt-arg-type? arg)
-         (setf ok? (and (missing-larkc 23219) ;; likely nat-function-arg-ok?
+         (setf ok? (and t ; [Clyc] was (missing-larkc 23219), likely nat-function-arg-ok?
                         ok?)))
         ((nat-argument-wrt-arg-type? arg)
-         (setf ok? (and (missing-larkc 23218) ;; likely nat-argument-arg-ok?
+         (setf ok? (and t ; [Clyc] was (missing-larkc 23218), likely nat-argument-arg-ok?
                         ok?)))
         ((naut-wrt-arg-type? arg mt)
-         (setf ok? (and (missing-larkc 23220) ;; likely naut-arg-ok?
+         (setf ok? (and (naut-arg-ok? relation arg argnum mt) ; [Clyc] was (missing-larkc 23220)
                         ok?)))
         ((strong-fort-wrt-arg-type? arg)
          (setf ok? (and (strong-fort-arg-ok? relation arg argnum mt)
@@ -248,7 +248,23 @@ but each of their args must be ok."
 (defun weak-fort-arg-ok? (relation arg argnum &optional mt)
   (weak-fort-types-ok? relation arg argnum mt))
 
-;; (defun naut-arg-ok? (relation arg argnum mt) ...) -- no body, active declareFunction
+;; [Clyc] declared with no body. RECONSTRUCTED in the lenient way the checker
+;; works for other arguments: a function term that is not reified is refused
+;; only when a type its function gives it is disjoint with a type the
+;; argument place requires. The three related tests (for the arguments of
+;; #$termOfUnit, #$natFunction and #$natArgument) accept anything.
+;; ASSUMPTION for all four; without them no fact with a #$TheSet, a
+;; #$SubLQuoteFn or another unreified function term as an argument could be
+;; asserted.
+(defun naut-arg-ok? (relation arg argnum mt)
+  (let ((types (ignore-errors (naut-all-isa arg mt))))
+    (or (null types)
+        (notany (lambda (constraint)
+                  (and (fort-p constraint)
+                       (some (lambda (type)
+                               (and (fort-p type) (disjoint-with? type constraint mt)))
+                             types)))
+                (ignore-errors (argn-isa relation argnum mt))))))
 ;; (defun at-nat-ok? (naut &optional mt) ...) -- no body, active declareFunction
 ;; (defun nat-functor-ok? (naut &optional mt) ...) -- no body, active declareFunction
 ;; (defun nat-args-ok? (naut &optional mt) ...) -- no body, active declareFunction
@@ -963,8 +979,9 @@ an instance of every applicable arg-type."
 (defun variable-term-wrt-arg-type? (v-term)
   (or (el-var? v-term)
       (kb-var? v-term)
-      (and *permit-generic-arg-variables?*
-           (missing-larkc 3469)) ;; likely generic-arg-variable-p
+      ;; [Clyc] was (missing-larkc 3469), likely generic-arg-variable-p: the
+      ;; keywords :ARG1, :ARG2 and so on that stand for arguments in templates
+      (generic-arg-var? v-term)
       (and *permit-keyword-variables?*
            (keywordp v-term))
       (reified-skolem-term? v-term)

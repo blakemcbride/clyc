@@ -908,7 +908,8 @@ Return tuples of (VAR MT COLLECTIONS) for the isa constraints on VAR."
                      (setf result (nconc result (missing-larkc 11792))))))
                 ((sentence-arg? predicate argnum mt)
                  ;; missing-larkc 8769 likely tests whether the sentence arg contains var.
-                 (when (missing-larkc 8769)
+                 ;; [Clyc] was (missing-larkc 8769)
+                 (when (tree-find var arg #'equal)
                    (if (mt-designating-literal? literal)
                        (let ((mt-arg (missing-larkc 30475))
                              (subformula (missing-larkc 30497)))
@@ -922,12 +923,14 @@ Return tuples of (VAR MT COLLECTIONS) for the isa constraints on VAR."
                              (setf result (nconc result (missing-larkc 11763))))))
                        ;; missing-larkc 11764 likely returns quoted-isa constraints from
                        ;; within the sentence arg.
-                       (setf result (nconc result (missing-larkc 11764))))))
+                       ;; [Clyc] was (missing-larkc 11764); not worked out, none added
+                       nil)))
                 ((arg-types-prescribe-tacit-term-list? predicate argnum))
                 ((tree-find var arg #'equal)
                  ;; missing-larkc 11793 likely returns quoted-isa constraints from
                  ;; within the arg structure that contains var.
-                 (setf result (nconc result (missing-larkc 11793))))))
+                 ;; [Clyc] was (missing-larkc 11793); not worked out, none added
+                 nil)))
             (setf result (delete-duplicate-forts result))))))
     result))
 
@@ -972,7 +975,8 @@ Return tuples of (VAR MT COLLECTIONS) for the isa constraints on VAR."
                      (setf result (nconc result (missing-larkc 11781))))))
                 ((sentence-arg? predicate argnum mt)
                  ;; missing-larkc 8770 likely tests whether the sentence arg contains var.
-                 (when (missing-larkc 8770)
+                 ;; [Clyc] was (missing-larkc 8770)
+                 (when (tree-find var arg #'equal)
                    (if (mt-designating-literal? literal)
                        (let ((mt-arg (missing-larkc 30476))
                              (subformula (missing-larkc 30498)))
@@ -986,12 +990,14 @@ Return tuples of (VAR MT COLLECTIONS) for the isa constraints on VAR."
                              (setf result (nconc result (missing-larkc 11746))))))
                        ;; missing-larkc 11747 likely returns genl constraints from
                        ;; within the sentence arg.
-                       (setf result (nconc result (missing-larkc 11747))))))
+                       ;; [Clyc] was (missing-larkc 11747); not worked out, none added
+                       nil)))
                 ((arg-types-prescribe-tacit-term-list? predicate argnum))
                 ((tree-find var arg #'equal)
                  ;; missing-larkc 11782 likely returns genl constraints from
                  ;; within the arg structure that contains var.
-                 (setf result (nconc result (missing-larkc 11782))))))
+                 ;; [Clyc] was (missing-larkc 11782); not worked out, none added
+                 nil)))
             (setf result (delete-duplicate-forts result))))))
     result))
 
@@ -1049,7 +1055,8 @@ Return tuples of (VAR MT COLLECTIONS) for the isa constraints on VAR."
                 ((unreified-skolem-term? arg))
                 ((sentence-arg? predicate argnum mt)
                  ;; missing-larkc 8771 likely tests whether the sentence arg contains var.
-                 (when (missing-larkc 8771)
+                 ;; [Clyc] was (missing-larkc 8771)
+                 (when (tree-find var arg #'equal)
                    (if (mt-designating-literal? literal)
                        (let ((mt-arg (missing-larkc 30477))
                              (subformula (missing-larkc 30499)))
@@ -1063,12 +1070,16 @@ Return tuples of (VAR MT COLLECTIONS) for the isa constraints on VAR."
                              (setf result (nconc result (missing-larkc 11755))))))
                        ;; missing-larkc 11756 likely returns inter-arg-isa constraints from
                        ;; within the sentence arg.
-                       (setf result (nconc result (missing-larkc 11756))))))
+                       ;; [Clyc] was (missing-larkc 11756). The inter-argument
+                       ;; constraints inside a sentence argument are not
+                       ;; worked out; none are added.
+                       nil)))
                 ((arg-types-prescribe-tacit-term-list? predicate argnum))
                 ((tree-find var arg #'equal)
                  ;; missing-larkc 11785 likely returns inter-arg-isa constraints from
                  ;; within the arg structure that contains var.
-                 (setf result (nconc result (missing-larkc 11785))))))
+                 ;; [Clyc] was (missing-larkc 11785); as above.
+                 nil)))
             (setf result (delete-duplicate-forts result))))))
     result))
 

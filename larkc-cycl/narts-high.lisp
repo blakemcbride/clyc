@@ -85,7 +85,87 @@ No substitutions for sub-NARTs are performed."
            (or (not (reifiable-functor? (nat-functor nart-hl-formula)))
                (not (fully-bound-p nart-hl-formula))))
       nil
-      (nart-hl-formula-table-lookup nart-hl-formula)))
+      (or (nart-hl-formula-table-lookup nart-hl-formula)
+          ;; [Clyc] see NART-LOOKUP-COMMUTATIVE below
+          (nart-lookup-commutative nart-hl-formula))))
+
+;; [Clyc] NEW. The arguments of a commutative function have no order, and the
+;; canonicalizer sorts them. The NARTs of the OpenCyc KB keep theirs in an
+;; order this canonicalizer does not reproduce (it follows Cycorp's internal
+;; ids, which the dump does not have: #$SubLList comes before #$SubLAtom
+;; though its id here is the greater). So a sorted formula missed its NART,
+;; a second NART was made for the same term, and a fact about the first
+;; could not be found or removed. When the plain lookup fails for such a
+;; function, the other orders are tried; and the same for a term with a
+;; #$TheSet among its arguments, whose elements have no order either.
+(defun unordered-term-p (term)
+  "Whether the order of TERM's arguments means nothing: a #$TheSet, or a
+term of a commutative function."
+  (and (consp term)
+       (listp (cdr (last term)))
+       (or (eq (first term) #$TheSet)
+           (and (fort-p (first term)) (commutative-relation? (first term))))))
+
+(defun terms-equal-modulo-order? (term1 term2)
+  "Whether TERM1 and TERM2 are the same but for the order of the arguments
+of the unordered terms in them."
+  (cond ((equal term1 term2) t)
+        ((not (and (consp term1) (consp term2))) nil)
+        ((not (and (listp (cdr (last term1))) (listp (cdr (last term2))))) nil)
+        ((/= (length term1) (length term2)) nil)
+        ((not (equal (first term1) (first term2))) nil)
+        ((unordered-term-p term1)
+         (let ((remaining (copy-list (rest term2))))
+           (and (every (lambda (arg)
+                         (let ((match (find arg remaining :test #'terms-equal-modulo-order?)))
+                           (when match
+                             (setf remaining (remove match remaining :count 1 :test #'eq))
+                             t)))
+                       (rest term1))
+                (null remaining))))
+        (t (every #'terms-equal-modulo-order? (rest term1) (rest term2)))))
+
+;; [Clyc] NEW: the test by which a stored fact is recognized as the one a
+;; formula asks for. A #$TheSet written as an argument of a stored fact
+;; keeps the order its elements had when Cycorp built the KB, and the
+;; canonicalizer sorts them otherwise, so such a fact could be neither found
+;; nor removed by its own formula.
+(defun gaf-formulas-match? (stored sought)
+  (or (equal stored sought)
+      (and (consp sought)
+           (some #'consp (rest sought))
+           (tree-find-if #'unordered-term-p (rest sought))
+           (equal (first stored) (first sought))
+           (= (length stored) (length sought))
+           (every #'terms-equal-modulo-order? (rest stored) (rest sought)))))
+
+(defun nart-lookup-commutative (nart-hl-formula)
+  (let ((functor (nat-functor nart-hl-formula))
+        (args (rest nart-hl-formula)))
+    (when (and (fort-p functor)
+               (listp (cdr (last args)))
+               ;; something in the formula has no order
+               (tree-find-if #'unordered-term-p nart-hl-formula))
+      (if (and (<= 2 (length args) 5)
+               (unordered-term-p nart-hl-formula)
+               (notany #'consp args))
+          ;; a few plain arguments: try each order
+          (labels ((try (chosen remaining)
+                     (if (null remaining)
+                         (nart-hl-formula-table-lookup (cons functor (reverse chosen)))
+                         (loop for tail on remaining
+                               for arg = (car tail)
+                               thereis (try (cons arg chosen)
+                                            (append (ldiff remaining tail) (cdr tail)))))))
+            (try nil args))
+          ;; otherwise look through the function's terms
+          (dolist (assertion (let ((*relevant-mt-function* #'relevant-mt-is-everything)
+                                   (*mt* #$EverythingPSC))
+                               (ignore-errors (gather-function-extent-index functor))))
+            (let* ((nart (gaf-arg assertion 1))
+                   (formula (and (nart-p nart) (nart-hl-formula nart))))
+              (when (and formula (terms-equal-modulo-order? nart-hl-formula formula))
+                (return nart))))))))
 
 (defun naut-p (object)
   "[Cyc] Return T iff OBJECT is a datastructure implementing a non-atomic unreified term (NAUT).

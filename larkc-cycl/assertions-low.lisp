@@ -471,9 +471,9 @@ using the bit in the flags.")
 (defun reset-assertion-index (assertion new-index)
   "[Cyc] Primitively change the indexing structure for ASSERTION to NEW-INDEX."
   (declare (type assertion assertion))
-  (if (eq new-index (new-simple-index))
-      (missing-larkc 31913)
-      (assertion-indexing-store-set assertion new-index))
+  ;; [Clyc] the first branch was (missing-larkc 31913); the setter now takes
+  ;; the empty index too.
+  (assertion-indexing-store-set assertion new-index)
   assertion)
 
 ;; (defun clear-assertion-index (assertion) ...) -- no body

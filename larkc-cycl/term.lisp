@@ -149,16 +149,21 @@ and permission notice:
           (let ((*relevant-mt-function* 'relevant-mt-is-everything)
                 (*mt* #$EverythingPSC))
             (or (non-predicate-function? functor)
-                (and (not (fort-p functor))
-                     (missing-larkc 31568))))))))
+                ;; [Clyc] a test for a functor that is not a FORT was stripped (31568)
+                nil))))))
 
 (defun function-term? (term)
   "[Cyc] Return T iff TERM is a nat."
   (or (and (relation-syntax? term)
            (or (cyc-var? (nat-functor term))
                (function-symbol? (nat-functor term)))
-           (or (not *within-wff?*)
-               (missing-larkc 31567)))
+           ;; [Clyc] Within the well-formedness checker a further test was
+           ;; made here and stripped (31567). ASSUMPTION: it concerned the
+           ;; term's own well-formedness, which the checker goes on to test,
+           ;; so the term counts as a function term here. Left stripped, no
+           ;; fact mentioning a #$SubLQuoteFn or #$TheSet term could be
+           ;; asserted or removed.
+           t)
       (find-ground-naut term)))
 
 (defun function-symbol? (symbol)

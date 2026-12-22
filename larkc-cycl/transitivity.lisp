@@ -95,8 +95,8 @@ and permission notice:
     (cond
       ((function-spec-p function) function)
       (function
-       ;; missing-larkc 4005 — likely cerror about invalid module
-       (missing-larkc 4005)
+       ;; [Clyc] was (missing-larkc 4005), an error for a method whose
+       ;; function has no definition. The caller does nothing for NIL.
        nil)
       (t
        ;; missing-larkc 4006 — likely cerror about invalid method

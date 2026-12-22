@@ -259,8 +259,8 @@ Note Currently (2/00) we assume that microtheories must be defined as such in th
   "[Cyc] Is TERM a scoping relation?"
   (if (fort-p term)
       (scoping-relation-p term)
-      (or (isa? term #$ScopingRelation mt)
-          (missing-larkc 5409))))
+      ;; [Clyc] a second test for a term that is not a FORT was stripped (5409)
+      (isa? term #$ScopingRelation mt)))
 
 (defun sibling-disjoint-collection-p (fort)
   "[Cyc] Is FORT a sibling disjoint collection?"

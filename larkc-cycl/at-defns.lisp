@@ -70,7 +70,14 @@ and permission notice:
 (defun defns-admit? (collection v-term &optional (mt *mt*))
   "[Cyc] Return T iff the defns of COLLECTION admit V-TERM."
   (if *use-new-defns-functions?*
-      (new-defns-admit? collection v-term mt)
+      (or (new-defns-admit? collection v-term mt)
+          ;; [Clyc] see DEFNS-ADMIT-VIA-SPEC? in defn-functions.lisp
+          ;; A collection with an if-and-only-if test of its own is decided
+          ;; by that test, not by what a collection under it admits.
+          (and (not (fort-p v-term))
+               (fort-p collection)
+               (null (ignore-errors (iff-defn collection nil)))
+               (defns-admit-via-spec? collection v-term mt)))
       (missing-larkc 5340)))
 
 ;; In Java, only reset-old-defns-admit?-meters is active (metered/outer are commented).

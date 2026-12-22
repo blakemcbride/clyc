@@ -591,7 +591,7 @@ what it is attempting to unify."
                                       tva-asent-pred (get-sbhl-type-test (get-sbhl-module))))))
                 (free-sbhl-marking-space *sbhl-space*))))
           (when (> fast-total 0)
-            (return-from removal-tva-unify-cost fast-total)))))
+            (return-from removal-tva-unify-cost-ported fast-total)))))
     ;; Second pass: full cost computation with spec-preds/inverse-preds
     (let ((total 0))
       (dolist (argnum tva-term-argnums)

@@ -911,3 +911,65 @@ limit."
 (defun valid-api-operator-p (operator)
   "[Cyc] @return boolean T if APPLY or FUNCALL of that OPERATOR or use as a MACRO would success in the most restricted version of the API"
   (or (valid-api-function-p operator) (valid-api-macro-p operator)))
+
+;;; The methods GTM dispatches to (*GT-DISPATCH-TABLE* in gt-vars.lisp). None
+;;; had a body. GTM binds *GT-PRED* and the microtheory relevance and then
+;;; calls one of these; each is the corresponding function above for the
+;;; predicate in hand. The type checker calls :COMPLETES-CYCLE? whenever a
+;;; fact of a transitive predicate is asserted, so without these no such
+;;; fact could be added.
+
+(defun gtm-superiors (node &optional mt) (declare (ignore mt)) (gt-step *gt-pred* node :up))
+(defun gtm-inferiors (node &optional mt) (declare (ignore mt)) (gt-step *gt-pred* node :down))
+(defun gtm-all-superiors (node &optional mt) (declare (ignore mt)) (gt-closure *gt-pred* node :up))
+(defun gtm-all-inferiors (node &optional mt) (declare (ignore mt)) (gt-closure *gt-pred* node :down))
+(defun gtm-all-accessible (node &optional mt) (declare (ignore mt)) (gt-all-accessible *gt-pred* node))
+(defun gtm-min-superiors (node &optional mt) (declare (ignore mt)) (gt-min-superiors *gt-pred* node))
+(defun gtm-max-inferiors (node &optional mt) (declare (ignore mt)) (gt-max-inferiors *gt-pred* node))
+(defun gtm-co-superiors (node &optional mt) (declare (ignore mt)) (gt-co-superiors *gt-pred* node))
+(defun gtm-co-inferiors (node &optional mt) (declare (ignore mt)) (gt-co-inferiors *gt-pred* node))
+(defun gtm-redundant-superiors (node &optional mt) (declare (ignore mt)) (gt-redundant-superiors *gt-pred* node))
+(defun gtm-redundant-inferiors (node &optional mt) (declare (ignore mt)) (gt-redundant-inferiors *gt-pred* node))
+(defun gtm-all-dependent-inferiors (node &optional mt) (declare (ignore mt)) (gt-all-dependent-inferiors *gt-pred* node))
+(defun gtm-roots (node &optional mt) (declare (ignore mt)) (gt-roots *gt-pred* node))
+(defun gtm-leaves (node &optional mt) (declare (ignore mt)) (gt-leaves *gt-pred* node))
+(defun gtm-cycles? (node &optional mt) (declare (ignore mt)) (gt-cycles? *gt-pred* node))
+(defun gtm-min-nodes (nodes &optional mt) (declare (ignore mt)) (gt-min-nodes *gt-pred* nodes))
+(defun gtm-min-ceilings (nodes &optional candidates mt) (declare (ignore mt)) (gt-min-ceilings *gt-pred* nodes candidates))
+(defun gtm-max-floors (nodes &optional candidates mt) (declare (ignore mt)) (gt-max-floors *gt-pred* nodes candidates))
+(defun gtm-has-superior? (inferior superior &optional mt) (declare (ignore mt)) (gt-has-superior? *gt-pred* inferior superior))
+(defun gtm-has-inferior? (superior inferior &optional mt) (declare (ignore mt)) (gt-has-superior? *gt-pred* inferior superior))
+(defun gtm-superior? (superior inferior &optional mt) (declare (ignore mt)) (gt-has-superior? *gt-pred* inferior superior))
+(defun gtm-inferior? (inferior superior &optional mt) (declare (ignore mt)) (gt-has-superior? *gt-pred* inferior superior))
+(defun gtm-boolean? (arg1 arg2 &optional mt) (declare (ignore mt)) (gt-has-superior? *gt-pred* arg1 arg2))
+(defun gtm-any-superior-path (inferior superior &optional mt) (declare (ignore mt)) (gt-any-superior-path *gt-pred* inferior superior))
+(defun gtm-why-superior? (superior inferior &optional mt) (declare (ignore mt)) (gt-why-superior? *gt-pred* superior inferior))
+(defun gtm-min-superiors-excluding (inferior superior &optional mt) (declare (ignore mt)) (gt-min-superiors-excluding *gt-pred* inferior superior))
+(defun gtm-max-inferiors-excluding (superior inferior &optional mt) (declare (ignore mt)) (gt-max-inferiors-excluding *gt-pred* inferior superior))
+
+(defun gtm-completes-cycle? (fort1 fort2 &optional mt)
+  "Whether (PRED FORT1 FORT2) would close a cycle: FORT1 is already above FORT2."
+  (declare (ignore mt))
+  (and (not (equal fort1 fort2))
+       (member fort1 (gt-closure *gt-pred* fort2 :up) :test #'equal)
+       t))
+
+(defun gtm-why-completes-cycle? (fort1 fort2 &optional mt)
+  (declare (ignore mt))
+  (gt-why-superior? *gt-pred* fort1 fort2))
+
+(defun gtm-compose-fn-all-superiors (node fn &optional (combine-fn 'nconc) mt)
+  (declare (ignore mt))
+  (gt-compose-fn-all-superiors *gt-pred* node fn combine-fn))
+
+(defun gtm-compose-fn-all-inferiors (node fn &optional (combine-fn 'nconc) mt)
+  (declare (ignore mt))
+  (gt-compose-fn-all-inferiors *gt-pred* node fn combine-fn))
+
+(defun gtm-compose-pred-all-superiors (node pred &optional (index 1) (gather 2) mt)
+  (declare (ignore mt))
+  (gt-compose-pred-all-superiors *gt-pred* node pred index gather))
+
+(defun gtm-compose-pred-all-inferiors (node pred &optional (index 1) (gather 2) mt)
+  (declare (ignore mt))
+  (gt-compose-pred-all-inferiors *gt-pred* node pred index gather))

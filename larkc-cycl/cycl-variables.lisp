@@ -97,8 +97,10 @@ and permission notice:
 ;; TODO - add a ? to the end of this name
 (defun invalid-variable-name-char (object)
   "[Cyc] Returns T if OBJECT is a character which could not possibly be a valid character in an EL variable name."
+  ;; [Clyc] the second test was stripped (31890). RECONSTRUCTED: besides
+  ;; capitals and digits a variable name may have hyphens.
   (and (not (upper-case-alphanumeric-p object))
-       (missing-larkc 31890)))
+       (not (eql object #\-))))
 
 (defun valid-el-var? (object)
   "[Cyc] Returns T if OBJECT is a symbol whose name satisfies the regular expression *VALID-EL-VAR-REGULAR-EXPRESSION*."
@@ -170,8 +172,15 @@ and permission notice:
 
 (defun generic-arg-var? (thing)
   "[Cyc] Return T iff THING is deemed a generic-arg variable."
+  ;; [Clyc] was (missing-larkc 3473). RECONSTRUCTED: the keywords :ARG1,
+  ;; :ARG2 and so on, which stand for arguments in templates such as
+  ;; #$expansion's.
   (and *permit-generic-arg-variables?*
-       (missing-larkc 3473)))
+       (keywordp thing)
+       (let ((name (symbol-name thing)))
+         (and (> (length name) 3)
+              (string= "ARG" name :end2 3)
+              (every #'digit-char-p (subseq name 3))))))
 
 (defun variable-predicate-fn (var)
   "[Cyc] Return the SubL boolean function that admits VAR as a variable."

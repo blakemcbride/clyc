@@ -394,7 +394,8 @@ allow-escape-quote-when-quote-predicate + with-sbhl-resourced-marking-spaces dan
                                     (eql argnum 2)
                                     (eq arg-quoted-isa #$CycLReifiableNonAtomicTerm)
                                     ;; missing-larkc 5369 likely checks if the arg is a valid reifiable NAT
-                                    (missing-larkc 5369)))
+                                    ;; [Clyc] was (missing-larkc 5369)
+                                    (reifiable-nat? arg)))
                               ((any-disjoint-with? quoted-isa-collections arg-quoted-isa)
                                (when *noting-at-violations?*
                                  ;; missing-larkc 11281 likely notes arg-not-quoted-isa-disjoint violations
@@ -404,7 +405,10 @@ allow-escape-quote-when-quote-predicate + with-sbhl-resourced-marking-spaces dan
                               ((and (eq :naut *at-arg-type*)
                                     (formula-find-if #'variable-term-wrt-arg-type? arg)))
                               ;; missing-larkc 5428 likely calls quoted-defns-reject?
-                              ((missing-larkc 5428)
+                              ;; [Clyc] was (missing-larkc 5428), likely
+                              ;; quoted-defns-reject?, which has no body
+                              ;; either: nothing is rejected on that ground.
+                              (nil
                                (when *noting-at-violations?*
                                  ;; missing-larkc 11282 likely notes quoted-defn-reject violations
                                  (note-at-violation (list :mal-arg-not-quoted-isa-disjoint reln argnum arg))
@@ -556,6 +560,14 @@ allow-escape-quote-when-quote-predicate + with-sbhl-resourced-marking-spaces dan
                        (*resourced-sbhl-marking-spaces* (possibly-new-marking-resource already-resourcing-p))
                        (*resourcing-sbhl-marking-spaces-p* t))
                   (applicable-arg-type-collections reln argnum :format)
+                  ;; [Clyc] ASSUMPTION: a place declared open is not held to a
+                  ;; narrower format declared for it as well. The KB has
+                  ;; both for argument 2 of #$argFormat, and two #$argFormat
+                  ;; facts about one predicate, which the interval format
+                  ;; alone would forbid.
+                  (when (intersection *at-applicable-arg-types*
+                                      (list #$SetTheFormat #$openEntryFormatInArgs))
+                    (setf *at-applicable-arg-types* nil))
                   (when *at-applicable-arg-types*
                     (unless done?
                       (dolist (format *at-applicable-arg-types*)
@@ -574,6 +586,14 @@ allow-escape-quote-when-quote-predicate + with-sbhl-resourced-marking-spaces dan
                      (*resourced-sbhl-marking-spaces* (possibly-new-marking-resource already-resourcing-p))
                      (*resourcing-sbhl-marking-spaces-p* t))
                 (applicable-arg-type-collections reln argnum :format)
+                  ;; [Clyc] ASSUMPTION: a place declared open is not held to a
+                  ;; narrower format declared for it as well. The KB has
+                  ;; both for argument 2 of #$argFormat, and two #$argFormat
+                  ;; facts about one predicate, which the interval format
+                  ;; alone would forbid.
+                  (when (intersection *at-applicable-arg-types*
+                                      (list #$SetTheFormat #$openEntryFormatInArgs))
+                    (setf *at-applicable-arg-types* nil))
                 (when *at-applicable-arg-types*
                   (unless done?
                     (dolist (format *at-applicable-arg-types*)
@@ -964,26 +984,25 @@ allow-escape-quote-when-quote-predicate + with-sbhl-resourced-marking-spaces dan
   (case constraint-type
     (:isa
      (case v-arg-type
-       ;; missing-larkc 3657 likely calls isa-in-any-mt? or similar fort-isa variant
-       (:strong-fort (missing-larkc 3657))
+       ;; [Clyc] The stripped branches of this function (3657, 11258, 3722,
+       ;; 11313, 11259, 4989, 11257) are RECONSTRUCTED from the two that
+       ;; were left: a weak FORT gives what is asserted of it, so a strong
+       ;; one gives everything that follows, and a function term that is not
+       ;; reified gives what its function's result types give.
+       (:strong-fort (all-isa arg))
        (:weak-fort (weak-fort-isa-collections arg))
-       ;; missing-larkc 11258 likely handles :naut v-arg-type for :isa
-       (:naut (missing-larkc 11258))))
+       (:naut (ignore-errors (naut-all-isa arg)))))
     (:quoted-isa
      (case v-arg-type
-       ;; missing-larkc 3722 likely calls quoted-isa variant for :strong-fort
-       (:strong-fort (missing-larkc 3722))
-       ;; missing-larkc 11313 likely handles :weak-fort for :quoted-isa
-       (:weak-fort (missing-larkc 11313))
-       ;; missing-larkc 11259 likely handles :naut for :quoted-isa
-       (:naut (missing-larkc 11259))))
+       (:strong-fort (all-quoted-isa arg))
+       (:weak-fort (let ((fort (if (fort-p arg) arg (ignore-errors (find-nart arg)))))
+                     (and fort (pred-values fort #$quotedIsa 1 2))))
+       (:naut nil)))
     (:genls
      (case v-arg-type
-       ;; missing-larkc 4989 likely calls genls-in-any-mt? or strong-fort-genls variant
-       (:strong-fort (missing-larkc 4989))
+       (:strong-fort (all-genls arg))
        (:weak-fort (weak-fort-genls-collections arg))
-       ;; missing-larkc 11257 likely handles :naut for :genls
-       (:naut (missing-larkc 11257))))))
+       (:naut nil)))))
 
 ;; Globally cached: Java uses caching_state + sxhash_calc_4 with register_hl_store_cache_clear_callback.
 ;; defun-cached with :clear-when :hl-store-modified reproduces the same semantics and auto-generates
@@ -997,14 +1016,20 @@ allow-escape-quote-when-quote-predicate + with-sbhl-resourced-marking-spaces dan
   (cond
     ((fort-p v-term) (asserted-isa v-term))
     ;; missing-larkc 10324 likely calls find-ground-naut or similar
-    ((reifiable-nat? v-term) (asserted-isa (missing-larkc 10324)))))
+    ;; [Clyc] was (missing-larkc 10324): the NART for the formula, if there is one
+    ((reifiable-nat? v-term)
+     (let ((nart (ignore-errors (find-nart v-term))))
+       (and nart (asserted-isa nart))))))
 
 (defun weak-fort-genls-collections (v-term)
   "[Cyc] Return asserted-genls collections for V-TERM if it's a fort or reifiable nart."
   (cond
     ((fort-p v-term) (asserted-genls v-term))
     ;; missing-larkc 10327 likely calls find-ground-naut or similar
-    ((reifiable-nat? v-term) (asserted-genls (missing-larkc 10327)))))
+    ;; [Clyc] was (missing-larkc 10327)
+    ((reifiable-nat? v-term)
+     (let ((nart (ignore-errors (find-nart v-term))))
+       (and nart (asserted-genls nart))))))
 
 (defun applicable-arg-type-collections (reln argnum constraint-type)
   "[Cyc] Gather applicable arg-type collections for RELN at ARGNUM by CONSTRAINT-TYPE."

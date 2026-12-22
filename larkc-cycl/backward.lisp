@@ -429,7 +429,13 @@ TRUTH indicates the truth of asent, either :TRUE or :FALSE.
       ;; missing-larkc 31666 likely validates the term-of-unit asent syntactically,
       ;; checking that arg1 is a variable and arg2 is a NAT/NAUT — returning NIL
       ;; if invalid
-      (unless (missing-larkc 31666)
+      ;; [Clyc] was (missing-larkc 31666). RECONSTRUCTED from the names of
+      ;; the stripped helpers below: the first argument is a variable or a
+      ;; reified term and the second a formula or a variable.
+      (unless (let ((arg1 (atomic-sentence-arg1 asent))
+                    (arg2 (atomic-sentence-arg2 asent)))
+                (and (or (cyc-var? arg1) (nart-p arg1))
+                     (or (consp arg2) (cyc-var? arg2) (nart-p arg2))))
         (return-from syntactically-valid-term-of-unit-asents nil))))
   t)
 

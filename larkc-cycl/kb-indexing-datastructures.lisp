@@ -71,8 +71,11 @@ and permission notice:
   (gethash assertion *assertion-indexing-store* (new-simple-index)))
 
 (defun assertion-indexing-store-set (assertion index)
+  ;; [Clyc] was (missing-larkc 31914). An assertion with no entry has the
+  ;; empty index (see the getter above), so the empty index is stored by
+  ;; taking the entry out.
   (if (eq index (new-simple-index))
-      (missing-larkc 31914)
+      (remhash assertion *assertion-indexing-store*)
       (setf (gethash assertion *assertion-indexing-store*) index)))
 
 (deflexical *unindexed-syntax-constants* (list #$implies

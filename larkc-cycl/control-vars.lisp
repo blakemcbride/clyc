@@ -53,7 +53,8 @@ and permission notice:
 (deflexical *cyc-package* (find-package "CLYC"))
 (defparameter *cnf-matching-predicate* 'equal
   "[Cyc] predicate used to compare two cnfs when searching for an assertion (or axiom) in the kb")
-(defparameter *gaf-matching-predicate* 'equal
+;; [Clyc] Was EQUAL. See GAF-FORMULAS-MATCH? in narts-high.lisp.
+(defparameter *gaf-matching-predicate* 'gaf-formulas-match?
   "[Cyc] predicate used to compare two gaf formulas when searching for an assertion (or axiom) in the kb")
 (defparameter *nat-matching-predicate* 'equal
   "[Cyc] predicate used to compare two nat formulas when searching for a reified nat in the kb")

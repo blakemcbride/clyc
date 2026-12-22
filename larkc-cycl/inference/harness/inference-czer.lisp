@@ -241,8 +241,8 @@ and permission notice:
             ((constant-p term1)
              (inference-constant-< term1 term2))
             ((nart-p term1)
-             ;; Likely compares NARTs — missing-larkc 35650
-             (missing-larkc 35650))
+             ;; [Clyc] was (missing-larkc 35650)
+             (< (nart-id term1) (nart-id term2)))
             ((fixed-variable-p term1)
              (< (fixed-variable-id term1) (fixed-variable-id term2)))
             ((variable-p term1)

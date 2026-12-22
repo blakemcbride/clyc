@@ -313,10 +313,14 @@ and permission notice:
   (cond
     ((ground-naut? c1)
      ;; missing-larkc 10359, likely nart-substitute or find-nart
-     (sdc? (missing-larkc 10359) c2 mt))
+     ;; [Clyc] was (missing-larkc 10359): the NART, when there is one
+     (let ((nart (ignore-errors (find-nart c1))))
+       (and nart (sdc? nart c2 mt))))
     ((ground-naut? c2)
      ;; missing-larkc 10360, likely nart-substitute or find-nart
-     (sdc? c1 (missing-larkc 10360) mt))
+     ;; [Clyc] was (missing-larkc 10360)
+     (let ((nart (ignore-errors (find-nart c2))))
+       (and nart (sdc? c1 nart mt))))
     ((not (collection? c1))
      nil)
     ((not (collection? c2))

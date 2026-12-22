@@ -409,6 +409,7 @@ answers differ from `NAME-server.txt`.
 | `basic` | 95 queries: literals, conjunctions, negation, disjunction, arithmetic, meta-sentences, function terms | 92 |
 | `forall` | 28 universal and conditional sentences, answered by supposing | 22 |
 | `ruleq` | 6 queries with rules, depth 1 | 5 |
+| `typing` | 24 questions on whether a number, string, list, quantity or date is an instance of a collection | 24 |
 | `evaluate` | 250 evaluations: numbers, quantities, dates, strings, lists, sets | 246 |
 | `evaluate2` | 123 more: unit conversion, rounding, scientific notation, URL and HTML strings, sorting, mapping a function over a list, chains through a hierarchy, small equation solvers | 123 |
 | `defns` | 52 membership questions answered by a test function: integer ranges, strings and lists of a given length, lists and sets of a given type, days of the week, quantities | 35 |
@@ -442,6 +443,14 @@ with every argument open in turn, and lists the questions whose asserted
 answer does not come back. About 30 of 1,102 do not, for reasons the server
 shares (the cost limit) or because the fact itself contains variables. Run
 it after changing anything in indexing or lookup.
+
+`tools/tests/roundtrip.sh` is the same idea for changes: it removes and
+asserts again up to three facts of each predicate and checks every step.
+194 of 221 come through unchanged; 25 more come through with a different
+number of assertions afterwards, because the forward conclusions drawn
+again are not always the ones the KB held; and two are facts asserted in
+two microtheories. Run it after changing anything in the type checker, the
+canonicalizer or truth maintenance.
 
 **The API set**, `forms-test.sh api`, evaluates the 92 forms in
 `api-forms.txt` on Clyc and compares each value with `api-server.txt`: the
