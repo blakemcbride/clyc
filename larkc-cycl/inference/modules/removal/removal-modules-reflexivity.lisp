@@ -40,7 +40,14 @@ and permission notice:
 
 (defparameter *default-reflexive-one-arg-cost* 1)
 
-;; (defun removal-reflexive-both-expand (asent &optional sense) ...) -- active declareFunction, no body
+;; [Clyc] The body was stripped. RECONSTRUCTED from the module's documentation
+;; ("by unification of <arg1> and <arg2>") and the one-argument function below.
+(defun removal-reflexive-both-expand (asent &optional sense)
+  (declare (ignore sense))
+  (let ((arg1 (atomic-sentence-arg1 asent))
+        (arg2 (atomic-sentence-arg2 asent)))
+    (when (equal arg1 arg2)
+      (removal-add-node (make-hl-support :reflexive asent)))))
 
 (defun removal-reflexive-one-arg-expand (asent &optional sense)
   (declare (ignore sense))

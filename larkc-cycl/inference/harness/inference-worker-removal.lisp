@@ -578,7 +578,11 @@ REMOVAL-LINK's unique supporting problem."
 (defun compute-tactic-specs-for-asent (applicable-hl-modules asent sense)
   (let ((tactic-specs nil))
     (dolist (hl-module applicable-hl-modules)
-      (let ((cost (hl-module-cost hl-module asent sense)))
+      ;; [Clyc] A module whose cost function reaches stripped code is left out
+      ;; of the plan, as one whose expand function does is; before, it made
+      ;; the whole literal fail.
+      (let ((cost (with-stripped-code-skipped ((hl-module-name hl-module))
+                    (hl-module-cost hl-module asent sense))))
         (when cost
           (when (and *maximum-hl-module-check-cost*
                      (fully-bound-p asent)

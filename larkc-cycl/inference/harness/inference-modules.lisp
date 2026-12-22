@@ -488,7 +488,9 @@ to a boolean."
     (if (expression-find :not-fully-bound required-pattern)
         nil
         (let* ((name (str (hl-module-name hl-module)))
-               (check? (substring? "check" name)))
+               ;; [Clyc] The name is in upper case; the port searched for
+               ;; "check", so no module was ever taken for a check module.
+               (check? (and (search "CHECK" name :test #'char-equal) t)))
           check?))))
 
 (defun hl-module-rule-select-func (hl-module)

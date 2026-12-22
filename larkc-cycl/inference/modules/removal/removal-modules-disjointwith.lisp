@@ -38,8 +38,10 @@ and permission notice:
 
 ;;; [Clyc] LarKC did not ship this file. This module is NEW: a check of
 ;;; (#$disjointWith <fort> <fort>) against the SBHL, which includes
-;;; sibling-disjointness. Finding the collections disjoint with a given one is
-;;; not offered, as in Cyc.
+;;; sibling-disjointness, and the collections disjoint with a given one: those
+;;; asserted disjoint with it or with one of its genls, in either argument
+;;; place. That is what the server gives; it does not go on down to the specs
+;;; of each, nor add sibling-disjoint collections.
 
 (defparameter *default-disjointwith-check-cost* *hl-module-check-cost*)
 
@@ -58,3 +60,37 @@ and permission notice:
           :expand 'removal-disjointwith-check-expand
           :documentation "(#$disjointWith <fort> <fort>)"
           :example "(#$disjointWith #$Dog #$Cat)")))
+
+(defun asserted-disjoint-collections (col)
+  (let ((values nil)
+        (*mt* #$EverythingPSC)
+        (*relevant-mt-function* #'relevant-mt-is-everything))
+    (dolist (genl (adjoin col (all-genls col)))
+      (dolist (value (append (pred-values genl #$disjointWith 1 2)
+                             (pred-values genl #$disjointWith 2 1)))
+        (pushnew value values :test #'equal)))
+    (nreverse values)))
+
+(defun removal-disjointwith-unify-expand (asent &optional sense)
+  (declare (ignore sense))
+  (let ((arg1 (atomic-sentence-arg1 asent))
+        (arg2 (atomic-sentence-arg2 asent)))
+    (cond ((fort-p arg1)
+           (removal-unify-and-add asent (asserted-disjoint-collections arg1) 2 :disjointwith))
+          ((fort-p arg2)
+           (removal-unify-and-add asent (asserted-disjoint-collections arg2) 1 :disjointwith))))
+  nil)
+
+(toplevel
+  (inference-removal-module :removal-disjointwith-unify
+    (list :sense :pos
+          :predicate #$disjointWith
+          :required-pattern (list :or
+                                  (list #$disjointWith :fort :not-fully-bound)
+                                  (list #$disjointWith :not-fully-bound :fort))
+          :exclusive 'removal-always-exclusive
+          :supplants :all
+          :cost-expression '*clyc-core-module-cost*
+          :expand 'removal-disjointwith-unify-expand
+          :documentation "(#$disjointWith <fort> <variable>), either way round"
+          :example "(#$disjointWith #$Deer ?X)")))

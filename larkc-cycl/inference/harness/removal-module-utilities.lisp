@@ -60,7 +60,11 @@ Otherwise, return an empty answer list."
 (defun additional-isa-supports (object collection)
   (list (additional-isa-support object collection)))
 
-;; (defun make-genl-inverse-support (spec-pred genl-pred) ...) -- active declareFunction, no body
+;; [Clyc] The body was stripped. RECONSTRUCTED from MAKE-GENL-PREDS-SUPPORT below.
+(defun make-genl-inverse-support (spec-pred genl-pred)
+  (let* ((hl-formula (list #$genlInverse spec-pred genl-pred))
+         (hl-support (make-hl-support :genlpreds hl-formula)))
+    hl-support))
 ;; (defun additional-genl-inverse-supports (spec-pred genl-pred) ...) -- active declareFunction, no body
 
 (defun make-genl-preds-support (spec-pred genl-pred)

@@ -269,8 +269,26 @@ and permission notice:
       (declare (ignore v-bindings gaf-asent))
       (append (list assertion hl-support) unify-justification))))
 
-;; (defun removal-genlpreds-pred-index-pos-cost (asent &optional sense) ...) -- active declareFunction, no body
-;; (defun removal-genlpreds-pred-index-pos-iterator (asent) ...) -- active declareFunction, no body
+;; [Clyc] The bodies of the next two were stripped. RECONSTRUCTED from the
+;; module's documentation: for a literal with no indexed argument, every true
+;; assertion of a proper spec-pred of its predicate that unifies with it.
+(defun removal-genlpreds-pred-index-pos-cost (asent &optional sense)
+  (declare (ignore sense))
+  (let ((pred (atomic-sentence-predicate asent)))
+    (loop for spec in (inference-all-spec-predicates pred)
+          unless (eq spec pred)
+            sum (num-predicate-extent-index spec))))
+
+(defun removal-genlpreds-pred-index-pos-iterator (asent)
+  (let ((pred (atomic-sentence-predicate asent))
+        (result nil))
+    (dolist (spec (inference-all-spec-predicates pred))
+      (unless (eq spec pred)
+        (dolist (assertion (gather-predicate-extent-index spec))
+          (let ((v-bindings (gaf-asent-args-unify asent (gaf-formula assertion))))
+            (when v-bindings
+              (push (list v-bindings assertion) result))))))
+    (nreverse result)))
 ;; (defun removal-genlpreds-pred-index-neg-completeness (asent) ...) -- active declareFunction, no body
 ;; (defun removal-genlpreds-pred-index-neg-cost (asent &optional sense) ...) -- active declareFunction, no body
 ;; (defun removal-genlpreds-pred-index-neg-iterator (asent) ...) -- active declareFunction, no body
@@ -323,7 +341,7 @@ and permission notice:
                                     (when valid-33
                                       (let ((bindings-assertion
                                               ;; Likely processes an assertion for genl-inverse gaf iteration
-                                              (missing-larkc 32783)))
+                                              (removal-genlinverse-gaf-iterator-internal *inference-literal* assertion)))
                                         (when bindings-assertion
                                           (push bindings-assertion result))))
                                     (setf done-var-31 (not valid-33))))))
@@ -355,7 +373,7 @@ and permission notice:
                                       (when valid-37
                                         (let ((bindings-assertion
                                                 ;; Likely processes an assertion for genl-inverse gaf iteration
-                                                (missing-larkc 32784)))
+                                                (removal-genlinverse-gaf-iterator-internal *inference-literal* assertion)))
                                           (when bindings-assertion
                                             (push bindings-assertion result))))
                                       (setf done-var-35 (not valid-37))))))
@@ -373,10 +391,50 @@ and permission notice:
 (defun num-best-genlinverse-gaf-lookup-index (asent sense)
   (num-best-genlpreds-or-inverse-gaf-lookup-index asent sense t))
 
-;; (defun removal-genlinverse-gaf-iterator-internal (asent assertion) ...) -- active declareFunction, no body
-;; (defun removal-genlinverse-lookup-supports (asent assertion sense) ...) -- active declareFunction, no body
-;; (defun removal-genlinverse-pred-index-pos-cost (asent &optional sense) ...) -- active declareFunction, no body
-;; (defun removal-genlinverse-pred-index-pos-iterator (asent) ...) -- active declareFunction, no body
+;; [Clyc] The bodies of the next four were stripped. RECONSTRUCTED from the
+;; #$genlPreds versions above: an assertion of a spec-inverse answers the
+;; literal with its two arguments exchanged.
+(defun removal-genlinverse-gaf-iterator-internal (asent assertion)
+  (when (direction-is-relevant assertion)
+    (let* ((assertion-asent (gaf-formula assertion))
+           (ass-pred (atomic-sentence-predicate assertion-asent))
+           (inf-pred (atomic-sentence-predicate asent)))
+      (when (and (not (eq ass-pred inf-pred))
+                 (= 2 (length (atomic-sentence-args assertion-asent))))
+        (let ((v-bindings (gaf-asent-args-unify asent (symmetric-asent assertion-asent))))
+          (when v-bindings
+            (list v-bindings assertion)))))))
+
+(defun removal-genlinverse-lookup-supports (asent assertion sense)
+  (let* ((ass-pred (atomic-sentence-predicate (gaf-formula assertion)))
+         (inf-pred (atomic-sentence-predicate asent))
+         (spec-pred (if (eq :pos sense) ass-pred inf-pred))
+         (genl-pred (if (eq :pos sense) inf-pred ass-pred))
+         (hl-support (make-genl-inverse-support spec-pred genl-pred)))
+    (multiple-value-bind (v-bindings gaf-asent unify-justification)
+        (gaf-asent-args-unify asent (symmetric-asent (gaf-formula assertion)) t t)
+      (declare (ignore v-bindings gaf-asent))
+      (append (list assertion hl-support) unify-justification))))
+
+(defun removal-genlinverse-pred-index-pos-cost (asent &optional sense)
+  (declare (ignore sense))
+  (let ((pred (atomic-sentence-predicate asent)))
+    (loop for spec in (inference-all-spec-inverses pred)
+          unless (eq spec pred)
+            sum (num-predicate-extent-index spec))))
+
+(defun removal-genlinverse-pred-index-pos-iterator (asent)
+  (let ((pred (atomic-sentence-predicate asent))
+        (result nil))
+    (dolist (spec (inference-all-spec-inverses pred))
+      (unless (eq spec pred)
+        (dolist (assertion (gather-predicate-extent-index spec))
+          (let ((assertion-asent (gaf-formula assertion)))
+            (when (= 2 (length (atomic-sentence-args assertion-asent)))
+              (let ((v-bindings (gaf-asent-args-unify asent (symmetric-asent assertion-asent))))
+                (when v-bindings
+                  (push (list v-bindings assertion) result))))))))
+    (nreverse result)))
 ;; (defun removal-genlinverse-pred-index-neg-completeness (asent) ...) -- active declareFunction, no body
 ;; (defun removal-genlinverse-pred-index-neg-cost (asent &optional sense) ...) -- active declareFunction, no body
 ;; (defun removal-genlinverse-pred-index-neg-iterator (asent) ...) -- active declareFunction, no body

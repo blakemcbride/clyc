@@ -53,6 +53,17 @@ and permission notice:
          (max-productivity productivity-from-existing-proofs)
          (max-justification problem)
          (tactics (problem-relevant-tactics-wrt-removal problem strategic-context)))
+    ;; [Clyc] Not in the original: count as well the removal tactics the
+    ;; strategy has set aside or thrown away as too costly. Without them a
+    ;; literal whose only affordable tactics find nothing looks free, is
+    ;; taken as the focal literal of a join, and the strategy commits to that
+    ;; order and returns no answers. The OpenCyc 4.0 server does exactly that:
+    ;; (#$and (#$isa ?X #$Planet) (#$comment ?X ?C)) gives it nothing.
+    (dolist (tactic (problem-tactics problem))
+      (when (and (generalized-removal-tactic-p tactic)
+                 (tactic-possible? tactic)
+                 (not (member tactic tactics)))
+        (push tactic tactics)))
     (dolist (tactic tactics)
       (multiple-value-bind (max-lookahead-productivity max-lookahead-justification)
           (tactic-max-removal-productivity tactic strategic-context)

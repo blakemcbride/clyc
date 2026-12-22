@@ -51,14 +51,18 @@ and permission notice:
 (defun ghl-inverse-cardinality (pred node)
   (let ((kb-cardinality (if (sbhl-predicate-p pred)
                             (sbhl-inverse-cardinality (get-sbhl-module pred) node)
-                            (missing-larkc 3926)))
+                            ;; [Clyc] stripped (3926). RECONSTRUCTED as the
+                            ;; number of assertions with NODE as arg 2.
+                            (num-gaf-arg-index node 2 pred)))
         (sksi-cardinality 0))
     (+ kb-cardinality sksi-cardinality)))
 
 (defun ghl-predicate-cardinality (pred node)
   (let ((kb-cardinality (if (sbhl-predicate-p pred)
                             (sbhl-predicate-cardinality (get-sbhl-module pred) node)
-                            (missing-larkc 3927)))
+                            ;; [Clyc] stripped (3927). RECONSTRUCTED as the
+                            ;; number of assertions with NODE as arg 1.
+                            (num-gaf-arg-index node 1 pred)))
         (sksi-cardinality 0))
     (+ kb-cardinality sksi-cardinality)))
 

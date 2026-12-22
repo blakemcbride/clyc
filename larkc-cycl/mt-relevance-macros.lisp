@@ -155,8 +155,12 @@ and permission notice:
             (*mt* (if ,mt ,mt *mt*)))
        ,@body)))
 
+;; [Clyc] This signalled an error for a NIL MT. The functions that follow
+;; take NIL to mean the relevance already in force, and ported callers rely
+;; on that (the transitivity walks and checks pass the optional MT they were
+;; given), so NIL is let through.
 (defun with-inference-mt-relevance-validate (mt)
-  (or mt (error "No microtheory was specified.")))
+  mt)
 
 (defun update-inference-mt-relevance-mt (mt)
   (when mt

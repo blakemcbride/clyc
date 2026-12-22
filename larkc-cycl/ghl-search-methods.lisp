@@ -402,7 +402,11 @@ and permission notice:
           (cond
             ((null mark)
              (ghl-mark-node v-search node t)
-             (with-inference-mt-relevance mt
+             ;; [Clyc] MT may be NIL, for the relevance already in force, as in
+             ;; the state function above; WITH-INFERENCE-MT-RELEVANCE rejects that.
+             (let* ((*mt* (update-inference-mt-relevance-mt mt))
+                    (*relevant-mt-function* (update-inference-mt-relevance-function mt))
+                    (*relevant-mts* (update-inference-mt-relevance-mt-list mt)))
                (ghl-add-accessible-link-nodes-to-deck v-search node search-deck))
              (setf result node))
             ((eq mark :start)

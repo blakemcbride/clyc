@@ -85,9 +85,9 @@ and permission notice:
 
 (defun removal-commutativity-lookup-cost (asent truth)
   (if (fully-bound-p asent)
-      ;; Likely computes the check cost for a fully-bound commutative asent
-      ;; by counting matching GAF assertions.
-      (missing-larkc 32753)
+      ;; [Clyc] stripped (32753): the cost of checking a closed sentence.
+      ;; RECONSTRUCTED as 1, the cost of a check.
+      1
       (removal-commutativity-generate-cost asent truth)))
 
 ;; (defun removal-commutativity-check-cost (asent truth) ...) -- active declareFunction, no body

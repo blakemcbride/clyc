@@ -87,6 +87,11 @@ What works, each checked against the server:
   `#$quotedIsa`.
 - Function terms: a closed one is looked up or, as on the server, given a NART.
 - Rules, with `:max-transformation-depth` 1 or more.
+- Transitive and reflexive predicates such as `#$superTaxons` and
+  `#$genlFuncs`: the closure from either argument, and a check of two given
+  terms.
+- A predicate answered from the assertions of its more specific predicates
+  and inverses, with or without a bound argument.
 - Arithmetic and comparison: `#$evaluate` with `#$PlusFn`, `#$TimesFn` and the
   like, `#$greaterThan`, `#$lessThan`, `#$integerBetween`, `#$different`,
   `#$equals`, `#$elementOf` over `#$TheSet`.
@@ -262,21 +267,21 @@ one for each side, that run the same steps:
 | `queries2-clyc.lisp` | `queries2-server.subl` | 20 queries | 19 |
 | `queries3-clyc.lisp` | `queries3-server.subl` | 30: disjunction, arithmetic | 30 |
 | `queries4-clyc.lisp` | `queries4-server.subl` | 30: meta-sentences, joins, function terms | 27 |
-| `rules-clyc.lisp` | `rules-server.subl` | 6 queries at rule depth 0 and 1 | 10 of 12 |
+| `rules-clyc.lisp` | `rules-server.subl` | 6 queries at rule depth 0 and 1 | 11 of 12 |
 | `assert-clyc.lisp` | `assert-server.subl` | create, assert, unassert, rules, kill | all 21 lines |
 | `nart-clyc.lisp` | `nart-server.subl` | new function terms | 9 of 10 lines |
 | `hooks-clyc.lisp` | `hooks-server.subl` | predicates that update the taxonomy | all 6 lines |
 | `evaluate-queries.txt` | `evaluate-server.txt` | 250 evaluations: numbers, quantities, dates, strings, lists, sets | 246 |
-| `modules-queries.txt` | `modules-server.txt` | 99 queries on predicates about terms, formulas and assertions | 98 |
+| `modules-queries.txt` | `modules-server.txt` | 160 queries on predicates about terms, formulas and assertions, transitive predicates and spec-predicate lookups | 157 |
 
 The last two rows compare whole answers, not counts, in any order:
 `tools/tests/answers-test.sh evaluate` (or `modules`) runs the queries on Clyc
 and prints those that differ from the saved server answers (`--server` asks
 the server again). The four evaluations that differ are cases where the
 server's answer is nonsense, such as `(#$Radian NaN NaN)` for the arc sine of
-2; Clyc gives no answer for them. The one module query that differs is
-`(#$termStrings #$Dog ?S)`: the server gives nothing and Clyc the twelve
-strings asserted.
+2; Clyc gives no answer for them. The three module queries that differ are
+`(#$termStrings #$Dog ?S)` and `(#$subsetOf ?X ?Y)`, where the server gives
+nothing and Clyc what is asserted, and `(#$arity #$isa ?N)`.
 
 Run a Clyc file with `tools/run-forms.sh tools/tests/queries-clyc.lisp`, which
 rebuilds, loads the KB and evaluates the file. Run the server side with
@@ -294,9 +299,11 @@ answers; Clyc returns 11.
 - LarKC did not ship about 45 of the files that hold lookup modules. Clyc has
   written the ones listed under "Asking". A predicate whose module is missing
   is answered from assertions alone, so it can return fewer answers than the
-  server. Known cases: `#$arity`, `#$minimizeExtent`, `#$negationPreds`,
-  `#$ist-Asserted`, `#$forAll`, and `#$termOfUnit` with a variable inside the
-  formula.
+  server. Known cases: `#$arity` (one answer of two), `#$forAll`,
+  `#$termOfUnit` with a variable inside the formula, a reflexive predicate
+  with both arguments open, and `(#$disjointWith #$Deer ?X)`, where Clyc gives
+  the collections asserted disjoint with `#$Deer` or one of its genls and the
+  server a different set that includes sibling-disjoint collections.
 - The KB names functions that run after an assertion is added or removed, and
   functions that evaluate terms. The ones that keep the taxonomy and NARTs
   right are written, and so are 119 of the 289 evaluation functions (numbers,
