@@ -549,9 +549,8 @@ that wait for each other, which the server cannot ask either).
 thirteen logical forms (negated, doubly negated, under `#$thereExists`, in
 an `#$and` and an `#$or`, under `#$knownSentence`, `#$unknownSentence`,
 `#$assertedSentence` and `#$ist`, and joined with `#$equals` and
-`#$different`). 3,892 of the 3,900 questions give the answer they must; six
-of the others are about `#$termOfUnit` facts and two come from a
-contradiction in the KB itself.
+`#$different`). 3,898 of the 3,900 questions give the answer they must; the
+other two come from a contradiction in the KB itself.
 
 `tools/tests/fnrules.sh` asserts two rules with a function term that has a
 variable in it and asks them closed, open and chained.

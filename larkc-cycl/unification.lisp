@@ -105,7 +105,7 @@ and permission notice:
     ((consp obj2)
      ;; missing-larkc 10416 — likely nart-el-formula to get the EL formula
      ;; of fort1 (a NART) for structural comparison with obj2
-     (let ((formula1 (missing-larkc 10416)))
+     (let ((formula1 (nart-hl-formula fort1))) ; [Clyc] was (missing-larkc 10416)
        (unify-possible-cons formula1 obj2)))
     (t nil)))
 

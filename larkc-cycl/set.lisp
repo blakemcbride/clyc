@@ -125,11 +125,16 @@ Returns SET."
                      `(when ,done-form
                         (return nil)))
                   ,@body))
+           ;; [Clyc] The elements are listed first. MAPHASH over the table
+           ;; itself went wrong when the body added to the set (a proof
+           ;; bubbling up makes new links): the walk then handed out the
+           ;; number 0 as an element.
            (if (hash-table-p ,set-var)
-               (maphash (lambda (,item ,val)
-                          (declare (ignore ,val))
-                          (,fn ,item))
-                        ,set-var)
+               (dolist (,item (let ((,val nil))
+                                (maphash (lambda (k v) (declare (ignore v)) (push k ,val))
+                                         ,set-var)
+                                ,val))
+                 (,fn ,item))
                (dolist (,item (set-contents-as-list ,set-var))
                  (,fn ,item))))))))
 
