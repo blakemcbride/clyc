@@ -1,0 +1,502 @@
+#|
+  Copyright (c) 2026 Clyc contributors
+
+  This file is part of Clyc
+
+  Licensed under the Apache License, Version 2.0 (the "License");
+  you may not use this file except in compliance with the License.
+  You may obtain a copy of the License at
+
+      http://www.apache.org/licenses/LICENSE-2.0
+
+  Unless required by applicable law or agreed to in writing, software
+  distributed under the License is distributed on an "AS IS" BASIS,
+  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  See the License for the specific language governing permissions and
+  limitations under the License.
+|#
+
+(in-package :clyc)
+
+;;; [Clyc] Removal modules for predicates about terms, formulas and assertions
+;;; themselves. NEW: the LarKC release left out the files that held them
+;;; (removal-modules-formula-arg-n, -constant-name, -bookkeeping,
+;;; -member-of-list, -admitted-formula, -consistent, -asserted-arg1-binary-preds,
+;;; -term-external-id-string, -term-chosen, -asserted-more-specifically,
+;;; -kb-sentence, -nearest-isa, -concatenate-strings, -negationinverse,
+;;; -subset-of and others). What each predicate answers was found by asking the
+;;; OpenCyc 4.0 server; tools/tests/answers-test.sh modules compares the two.
+
+(defun removal-add-tuples (asent tuples &optional (support-module :opaque))
+  "Add one answer for each of TUPLES, lists of arguments, that unifies with the
+arguments of ASENT."
+  (let ((args (formula-args asent))
+        (seen nil))
+    (dolist (tuple tuples)
+      (let ((v-bindings (term-unify args tuple t t)))
+        (when (and v-bindings (not (member v-bindings seen :test #'equal)))
+          (push v-bindings seen)
+          (removal-add-node (make-hl-support support-module (subst-bindings v-bindings asent))
+                            v-bindings)))))
+  nil)
+
+(defmacro define-tuple-removal-module (name predicate pattern documentation example
+                                       (asent-var) &body body)
+  "A removal module for PREDICATE whose answers are the argument tuples that BODY
+returns and that unify with the literal."
+  (let ((expand (intern (format nil "~a-EXPAND" (symbol-name name)) :clyc)))
+    `(progn
+       (defun ,expand (,asent-var &optional sense)
+         (declare (ignore sense))
+         (removal-add-tuples ,asent-var (progn ,@body)))
+       (toplevel
+         (inference-removal-module ,name
+           (list :sense :pos :predicate ,predicate
+                 :required-pattern (list ,predicate ,@pattern)
+                 :cost-expression '*clyc-core-module-cost*
+                 :expand ',expand
+                 :documentation ,documentation
+                 :example ,example))))))
+
+;;; Formulas as objects
+
+(defun removal-formula-arg (asent n)
+  "Argument N of ASENT as a formula with its NARTs expanded, or NIL."
+  (let ((formula (nart-expand (formula-arg asent n))))
+    (and (consp formula) (listp (cdr (last formula))) (null (cdr (last formula)))
+         formula)))
+
+(define-tuple-removal-module :removal-arg-n #$argN (:anything :anything :fully-bound)
+  "(#$argN <argument> <position> <formula>)"
+  "(#$argN ?X 2 (#$isa #$Dog #$Collection))"
+  (asent)
+  (let ((formula (removal-formula-arg asent 3)))
+    (loop for arg in formula
+          for position from 0
+          collect (list arg position formula))))
+
+(define-tuple-removal-module :removal-operator-formulas #$operatorFormulas (:anything :fully-bound)
+  "(#$operatorFormulas <operator> <formula>)"
+  "(#$operatorFormulas ?X (#$isa #$Dog #$Collection))"
+  (asent)
+  (let ((formula (removal-formula-arg asent 2)))
+    (when formula
+      (list (list (first formula) formula)))))
+
+(define-tuple-removal-module :removal-formula-arity #$formulaArity (:fully-bound :anything)
+  "(#$formulaArity <formula> <number of arguments>)"
+  "(#$formulaArity (#$isa #$Dog #$Collection) ?N)"
+  (asent)
+  (let ((formula (removal-formula-arg asent 1)))
+    (when formula
+      (list (list formula (length (rest formula)))))))
+
+(define-tuple-removal-module :removal-nat-function #$natFunction (:fully-bound :anything)
+  "(#$natFunction <function term> <function>)"
+  "(#$natFunction (#$TerritoryFn #$France) ?F)"
+  (asent)
+  (let ((formula (removal-formula-arg asent 1)))
+    (when formula
+      (list (list (formula-arg asent 1) (first formula))))))
+
+(define-tuple-removal-module :removal-nat-argument #$natArgument (:fully-bound :anything :anything)
+  "(#$natArgument <function term> <position> <argument>)"
+  "(#$natArgument (#$TerritoryFn #$France) ?N #$France)"
+  (asent)
+  (let ((formula (removal-formula-arg asent 1)))
+    (loop for arg in (rest formula)
+          for position from 1
+          collect (list (formula-arg asent 1) position arg))))
+
+;;; Lists, sets and strings
+
+(define-tuple-removal-module :removal-member-of-list #$memberOfList (:anything :fully-bound)
+  "(#$memberOfList <item> (#$TheList ...))"
+  "(#$memberOfList ?X (#$TheList 1 2 3))"
+  (asent)
+  (let ((list (removal-formula-arg asent 2)))
+    (when (eq (first list) #$TheList)
+      (mapcar (lambda (item) (list item list)) (rest list)))))
+
+(define-tuple-removal-module :removal-subset-of-sets #$subsetOf (:fully-bound :fully-bound)
+  "(#$subsetOf (#$TheSet ...) (#$TheSet ...))"
+  "(#$subsetOf (#$TheSet 1 2) (#$TheSet 1 2 3))"
+  (asent)
+  (let ((subset (removal-formula-arg asent 1))
+        (set (removal-formula-arg asent 2)))
+    (when (and (eq (first subset) #$TheSet)
+               (eq (first set) #$TheSet)
+               (subsetp (rest subset) (rest set) :test #'equal))
+      (list (formula-args asent)))))
+
+(define-tuple-removal-module :removal-concatenate-strings #$concatenateStrings
+  (:anything :fully-bound :fully-bound)
+  "(#$concatenateStrings <result> <string> <string>)"
+  "(#$concatenateStrings ?X \"ab\" \"cd\")"
+  (asent)
+  (let ((strings (rest (formula-args asent))))
+    (when (every #'stringp strings)
+      (list (cons (apply #'concatenate 'string strings) strings)))))
+
+;;; Constants
+
+(define-tuple-removal-module :removal-constant-name #$constantName (:anything :anything)
+  "(#$constantName <constant> <name>), with either one given"
+  "(#$constantName #$Dog ?X)"
+  (asent)
+  (let ((constant (formula-arg asent 1))
+        (name (formula-arg asent 2)))
+    (cond ((constant-p constant) (list (list constant (constant-name constant))))
+          ((stringp name)
+           (let ((found (find-constant name)))
+             (and found (list (list found name))))))))
+
+(define-tuple-removal-module :removal-constant-guid #$constantGUID (:fort :anything)
+  "(#$constantGUID <constant> <GUID string>)"
+  "(#$constantGUID #$Dog ?X)"
+  (asent)
+  (let ((constant (formula-arg asent 1)))
+    (when (constant-p constant)
+      (list (list constant (string-downcase (guid-to-string (constant-guid constant))))))))
+
+(define-tuple-removal-module :removal-constant-id #$constantID (:fort :anything)
+  "(#$constantID <constant> <internal id>)"
+  "(#$constantID #$Dog ?X)"
+  (asent)
+  (let ((constant (formula-arg asent 1)))
+    (when (constant-p constant)
+      (list (list constant (constant-internal-id constant))))))
+
+;; The external id of a constant is its externalized CFASL form in hex: the
+;; three bytes 33 1E 2B (externalization, constant, GUID) and the 16 of the GUID.
+(define-tuple-removal-module :removal-term-external-id-string #$termExternalIDString (:fort :anything)
+  "(#$termExternalIDString <constant> <string>)"
+  "(#$termExternalIDString #$Dog ?X)"
+  (asent)
+  (let ((constant (formula-arg asent 1)))
+    (when (constant-p constant)
+      (list (list constant
+                  (concatenate 'string "331E2B"
+                               (string-upcase (remove #\- (guid-to-string (constant-guid constant))))))))))
+
+(define-tuple-removal-module :removal-term-chosen #$termChosen (:fully-bound)
+  "(#$termChosen <term>): true of any term that is given"
+  "(#$termChosen #$Dog)"
+  (asent)
+  (list (formula-args asent)))
+
+;;; Bookkeeping: who made a constant and when. These are kept outside the
+;;; assertion store (bookkeeping-store.lisp).
+
+(defun removal-bookkeeping-expand (asent &optional sense)
+  (declare (ignore sense))
+  (let ((pred (formula-arg0 asent))
+        (arg1 (formula-arg asent 1))
+        (arg2 (formula-arg asent 2)))
+    (removal-add-tuples
+     asent
+     (cond ((fort-p arg1)
+            (let ((value (bookkeeping-fpred-value pred arg1)))
+              (and value (list (list arg1 value)))))
+           ((fully-bound-p arg2)
+            (mapcar (lambda (term) (list term arg2))
+                    (bookkeeping-arg1-pred-values pred arg2))))
+     :bookkeeping)))
+
+(toplevel
+  (dolist (pred (list #$myCreator #$myCreationTime #$myCreationSecond #$myCreationPurpose))
+    (inference-removal-module (intern (format nil "REMOVAL-BOOKKEEPING-~a" (string-upcase (constant-name pred)))
+                                      :keyword)
+      (list :sense :pos :predicate pred
+            :required-pattern (list pred :anything :anything)
+            :cost-expression '*clyc-core-module-cost*
+            :expand 'removal-bookkeeping-expand
+            :documentation "(<bookkeeping predicate> <constant> <value>)"
+            :example "(#$myCreationTime #$Dog ?X)"))))
+
+;;; What is asserted about a term
+
+(defun asserted-gafs-on-term (term)
+  "The asserted GAFs, in any microtheory, that have TERM as an argument."
+  (let ((*mt* #$EverythingPSC)
+        (*relevant-mt-function* #'relevant-mt-is-everything))
+    (remove-if-not (lambda (assertion)
+                     (and (gaf-assertion? assertion)
+                          (asserted-assertion? assertion)
+                          (member term (rest (gaf-formula assertion)))))
+                   (gather-index-in-any-mt term t))))
+
+(define-tuple-removal-module :removal-asserted-predicate-arg #$assertedPredicateArg
+  (:fort :anything :anything)
+  "(#$assertedPredicateArg <term> <position> <predicate>)"
+  "(#$assertedPredicateArg #$PlanetTauBooB 1 ?P)"
+  (asent)
+  (let ((term (formula-arg asent 1)))
+    (loop for assertion in (asserted-gafs-on-term term)
+          for formula = (gaf-formula assertion)
+          append (loop for arg in (rest formula)
+                       for position from 1
+                       when (eq arg term)
+                         collect (list term position (first formula))))))
+
+(define-tuple-removal-module :removal-asserted-term-sentences #$assertedTermSentences
+  (:fort :anything)
+  "(#$assertedTermSentences <term> <sentence>)"
+  "(#$assertedTermSentences #$PlanetTauBooB ?S)"
+  (asent)
+  (let ((term (formula-arg asent 1)))
+    (mapcar (lambda (assertion) (list term (gaf-formula assertion)))
+            (asserted-gafs-on-term term))))
+
+(define-tuple-removal-module :removal-asserted-sentence #$assertedSentence (:anything)
+  "(#$assertedSentence <atomic sentence>): asserted in some microtheory"
+  "(#$assertedSentence (#$isa #$PlanetMars ?X))"
+  (asent)
+  (let ((sentence (formula-arg asent 1)))
+    (when (el-formula-p sentence)
+      (mapcar (lambda (assertion) (list (gaf-formula assertion)))
+              (asserted-gafs-matching sentence)))))
+
+;;; Sentences as arguments
+
+(defun removal-sentence-true? (sentence)
+  (and (removal-recursive-ask sentence *mt*) t))
+
+(toplevel
+  ;; #$kbSentence answers as #$knownSentence does.
+  (inference-removal-module :removal-kb-sentence
+    (list :sense :pos :predicate #$kbSentence
+          :required-pattern (list #$kbSentence :anything)
+          :cost-expression '*clyc-core-module-cost*
+          :expand 'removal-known-sentence-expand
+          :documentation "(#$kbSentence <atomic sentence>)"
+          :example "(#$kbSentence (#$isa #$PlanetMars #$Planet))")))
+
+(define-tuple-removal-module :removal-admitted-sentence #$admittedSentence (:fully-bound)
+  "(#$admittedSentence <sentence>): the sentence is well formed"
+  "(#$admittedSentence (#$isa #$PlanetMars #$Planet))"
+  (asent)
+  (let ((sentence (formula-arg asent 1)))
+    (when (and (el-formula-p sentence)
+               (ignore-errors (el-wff? sentence *mt*)))
+      (list (list sentence)))))
+
+;; ASSUMPTION: a sentence is consistent when it is well formed and its negation
+;; cannot be shown. The server's two answers fit that.
+(define-tuple-removal-module :removal-consistent #$consistent (:fully-bound)
+  "(#$consistent <atomic sentence>)"
+  "(#$consistent (#$isa #$PlanetMars #$Planet))"
+  (asent)
+  (let ((sentence (formula-arg asent 1)))
+    (when (and (el-formula-p sentence)
+               (fort-p (formula-arg0 sentence))
+               (ignore-errors (el-wff? sentence *mt*))
+               (not (ignore-errors (removal-ask sentence *mt* :false))))
+      (list (list sentence)))))
+
+;; ASSUMPTION: true of a sentence that holds without being asserted itself.
+(define-tuple-removal-module :removal-asserted-more-specifically #$assertedMoreSpecifically
+  (:fully-bound)
+  "(#$assertedMoreSpecifically <atomic sentence>)"
+  "(#$assertedMoreSpecifically (#$isa #$PlanetMars #$Thing))"
+  (asent)
+  (let ((sentence (formula-arg asent 1)))
+    (when (and (el-formula-p sentence)
+               (null (asserted-gafs-matching sentence))
+               (removal-sentence-true? sentence))
+      (list (list sentence)))))
+
+;;; Nearest terms in the taxonomy
+
+(defun maximal-collections (cols)
+  "The members of COLS that have no proper genl in COLS."
+  (remove-if (lambda (col)
+               (some (lambda (other)
+                       (and (not (eq other col))
+                            (genl? col other)
+                            (not (genl? other col))))
+                     cols))
+             cols))
+
+(define-tuple-removal-module :removal-nearest-common-isa #$nearestCommonIsa
+  (:fort :fort :anything)
+  "(#$nearestCommonIsa <term> <term> <collection>)"
+  "(#$nearestCommonIsa #$PlanetMars #$PlanetVenus ?X)"
+  (asent)
+  (destructuring-bind (a b &rest ignore) (formula-args asent)
+    (declare (ignore ignore))
+    (mapcar (lambda (col) (list a b col))
+            (minimal-collections (intersection (all-isa a) (all-isa b))))))
+
+(define-tuple-removal-module :removal-nearest-different-isa #$nearestDifferentIsa
+  (:fort :fort :anything)
+  "(#$nearestDifferentIsa <term> <term> <collection>): of the first and not of the second"
+  "(#$nearestDifferentIsa #$PlanetMars #$PlanetJupiter ?X)"
+  (asent)
+  (destructuring-bind (a b &rest ignore) (formula-args asent)
+    (declare (ignore ignore))
+    (mapcar (lambda (col) (list a b col))
+            (minimal-collections (set-difference (all-isa a) (all-isa b))))))
+
+(define-tuple-removal-module :removal-nearest-common-genls #$nearestCommonGenls
+  (:fort :fort :anything)
+  "(#$nearestCommonGenls <collection> <collection> <collection>)"
+  "(#$nearestCommonGenls #$GasGiant #$TerrestrialPlanet ?X)"
+  (asent)
+  (destructuring-bind (a b &rest ignore) (formula-args asent)
+    (declare (ignore ignore))
+    (mapcar (lambda (col) (list a b col))
+            (minimal-collections (intersection (adjoin a (all-genls a)) (adjoin b (all-genls b)))))))
+
+(define-tuple-removal-module :removal-nearest-different-genls #$nearestDifferentGenls
+  (:fort :fort :anything)
+  "(#$nearestDifferentGenls <collection> <collection> <collection>)"
+  "(#$nearestDifferentGenls #$GasGiant #$TerrestrialPlanet ?X)"
+  (asent)
+  (destructuring-bind (a b &rest ignore) (formula-args asent)
+    (declare (ignore ignore))
+    (mapcar (lambda (col) (list a b col))
+            (minimal-collections (set-difference (remove a (all-genls a))
+                                                 (adjoin b (all-genls b)))))))
+
+(define-tuple-removal-module :removal-nearest-common-specs #$nearestCommonSpecs
+  (:fort :fort :anything)
+  "(#$nearestCommonSpecs <collection> <collection> <collection>)"
+  "(#$nearestCommonSpecs #$Planet #$RoundObject ?X)"
+  (asent)
+  (destructuring-bind (a b &rest ignore) (formula-args asent)
+    (declare (ignore ignore))
+    (mapcar (lambda (col) (list a b col))
+            (maximal-collections (intersection (adjoin a (all-specs a)) (adjoin b (all-specs b)))))))
+
+(defun nearest-by (values more-general?)
+  "The members of VALUES with none of the others below them."
+  (remove-if (lambda (value)
+               (some (lambda (other)
+                       (and (not (eq other value))
+                            (funcall more-general? other value)
+                            (not (funcall more-general? value other))))
+                     values))
+             values))
+
+(define-tuple-removal-module :removal-nearest-genl-mt #$nearestGenlMt (:fort :anything)
+  "(#$nearestGenlMt <microtheory> <microtheory>)"
+  "(#$nearestGenlMt #$UniverseDataMt ?X)"
+  (asent)
+  (let ((mt (formula-arg asent 1))
+        (*mt* #$EverythingPSC)
+        (*relevant-mt-function* #'relevant-mt-is-everything))
+    (mapcar (lambda (genl) (list mt genl))
+            (nearest-by (remove mt (pred-values mt #$genlMt 1 2)) #'genl-mt?))))
+
+(define-tuple-removal-module :removal-nearest-genl-preds #$nearestGenlPreds (:fort :anything)
+  "(#$nearestGenlPreds <predicate> <predicate>)"
+  "(#$nearestGenlPreds #$wife ?X)"
+  (asent)
+  (let ((pred (formula-arg asent 1))
+        (*mt* #$EverythingPSC)
+        (*relevant-mt-function* #'relevant-mt-is-everything))
+    (mapcar (lambda (genl) (list pred genl))
+            (nearest-by (remove pred (pred-values pred #$genlPreds 1 2)) #'genl-predicate?))))
+
+;; ASSUMPTION: the count is of every instance, asserted or inherited.
+(define-tuple-removal-module :removal-extent-cardinality #$extentCardinality (:fort :anything)
+  "(#$extentCardinality <collection> <number of instances>)"
+  "(#$extentCardinality #$GasGiant ?N)"
+  (asent)
+  (let ((col (formula-arg asent 1)))
+    (when (collection? col)
+      (list (list col (length (all-instances col)))))))
+
+;;; #$isa of a term that is not a constant or NART. A number or string is
+;;; tested with the collection's defn function; a function term has the result
+;;; types of its function.
+
+(define-tuple-removal-module :removal-isa-non-fort #$isa (:fully-bound :anything)
+  "(#$isa <number, string or unreified function term> <collection>)"
+  "(#$isa 5 #$PositiveInteger)"
+  (asent)
+  (let ((term (formula-arg asent 1))
+        (col (formula-arg asent 2)))
+    (cond ((fort-p term) nil)
+          ((fort-p col)
+           (when (or (and (consp term) (member col (naut-all-isa term)))
+                     (ignore-errors (quiet-has-type? term col)))
+             (list (list term col))))
+          ((consp term)
+           (mapcar (lambda (genl) (list term genl)) (naut-all-isa term))))))
+
+;;; #$elementOf with a collection: its instances.
+
+(defun removal-element-of-collection-expand (asent &optional sense)
+  (declare (ignore sense))
+  (let ((col (formula-arg asent 2)))
+    (when (and (fort-p col) (collection? col))
+      (dolist (result (removal-recursive-ask (list #$isa (formula-arg asent 1) col) *mt*))
+        (destructuring-bind (v-bindings supports) result
+          (removal-add-node (make-hl-support :opaque (subst-bindings v-bindings asent))
+                            v-bindings supports)))))
+  nil)
+
+(toplevel
+  (inference-removal-module :removal-element-of-collection
+    (list :sense :pos :predicate #$elementOf
+          :required-pattern (list #$elementOf :anything :fort)
+          :cost-expression '*clyc-core-module-cost*
+          :expand 'removal-element-of-collection-expand
+          :documentation "(#$elementOf <term> <collection>)"
+          :example "(#$elementOf #$PlanetMars #$Planet)")))
+
+;;; (#$negationInverse P ?X), either way round: as for #$negationPreds, what is
+;;; asserted for P or a more general predicate, and the negation predicates of
+;;; the general inverses of P, less what is subsumed.
+
+(defun inherited-negation-inverses (pred)
+  (let ((values nil))
+    (dolist (genl (adjoin pred (all-genl-predicates pred)))
+      (dolist (value (append (pred-values genl #$negationInverse 1 2)
+                             (pred-values genl #$negationInverse 2 1)))
+        (pushnew value values)))
+    ;; P(a,b) gives G(b,a) for a general inverse G of P, so a negation
+    ;; predicate of G is a negation inverse of P. A symmetric P is among its
+    ;; own general inverses.
+    (dolist (genl (all-genl-inverses pred))
+      (dolist (value (append (pred-values genl #$negationPreds 1 2)
+                             (pred-values genl #$negationPreds 2 1)))
+        (pushnew value values)))
+    (remove-if (lambda (value)
+                 (some (lambda (other)
+                         (and (not (eq other value))
+                              (fort-p value)
+                              (genl-predicate? value other)))
+                       values))
+               values)))
+
+(defun removal-negation-inverse-inherited-expand (asent &optional sense)
+  (declare (ignore sense))
+  (let* ((arg1 (atomic-sentence-arg1 asent))
+         (arg2 (atomic-sentence-arg2 asent))
+         (*mt* #$EverythingPSC)
+         (*relevant-mt-function* #'relevant-mt-is-everything))
+    (cond ((and (fort-p arg1) (fort-p arg2))
+           (when (some (lambda (value) (genl-predicate? arg2 value))
+                       (inherited-negation-inverses arg1))
+             (removal-add-node (make-hl-support :opaque asent))))
+          ((fort-p arg1)
+           (removal-unify-and-add asent (inherited-negation-inverses arg1) 2 :opaque))
+          ((fort-p arg2)
+           (removal-unify-and-add asent (inherited-negation-inverses arg2) 1 :opaque))))
+  nil)
+
+(toplevel
+  (inference-removal-module :removal-negation-inverse-inherited
+    (list :sense :pos :predicate #$negationInverse
+          :required-pattern (list :or
+                                  (list #$negationInverse :fort :anything)
+                                  (list #$negationInverse :anything :fort))
+          :exclusive 'removal-always-exclusive
+          :supplants :all
+          :cost-expression '*clyc-core-module-cost*
+          :expand 'removal-negation-inverse-inherited-expand
+          :documentation "(#$negationInverse <predicate> <variable>), either way round"
+          :example "(#$negationInverse #$spouse ?X)")))

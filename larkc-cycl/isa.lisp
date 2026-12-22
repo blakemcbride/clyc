@@ -69,7 +69,21 @@ and permission notice:
     ;; since sbhl only covers forts and this branch handles the non-fort case.
     (when (non-fort-p v-term)
       (setf result (fast-delete-duplicates
-                    (nconc (missing-larkc 1792) result))))
+                    ;; [Clyc] stripped (1792): see NAUT-ALL-ISA.
+                    (nconc (naut-all-isa v-term mt tv) result))))
+    result))
+
+;; [Clyc] RECONSTRUCTED from the commented declaration NAT-ALL-ISA: a function
+;; term that is not reified is an instance of the #$resultIsa collections of
+;; its function and of all their genls. The server's answers to
+;; (#$isa (#$TheSet 1 2) ?X) are those.
+(defun naut-all-isa (naut &optional mt tv)
+  (let ((result nil))
+    (when (and (consp naut) (fort-p (car naut)))
+      (dolist (col (pred-values (car naut) #$resultIsa 1 2))
+        (when (fort-p col)
+          (dolist (genl (adjoin col (all-genls col mt tv)))
+            (pushnew genl result)))))
     result))
 
 ;; (defun all-isa-in-any-mt (v-term) ...) -- commented declareFunction (1 0)

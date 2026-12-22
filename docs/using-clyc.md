@@ -104,6 +104,16 @@ What works, each checked against the server:
 - Strings, lists (`#$TheList`), sets and formulas: `#$SubstringFn`,
   `#$StringReplaceSubstringFn`, `#$ReverseListFn`, `#$SetOrCollectionUnionFn`,
   `#$FormulaArgFn`, `#$SubstituteFormulaFn` and about sixty more.
+- Predicates about terms, formulas and assertions: `#$constantName`,
+  `#$constantGUID`, `#$myCreationTime`, `#$argN`, `#$operatorFormulas`,
+  `#$formulaArity`, `#$natFunction`, `#$natArgument`, `#$memberOfList`,
+  `#$subsetOf` over sets, `#$concatenateStrings`, `#$assertedSentence`,
+  `#$ist-Asserted`, `#$assertedPredicateArg`, `#$assertedTermSentences`,
+  `#$kbSentence`, `#$admittedSentence`, `#$consistent`, the `#$nearest...`
+  family (`#$nearestCommonIsa`, `#$nearestDifferentGenls`, `#$nearestGenlMt`
+  and so on), `#$extentCardinality`, `#$negationPreds` and
+  `#$negationInverse`. `#$isa` also answers for a number or string, by the
+  collection's defining function, and for an unreified function term.
 - Sentence-valued predicates over an atomic sentence: `#$ist` with the
   microtheory given or open, `#$knownSentence`, `#$unknownSentence`,
   `#$trueSentence`, `#$assertedSentence`.
@@ -251,18 +261,22 @@ one for each side, that run the same steps:
 | `queries-clyc.lisp` | `queries-server.subl` | 13 basic queries | 12 |
 | `queries2-clyc.lisp` | `queries2-server.subl` | 20 queries | 19 |
 | `queries3-clyc.lisp` | `queries3-server.subl` | 30: disjunction, arithmetic | 30 |
-| `queries4-clyc.lisp` | `queries4-server.subl` | 30: meta-sentences, joins, function terms | 25 |
+| `queries4-clyc.lisp` | `queries4-server.subl` | 30: meta-sentences, joins, function terms | 27 |
 | `rules-clyc.lisp` | `rules-server.subl` | 6 queries at rule depth 0 and 1 | 10 of 12 |
 | `assert-clyc.lisp` | `assert-server.subl` | create, assert, unassert, rules, kill | all 21 lines |
 | `nart-clyc.lisp` | `nart-server.subl` | new function terms | 9 of 10 lines |
 | `hooks-clyc.lisp` | `hooks-server.subl` | predicates that update the taxonomy | all 6 lines |
 | `evaluate-queries.txt` | `evaluate-server.txt` | 250 evaluations: numbers, quantities, dates, strings, lists, sets | 246 |
+| `modules-queries.txt` | `modules-server.txt` | 99 queries on predicates about terms, formulas and assertions | 98 |
 
-The last row compares whole answers, not counts: `tools/tests/answers-test.sh
-evaluate` runs the queries on Clyc and prints those that differ from the saved
-server answers (`--server` asks the server again). The four that differ are
-cases where the server's answer is nonsense, such as `(#$Radian NaN NaN)` for
-the arc sine of 2; Clyc gives no answer for them.
+The last two rows compare whole answers, not counts, in any order:
+`tools/tests/answers-test.sh evaluate` (or `modules`) runs the queries on Clyc
+and prints those that differ from the saved server answers (`--server` asks
+the server again). The four evaluations that differ are cases where the
+server's answer is nonsense, such as `(#$Radian NaN NaN)` for the arc sine of
+2; Clyc gives no answer for them. The one module query that differs is
+`(#$termStrings #$Dog ?S)`: the server gives nothing and Clyc the twelve
+strings asserted.
 
 Run a Clyc file with `tools/run-forms.sh tools/tests/queries-clyc.lisp`, which
 rebuilds, loads the KB and evaluates the file. Run the server side with
@@ -314,4 +328,5 @@ answers; Clyc returns 11.
   `kb-journal.lisp` and
   `world.lisp`; and under
   `inference/modules/removal/` the files `removal-modules-clyc-core.lisp`,
+  `removal-modules-clyc-meta.lisp`,
   `-evaluate`, `-integer-between`, `-equals`, `-genlmt` and `-disjointwith`.

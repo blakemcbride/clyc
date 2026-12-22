@@ -72,12 +72,11 @@ canonicalizing the ARGNUMth argument position of RELATION in MT."
                                       :truth :true :done result?)
         (let ((asserted-directive (gaf-arg2 ass)))
           (setf result? (eq directive asserted-directive)))))
-    ;; Check spec directives via missing-larkc 8796
+    ;; [Clyc] stripped (8796): the more specific directives. RECONSTRUCTED from
+    ;; the commented declaration DIRECT-SPEC-CANONICALIZER-DIRECTIVES below, as
+    ;; the arg1 values of #$genlCanonicalizerDirectives.
     (unless result?
-      ;; missing-larkc 8796 likely returns spec canonicalizer directives of DIRECTIVE
-      ;; (e.g. direct-spec-canonicalizer-directives), since this recursively checks
-      ;; whether any spec-directive also applies to the arg position.
-      (csome (spec-directive (missing-larkc 8796) result?)
+      (csome (spec-directive (pred-values directive #$genlCanonicalizerDirectives 2 1) result?)
         (when (canonicalizer-directive-for-arg? relation argnum spec-directive mt)
           (setf result? t))))
     result?))
@@ -105,6 +104,13 @@ canonicalizing the ARGNUMth argument position of RELATION in MT."
 (defun relax-arg-type-constraints-for-variables-for-arg? (relation argnum &optional mt)
   (canonicalizer-directive-for-arg? relation argnum #$RelaxArgTypeConstraintsForVariables mt))
 
+;; [Clyc] RECONSTRUCTED: stands for three stripped calls (30015, 30016, 30017)
+;; in the function below.
+(defun canonicalizer-directive-assertions (relation pred directive)
+  "The PRED assertions about RELATION whose last argument is DIRECTIVE."
+  (remove-if-not (lambda (ass) (eq directive (car (last (gaf-formula ass)))))
+                 (gather-gaf-arg-index relation 1 pred)))
+
 (defun dont-reorder-commutative-terms-for-args (relation &optional mt)
   (let ((argnums nil))
     (when (null (some-canonicalizer-directive-assertions-somewhere? relation))
@@ -112,14 +118,16 @@ canonicalizing the ARGNUMth argument position of RELATION in MT."
     (possibly-in-mt (mt)
       ;; missing-larkc 30015 likely returns assertions about
       ;; #$DontReOrderCommutativeTerms for specific args of RELATION
-      (let ((assertions (missing-larkc 30015)))
+      (let ((assertions (canonicalizer-directive-assertions relation #$canonicalizerDirectiveForArg
+                                                                #$DontReOrderCommutativeTerms)))
         (dolist (ass assertions)
           (let ((asserted-argnum (gaf-arg2 ass)))
             (when (non-negative-integer-p asserted-argnum)
               (push asserted-argnum argnums)))))
       ;; missing-larkc 30016 likely returns assertions about
       ;; #$DontReOrderCommutativeTerms for arg-and-rest of RELATION
-      (let ((assertions (missing-larkc 30016)))
+      (let ((assertions (canonicalizer-directive-assertions relation #$canonicalizerDirectiveForArgAndRest
+                                                                #$DontReOrderCommutativeTerms)))
         (dolist (ass assertions)
           (let ((asserted-argnum (gaf-arg2 ass))
                 (v-arity (arity relation)))
@@ -129,7 +137,8 @@ canonicalizing the ARGNUMth argument position of RELATION in MT."
                 (push argnum argnums))))))
       ;; missing-larkc 30017 likely returns assertions about
       ;; #$DontReOrderCommutativeTerms for all args of RELATION
-      (let ((assertions (missing-larkc 30017)))
+      (let ((assertions (canonicalizer-directive-assertions relation #$canonicalizerDirectiveForAllArgs
+                                                                #$DontReOrderCommutativeTerms)))
         (when assertions
           (let ((v-arity (arity relation)))
             (do ((argnum 1 (1+ argnum)))

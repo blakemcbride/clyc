@@ -94,8 +94,51 @@
            (removal-unify-and-add asent (all-spec-inverses arg2) 1 :genlpreds))))
   nil)
 
-;; #$negationPreds is left to the lookup modules: the server gives 4 answers for
-;; (#$negationPreds #$isa ?X) where the SBHL closure has 122.
+;; (#$negationPreds P ?X), either way round. The server's answers, found by
+;; asking it, are the predicates asserted to be negation predicates of P or of
+;; a more general predicate of P, in either argument place, less any that has
+;; a more general predicate among them: 4 for #$isa, one of them from
+;; #$elementOf, and for #$likesAsFriend not #$hates, which is asserted, because
+;; its genlPreds #$negativeVestedInterest is there too. The full SBHL closure,
+;; which also goes down from each answer, has 122 for #$isa.
+(defun removal-always-exclusive (asent &optional sense)
+  "The :exclusive function of a module that replaces every other one."
+  (declare (ignore asent sense))
+  t)
+
+(defun inherited-negation-preds (pred)
+  (let ((values nil))
+    (dolist (genl (adjoin pred (all-genl-predicates pred)))
+      (dolist (value (append (pred-values genl #$negationPreds 1 2)
+                             (pred-values genl #$negationPreds 2 1)))
+        (pushnew value values)))
+    (remove-if (lambda (value)
+                 (some (lambda (other)
+                         (and (not (eq other value))
+                              (fort-p value)
+                              (genl-predicate? value other)))
+                       values))
+               (reverse values))))
+
+(defun removal-negation-preds-inherited-expand (asent &optional sense)
+  (declare (ignore sense))
+  (let* ((arg1 (atomic-sentence-arg1 asent))
+         (arg2 (atomic-sentence-arg2 asent))
+         (*mt* #$EverythingPSC)
+         (*relevant-mt-function* #'relevant-mt-is-everything))
+    (cond ((and (fort-p arg1) (fort-p arg2))
+           ;; Both given: true when general predicates of the two are linked.
+           (when (some (lambda (genl)
+                         (some (lambda (value) (genl-predicate? arg2 value))
+                               (append (pred-values genl #$negationPreds 1 2)
+                                       (pred-values genl #$negationPreds 2 1))))
+                       (adjoin arg1 (all-genl-predicates arg1)))
+             (removal-add-node (make-hl-support :opaque asent))))
+          ((fort-p arg1)
+           (removal-unify-and-add asent (inherited-negation-preds arg1) 2 :opaque))
+          ((fort-p arg2)
+           (removal-unify-and-add asent (inherited-negation-preds arg2) 1 :opaque))))
+  nil)
 
 ;;; #$natFunction with the function given. The module is declared in
 ;;; removal-modules-natfunction.lisp; its two functions were stripped.
@@ -190,6 +233,36 @@
                        all-bindings supports))))))))))
   nil)
 
+;; (#$ist-Asserted MT SENTENCE): SENTENCE is asserted in MT itself, not merely
+;; true there. The answers are the asserted GAFs that match.
+(defun asserted-gafs-matching (sentence)
+  "The asserted GAFs, in any microtheory, that unify with the atomic SENTENCE."
+  (let* ((pred (formula-arg0 sentence))
+         (argnum (position-if #'indexed-term-p (formula-args sentence)))
+         (*mt* #$EverythingPSC)
+         (*relevant-mt-function* #'relevant-mt-is-everything)
+         (candidates (cond (argnum
+                            (gather-gaf-arg-index (formula-arg sentence (1+ argnum)) (1+ argnum)
+                                                  (and (fort-p pred) pred)))
+                           ((fort-p pred) (gather-predicate-extent-index pred)))))
+    (remove-if-not (lambda (assertion)
+                     (and (asserted-assertion? assertion)
+                          (term-unify sentence (gaf-formula assertion) t t)))
+                   candidates)))
+
+(defun removal-ist-asserted-expand (asent &optional sense)
+  (declare (ignore sense))
+  (let ((mt-arg (atomic-sentence-arg1 asent))
+        (sentence (atomic-sentence-arg2 asent)))
+    (when (el-formula-p sentence)
+      (dolist (assertion (asserted-gafs-matching sentence))
+        (let ((v-bindings (term-unify (list mt-arg sentence)
+                                      (list (assertion-mt assertion) (gaf-formula assertion))
+                                      t t)))
+          (when v-bindings
+            (removal-add-node assertion (remove-if (lambda (b) (eq (car b) t)) v-bindings)))))))
+  nil)
+
 (toplevel
   (inference-removal-module :removal-nearest-isa
     (list :sense :pos :predicate #$nearestIsa
@@ -252,6 +325,28 @@
 
 ;; A sentence-valued literal waits until the variables in it are bound by the
 ;; rest of the query; #$unknownSentence must, and for the others it is cheaper.
+(toplevel
+  (inference-removal-module :removal-negation-preds-inherited
+    (list :sense :pos :predicate #$negationPreds
+          :required-pattern (list :or
+                                  (list #$negationPreds :fort :anything)
+                                  (list #$negationPreds :anything :fort))
+          :exclusive 'removal-always-exclusive
+          :supplants :all
+          :cost-expression '*clyc-core-module-cost*
+          :expand 'removal-negation-preds-inherited-expand
+          :documentation "(#$negationPreds <predicate> <variable>), either way round"
+          :example "(#$negationPreds #$isa ?X)")))
+
+(toplevel
+  (inference-removal-module :removal-ist-asserted
+    (list :sense :pos :predicate #$ist-Asserted
+          :required-pattern (list #$ist-Asserted :anything :anything)
+          :cost-expression '*clyc-core-module-cost*
+          :expand 'removal-ist-asserted-expand
+          :documentation "(#$ist-Asserted <mt or variable> <atomic sentence>)"
+          :example "(#$ist-Asserted ?MT (#$isa #$PlanetMars #$Planet))")))
+
 (toplevel
   (inference-preference-module :unknown-sentence-delay-until-closed
     (list :sense :pos

@@ -608,10 +608,10 @@ of the non-atomic sentence NASENT are semantically well-formed."
     wff?))
 
 (defun semantically-wf-sentence? (sentence mt)
-  (if (and mt (all-mts-are-relevant?))
-      ;; missing-larkc 8097 — likely semantically-wf-sentence-in-any-mt?
-      (missing-larkc 8097)
-      (memoized-semantically-wf-sentence? sentence mt)))
+  ;; [Clyc] The original had a separate, stripped function (8097) for the case
+  ;; where every microtheory is relevant. The ordinary one is used for both:
+  ;; the checks it makes follow the relevance that is bound.
+  (memoized-semantically-wf-sentence? sentence mt))
 
 ;; (defun semantically-wf-sentence-in-any-mt? (sentence) ...) -- commented declaration, no body
 
