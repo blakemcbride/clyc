@@ -153,6 +153,12 @@ What works, each checked against the server:
   `#$termFormulas` the terms of a formula, `#$assertedTermSetSentences` the
   stored sentences that mention every term of a set, and
   `#$exactlyAssertedSentence` whether a sentence is stored as it stands.
+- Indexicals: `(#$indexicalReferent #$Today-Indexical ?X)` gives today's date,
+  `#$Now` the time to the second, `#$Yesterday-Indexical` and
+  `#$Tomorrow-Indexical` the days either side, `#$QueryMt` the microtheory the
+  question is asked in, `#$TheUser` the current cyclist and
+  `#$TheCurrentKBNumber` the KB's number. `#$laterThan` accepts them:
+  `(#$laterThan #$Now (#$YearFn 2000))`.
 - A predicate that holds the value of an evaluatable function in its last
   argument, when the other arguments are given: `(#$timeElapsed (#$YearFn 2002)
   (#$YearFn 2005) ?X)` gives `(#$YearsDuration 3)`, and likewise
@@ -648,7 +654,7 @@ answers differ from `NAME-server.txt`.
 | `negjoins` | 120 joins of a literal with `#$unknownSentence`, `#$not` or `#$different` of a second one | 117 |
 | `exjoins` | 120 joins with `#$thereExists` inside or around the conjunction | 115 |
 | `metapreds` | 198 questions about assertions as objects and other predicates answered by code (`#$assertionMt`, `#$assertionArguments`, `#$deductionSupports`, `#$denotes`, `#$exactlyAssertedSentence`, `#$equalSymbols` and others) | 194 |
-| `evalpreds` | 30 questions for evaluatable predicates no other set asks (`#$mtVisible`, `#$differentSymbols`, `#$stringPrecedes`, `#$quantitySubsumes` and others) | 29 |
+| `evalpreds` | 46 questions for evaluatable predicates no other set asks (indexicals, `#$mtVisible`, `#$differentSymbols`, `#$stringPrecedes`, `#$quantitySubsumes` and others) | 45 |
 | `quoted` | 22 questions about `#$quotedIsa` and lookups by predicate alone | 22 |
 
 In the `defns` set the 17 that differ are the server's mistakes: it says 5

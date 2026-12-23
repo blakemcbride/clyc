@@ -114,12 +114,19 @@ of EXPANSION are renamed where FORMULA already uses the name."
                     (let ((expansion (and (el-formula-p x)
                                           (isa-el-relation? (formula-arg0 x) mt)
                                           (el-relation-expansion (formula-arg0 x)))))
-                      (if expansion
-                          (expand (el-expand-relation-expression x expansion) (1+ depth))
+                      (cond
+                        (expansion
+                         (expand (el-expand-relation-expression x expansion) (1+ depth)))
+                        ;; [Clyc] an expression to be evaluated now is
+                        ;; replaced by its value; one that has no value stays
+                        ((and (el-formula-p x) (el-evaluatable-expression? x mt))
+                         (multiple-value-bind (value valid?) (ignore-errors (cyc-evaluate x))
+                           (if valid? value x)))
+                        (t
                           (let ((result nil) (rest x))
                             (loop while (consp rest)
                                   do (push (expand (pop rest) depth) result))
-                            (nreconc result rest))))))))
+                            (nreconc result rest)))))))))
     (values (expand formula 0) mt)))
 
 (defun safe-precanonicalizations (formula mt)
@@ -184,13 +191,14 @@ Assumes the EL var namespace is bound."
 
 (defun el-evaluatable-expression? (object &optional mt)
   "[Cyc]"
-  (and (el-evaluatable-functor? (formula-arg0 object) mt)
-       ;; missing-larkc 30556: likely checks that the expression's arguments are
-       ;; evaluatable (possibly evaluatable-expression-args? or similar)
-       (missing-larkc 30556)
-       ;; missing-larkc 7656: likely checks well-formedness of the evaluatable
-       ;; expression (possibly wff-evaluatable-expression? or similar)
-       (missing-larkc 7656)
+  ;; [Clyc] RECONSTRUCTED: the two calls after the first test were stripped
+  ;; (30556, 7656), and any sentence with an (#$IndexicalReferentFn ...) term,
+  ;; the one function the KB marks #$evaluateAtEL, stopped in the
+  ;; canonicalizer. An expression is evaluated at this stage when its
+  ;; function is so marked and its arguments are closed.
+  (and (consp object)
+       (el-evaluatable-functor? (formula-arg0 object) mt)
+       (fully-bound-p (formula-args object))
        t))
 
 (defun el-evaluatable-functor? (object &optional mt)

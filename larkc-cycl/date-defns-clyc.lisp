@@ -45,9 +45,36 @@
 (defun date-functions ()
   (list #$YearFn #$MonthFn #$DayFn #$HourFn #$MinuteFn #$SecondFn))
 
+;; [Clyc] NEW: the indexical dates. The server gives #$Now and #$Now-Indexical
+;; to the second and the three day indexicals as days, in local time, and
+;; takes them wherever a date is wanted ((#$laterThan #$Now (#$YearFn 2000))).
+;; It gives nothing for #$TheYear-Indexical.
+(defun indexical-date-fields (term)
+  "The fields of the date an indexical TERM stands for now, or NIL."
+  (flet ((now (precision day-offset)
+           (multiple-value-bind (second minute hour day month year) (get-decoded-time)
+             (date-from-seconds (+ (date-seconds (list year month day hour minute second))
+                                   (* 86400 day-offset))
+                                precision))))
+    (cond ((member term (list #$Now #$Now-Indexical)) (now 6 0))
+          ((eq term #$Today-Indexical) (now 3 0))
+          ((eq term #$Yesterday-Indexical) (now 3 -1))
+          ((eq term #$Tomorrow-Indexical) (now 3 1)))))
+
+(defvar *parse-indexical-dates?* nil
+  "Whether PARSE-DATE takes an indexical for a date. The server does in
+#$laterThan and not in #$timeElapsed or (#$YearOfDateFn #$Today-Indexical).")
+
+(define-evaluation-function cyc-indexical-referent (term)
+  (or (and (fort-p term) (indexical-referent-term-p term) (indexical-referent-expand term))
+      (throw-unevaluatable)))
+
 (defun parse-date (object)
   "OBJECT, a date term, as a list of its fields, or a throw to :UNEVALUATABLE."
   (let ((object (nart-expand object)))
+    (let ((indexical (and *parse-indexical-dates?* (fort-p object) (indexical-date-fields object))))
+      (when indexical
+        (return-from parse-date indexical)))
     (labels ((fail () (throw-unevaluatable))
              (parse (term)
                (unless (and (consp term) (listp (cdr term))) (fail))
@@ -178,7 +205,8 @@ the server's answers fit that but do not settle it."
 
 (define-date-function cyc-later-than (a b)
   ;; A is later than B when A starts after B has ended.
-  (>= (date-seconds (parse-date a)) (date-end-seconds (parse-date b))))
+  (let ((*parse-indexical-dates?* t))
+    (>= (date-seconds (parse-date a)) (date-end-seconds (parse-date b)))))
 
 (define-date-function cyc-date-subsumes (a b)
   (let ((a (parse-date a)) (b (parse-date b)))

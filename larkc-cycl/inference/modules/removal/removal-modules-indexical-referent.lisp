@@ -44,24 +44,50 @@ and permission notice:
         (alist-enter *indexical-referent-expansions* indexical method #'equal))
   nil)
 
-;; (defun cyc-indexical-referent (indexical) ...) -- active declareFunction, no body
+;; [Clyc] The bodies in this file were stripped, and a question with
+;; #$indexicalReferent failed on the first of them. RECONSTRUCTED from the
+;; registrations below and from the server's answers: #$QueryMt is the
+;; microtheory of the question, #$TheUser the current cyclist, the KB and
+;; system numbers are strings ("5022"), #$Now and #$Now-Indexical the time to
+;; the second and #$Today-Indexical, #$Yesterday-Indexical and
+;; #$Tomorrow-Indexical days. The server has nothing for #$TheCycProcessOwner
+;; or #$TheYear-Indexical. CYC-INDEXICAL-REFERENT, the #$evaluationDefn of
+;; #$IndexicalReferentFn, is in date-defns-clyc.lisp.
 
 (defun indexical-referent-term-p (object)
-  ;; Likely tests if OBJECT is a constant that has an indexical-referent expansion registered.
-  ;; Evidence: used in :required-pattern (:test indexical-referent-term-p) for the removal module.
-  (missing-larkc 32833))
+  (and (fort-p object)
+       (or (assoc object *indexical-referent-expansions* :test #'equal)
+           (indexical-date-fields object))
+       t))
 
-;; (defun indexical-referent-expand (indexical) ...) -- active declareFunction, no body
+(defun indexical-referent-expand (indexical)
+  "The referent of INDEXICAL now, or NIL."
+  (let ((method (cdr (assoc indexical *indexical-referent-expansions* :test #'equal))))
+    (cond ((and method (fboundp method)) (ignore-errors (funcall method)))
+          (method nil)
+          (t (temporal-indexical-expand indexical)))))
 
 (defparameter *default-indexical-referent-cost* 1)
 
 (defun temporal-indexical-expand (indexical)
-  ;; Likely expands temporal indexicals (e.g. #$Now, #$Today) to their current referents.
-  ;; Evidence: name implies temporal indexical handling; registered as a UnaryFunction.
-  (missing-larkc 32834))
+  (let ((fields (indexical-date-fields indexical)))
+    (and fields (date-term fields))))
 
-;; (defun indexical-query-mt () ...) -- active declareFunction, no body
-;; (defun indexical-the-user () ...) -- active declareFunction, no body
+(defun indexical-query-mt ()
+  *mt*)
+
+(defun indexical-the-user ()
+  (the-cyclist))
+
+(defun indexical-the-current-kb-number ()
+  (let ((number (kb-loaded)))
+    (and number (princ-to-string number))))
+
+(defun indexical-the-current-system-number ()
+  (cyc-revision-string))
+
+(defun indexical-the-current-host-name ()
+  (machine-instance))
 ;; (defun indexical-the-purpose () ...) -- active declareFunction, no body
 
 ;; Globally cached group: clear-indexical-the-cyc-process-owner,
@@ -69,9 +95,6 @@ and permission notice:
 ;; indexical-the-cyc-process-owner. All bodies stripped.
 ;; (defun-cached indexical-the-cyc-process-owner () (:test eql) ...) -- active declareFunction, no body
 
-;; (defun indexical-the-current-kb-number () ...) -- active declareFunction, no body
-;; (defun indexical-the-current-system-number () ...) -- active declareFunction, no body
-;; (defun indexical-the-current-host-name () ...) -- active declareFunction, no body
 
 (toplevel
   (register-kb-function 'cyc-indexical-referent))
