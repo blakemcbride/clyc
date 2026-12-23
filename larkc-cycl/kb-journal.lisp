@@ -143,6 +143,10 @@ Returns the number applied and the number that failed."
          (let ((constant (find-constant old-name)))
            (or (and (null constant) (find-constant new-name))
                (and constant (cyc-rename constant new-name))))))
+      (:recreate
+       (destructuring-bind (name) args
+         (let ((constant (find-constant name)))
+           (and constant (cyc-recreate constant)))))
       (:kill
        (destructuring-bind (term) args
          (let ((fort (if (consp term) (find-nart term) term)))

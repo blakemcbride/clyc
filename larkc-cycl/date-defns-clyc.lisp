@@ -409,17 +409,18 @@ literal characters."
 ;;; with no time is seen from a time-qualified microtheory as from the plain one.
 
 (defun hlmt-parts (mt)
-  "Two values: the microtheory proper of MT, and the time its time dimension
-gives, or NIL."
+  "Three values: the microtheory proper of MT, the time its time dimension
+gives, or NIL, and the granularity of a #$MtTimeWithGranularityDimFn, or NIL."
   (if (and (consp mt) (eq (first mt) #$MtSpace) (listp (cdr (last mt))))
-      (let ((monad nil) (time nil))
+      (let ((monad nil) (time nil) (granularity nil))
         (dolist (part (rest mt))
           (cond ((and (consp part)
                       (member (first part) (list #$MtTimeDimFn #$MtTimeWithGranularityDimFn)))
-                 (setf time (second part)))
+                 (setf time (second part))
+                 (setf granularity (third part)))
                 ((null monad) (setf monad part))))
-        (values (or monad mt) time))
-      (values mt nil)))
+        (values (or monad mt) time granularity))
+      (values mt nil nil)))
 
 (defun time-term-seconds (term)
   "Two values, the first and the last second of the time TERM stands for, or
@@ -451,14 +452,23 @@ NIL when it is not a date, an interval of dates or #$Now."
   "Whether what is asserted in ASSERTION-MT is seen from QUERY-MT, when at
 least one of the two has dimensions."
   (multiple-value-bind (query-monad query-time) (hlmt-parts query-mt)
-    (multiple-value-bind (assertion-monad assertion-time) (hlmt-parts assertion-mt)
+    (multiple-value-bind (assertion-monad assertion-time assertion-granularity)
+        (hlmt-parts assertion-mt)
       (and (or (equal query-monad assertion-monad)
                (and (fort-p query-monad) (fort-p assertion-monad)
                     (relevant-monad-mt-is-genl-mt query-monad assertion-monad)))
            (or (null assertion-time)
                (and query-time
                     (or (equal query-time assertion-time)
-                        (time-term-within? query-time assertion-time))))))))
+                        ;; [Clyc] Only a fact given with a granularity
+                        ;; (#$MtTimeWithGranularityDimFn T #$TimePoint), as
+                        ;; nearly all the KB's are, holds at the times
+                        ;; inside T. One in a plain (#$MtTimeDimFn T) is seen
+                        ;; from that same time only: asserted for the year
+                        ;; 2000 it is not seen from May 2000, nor the other
+                        ;; way round (steps-test.sh timefam).
+                        (and assertion-granularity
+                             (time-term-within? query-time assertion-time)))))))))
 
 ;;; [Clyc] Calendar intervals by type. NEW, fitted to the server's answers
 ;;; (answers-test.sh evaluate4): the first or last month, day and so on of a

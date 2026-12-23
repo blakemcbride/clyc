@@ -830,8 +830,9 @@ letter the capital before the small one."
   "[Cyc] Remove all arguments for SENTENCE within MT, including both those arguments resulting the direct assertion of SENTENCE, and those arguments supporting SENTENCE which were derived through inference."
   (let ((assertion (find-assertion-cycl sentence (or mt *mt*))))
     (when assertion
-      (tms-remove-assertion assertion)
-      t)))
+      (tms-remove-assertion assertion))
+    ;; [Clyc] T also when there is nothing to remove, as on the server
+    t))
 
 (defun fi-blast (formula mt)
   "[Cyc] Remove all arguments for the FORMULA within MT."

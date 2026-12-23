@@ -369,6 +369,19 @@ an instance of every applicable arg-type."
 ;; (defun naut-args-ok? (naut &optional mt) ...) -- no body, active declareFunction
 ;; (defun naut-args-ok-wrt-type? (naut &optional mt) ...) -- no body, active declareFunction
 
+;; [Clyc] NEW. The leniency for #$argQuotedIsa holds only where no defn
+;; decides the quoted type: the server takes a constant for a place typed
+;; with a new, plain collection (quotfam) and refuses one where a string, a
+;; SubL symbol or a sentence is wanted ((#$comment X #$PlanetMars),
+;; (#$defnIff C #$Dog), (#$afterAdding P #$PlanetMars); ten asked).
+(defun constant-quoted-type-lenient? (reln arg argnum mt)
+  (and (constant-p arg)
+       (notany (lambda (col)
+                 (and (fort-p col)
+                      (or (ignore-errors (has-some-defn? col t))
+                          (ignore-errors (has-some-defn? col nil)))))
+               (ignore-errors (argn-quoted-isa reln argnum mt)))))
+
 (defun weak-fort-types-ok? (reln arg argnum &optional mt)
   (let ((isa-ok? (not *at-check-not-isa-disjoint?*))
         (quoted-isa-ok? (not *at-check-not-quoted-isa-disjoint?*))
@@ -430,7 +443,12 @@ an instance of every applicable arg-type."
                       (setf isa-ok? (opaque-arg-types-ok? reln arg argnum mt))))))
               (when (not (at-finished? (not isa-ok?)))
                 (when (not quoted-isa-ok?)
+                  ;; [Clyc] a constant with no #$quotedIsa of its own is not
+                  ;; held to an #$argQuotedIsa type, in an assert or by
+                  ;; #$admittedArgument; only one whose #$quotedIsa is
+                  ;; disjoint with the type is refused (quotfam).
                   (if (or admit-consistent-nart?
+                          (constant-quoted-type-lenient? reln arg argnum mt)
                           (asserted-quoted-isa? arg mt))
                       (setf quoted-isa-ok? (arg-test-ok? reln arg argnum :not-quoted-isa-disjoint))
                       (let ((*at-check-arg-isa?* nil)
@@ -485,7 +503,11 @@ an instance of every applicable arg-type."
           (setf isa-ok? (arg-test-ok? reln arg argnum :isa)))
         (when (not (at-finished? (not isa-ok?)))
           (when (not quoted-isa-ok?)
-            (setf quoted-isa-ok? (arg-test-ok? reln arg argnum :quoted-isa))))
+            ;; [Clyc] for a constant only disjointness counts (quotfam)
+            (setf quoted-isa-ok? (arg-test-ok? reln arg argnum
+                                               (if (constant-quoted-type-lenient? reln arg argnum mt)
+                                                   :not-quoted-isa-disjoint
+                                                   :quoted-isa)))))
         (when (not (at-finished? (not (and isa-ok? quoted-isa-ok?))))
           (when (not not-isa-ok?)
             (setf not-isa-ok? (arg-test-ok? reln arg argnum :not-isa))))
@@ -522,7 +544,11 @@ an instance of every applicable arg-type."
           (setf isa-ok? (arg-test-ok? reln arg argnum :isa)))
         (when (not (at-finished? (not isa-ok?)))
           (when (not quoted-isa-ok?)
-            (setf quoted-isa-ok? (arg-test-ok? reln arg argnum :quoted-isa))))
+            ;; [Clyc] for a constant only disjointness counts (quotfam)
+            (setf quoted-isa-ok? (arg-test-ok? reln arg argnum
+                                               (if (constant-quoted-type-lenient? reln arg argnum mt)
+                                                   :not-quoted-isa-disjoint
+                                                   :quoted-isa)))))
         (when (not (at-finished? (not (and isa-ok? quoted-isa-ok?))))
           (when (not not-isa-ok?)
             (setf not-isa-ok? (arg-test-ok? reln arg argnum :not-isa))))

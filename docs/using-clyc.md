@@ -907,6 +907,10 @@ nothing. A rename is written to the journal as `(:rename "Old" "New")`.
 | `strfam` | numbers, strings, dates and quantities as arguments of new predicates: comparison, arithmetic, case-insensitive strings, calendar relations, units, rules over them | all 7 |
 | `killfam` | killing an individual, a function term, a collection in the middle of a chain, a predicate, microtheories and a function, with facts, rules and function terms that depend on them | all 9 |
 | `sdcfam` | a new term put into pairs of KB collections that are disjoint (by assertion or only as siblings), and used as an argument of the wrong type | all 11 |
+| `quotfam` | `#$quotedIsa`, `#$argQuotedIsa`, sentences and quoted terms as arguments, `#$quotedArgument` | all 6 |
+| `kernfam` | kernel API calls on new terms: `cyc-add-argument`, `cyc-remove-argument`, `cyc-remove-all-arguments`, `cyc-merge`, `cyc-recreate`, `cyc-tms-reconsider-sentence` | all 6 |
+| `timefam` | facts in microtheories with a time dimension: which times and microtheories see them, `#$ist`, backward and forward rules, removal | all 8 |
+| `asrtfam` | the asserted-sentence predicates asked from a microtheory above and below the one a fact is in | all 3 |
 | `negeval`, `notgenls`, `notgenlpreds`, `notexists` | negated evaluatable predicates; `(#$not (#$genls A B))` and `(#$not (#$genlPreds A B))` for 60 stored links each; negated existentials | 45 of 45, 60 of 60, 59 of 60, 22 of 24 |
 | `tvaopen`, `fortdefn` | inheritance of the `#$relationAllExists` family through genl-preds and specs; defn-tested collections asked of constants | 101 of 101, 33 of 33 |
 | `transkinds` | rules that prove a literal indirectly: a rule about a more specific collection or microtheory (`#$isa`, `#$genls`, `#$genlMt`), symmetric and asymmetric predicates, negation predicates, a genl-pred under negation, irreflexive predicates, and a rule with a variable as its predicate (used only with `:allow-unbound-predicate-transformation? t`) | all 14 |

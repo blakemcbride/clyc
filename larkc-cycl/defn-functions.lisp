@@ -317,10 +317,19 @@ and permission notice:
 (define-defn cyc-list-of-type-sufficient (object)
   (let ((type (first (defn-collection-args #$ListOfTypeFn)))
         (items (defn-el-list-items object)))
-    (and (listp items)
-         (cond (type (every (lambda (item) (defn-instance? item type)) items))
-               ;; the same function is named for #$List itself
-               (t (eq (defn-collection-formula) #$List))))))
+    (or (and (listp items)
+             (cond (type (every (lambda (item) (defn-instance? item type)) items))
+                   ;; the same function is named for #$List itself
+                   (t (eq (defn-collection-formula) #$List))))
+        ;; [Clyc] a sentence used as a term is a #$List on the server, and
+        ;; so an #$Individual: (#$isa (#$isa #$Dog #$Collection) #$List).
+        ;; A function term is not; it has its function's result types.
+        (and (null type)
+             (eq (defn-collection-formula) #$List)
+             (consp object)
+             (listp (cdr (last object)))
+             (fort-p (first object))
+             (ignore-errors (isa? (first object) #$Predicate #$EverythingPSC))))))
 
 (define-defn cyc-set-of-type-sufficient (object)
   (let ((type (first (defn-collection-args #$SetOfTypeFn))))

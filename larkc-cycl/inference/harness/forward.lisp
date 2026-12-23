@@ -666,7 +666,7 @@ unless two of the supports are in negationMts of each other or something."
   (setf supports (remove-if-not #'assertion-p supports))
   (if (null supports)
       t
-      (let ((mts (mapcar #'assertion-mt supports)))
+      (let ((mts (forward-split-timed-mts (mapcar #'assertion-mt supports))))
         (inference-some-max-floor-mts mts))))
 
 (defun all-forward-support-mt-combinations (supports)
@@ -723,10 +723,42 @@ unless two of the supports are in negationMts of each other or something."
     (values (nreverse assume-wff-supports)
             (nreverse compute-where-wff-supports))))
 
+;; [Clyc] NEW. Supports in microtheories with a time dimension,
+;; (#$MtSpace M (#$MtTimeDimFn T)): the floor computation knows only plain
+;; microtheories and gave nothing, so no forward rule ever fired for a fact
+;; in such a microtheory. The server draws the conclusion (steps-test.sh
+;; timefam). The plain parts are placed as before and the conclusion gets
+;; the time dimension of the supports; supports with two different time
+;; dimensions give no conclusion (not asked of the server).
+(defun forward-split-timed-mts (mts)
+  "Three values: MTS with any time dimension taken off, the one dimension
+found (or NIL), and whether the dimensions found were all the same."
+  (let ((dimension nil) (ok? t) (monads nil))
+    (dolist (mt mts)
+      (if (and (consp mt) (eq (first mt) #$MtSpace))
+          (multiple-value-bind (monad time) (hlmt-parts mt)
+            (push monad monads)
+            (when time
+              (let ((dim (find-if (lambda (part)
+                                    (and (consp part)
+                                         (member (first part)
+                                                 (list #$MtTimeDimFn #$MtTimeWithGranularityDimFn))))
+                                  (rest mt))))
+                (cond ((null dimension) (setf dimension dim))
+                      ((not (equal dimension dim)) (setf ok? nil))))))
+          (push mt monads)))
+    (values (nreverse monads) dimension ok?)))
+
 (defun forward-mt-placements-from-support-mts (mts &optional require-from-list?)
   (when (within-forward-inference?)
     (setf mts (remove #$InferencePSC mts)))
-  (inference-max-floor-mts-with-cycles-pruned mts (when require-from-list? mts)))
+  (multiple-value-bind (monads dimension ok?) (forward-split-timed-mts mts)
+    (cond ((not ok?) nil)
+          (dimension
+           (mapcar (lambda (monad) (list #$MtSpace monad dimension))
+                   (inference-max-floor-mts-with-cycles-pruned
+                    monads (when require-from-list? monads))))
+          (t (inference-max-floor-mts-with-cycles-pruned mts (when require-from-list? mts))))))
 
 ;; (defun all-computed-wff-mt-combinations (supports) ...) -- active declareFunction, no body
 ;; (defun computed-wff-mt-combinations (support) ...) -- active declareFunction, no body

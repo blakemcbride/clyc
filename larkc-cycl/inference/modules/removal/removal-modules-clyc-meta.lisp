@@ -291,11 +291,13 @@ returns and that unify with the literal."
 
 (defun asserted-gafs-on-term (term)
   "The asserted GAFs, in any microtheory, that have TERM as an argument."
-  (let ((*mt* #$EverythingPSC)
+  (let ((in-view? (assertion-in-view-test))
+        (*mt* #$EverythingPSC)
         (*relevant-mt-function* #'relevant-mt-is-everything))
     (remove-if-not (lambda (assertion)
                      (and (gaf-assertion? assertion)
                           (asserted-assertion? assertion)
+                          (funcall in-view? assertion)
                           (member term (rest (gaf-formula assertion)))))
                    (gather-index-in-any-mt term t))))
 
@@ -325,11 +327,13 @@ returns and that unify with the literal."
     (when (and (integerp position) (plusp position)
                (<= (or (ignore-errors (num-predicate-extent-index pred)) 0) 2000))
       (remove-duplicates
-       (loop for assertion in (let ((*mt* #$EverythingPSC)
+       (loop with in-view? = (assertion-in-view-test)
+             for assertion in (let ((*mt* #$EverythingPSC)
                                     (*relevant-mt-function* #'relevant-mt-is-everything))
                                 (gather-predicate-extent-index pred))
              for formula = (gaf-formula assertion)
              when (and (asserted-assertion? assertion)
+                       (funcall in-view? assertion)
                        (assertion-has-truth assertion :true)
                        (< position (length formula)))
                collect (list (nth position formula) position pred))
@@ -358,10 +362,12 @@ returns and that unify with the literal."
             ;; fact indexed on the term, as predicate too and deduced ones
             ;; too (steps-test.sh metafam)
             (remove-duplicates
-             (loop for assertion in (let ((*mt* #$EverythingPSC)
+             (loop with in-view? = (assertion-in-view-test)
+                   for assertion in (let ((*mt* #$EverythingPSC)
                                           (*relevant-mt-function* #'relevant-mt-is-everything))
                                       (gather-index-in-any-mt term t))
                    when (and (gaf-assertion? assertion)
+                             (funcall in-view? assertion)
                              (assertion-has-truth assertion :true)
                              (or (eq term (first (gaf-formula assertion)))
                                  (formula-mentions-term? (gaf-formula assertion) term)))
@@ -1167,10 +1173,11 @@ sentences a deduction rests on"
           ((fully-bound-p b) (list (list b b))))))
 
 (defun stored-gaf-formulas-matching (sentence)
-  "The formulas of the stored GAFs, in any microtheory, that unify with the
+  "The formulas of the stored GAFs in view that unify with the
 atomic SENTENCE, which needs a fort among its arguments or as its predicate."
   (when (el-formula-p sentence)
-    (let* ((pred (formula-arg0 sentence))
+    (let* ((in-view? (assertion-in-view-test))
+           (pred (formula-arg0 sentence))
            (argnum (position-if #'fort-p (formula-args sentence)))
            (*mt* #$EverythingPSC)
            (*relevant-mt-function* #'relevant-mt-is-everything)
@@ -1182,6 +1189,7 @@ atomic SENTENCE, which needs a fort among its arguments or as its predicate."
       (remove-duplicates
        (loop for assertion in candidates
              when (and (gaf-assertion? assertion)
+                       (funcall in-view? assertion)
                        (term-unify sentence (gaf-formula assertion) t t))
                collect (gaf-formula assertion))
        :test #'equal))))

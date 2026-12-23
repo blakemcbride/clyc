@@ -355,7 +355,15 @@ NIL when there is none."
 
 (defun cyc-recreate (constant)
   "[Cyc] Doesn't unassert the bookkeeping info, but it might actually move it, or change its format somehow."
-  constant)
+  ;; [Clyc] As seen on the server (steps-test.sh kernfam): the constant stays,
+  ;; with its name, and everything said about it or with it is gone, its
+  ;; #$isa too.
+  (when (and (constant-p constant) (valid-constant? constant))
+    (with-kb-journal-entry (result (list :recreate (constant-name constant)))
+      (dolist (assertion (all-term-assertions constant t))
+        (when (valid-assertion assertion)
+          (ignore-errors (tms-remove-assertion assertion))))
+      (setf result constant))))
 
 ;;; Taxonomy
 

@@ -606,7 +606,7 @@ left out of the result."
                      (mapcar #'assertion-mt
                              (remove-if-not (lambda (assertion)
                                               (equal (gaf-formula assertion) bound-sentence))
-                                            (ignore-errors (asserted-gafs-matching bound-sentence))))))
+                                            (ignore-errors (asserted-gafs-matching bound-sentence t))))))
                (list #$InferencePSC)))
           (t nil))))
 
@@ -660,9 +660,23 @@ left out of the result."
 
 ;; (#$ist-Asserted MT SENTENCE): SENTENCE is asserted in MT itself, not merely
 ;; true there. The answers are the asserted GAFs that match.
-(defun asserted-gafs-matching (sentence)
-  "The asserted GAFs, in any microtheory, that unify with the atomic SENTENCE."
-  (let* ((pred (formula-arg0 sentence))
+;; [Clyc] The server answers the asserted-sentence predicates from the
+;; microtheory of the question: a fact asserted in a more specific
+;; microtheory is not an #$assertedSentence one level up (probe with two
+;; new microtheories). Only #$ist-Asserted with the microtheory open looks
+;; everywhere. Before, these looked in every microtheory.
+(defun assertion-in-view-test ()
+  "A function of an assertion: is its microtheory relevant where this was called?"
+  (let ((mt *mt*) (function *relevant-mt-function*) (mts *relevant-mts*))
+    (lambda (assertion)
+      (let ((*mt* mt) (*relevant-mt-function* function) (*relevant-mts* mts))
+        (ignore-errors (relevant-mt? (assertion-mt assertion)))))))
+
+(defun asserted-gafs-matching (sentence &optional any-mt?)
+  "The asserted GAFs that unify with the atomic SENTENCE, in the microtheories
+in view, or in any when ANY-MT?."
+  (let* ((in-view? (assertion-in-view-test))
+         (pred (formula-arg0 sentence))
          (argnum (position-if #'indexed-term-p (formula-args sentence)))
          (*mt* #$EverythingPSC)
          (*relevant-mt-function* #'relevant-mt-is-everything)
@@ -672,6 +686,7 @@ left out of the result."
                            ((fort-p pred) (gather-predicate-extent-index pred)))))
     (remove-if-not (lambda (assertion)
                      (and (asserted-assertion? assertion)
+                          (or any-mt? (funcall in-view? assertion))
                           (term-unify sentence (gaf-formula assertion) t t)))
                    candidates)))
 
@@ -680,7 +695,7 @@ left out of the result."
   (let ((mt-arg (atomic-sentence-arg1 asent))
         (sentence (atomic-sentence-arg2 asent)))
     (when (el-formula-p sentence)
-      (dolist (assertion (asserted-gafs-matching sentence))
+      (dolist (assertion (asserted-gafs-matching sentence t))
         (let ((v-bindings (term-unify (list mt-arg sentence)
                                       (list (assertion-mt assertion) (gaf-formula assertion))
                                       t t)))
