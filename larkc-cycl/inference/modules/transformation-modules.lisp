@@ -51,8 +51,11 @@ and permission notice:
          (additional-isa-supports predicate #$CommutativePredicate))
         ((inference-partially-commutative-predicate-p predicate)
          (append (additional-isa-supports predicate #$PartiallyCommutativePredicate)
-                 ;; Likely returns commutativeInArgs supports for the predicate
-                 (missing-larkc 32752)))
+                 ;; [Clyc] was (missing-larkc 32752): the
+                 ;; #$commutativeInArgs assertions of the predicate
+                 (let ((*relevant-mt-function* #'relevant-mt-is-everything)
+                       (*mt* #$EverythingPSC))
+                   (ignore-errors (gather-gaf-arg-index predicate 1 #$commutativeInArgs)))))
         (t
          (error "Unexpected commutative predicate ~s" predicate))))
 
@@ -300,8 +303,9 @@ and permission notice:
     (if (el-binary-formula-p source-formula-var)
         (let ((permuted-asent (symmetric-asent source-formula-var)))
           (setf cost (+ cost (trans-predicate-cost permuted-asent sense))))
-        ;; Likely calls all-permutations or similar for commutative predicates
-        (dolist (permuted-asent (missing-larkc 29753))
+        ;; [Clyc] was (missing-larkc 29753): every order of the
+        ;; exchangeable arguments
+        (dolist (permuted-asent (commutative-asent-permutations source-formula-var))
           (unless (equal permuted-asent source-formula-var)
             (setf cost (+ cost (trans-predicate-cost permuted-asent sense))))))
     cost))
@@ -324,8 +328,9 @@ and permission notice:
               (when v-bindings
                 (return-from trans-predicate-commutativity-expand-int
                   (values v-bindings examine predicate))))))
-        ;; Likely calls all-permutations or similar for commutative predicates
-        (dolist (permuted-asent (missing-larkc 29754))
+        ;; [Clyc] was (missing-larkc 29754): every order of the
+        ;; exchangeable arguments
+        (dolist (permuted-asent (commutative-asent-permutations source-formula-var))
           (unless (equal permuted-asent source-formula-var)
             (do-transformation-rule-literals (examine rule sense :predicate predicate)
               (let ((v-bindings (transformation-asent-unify permuted-asent examine)))
@@ -359,6 +364,25 @@ and permission notice:
 
 (defun trans-predicate-symmetry-pos-expand (asent rule)
   (trans-predicate-commutativity-expand asent :pos rule))
+
+;; [Clyc] The commutative and partially commutative rule modules had no
+;; bodies. Written after the symmetric ones: a rule concluding the predicate
+;; with its arguments in another order is used too (steps-test.sh commkinds).
+(defmacro define-trans-commutative-functions (&rest prefixes)
+  `(progn
+     ,@(loop for prefix in prefixes
+             append (loop for sense in '(:pos :neg)
+                          for name = (lambda (kind) (intern (format nil "~a-~a-~a" prefix sense kind) :clyc))
+                          collect `(defun ,(funcall name "COST") (asent)
+                                     (trans-predicate-commutativity-cost asent ,sense))
+                          collect `(defun ,(funcall name "RULE-SELECT") (asent)
+                                     (trans-predicate-commutativity-rule-select asent ,sense))
+                          collect `(defun ,(funcall name "RULE-FILTER") (asent rule)
+                                     (trans-predicate-commutativity-rule-filter asent ,sense rule))
+                          collect `(defun ,(funcall name "EXPAND") (asent rule)
+                                     (trans-predicate-commutativity-expand asent ,sense rule))))))
+
+(define-trans-commutative-functions "TRANS-PREDICATE-COMMUTATIVE" "TRANS-PREDICATE-PARTIALLY-COMMUTATIVE")
 
 ;; (defun trans-predicate-symmetry-neg-cost (asent) ...) -- active declareFunction, no body
 ;; (defun trans-predicate-symmetry-neg-rule-select (asent) ...) -- active declareFunction, no body

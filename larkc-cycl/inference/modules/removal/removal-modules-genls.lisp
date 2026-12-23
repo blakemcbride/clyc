@@ -176,7 +176,12 @@ and permission notice:
       (cond ((genl? genl spec)
              (removal-add-node (make-hl-support :genls (list #$genls genl spec))))
             ((ignore-errors (disjoint-with? spec genl))
-             (removal-add-node (make-hl-support :disjointwith (list #$disjointWith spec genl)))))))
+             (removal-add-node (make-hl-support :disjointwith (list #$disjointWith spec genl))))
+            ;; [Clyc] or it is asserted so (steps-test.sh commkinds)
+            (t
+             (let ((stored (first (gaf-lookup-unify asent :neg))))
+               (when stored
+                 (removal-add-node (second stored))))))))
   nil)
 
 (defun removal-genls-between-applicability (contextualized-dnf-clause)

@@ -1947,7 +1947,8 @@ RULE-FINAL-INDEX-SPEC: a (SENSE ASENT-FUNC) pair."
 (defun decontextualized-ist-predicate-rule-index-asent-match-p (asent predicate)
   (and (eq #$ist (atomic-sentence-predicate asent))
        (eq predicate (literal-predicate (atomic-sentence-arg2 asent)))
-       (missing-larkc 30350)))
+       ;; [Clyc] was (missing-larkc 30350)
+       (decontextualized-ist-predicate-rule-index-asent-p asent)))
 
 (defun genls-rule-index-asent-match-p (asent collection)
   (and (genls-rule-index-asent-p asent)
@@ -2015,8 +2016,12 @@ RULE-FINAL-INDEX-SPEC: a (SENSE ASENT-FUNC) pair."
 ;; The -match-p version (which exists) calls missing-larkc 30350 where this would go.
 (defun decontextualized-ist-predicate-rule-index-asent-p (asent)
   "[Cyc] Return T iff ASENT is a decontextualized-ist predicate rule index asent."
-  (declare (ignore asent))
-  (missing-larkc 30350))
+  ;; [Clyc] was (missing-larkc 30350). RECONSTRUCTED after its neighbours:
+  ;; (#$ist MT (P ...)) with a predicate that is a fort.
+  (and (eq #$ist (atomic-sentence-predicate asent))
+       (formula-arity= asent 2)
+       (el-formula-p (atomic-sentence-arg2 asent))
+       (fort-p (literal-predicate (atomic-sentence-arg2 asent)))))
 
 ;; Reconstructed from analogy with genls-rule-index-asent-p, using #$genlMt
 (defun genl-mt-rule-index-asent-p (asent)

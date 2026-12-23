@@ -242,3 +242,94 @@ predicate is not a trigger for other modules."
 (defun forward-eval-expand-pos (asent rule)
   (declare (ignore asent rule))
   nil)
+
+;;; Second batch (steps-test.sh commkinds).
+
+;;; (#$not (S a b)) for a symmetric S also triggers as (#$not (S b a)).
+
+(defun forward-symmetric-neg-rule-select (asent)
+  (forward-normal-neg-rule-select asent))
+
+(defun forward-symmetric-neg-expand-int (asent rule &optional boolean?)
+  (forward-normal-neg-expand-int asent rule boolean?))
+
+(defun forward-symmetric-neg-rule-filter (asent rule)
+  (forward-symmetric-neg-expand-int asent rule t))
+
+(defun forward-symmetric-neg-expand (asent rule)
+  (when (= 2 (length (atomic-sentence-args asent)))
+    (let* ((pred (atomic-sentence-predicate asent))
+           (swapped (list pred (atomic-sentence-arg2 asent) (atomic-sentence-arg1 asent)))
+           (supports (list (make-hl-support :isa (list #$isa pred #$SymmetricBinaryPredicate)))))
+      (dolist (examine-lit (forward-symmetric-neg-expand-int asent rule))
+        (forward-module-callback swapped :neg examine-lit :pos rule supports))))
+  nil)
+
+;;; A fact of a commutative or partially commutative predicate triggers in
+;;; every other order of its exchangeable arguments.
+
+(defun forward-commutative-expand-int (asent rule rule-sense boolean?)
+  (let* ((pred (atomic-sentence-predicate asent))
+         (examine-lits (forward-rule-literals
+                        rule rule-sense
+                        (lambda (lit) (eq pred (atomic-sentence-predicate lit))))))
+    (if boolean? (sublisp-boolean examine-lits) examine-lits)))
+
+(defun forward-commutative-expand (asent rule sense)
+  (let ((supports (ignore-errors
+                   (additional-predicate-commutativity-supports (atomic-sentence-predicate asent))))
+        (rule-sense (if (eq sense :pos) :neg :pos)))
+    (dolist (permuted (commutative-asent-permutations asent))
+      (unless (equal permuted asent)
+        (dolist (examine-lit (forward-commutative-expand-int asent rule rule-sense nil))
+          (forward-module-callback permuted sense examine-lit rule-sense rule supports)))))
+  nil)
+
+(defun forward-commutative-pos-rule-select (asent)
+  (forward-rules-with-literal (atomic-sentence-predicate asent) :neg))
+(defun forward-commutative-pos-expand-int (asent rule &optional boolean?)
+  (forward-commutative-expand-int asent rule :neg boolean?))
+(defun forward-commutative-pos-rule-filter (asent rule)
+  (forward-commutative-pos-expand-int asent rule t))
+(defun forward-commutative-pos-expand (asent rule)
+  (forward-commutative-expand asent rule :pos))
+
+(defun forward-commutative-neg-rule-select (asent)
+  (forward-rules-with-literal (atomic-sentence-predicate asent) :pos))
+(defun forward-commutative-neg-expand-int (asent rule &optional boolean?)
+  (forward-commutative-expand-int asent rule :pos boolean?))
+(defun forward-commutative-neg-rule-filter (asent rule)
+  (forward-commutative-neg-expand-int asent rule t))
+(defun forward-commutative-neg-expand (asent rule)
+  (forward-commutative-expand asent rule :neg))
+
+;;; A new function term (#$termOfUnit N (F ...)) triggers a rule with
+;;; (#$natFunction ?N F) in its antecedent.
+
+(defun forward-nat-function-expand-int (asent rule &optional boolean?)
+  (let* ((formula (atomic-sentence-arg2 asent))
+         (functor (and (consp formula) (first formula)))
+         (examine-lits (forward-rule-literals
+                        rule :neg
+                        (lambda (lit)
+                          (and (eq #$natFunction (atomic-sentence-predicate lit))
+                               (= 2 (length (atomic-sentence-args lit)))
+                               (or (eq functor (atomic-sentence-arg2 lit))
+                                   (not (fully-bound-p (atomic-sentence-arg2 lit)))))))))
+    (if boolean? (sublisp-boolean examine-lits) examine-lits)))
+
+(defun forward-nat-function-rule-select (asent)
+  (remove-if-not (lambda (rule) (forward-nat-function-expand-int asent rule t))
+                 (forward-rules-with-literal #$natFunction :neg)))
+
+(defun forward-nat-function-rule-filter (asent rule)
+  (forward-nat-function-expand-int asent rule t))
+
+(defun forward-nat-function-expand (asent rule)
+  (let* ((nart (atomic-sentence-arg1 asent))
+         (formula (atomic-sentence-arg2 asent))
+         (trigger (list #$natFunction nart (and (consp formula) (first formula)))))
+    (dolist (examine-lit (forward-nat-function-expand-int asent rule))
+      (forward-module-callback trigger :pos examine-lit :neg rule
+                               (list (make-hl-support :opaque trigger)))))
+  nil)
