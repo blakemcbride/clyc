@@ -123,7 +123,13 @@ and permission notice:
   (let ((object (atomic-sentence-arg1 asent))
         (collection (atomic-sentence-arg2 asent)))
     (unless (>= (term-functional-complexity object) 30)
-      (when (isa? object collection)
+      (when (or (isa? object collection)
+                ;; [Clyc] everything is a #$Thing (its #$defnIff is the
+                ;; function TRUE): a new term whose collection has no #$genls
+                ;; yet is one too, as on the server; a term that is in no
+                ;; collection at all is not (forall set)
+                (and (eq collection #$Thing) (fort-p object)
+                     (ignore-errors (all-isa object))))
         (removal-add-node (make-hl-support :isa asent)))))
   nil)
 

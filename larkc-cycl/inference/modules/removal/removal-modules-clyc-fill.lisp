@@ -282,3 +282,304 @@ server says this of #$PlanetMars and #$GasGiant, which are not disjoint."
 
 (defun removal-quoted-isa-defn-neg-expand (asent &optional sense)
   (removal-quoted-isa-collection-check-neg-expand asent sense))
+
+;;; ---------------------------------------------------------------------
+;;; Second batch, from tools/tests/steps-test.sh relfam: the same kind of
+;;; function, checked against facts asserted for the purpose because the
+;;; OpenCyc KB has almost none for these families.
+
+(defun gaf-lookup-unify (asent sense)
+  "A list of (BINDINGS ASSERTION) for the stored GAFs in view, true for sense
+:pos and false for :neg, that unify with ASENT. Looked up through the first
+indexed argument, or the predicate's extent when there is none."
+  (let* ((pred (atomic-sentence-predicate asent))
+         (args (formula-args asent))
+         (position (position-if #'fort-p args))
+         (truth (if (eq sense :neg) :false :true))
+         (result nil))
+    (when (fort-p pred)
+      (dolist (assertion (ignore-errors
+                          (if position
+                              (gather-gaf-arg-index (nth position args) (1+ position) pred nil truth)
+                              (gather-predicate-extent-index pred nil truth))))
+        (when (and (gaf-assertion? assertion)
+                   (assertion-has-truth assertion truth)
+                   (relevant-mt? (assertion-mt assertion))
+                   (direction-is-relevant assertion)
+                   (= (length args) (length (rest (gaf-formula assertion)))))
+          (let ((v-bindings (gaf-asent-unify asent (gaf-formula assertion) t t)))
+            (when v-bindings
+              (push (list v-bindings assertion) result))))))
+    (nreverse result)))
+
+;;; (P ?X i) from (#$relationExistsInstance SPEC COL i): ?X is the unnamed
+;;; thing (#$RelationExistsInstanceFn SPEC COL i). And (P i ?Y) from
+;;; (#$relationInstanceExists SPEC i COL) likewise. A more general predicate
+;;; P gets the term made with the asserted one, and an inverse gets it at the
+;;; other place.
+
+(defun relation-instance-candidates (asent meta-pred function mode)
+  "A list of (SENTENCE ASSERTION SPEC) for the META-PRED facts in view about a
+spec-predicate (MODE :genl-preds) or spec-inverse (:genl-inverse) of ASENT's
+predicate: SENTENCE is what the fact says of that predicate, with the function
+term in it."
+  (let ((pred (atomic-sentence-predicate asent))
+        (exists-first? (eq meta-pred #$relationExistsInstance))
+        (result nil))
+    (when (fort-p pred)
+      (dolist (spec (if (eq mode :genl-preds)
+                        (inference-all-spec-predicates pred)
+                        (inference-all-spec-inverses pred)))
+        (dolist (assertion (ignore-errors (gather-gaf-arg-index spec 1 meta-pred)))
+          (when (and (gaf-assertion? assertion)
+                     (relevant-mt? (assertion-mt assertion))
+                     (= 4 (length (gaf-formula assertion))))
+            (destructuring-bind (arg2 arg3) (cddr (gaf-formula assertion))
+              (let* ((naut (list function spec arg2 arg3))
+                     (object (if exists-first? arg3 arg2))
+                     ;; with the predicate itself the term comes first for
+                     ;; relationExistsInstance and second for the other; an
+                     ;; inverse turns that round
+                     (naut-first? (if (eq mode :genl-preds) exists-first? (not exists-first?))))
+                (push (list (if naut-first? (list pred naut object) (list pred object naut))
+                            assertion spec)
+                      result)))))))
+    (nreverse result)))
+
+(defun relation-instance-unify-expand (asent meta-pred function mode)
+  (let ((pred (atomic-sentence-predicate asent)))
+    (dolist (candidate (relation-instance-candidates asent meta-pred function mode))
+      (destructuring-bind (sentence assertion spec) candidate
+        (let ((v-bindings (term-unify asent sentence t t)))
+          (when v-bindings
+            (removal-add-node assertion v-bindings
+                              (unless (eq spec pred)
+                                (list (make-hl-support :opaque
+                                                       (list (if (eq mode :genl-preds)
+                                                                 #$genlPreds
+                                                                 #$genlInverse)
+                                                             spec pred))))))))))
+  nil)
+
+(defun relation-instance-unify-cost (asent meta-pred function mode)
+  (max *expensive-hl-module-check-cost*
+       (length (relation-instance-candidates asent meta-pred function mode))))
+
+(defmacro define-relation-instance-functions (prefix meta-pred function arg1-mode arg2-mode
+                                              unbound-arg1-mode unbound-arg2-mode)
+  (flet ((name (control &rest args) (intern (apply #'format nil control prefix args) :clyc)))
+    `(progn
+       ,@(loop for (kind mode) in `(("UNIFY-ARG1" ,arg1-mode) ("UNIFY-ARG2" ,arg2-mode)
+                                    ("UNBOUND-ARG1" ,unbound-arg1-mode)
+                                    ("UNBOUND-ARG2" ,unbound-arg2-mode))
+               collect `(defun ,(name "~a-~a-COST" kind) (asent &optional sense)
+                          (declare (ignore sense))
+                          (relation-instance-unify-cost asent ,meta-pred ,function ,mode))
+               collect `(defun ,(name "~a-~a-EXPAND" kind) (asent &optional sense)
+                          (declare (ignore sense))
+                          (relation-instance-unify-expand asent ,meta-pred ,function ,mode)))
+       ;; the closed sentence, with the function term written out
+       (defun ,(name "~a-CHECK-REQUIRED") (asent &optional sense)
+         (declare (ignore sense))
+         (and (or (relation-instance-check asent ,meta-pred ,function :genl-preds)
+                  (relation-instance-check asent ,meta-pred ,function :genl-inverse))
+              t))
+       (defun ,(name "~a-CHECK-EXPAND") (asent &optional sense)
+         (declare (ignore sense))
+         (let ((candidate (or (relation-instance-check asent ,meta-pred ,function :genl-preds)
+                              (relation-instance-check asent ,meta-pred ,function :genl-inverse))))
+           (when candidate
+             (removal-add-node (second candidate))))
+         nil)
+       ;; a sentence with such a term in it is left to the modules above
+       (defun ,(name "~a-PRUNE") (asent &optional sense)
+         (declare (ignore asent sense))
+         nil))))
+
+(defun relation-instance-check (asent meta-pred function mode)
+  (find asent (relation-instance-candidates asent meta-pred function mode)
+        :key #'first :test #'equal))
+
+(define-relation-instance-functions "REMOVAL-RELATION-EXISTS-INSTANCE"
+  #$relationExistsInstance #$RelationExistsInstanceFn
+  :genl-preds :genl-inverse :genl-inverse :genl-preds)
+
+(define-relation-instance-functions "REMOVAL-RELATION-INSTANCE-EXISTS"
+  #$relationInstanceExists #$RelationInstanceExistsFn
+  :genl-inverse :genl-preds :genl-preds :genl-inverse)
+
+;;; (#$relationExistsInstance P COL i) from a known case: (P x i) for some x
+;;; in COL. The other one likewise.
+
+(defun relation-instance-via-exemplar (asent)
+  (destructuring-bind (meta-pred pred arg2 arg3) asent
+    (when (and (fort-p pred)
+               (not (hl-predicate-p pred))
+               (< *removal-recursive-ask-depth* 3))
+      (let* ((variable (intern "?EXEMPLAR" :clyc))
+             (sentence (if (eq meta-pred #$relationExistsInstance)
+                           (list #$and (list pred variable arg3) (list #$isa variable arg2))
+                           (list #$and (list pred arg2 variable) (list #$isa variable arg3))))
+             (*removal-recursive-ask-depth* (1+ *removal-recursive-ask-depth*)))
+        (when (ignore-errors (new-cyc-query sentence *mt* '(:max-number 1 :new-terms-allowed? nil)))
+          (removal-add-node (make-hl-support :opaque asent))))))
+  nil)
+
+(defun removal-relation-exists-instance-via-exemplar-cost (asent &optional sense)
+  (declare (ignore asent sense))
+  *expensive-hl-module-check-cost*)
+
+(defun removal-relation-exists-instance-via-exemplar-expand (asent &optional sense)
+  (declare (ignore sense))
+  (relation-instance-via-exemplar asent))
+
+(defun removal-relation-instance-exists-via-exemplar-cost (asent &optional sense)
+  (declare (ignore asent sense))
+  *expensive-hl-module-check-cost*)
+
+(defun removal-relation-instance-exists-via-exemplar-expand (asent &optional sense)
+  (declare (ignore sense))
+  (relation-instance-via-exemplar asent))
+
+;;; Commutative predicates of three or more arguments: a stored fact answers
+;;; for every order of the arguments that may be exchanged.
+
+(defun commutative-asent-permutations (asent)
+  "ASENT with its exchangeable arguments in every order, without duplicates."
+  (let* ((pred (atomic-sentence-predicate asent))
+         (args (formula-args asent))
+         (groups (if (commutative-relation-p pred)
+                     (list (numlist (length args) 1))
+                     (partially-commutative-argnums pred (length args))))
+         (results (list args)))
+    (dolist (group groups)
+      (let ((new nil))
+        (dolist (arglist results)
+          (dolist (permutation (permute-list (mapcar (lambda (argnum) (nth (1- argnum) arglist)) group)))
+            (let ((copy (copy-list arglist)))
+              (loop for argnum in group
+                    for value in permutation
+                    do (setf (nth (1- argnum) copy) value))
+              (pushnew copy new :test #'equal))))
+        (setf results new)))
+    (mapcar (lambda (arglist) (cons pred arglist)) results)))
+
+(defun commutative-lookup (asent sense)
+  (let ((result nil))
+    (when (<= (length (formula-args asent)) 6)
+      (dolist (permuted (commutative-asent-permutations asent))
+        (dolist (pair (gaf-lookup-unify permuted sense))
+          (pushnew pair result :test #'equal))))
+    result))
+
+(defun commutative-lookup-iterator (asent sense)
+  (let ((result (commutative-lookup asent sense)))
+    (when result
+      (new-list-iterator result))))
+
+(defun commutative-lookup-cost (asent)
+  (if (fully-bound-p asent)
+      *hl-module-check-cost*
+      (max 1 (length (commutative-lookup asent :pos)))))
+
+(defun removal-commutative-lookup-pos-cost (asent &optional sense)
+  (declare (ignore sense))
+  (commutative-lookup-cost asent))
+(defun removal-commutative-lookup-neg-cost (asent &optional sense)
+  (declare (ignore sense))
+  (commutative-lookup-cost asent))
+(defun removal-commutative-lookup-neg-completeness (asent)
+  (removal-lookup-neg-completeness asent))
+(defun removal-commutative-lookup-pos-iterator (asent)
+  (commutative-lookup-iterator asent :pos))
+(defun removal-commutative-lookup-neg-iterator (asent)
+  (commutative-lookup-iterator asent :neg))
+(defun removal-commutative-supports (assertion)
+  (list assertion (additional-isa-support (gaf-predicate assertion) #$CommutativeRelation)))
+
+(defun removal-partially-commutative-lookup-pos-cost (asent &optional sense)
+  (declare (ignore sense))
+  (commutative-lookup-cost asent))
+(defun removal-partially-commutative-lookup-neg-cost (asent &optional sense)
+  (declare (ignore sense))
+  (commutative-lookup-cost asent))
+(defun removal-partially-commutative-lookup-neg-completeness (asent)
+  (removal-lookup-neg-completeness asent))
+(defun removal-partially-commutative-lookup-pos-iterator (asent)
+  (commutative-lookup-iterator asent :pos))
+(defun removal-partially-commutative-lookup-neg-iterator (asent)
+  (commutative-lookup-iterator asent :neg))
+(defun removal-partially-commutative-supports (assertion)
+  (list assertion (additional-isa-support (gaf-predicate assertion) #$PartiallyCommutativePredicate)))
+
+;;; (#$not (S a ?X)) from a stored (#$not (S b a)) for a symmetric S, and
+;;; (#$not (A ?X ?Y)) from a stored (A b a) for an asymmetric A.
+
+(defun removal-symmetric-lookup-neg-cost (asent &optional sense)
+  (declare (ignore sense))
+  (if (fully-bound-p asent)
+      *hl-module-check-cost*
+      (max 1 (length (gaf-lookup-unify (symmetric-asent asent) :neg)))))
+(defun removal-symmetric-lookup-neg-completeness (asent)
+  (removal-lookup-neg-completeness asent))
+(defun removal-symmetric-lookup-neg-iterator (asent)
+  (let ((result (gaf-lookup-unify (symmetric-asent asent) :neg)))
+    (when result
+      (new-list-iterator result))))
+
+(defun removal-asymmetric-lookup-cost (asent &optional sense)
+  (declare (ignore sense))
+  (max 1 (length (gaf-lookup-unify (symmetric-asent asent) :pos))))
+(defun removal-asymmetric-lookup-completeness (asent)
+  (removal-lookup-neg-completeness asent))
+(defun removal-asymmetric-lookup-iterator (asent)
+  (let ((result (gaf-lookup-unify (symmetric-asent asent) :pos)))
+    (when result
+      (new-list-iterator result))))
+(defun removal-asymmetric-supports (assertion)
+  (list assertion (additional-isa-support (gaf-predicate assertion) #$AsymmetricBinaryPredicate)))
+
+;;; (R a ?X) for (#$reflexiveOn R COL) and a in COL: ?X is a.
+
+(defun reflexive-on-cols (pred)
+  (remove-if-not #'fort-p (pred-values-in-relevant-mts pred #$reflexiveOn nil 1 2)))
+
+(defun removal-reflexive-on-expand (asent &optional sense)
+  (declare (ignore sense))
+  (let* ((pred (atomic-sentence-predicate asent))
+         (arg1 (atomic-sentence-arg1 asent))
+         (arg2 (atomic-sentence-arg2 asent))
+         (term (if (fully-bound-p arg1) arg1 arg2)))
+    (dolist (col (reflexive-on-cols pred))
+      (when (ignore-errors (isa? term col))
+        (let ((v-bindings (term-unify asent (list pred term term) t t)))
+          (when v-bindings
+            (removal-add-node (make-hl-support :opaque (list #$reflexiveOn pred col))
+                              v-bindings
+                              (list (make-hl-support :isa (list #$isa term col))))
+            (return))))))
+  nil)
+
+(defun reflexive-on-completness (asent)
+  (declare (ignore asent))
+  :grossly-incomplete)
+
+;;; (#$genls (#$CollectionSubsetFn C1 S1) (#$CollectionSubsetFn C2 S2)) for
+;;; sets written out: C1 a spec of C2 and every element of S1 in S2.
+
+(defun removal-genls-collection-subset-check-pos-expand (asent &optional sense)
+  (declare (ignore sense))
+  (flet ((formula (term) (if (nart-p term) (nart-el-formula term) term)))
+    (let ((spec (formula (atomic-sentence-arg1 asent)))
+          (genl (formula (atomic-sentence-arg2 asent))))
+      (when (and (consp spec) (consp genl)
+                 (= 3 (length spec)) (= 3 (length genl)))
+        (let ((spec-set (formula (third spec)))
+              (genl-set (formula (third genl))))
+          (when (and (consp spec-set) (consp genl-set)
+                     (eq (first spec-set) #$TheSet)
+                     (eq (first genl-set) #$TheSet)
+                     (subsetp (rest spec-set) (rest genl-set) :test #'same-term-modulo-narts?)
+                     (ignore-errors (genl? (second spec) (second genl))))
+            (removal-add-node (make-hl-support :opaque asent)))))))
+  nil)

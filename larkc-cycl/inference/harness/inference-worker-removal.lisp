@@ -402,8 +402,7 @@ REMOVAL-LINK's unique supporting problem."
         ((eq func 'removal-nat-lookup-expand)
          (removal-nat-lookup-expand asent sense))
         ((eq func 'removal-reflexive-on-expand)
-         ;; Likely expands reflexive-on checks
-         (missing-larkc 32705))
+         (removal-reflexive-on-expand asent sense)) ; [Clyc] was stripped (32705)
         ((eq func 'removal-tva-check-expand)
          (removal-tva-check-expand asent sense)) ; [Clyc] was stripped (32696)
         (t

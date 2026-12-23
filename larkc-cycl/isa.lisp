@@ -83,7 +83,14 @@ and permission notice:
       (dolist (col (pred-values (car naut) #$resultIsa 1 2))
         (when (fort-p col)
           (dolist (genl (adjoin col (all-genls col mt tv)))
-            (pushnew genl result)))))
+            (pushnew genl result))))
+      ;; (#$resultIsaArg F N): an instance of its Nth argument
+      (dolist (argnum (pred-values (car naut) #$resultIsaArg 1 2))
+        (when (and (integerp argnum) (< 0 argnum (length naut)))
+          (let ((col (nth argnum naut)))
+            (when (fort-p col)
+              (dolist (genl (adjoin col (all-genls col mt tv)))
+                (pushnew genl result)))))))
     result))
 
 ;; (defun all-isa-in-any-mt (v-term) ...) -- commented declareFunction (1 0)

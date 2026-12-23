@@ -81,8 +81,9 @@ and permission notice:
     (cond ((variable-p argnum)
            (if function?
                (+ (num-nart-arg-index fort)
-                  ;; Likely counts something related to function arity
-                  (missing-larkc 12781))
+                  ;; [Clyc] was (missing-larkc 12781): the terms it is
+                  ;; the function of
+                  (num-function-extent-index fort))
                (num-nart-arg-index fort)))
           ((zerop argnum)
            (if function?

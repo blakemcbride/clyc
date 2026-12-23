@@ -104,8 +104,9 @@ returns and that unify with the literal."
   "(#$natArgument (#$TerritoryFn #$France) ?N #$France)"
   (asent)
   (let ((formula (removal-formula-arg asent 1)))
-    (loop for arg in (rest formula)
-          for position from 1
+    ;; position 0 is the function, as on the server
+    (loop for arg in formula
+          for position from 0
           collect (list (formula-arg asent 1) position arg))))
 
 ;;; Lists, sets and strings

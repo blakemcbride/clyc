@@ -465,7 +465,9 @@ Returns OBJECT itself if no substitutions can be made."
     (loop for arg in (cdr formula)
           for argnum from 1
           always (or (not (fort-p arg))
-                     (every (lambda (col) (isa? arg col))
+                     ;; [Clyc] everything is a #$Thing, also a new term
+                     ;; whose collection has no genls yet
+                     (every (lambda (col) (or (eq col #$Thing) (isa? arg col)))
                             (argn-isa functor argnum))))))
 
 (defun add-term-of-unit (argument assertion)

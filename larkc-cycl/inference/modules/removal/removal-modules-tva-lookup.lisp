@@ -187,7 +187,10 @@ predicate TRANS, without NODE; or :TOO-MANY."
                    (if (> (or (ignore-errors (spec-cardinality node)) 0) 20000)
                        :too-many
                        (remove node (all-specs node)))))
-                ((eq trans #$genls) (all-genls node))
+                ;; [Clyc] #$Thing is above every collection, also a new
+                ;; one that has no #$genls yet: the server says so of an
+                ;; inherited fact (steps-test.sh relfam)
+                ((eq trans #$genls) (adjoin #$Thing (all-genls node)))
                 ((eq trans #$genlPreds)
                  ;; [Clyc] the server's closure also follows #$genlInverse
                  ;; links: (#$typedGenlInverse ?X #$parts) includes #$runsOS,

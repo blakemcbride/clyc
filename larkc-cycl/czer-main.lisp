@@ -677,8 +677,8 @@ Also finds the nart version of a non-atomic mt before returning it, if one exist
        (setf result (make-el-literal pred
                                      ;; [Clyc] was (missing-larkc 31101), which put
                                      ;; the arguments that may be exchanged into
-                                     ;; a fixed order. They are left as written.
-                                     args)))
+                                     ;; a fixed order. RECONSTRUCTED.
+                                     (order-partially-commutative-terms pred args))))
       (t
        (setf result (make-el-literal pred args))))
     (if seqvar
@@ -706,13 +706,51 @@ Also finds the nart version of a non-atomic mt before returning it, if one exist
          (setf result (make-el-literal pred
                                        ;; missing-larkc 31102: sort partially commutative args (same
                                        ;; as 31101 above, here operating on copy not destructively)
-                                       (missing-larkc 31102))))
+                                       ;; [Clyc] RECONSTRUCTED.
+                                       (order-partially-commutative-terms pred args))))
         (t
          (setf result (make-el-literal pred args))))
       (if seqvar
           ;; missing-larkc 30609: re-attach sequence var (inverse of 30660)
           (readd-sequence-var result seqvar) #| [Clyc] was (missing-larkc 30609) |#
           result))))
+
+;; [Clyc] RECONSTRUCTED: both functions stood behind stripped calls (31090,
+;; 31101, 31102). The groups come from the relation's #$commutativeInArgs and
+;; #$commutativeInArgsAndRest assertions, in any microtheory.
+(defun partially-commutative-argnums (relation arity)
+  "A list of lists of argument positions of RELATION that may be exchanged with each other."
+  (let ((groups nil))
+    (when (fort-p relation)
+      (let ((*relevant-mt-function* #'relevant-mt-is-everything)
+            (*mt* #$EverythingPSC))
+        (dolist (assertion (ignore-errors (gather-gaf-arg-index relation 1 #$commutativeInArgs)))
+          (let ((argnums (remove-if-not (lambda (n) (and (integerp n) (<= 1 n arity)))
+                                        (cddr (gaf-formula assertion)))))
+            (when (rest argnums)
+              (pushnew (sort (copy-list argnums) #'<) groups :test #'equal))))
+        (dolist (assertion (ignore-errors (gather-gaf-arg-index relation 1 #$commutativeInArgsAndRest)))
+          (let ((argnums (remove-if-not #'integerp (cddr (gaf-formula assertion)))))
+            (when argnums
+              (let ((group (remove-if-not
+                            (lambda (n) (<= 1 n arity))
+                            (append argnums
+                                    (loop for n from (1+ (reduce #'max argnums)) to arity
+                                          collect n)))))
+                (when (rest group)
+                  (pushnew (sort (copy-list group) #'<) groups :test #'equal))))))))
+    (nreverse groups)))
+
+(defun order-partially-commutative-terms (relation terms)
+  "TERMS with the ones at exchangeable places of RELATION put into canonical order."
+  (let ((result (copy-list terms)))
+    (dolist (group (partially-commutative-argnums relation (length terms)))
+      (let ((sorted (order-commutative-terms
+                     (mapcar (lambda (argnum) (nth (1- argnum) result)) group))))
+        (loop for argnum in group
+              for term in sorted
+              do (setf (nth (1- argnum) result) term))))
+    result))
 
 (defun order-commutative-terms (terms)
   "[Cyc] Sort TERMS into canonical commutative order."
@@ -779,7 +817,8 @@ Also finds the nart version of a non-atomic mt before returning it, if one exist
       ((partially-commutative-relation-p relation)
        ;; missing-larkc 31090: partially-commutative-argnums or similar;
        ;; returns grouped argnums that commute within partial commutativity constraints
-       (missing-larkc 31090))
+       ;; [Clyc] RECONSTRUCTED.
+       (partially-commutative-argnums relation (length args)))
       ;; [Clyc] The value of the COND was thrown away and NIL always returned.
       (t nil))))
 

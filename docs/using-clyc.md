@@ -670,7 +670,7 @@ answers differ from `NAME-server.txt`.
 | `pairs` | 119 two-literal chains made from pairs of facts that share a term, and 20 of their single literals | 138 |
 | `pairs2` | A second sample of 110 chains, some starting from `#$isa`, and 23 single literals and six probe joins | 122 |
 | `tvap` | 63 questions with a general collection given to predicates that inherit along `#$genls` (`#$arg1Isa`, `#$resultGenl`, `#$argIsa` and others) | 63 |
-| `ternary` | 58 questions from facts of 29 predicates with three or four arguments, one and two places open | 57 |
+| `ternary` | 58 questions from facts of 29 predicates with three or four arguments, one and two places open | 58 |
 | `negs` | 146 negated questions: sampled facts with an argument taken from another fact of the same predicate, or the arguments swapped | 146 |
 | `wrules` | 89 of the `wide2` questions asked with one rule step | 89 |
 | `prules` | 78 questions with one rule step: two-literal chains and their single literals | 74 |
@@ -889,6 +889,8 @@ nothing. A rename is written to the journal as `(:rename "Old" "New")`.
 | `mtunion` | 38 questions asked in a union of two microtheories, `(#$MtUnionFn MT1 MT2)`: lookups, a join, negation, a rule step, `#$ist`, and the accessors `isa?`, `genl?` and `all-isa` | all 38 |
 | `modex`, `modex2` | 194 questions made from the example sentences of the inference modules that had no code: a variable for the predicate, `#$relationAll`, `#$RelationAllExistsFn` terms, `#$genlsDown`, `#$elementOf` with a collection, irreflexive and asymmetric predicates under negation, and negated questions about what is stored | 133 of 138, 54 of 56 |
 | `fwdkinds` | forward rules triggered indirectly: through a symmetric predicate, a spec-pred or inverse, an asserted negation, `#$isa`, `#$genls`, `#$quotedIsa` and `#$genlMt` of something more specific, a new function term, and what is withdrawn when the fact goes | all 16 |
+| `relfam` | facts asserted for module families the KB has no data for: `#$relationExistsInstance`, `#$relationInstanceExists`, commutative and partially commutative predicates, `#$reflexiveOn`, negated symmetric and asymmetric lookups, `#$natFunction`, collection-function terms | 16 of 19 |
+| `tvaopen`, `fortdefn` | inheritance of the `#$relationAllExists` family through genl-preds and specs; defn-tested collections asked of constants | 101 of 101, 33 of 33 |
 | `transkinds` | rules that prove a literal indirectly: a rule about a more specific collection or microtheory (`#$isa`, `#$genls`, `#$genlMt`), symmetric and asymmetric predicates, negation predicates, a genl-pred under negation, irreflexive predicates, and a rule with a variable as its predicate (used only with `:allow-unbound-predicate-transformation? t`) | all 14 |
 | `qprops` | 60 uses of query properties (`:max-step`, `:max-problem-count`, `:allowed-modules`, `:allowed-rules`, `:forget-extra-results?`, `:answer-language`, `:new-terms-allowed?` and others): the number of answers and the halt reason | 56 |
 | `skolems` | what is made and removed for a sentence with an existential: the function, its argument and result types, the counts of constants and assertions | all 16 |
