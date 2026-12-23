@@ -129,6 +129,11 @@
     (write-sequence body stream)
     (finish-output stream)))
 
+(define-condition browser-not-found (error)
+  ((text :initarg :text :reader browser-not-found-text))
+  (:report (lambda (condition stream)
+             (write-string (browser-not-found-text condition) stream))))
+
 (defun browser-server-top-level (in-stream out-stream)
   "Serve one HTTP request."
   (let ((request (browser-read-line in-stream))
@@ -169,6 +174,18 @@
                                  parameters))))
                (multiple-value-bind (status content type location)
                    (handler-case (browser-dispatch http-method path parameters)
+                     ;; a term or assertion that does not exist is not a
+                     ;; fault of the server, and nor is a number that is not one
+                     (browser-not-found (e)
+                       (values "404 Not Found"
+                               (browser-page "Not found"
+                                             (format nil "<p class=err>~a</p>"
+                                                     (browser-escape (princ-to-string e))))))
+                     (parse-error (e)
+                       (values "400 Bad Request"
+                               (browser-page "Bad request"
+                                             (format nil "<p class=err>~a</p>"
+                                                     (browser-escape (princ-to-string e))))))
                      (error (e)
                        (values "500 Internal Server Error"
                                (browser-page "Error"
@@ -347,7 +364,8 @@ input,textarea,select{background:#22262a;color:#ddd;border:1px solid #555}}")
         (nart-id (browser-parameter "n" parameters)))
     (or (and name (find-constant name))
         (and nart-id (find-nart-by-id (parse-integer nart-id)))
-        (error "No such term: ~a" (or name nart-id "none given")))))
+        (error 'browser-not-found
+               :text (format nil "No such term: ~a" (or name nart-id "none given"))))))
 
 (defun browser-term-parameters (term)
   "The query-string part that names TERM."
@@ -605,7 +623,7 @@ that paging through it scans the KB once.")
 
 (defun browser-assertion-page (parameters)
   (let* ((id (parse-integer (or (browser-parameter "id" parameters) "")))
-         (assertion (or (find-assertion-by-id id) (error "There is no assertion ~d." id)))
+         (assertion (or (find-assertion-by-id id) (error 'browser-not-found :text (format nil "There is no assertion ~d." id))))
          (formula (assertion-el-formula assertion))
          (body (make-string-output-stream)))
     (format body "<h1>Assertion ~d</h1><p class=cycl>~a</p>" id (browser-term-html formula))
