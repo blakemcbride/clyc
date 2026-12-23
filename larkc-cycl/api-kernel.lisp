@@ -134,7 +134,10 @@ and permission notice:
     (unless error-message
       (setf-error error-message
         (record-api-request api-request)))
-    (if (eq 'task-processor-request (car api-request))
+    ;; [Clyc] a request that is not a list (42, a string) ended the connection
+    ;; without a reply: CAR was taken of it here. It now gets the error line.
+    (if (and (consp api-request)
+             (eq 'task-processor-request (car api-request)))
         (progn
           (bt:with-recursive-lock-held (*api-task-process-pool-lock*)
             (unless (api-task-processors-initialized-p)
