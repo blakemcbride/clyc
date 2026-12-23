@@ -295,11 +295,19 @@ no answers from lookup"
                                when pair collect (cdr pair))
                          :test #'equal))))
 
+;; [Clyc] The element of the question and an answer of the set's sentence may
+;; be the same function term once as a NART and once as its formula:
+;; (#$elementOf (#$JuvenileFn #$Dog) (#$TheSetOf ?X (#$genls ?X #$Dog))) was
+;; not found.
+(defun same-term-modulo-narts? (a b)
+  (or (equal a b)
+      (equal (nart-expand a) (nart-expand b))))
+
 (defun removal-elementof-thesetof-check-expand (asent &optional sense)
   (declare (ignore sense))
   (when (member (atomic-sentence-arg1 asent)
                 (the-set-of-elements-by-query (atomic-sentence-arg2 asent) *mt*)
-                :test #'equal)
+                :test #'same-term-modulo-narts?)
     (removal-add-node (make-hl-support :opaque asent)))
   nil)
 
@@ -307,7 +315,7 @@ no answers from lookup"
   (declare (ignore sense))
   (unless (member (atomic-sentence-arg1 asent)
                   (the-set-of-elements-by-query (atomic-sentence-arg2 asent) *mt*)
-                  :test #'equal)
+                  :test #'same-term-modulo-narts?)
     (removal-add-node (make-hl-support :opaque (list #$not asent))))
   nil)
 
@@ -566,6 +574,21 @@ left out of the result."
                 (eq (formula-arg0 bound-sentence) #$genls))
            (inference-max-floor-mts-of-genls-paths (formula-arg1 bound-sentence)
                                                    (formula-arg2 bound-sentence)))
+          ;; [Clyc] A sentence answered by code, with no assertion among its
+          ;; supports. Fitted to the server: for the other hierarchy
+          ;; predicates the microtheory of the stored sentence, when it is
+          ;; stored ((#$ist ?MT (#$genlPreds #$pseudonym #$nameString)) gives
+          ;; #$GeneralLexiconMt); otherwise #$InferencePSC, as for
+          ;; (#$ist ?MT (#$disjointWith #$Dog #$Cat)).
+          ((and (consp bound-sentence) (fully-bound-p bound-sentence))
+           (or (and (member (formula-arg0 bound-sentence)
+                            (list #$genlMt #$genlPreds #$genlInverse #$quotedIsa #$disjointWith))
+                    (remove-duplicates
+                     (mapcar #'assertion-mt
+                             (remove-if-not (lambda (assertion)
+                                              (equal (gaf-formula assertion) bound-sentence))
+                                            (ignore-errors (asserted-gafs-matching bound-sentence))))))
+               (list #$InferencePSC)))
           (t nil))))
 
 ;; [Clyc] A conjunction with the microtheory open: the microtheories each

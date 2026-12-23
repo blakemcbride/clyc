@@ -678,6 +678,7 @@ answers differ from `NAME-server.txt`.
 | `exjoins` | 120 joins with `#$thereExists` inside or around the conjunction | 115 |
 | `metapreds` | 198 questions about assertions as objects and other predicates answered by code (`#$assertionMt`, `#$assertionArguments`, `#$deductionSupports`, `#$denotes`, `#$exactlyAssertedSentence`, `#$equalSymbols` and others) | 194 |
 | `evalpreds` | 46 questions for evaluatable predicates no other set asks (indexicals, `#$mtVisible`, `#$differentSymbols`, `#$stringPrecedes`, `#$quantitySubsumes` and others) | 45 |
+| `istopen` | 18 questions: `(#$ist ?MT ...)` for sentences answered from the hierarchies, and `#$elementOf` a set given by a condition | 18 |
 | `quoted` | 22 questions about `#$quotedIsa` and lookups by predicate alone | 22 |
 
 In the `defns` set the 17 that differ are the server's mistakes: it says 5
@@ -771,6 +772,10 @@ answered by code of their own about forty generic questions, many of them
 ill-formed on purpose (a string where a sentence is wanted, a number where a
 microtheory is), and reports any that fail with an error instead of simply
 having no answer. All 3,842 now end normally.
+
+`tools/tests/logic2-sweep.sh` is a second set of 26 forms (implications,
+`#$equiv`, `#$xor`, `#$forAll`, counting quantifiers, nested connectives) over
+261 facts; 6,768 of 6,786 give the expected answer and none fails.
 
 `tools/tests/eval-sweep.sh` does the same for the 249 functions that are
 evaluated by code, applying each to fifteen kinds of argument (7,938 calls,
