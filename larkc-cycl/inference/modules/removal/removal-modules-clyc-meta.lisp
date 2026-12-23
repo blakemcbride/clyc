@@ -56,7 +56,21 @@ returns and that unify with the literal."
                  :cost-expression '*clyc-core-module-cost*
                  :expand ',expand
                  :documentation ,documentation
-                 :example ,example))))))
+                 :example ,example))
+         ;; [Clyc] A module that needs every argument bound must say so to
+         ;; the planner, or in a conjunction its literal looks free, is
+         ;; tried first and the conjunction is given up:
+         ;; (#$and (N ?X ?S) (#$equalStrings-CaseInsensitive ?S "a")).
+         ,@(when (and pattern (every (lambda (p) (eq p :fully-bound)) pattern))
+             `((inference-preference-module
+                ,(intern (format nil "~a-DELAY-UNTIL-CLOSED" (symbol-name name)) :keyword)
+                (list :sense :pos :predicate ,predicate
+                      :required-pattern
+                      (list :or ,@(loop for i from 0 below (length pattern)
+                                        collect `(list ,predicate
+                                                       ,@(loop for j from 0 below (length pattern)
+                                                               collect (if (= i j) :not-fully-bound :anything)))))
+                      :preference-level :grossly-dispreferred))))))))
 
 ;;; Formulas as objects
 

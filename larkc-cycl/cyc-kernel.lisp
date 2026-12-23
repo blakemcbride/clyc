@@ -185,6 +185,10 @@ stands for; NIL for any other sentence or when its rule is not in MT."
                              (fi-unassert-int (or (sentence-without-universal-quantifiers right-sentence)
                                                   right-sentence)
                                               right-mt)))))
+      ;; [Clyc] The server returns T whatever the sentence: one that is not
+      ;; in the KB, one that could not be asserted, one with the wrong
+      ;; number of arguments (nine kinds asked). So T here as well.
+      (setf result t)
       (skolem-table-sweep))))
 
 ;; (defun cyc-edit (old-sentence new-sentence &optional old-mt new-mt properties) ...) -- active declareFunction, no body

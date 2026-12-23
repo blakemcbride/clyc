@@ -281,6 +281,11 @@ but each of their args must be ok."
 ;; accepted.
 (defun naut-arg-ok? (relation arg argnum mt)
   (and (naut-args-acceptable? arg mt)
+       ;; Sibling disjointness is not held against the result types: the
+       ;; server takes (#$Kilogram 5) where a #$Distance is wanted (#$Mass
+       ;; and #$Distance are disjoint only as siblings), while for a
+       ;; constant it does count (sdcfam).
+       (let ((*ignoring-sdc?* t))
        (let ((types (ignore-errors (naut-all-isa arg mt))))
          (every (lambda (constraint)
                   (or (not (fort-p constraint))
@@ -294,17 +299,18 @@ but each of their args must be ok."
                                      (and (fort-p type)
                                           (ignore-errors (disjoint-with? type constraint mt))))
                                    types))))
-                (ignore-errors (argn-isa relation argnum mt))))))
+                (ignore-errors (argn-isa relation argnum mt)))))))
 
 (defun fort-provably-not-isa? (fort col mt)
   "[Clyc] FORT is in a collection disjoint with COL."
   (and (fort-p col)
        (not (eq col #$Thing))
        (not (ignore-errors (isa? fort col mt)))
-       (some (lambda (type)
-               (and (fort-p type)
-                    (ignore-errors (disjoint-with? type col mt))))
-             (ignore-errors (min-isa fort mt)))))
+       (let ((*ignoring-sdc?* (not *at-check-not-sdc?*)))
+         (some (lambda (type)
+                 (and (fort-p type)
+                      (ignore-errors (disjoint-with? type col mt))))
+               (ignore-errors (min-isa fort mt))))))
 
 (defun naut-args-acceptable? (naut mt)
   "[Clyc] NEW, from server probes. The arguments of the function term NAUT
