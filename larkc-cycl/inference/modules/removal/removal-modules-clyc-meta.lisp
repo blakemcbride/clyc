@@ -827,3 +827,136 @@ stated of every instance of a collection the term belongs to"
           :expand 'removal-unordered-args-check-expand
           :documentation "(<fort> . <fully-bound>) where an argument is a #$TheSet or a term of a commutative function"
           :example "(#$collectionUnion #$Thing (#$TheSet #$Individual #$SetOrCollection))")))
+
+;;; [Clyc] Assertions named by their sentence. The server's modules for these
+;;; (removal-modules-assertion-mt, -assertion-arguments, -assertion-deductions,
+;;; -assertion-hl-asserted-argument-keyword, -deduction-supports, -denotes) are
+;;; not in LarKC; these are NEW, written from what the server answers. The
+;;; sentence must be closed: every stored assertion with that formula, in any
+;;; microtheory, deduced or asserted, is one answer.
+
+(defun gaf-assertions-with-formula (sentence)
+  (when (and (el-formula-p sentence) (fully-bound-p sentence))
+    (let* ((pred (formula-arg0 sentence))
+           (argnum (position-if #'fort-p (formula-args sentence)))
+           (*mt* #$EverythingPSC)
+           (*relevant-mt-function* #'relevant-mt-is-everything)
+           (candidates (cond (argnum
+                              (ignore-errors
+                               (gather-gaf-arg-index (formula-arg sentence (1+ argnum)) (1+ argnum)
+                                                     (and (fort-p pred) pred))))
+                             ((fort-p pred) (ignore-errors (gather-predicate-extent-index pred))))))
+      (remove-if-not (lambda (assertion)
+                       (and (gaf-assertion? assertion)
+                            (equal sentence (gaf-formula assertion))))
+                     candidates))))
+
+(defun asserted-argument-keyword-term (argument)
+  (list #$SubLSymbolEntityFn #$HLAssertedArgumentKeywordDatastructure
+        (list #$SubLQuoteFn
+              (intern (format nil "ASSERTED-~a" (symbol-name (asserted-argument-tv argument)))
+                      :keyword))))
+
+(defun assertion-argument-term (argument)
+  (cond ((asserted-argument-p argument) (asserted-argument-keyword-term argument))
+        ((deduction-p argument) (list #$CycDeductionDatastructureFn (deduction-id argument)))))
+
+(define-tuple-removal-module :removal-assertion-mt #$assertionMt (:fully-bound :anything)
+  "(#$assertionMt <sentence> <microtheory>)"
+  "(#$assertionMt (#$isa #$Dog #$BiologicalSpecies) ?MT)"
+  (asent)
+  (let ((sentence (removal-formula-arg asent 1)))
+    (mapcar (lambda (assertion) (list (formula-arg asent 1) (assertion-mt assertion)))
+            (gaf-assertions-with-formula sentence))))
+
+(define-tuple-removal-module :removal-assertion-direction #$assertionDirection (:fully-bound :anything)
+  "(#$assertionDirection <sentence> <direction>)"
+  "(#$assertionDirection (#$isa #$Dog #$BiologicalSpecies) ?D)"
+  (asent)
+  (let ((sentence (removal-formula-arg asent 1)))
+    (loop for assertion in (gaf-assertions-with-formula sentence)
+          for direction = (case (assertion-direction assertion)
+                            (:forward #$Forward-AssertionDirection)
+                            (:backward #$Backward-AssertionDirection)
+                            (:code #$Code-AssertionDirection))
+          when direction collect (list (formula-arg asent 1) direction))))
+
+(define-tuple-removal-module :removal-assertion-truth #$assertionTruth (:fully-bound :anything)
+  "(#$assertionTruth <sentence> <truth>)"
+  "(#$assertionTruth (#$isa #$Dog #$BiologicalSpecies) ?T)"
+  (asent)
+  (let ((sentence (removal-formula-arg asent 1)))
+    (loop for assertion in (gaf-assertions-with-formula sentence)
+          collect (list (formula-arg asent 1)
+                        (if (eq (assertion-truth assertion) :false)
+                            #$False-JustificationTruth
+                            #$True-JustificationTruth)))))
+
+(define-tuple-removal-module :removal-assertion-arguments #$assertionArguments (:fully-bound :anything)
+  "(#$assertionArguments <sentence> <argument>): what the assertion rests on, its
+being asserted or a deduction"
+  "(#$assertionArguments (#$isa #$Dog #$BiologicalSpecies) ?A)"
+  (asent)
+  (let ((sentence (removal-formula-arg asent 1)))
+    (loop for assertion in (gaf-assertions-with-formula sentence)
+          append (loop for argument in (assertion-arguments assertion)
+                       for term = (assertion-argument-term argument)
+                       when term collect (list (formula-arg asent 1) term)))))
+
+;; The server answers this one with a deduction too when the assertion has no
+;; asserted argument; that is not copied.
+(define-tuple-removal-module :removal-assertion-hl-asserted-argument-keyword
+    #$assertionHLAssertedArgumentKeyword (:fully-bound :anything)
+  "(#$assertionHLAssertedArgumentKeyword <sentence> <keyword term>)"
+  "(#$assertionHLAssertedArgumentKeyword (#$isa #$Dog #$BiologicalSpecies) ?K)"
+  (asent)
+  (let ((sentence (removal-formula-arg asent 1)))
+    (loop for assertion in (gaf-assertions-with-formula sentence)
+          append (loop for argument in (assertion-arguments assertion)
+                       when (asserted-argument-p argument)
+                         collect (list (formula-arg asent 1)
+                                       (asserted-argument-keyword-term argument))))))
+
+(define-tuple-removal-module :removal-assertion-deductions #$assertionDeductions (:fully-bound :anything)
+  "(#$assertionDeductions <sentence> <deduction>)"
+  "(#$assertionDeductions (#$genls #$Dog #$CanisGenus) ?D)"
+  (asent)
+  (let ((sentence (removal-formula-arg asent 1)))
+    (loop for assertion in (gaf-assertions-with-formula sentence)
+          append (loop for argument in (assertion-arguments assertion)
+                       when (deduction-p argument)
+                         collect (list (formula-arg asent 1)
+                                       (assertion-argument-term argument))))))
+
+(define-tuple-removal-module :removal-deduction-supports #$deductionSupports
+    ((cons #$CycDeductionDatastructureFn :fully-bound) :anything)
+  "(#$deductionSupports (#$CycDeductionDatastructureFn <id>) <support>): the
+sentences a deduction rests on"
+  "(#$deductionSupports (#$CycDeductionDatastructureFn 91908) ?S)"
+  (asent)
+  (let* ((term (nart-expand (formula-arg asent 1)))
+         (id (and (consp term) (second term)))
+         (deduction (and (integerp id) (ignore-errors (find-deduction-by-id id)))))
+    (when deduction
+      (loop for support in (deduction-supports deduction)
+            ;; a support that is not an assertion (a #$genlPreds link the
+            ;; conclusion went through) is given by its sentence; the
+            ;; server prints the support object itself
+            for sentence = (cond ((assertion-p support) (ignore-errors (assertion-el-formula support)))
+                                 ((kb-hl-support-p support)
+                                  (ignore-errors (support-sentence (kb-hl-support-hl-support support))))
+                                 (t (ignore-errors (support-sentence support))))
+            when sentence collect (list (formula-arg asent 1) sentence)))))
+
+;; (#$denotes (#$Quote X) X): a quoted term denotes the term.
+(define-tuple-removal-module :removal-denotes #$denotes (:anything :anything)
+  "(#$denotes (#$Quote <term>) <term>), either way round"
+  "(#$denotes ?X #$PlanetMars)"
+  (asent)
+  (let ((name (nart-expand (formula-arg asent 1)))
+        (thing (formula-arg asent 2)))
+    (cond ((and (consp name) (eq (first name) #$Quote) (= 2 (length name))
+                (fully-bound-p name))
+           (list (list (formula-arg asent 1) (second name))))
+          ((and (variable-p name) (fully-bound-p thing))
+           (list (list (list #$Quote thing) thing))))))

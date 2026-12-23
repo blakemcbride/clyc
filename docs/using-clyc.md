@@ -143,6 +143,11 @@ What works, each checked against the server:
   and so on), `#$extentCardinality`, `#$negationPreds` and
   `#$negationInverse`. `#$isa` also answers for a number or string, by the
   collection's defining function, and for an unreified function term.
+- An assertion named by its sentence: `#$assertionMt`, `#$assertionDirection`,
+  `#$assertionTruth`, `#$assertionArguments` (what it rests on: its being
+  asserted, or a deduction given as `(#$CycDeductionDatastructureFn <id>)`),
+  `#$assertionDeductions`, and `#$deductionSupports` for the sentences such a
+  deduction rests on. `(#$denotes (#$Quote X) ?Y)` gives X.
 - Sentence-valued predicates: `#$ist` with the microtheory given or open,
   `#$knownSentence`, `#$unknownSentence`, `#$trueSentence`,
   `#$assertedSentence`, `#$consistent`. The sentence may be atomic or built
@@ -630,6 +635,7 @@ answers differ from `NAME-server.txt`.
 | `mtrules` | 102 `(#$ist MT ...)` questions in 62 microtheories, with one rule step | 97 |
 | `negjoins` | 120 joins of a literal with `#$unknownSentence`, `#$not` or `#$different` of a second one | 117 |
 | `exjoins` | 120 joins with `#$thereExists` inside or around the conjunction | 115 |
+| `metapreds` | 69 questions about assertions as objects (`#$assertionMt`, `#$assertionArguments`, `#$deductionSupports`, `#$denotes` and others) | 65 |
 | `quoted` | 22 questions about `#$quotedIsa` and lookups by predicate alone | 22 |
 
 In the `defns` set the 17 that differ are the server's mistakes: it says 5
@@ -839,6 +845,9 @@ Where they differ:
   predicates and Clyc for all eight.
 - `exjoins`: four joins whose answer depends on the literal the planner
   starts from (see `triples`), and one `#$definingMt` enumeration.
+- `metapreds`: `#$assertedArg1BinaryPreds`, which is not done (two questions);
+  the server names a deduction as an asserted-argument keyword; and it prints
+  a support that is not an assertion as an object where Clyc gives its sentence.
 - `mtrules`: three `#$broaderTerm` questions (see `prules`), two
   `#$disjointWith` enumerations in a narrow microtheory, where the server
   lists no sibling-disjoint collections, and one `#$typeGenls` answer.
