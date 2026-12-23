@@ -512,6 +512,12 @@ shortened. Two things follow:
 
 ## The API servers
 
+Every function and macro the API accepts is listed in
+[`api-reference.md`](api-reference.md): 631 with typed argument lists, return
+types and the original documentation, and 950 more by name. It is generated
+from the running system with `(write-api-reference "docs/api-reference.md")`;
+a name marked *not defined* there has no code in Clyc.
+
 `tools/clyc.sh --api` starts both of Cyc's API servers, on Cyc's usual ports:
 the text server on 3601 and the binary (CFASL) server on 3614. `--api=BASE`
 moves them to BASE+1 and BASE+14. From Lisp, `(start-api-server)` and
