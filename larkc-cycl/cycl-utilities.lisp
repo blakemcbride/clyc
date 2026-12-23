@@ -124,6 +124,13 @@ and permission notice:
   "[Cyc] Returns the 5th argument of FORMULA. Returns NIL if FORMULA is not a formula."
   (formula-arg formula 5 seqvar-handling))
 
+;; [Clyc] RECONSTRUCTED: named as the default of *OPAQUE-SEQVAR-FUNCTION* and
+;; never defined, so substituting variables in a formula that ends in a
+;; sequence variable failed. As for an argument, a sequence variable is
+;; opaque only in a SubL escape.
+(defun default-opaque-seqvar? (formula)
+  (subl-escape-p formula))
+
 (defun default-opaque-arg? (formula argnum)
   ;; [Clyc] The stripped call (29826) handled ARGNUM past the arity, which is
   ;; the position of a sequence variable. A sequence variable is not opaque.

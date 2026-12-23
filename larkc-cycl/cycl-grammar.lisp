@@ -444,8 +444,9 @@ Use this when we know object is syntactically well formed"
    ((not (formula-arity= object 1))
     (when (note-wff-violation?)
       (missing-larkc 8063)))
-   ;; Same missing-larkc conditional as quote-syntax-p
-   (t (missing-larkc 30085))))
+   ;; [Clyc] was (missing-larkc 30085); as in QUOTE-SYNTAX-P, a #$QuasiQuote
+   ;; of one argument passes
+   (t t)))
 
 (defun escape-quote-syntax-p (object)
   (cond

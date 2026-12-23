@@ -509,12 +509,21 @@ innermost mt specified by #$ist is returned, and MT is ignored."
   (cond
     ((not (expression-find-if #'quoted-term-with-hl-var? object))
      object)
-    (destructive?
-     ;; missing-larkc 8847 likely is nescape-quote-hl-vars (destructive version)
-     (missing-larkc 8847))
+    ;; [Clyc] both calls were stripped (8847, 8811) and the two functions
+    ;; have no bodies; RECONSTRUCTED from their names: an HL variable inside
+    ;; a quoted term is wrapped in #$EscapeQuote, so that it is still a
+    ;; variable of the sentence. A copy is made either way.
     (t
-     ;; missing-larkc 8811 likely is escape-quote-hl-vars (non-destructive version)
-     (missing-larkc 8811))))
+     (labels ((escape (x quoted?)
+                (cond ((and quoted? (hl-var? x)) (list #$EscapeQuote x))
+                      ((not (consp x)) x)
+                      ((eq (car x) #$EscapeQuote) x)
+                      (t (let ((inside? (or quoted? (fast-quote-term-p x))))
+                           (let ((result nil) (rest x))
+                             (loop while (consp rest)
+                                   do (push (escape (pop rest) inside?) result))
+                             (nreconc result rest)))))))
+       (escape object nil)))))
 
 ;; (defun escape-quote-hl-vars (object) ...) -- no body, active decl commented in Java (1 0)
 ;; (defun nescape-quote-hl-vars (object) ...) -- no body, active decl commented in Java (1 0)

@@ -116,7 +116,8 @@ two and normalizing introduced no new variables; otherwise NIL."
 
 (defun hypothetical-query-sentence? (sentence)
   (and (consp sentence)
-       (listp (cdr sentence))
+       ;; [Clyc] a sentence may end in a sequence variable: (P ?X . ?ARGS)
+       (proper-list-p sentence)
        (= 3 (length sentence))
        (or (and (eq (first sentence) #$forAll)
                 (el-var? (second sentence)))

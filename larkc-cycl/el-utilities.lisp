@@ -1486,8 +1486,11 @@ Returns NIL if LITERAL is negative or is not an EL formula."
          (push possible-var result))
        (nreverse result)))
     
+    ;; [Clyc] was (missing-larkc 30484): a literal that names a microtheory
+    ;; for a sentence, as (#$ist ?MT (P ?X)). Its variables are gathered as
+    ;; for any other literal, the microtheory's and the sentence's alike.
     ((mt-designating-literal? sentence)
-     (missing-larkc 30484))
+     (literal-free-variables sentence bound-vars var-func include-sequence-vars?))
     
     ((atomic-sentence? sentence)
      (literal-free-variables sentence bound-vars var-func include-sequence-vars?))
