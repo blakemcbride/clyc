@@ -289,6 +289,10 @@ they arrived as one list of arguments and not as one argument that is a list."
 
 ;; CYC-DIFFERENT is in evaluation-defns.lisp.
 
+;; [Clyc] #$differentSymbols has no fixed arity, so its arguments come as one
+;; list; (#$differentSymbols #$Dog #$Dog) was true.
 (define-evaluation-function cyc-different-symbols (&rest items)
+  (when (and (null (rest items)) (listp (first items)))
+    (setf items (first items)))
   (loop for (item . rest) on items
         never (member item rest :test #'equal)))

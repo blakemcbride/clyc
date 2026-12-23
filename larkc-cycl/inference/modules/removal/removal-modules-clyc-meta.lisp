@@ -960,3 +960,41 @@ sentences a deduction rests on"
            (list (list (formula-arg asent 1) (second name))))
           ((and (variable-p name) (fully-bound-p thing))
            (list (list (list #$Quote thing) thing))))))
+
+;;; [Clyc] NEW: (#$mtVisible MT) is true when MT is relevant where the
+;;; question is asked, and its negation when it is not; fitted to the server
+;;; (true of #$BaseKB asked in #$BiologyMt, false the other way round, true
+;;; of anything in #$EverythingPSC).
+(defun removal-mt-visible-expand (asent &optional sense)
+  (declare (ignore sense))
+  (when (ignore-errors (relevant-mt? (atomic-sentence-arg1 asent)))
+    (removal-add-node (make-hl-support :opaque asent)))
+  nil)
+
+;; exclusive, because the predicate is an #$EvaluatablePredicate with no
+;; #$evaluationDefn and the evaluation module would take the literal
+(toplevel
+  (inference-removal-module :removal-mt-visible
+    (list :sense :pos :predicate #$mtVisible
+          :required-pattern (list #$mtVisible :fully-bound)
+          :exclusive 'removal-always-exclusive
+          :supplants :all
+          :cost-expression '*clyc-core-module-cost*
+          :expand 'removal-mt-visible-expand
+          :documentation "(#$mtVisible <microtheory>)"
+          :example "(#$mtVisible #$BaseKB)")))
+
+(defun removal-not-mt-visible-expand (asent &optional sense)
+  (declare (ignore sense))
+  (unless (ignore-errors (relevant-mt? (atomic-sentence-arg1 asent)))
+    (removal-add-node (make-hl-support :opaque (list #$not asent))))
+  nil)
+
+(toplevel
+  (inference-removal-module :removal-not-mt-visible
+    (list :sense :neg :predicate #$mtVisible
+          :required-pattern (list #$mtVisible :fully-bound)
+          :cost-expression '*clyc-core-module-cost*
+          :expand 'removal-not-mt-visible-expand
+          :documentation "(#$not (#$mtVisible <microtheory>))"
+          :example "(#$not (#$mtVisible #$BiologyMt)), asked in #$BaseKB")))

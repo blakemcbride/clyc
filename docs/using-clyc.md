@@ -636,6 +636,7 @@ answers differ from `NAME-server.txt`.
 | `negjoins` | 120 joins of a literal with `#$unknownSentence`, `#$not` or `#$different` of a second one | 117 |
 | `exjoins` | 120 joins with `#$thereExists` inside or around the conjunction | 115 |
 | `metapreds` | 69 questions about assertions as objects (`#$assertionMt`, `#$assertionArguments`, `#$deductionSupports`, `#$denotes` and others) | 65 |
+| `evalpreds` | 30 questions for evaluatable predicates no other set asks (`#$mtVisible`, `#$differentSymbols`, `#$stringPrecedes`, `#$quantitySubsumes` and others) | 29 |
 | `quoted` | 22 questions about `#$quotedIsa` and lookups by predicate alone | 22 |
 
 In the `defns` set the 17 that differ are the server's mistakes: it says 5
@@ -848,6 +849,7 @@ Where they differ:
 - `metapreds`: `#$assertedArg1BinaryPreds`, which is not done (two questions);
   the server names a deduction as an asserted-argument keyword; and it prints
   a support that is not an assertion as an object where Clyc gives its sentence.
+- `evalpreds`: `#$easilyUnderstoodByHumans`, which is not done.
 - `mtrules`: three `#$broaderTerm` questions (see `prules`), two
   `#$disjointWith` enumerations in a narrow microtheory, where the server
   lists no sibling-disjoint collections, and one `#$typeGenls` answer.
