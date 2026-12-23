@@ -190,10 +190,18 @@ NOTE: Returns true iff OBJECT actually is an HLMT."
        (or (monad-mt? object)
            (mt-union-naut? object))))
 
+;; [Clyc] NEW: the microtheories of an (#$MtUnionFn MT1 MT2 ...) term. It
+;; stands for eight stripped calls (12311, 12313, 12315 to 12319, 12338),
+;; without which no question could be asked in a union of microtheories;
+;; the server answers such a question with what any of them sees.
+(defun mt-union-mts (mt-union-naut)
+  (rest mt-union-naut))
+
 (defun mt-union-naut? (object)
   (and (possibly-naut-p object)
        (mt-union-function-p (naut-functor object))
-       (missing-larkc 12311)))
+       (every #'monad-mt? (mt-union-mts object))
+       t))
 
 (defun hlmt-equal (object0 object1)
   "[Cyc] Return whether OBJECT0 is equal to OBJECT1."
@@ -295,7 +303,13 @@ NOTE: Result is destructible."
 
 (defun transform-mt-union-nauts (hlmt minimize-mt-union-mts?)
   (cond
-    ((mt-union-naut-p hlmt) (missing-larkc 12338))
+    ((mt-union-naut-p hlmt)
+     ;; [Clyc] was (missing-larkc 12338): a union of one is that
+     ;; microtheory; repeats are dropped; nothing is minimized
+     (let ((mts (remove-duplicates (mt-union-mts hlmt) :test #'equal :from-end t)))
+       (if (and mts (null (rest mts)))
+           (first mts)
+           (cons (naut-functor hlmt) mts))))
     ((consp hlmt) (cons (transform-mt-union-nauts (car hlmt) minimize-mt-union-mts?)
                         (transform-mt-union-nauts (cdr hlmt) minimize-mt-union-mts?)))
     (t hlmt)))
@@ -344,7 +358,7 @@ NOTE: Result is destructible."
   (or (and (fort-p object)
            (not (anytime-psc-p object)))
       (and (mt-union-naut-p object)
-           (every-in-list #'monad-mt-p (missing-larkc 12315)))))
+           (every-in-list #'monad-mt-p (mt-union-mts object)))))
 
 (defun valid-monad-mt-p (mt)
   (or (not mt)
@@ -355,7 +369,7 @@ NOTE: Result is destructible."
   (or (and (fort-p object)
            (mt? object))
       (and (mt-union-naut-p object)
-           (every-in-list #'monad-mt? (missing-larkc 12316)))))
+           (every-in-list #'monad-mt? (mt-union-mts object)))))
 
 (defun hlmt-monad-mt (hlmt)
   (or (hlmt-monad-mt-without-default hlmt)

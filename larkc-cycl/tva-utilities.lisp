@@ -135,7 +135,7 @@ and permission notice:
     ((mt-union-naut-p mt-info)
      (let* ((*relevant-mt-function* 'relevant-mt-is-genl-mt-of-list-member)
             ;; missing-larkc 12318 likely extracts the mt-list from the MtUnionFn naut
-            (*relevant-mts* (missing-larkc 12318)))
+            (*relevant-mts* (mt-union-mts mt-info)))
        (some-all-spec-preds-and-inverses predicate
                                          'some-transitive-via-arg-assertion?)))
     (t
@@ -163,7 +163,7 @@ and permission notice:
     ((mt-union-naut-p mt-info)
      (let* ((*relevant-mt-function* 'relevant-mt-is-genl-mt-of-list-member)
             ;; missing-larkc 12319 likely extracts the mt-list from the MtUnionFn naut
-            (*relevant-mts* (missing-larkc 12319)))
+            (*relevant-mts* (mt-union-mts mt-info)))
        (some-all-spec-preds-and-inverses predicate
                                          'some-conservative-via-arg-assertion?)))
     (t

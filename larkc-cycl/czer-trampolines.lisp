@@ -79,7 +79,7 @@ and permission notice:
      (let* ((*relevant-mt-function* 'relevant-mt-is-genl-mt-of-list-member)
             ;; missing-larkc 12313 likely extracts the mt-list from the MtUnionFn naut,
             ;; e.g. via hlmt:mt-union-mts or similar
-            (*relevant-mts* (missing-larkc 12313)))
+            (*relevant-mts* (mt-union-mts mt-info)))
        (argn-quoted-isa-int relation argnum nil)))
     (t
      (let ((*relevant-mt-function* 'relevant-mt-is-genl-mt)

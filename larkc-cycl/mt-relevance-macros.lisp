@@ -70,6 +70,26 @@ and permission notice:
 (defun relevant-mt-is-eq (mt)
   (hlmt-equal *mt* mt))
 
+;; [Clyc] The three functions below were stripped (31125 to 31127) and
+;; never defined, though they are bound as *relevant-mt-function* for a
+;; union of microtheories and for a microtheory at any time.
+(defun relevant-mt-is-in-list (mt)
+  (and (member mt *relevant-mts* :test #'hlmt-equal) t))
+
+(defun relevant-mt-is-genl-mt-of-list-member (mt)
+  "MT is seen from one of the listed microtheories."
+  (dolist (listed *relevant-mts* nil)
+    (when (let ((*mt* listed))
+            (relevant-mt-is-genl-mt mt))
+      (return t))))
+
+(defun relevant-mt-is-genl-mt-with-any-time (mt)
+  "MT's monad microtheory is seen from the current one; its time is ignored."
+  (let ((spec (hlmt-monad-mt *mt*))
+        (genl (hlmt-monad-mt mt)))
+    (or (eq spec genl)
+        (relevant-monad-mt-is-genl-mt spec genl))))
+
 (defun relevant-mt-is-genl-mt (mt)
   (or (eq mt *mt*)
       ;; [Clyc] A microtheory with a time dimension on either side; see
@@ -100,9 +120,9 @@ and permission notice:
           (relevant-mt-is-any-mt (relevant-mt-is-any-mt mt))
           (relevant-mt-is-everything (relevant-mt-is-everything mt))
           (relevant-mt-is-eq (relevant-mt-is-eq mt))
-          (relevant-mt-is-in-list (missing-larkc 31127))
-          (relevant-mt-is-genl-mt-of-list-member (missing-larkc 31125))
-          (relevant-mt-is-genl-mt-with-any-time (missing-larkc 31126))
+          (relevant-mt-is-in-list (relevant-mt-is-in-list mt))
+          (relevant-mt-is-genl-mt-of-list-member (relevant-mt-is-genl-mt-of-list-member mt))
+          (relevant-mt-is-genl-mt-with-any-time (relevant-mt-is-genl-mt-with-any-time mt))
           ;; TODO - this is exactly the same as the above non-missing cases. If the missing functions get filled in, then this funcall can take over all cases.
           (otherwise (funcall function mt))))))
 
@@ -189,7 +209,7 @@ and permission notice:
 (defun update-inference-mt-relevance-mt-list (mt)
   (cond
     ((null mt) *relevant-mts*)
-    ((with-mt-union-relevance? mt) (missing-larkc 12317))
+    ((with-mt-union-relevance? mt) (mt-union-mts mt))
     (t nil)))
 
 (defun with-inference-any-mt-relevance? (mt)
