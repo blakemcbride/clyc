@@ -693,3 +693,29 @@ ASENT's predicate requires at ARGNUM, or NIL."
           :documentation "(#$not (<predicate> . <fully bound>)) when an argument is in a collection
 disjoint with the type the predicate requires at its place"
           :example "(#$not (#$spouse #$PlanetMars #$AbrahamLincoln))")))
+
+;;; ---------------------------------------------------------------------
+;;; Two preference functions that modules name and that had no body. Each
+;;; call was passed over and counted in *missing-larkc-skipped*
+;;; (tools/tests/skipped.sh showed 59,927 such calls over the answer sets).
+
+;; ASSUMPTION, from the one constant the original left behind (:disallowed):
+;; a literal whose predicate is a variable waits while another literal can
+;; still bind that variable; otherwise the module has no opinion.
+(defun pred-unbound-pos-preference (asent bindable-vars strategic-context)
+  (declare (ignore strategic-context))
+  (let ((pred (atomic-sentence-predicate asent)))
+    (when (and (not (fully-bound-p pred))
+               (if (consp pred)
+                   (some (lambda (variable) (tree-find variable pred)) bindable-vars)
+                   (member pred bindable-vars)))
+      :disallowed)))
+
+;; ASSUMPTION: as ALL-INSTANCES-POS-PREFERENCE, without the completeness
+;; test, which is about #$isa: listing the quoted instances of a collection
+;; is the last thing to try.
+(defun all-quoted-instances-pos-preference (asent bindable-vars strategic-context)
+  (declare (ignore bindable-vars strategic-context))
+  (if (collection-p (atomic-sentence-arg2 asent))
+      :dispreferred
+      :grossly-dispreferred))
