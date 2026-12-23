@@ -296,14 +296,26 @@ returns and that unify with the literal."
                        when (eq arg term)
                          collect (list term position (first formula))))))
 
+(defun open-predicate-sentence? (sentence)
+  (and (el-formula-p sentence)
+       (not (fully-bound-p (formula-arg0 sentence)))))
+
 (define-tuple-removal-module :removal-asserted-term-sentences #$assertedTermSentences
   (:fort :anything)
   "(#$assertedTermSentences <term> <sentence>)"
   "(#$assertedTermSentences #$PlanetTauBooB ?S)"
   (asent)
-  (let ((term (formula-arg asent 1)))
-    (mapcar (lambda (assertion) (list term (gaf-formula assertion)))
-            (asserted-gafs-on-term term))))
+  (let ((term (formula-arg asent 1))
+        (sentence (formula-arg asent 2)))
+    (if (or (open-predicate-sentence? sentence)
+            (and (el-formula-p sentence) (fully-bound-p sentence)))
+        ;; with a variable for the predicate, or the whole sentence given,
+        ;; the server takes every stored fact, deduced ones too
+        (loop for formula in (stored-gaf-formulas-matching sentence)
+              when (member term (rest formula))
+                collect (list term formula))
+        (mapcar (lambda (assertion) (list term (gaf-formula assertion)))
+                (asserted-gafs-on-term term)))))
 
 (define-tuple-removal-module :removal-asserted-sentence #$assertedSentence (:anything)
   "(#$assertedSentence <atomic sentence>): asserted in some microtheory"
@@ -316,9 +328,12 @@ returns and that unify with the literal."
                (nart-p (third sentence)))
       (setf sentence (list (first sentence) (second sentence)
                            (nart-hl-formula (third sentence)))))
-    (when (el-formula-p sentence)
-      (mapcar (lambda (assertion) (list (gaf-formula assertion)))
-              (asserted-gafs-matching sentence)))))
+    (cond ((open-predicate-sentence? sentence)
+           ;; as for #$assertedTermSentences above
+           (mapcar #'list (stored-gaf-formulas-matching sentence)))
+          ((el-formula-p sentence)
+           (mapcar (lambda (assertion) (list (gaf-formula assertion)))
+                   (asserted-gafs-matching sentence))))))
 
 ;;; Sentences as arguments
 
@@ -531,6 +546,11 @@ returns and that unify with the literal."
   (declare (ignore sense))
   (let ((pred (atomic-sentence-predicate asent)))
     (and (fort-p pred)
+         ;; a predicate answered by its own code alone gets no unnamed
+         ;; value, and neither does #$constantID on the server, though
+         ;; #$arity does
+         (not (solely-specific-removal-module-predicate? pred))
+         (not (eq pred #$constantID))
          (= 2 (length (atomic-sentence-args asent)))
          ;; [Clyc] with neither argument given the server uses the asserted
          ;; facts only: (#$collectionConventionMt ?X ?Y) gives the 184

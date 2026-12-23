@@ -502,6 +502,8 @@ and permission notice:
                                      (:file "inference/modules/removal/removal-modules-clyc-core")
                                      ;; [Clyc] new file: term, formula and assertion predicates
                                      (:file "inference/modules/removal/removal-modules-clyc-meta")
+                                     ;; [Clyc] new file: bodies for module functions that had none
+                                     (:file "inference/modules/removal/removal-modules-clyc-fill")
                                      (:file "inference/modules/removal/removal-modules-evaluate") ;; [Clyc] new; missing in LarKC
                                      (:file "inference/modules/removal/removal-modules-different")
                                      (:file "inference/modules/removal/removal-modules-genlmt") ;; [Clyc] new; missing in LarKC

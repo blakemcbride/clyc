@@ -85,8 +85,10 @@ and permission notice:
   (let ((spec (atomic-sentence-arg1 asent))
         (genl (atomic-sentence-arg2 asent)))
     (when (and (not (equal spec genl))
-               (or (genl-predicate? genl spec)
-                   (ignore-errors (genl-inverse? genl spec)))
+               ;; only a genl-pred link the other way counts: the server
+               ;; denies (#$not (#$genlInverse #$responsibleFor
+               ;; #$directingAgent)), where the inverse link runs back
+               (genl-predicate? genl spec)
                (not (ignore-errors (genl-inverse? spec genl))))
       (removal-add-node (make-hl-support :genlpreds (list #$genlPreds genl spec)))))
   nil)

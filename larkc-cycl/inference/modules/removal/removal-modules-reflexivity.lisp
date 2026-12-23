@@ -241,7 +241,10 @@ by iterating over the instances of the arg-types of <reflexive predicate>"
   (inference-removal-module :removal-irreflexive-both
     (list :sense :neg
           :arity 2
-          :required-pattern '(:and ((:test non-hl-predicate-p) :fully-bound :fully-bound)
+          ;; [Clyc] was (:test non-hl-predicate-p) for the predicate. The
+          ;; server answers (#$not (#$conceptuallyRelated X X)) and the like
+          ;; for the HL predicates too.
+          :required-pattern '(:and (:fort :fully-bound :fully-bound)
                                    ((:test inference-irreflexive-predicate?) . :anything))
           :cost-expression '*default-irreflexive-both-cost*
           :completeness :incomplete
