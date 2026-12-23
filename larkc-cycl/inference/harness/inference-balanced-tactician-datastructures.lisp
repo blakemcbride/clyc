@@ -567,8 +567,11 @@ and permission notice:
   (declare (type transformation-strategem-p transformation-strategem))
   (when (and (transformation-tactic-p transformation-strategem)
              (tactic-executed? transformation-strategem))
-    ;; Likely logs or warns about re-activating an already-executed tactic
-    (missing-larkc 35695))
+    ;; [Clyc] RECONSTRUCTED (was missing-larkc 35695, probably an error
+    ;; report): a tactic that has been executed is not put in the T-box
+    ;; again. Reached at depth 2 when a problem made by a residual
+    ;; transformation link becomes a new root after its rule was applied.
+    (return-from balanced-strategy-activate-strategem-wrt-transformation nil))
   (let ((result nil))
     (setf result (strategy-dispatch strategy :activate-transformation-strategem transformation-strategem))
     (when result
