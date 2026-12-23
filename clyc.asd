@@ -557,6 +557,8 @@ and permission notice:
                                      (:file "inference/modules/simplification-modules")
                                      (:file "inference/modules/rewrite-modules")
                                      (:file "inference/modules/forward-modules")
+                                     ;; [Clyc] new file: forward module functions that had no body
+                                     (:file "inference/modules/forward-modules-clyc")
                                      ;; MISSING-LARKC (:file "inference.forward-propagate-assertions")
                                      (:file "inference/harness/abnormal")
                                      (:file "inference/harness/hl-prototypes")

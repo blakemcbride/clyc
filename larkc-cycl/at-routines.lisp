@@ -464,7 +464,18 @@ allow-escape-quote-when-quote-predicate + with-sbhl-resourced-marking-spaces dan
                         (when done? (return))
                         (when (and (fort-p col)
                                    (at-denotational-term-p arg))
-                          (when (not (genl? arg col))
+                          ;; [Clyc] In lenient mode a constant is refused
+                          ;; only when it is disjoint with the collection
+                          ;; required, as the #$isa check is. Asked of the
+                          ;; server with (#$arg1Genl P #$Animal): #$Dog, a new
+                          ;; collection, an untyped constant, #$Thing,
+                          ;; #$Organism-Whole and #$PlanetMars are accepted,
+                          ;; #$Planet, #$PhysicalDevice and #$Collection are
+                          ;; not. The port refused all but #$Dog.
+                          (when (and (not (genl? arg col))
+                                     (or (not (wff-lenient?))
+                                         (not (constant-p arg))
+                                         (ignore-errors (disjoint-with? arg col))))
                             (when *noting-at-violations?*
                               (note-at-violations (arg-genl-violations reln arg argnum col)))
                             (setf result t)

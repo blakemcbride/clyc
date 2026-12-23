@@ -1,0 +1,244 @@
+#|
+  Copyright (c) 2026 Clyc contributors
+
+  This file is part of Clyc
+
+  Licensed under the Apache License, Version 2.0 (the "License");
+  you may not use this file except in compliance with the License.
+  You may obtain a copy of the License at
+
+      http://www.apache.org/licenses/LICENSE-2.0
+
+  Unless required by applicable law or agreed to in writing, software
+  distributed under the License is distributed on an "AS IS" BASIS,
+  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  See the License for the specific language governing permissions and
+  limitations under the License.
+|#
+
+;;;; [Clyc] New file, not a port. Functions of forward modules that
+;;;; forward-modules.lisp registers and that had no body, so that a forward
+;;;; rule was triggered only by a fact with the very predicate of its
+;;;; antecedent (or by #$isa, #$genls and a spec-pred). Each is written after
+;;;; its neighbours there and checked against the OpenCyc 4.0 server
+;;;; (tools/tests/steps-test.sh fwdkinds).
+
+(in-package :clyc)
+
+(defun forward-rules-with-literal (pred sense)
+  "The rules, in the relevant directions, with a SENSE literal of PRED."
+  (let ((rules nil))
+    (dolist (direction (relevant-directions))
+      (do-predicate-rule-index (rule pred :sense sense :direction direction)
+        (push rule rules)))
+    (fast-delete-duplicates rules #'eq)))
+
+(defun forward-rule-literals (rule sense test)
+  "The SENSE literals of RULE that satisfy TEST."
+  (let ((cnf (assertion-cnf rule)))
+    (remove-if-not test (if (eq sense :neg) (neg-lits cnf) (pos-lits cnf)))))
+
+;;; A symmetric predicate: (P a b) also triggers as (P b a).
+
+(defun forward-symmetric-pos-expand-int (asent rule &optional boolean?)
+  (forward-normal-pos-expand-int asent rule boolean?))
+
+(defun forward-symmetric-pos-rule-filter (asent rule)
+  (forward-symmetric-pos-expand-int asent rule t))
+
+(defun forward-symmetric-pos-expand (asent rule)
+  (let ((pred (atomic-sentence-predicate asent)))
+    (when (= 2 (length (atomic-sentence-args asent)))
+      (let ((swapped (list pred (atomic-sentence-arg2 asent) (atomic-sentence-arg1 asent)))
+            (supports (list (make-hl-support :isa (list #$isa pred #$SymmetricBinaryPredicate)))))
+        (dolist (examine-lit (forward-symmetric-pos-expand-int asent rule))
+          (forward-module-callback swapped :pos examine-lit :neg rule supports)))))
+  nil)
+
+;;; (INV a b) with (#$genlInverse INV G) triggers a rule about G as (G b a).
+
+(defun forward-genlinverse-pos-expand-int (asent rule &optional boolean?)
+  (let* ((pred (atomic-sentence-predicate asent))
+         (examine-lits
+           (forward-rule-literals
+            rule :neg
+            (lambda (lit)
+              (let ((rule-pred (atomic-sentence-predicate lit)))
+                (and (fort-p rule-pred)
+                     (not (hl-predicate-p rule-pred))
+                     (= 2 (length (atomic-sentence-args lit)))
+                     (ignore-errors (genl-inverse? pred rule-pred))))))))
+    (if boolean? (sublisp-boolean examine-lits) examine-lits)))
+
+(defun forward-genlinverse-pos-rule-filter (asent rule)
+  (forward-genlinverse-pos-expand-int asent rule t))
+
+(defun forward-genlinverse-pos-expand (asent rule)
+  (let ((pred (atomic-sentence-predicate asent)))
+    (when (= 2 (length (atomic-sentence-args asent)))
+      (dolist (examine-lit (forward-genlinverse-pos-expand-int asent rule))
+        (let ((genl (atomic-sentence-predicate examine-lit)))
+          (forward-module-callback
+           (list genl (atomic-sentence-arg2 asent) (atomic-sentence-arg1 asent))
+           :pos examine-lit :neg rule
+           (list (make-hl-support :genlpreds (list #$genlInverse pred genl))))))))
+  nil)
+
+;;; A false fact (#$not (P a b)) triggers a rule with (#$not (P ...)) in
+;;; its antecedent.
+
+(defun forward-normal-neg-rule-select (asent)
+  (forward-rules-with-literal (atomic-sentence-predicate asent) :pos))
+
+(defun forward-normal-neg-expand-int (asent rule &optional boolean?)
+  (let* ((pred (atomic-sentence-predicate asent))
+         (examine-lits (forward-rule-literals
+                        rule :pos
+                        (lambda (lit) (eq pred (atomic-sentence-predicate lit))))))
+    (if boolean? (sublisp-boolean examine-lits) examine-lits)))
+
+(defun forward-normal-neg-rule-filter (asent rule)
+  (forward-normal-neg-expand-int asent rule t))
+
+(defun forward-normal-neg-expand (asent rule)
+  (dolist (examine-lit (forward-normal-neg-expand-int asent rule))
+    (forward-module-callback asent :neg examine-lit :pos rule))
+  nil)
+
+;;; (#$not (#$isa a COL)) triggers a rule with (#$not (#$isa ?X COL)); a
+;;; rule about a genl of COL is not triggered, as on the server.
+
+(defun forward-not-isa-rule-select (asent)
+  (let ((col (atomic-sentence-arg2 asent))
+        (rules nil))
+    (when (fort-p col)
+      (dolist (direction (relevant-directions))
+        (do-isa-rule-index (rule col :sense :pos :direction direction)
+          (push rule rules))))
+    rules))
+
+(defun forward-not-isa-expand-int (asent rule &optional boolean?)
+  (let* ((col (atomic-sentence-arg2 asent))
+         (examine-lits (forward-rule-literals
+                        rule :pos
+                        (lambda (lit)
+                          (and (eq #$isa (atomic-sentence-predicate lit))
+                               (eq col (atomic-sentence-arg2 lit)))))))
+    (if boolean? (sublisp-boolean examine-lits) examine-lits)))
+
+(defun forward-not-isa-rule-filter (asent rule)
+  (forward-not-isa-expand-int asent rule t))
+
+(defun forward-not-isa-expand (asent rule)
+  (dolist (examine-lit (forward-not-isa-expand-int asent rule))
+    (forward-module-callback asent :neg examine-lit :pos rule))
+  nil)
+
+;;; (#$quotedIsa a COL) triggers a rule about (#$quotedIsa ?X G) for a genl
+;;; G of COL.
+
+(defun forward-quoted-isa-rule-select (asent)
+  (let ((col (atomic-sentence-arg2 asent))
+        (rules nil))
+    (when (fort-p col)
+      (dolist (genl (forward-inference-all-genls col))
+        (dolist (direction (relevant-directions))
+          (do-quoted-isa-rule-index (rule genl :sense :neg :direction direction)
+            (push rule rules)))))
+    (fast-delete-duplicates rules #'eq)))
+
+(defun forward-quoted-isa-expand-int (asent rule &optional boolean?)
+  (let* ((col (atomic-sentence-arg2 asent))
+         (examine-lits (forward-rule-literals
+                        rule :neg
+                        (lambda (lit)
+                          (and (eq #$quotedIsa (atomic-sentence-predicate lit))
+                               (fully-bound-p (atomic-sentence-arg2 lit))
+                               (forward-inference-genl? col (atomic-sentence-arg2 lit)))))))
+    (if boolean? (sublisp-boolean examine-lits) examine-lits)))
+
+(defun forward-quoted-isa-rule-filter (asent rule)
+  (forward-quoted-isa-expand-int asent rule t))
+
+(defun forward-quoted-isa-expand (asent rule)
+  (let ((term (atomic-sentence-arg1 asent))
+        (col (atomic-sentence-arg2 asent)))
+    (dolist (examine-lit (forward-quoted-isa-expand-int asent rule))
+      (let ((genl (atomic-sentence-arg2 examine-lit)))
+        (forward-module-callback (list #$quotedIsa term genl) :pos examine-lit :neg rule
+                                 (if (eq genl col)
+                                     nil
+                                     (list (make-hl-support :genls (list #$genls col genl))))))))
+  nil)
+
+;;; (#$genlMt M1 M2) triggers a rule about (#$genlMt ?X G) for a genl
+;;; microtheory G of M2. The selection and the filter were there.
+
+(defun forward-genlmt-expand (asent rule)
+  (let ((spec (atomic-sentence-arg1 asent))
+        (mt (atomic-sentence-arg2 asent)))
+    (dolist (examine-lit (forward-genlmt-expand-int asent rule))
+      (let ((genl (atomic-sentence-arg2 examine-lit)))
+        (forward-module-callback (list #$genlMt spec genl) :pos examine-lit :neg rule
+                                 (if (equal genl mt)
+                                     nil
+                                     (list (make-hl-support :genlmt (list #$genlMt mt genl))))))))
+  nil)
+
+;;; A new function term triggers a rule with (#$termOfUnit ?N (F ...)).
+
+(defun forward-term-of-unit-rule-select (asent)
+  ;; A rule that names the function is filed under the function; one with a
+  ;; variable there under #$termOfUnit.
+  (let ((rules (forward-rules-with-literal #$termOfUnit :neg))
+        (formula (atomic-sentence-arg2 asent)))
+    (when (and (consp formula) (fort-p (first formula)))
+      (let ((function (first formula)))
+        (if (simple-indexed-term-p function)
+            ;; the index iterator gives nothing for a function with a simple
+            ;; index (a new one): take its rules from the list
+            (dolist (assertion (simple-term-assertion-list function))
+              (when (and (rule-assertion? assertion)
+                         (member (assertion-direction assertion) (relevant-directions)))
+                (push assertion rules)))
+            (dolist (direction (relevant-directions))
+              (do-function-rule-index (rule function :direction direction)
+                (push rule rules))))))
+    (fast-delete-duplicates rules #'eq)))
+
+(defun forward-term-of-unit-expand-int (asent rule &optional boolean?)
+  (let ((examine-lits (forward-rule-literals
+                       rule :neg
+                       (lambda (lit)
+                         (and (eq #$termOfUnit (atomic-sentence-predicate lit))
+                              (unify-possible asent lit))))))
+    (if boolean? (sublisp-boolean examine-lits) examine-lits)))
+
+(defun forward-term-of-unit-rule-filter (asent rule)
+  (forward-term-of-unit-expand-int asent rule t))
+
+(defun forward-term-of-unit-expand (asent rule)
+  (dolist (examine-lit (forward-term-of-unit-expand-int asent rule))
+    (forward-module-callback asent :pos examine-lit :neg rule))
+  nil)
+
+;;; Tests that the modules for negated facts call. They had no body, and an
+;;; undefined one stopped every assertion of a false fact once propagation
+;;; from negations was on.
+
+(defun forward-unbound-pred-neg-required (asent)
+  (declare (ignore asent))
+  *unbound-rule-backchain-enabled*)
+
+(defun forward-eval-exclusive-neg (asent)
+  "As forward-eval-exclusive-pos: a negated literal of an evaluatable
+predicate is not a trigger for other modules."
+  (forward-eval-exclusive-pos asent))
+
+(defun forward-eval-expand-neg (asent rule)
+  (declare (ignore asent rule))
+  nil)
+
+(defun forward-eval-expand-pos (asent rule)
+  (declare (ignore asent rule))
+  nil)

@@ -73,7 +73,7 @@ and permission notice:
   (setf *kct-kb-loaded?* nil))
 
 (defparameter *forward-inference-enabled?* t)
-(defparameter *forward-propagate-from-negations* nil
+(defparameter *forward-propagate-from-negations* t ; [Clyc] was NIL; the server draws forward conclusions from an asserted negation (steps-test.sh fwdkinds)
   "[Cyc] Do we allow forward propagation from negated gafs.")
 (defparameter *forward-propagate-to-negations* nil
   "[Cyc] Do we allow conclusion of negated gafs in forward propagation.")
