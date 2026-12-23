@@ -120,7 +120,16 @@ and permission notice:
 (defun gather-all-genls (fn col &optional mt tv combine-fn)
   "[Cyc] Gather results of applying FN to every (all) genls of COL
    (FN must not effect the current sbhl space)"
-  (sbhl-gather-all-forward-true-nodes (get-sbhl-module #$genls) col fn mt tv combine-fn))
+  ;; [Clyc] the SBHL function this called (SBHL-GATHER-ALL-FORWARD-TRUE-NODES)
+  ;; has no body; the same is done over the list of genls. COMBINE-FN joins
+  ;; the results, by default with NCONC.
+  (let ((result nil))
+    (dolist (genl (all-genls col mt tv))
+      (let ((value (funcall fn genl)))
+        (setf result (if combine-fn
+                         (funcall combine-fn result value)
+                         (nconc result (if (listp value) (copy-list value) (list value)))))))
+    result))
 
 ;; (defun gather-all-specs (fn col &optional mt tv combine-fn) ...) -- commented declareFunction (2 3)
 ;; (defun any-all-genls (fn col &optional mt tv) ...) -- commented declareFunction (2 2)

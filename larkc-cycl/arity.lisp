@@ -60,9 +60,16 @@ and permission notice:
   "[Cyc] Return the arity for relation constant RELATION."
   (cond
     ((fort-p relation) (arity-lookup relation))
-    ((reifiable-nat? relation #'cyc-var? *anect-mt*) (missing-larkc 10320))
-    ((kappa-predicate-p relation) (missing-larkc 30572))
-    ((lambda-function-p relation) (missing-larkc 30574))))
+    ;; [Clyc] the three cases were stripped (10320, 30572, 30574). A
+    ;; relation given by a function term has the arity of its NART, when
+    ;; there is one; a #$Kappa or #$Lambda has as many places as variables.
+    ((reifiable-nat? relation #'cyc-var? *anect-mt*)
+     (let ((nart (ignore-errors (find-nart relation))))
+       (and nart (arity-lookup nart))))
+    ((kappa-predicate-p relation)
+     (and (consp (second relation)) (length (second relation))))
+    ((lambda-function-p relation)
+     (and (consp (second relation)) (length (second relation))))))
 
 ;; (defun arity-robust (relation) ...) -- commented declaration, no body
 ;; (defun initialize-all-arities () ...) -- commented declaration, no body

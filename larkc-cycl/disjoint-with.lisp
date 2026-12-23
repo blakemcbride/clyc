@@ -82,7 +82,19 @@ and permission notice:
       ;; missing-larkc 10979: likely nat-disjoint-with?, which handles disjointness
       ;; checking for NAUTs (non-atomic unreified terms) by reducing to their
       ;; result-type collections before checking sbhl disjointness.
-      (missing-larkc 10979)
+      ;; [Clyc] RECONSTRUCTED on that reading: an unreified collection term
+      ;; is disjoint with what one of its genls is disjoint with
+      (let ((c2-cols (if (first-order-naut? c2)
+                         (remove-if-not #'fort-p (ignore-errors (naut-all-genls c2)))
+                         (list c2))))
+        (and (some (lambda (genl)
+                     (and (fort-p genl)
+                          (some (lambda (other)
+                                  (sbhl-implied-disjoins-relation-p
+                                   (get-sbhl-module #$disjointWith) genl other mt tv))
+                                c2-cols)))
+                   (ignore-errors (naut-all-genls c1)))
+             t))
       (sbhl-implied-disjoins-relation-p (get-sbhl-module #$disjointWith) c1 c2 mt tv)))
 
 ;; (defun nat-disjoint-with? (c1 c2 &optional mt tv) ...) -- 2 required, 2 optional, no body

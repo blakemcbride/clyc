@@ -235,7 +235,12 @@ Return T if such an assertion exists, otherwise return NIL."
     answer))
 
 ;; TODO - referenced in kb-accessors
-(missing-function-implementation pred-arg-values-in-relevant-mts)
+;; [Clyc] RECONSTRUCTED after its siblings above (it was declared and
+;; referenced but had no body): PRED-ARG-VALUES in MT's view when MT is given.
+(defun pred-arg-values-in-relevant-mts (term pred arg &optional mt (term-psn 1) (arg-psn 2) (gather-psn 3) (truth :true))
+  "If MT is NIL, behaves like PRED-ARG-VALUES. Otherwise, looks in all genlMts of MT."
+  (possibly-in-mt (mt)
+    (pred-arg-values term pred arg term-psn arg-psn gather-psn truth)))
 
 (defun pred-value-tuples (term pred index-arg gather-args &optional (truth :true))
   "[Cyc] Find all gaf assertions such that:

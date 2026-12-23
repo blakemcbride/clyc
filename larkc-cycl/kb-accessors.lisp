@@ -78,6 +78,18 @@ and permission notice:
   (and (consp term)
        (eql #$FunctionToArg (nat-functor term))))
 
+;; [Clyc] RECONSTRUCTED from the documentation of the variables it reads
+;; (control-vars.lisp): *MAPPING-FN* is applied with ARG in the place
+;; *MAPPING-FN-ARG* names and the other *MAPPING-FN-ARGn* defaults around it.
+;; Named in META-RESULT-ISA and never defined, so RESULT-ISA of a term whose
+;; function denotes functions failed.
+(defun mapping-funcall-arg (arg)
+  (let ((args (list *mapping-fn-arg1* *mapping-fn-arg2* *mapping-fn-arg3*
+                    *mapping-fn-arg4* *mapping-fn-arg5* *mapping-fn-arg6*)))
+    (setf (nth (1- *mapping-fn-arg*) args) arg)
+    (apply *mapping-fn*
+           (loop for a in args until (eq a *unprovided*) collect a))))
+
 (defun meta-result-isa (meta-functor &optional mt)
   "[Cyc] META-FUNCTOR is the functor of a function-denoting function; return the resultIsa collections inherited to instances of the resultIsa of META-FUNCTOR."
   (cond
@@ -339,7 +351,11 @@ and permission notice:
 (defun argn-isa-int (relation argnum mt)
   (cond
     ((fort-p relation) (argn-isa-int-2 relation argnum mt))
-    ((reifiable-nat? relation #'cyc-var? mt) (missing-larkc 10348))))
+    ;; [Clyc] was (missing-larkc 10348): a relation given by a function
+    ;; term has the constraints of its NART, when there is one
+    ((reifiable-nat? relation #'cyc-var? mt)
+     (let ((nart (ignore-errors (find-nart relation))))
+       (and nart (argn-isa-int-2 nart argnum mt))))))
 
 (defun argn-isa-int-2 (relation argnum mt)
   (let ((result nil))
