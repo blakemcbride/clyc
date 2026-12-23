@@ -153,6 +153,13 @@ What works, each checked against the server:
   `#$termFormulas` the terms of a formula, `#$assertedTermSetSentences` the
   stored sentences that mention every term of a set, and
   `#$exactlyAssertedSentence` whether a sentence is stored as it stands.
+- A predicate that holds the value of an evaluatable function in its last
+  argument, when the other arguments are given: `(#$timeElapsed (#$YearFn 2002)
+  (#$YearFn 2005) ?X)` gives `(#$YearsDuration 3)`, and likewise
+  `#$nthInList`, `#$lengthOfList`, `#$ratioOfTo`, `#$mathematicalDifference`,
+  `#$minQuantValue`, `#$dateAtDurationAfter`, `#$dayOfWeekAfterDate`,
+  `#$secondsSince1970ToDate` and the other predicates the KB pairs with a
+  function by `#$functionCorrespondingPredicate-Canonical`.
 - Sentence-valued predicates: `#$ist` with the microtheory given or open,
   `#$knownSentence`, `#$unknownSentence`, `#$trueSentence`,
   `#$assertedSentence`, `#$consistent`. The sentence may be atomic or built
@@ -640,7 +647,7 @@ answers differ from `NAME-server.txt`.
 | `mtrules` | 102 `(#$ist MT ...)` questions in 62 microtheories, with one rule step | 97 |
 | `negjoins` | 120 joins of a literal with `#$unknownSentence`, `#$not` or `#$different` of a second one | 117 |
 | `exjoins` | 120 joins with `#$thereExists` inside or around the conjunction | 115 |
-| `metapreds` | 125 questions about assertions as objects and other predicates answered by code (`#$assertionMt`, `#$assertionArguments`, `#$deductionSupports`, `#$denotes`, `#$exactlyAssertedSentence`, `#$equalSymbols` and others) | 121 |
+| `metapreds` | 198 questions about assertions as objects and other predicates answered by code (`#$assertionMt`, `#$assertionArguments`, `#$deductionSupports`, `#$denotes`, `#$exactlyAssertedSentence`, `#$equalSymbols` and others) | 194 |
 | `evalpreds` | 30 questions for evaluatable predicates no other set asks (`#$mtVisible`, `#$differentSymbols`, `#$stringPrecedes`, `#$quantitySubsumes` and others) | 29 |
 | `quoted` | 22 questions about `#$quotedIsa` and lookups by predicate alone | 22 |
 

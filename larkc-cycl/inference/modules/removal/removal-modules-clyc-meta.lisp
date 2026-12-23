@@ -1170,3 +1170,60 @@ sentences that have every one of the terms as an argument"
              when (every (lambda (term) (formula-mentions-term? formula term)) terms)
                collect (list (formula-arg asent 1) formula))
        :test #'equal))))
+
+;;; [Clyc] NEW: a predicate whose last argument is the value of an evaluatable
+;;; function of the others, as declared by
+;;; (#$functionCorrespondingPredicate-Canonical #$TimeElapsedFn #$timeElapsed 3).
+;;; The server answers such a literal by evaluating the function when the
+;;; other arguments are given, and only when the value place is the last one:
+;;; (#$mathematicalDifference 7 3 ?X) gives 4, (#$commonResidue 7 ?X 3), whose
+;;; value place is the second of three, gives nothing.
+
+(defun function-for-value-predicate (asent)
+  (let ((pred (atomic-sentence-predicate asent))
+        (arity (length (atomic-sentence-args asent))))
+    (when (fort-p pred)
+      (let ((*mt* #$EverythingPSC)
+            (*relevant-mt-function* #'relevant-mt-is-everything))
+        (dolist (assertion (ignore-errors
+                            (gather-gaf-arg-index pred 2 #$functionCorrespondingPredicate-Canonical)))
+          (let ((formula (gaf-formula assertion)))
+            (when (and (= 4 (length formula))
+                       (eql (fourth formula) arity)
+                       (fort-p (second formula))
+                       ;; the server gives nothing for #$monthOfDate,
+                       ;; #$hourNumberOfDate (which the KB pairs with the
+                       ;; month function too), #$dayNumberOfDate and
+                       ;; #$quotedFormulaArity
+                       (not (member (second formula)
+                                    (list #$MonthTypeNamedInDateFn #$DayNumberInDateFn
+                                          #$QuotedFormulaArityFn)))
+                       (ignore-errors (evaluatable-function-p (second formula))))
+              (return (second formula)))))))))
+
+(defun removal-function-value-required (asent &optional sense)
+  (declare (ignore sense))
+  (and (fully-bound-p (butlast (atomic-sentence-args asent)))
+       (function-for-value-predicate asent)
+       t))
+
+(defun removal-function-value-expand (asent &optional sense)
+  (declare (ignore sense))
+  (let ((function (function-for-value-predicate asent))
+        (inputs (butlast (formula-args asent))))
+    (when function
+      (multiple-value-bind (value valid?) (ignore-errors (cyc-evaluate (cons function inputs)))
+        (when valid?
+          (removal-add-tuples asent (list (append inputs (list value))))))))
+  nil)
+
+(toplevel
+  (inference-removal-module :removal-function-value
+    (list :sense :pos
+          :required-pattern '(:fort . :anything)
+          :required 'removal-function-value-required
+          :cost-expression '*clyc-core-module-cost*
+          :expand 'removal-function-value-expand
+          :documentation "(<predicate> <argument> ... <value>), for a predicate declared to
+correspond to an evaluatable function"
+          :example "(#$timeElapsed (#$YearFn 2002) (#$YearFn 2005) ?X)")))

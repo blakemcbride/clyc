@@ -237,6 +237,11 @@ extent, or for #$isa the collection, is completely known, and the sentence is no
   (declare (ignore sense))
   (let ((predicate (atomic-sentence-predicate asent)))
     (and (fort-p predicate)
+         ;; [Clyc] not a literal that is the value of an evaluatable
+         ;; function: #$ratioOfTo is #$backchainRequired, and the server
+         ;; still answers (#$ratioOfTo 6 3 ?X) without a rule step
+         (not (and (fboundp 'removal-function-value-required)
+                   (funcall 'removal-function-value-required asent)))
          (or (ignore-errors (backchain-required? predicate nil))
              (and (eq predicate #$isa)
                   (fort-p (atomic-sentence-arg2 asent))
