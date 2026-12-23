@@ -1119,3 +1119,48 @@ list of its parts, here always the one part (STRING OBJECT NIL NIL NIL 0);
 the server puts links of its own browser in the fourth and fifth places."
   (let ((phrase (generate-phrase object)))
     (list phrase (list (list phrase object nil nil nil 0)) nil nil)))
+
+;;; [Clyc] NEW, from the server's answers (api5 and api6 forms): three of the
+;;; API names that had no definition.
+
+(defun all-relation-constraint-sentences (relation &optional mt)
+  "The sentences that state RELATION's arity and argument types: (#$arity R n),
+then (#$argIsa R i C) and (#$argGenl R i C) for each place; for a relation
+with no fixed arity (#$arityMin R n) and (#$argsIsa R C). NIL for a term that
+is not a relation."
+  (when (and (fort-p relation) (ignore-errors (relation-p relation)))
+    (let ((arity (ignore-errors (arity relation)))
+          (sentences nil))
+      (cond ((integerp arity)
+             (push (list #$arity relation arity) sentences)
+             (loop for i from 1 to arity
+                   ;; a place with no constraint in view is given as #$Thing
+                   do (dolist (col (or (ignore-errors (argn-isa relation i mt)) (list #$Thing)))
+                        (push (list #$argIsa relation i col) sentences))
+                      (dolist (col (ignore-errors (argn-genl relation i mt)))
+                        (push (list #$argGenl relation i col) sentences))))
+            (t
+             (let ((min (ignore-errors (arity-min relation)))
+                   (max (ignore-errors (arity-max relation))))
+               (when (integerp min) (push (list #$arityMin relation min) sentences))
+               (when (integerp max) (push (list #$arityMax relation max) sentences))
+               (dolist (col (ignore-errors (pred-values-in-relevant-mts relation #$argsIsa mt)))
+                 (push (list #$argsIsa relation col) sentences))
+               (dolist (col (ignore-errors (pred-values-in-relevant-mts relation #$argsGenl mt)))
+                 (push (list #$argsGenl relation col) sentences)))))
+      (nreverse sentences))))
+
+(defun pph-precision-p (object)
+  "Whether OBJECT is a paraphrase precision: NIL or T."
+  (and (member object '(nil t)) t))
+
+(defmacro progress-cdotimes ((var count &optional message) &body body)
+  "CDOTIMES with a progress message, which is not shown here."
+  (declare (ignore message))
+  `(dotimes (,var ,count) ,@body))
+
+(toplevel
+  (register-cyc-api-function 'all-relation-constraint-sentences '(relation &optional mt)
+                             "The sentences that state RELATION's arity and argument types."
+                             nil '((list listp)))
+  (register-cyc-api-function 'pph-precision-p '(object) "Whether OBJECT is a paraphrase precision." nil '(booleanp)))
