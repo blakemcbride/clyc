@@ -528,10 +528,13 @@ cyc.converseList("(new-cyc-query '(#$isa ?X #$GasGiant) #$EverythingPSC)");
 cyc.isa(cyc.getKnownConstantByName("Dog"), cyc.getKnownConstantByName("Collection"));
 ```
 
-`tools/tests/java-api-test.sh` runs twelve such calls (queries, a NART, create,
-assert, kill, an error) and prints the same results against Clyc as against
-the OpenCyc server. Constants, NARTs, assertions and variables are sent in the
-form that server sends them.
+`tools/tests/java-api-test.sh` runs fifteen such calls (queries, a NART, create,
+assert, kill, an error, text beyond ASCII) and prints the same results against
+Clyc as against the OpenCyc server for the twelve that were asked there.
+Constants, NARTs, assertions and variables are sent in the form that server
+sends them. Strings and characters beyond 7-bit ASCII travel as UTF-8 in both
+directions, on both servers and in the browser, and the journal file is UTF-8
+whatever the locale.
 
 Requests are read in package `CLYC`. Besides Lisp, the SubL forms `clet`,
 `csetq`, `cdolist`, `pif`, `pwhen`, `cand`, `cor` and a few more are defined.

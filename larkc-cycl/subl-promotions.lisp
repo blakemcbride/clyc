@@ -72,7 +72,10 @@ and permission notice:
 
 (defun ensure-physical-pathname (pathname)
   "[Cyc] Convert PATHNAME to a physical pathname (performing any logical pathname translations)"
-  (truename pathname))
+  ;; [Clyc] was TRUENAME, which fails for a path that does not exist yet (the
+  ;; one caller is about to create it) and returns a pathname where the
+  ;; caller wants a string.
+  (namestring (translate-logical-pathname pathname)))
 
 (defun* member? (item list &optional (test #'eql) (key #'identity)) (:inline t)
   (member item list :test test :key key))

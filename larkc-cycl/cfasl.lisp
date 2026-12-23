@@ -527,11 +527,40 @@ and permission notice:
   (cfasl-output-string object stream))
 
 (defun cfasl-output-string (string stream)
-  (cfasl-raw-write-byte *cfasl-opcode-string* stream)
-  (cfasl-output-integer (length string) stream)
-  (map nil (lambda (char)
-             (cfasl-raw-write-byte (char-code char) stream))
-       string))
+  ;; [Clyc] A string with a character beyond 7-bit ASCII goes out as a
+  ;; unicode string (opcode 53: a byte count, then UTF-8), as the OpenCyc
+  ;; Java client writes and reads it. Before, such a character was written
+  ;; as one byte, which failed above code 255.
+  (if (every (lambda (char) (< (char-code char) 128)) string)
+      (progn
+        (cfasl-raw-write-byte *cfasl-opcode-string* stream)
+        (cfasl-output-integer (length string) stream)
+        (map nil (lambda (char)
+                   (cfasl-raw-write-byte (char-code char) stream))
+             string))
+      (let ((octets (sb-ext:string-to-octets string :external-format :utf-8)))
+        (cfasl-raw-write-byte 53 stream)
+        (cfasl-output-integer (length octets) stream)
+        (map nil (lambda (octet) (cfasl-raw-write-byte octet stream)) octets))))
+
+;; [Clyc] The readers for unicode characters and strings. They were in
+;; unicode-strings.lisp, which is not loaded, so a client that sent a string
+;; with an accented letter got an unknown-opcode error.
+(defun cfasl-input-utf8-octets (stream)
+  (let* ((n (cfasl-input-object stream))
+         (v (make-array n :element-type '(unsigned-byte 8))))
+    (dotimes (i n)
+      (setf (aref v i) (cfasl-raw-read-byte stream)))
+    (sb-ext:octets-to-string v :external-format :utf-8)))
+
+(defun cfasl-input-unicode-char (stream)
+  (char (cfasl-input-utf8-octets stream) 0))
+
+(defun cfasl-input-unicode-string (stream)
+  (cfasl-input-utf8-octets stream))
+
+(declare-cfasl-opcode *cfasl-opcode-unicode-char* 52 'cfasl-input-unicode-char)
+(declare-cfasl-opcode *cfasl-opcode-unicode-string* 53 'cfasl-input-unicode-string)
 
 (defparameter *cfasl-input-string-resource* nil
   "[Cyc] If non-NIL, a string that is destructively re-used when loading a string of the same length.")
@@ -557,8 +586,16 @@ and permission notice:
 
 
 (defmethod cfasl-output-object ((object character) stream)
-  ;; TODO
-  (missing-larkc 30982))
+  ;; [Clyc] stripped (30982). Opcode 16 and one byte, as the Java client
+  ;; writes a character; beyond 7-bit ASCII, a unicode character (52).
+  (if (< (char-code object) 128)
+      (progn
+        (cfasl-raw-write-byte *cfasl-opcode-character* stream)
+        (cfasl-raw-write-byte (char-code object) stream))
+      (let ((octets (sb-ext:string-to-octets (string object) :external-format :utf-8)))
+        (cfasl-raw-write-byte 52 stream)
+        (cfasl-output-integer (length octets) stream)
+        (map nil (lambda (octet) (cfasl-raw-write-byte octet stream)) octets))))
 
 (declare-cfasl-opcode *cfasl-opcode-hashtable* 18 'cfasl-input-hashtable)
 

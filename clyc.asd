@@ -572,6 +572,8 @@ and permission notice:
                                      (:file "api-functions2-clyc")
                                      (:file "api-functions3-clyc")
                                      (:file "api-functions4-clyc")
+                                     ;; [Clyc] new file: the last functions called but never defined
+                                     (:file "undefined-functions-clyc")
                                      (:file "kb-export")
                                      ;; [Clyc] new file: English for terms and sentences
                                      (:file "paraphrase")

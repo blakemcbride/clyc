@@ -81,7 +81,7 @@
   "The number of forms in the journal FILE; 0 when there is none."
   (let ((count 0)
         (*package* (find-package :clyc)))
-    (with-open-file (stream file :direction :input :if-does-not-exist nil)
+    (with-open-file (stream file :direction :input :if-does-not-exist nil :external-format :utf-8)
       (when stream
         (loop for form = (read stream nil :eof)
               until (eq form :eof)

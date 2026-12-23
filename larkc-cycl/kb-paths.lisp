@@ -142,9 +142,8 @@ and permission notice:
   (cond
     ((constant-p fort) (constant-name fort))
     ((nart-p fort)
-     ;; Likely returns a string representation of the NART -- evidence:
-     ;; parallel to constant-name for constants.
-     (missing-larkc 7493))
+     ;; [Clyc] stripped (7493): the NART's formula, printed.
+     (fort-print-name fort))
     (t nil)))
 
 ;; Commented-out declareFunction stubs -- all bodies were stripped.

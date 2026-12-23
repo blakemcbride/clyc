@@ -53,7 +53,9 @@
   (setf *kb-journal-file* (pathname file))
   (with-open-file (stream *kb-journal-file* :direction :output
                                              :if-exists :append
-                                             :if-does-not-exist :create)
+                                             :if-does-not-exist :create
+                                             ;; [Clyc] always UTF-8, whatever the locale
+                                             :external-format :utf-8)
     (declare (ignorable stream)))
   *kb-journal-file*)
 
@@ -72,7 +74,9 @@
              (not *kb-journal-replaying?*))
     (with-open-file (stream *kb-journal-file* :direction :output
                                                :if-exists :append
-                                               :if-does-not-exist :create)
+                                               :if-does-not-exist :create
+                                             ;; [Clyc] always UTF-8, whatever the locale
+                                             :external-format :utf-8)
       (let ((*package* (find-package :clyc))
             (*print-readably* nil)
             (*print-circle* nil)
@@ -106,7 +110,8 @@ Returns the number applied and the number that failed."
         (seen 0)
         (*kb-journal-replaying?* t)
         (*package* (find-package :clyc)))
-    (with-open-file (stream file :direction :input :if-does-not-exist nil)
+    (with-open-file (stream file :direction :input :if-does-not-exist nil
+                                 :external-format :utf-8)
       (when stream
         (loop for form = (read stream nil :eof)
               until (eq form :eof)
