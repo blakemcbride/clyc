@@ -958,6 +958,12 @@ that were set aside as well and starts from the other literal.
 
 ## What is not done
 
+Which inference modules have their code is listed in
+[`hl-module-status.md`](hl-module-status.md), generated from the running
+system with `(write-hl-module-reference "docs/hl-module-status.md")`: 237 of
+the 392 registered modules name only functions that exist. The others are
+passed over by the planner.
+
 - There is no writer for KB dumps in the OpenCyc binary format. State is
   kept as a world and a journal, and `export-kb-text` writes the KB as text.
 - LarKC did not ship about 45 of the files that hold lookup modules. Clyc has
