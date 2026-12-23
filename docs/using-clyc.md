@@ -635,7 +635,7 @@ answers differ from `NAME-server.txt`.
 | `mtrules` | 102 `(#$ist MT ...)` questions in 62 microtheories, with one rule step | 97 |
 | `negjoins` | 120 joins of a literal with `#$unknownSentence`, `#$not` or `#$different` of a second one | 117 |
 | `exjoins` | 120 joins with `#$thereExists` inside or around the conjunction | 115 |
-| `metapreds` | 69 questions about assertions as objects (`#$assertionMt`, `#$assertionArguments`, `#$deductionSupports`, `#$denotes` and others) | 65 |
+| `metapreds` | 91 questions about assertions as objects and other predicates answered by code (`#$assertionMt`, `#$assertionArguments`, `#$deductionSupports`, `#$denotes`, `#$exactlyAssertedSentence`, `#$equalSymbols` and others) | 87 |
 | `evalpreds` | 30 questions for evaluatable predicates no other set asks (`#$mtVisible`, `#$differentSymbols`, `#$stringPrecedes`, `#$quantitySubsumes` and others) | 29 |
 | `quoted` | 22 questions about `#$quotedIsa` and lookups by predicate alone | 22 |
 

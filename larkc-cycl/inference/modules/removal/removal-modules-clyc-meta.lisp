@@ -998,3 +998,59 @@ sentences a deduction rests on"
           :expand 'removal-not-mt-visible-expand
           :documentation "(#$not (#$mtVisible <microtheory>))"
           :example "(#$not (#$mtVisible #$BiologyMt)), asked in #$BaseKB")))
+
+;;; [Clyc] NEW, from the server's answers: four more predicates that have no
+;;; stored facts and whose modules LarKC did not ship.
+
+(define-tuple-removal-module :removal-equal-strings-case-insensitive
+    #$equalStrings-CaseInsensitive (:fully-bound :fully-bound)
+  "(#$equalStrings-CaseInsensitive <string> <string>)"
+  "(#$equalStrings-CaseInsensitive \"Dog\" \"dog\")"
+  (asent)
+  (let ((a (formula-arg asent 1)) (b (formula-arg asent 2)))
+    (when (and (stringp a) (stringp b) (string-equal a b))
+      (list (list a b)))))
+
+(define-tuple-removal-module :removal-equal-symbols #$equalSymbols (:anything :anything)
+  "(#$equalSymbols <term> <term>): the same term; one side may be open"
+  "(#$equalSymbols #$Dog ?X)"
+  (asent)
+  (let ((a (formula-arg asent 1)) (b (formula-arg asent 2)))
+    (cond ((fully-bound-p a) (list (list a a)))
+          ((fully-bound-p b) (list (list b b))))))
+
+(defun stored-gaf-formulas-matching (sentence)
+  "The formulas of the stored GAFs, in any microtheory, that unify with the
+atomic SENTENCE, which needs a fort among its arguments or as its predicate."
+  (when (el-formula-p sentence)
+    (let* ((pred (formula-arg0 sentence))
+           (argnum (position-if #'fort-p (formula-args sentence)))
+           (*mt* #$EverythingPSC)
+           (*relevant-mt-function* #'relevant-mt-is-everything)
+           (candidates (cond (argnum
+                              (ignore-errors
+                               (gather-gaf-arg-index (formula-arg sentence (1+ argnum)) (1+ argnum)
+                                                     (and (fort-p pred) pred))))
+                             ((fort-p pred) (ignore-errors (gather-predicate-extent-index pred))))))
+      (remove-duplicates
+       (loop for assertion in candidates
+             when (and (gaf-assertion? assertion)
+                       (term-unify sentence (gaf-formula assertion) t t))
+               collect (gaf-formula assertion))
+       :test #'equal))))
+
+;; Both hold of a sentence that is stored as it stands, asserted or deduced
+;; ((#$strongestAssertedSentence (#$genls #$Dog ?X)) includes #$CanisGenus,
+;; which rests on a deduction), and not of one that merely follows
+;; ((#$genls #$Dog #$Animal)).
+(define-tuple-removal-module :removal-exactly-asserted-sentence #$exactlyAssertedSentence (:anything)
+  "(#$exactlyAssertedSentence <atomic sentence>): stored as it stands"
+  "(#$exactlyAssertedSentence (#$isa #$Dog ?X))"
+  (asent)
+  (mapcar #'list (stored-gaf-formulas-matching (removal-formula-arg asent 1))))
+
+(define-tuple-removal-module :removal-strongest-asserted-sentence #$strongestAssertedSentence (:anything)
+  "(#$strongestAssertedSentence <atomic sentence>): stored as it stands"
+  "(#$strongestAssertedSentence (#$genls #$Dog ?X))"
+  (asent)
+  (mapcar #'list (stored-gaf-formulas-matching (removal-formula-arg asent 1))))
