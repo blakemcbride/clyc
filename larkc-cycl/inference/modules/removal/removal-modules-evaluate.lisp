@@ -68,5 +68,27 @@ and permission notice:
           :documentation "(#$evaluate <anything> <fully-bound>)"
           :example "(#$evaluate ?SUM (#$PlusFn 1 2))")))
 
+;; [Clyc] (#$not (#$evaluate 3 (#$PlusFn 1 1))): true when the expression
+;; has a value and it is another one, as on the server (steps-test.sh metafam).
+(defun removal-evaluate-neg-expand (asent &optional sense)
+  (declare (ignore sense))
+  (multiple-value-bind (answer valid? contextualized?)
+      (cyc-evaluate (atomic-sentence-arg2 asent))
+    (when (and valid?
+               (not (term-unify (atomic-sentence-arg1 asent) answer t t)))
+      (removal-add-node (make-eval-support (make-negation asent) contextualized?))))
+  nil)
+
+(toplevel
+  (inference-removal-module :removal-evaluate-neg
+    (list :sense :neg
+          :predicate #$evaluate
+          :required-pattern (list #$evaluate :fully-bound :fully-bound)
+          :cost-expression '*default-evaluate-cost*
+          :completeness :complete
+          :expand 'removal-evaluate-neg-expand
+          :documentation "(#$not (#$evaluate <fully-bound> <fully-bound>))"
+          :example "(#$not (#$evaluate 3 (#$PlusFn 1 1)))")))
+
 (toplevel
   (register-solely-specific-removal-module-predicate #$evaluate))

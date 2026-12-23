@@ -93,5 +93,24 @@ and permission notice:
           :documentation "(#$integerBetween <integer> <not fully-bound> <integer>)"
           :example "(#$integerBetween 1 ?N 3)")))
 
+;; The negation, for three integers of which the middle one is outside.
+(defun removal-integer-between-neg-expand (asent &optional sense)
+  (declare (ignore sense))
+  (destructuring-bind (low n high) (formula-args asent)
+    (when (and (integerp low) (integerp n) (integerp high) (not (<= low n high)))
+      (removal-add-node (make-eval-support (make-negation asent)))))
+  nil)
+
+(toplevel
+  (inference-removal-module :removal-integer-between-neg
+    (list :sense :neg
+          :predicate #$integerBetween
+          :required-pattern (list #$integerBetween :fully-bound :fully-bound :fully-bound)
+          :cost-expression '*hl-module-check-cost*
+          :completeness :complete
+          :expand 'removal-integer-between-neg-expand
+          :documentation "(#$not (#$integerBetween <integer> <integer> <integer>))"
+          :example "(#$not (#$integerBetween 1 5 3))")))
+
 (toplevel
   (register-solely-specific-removal-module-predicate #$integerBetween))

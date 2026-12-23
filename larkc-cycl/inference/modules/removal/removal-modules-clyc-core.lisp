@@ -179,11 +179,26 @@
 
 (defun removal-completely-decidable-neg-gaf (asent)
   "A gaf that says ASENT's truth can be decided by looking, or NIL."
-  (let ((mt (inference-relevant-mt)))
-    (or (ignore-errors (inference-completely-asserted-asent-gaf asent mt))
-        (ignore-errors (inference-completely-decidable-asent-gaf asent mt))
-        (let ((gafs (ignore-errors (inference-completely-enumerable-asent-gaf asent mt))))
-          (if (listp gafs) (first gafs) gafs)))))
+  (let* ((mt (inference-relevant-mt))
+         (gafs (append (ignore-errors (inference-completely-asserted-asent-gafs asent mt))
+                       (ignore-errors (inference-completely-decidable-asent-gafs asent mt))
+                       (ignore-errors (inference-completely-enumerable-asent-gafs asent mt)))))
+    ;; [Clyc] #$completeExtentDecidable and the per-argument declarations
+    ;; count for an ordinary predicate only: the KB has
+    ;; (#$completeExtentDecidable #$conceptuallyRelated) and
+    ;; (#$completeExtentEnumerableForArg ... 1) for it, #$isa and
+    ;; #$termOfUnit, and the server denies nothing on their account
+    ;; (answers-test.sh negs). Until the stripped calls behind these
+    ;; declarations were filled in they had no effect here at all.
+    (find-if (lambda (gaf)
+               (and (assertion-p gaf)
+                    (not (and (hl-predicate-p (atomic-sentence-predicate asent))
+                              (member (gaf-predicate gaf)
+                                      (list #$completeExtentDecidable
+                                            #$completeExtentEnumerableForArg
+                                            #$completeExtentEnumerableForValueInArg
+                                            #$completeExtentDecidableForValueInArg))))))
+             gafs)))
 
 ;; Not for a literal with a sentence among its arguments: #$knownSentence is
 ;; #$completeExtentDecidable in the KB, yet the server does not answer

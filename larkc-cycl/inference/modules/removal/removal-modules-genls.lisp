@@ -173,7 +173,20 @@ and permission notice:
                (collection? spec) (collection? genl)
                (not (equal spec genl))
                (not (genl? spec genl)))
-      (cond ((genl? genl spec)
+      (cond ((and (genl? genl spec)
+                  ;; [Clyc] and something below SPEC is known to be outside
+                  ;; GENL: with only (#$genls B A) for two new collections
+                  ;; the server does not say (#$not (#$genls A B)); it does
+                  ;; once A has another spec that is disjoint with B
+                  ;; (steps-test.sh negfam)
+                  (or (some (lambda (outside) (and (fort-p outside) (genl? outside spec)))
+                            (ignore-errors (all-disjoint-collections genl)))
+                      ;; (fitted: answers-test.sh notgenls, 60 pairs)
+                      (and (<= (or (ignore-errors (spec-cardinality spec)) 0) 20000)
+                           (some (lambda (below)
+                                   (and (not (eq below genl))
+                                        (ignore-errors (disjoint-with? below genl))))
+                                 (ignore-errors (all-specs spec))))))
              (removal-add-node (make-hl-support :genls (list #$genls genl spec))))
             ((ignore-errors (disjoint-with? spec genl))
              (removal-add-node (make-hl-support :disjointwith (list #$disjointWith spec genl))))

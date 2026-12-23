@@ -66,14 +66,49 @@ and permission notice:
 ;; (#$not (#$genlPreds A B)) is true when B is a proper spec-pred of A
 ;; ((#$genlPreds #$linked #$acquaintedWith)) and not otherwise
 ;; ((#$genlPreds #$isa #$acquaintedWith), (#$genlPreds #$linked #$linked)).
+;; [Clyc] Whether some spec-pred of UPPER is a negation predicate of LOWER or
+;; below one.
+(defun not-genlpreds-evidence? (upper lower)
+  (let ((negations (remove-if-not #'fort-p
+                                  (and (fboundp 'inherited-negation-preds)
+                                       (ignore-errors (funcall 'inherited-negation-preds lower))))))
+    (or (and negations
+             (some (lambda (below)
+                     (some (lambda (negation) (genl-predicate? below negation)) negations))
+                   (ignore-errors (all-spec-predicates upper))))
+        ;; or a spec-inverse of UPPER cannot hold the same way round as
+        ;; LOWER: LOWER or a genl-pred of it is asymmetric and is itself an
+        ;; inverse below UPPER (#$participatingProvider under the symmetric
+        ;; #$affiliatedWith)
+        (let ((inverses (ignore-errors (all-spec-inverses upper))))
+          (and inverses
+               (some (lambda (above)
+                       (and (fort-p above)
+                            (ignore-errors (asymmetric-binary-predicate-p above))
+                            (member above inverses)))
+                     (adjoin lower (ignore-errors (all-genl-predicates lower)))))))))
+
 (defun removal-not-genlpreds-check-expand (asent &optional sense)
   (declare (ignore sense))
   (let ((spec (atomic-sentence-arg1 asent))
         (genl (atomic-sentence-arg2 asent)))
     (when (and (not (equal spec genl))
                (genl-predicate? genl spec)
-               (not (genl-predicate? spec genl)))
-      (removal-add-node (make-hl-support :genlpreds (list #$genlPreds genl spec)))))
+               (not (genl-predicate? spec genl))
+               ;; [Clyc] and something below SPEC excludes GENL, as for
+               ;; #$genls: of 60 sampled pairs with only the link the
+               ;; server affirms 12 (answers-test.sh notgenlpreds)
+               (not-genlpreds-evidence? spec genl))
+      (removal-add-node (make-hl-support :genlpreds (list #$genlPreds genl spec))))
+    ;; [Clyc] or the two exclude each other: GENL is a negation predicate of
+    ;; SPEC or of something above it (steps-test.sh negfam)
+    (when (and (fort-p spec) (fort-p genl)
+               (not (equal spec genl))
+               (not (genl-predicate? spec genl))
+               (fboundp 'inherited-negation-preds)
+               (some (lambda (negation) (and (fort-p negation) (genl-predicate? genl negation)))
+                     (ignore-errors (funcall 'inherited-negation-preds spec))))
+      (removal-add-node (make-hl-support :opaque (make-negation asent)))))
   nil)
 
 ;; [Clyc] NEW: the same for #$genlInverse, which the server answers alike:

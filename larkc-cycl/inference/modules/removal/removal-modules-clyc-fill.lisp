@@ -172,9 +172,11 @@ predicate is a variable; looked up through its first indexed argument."
   "(#$not (#$elementOf TERM COL)) when (#$isa TERM COL) has no answer: the
 server says this of #$PlanetMars and #$GasGiant, which are not disjoint."
   (declare (ignore sense))
+  ;; [Clyc] as (#$not (#$isa TERM COL)): not merely for want of an answer
+  ;; (steps-test.sh metafam; #$GasGiant is completely enumerable)
   (let ((sentence (list #$isa (atomic-sentence-arg1 asent) (atomic-sentence-arg2 asent))))
     (when (and (fully-bound-p sentence)
-               (null (removal-recursive-ask sentence *mt*)))
+               (removal-recursive-ask-compound (list #$not sentence) *mt*))
       (removal-add-node (make-hl-support :opaque (list #$not asent)))))
   nil)
 
@@ -583,3 +585,111 @@ term in it."
                      (ignore-errors (genl? (second spec) (second genl))))
             (removal-add-node (make-hl-support :opaque asent)))))))
   nil)
+
+;;; ---------------------------------------------------------------------
+;;; Third batch (steps-test.sh negfam).
+
+;;; (#$not (SPEC a b)) from a stored (#$not (GENL a b)), and from a stored
+;;; (#$not (GENL-INVERSE b a)).
+
+(defun genlpreds-neg-lookup (asent)
+  (let ((pred (atomic-sentence-predicate asent))
+        (args (atomic-sentence-args asent))
+        (result nil))
+    (when (fort-p pred)
+      (dolist (genl (ignore-errors (all-genl-predicates pred)))
+        (unless (eq genl pred)
+          (dolist (pair (gaf-lookup-unify (cons genl args) :neg))
+            (push pair result))))
+      (when (= 2 (length args))
+        (dolist (genl (ignore-errors (all-genl-inverses pred)))
+          (dolist (pair (gaf-lookup-unify (list genl (second args) (first args)) :neg))
+            (push pair result)))))
+    (nreverse result)))
+
+(defun genlpreds-neg-lookup-iterator (asent)
+  (let ((result (genlpreds-neg-lookup asent)))
+    (when result
+      (new-list-iterator result))))
+
+(defun genlpreds-neg-lookup-cost (asent)
+  (if (fully-bound-p asent)
+      *typical-hl-module-check-cost*
+      (max 1 (length (genlpreds-neg-lookup asent)))))
+
+(defun removal-genlpreds-lookup-neg-completeness (asent)
+  (removal-lookup-neg-completeness asent))
+(defun removal-genlpreds-lookup-neg-cost (asent &optional sense)
+  (declare (ignore sense))
+  (genlpreds-neg-lookup-cost asent))
+(defun removal-genlpreds-lookup-neg-iterator (asent)
+  (genlpreds-neg-lookup-iterator asent))
+
+(defun removal-genlpreds-pred-index-neg-completeness (asent)
+  (removal-lookup-neg-completeness asent))
+(defun removal-genlpreds-pred-index-neg-cost (asent &optional sense)
+  (declare (ignore sense))
+  (genlpreds-neg-lookup-cost asent))
+(defun removal-genlpreds-pred-index-neg-iterator (asent)
+  (genlpreds-neg-lookup-iterator asent))
+
+;; the inverse links are covered by the functions above
+(defun removal-genlinverse-lookup-neg-completeness (asent)
+  (removal-lookup-neg-completeness asent))
+(defun removal-genlinverse-lookup-neg-cost (asent &optional sense)
+  (declare (ignore asent sense))
+  *typical-hl-module-check-cost*)
+(defun removal-genlinverse-lookup-neg-iterator (asent)
+  (declare (ignore asent))
+  nil)
+(defun removal-genlinverse-pred-index-neg-completeness (asent)
+  (removal-lookup-neg-completeness asent))
+(defun removal-genlinverse-pred-index-neg-cost (asent &optional sense)
+  (declare (ignore asent sense))
+  *typical-hl-module-check-cost*)
+(defun removal-genlinverse-pred-index-neg-iterator (asent)
+  (declare (ignore asent))
+  nil)
+
+;;; (#$not (P a b)) when an argument cannot be of the type P requires there:
+;;; the server says so of a term in a collection disjoint with the
+;;; argument type. NEW module.
+
+(defun removal-ill-typed-neg-argument (asent)
+  "The first (ARGNUM TERM COL) where TERM is provably not in the COL that
+ASENT's predicate requires at ARGNUM, or NIL."
+  (let ((pred (atomic-sentence-predicate asent)))
+    (when (and (fort-p pred) (not (hl-predicate-p pred)))
+      (loop for arg in (atomic-sentence-args asent)
+            for argnum from 1
+            do (when (fort-p arg)
+                 (dolist (col (ignore-errors (argn-isa pred argnum)))
+                   (when (and (fort-p col) (ignore-errors (not-isa? arg col)))
+                     (return-from removal-ill-typed-neg-argument (list argnum arg col)))))))))
+
+(defun removal-ill-typed-neg-required (asent &optional sense)
+  (declare (ignore sense))
+  (and (removal-ill-typed-neg-argument asent) t))
+
+(defun removal-ill-typed-neg-expand (asent &optional sense)
+  (declare (ignore sense))
+  (let ((found (removal-ill-typed-neg-argument asent)))
+    (when found
+      (destructuring-bind (argnum term col) found
+        (removal-add-node (make-hl-support :opaque (make-negation asent))
+                          nil
+                          (list (make-hl-support :opaque (list #$argIsa (atomic-sentence-predicate asent) argnum col))
+                                (make-hl-support :isa (make-negation (list #$isa term col))))))))
+  nil)
+
+(toplevel
+  (inference-removal-module :removal-ill-typed-neg
+    (list :sense :neg
+          :required-pattern (cons :fort :fully-bound)
+          :required 'removal-ill-typed-neg-required
+          :cost-expression '*typical-hl-module-check-cost*
+          :completeness :incomplete
+          :expand 'removal-ill-typed-neg-expand
+          :documentation "(#$not (<predicate> . <fully bound>)) when an argument is in a collection
+disjoint with the type the predicate requires at its place"
+          :example "(#$not (#$spouse #$PlanetMars #$AbrahamLincoln))")))

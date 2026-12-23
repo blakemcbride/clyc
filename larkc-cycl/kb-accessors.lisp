@@ -242,27 +242,36 @@ and permission notice:
   (when (some-pred-assertion-somewhere? #$completeExtentDecidable predicate 1)
     (fpred-value-gaf-in-relevant-mts predicate #$completeExtentDecidable mt)))
 
+;; [Clyc] RECONSTRUCTED for three stripped calls below: the true assertion of
+;; the closed sentence ASENT in a microtheory in view, or NIL.
+(defun completeness-gaf-in-relevant-mts (asent mt)
+  (possibly-in-mt (mt)
+    (dolist (assertion (ignore-errors
+                        (gather-gaf-arg-index (second asent) 1 (first asent))))
+      (when (and (equal asent (gaf-formula assertion))
+                 (relevant-mt? (assertion-mt assertion)))
+        (return assertion)))))
+
 (defun complete-extent-enumerable-for-arg-gaf (predicate argnum &optional mt)
   "[Cyc] If PREDICATE's curried extent is enumerable once its ARGNUMth argument is fixed, returns an assertion justifying this claim."
-  (declare (ignore argnum mt))
   (when (some-pred-assertion-somewhere? #$completeExtentEnumerableForArg predicate 1)
-    (missing-larkc 30008)))
+    ;; [Clyc] was (missing-larkc 30008)
+    (completeness-gaf-in-relevant-mts
+     (list #$completeExtentEnumerableForArg predicate argnum) mt)))
 
 (defun complete-extent-enumerable-for-value-in-arg-gaf (predicate value argnum &optional mt)
   "[Cyc] If PREDICATE's curried extent is enumerable once VALUE is its ARGNUMth argument, returns an assertion justifying this claim."
-  (declare (ignore mt))
   (when (some-pred-assertion-somewhere? #$completeExtentEnumerableForValueInArg predicate 1)
     (let ((asent (make-ternary-formula #$completeExtentEnumerableForValueInArg predicate value argnum)))
-      (declare (ignore asent))
-      (missing-larkc 12718))))
+      ;; [Clyc] was (missing-larkc 12718)
+      (completeness-gaf-in-relevant-mts asent mt))))
 
 (defun complete-extent-decidable-for-value-in-arg-gaf (predicate value argnum &optional mt)
   "[Cyc] If PREDICATE's curried extent is decidable once VALUE is its ARGNUMth argument, returns an ssertion justifying this claim."
-  (declare (ignore mt))
   (when (some-pred-assertion-somewhere? #$completeExtentDecidableForValueInArg predicate 1)
     (let ((asent (make-ternary-formula #$completeExtentDecidableForValueInArg predicate value argnum)))
-      (declare (ignore asent))
-      (missing-larkc 12719))))
+      ;; [Clyc] was (missing-larkc 12719)
+      (completeness-gaf-in-relevant-mts asent mt))))
 
 (defun* completely-enumerable-collection? (collection &optional mt) (:inline t)
   "[Cyc] Return whether COLLECTION is completely enumerable in MT."

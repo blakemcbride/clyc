@@ -297,6 +297,29 @@ returns and that unify with the literal."
                        when (eq arg term)
                          collect (list term position (first formula))))))
 
+;; [Clyc] (#$assertedPredicateArg ?TERM N P): the terms at place N of the
+;; true asserted facts of P (steps-test.sh metafam). Not for a predicate with
+;; a large extent: the server gives nothing for #$isa.
+(define-tuple-removal-module :removal-asserted-predicate-arg-terms #$assertedPredicateArg
+  (:not-fully-bound :fully-bound :fort)
+  "(#$assertedPredicateArg <variable> <position> <predicate>)"
+  "(#$assertedPredicateArg ?T 2 #$definingTimeUnit)"
+  (asent)
+  (let ((position (formula-arg asent 2))
+        (pred (formula-arg asent 3)))
+    (when (and (integerp position) (plusp position)
+               (<= (or (ignore-errors (num-predicate-extent-index pred)) 0) 2000))
+      (remove-duplicates
+       (loop for assertion in (let ((*mt* #$EverythingPSC)
+                                    (*relevant-mt-function* #'relevant-mt-is-everything))
+                                (gather-predicate-extent-index pred))
+             for formula = (gaf-formula assertion)
+             when (and (asserted-assertion? assertion)
+                       (assertion-has-truth assertion :true)
+                       (< position (length formula)))
+               collect (list (nth position formula) position pred))
+       :test #'equal))))
+
 (defun open-predicate-sentence? (sentence)
   (and (el-formula-p sentence)
        (not (fully-bound-p (formula-arg0 sentence)))))
@@ -315,8 +338,22 @@ returns and that unify with the literal."
         (loop for formula in (stored-gaf-formulas-matching sentence)
               when (member term (rest formula))
                 collect (list term formula))
-        (mapcar (lambda (assertion) (list term (gaf-formula assertion)))
-                (asserted-gafs-on-term term)))))
+        (if (and (not (el-formula-p sentence)) (not (fully-bound-p sentence)))
+            ;; [Clyc] a variable for the whole sentence: every true stored
+            ;; fact indexed on the term, as predicate too and deduced ones
+            ;; too (steps-test.sh metafam)
+            (remove-duplicates
+             (loop for assertion in (let ((*mt* #$EverythingPSC)
+                                          (*relevant-mt-function* #'relevant-mt-is-everything))
+                                      (gather-index-in-any-mt term t))
+                   when (and (gaf-assertion? assertion)
+                             (assertion-has-truth assertion :true)
+                             (or (eq term (first (gaf-formula assertion)))
+                                 (formula-mentions-term? (gaf-formula assertion) term)))
+                     collect (list term (gaf-formula assertion)))
+             :test #'equal)
+            (mapcar (lambda (assertion) (list term (gaf-formula assertion)))
+                    (asserted-gafs-on-term term))))))
 
 (define-tuple-removal-module :removal-asserted-sentence #$assertedSentence (:anything)
   "(#$assertedSentence <atomic sentence>): asserted in some microtheory"
@@ -1174,7 +1211,12 @@ included: the server counts (#$termOfUnit (#$FemaleFn #$Dog) ...) for #$Dog."
              (cond ((equal object term) t)
                    ((nart-p object) (walk (nart-el-formula object)))
                    ((consp object) (some #'walk (if (listp (cdr (last object))) object nil))))))
-    (some #'walk (rest formula))))
+    ;; [Clyc] inside a function term only for the #$termOfUnit sentence of
+    ;; that term: with (Q (F b) a) stored, the server does not count it for
+    ;; the set of a and b (steps-test.sh metafam)
+    (if (eq (first formula) #$termOfUnit)
+        (some #'walk (rest formula))
+        (member term (rest formula) :test #'equal))))
 
 (define-tuple-removal-module :removal-asserted-term-set-sentences #$assertedTermSetSentences
     ((cons #$TheSet :fully-bound) :anything)
@@ -1188,7 +1230,10 @@ sentences that have every one of the terms as an argument"
       (remove-duplicates
        (loop for assertion in (gafs-mentioning-term (first terms))
              for formula = (gaf-formula assertion)
-             when (every (lambda (term) (formula-mentions-term? formula term)) terms)
+             ;; [Clyc] the first term may be anywhere, inside a function
+             ;; term too; the others must be arguments themselves
+             ;; (answers-test.sh metapreds, steps-test.sh metafam)
+             when (every (lambda (term) (formula-mentions-term? formula term)) (rest terms))
                collect (list (formula-arg asent 1) formula))
        :test #'equal))))
 

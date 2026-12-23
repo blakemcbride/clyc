@@ -325,6 +325,36 @@ inference.  Don't forget to @xref destroy-problem-store when you're done.
                      (list #$and #$or #$not #$implies #$equiv #$xor #$forAll #$thereExists)))
     (return-from new-cyc-query
       (new-cyc-query (third sentence) (second sentence) query-properties)))
+  ;; [Clyc] (#$not (#$thereExists ?X BODY)) says BODY fails for everything.
+  ;; Left to the canonicalizer the variable came out free, and one case
+  ;; where BODY fails was taken for an answer. As the server can be seen to
+  ;; do (answers-test.sh notexists, steps-test.sh negfam): a conjunction
+  ;; (#$and A B) is asked as "whatever is A is not B", by supposing; of
+  ;; anything else nothing is concluded.
+  (when (and (consp sentence)
+             (eq (first sentence) #$not)
+             (proper-list-p sentence)
+             (= 2 (length sentence))
+             (consp (second sentence))
+             (eq (first (second sentence)) #$thereExists)
+             (proper-list-p (second sentence))
+             (= 3 (length (second sentence)))
+             (el-var? (second (second sentence))))
+    (let ((variable (second (second sentence)))
+          (body (third (second sentence))))
+      (return-from new-cyc-query
+        (cond
+          ;; the variable is not used: just the negation
+          ((not (tree-find variable body))
+           (new-cyc-query (list #$not body) mt query-properties))
+          ((and (consp body) (eq (first body) #$and) (proper-list-p body) (cddr body))
+            (new-cyc-query (list #$forAll variable
+                                 (list #$implies (second body)
+                                       (list #$not (if (cdddr body)
+                                                       (cons #$and (cddr body))
+                                                       (third body)))))
+                           mt query-properties))
+          (t (values nil :exhaust-total nil nil))))))
   (when (hypothetical-query-sentence? sentence)
     (return-from new-cyc-query
       (new-cyc-query-via-hypothesis sentence mt query-properties)))

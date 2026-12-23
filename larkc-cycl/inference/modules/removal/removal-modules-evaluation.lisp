@@ -68,6 +68,26 @@ and permission notice:
   nil)
 
 ;; (defun removal-not-eval-exclusive (asent &optional sense) ...) -- active declareFunction, no body
+;; [Clyc] The three functions of the negative module had no bodies, so the
+;; negation of an evaluatable predicate, (#$not (#$greaterThan 1 2)), had no
+;; answer. RECONSTRUCTED after the positive ones: true when the evaluation
+;; succeeds and says no.
+(defun removal-not-eval-exclusive (asent &optional sense)
+  (removal-eval-exclusive asent sense))
+
+(defun removal-not-eval-required (asent &optional sense)
+  (declare (ignore sense))
+  (fully-bound-p asent))
+
+(defun removal-not-eval-expand (asent &optional sense)
+  (declare (ignore sense))
+  (multiple-value-bind (answer valid? contextualized?)
+      (cyc-evaluate asent)
+    (when (and valid? (not answer))
+      (removal-add-node
+       (make-eval-support (make-negation (inference-canonicalize-hl-support-literal asent))
+                          contextualized?))))
+  nil)
 ;; (defun removal-not-eval-required (asent &optional sense) ...) -- active declareFunction, no body
 ;; (defun removal-not-eval-expand (asent &optional sense) ...) -- active declareFunction, no body
 
