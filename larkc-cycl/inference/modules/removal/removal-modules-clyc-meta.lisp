@@ -395,7 +395,9 @@ returns and that unify with the literal."
   (asent)
   (let ((sentence (formula-arg asent 1)))
     (when (and (el-formula-p sentence)
-               (ignore-errors (el-wff? sentence *mt*)))
+               ;; [Clyc] strict, as #$admittedArgument is
+               (ignore-errors (let ((*wff-mode* :strict))
+                                (el-wff? sentence *mt*))))
       (list (list sentence)))))
 
 ;; ASSUMPTION: a sentence is consistent when it is well formed and its negation

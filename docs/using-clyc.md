@@ -887,7 +887,7 @@ nothing. A rename is written to the journal as `(:rename "Old" "New")`.
 | `directives` | closed-world negation, `#$backchainRequired` and `#$backchainForbidden`, a rule with `#$unknownSentence`, query properties (`:max-number`, `:max-proof-depth`, `:inference-mode`, `:return` templates) and halt reasons | all 21 |
 | `badasserts` | 46 sentences that should mostly be refused: wrong argument types, a number as an instance of an ordinary collection, `#$termOfUnit` and `#$evaluate` sentences, a wrong number of arguments; each is asserted and removed and the assertion count checked | 43 |
 | `mtunion` | 38 questions asked in a union of two microtheories, `(#$MtUnionFn MT1 MT2)`: lookups, a join, negation, a rule step, `#$ist`, and the accessors `isa?`, `genl?` and `all-isa` | all 38 |
-| `modex`, `modex2` | 194 questions made from the example sentences of the inference modules that had no code: a variable for the predicate, `#$relationAll`, `#$RelationAllExistsFn` terms, `#$genlsDown`, `#$elementOf` with a collection, irreflexive and asymmetric predicates under negation, and negated questions about what is stored | 133 of 138, 54 of 56 |
+| `modex`, `modex2` | 194 questions made from the example sentences of the inference modules that had no code: a variable for the predicate, `#$relationAll`, `#$RelationAllExistsFn` terms, `#$genlsDown`, `#$elementOf` with a collection, irreflexive and asymmetric predicates under negation, and negated questions about what is stored | 136 of 138, 54 of 56 |
 | `fwdkinds` | forward rules triggered indirectly: through a symmetric predicate, a spec-pred or inverse, an asserted negation, `#$isa`, `#$genls`, `#$quotedIsa` and `#$genlMt` of something more specific, a new function term, and what is withdrawn when the fact goes | all 16 |
 | `relfam` | facts asserted for module families the KB has no data for: `#$relationExistsInstance`, `#$relationInstanceExists`, commutative and partially commutative predicates, `#$reflexiveOn`, negated symmetric and asymmetric lookups, `#$natFunction`, collection-function terms | 16 of 19 |
 | `commkinds` | rules with commutative and partially commutative predicates, backward and forward; forward rules triggered by a negated symmetric fact, a new function term (`#$natFunction`), a `#$genlPreds` link | 10 to 13 of 13 (varies with the random ids of the new constants) |
@@ -898,6 +898,12 @@ nothing. A rename is written to the journal as `(:rename "Old" "New")`.
 | `mtfam` | a diamond of new microtheories: visibility, `#$ist` every way, negation and rules across microtheories, a decontextualized predicate, removing a `#$genlMt` link, killing a microtheory | all 10 |
 | `fnfam` | function terms: reified, binary, unreified, collection-denoting, in rules, and their removal | 7 of 8 |
 | `tmsfam` | truth maintenance: chains, two supports, circular supports, joins, withdrawn links, contradictions, `#$exceptWhen` | all 10 |
+| `rulefam` | rules on new terms: recursion to depth 5, arithmetic and `#$evaluate` in antecedents, `#$unknownSentence`, `#$different`, negated conclusions, a rule building a function term, query properties, retraction | 7 of 8 |
+| `typefam`, `typefam2`, `typefam3` | argument checks on new predicates and functions: `#$argIsa`, `#$argGenl`, inter-argument types, `#$SingleEntry` format, functional, irreflexive and asymmetric predicates, negation predicates, variable arity, numbers and strings, function terms inside function terms; `#$admittedArgument` and `#$admittedSentence` | all 13, 7 and 7 |
+| `colfam` | collections on new terms: `#$genls` chains, `#$disjointWith`, sibling disjointness and its exceptions, completely enumerable and decidable collections, `#$coExtensional`, `#$typeGenls`, a `#$genls` cycle, removing a link and killing a collection | 8 of 10 |
+| `qfam` | query forms on new terms: existentials and counting quantifiers, `#$forAll` and `#$implies`, `#$or`, `#$xor`, `#$equiv`, negation and `#$unknownSentence`, `#$different`, sets and `#$TheSetOf`, `#$ist`, query properties | all 9 |
+| `apifam` | API accessors on new terms, whole values compared: the `genls`, `isa`, predicate and microtheory hierarchy functions, index counts, assertion accessors, `cyc-rename` | all 8 |
+| `tvafam` | `#$transitiveViaArg` and `#$transitiveViaArgInverse` on new predicates, through `#$genls`, `#$isa` and a new transitive predicate, with spec-preds, removal and microtheories | 7 of 8 |
 | `negeval`, `notgenls`, `notgenlpreds`, `notexists` | negated evaluatable predicates; `(#$not (#$genls A B))` and `(#$not (#$genlPreds A B))` for 60 stored links each; negated existentials | 45 of 45, 60 of 60, 59 of 60, 22 of 24 |
 | `tvaopen`, `fortdefn` | inheritance of the `#$relationAllExists` family through genl-preds and specs; defn-tested collections asked of constants | 101 of 101, 33 of 33 |
 | `transkinds` | rules that prove a literal indirectly: a rule about a more specific collection or microtheory (`#$isa`, `#$genls`, `#$genlMt`), symmetric and asymmetric predicates, negation predicates, a genl-pred under negation, irreflexive predicates, and a rule with a variable as its predicate (used only with `:allow-unbound-predicate-transformation? t`) | all 14 |
@@ -971,8 +977,8 @@ that were set aside as well and starts from the other literal.
 
 Which inference modules have their code is listed in
 [`hl-module-status.md`](hl-module-status.md), generated from the running
-system with `(write-hl-module-reference "docs/hl-module-status.md")`: 276 of
-the 396 registered modules name only functions that exist. The others are
+system with `(write-hl-module-reference "docs/hl-module-status.md")`: 282 of
+the 402 registered modules name only functions that exist. The others are
 passed over by the planner.
 
 - There is no writer for KB dumps in the OpenCyc binary format. State is

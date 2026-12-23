@@ -382,7 +382,8 @@ TL assertion -> HL assertion.")
 (defun asserted-assertion? (assertion)
   "[Cyc] Return non-NIL iff ASSERTION has an asserted argument."
   (declare (type assertion-p assertion))
-  (find-if #'asserted-argument-p (assertion-arguments assertion)))
+  ;; [Clyc] T, as the server returns, not the argument
+  (and (find-if #'asserted-argument-p (assertion-arguments assertion)) t))
 
 ;; (defun deduced-assertion? (assertion) ...) -- active declaration, no body, Cyc API
 ;; (defun forward-deduced-assertion? (assertion) ...) -- active declaration, no body

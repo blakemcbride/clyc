@@ -82,7 +82,8 @@ and permission notice:
      ;; missing-larkc 31782 — likely calls unify-possible-term-variable
      ;; to check if two EL term variables can unify when
      ;; *unify-term-variable-enabled?* is non-nil
-     (missing-larkc 31782))
+     ;; [Clyc] was (missing-larkc 31782): two term variables may unify
+     t)
     ((fort-p obj1) (unify-possible-fort obj1 obj2))
     ((fort-p obj2) (unify-possible-fort obj2 obj1))
     ((and (consp obj1) (consp obj2))

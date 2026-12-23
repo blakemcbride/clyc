@@ -132,6 +132,7 @@ allow-escape-quote-when-quote-predicate + with-sbhl-resourced-marking-spaces dan
                         (let ((*wff-violations* nil)
                               (*permitting-denotational-terms-admitted-by-defn-via-isa?* nil))
                           (when (and (not (fort-has-type? arg col))
+                                     (not (collection-difference-admits? col arg))
                                      ;; [Clyc] a function term new in this
                                      ;; sentence has what its function gives
                                      ;; it: (#$isa X (F C)) for a new
@@ -139,6 +140,7 @@ allow-escape-quote-when-quote-predicate + with-sbhl-resourced-marking-spaces dan
                                      (not (let ((formula (cond ((nart-p arg) (nart-el-formula arg))
                                                                ((consp arg) arg))))
                                             (and formula
+                                                 (naut-args-acceptable? formula *mt*)
                                                  (member col (ignore-errors (naut-all-isa formula)))))))
                             (when (not (defns-admit? col arg))
                               (when *noting-at-violations?*
@@ -150,7 +152,8 @@ allow-escape-quote-when-quote-predicate + with-sbhl-resourced-marking-spaces dan
                       (dolist (col other-arg-isas)
                         (when done? (return))
                         (let ((*wff-violations* nil))
-                          (when (not (has-type? arg col))
+                          (when (and (not (has-type? arg col))
+                                     (not (collection-difference-admits? col arg)))
                             (when *noting-at-violations?*
                               (note-at-violations (arg-isa-violations reln arg argnum col))
                               (note-at-violations (wff-violations)))
@@ -428,6 +431,22 @@ allow-escape-quote-when-quote-predicate + with-sbhl-resourced-marking-spaces dan
 
 ;; (defun arg-not-quoted-isa-disjoint-violations (reln arg argnum col) ...) -- no body, commented declareFunction
 
+;; [Clyc] NEW. A fort is in (#$CollectionDifferenceFn A B) when it is in A and
+;; not known to be in B. One microtheory types the arguments of #$equals
+;; with (#$CollectionDifferenceFn #$Thing #$Relation), and with every
+;; microtheory in view the strict check then refused any #$rewriteOf or
+;; #$equalSymbols sentence about constants, which the server admits.
+(defun collection-difference-admits? (col arg)
+  (let ((formula (and (nart-p col) (nart-el-formula col))))
+    (and (consp formula)
+         (eq (car formula) #$CollectionDifferenceFn)
+         (= (length formula) 3)
+         (fort-p arg)
+         (let ((in (second formula))
+               (out (third formula)))
+           (and (or (eq in #$Thing) (ignore-errors (isa? arg in)))
+                (not (ignore-errors (isa? arg out))))))))
+
 (defun mal-arg-genls? (reln arg argnum)
   "[Cyc] Do the arg-genl collections applicable to arg number ARGNUM of relation RELN include ARG?"
   (let ((result nil)
@@ -486,8 +505,15 @@ allow-escape-quote-when-quote-predicate + with-sbhl-resourced-marking-spaces dan
                           (when (and (not (genl? arg col))
                                      (not (eq col #$Thing))
                                      (or (not (wff-lenient?))
+                                         ;; [Clyc] refitted (typefam): what counts is a
+                                         ;; proper genl disjoint with the collection. A
+                                         ;; collection asserted disjoint with it is
+                                         ;; accepted, a spec of that one is not.
                                          (and (fort-p arg)
-                                              (ignore-errors (disjoint-with? arg col)))
+                                              (some (lambda (genl)
+                                                      (and (fort-p genl)
+                                                           (ignore-errors (disjoint-with? genl col))))
+                                                    (remove arg (ignore-errors (all-genls arg)))))
                                          (and (consp arg)
                                               (some (lambda (genl)
                                                       (and (fort-p genl)

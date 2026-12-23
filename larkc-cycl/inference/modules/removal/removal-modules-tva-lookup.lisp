@@ -158,9 +158,9 @@ for this module to enumerate.")
   "A list of (ARGNUM TRANSITIVE-PREDICATE DIRECTION) for PRED. DIRECTION is :UP
 when an asserted argument may be replaced by anything above it and :DOWN when
 by anything below it."
-  (let ((specs nil)
-        (*mt* #$EverythingPSC)
-        (*relevant-mt-function* #'relevant-mt-is-everything))
+  ;; [Clyc] The declarations are read in the microtheory of the question:
+  ;; one asserted in a more specific microtheory does not count (tvafam).
+  (let ((specs nil))
     (loop for (meta-pred direction) in (list (list #$transitiveViaArg :up)
                                              (list #$transitiveViaArgInverse :down))
           do (dolist (assertion (ignore-errors (gather-gaf-arg-index pred 1 meta-pred)))

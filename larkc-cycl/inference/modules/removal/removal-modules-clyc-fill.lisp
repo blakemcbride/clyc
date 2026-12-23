@@ -719,3 +719,65 @@ disjoint with the type the predicate requires at its place"
   (if (collection-p (atomic-sentence-arg2 asent))
       :dispreferred
       :grossly-dispreferred))
+
+;;; (#$not (#$admittedSentence S)) is true exactly when S is not admitted,
+;;; as on the server (steps-test.sh typefam). NEW module.
+
+(defun removal-not-admitted-sentence-expand (asent &optional sense)
+  (declare (ignore sense))
+  (let ((sentence (formula-arg asent 1)))
+    (when (not (and (el-formula-p sentence)
+                    (ignore-errors (let ((*wff-mode* :strict))
+                                     (el-wff? sentence *mt*)))))
+      (removal-add-node (make-hl-support :opaque (make-negation asent)))))
+  nil)
+
+(toplevel
+  (inference-removal-module :removal-not-admitted-sentence
+    (list :sense :neg :predicate #$admittedSentence
+          :required-pattern (list #$admittedSentence :fully-bound)
+          :cost-expression '*typical-hl-module-check-cost*
+          :expand 'removal-not-admitted-sentence-expand
+          :documentation "(#$not (#$admittedSentence <sentence>)): the sentence is not well formed"
+          :example "(#$not (#$admittedSentence (#$isa #$PlanetMars 5)))")))
+
+;;; (#$not (P a b)) when (P a b) could not be asserted. This is the
+;;; server's own module: its support for (#$not (#$arity #$isa 3)) is
+;;; (:ADMIT (#$not (#$admittedSentence (#$arity #$isa 3)))). It covers a
+;;; second value for a single-entry argument place and an argument of the
+;;; wrong type. With a variable in the sentence the server says nothing.
+;;; NEW module.
+
+(defun removal-not-admitted-neg-applies? (asent)
+  (let ((pred (atomic-sentence-predicate asent)))
+    (and (fort-p pred)
+         (not (member pred (list #$admittedSentence #$admittedArgument)))
+         ;; Judged leniently, as an assert is, not strictly as
+         ;; #$admittedSentence is: the server does not deny a stored fact
+         ;; whose argument has its type in a microtheory out of view,
+         ;; though it does not admit the sentence there either.
+         (not (ignore-errors (el-wff? asent *mt*))))))
+
+(defun removal-not-admitted-neg-required (asent &optional sense)
+  (declare (ignore sense))
+  (removal-not-admitted-neg-applies? asent))
+
+(defun removal-not-admitted-neg-expand (asent &optional sense)
+  (declare (ignore sense))
+  (when (removal-not-admitted-neg-applies? asent)
+    (removal-add-node (make-hl-support :opaque (make-negation asent))
+                      nil
+                      (list (make-hl-support :opaque
+                                             (make-negation (list #$admittedSentence asent))))))
+  nil)
+
+(toplevel
+  (inference-removal-module :removal-not-admitted-neg
+    (list :sense :neg
+          :required-pattern (cons :fort :fully-bound)
+          :required 'removal-not-admitted-neg-required
+          :cost-expression '*typical-hl-module-check-cost*
+          :completeness :incomplete
+          :expand 'removal-not-admitted-neg-expand
+          :documentation "(#$not (<predicate> . <fully bound>)) when the sentence is not admitted"
+          :example "(#$not (#$arity #$isa 3))")))

@@ -268,15 +268,75 @@ but each of their args must be ok."
 ;; ASSUMPTION for all four; without them no fact with a #$TheSet, a
 ;; #$SubLQuoteFn or another unreified function term as an argument could be
 ;; asserted.
+;; [Clyc] Refitted to the server (steps-test.sh typefam, typefam3 and the
+;; assert sweep). A function term that is not reified is acceptable when
+;; its own arguments are (NAUT-ARGS-ACCEPTABLE?) and, for each type the
+;; place requires other than #$Thing, its function's result types include
+;; the type, or a defn of the type admits the term, or the term has result
+;; types, none of them disjoint with the type, and the type is not one
+;; decided by a defn. So (P a (#$PlusFn 1 2)) is refused where P wants an
+;; #$Integer and a list where a string is wanted; (P a (F b)) is refused
+;; when F has no result type, or b is in a collection disjoint with the
+;; argument type of F; (#$partitionedInto #$Dog (#$TheSet #$Dog)) is
+;; accepted.
 (defun naut-arg-ok? (relation arg argnum mt)
-  (let ((types (ignore-errors (naut-all-isa arg mt))))
-    (or (null types)
-        (notany (lambda (constraint)
-                  (and (fort-p constraint)
-                       (some (lambda (type)
-                               (and (fort-p type) (disjoint-with? type constraint mt)))
-                             types)))
+  (and (naut-args-acceptable? arg mt)
+       (let ((types (ignore-errors (naut-all-isa arg mt))))
+         (every (lambda (constraint)
+                  (or (not (fort-p constraint))
+                      (eq constraint #$Thing)
+                      (member constraint types)
+                      (ignore-errors (defns-admit? constraint arg))
+                      (and types
+                           (wff-lenient?)
+                           (not (ignore-errors (iff-defn constraint nil)))
+                           (notany (lambda (type)
+                                     (and (fort-p type)
+                                          (ignore-errors (disjoint-with? type constraint mt))))
+                                   types))))
                 (ignore-errors (argn-isa relation argnum mt))))))
+
+(defun fort-provably-not-isa? (fort col mt)
+  "[Clyc] FORT is in a collection disjoint with COL."
+  (and (fort-p col)
+       (not (eq col #$Thing))
+       (not (ignore-errors (isa? fort col mt)))
+       (some (lambda (type)
+               (and (fort-p type)
+                    (ignore-errors (disjoint-with? type col mt))))
+             (ignore-errors (min-isa fort mt)))))
+
+(defun naut-args-acceptable? (naut mt)
+  "[Clyc] NEW, from server probes. The arguments of the function term NAUT
+meet its function's argument types the way the server wants them to when a
+sentence with the term is asserted: a constant or reified term must not be
+in a collection disjoint with the type; a function term with no NART must be
+acceptable itself and have the type from its own function's result types."
+  (let ((functor (and (consp naut) (car naut))))
+    (or (not (fort-p functor))
+        (expression-find-if #'el-var? naut)
+        (loop for arg in (cdr naut)
+              for argnum from 1
+              always
+              (let ((cols (remove #$Thing
+                                  (remove-if-not #'fort-p
+                                                 (ignore-errors (argn-isa functor argnum mt)))))
+                    (inner-nart (and (consp arg) (ignore-errors (find-nart arg)))))
+                (cond ((and (not (wff-lenient?))
+                            (or (fort-p arg) inner-nart))
+                       ;; strict (#$admittedArgument): known to have the type
+                       (every (lambda (col) (ignore-errors (isa? (or inner-nart arg) col mt))) cols))
+                      ((fort-p arg)
+                       (notany (lambda (col) (fort-provably-not-isa? arg col mt)) cols))
+                      (inner-nart
+                       (notany (lambda (col) (fort-provably-not-isa? inner-nart col mt)) cols))
+                      ((and (consp arg)
+                            (fort-p (car arg))
+                            (ignore-errors (isa? (car arg) #$Function-Denotational #$EverythingPSC)))
+                       (and (naut-args-acceptable? arg mt)
+                            (let ((types (ignore-errors (naut-all-isa arg mt))))
+                              (every (lambda (col) (member col types)) cols))))
+                      (t t)))))))
 ;; (defun at-nat-ok? (naut &optional mt) ...) -- no body, active declareFunction
 ;; (defun nat-functor-ok? (naut &optional mt) ...) -- no body, active declareFunction
 ;; (defun nat-args-ok? (naut &optional mt) ...) -- no body, active declareFunction
@@ -324,6 +384,17 @@ an instance of every applicable arg-type."
                    (*at-arg-type* :weak-fort))
               (when (not isa-ok?)
                 (cond
+                  ;; [Clyc] strict (#$admittedArgument, #$admittedSentence):
+                  ;; a reified function term must be known to have the
+                  ;; type; the server does not admit one with no #$isa.
+                  ((and (not (wff-lenient?))
+                        (nart-p arg))
+                   (setf isa-ok? (every (lambda (col)
+                                          (or (not (fort-p col))
+                                              (eq col #$Thing)
+                                              (ignore-errors (isa? arg col mt))
+                                              (ignore-errors (defns-admit? col arg))))
+                                        (ignore-errors (argn-isa reln argnum mt)))))
                   ((or admit-consistent-nart?
                        (asserted-isa? arg mt))
                    (setf isa-ok? (arg-test-ok? reln arg argnum :not-isa-disjoint)))
@@ -339,6 +410,13 @@ an instance of every applicable arg-type."
                   ;; whose result type is disjoint with the type required.
                   ((and (wff-lenient?) (constant-p arg))
                    (setf isa-ok? t))
+                  ;; [Clyc] a function term reified for this sentence whose
+                  ;; own arguments are provably of the wrong type
+                  ;; [Clyc] a function term new in this sentence, reified
+                  ;; or not, is judged by what its function gives it
+                  ((or (nart-p arg) (consp arg))
+                   (setf isa-ok? (naut-arg-ok? reln (if (nart-p arg) (nart-el-formula arg) arg)
+                                               argnum mt)))
                   (t
                     (let ((*at-check-arg-quoted-isa?* nil)
                           (*at-check-arg-genls?* nil)
@@ -365,7 +443,17 @@ an instance of every applicable arg-type."
               (when (not (at-finished? (not (and isa-ok? quoted-isa-ok? not-isa-ok? genls-ok?))))
                 (when (not different-ok?)
                   (setf different-ok? (arg-test-ok? reln arg argnum :different))))))
-          (and isa-ok? quoted-isa-ok? not-isa-ok? genls-ok? different-ok?)))))
+          ;; [Clyc] The format of the argument place is checked on this
+          ;; path too: the server refuses (P a c) beside (P a b) for a
+          ;; single-entry place, and only the strict paths looked.
+          (and isa-ok? quoted-isa-ok? not-isa-ok? genls-ok? different-ok?
+               (or (not *at-check-arg-format?*)
+                   (not (wff-lenient?))
+                   (let* ((*mt* (update-inference-mt-relevance-mt mt))
+                          (*relevant-mt-function* (update-inference-mt-relevance-function mt))
+                          (*relevant-mts* (update-inference-mt-relevance-mt-list mt))
+                          (*at-arg-type* :weak-fort))
+                     (arg-test-ok? reln arg argnum :format))))))))
 
 ;; (defun naut-arg-types-ok? (reln arg argnum mt) ...) -- no body, active declareFunction
 ;; (defun naut-arg-types-consistent? (reln arg argnum mt) ...) -- no body, active declareFunction
@@ -753,7 +841,9 @@ an instance of every applicable arg-type."
       (let ((assertion (find-accessible-gaf
                         (canonicalize-literal-commutative-terms
                          (make-el-literal negation-pred args)))))
-        (when (kb-assertion? assertion)
+        ;; [Clyc] a fact since made false is no violation
+        (when (and (kb-assertion? assertion)
+                   (assertion-has-truth assertion :true))
           (let ((*gather-at-predicate-violations?* t)
                 (*at-predicate-violations* nil))
             (pushnew assertion *at-predicate-violations* :test #'eql)
@@ -786,13 +876,16 @@ an instance of every applicable arg-type."
       (let ((assertion (find-accessible-gaf
                         (canonicalize-literal-commutative-terms
                          (make-el-literal negation-inverse args)))))
-        (when (kb-assertion? assertion)
+        ;; [Clyc] a fact since made false is no violation
+        (when (and (kb-assertion? assertion)
+                   (assertion-has-truth assertion :true))
           (let ((*gather-at-predicate-violations?* t)
                 (*at-predicate-violations* nil))
             (pushnew assertion *at-predicate-violations* :test #'eql)
             (let ((*at-pred* #$negationInverse))
               (when *at-pred*
-                (missing-larkc 7158)))) ;; likely reports at-violation
+                ;; [Clyc] was (missing-larkc 7158), the report of the violation
+                (note-at-violation (list :negation-inverse-violation pred arg1 arg2)))))
           (push negation-inverse violations)
           (when (not *accumulating-at-violations?*)
             (setf done? t)))))
@@ -851,7 +944,9 @@ an instance of every applicable arg-type."
     (#$SingleEntry (single-entry-ok? literal argnum mt))
     (#$IntervalEntry (interval-entry-ok? literal argnum mt)) ; [Clyc] was stripped (23213)
     (#$SetTheFormat (set-entry-ok? literal argnum mt))
-    (#$singleEntryFormatInArgs (single-entry-ok? literal argnum mt))
+    ;; [Clyc] not enforced, as on the server, which accepts a second
+    ;; (#$collectionConventionMt #$Collection M); only #$SingleEntry is.
+    (#$singleEntryFormatInArgs t)
     (#$intervalEntryFormatInArgs (interval-entry-ok? literal argnum mt)) ; [Clyc] was stripped (23214)
     (#$openEntryFormatInArgs (set-entry-ok? literal argnum mt))
     (#$temporallyIntersectingEntryFormatInArgs t) ; [Clyc] NOT RECONSTRUCTED (23238): not checked
@@ -872,8 +967,18 @@ an instance of every applicable arg-type."
   (let ((violations nil)
         (find-formula (replace-nth argnum (find-variable-by-id 0) literal))
         (arg (reify-arg-when-closed-naut literal argnum)))
-    (unless (and (validating-expansion?)
-                 (asent-unify (unexpanded-formula) find-formula t))
+    (unless (or (and (validating-expansion?)
+                     (asent-unify (unexpanded-formula) find-formula t))
+                ;; [Clyc] ASSUMPTION from server probes: a predicate with a
+                ;; quoted argument place is not held to a single entry.
+                ;; (#$definingMt X M) and (#$rewriteOf X Y) are admitted
+                ;; beside a stored fact with another value; #$arity,
+                ;; #$elInverse, #$independentArg and new predicates are not.
+                (let ((pred (formula-arg0 literal)))
+                  (and (fort-p pred)
+                       (loop for n from 1 to (length (formula-args literal))
+                             thereis (and (/= n argnum)
+                                          (ignore-errors (quoted-argument? pred n)))))))
       (let* ((*mt* (update-inference-mt-relevance-mt mt))
              (*relevant-mt-function* (update-inference-mt-relevance-function mt))
              (*relevant-mts* (update-inference-mt-relevance-mt-list mt)))
@@ -884,7 +989,7 @@ an instance of every applicable arg-type."
               (case index-type
                 (:predicate-extent
                  (let ((predicate (lookup-index-get-property lookup-index :predicate))) ; [Clyc] was stripped (12759)
-                   (when nil ; [Clyc] The stripped test (23202) allowed a scan of the whole extent; taken as off.
+                   (when t ; [Clyc] The stripped test (23202) allowed a scan of the whole extent. It is the smaller index here, so it is scanned: without it (P a c) was accepted beside (P a b) for a single-entry argument.
                      (when (do-predicate-extent-index-key-validator predicate)
                        (let ((iterator-var (new-predicate-extent-final-index-spec-iterator predicate)))
                          (do ((done-var done?)

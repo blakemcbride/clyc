@@ -164,7 +164,11 @@
   (destructuring-bind (term argnum relation) (formula-args asent)
     (when (and (integerp argnum)
                (fort-p relation)
-               (ignore-errors (relation-arg-ok? relation term argnum *mt*)))
+               ;; [Clyc] strict, as on the server: the term must be known
+               ;; to have the type. An assert is checked leniently, so a
+               ;; sentence can be asserted whose arguments are not admitted.
+               (ignore-errors (let ((*wff-mode* :strict))
+                                (relation-arg-ok? relation term argnum *mt*))))
       (removal-add-node (make-hl-support :opaque asent))))
   nil)
 
