@@ -275,10 +275,10 @@ Will delegate to the correct defns checks for quoted/non-quoted using QUOTED?"
                  *noting-at-violations?*
                  *include-suf-defn-violations?*
                  *failing-suf-defns*)
-        ;; missing-larkc 7223 likely checks some condition about suf-defn violations
-        (when (missing-larkc 7223)
-          ;; missing-larkc 11308 likely records suf-defn violation
-          (missing-larkc 11308))))
+        ;; [Clyc] was two stripped calls (7223, 11308): a test and the report
+        ;; that no sufficient defn admits the term. Reached by asserting
+        ;; (#$comment #$Dog 5).
+        (note-at-violation (list :mal-arg-wrt-suf-defns term col *failing-suf-defns*))))
     result))
 
 ;; (defun sufficient-defn-violations (col term mt quoted? violations) ...) -- commented declareFunction (5 0)
@@ -404,8 +404,8 @@ Will delegate to the correct defns checks for quoted/non-quoted using QUOTED?"
                         (setf rejected? t)
                         (setf done? t)
                         (when *noting-at-violations?*
-                          ;; missing-larkc 11310 likely records nec-defn violation
-                          (missing-larkc 11310)))))))))))
+                          ;; [Clyc] was (missing-larkc 11310), the report
+                          (note-at-violation (list :mal-arg-wrt-nec-defn term col defn))))))))))))
     rejected?))
 
 ;;; ======================================================================

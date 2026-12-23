@@ -113,6 +113,17 @@ stands for; NIL for any other sentence or when its rule is not in MT."
                 ((= 1 (length variables))
                  (list #$abnormal (list #$TheList (second sentence)) rule))))))))
 
+;; [Clyc] A #$termOfUnit fact belongs to its function term: the system makes
+;; it with the term and removes it with the term. The server refuses to
+;; assert one, well formed or not. It does let one be unasserted, which takes
+;; part of what is known of the term with it; here that is refused as well
+;; (removing the fact removes the term and everything said about it).
+(defun term-of-unit-gaf-sentence? (sentence)
+  (let ((atom (if (and (consp sentence) (eq (first sentence) #$not) (consp (second sentence)))
+                  (second sentence)
+                  sentence)))
+    (and (consp atom) (eq (first atom) #$termOfUnit))))
+
 (defun cyc-assert (sentence &optional mt properties)
   "[Cyc] Assert SENTENCE in the specified MT.
    properties; :strength el-strength-p (:default or :monotonic)
@@ -128,6 +139,8 @@ stands for; NIL for any other sentence or when its rule is not in MT."
          (direction (get-assert-property properties :direction)))
     (multiple-value-bind (right-sentence right-mt)
         (unwrap-if-ist sentence mt)
+      (when (term-of-unit-gaf-sentence? right-sentence)
+        (return-from cyc-assert nil))
       (with-kb-journal-entry (result (list :assert
                                            (kb-journal-term right-sentence)
                                            (kb-journal-term right-mt)
@@ -160,6 +173,8 @@ stands for; NIL for any other sentence or when its rule is not in MT."
            (type (or null (satisfies possibly-mt-p)) mt))
   (multiple-value-bind (right-sentence right-mt)
       (unwrap-if-ist sentence mt)
+    (when (term-of-unit-gaf-sentence? right-sentence)
+      (return-from cyc-unassert nil))
     (with-kb-journal-entry (result (list :unassert
                                          (kb-journal-term right-sentence)
                                          (kb-journal-term right-mt)))

@@ -579,7 +579,30 @@ a skolem as a functor."
         ;; right) and the two commutativity predicates. ASSUMPTION: accepted;
         ;; before, a sentence with any of these predicates could not be asserted
         ;; when this check was on.
-        (cond ((member pred (list #$exceptFor #$termOfUnit #$commutativeInArgs
+        (cond ((eq pred #$termOfUnit)
+               ;; [Clyc] fitted to the server, which refuses
+               ;; (#$termOfUnit #$Dog 5), (#$termOfUnit #$Dog #$Dog) and
+               ;; their negations: the first argument must be a function
+               ;; term (or a variable) and the second a formula
+               (let* ((atom (if (el-negation-p literal) (second literal) literal))
+                      (arg1 (formula-arg atom 1))
+                      (arg2 (formula-arg atom 2)))
+                 (flet ((function-term? (x)
+                          (or (el-var? x) (hl-variable-p x) (nart-p x)
+                              (and (consp x)
+                                   (or (el-var? (first x))
+                                       (and (fort-p (first x))
+                                            (ignore-errors (reifiable-function-p (first x)))))))))
+                   (and (function-term? arg1) (function-term? arg2)))))
+              ((and (eq pred #$isa) (not (el-negation-p literal)))
+               ;; [Clyc] a number or string is an instance only of what a
+               ;; defn admits it to; the server refuses (#$isa 5 #$Dog)
+               (let ((arg1 (formula-arg literal 1))
+                     (arg2 (formula-arg literal 2)))
+                 (not (and (or (numberp arg1) (stringp arg1))
+                           (fort-p arg2)
+                           (not (ignore-errors (defns-admit? arg2 arg1)))))))
+              ((member pred (list #$exceptFor #$commutativeInArgs
                                   #$commutativeInArgsAndRest))
                t)
               (t t)))
@@ -677,8 +700,11 @@ of the non-atomic sentence NASENT are semantically well-formed."
        (unless (and *relax-type-restrictions-for-nats*
                     (within-forward-inference?)
                     (nart-p relation))
-         ;; missing-larkc 6874 — likely arity-unknown-ok? check
-         (unless (missing-larkc 6874)
+         ;; [Clyc] was (missing-larkc 6874), probably a test that lets an
+         ;; unknown arity pass; nothing passes, so a fixed-arity relation
+         ;; with no #$arity makes the formula ill-formed. Reached by
+         ;; (#$evaluate ?X (#$SubLFormatFn ...)).
+         (unless nil
            ;; [Clyc] was stripped (8012); the note's shape is an assumption
            (note-wff-violation (list :missing-arity))
            (setf mal? t))))

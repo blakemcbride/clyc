@@ -654,7 +654,8 @@ an instance of every applicable arg-type."
         (setf ok? nil)
         (let ((*at-pred* #$isa))
           (when *at-pred*
-            (missing-larkc 7154)))) ;; likely reports at-violation
+            ;; [Clyc] was (missing-larkc 7154), the report of the violation
+            (note-at-violation (list :irreflexive-violation (formula-arg0 gaf) arg1)))))
       (when (or ok? *accumulating-at-violations?*)
         (let ((pred (reify-arg-when-closed-naut gaf 0)))
           (when (and (transitive-predicate? pred)

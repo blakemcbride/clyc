@@ -1354,8 +1354,8 @@ TYPE is :isa or :genls."
          (candidate-collections (mapcar #'first candidates))
          (actual-collections (if (eq type :isa)
                                  (all-isa-among ind-arg candidate-collections)
-                                 ;; missing-larkc 4942 likely returns all-genls-among for the :genls case.
-                                 (missing-larkc 4942))))
+                                 ;; [Clyc] was (missing-larkc 4942)
+                                 (all-genls-among ind-arg candidate-collections))))
     (when actual-collections
       (dolist (candidate candidates)
         (destructuring-bind (ind-col dep-col assertion) candidate

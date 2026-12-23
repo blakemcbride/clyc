@@ -432,8 +432,9 @@ otherwise in the relevant ones."
            (literal (first pos-lits)))
       (when (singleton? pos-lits)
         (and (distributing-meta-literal? literal)
-             ;; missing-larkc 9646 likely tests meta-literal?
-             (missing-larkc 9646))))))
+             ;; [Clyc] was (missing-larkc 9646), probably the meta-literal
+             ;; test; reached by asserting (#$comment #$Dog <sentence>)
+             (literal-has-sentence-arg? literal))))))
 
 (defun literal-has-sentence-arg? (literal)
   "[Clyc] T iff some argument of LITERAL is a formula headed by a predicate or

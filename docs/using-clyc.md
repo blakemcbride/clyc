@@ -339,6 +339,12 @@ continued.
 ```
 
 Each returns T on success and NIL when the change was refused.
+`cyc-unassert` also returns T for a well-formed sentence that was not there,
+as the server does. Some predicates are stored in a fixed microtheory
+whatever one is named (`#$decontextualizedCollection`, in `#$BaseKB`), so
+removing such a sentence removes the KB's own copy if it had one. A
+`#$termOfUnit` sentence can be neither asserted nor removed: it belongs to
+its function term and comes and goes with it.
 
 - `cyc-assert` checks the sentence first. The checker runs in lenient mode, as
   the server does: a sentence is refused when an argument is provably disjoint
@@ -749,6 +755,13 @@ ill-formed on purpose (a string where a sentence is wanted, a number where a
 microtheory is), and reports any that fail with an error instead of simply
 having no answer. All 3,842 now end normally.
 
+`tools/tests/eval-sweep.sh` does the same for the 249 functions that are
+evaluated by code, applying each to fifteen kinds of argument (7,938 calls,
+none fails with an error), and `tools/tests/assert-sweep.sh` for assertions:
+about 45 generic and ill-typed sentences for each of 98 predicates are
+asserted and, when accepted, removed again. A sentence may be refused; none
+may fail with an error or be left behind.
+
 **The API set**, `forms-test.sh api`, evaluates the 92 forms in
 `api-forms.txt` on Clyc and compares each value with `api-server.txt`: the
 plain accessors a client program calls, such as `(comment #$Dog)`,
@@ -820,6 +833,7 @@ nothing. A rename is written to the journal as `(:rename "Old" "New")`.
 | `chains` | a small family KB: ancestor (recursive) to depth 4, grandparent, sibling with `#$different`, older with `#$greaterThan`, joins of derived predicates, microtheories, `:max-number` and halt reasons | all 14 |
 | `rulekinds` | rules that say something exists, with `#$or`, `#$equiv` or a negation in the conclusion, asserted negations, `#$exceptWhen` and `#$exceptFor`, a contradiction refused | all 16 |
 | `directives` | closed-world negation, `#$backchainRequired` and `#$backchainForbidden`, a rule with `#$unknownSentence`, query properties (`:max-number`, `:max-proof-depth`, `:inference-mode`, `:return` templates) and halt reasons | all 21 |
+| `badasserts` | 46 sentences that should mostly be refused: wrong argument types, a number as an instance of an ordinary collection, `#$termOfUnit` and `#$evaluate` sentences, a wrong number of arguments; each is asserted and removed and the assertion count checked | 43 |
 | `skolems` | what is made and removed for a sentence with an existential: the function, its argument and result types, the counts of constants and assertions | all 16 |
 
 `run-all.sh` also runs the 29 paraphrase examples, 29 checks of the API macros, the guardian and `cyc-rename-variables` (`macros-clyc.lisp`), and the 28 browser checks.

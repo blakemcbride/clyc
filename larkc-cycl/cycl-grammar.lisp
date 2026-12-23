@@ -96,7 +96,9 @@ and permission notice:
                (not wff?))
       (if (el-formula-p object)
           (note-wff-violation (list :not-a-truth-function (cycl-formula-predicate object)))
-          (missing-larkc 8025)))
+          ;; [Clyc] was (missing-larkc 8025), the report for an object that
+          ;; is not a formula at all
+          (note-wff-violation (list :not-a-sentence object))))
     wff?))
 
 (defun cycl-formulaic-sentence-p (object)

@@ -580,10 +580,24 @@ NIL means that the current second is to be used.")
           (when (hlmt-p mt)
             ;; missing-larkc 31062 likely calls canonicalize-assert-sentence or similar
             ;; to generate canon-versions from the el-sentence when no assertions found
-            ;; [Clyc] Was stripped (31062). With no assertion found there is
-            ;; nothing to remove, so no canon-versions are made.
+            ;; [Clyc] Was stripped (31062); RECONSTRUCTED as the comment
+            ;; above suggests. The sentence is canonicalized as an assert
+            ;; would, which also moves it to the microtheory the assert
+            ;; used: (#$not (#$decontextualizedCollection #$Dog)) asserted
+            ;; anywhere is stored in #$BaseKB and could not be removed.
+            ;; A sentence that is then not found gives a warning, not an
+            ;; error, so CYC-UNASSERT returns T for it, as on the server.
+            ;; Not for a sentence with a quantifier, which would make a
+            ;; skolem function.
             (multiple-value-bind (new-canon-versions new-mt)
-                (values nil mt)
+                (if (expression-find-if (lambda (x) (member x (list #$thereExists #$forAll)))
+                                        el-sentence)
+                    (values nil mt)
+                    (let ((result (multiple-value-list
+                                   (ignore-errors (canonicalize-assert-sentence el-sentence mt)))))
+                      (if (and (consp (first result)) (second result))
+                          (values (first result) (second result))
+                          (values nil mt))))
               (setf canon-versions new-canon-versions)
               (setf mt new-mt))))
       (values canon-versions mt deduced-argument?))))
