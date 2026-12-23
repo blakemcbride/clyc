@@ -78,7 +78,7 @@ and permission notice:
             (tva-applicable-to-some-bindable-arg? asent bindable-vars))
        (cond
          ((not (tva-asent-has-fully-bound-arg? asent))
-          ;; [Clyc] EXPERIMENT was :disallowed
+          ;; [Clyc] was :disallowed
           :grossly-dispreferred)
          ((eq :tactical strategic-context)
           :dispreferred)
@@ -259,19 +259,45 @@ place). NIL when a closure is over the limit."
                         collect (if (fully-bound-p arg)
                                     (tva-related-values pred argnum arg specs :lookup)
                                     nil))))
+    ;; [Clyc] A closure over the limit stops the module when it is the only
+    ;; thing given: (#$arg1Isa ?X #$Action) is not closed. With another
+    ;; argument given the assertions are found through that one, and the
+    ;; place with the large closure is tested from the asserted value's side
+    ;; instead: the server says (#$arg1Genl P #$Situation) is true for a P
+    ;; asserted with a spec of #$Situation.
     (when (member :too-many allowed)
-      (return-from tva-candidate-assertions (values nil nil)))
+      ;; (a fort: a number counts as an indexed term, and the argument
+      ;; number in (#$argIsa ?X 5 #$Thing) must not open the literal)
+      (unless (some (lambda (values) (and (consp values) (every #'fort-p values))) allowed)
+        (return-from tva-candidate-assertions (values nil nil)))
+      (setf allowed
+            (loop for values in allowed
+                  for arg in args
+                  for argnum from 1
+                  collect (if (eq values :too-many)
+                              (let ((arg arg) (argnum argnum) (cache (make-hash-table :test #'equal)))
+                                (lambda (asserted)
+                                  (multiple-value-bind (answer found?) (gethash asserted cache)
+                                    (if found?
+                                        answer
+                                        (setf (gethash asserted cache)
+                                              (let ((reached (tva-related-values pred argnum asserted specs :answer)))
+                                                (and (listp reached)
+                                                     (member arg reached :test #'equal)
+                                                     t)))))))
+                              values))))
     (let ((best-argnum nil) (best-size nil)
           ;; a long list of allowed values is tested through a table
           (tables (mapcar (lambda (values)
-                            (when (> (length values) 20)
-                              (let ((table (make-hash-table :test #'equal)))
-                                (dolist (value values) (setf (gethash value table) t))
-                                table)))
+                            (cond ((functionp values) values)
+                                  ((> (length values) 20)
+                                   (let ((table (make-hash-table :test #'equal)))
+                                     (dolist (value values) (setf (gethash value table) t))
+                                     table))))
                           allowed)))
       (loop for values in allowed
             for argnum from 1
-            do (when (and values (every #'indexed-term-p values)
+            do (when (and (consp values) (every #'indexed-term-p values)
                           (or (null best-size) (< (length values) best-size)))
                  (setf best-argnum argnum best-size (length values))))
       ;; An assertion of a more specific predicate counts as one of PRED.
@@ -293,6 +319,7 @@ place). NIL when a closure is over the limit."
                      (and (= (length formula) (1+ (length args)))
                           (every (lambda (values table asserted)
                                    (cond ((null values) t)
+                                         ((functionp table) (funcall table asserted))
                                          (table (gethash asserted table))
                                          (t (member asserted values :test #'equal))))
                                  allowed tables (rest formula)))))

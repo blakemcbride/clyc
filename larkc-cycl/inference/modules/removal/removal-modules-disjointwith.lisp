@@ -60,7 +60,29 @@ and permission notice:
           :documentation "(#$disjointWith <fort> <fort>)"
           :example "(#$disjointWith #$Dog #$Cat)")))
 
-(defparameter *default-disjointwith-unify-cost* 200)
+;; [Clyc] The cost of enumerating. The server's own figure is not known; this
+;; step function of the number of genls is fitted to where the server starts
+;; a join from: 12 collections against 5 other literals (60 joins) showed
+;; three groups. With up to 25 genls (#$Situation, #$Event, #$Collection) the
+;; server enumerates here first; with 37 to 78 (#$Artifact, #$Animal) it does
+;; so only when the other literal has well over 900 answers; with 113 or more
+;; (#$Person, #$Dog, #$City) it binds from the other literal up to 2,700
+;; answers at least. The figures must stay under the productivity limit.
+(defparameter *default-disjointwith-unify-cost* 9000)
+
+(defun removal-disjointwith-unify-cost (asent &optional sense)
+  (declare (ignore sense))
+  (let* ((arg1 (atomic-sentence-arg1 asent))
+         (col (if (fort-p arg1) arg1 (atomic-sentence-arg2 asent))))
+    (if (fort-p col)
+        (let ((genl-count (let ((*mt* #$EverythingPSC)
+                                (*relevant-mt-function* #'relevant-mt-is-everything))
+                            (length (adjoin col (all-genls col))))))
+          (cond ((< genl-count 6) 20)
+                ((< genl-count 30) 100)
+                ((< genl-count 100) 3300)
+                (t *default-disjointwith-unify-cost*)))
+        *default-disjointwith-unify-cost*)))
 
 ;; (#$not (#$disjointWith A B)): the server says so when one is a genl of
 ;; the other ((#$not (#$disjointWith #$Dog #$Animal)) is true there).
@@ -87,9 +109,9 @@ and permission notice:
           :example "(#$not (#$disjointWith #$Dog #$Animal))")))
 
 (defun asserted-disjoint-collections (col)
-  (let ((values nil)
-        (*mt* #$EverythingPSC)
-        (*relevant-mt-function* #'relevant-mt-is-everything))
+  ;; [Clyc] in the microtheory of the question: fewer assertions are seen
+  ;; from a narrow one, and then other collections are the most general
+  (let ((values nil))
     (dolist (genl (adjoin col (all-genls col)))
       (dolist (value (append (pred-values genl #$disjointWith 1 2)
                              (pred-values genl #$disjointWith 2 1)))
@@ -103,9 +125,7 @@ and permission notice:
 ;; other shapes.)
 (defun sibling-disjoint-collections (col)
   (let ((values nil)
-        (seen-types nil)
-        (*mt* #$EverythingPSC)
-        (*relevant-mt-function* #'relevant-mt-is-everything))
+        (seen-types nil))
     (dolist (genl (adjoin col (all-genls col)))
       (when (fort-p genl)
         ;; every type the genl belongs to, not only the asserted ones:
@@ -178,7 +198,20 @@ and permission notice:
           ;; The answers are only the most general disjoint collections, so
           ;; in a conjunction this literal should be a check, not the one
           ;; that binds: it costs more than a walk down a few genls.
-          :cost-expression '*default-disjointwith-unify-cost*
+          :cost 'removal-disjointwith-unify-cost
           :expand 'removal-disjointwith-unify-expand
           :documentation "(#$disjointWith <fort> <variable>), either way round"
           :example "(#$disjointWith #$Deer ?X)")))
+
+;; [Clyc] The enumeration is grossly incomplete (the most general collections
+;; only), and the planner must know: joined with a literal that has 1,726 or
+;; 2,725 answers the server binds from that literal and checks this one, and
+;; with 11,188 it starts here. See REMOVAL-DISJOINTWITH-UNIFY-COST.
+(toplevel
+  (inference-preference-module :disjointwith-open-pos
+    (list :sense :pos
+          :predicate #$disjointWith
+          :required-pattern (list :or
+                                  (list #$disjointWith :not-fully-bound :anything)
+                                  (list #$disjointWith :anything :not-fully-bound))
+          :preference-level :grossly-dispreferred)))

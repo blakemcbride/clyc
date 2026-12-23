@@ -532,6 +532,11 @@ returns and that unify with the literal."
   (let ((pred (atomic-sentence-predicate asent)))
     (and (fort-p pred)
          (= 2 (length (atomic-sentence-args asent)))
+         ;; [Clyc] with neither argument given the server uses the asserted
+         ;; facts only: (#$collectionConventionMt ?X ?Y) gives the 184
+         ;; assertions there, and 1,376 once the microtheory is given.
+         (or (fully-bound-p (atomic-sentence-arg1 asent))
+             (fully-bound-p (atomic-sentence-arg2 asent)))
          (or (relation-type-gafs pred #$relationAllInstance)
              (relation-type-gafs pred #$relationInstanceAll)
              (relation-type-gafs pred #$relationAllExists)
@@ -577,25 +582,10 @@ returns and that unify with the literal."
               (push (list (list #$RelationExistsAllFn arg2 pred col-1 col-2) arg2) tuples))))))
     (removal-add-tuples asent (nreverse tuples))))
 
-;; With a term given the cost is small. With neither given every instance of
-;; the collections is an answer, and the cost is their number, so that the
-;; productivity limit can refuse it: (#$subsetOf ?X ?Y) would pair
-;; #$TheEmptySet with all 118,000 sets and collections, and the server
-;; returns nothing for it.
+;; A term is always given (see the required function), so the cost is small.
 (defun removal-relation-type-cost (asent &optional sense)
-  (declare (ignore sense))
-  (let ((pred (atomic-sentence-predicate asent)))
-    (if (or (fully-bound-p (atomic-sentence-arg1 asent))
-            (fully-bound-p (atomic-sentence-arg2 asent)))
-        *clyc-core-module-cost*
-        (let ((cost *clyc-core-module-cost*))
-          (dolist (assertion (relation-type-gafs pred #$relationAllInstance))
-            (let ((col (third (gaf-formula assertion))))
-              (when (fort-p col) (incf cost (instance-cardinality col)))))
-          (dolist (assertion (relation-type-gafs pred #$relationInstanceAll))
-            (let ((col (fourth (gaf-formula assertion))))
-              (when (fort-p col) (incf cost (instance-cardinality col)))))
-          cost))))
+  (declare (ignore asent sense))
+  *clyc-core-module-cost*)
 
 (toplevel
   (inference-removal-module :removal-relation-type

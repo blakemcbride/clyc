@@ -622,6 +622,8 @@ answers differ from `NAME-server.txt`.
 | `rules1` | the same 181 with rules, depth 1 | 181 |
 | `rules2` | the same 181 with rules, depth 2 | 181 |
 | `joins` | 181 two-literal conjunctions built from the same facts | 99 |
+| `triples` | 130 three-literal conjunctions: 70 chains and 60 with one shared variable | 111 |
+| `mtrules` | 102 `(#$ist MT ...)` questions in 62 microtheories, with one rule step | 97 |
 | `quoted` | 22 questions about `#$quotedIsa` and lookups by predicate alone | 22 |
 
 In the `defns` set the 17 that differ are the server's mistakes: it says 5
@@ -810,10 +812,24 @@ Where they differ:
   server gives nothing and Clyc what is asserted, and
   `(#$subsetOf #$GasGiant #$Planet)`, which Clyc finds true because `#$genls`
   is a spec-pred of `#$subsetOf`.
-- `rules2`: one `#$requiredArg1Pred` query that needs rules about
-  `#$relationAllExists`.
 - `joins`: in all 82, joins with `#$comment`, the server gives nothing and
   Clyc the answers.
+- `prules`: the server's `(#$broaderTerm X ?Y)` with one rule step has three
+  answers with no visible source (`(#$CycLObjectTypeFn #$CycLSentence)` and
+  the like), `(#$broaderTerm ?X #$Occident)` lacks `#$TheEmptySet` here, and
+  one `#$rewriteOf` join gives 12 answers for the server's 3.
+- `triples`: the answer to a join can depend on which literal the planner
+  starts from, because some literals list less when asked openly than they
+  accept when asked about one term (`(#$disjointWith #$Person ?X)` lists
+  only the most general disjoint collections). Clyc's planner is fitted to
+  the server's choice for `#$disjointWith`; for `#$negationPreds` and
+  `#$negationInverse` it is not, and four questions differ there. In three
+  the server gives nothing though each part has answers, in six with
+  `#$disjointWith` last it gives the answers for the first binding only or a
+  few fewer, and in two Clyc finds more through an inheritance check.
+- `mtrules`: three `#$broaderTerm` questions (see `prules`), two
+  `#$disjointWith` enumerations in a narrow microtheory, where the server
+  lists no sibling-disjoint collections, and one `#$typeGenls` answer.
 
 The server is not always right. Its empty answer for a join such as
 `(#$and (#$isa ?X #$Planet) (#$comment ?X ?C))` comes from how it ranks the
