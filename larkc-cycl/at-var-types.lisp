@@ -763,8 +763,12 @@ Return tuples of (VAR MT COLLECTIONS) for the isa constraints on VAR."
         (result nil))
     (when (tree-find var literal #'equal)
       (unless (fort-p predicate)
-        ;; missing-larkc 29731 likely finds the closed NAUT for a non-fort predicate.
-        (setf predicate (missing-larkc 29731)))
+        ;; [Clyc] was (missing-larkc 29731). A function term in the
+        ;; predicate place is replaced by its NART when it has one; a
+        ;; variable there (a rule about any predicate) stays as it is, and
+        ;; the code below then takes no argument types from it.
+        (when (consp predicate)
+          (setf predicate (or (ignore-errors (find-nart predicate)) predicate))))
       (let ((scoping-args (if (fort-p predicate) (scoping-args predicate mt) nil))
             (argnum 0)
             (mt-var mt))
@@ -890,8 +894,9 @@ Return tuples of (VAR MT COLLECTIONS) for the isa constraints on VAR."
   (let ((predicate (literal-predicate literal))
         (result nil))
     (unless (fort-p predicate)
-      ;; missing-larkc 29732 likely finds the closed NAUT for a non-fort predicate.
-      (setf predicate (missing-larkc 29732)))
+      ;; [Clyc] was (missing-larkc 29732); as 29731 above
+      (when (consp predicate)
+        (setf predicate (or (ignore-errors (find-nart predicate)) predicate))))
     (let ((scoping-args (if (fort-p predicate) (scoping-args predicate mt) nil))
           (argnum 0)
           (mt-var mt))
@@ -1032,8 +1037,9 @@ Return tuples of (VAR MT COLLECTIONS) for the isa constraints on VAR."
   (let ((predicate (literal-predicate literal))
         (result nil))
     (unless (fort-p predicate)
-      ;; missing-larkc 29733 likely finds the closed NAUT for a non-fort predicate.
-      (setf predicate (missing-larkc 29733)))
+      ;; [Clyc] was (missing-larkc 29733); as 29731 above
+      (when (consp predicate)
+        (setf predicate (or (ignore-errors (find-nart predicate)) predicate))))
     (let ((v-arity (literal-arity literal))
           (argnum 0)
           (scoping-args (if (fort-p predicate) (scoping-args predicate mt) nil))

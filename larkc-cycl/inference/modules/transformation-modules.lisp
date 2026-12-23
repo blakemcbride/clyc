@@ -386,6 +386,147 @@ and permission notice:
 ;; (defun trans-predicate-asymmetry-rule-filter (asent rule) ...) -- active declareFunction, no body
 ;; (defun trans-predicate-asymmetry-expand (asent rule) ...) -- active declareFunction, no body
 
+;; [Clyc] RECONSTRUCTED, each from its module's documentation string and
+;; checked against the server (steps-test.sh transkinds): the functions of
+;; four modules that prove a negated literal had no bodies.
+
+;; (#$not (P A B)) for a symmetric P, from a rule concluding (#$not (P ...)):
+;; the negative twin of the symmetry module above.
+(defun trans-predicate-symmetry-neg-cost (asent)
+  (trans-predicate-commutativity-cost asent :neg))
+
+(defun trans-predicate-symmetry-neg-rule-select (asent)
+  (trans-predicate-commutativity-rule-select asent :neg))
+
+(defun trans-predicate-symmetry-neg-rule-filter (asent rule)
+  (trans-predicate-commutativity-rule-filter asent :neg rule))
+
+(defun trans-predicate-symmetry-neg-expand (asent rule)
+  (trans-predicate-commutativity-expand asent :neg rule))
+
+;; (#$not (P A B)) for an asymmetric P, from a rule concluding (P B A).
+(defun trans-predicate-asymmetry-cost (asent)
+  (trans-predicate-cost asent :pos))
+
+(defun trans-predicate-asymmetry-rule-select (asent)
+  (trans-predicate-rule-select asent :pos))
+
+(defun trans-predicate-asymmetry-rule-filter (asent rule)
+  (and (el-binary-formula-p asent)
+       (trans-predicate-rule-filter (symmetric-asent asent) :pos rule)))
+
+(defun trans-predicate-asymmetry-expand (asent rule)
+  (when (el-binary-formula-p asent)
+    (let ((predicate (atomic-sentence-predicate asent))
+          (swapped (symmetric-asent asent)))
+      (do-transformation-rule-literals (examine rule :pos :predicate predicate)
+        (let ((v-bindings (transformation-asent-unify swapped examine)))
+          (when v-bindings
+            (transformation-add-node
+             rule examine :pos v-bindings
+             (additional-isa-supports predicate #$AsymmetricBinaryPredicate)))))))
+  nil)
+
+;; (#$not (P . ARGS)) from a rule concluding (N . ARGS) for a negation
+;; predicate N of P, or (N B A) for a negation inverse.
+(defun trans-negation-pred-cases (predicate)
+  "A list of (N INVERSE? META-PRED) for the predicates that rule PREDICATE out."
+  (append (mapcar (lambda (n) (list n nil #$negationPreds))
+                  (negation-lookup-predicates predicate #$negationPreds))
+          (mapcar (lambda (n) (list n t #$negationInverse))
+                  (negation-lookup-predicates predicate #$negationInverse))))
+
+(defun trans-predicate-negationpreds-neg-required (asent)
+  (trans-predicate-required asent))
+
+(defun trans-predicate-negationpreds-neg-cost (asent)
+  (let ((cost 0))
+    (dolist (case (trans-negation-pred-cases (atomic-sentence-predicate asent)))
+      (incf cost (relevant-num-predicate-rule-index (first case) :pos)))
+    cost))
+
+(defun trans-predicate-negationpreds-neg-rule-select (asent)
+  (let ((rules (new-selected-rules)))
+    (dolist (case (trans-negation-pred-cases (atomic-sentence-predicate asent)))
+      (do-transformation-relevant-directions (direction)
+        (do-predicate-rule-index (rule (first case) :sense :pos :direction direction)
+          (setf rules (add-selected-rule rule rules)))))
+    (finalize-selected-rules rules)))
+
+(defun trans-negation-pred-asent (asent case)
+  "ASENT rewritten with the negation predicate of CASE, or NIL."
+  (destructuring-bind (n inverse? meta-pred) case
+    (declare (ignore meta-pred))
+    (cond ((not inverse?) (cons n (atomic-sentence-args asent)))
+          ((el-binary-formula-p asent) (cons n (atomic-sentence-args (symmetric-asent asent))))
+          (t nil))))
+
+(defun trans-predicate-negationpreds-neg-rule-filter (asent rule)
+  (dolist (case (trans-negation-pred-cases (atomic-sentence-predicate asent)))
+    (let ((n-asent (trans-negation-pred-asent asent case)))
+      (when n-asent
+        (do-transformation-rule-literals (examine rule :pos :predicate (first case))
+          (when (unify-possible n-asent examine)
+            (return-from trans-predicate-negationpreds-neg-rule-filter t))))))
+  nil)
+
+(defun trans-predicate-negationpreds-neg-expand (asent rule)
+  (let ((predicate (atomic-sentence-predicate asent)))
+    (dolist (case (trans-negation-pred-cases predicate))
+      (let ((n-asent (trans-negation-pred-asent asent case)))
+        (when n-asent
+          (do-transformation-rule-literals (examine rule :pos :predicate (first case))
+            (let ((v-bindings (transformation-asent-unify n-asent examine)))
+              (when v-bindings
+                (transformation-add-node
+                 rule examine :pos v-bindings
+                 (list (make-hl-support :opaque
+                                        (list (third case) predicate (first case))))))))))))
+  nil)
+
+;; (#$not (P . ARGS)) from a rule concluding (#$not (G . ARGS)) for a proper
+;; genl-pred G of P.
+(defun trans-proper-genl-predicates (predicate)
+  (remove predicate (ignore-errors (all-genl-predicates predicate))))
+
+(defun trans-predicate-genlpreds-neg-required (asent)
+  (trans-predicate-genlpreds-required asent))
+
+(defun trans-predicate-genlpreds-neg-cost (asent)
+  (let ((cost 0))
+    (dolist (genl (trans-proper-genl-predicates (atomic-sentence-predicate asent)))
+      (incf cost (relevant-num-predicate-rule-index genl :neg)))
+    cost))
+
+(defun trans-predicate-genlpreds-neg-rule-select (asent)
+  (let ((rules (new-selected-rules)))
+    (dolist (genl (trans-proper-genl-predicates (atomic-sentence-predicate asent)))
+      (do-transformation-relevant-directions (direction)
+        (do-predicate-rule-index (rule genl :sense :neg :direction direction)
+          (setf rules (add-selected-rule rule rules)))))
+    (finalize-selected-rules rules)))
+
+(defun trans-predicate-genlpreds-neg-rule-filter (asent rule)
+  (dolist (genl (trans-proper-genl-predicates (atomic-sentence-predicate asent)))
+    (let ((genl-asent (cons genl (atomic-sentence-args asent))))
+      (do-transformation-rule-literals (examine rule :neg :predicate genl)
+        (when (unify-possible genl-asent examine)
+          (return-from trans-predicate-genlpreds-neg-rule-filter t)))))
+  nil)
+
+(defun trans-predicate-genlpreds-neg-expand (asent rule)
+  (let ((predicate (atomic-sentence-predicate asent)))
+    (dolist (genl (trans-proper-genl-predicates predicate))
+      (let ((genl-asent (cons genl (atomic-sentence-args asent))))
+        (do-transformation-rule-literals (examine rule :neg :predicate genl)
+          (let ((v-bindings (transformation-asent-unify genl-asent examine)))
+            (when v-bindings
+              (transformation-add-node
+               rule examine :neg v-bindings
+               (list (make-hl-support :genlpreds
+                                      (list #$genlPreds predicate genl))))))))))
+  nil)
+
 (deflexical *unbound-predicate-transformation-required-modules*
   '(:trans-unbound-predicate-pos :trans-unbound-predicate-neg)
   "[Cyc] Modules which require :allow-unbound-predicate-transformation? to be t to be used")
@@ -425,6 +566,81 @@ and permission notice:
 ;; (defun trans-unbound-predicate-rule-select (asent) ...) -- active declareFunction, no body
 ;; (defun trans-unbound-predicate-rule-filter (asent rule) ...) -- active declareFunction, no body
 ;; (defun trans-unbound-predicate-expand (asent sense rule) ...) -- active declareFunction, no body
+
+;; [Clyc] RECONSTRUCTED from the modules' documentation: a rule with a
+;; variable in the predicate place of a literal, as in
+;; (#$implies (#$and (#$isa ?P C) (?P ?X ?Y)) (?P ?Y ?X)), is used for a
+;; literal of any predicate when the query says
+;; :allow-unbound-predicate-transformation? t. The server does the same
+;; (steps-test.sh transkinds, step :UNBOUND2).
+(defun unbound-predicate-rules (sense)
+  "The rules with a variable predicate in a SENSE literal, in the relevant
+microtheories. The index is walked directly: sense, microtheory, direction.
+(The iterator of do-unbound-predicate-rule-index was not shipped.)"
+  (let ((rules nil)
+        (by-mt (get-unbound-rule-subindex sense)))
+    (when (intermediate-index-p by-mt)
+      (dolist (mt (intermediate-index-keys by-mt))
+        (when (relevant-mt? mt)
+          (let ((by-direction (intermediate-index-lookup by-mt mt)))
+            (when (intermediate-index-p by-direction)
+              (dolist (direction (intermediate-index-keys by-direction))
+                (let ((final (intermediate-index-lookup by-direction direction)))
+                  (when (final-index-p final)
+                    (do-set (rule (final-index-set final))
+                      (when (assertion-p rule)
+                        (push rule rules)))))))))))
+    rules))
+
+(defun trans-unbound-predicate-rule-select (sense)
+  (let ((rules (new-selected-rules)))
+    (dolist (rule (unbound-predicate-rules sense))
+      (setf rules (add-selected-rule rule rules)))
+    (finalize-selected-rules rules)))
+
+(defun trans-unbound-predicate-rule-filter (asent sense rule)
+  (when (rule-relevant-to-proof rule)
+    (do-assertion-literals (examine rule :sense sense)
+      (when (and (unbound-predicate-literal examine)
+                 (unify-possible asent examine))
+        (return-from trans-unbound-predicate-rule-filter t))))
+  nil)
+
+(defun trans-unbound-predicate-expand (asent sense rule)
+  (when (rule-relevant-to-proof rule)
+    (do-assertion-literals (examine rule :sense sense)
+      (when (unbound-predicate-literal examine)
+        (let ((v-bindings (transformation-asent-unify asent examine)))
+          (when v-bindings
+            (transformation-add-node rule examine sense v-bindings))))))
+  nil)
+
+(defun trans-unbound-predicate-pos-rule-select (asent)
+  (declare (ignore asent))
+  (trans-unbound-predicate-rule-select :pos))
+
+(defun trans-unbound-predicate-pos-rule-filter (asent rule)
+  (trans-unbound-predicate-rule-filter asent :pos rule))
+
+(defun trans-unbound-predicate-pos-expand (asent rule)
+  (trans-unbound-predicate-expand asent :pos rule))
+
+(defun trans-unbound-predicate-neg-required (asent)
+  (trans-unbound-predicate-required asent))
+
+(defun trans-unbound-predicate-neg-cost (asent)
+  (declare (ignore asent))
+  (trans-unbound-predicate-cost :neg))
+
+(defun trans-unbound-predicate-neg-rule-select (asent)
+  (declare (ignore asent))
+  (trans-unbound-predicate-rule-select :neg))
+
+(defun trans-unbound-predicate-neg-rule-filter (asent rule)
+  (trans-unbound-predicate-rule-filter asent :neg rule))
+
+(defun trans-unbound-predicate-neg-expand (asent rule)
+  (trans-unbound-predicate-expand asent :neg rule))
 
 (deflexical *hl-predicate-transformation-required-modules*
   '(:trans-isa-pos :trans-isa-neg :trans-genls-pos :trans-genls-neg

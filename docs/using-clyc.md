@@ -865,6 +865,7 @@ nothing. A rename is written to the journal as `(:rename "Old" "New")`.
 | `rulekinds` | rules that say something exists, with `#$or`, `#$equiv` or a negation in the conclusion, asserted negations, `#$exceptWhen` and `#$exceptFor`, a contradiction refused | all 16 |
 | `directives` | closed-world negation, `#$backchainRequired` and `#$backchainForbidden`, a rule with `#$unknownSentence`, query properties (`:max-number`, `:max-proof-depth`, `:inference-mode`, `:return` templates) and halt reasons | all 21 |
 | `badasserts` | 46 sentences that should mostly be refused: wrong argument types, a number as an instance of an ordinary collection, `#$termOfUnit` and `#$evaluate` sentences, a wrong number of arguments; each is asserted and removed and the assertion count checked | 43 |
+| `transkinds` | rules that prove a literal indirectly: a rule about a more specific collection or microtheory (`#$isa`, `#$genls`, `#$genlMt`), symmetric and asymmetric predicates, negation predicates, a genl-pred under negation, irreflexive predicates, and a rule with a variable as its predicate (used only with `:allow-unbound-predicate-transformation? t`) | all 14 |
 | `qprops` | 60 uses of query properties (`:max-step`, `:max-problem-count`, `:allowed-modules`, `:allowed-rules`, `:forget-extra-results?`, `:answer-language`, `:new-terms-allowed?` and others): the number of answers and the halt reason | 56 |
 | `skolems` | what is made and removed for a sentence with an existential: the function, its argument and result types, the counts of constants and assertions | all 16 |
 

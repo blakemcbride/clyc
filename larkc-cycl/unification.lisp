@@ -315,9 +315,13 @@ If JUSTIFY? is non-nil, then a justification will be returned (if appropriate).
            (return t)))))
     ((and (variable-p object)
           (variable-bound-p object v-bindings))
-     ;; missing-larkc 31854 — likely variable-binding to get the current binding
-     ;; of object, then recurse with that value
-     (unification-occurs-check-recursive variable (missing-larkc 31854) v-bindings))
+     ;; [Clyc] was (missing-larkc 31854): the value OBJECT is bound to.
+     ;; Reached when a rule has the same variable as a predicate and inside
+     ;; a function term.
+     (unification-occurs-check-recursive
+      variable
+      (variable-binding-value (get-variable-binding object v-bindings))
+      v-bindings))
     (t nil)))
 
 ;; (defun too-many-hl-variables (object) ...) -- active declareFunction, no body

@@ -128,8 +128,13 @@ and permission notice:
   "[Cyc] Returns NIL or subindex-p."
   (get-subindex (unbound-rule-index) (list sense mt direction)))
 
-;; (defun add-unbound-rule-index (assertion sense mt direction) ...) -- active declaration, no body
-;; (defun rem-unbound-rule-index (assertion sense mt direction) ...) -- active declaration, no body
+;; [Clyc] RECONSTRUCTED after add-predicate-rule-index: the same index
+;; shape, with the auxiliary index standing where the predicate would.
+(defun add-unbound-rule-index (assertion sense mt direction)
+  (term-add-indexing-leaf (unbound-rule-index) (list sense mt direction) assertion))
+
+(defun rem-unbound-rule-index (assertion sense mt direction)
+  (term-rem-indexing-leaf (unbound-rule-index) (list sense mt direction) assertion))
 ;; (defun map-unbound-rule-index (fn sense &optional mt) ...) -- active declaration, no body
 ;; (defun map-unbound-rule-mt-index (fn sense mt &optional direction) ...) -- active declaration, no body
 
@@ -140,10 +145,11 @@ and permission notice:
   (let ((cnf (assertion-cnf assertion))
         (mt (assertion-mt assertion))
         (direction (assertion-direction assertion)))
-    (declare (ignore mt direction))
     (dolist (sense *valid-senses*)
       (when (some-unbound-predicate-literal cnf sense)
-        (missing-larkc 30772))))
+        ;; [Clyc] was (missing-larkc 30772): asserting a rule with a
+        ;; variable in a predicate place failed
+        (add-unbound-rule-index assertion sense mt direction))))
   ;; TODO - return value assertion
   )
 
@@ -151,10 +157,10 @@ and permission notice:
   (let ((cnf (assertion-cnf assertion))
         (mt (assertion-mt assertion))
         (direction (assertion-direction assertion)))
-    (declare (ignore mt direction))
     (dolist (sense *valid-senses*)
       (when (some-unbound-predicate-literal cnf sense)
-        (missing-larkc 30776))))
+        ;; [Clyc] was (missing-larkc 30776)
+        (rem-unbound-rule-index assertion sense mt direction))))
   ;; TODO - return value assertion
   )
 

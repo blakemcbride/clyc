@@ -116,6 +116,45 @@ and permission notice:
 (defparameter *default-irreflexive-one-arg-cost* 1)
 
 ;; (defun removal-irreflexive-both-expand (asent &optional sense) ...) -- active declareFunction, no body
+
+;; [Clyc] RECONSTRUCTED from the modules' documentation and the server:
+;; (#$not (P A A)) is true for an irreflexive P, and (#$not (P A ?X)) has the
+;; answer A (besides what rules give). The mapping module for two open
+;; arguments is not written.
+(defun removal-irreflexive-both-expand (asent &optional sense)
+  (declare (ignore sense))
+  (let ((arg1 (atomic-sentence-arg1 asent))
+        (arg2 (atomic-sentence-arg2 asent)))
+    (when (equal arg1 arg2)
+      (removal-add-node
+       (make-hl-support :isa (list #$isa (atomic-sentence-predicate asent)
+                                   #$IrreflexiveBinaryPredicate)))))
+  nil)
+
+(defun removal-irreflexive-one-arg-completeness (asent)
+  (declare (ignore asent))
+  :incomplete)
+
+(defun removal-irreflexive-one-arg-expand (asent &optional sense)
+  (declare (ignore sense))
+  (let ((arg1 (atomic-sentence-arg1 asent))
+        (arg2 (atomic-sentence-arg2 asent)))
+    (multiple-value-bind (v-bindings justification)
+        (and (or (fort-p arg1) (fort-p arg2))
+             (term-unify arg1 arg2 t t))
+      (when v-bindings
+        (removal-add-node
+         (make-hl-support :isa (list #$isa (atomic-sentence-predicate asent)
+                                     #$IrreflexiveBinaryPredicate))
+         v-bindings
+         justification))))
+  nil)
+
+;; A reflexive use of an irreflexive predicate has no answers: the module
+;; supplants the others and adds nothing.
+(defun prune-reflexive-use-of-irreflexive-predicate-expand (asent &optional sense)
+  (declare (ignore asent sense))
+  nil)
 ;; (defun removal-irreflexive-one-arg-completeness (asent) ...) -- active declareFunction, no body
 ;; (defun removal-irreflexive-one-arg-expand (asent &optional sense) ...) -- active declareFunction, no body
 ;; (defun removal-irreflexive-map-cost (asent &optional sense) ...) -- active declareFunction, no body
