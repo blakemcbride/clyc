@@ -743,6 +743,12 @@ assertions).
 `tools/tests/fnrules.sh` asserts two rules with a function term that has a
 variable in it and asks them closed, open and chained.
 
+`tools/tests/module-sweep.sh` asks each of the 105 predicates that are
+answered by code of their own about forty generic questions, many of them
+ill-formed on purpose (a string where a sentence is wanted, a number where a
+microtheory is), and reports any that fail with an error instead of simply
+having no answer. All 3,842 now end normally.
+
 **The API set**, `forms-test.sh api`, evaluates the 92 forms in
 `api-forms.txt` on Clyc and compares each value with `api-server.txt`: the
 plain accessors a client program calls, such as `(comment #$Dog)`,

@@ -258,7 +258,9 @@ NOTE: Returns true iff OBJECT actually is an HLMT."
            (when (eq dim dim-var)
              (setf mt mt-var)
              (setf found? t)))))
-      ((missing-larkc 12255)
+      ;; [Clyc] was (missing-larkc 12255), a test for a monad microtheory;
+      ;; a term or function term left at this point is taken for one
+      ((or (fort-p hlmt) (consp hlmt))
        (unless found?
          (let ((dim-var :monad)
                (mt-var hlmt))

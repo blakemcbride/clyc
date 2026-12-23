@@ -182,9 +182,10 @@ or NIL if it couldn't canonicalize."
                               (setf quiesced-p t)
                               (setf quiesced-p (czer-result-quiesced-p result unwrap-ist-p)))
                           (when (null quiesced-p)
-                            ;; missing-larkc 4190: likely recanonicalization step,
-                            ;; unwrapping IST or transforming after failed quiescence check
-                            (setf result (missing-larkc 4190)))
+                            ;; [Clyc] was (missing-larkc 4190), a step that
+                            ;; prepared the result for another pass; the
+                            ;; result is taken as it stands instead
+                            (setf quiesced-p t))
                           (incf count)))
                       (setf subordinate-fi-ops-p *subordinate-fi-ops-p*)
                       (when testing-p
@@ -412,9 +413,10 @@ or NIL if it couldn't canonicalize."
                                 (setf quiesced-p t)
                                 (setf quiesced-p (czer-result-quiesced-p result unwrap-ist-p)))
                             (when (null quiesced-p)
-                              ;; missing-larkc 4194: recanonicalization step for query;
-                              ;; analogous to 4190 in canonicalize-cycl-int but for DNF/query
-                              (setf result (missing-larkc 4194)))
+                              ;; [Clyc] was (missing-larkc 4194), as 4190 above:
+                              ;; the result is taken as it stands. Reached by
+                              ;; (#$not (#$ist #$BaseKB #$BaseKB)).
+                              (setf quiesced-p t))
                             (incf count)))
                         (setf subordinate-fi-ops-p *subordinate-fi-ops-p*)))))
               (when (and local-state (null original-memoization-process))

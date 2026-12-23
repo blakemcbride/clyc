@@ -178,8 +178,10 @@ Assumes that the EL variable namespace is bound."
       ((funcall var? sentence))
       ((assertion-p sentence))
       ((atom sentence)
-       (el-error 4 "~S is not well formed." sentence)
-       (missing-larkc 8071)) ;; likely note-wff-violation
+       ;; [Clyc] was (missing-larkc 8071), probably a note of the violation;
+       ;; an atom where a sentence is wanted ((#$assertedSentence "abc")) is
+       ;; left as it is and the question gets no answer, as on the server
+       (el-error 4 "~S is not well formed." sentence))
       ((el-negation-p sentence)
        (let* ((seqvar (sequence-var sentence))
               (sub-sentence nil))

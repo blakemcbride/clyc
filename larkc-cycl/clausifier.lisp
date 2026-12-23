@@ -876,7 +876,10 @@ Removes #$or, #$and and #$not while translating to clause form."
             (eq sentence #$False))
     (return-from dnf-operators-out sentence))
   (when (el-var? sentence)
-    (setf sentence (missing-larkc 8803))) ;; likely wraps a var sentence into proper form
+    ;; [Clyc] was (missing-larkc 8803): a variable standing for a whole
+    ;; sentence, as in (#$ist #$BaseKB ?S), becomes (#$trueSentence ?S),
+    ;; which has no answer when open, as on the server
+    (setf sentence (list #$trueSentence sentence)))
   (setf sentence (force-into-dnf sentence))
   (unless (el-disjunction-p sentence)
     (el-error 4 "~s is not a disjunction, so it is not a DNF sentence." sentence)
