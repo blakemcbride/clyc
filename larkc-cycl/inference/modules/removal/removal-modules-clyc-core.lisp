@@ -635,7 +635,10 @@ left out of the result."
           (destructuring-bind (v-bindings supports) result
             (removal-add-node (make-hl-support :opaque (subst-bindings v-bindings asent))
                               v-bindings supports)))
-        (dolist (result (removal-recursive-ask sentence #$EverythingPSC))
+        ;; [Clyc] not for a negated sentence: the server names no
+        ;; microtheory for (#$ist ?MT (#$not (P a b))) (steps-test.sh mtfam)
+        (dolist (result (unless (and (consp sentence) (eq (formula-arg0 sentence) #$not))
+                          (removal-recursive-ask sentence #$EverythingPSC)))
           (destructuring-bind (v-bindings supports) result
             (let ((bound-sentence (subst-bindings v-bindings sentence)))
               (dolist (mt (if (and (consp bound-sentence)

@@ -160,7 +160,11 @@ and permission notice:
     (and (consp naut)
          (fully-bound-p naut)
          (fort-p (nat-functor naut))
-         (isa-reifiable-function? (nat-functor naut) nil)
+         ;; [Clyc] or of a function that is never reified: the server
+         ;; answers (#$termOfUnit ?X (U a)) with the term for such a U
+         ;; (steps-test.sh fnfam)
+         (or (isa-reifiable-function? (nat-functor naut) nil)
+             (ignore-errors (isa? (nat-functor naut) #$UnreifiableFunction)))
          (skolemization-allowed (nat-functor naut))
          (not (nart-p (find-nart naut))))))
 

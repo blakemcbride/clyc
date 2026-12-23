@@ -131,7 +131,15 @@ allow-escape-quote-when-quote-predicate + with-sbhl-resourced-marking-spaces dan
                         (when done? (return))
                         (let ((*wff-violations* nil)
                               (*permitting-denotational-terms-admitted-by-defn-via-isa?* nil))
-                          (when (not (fort-has-type? arg col))
+                          (when (and (not (fort-has-type? arg col))
+                                     ;; [Clyc] a function term new in this
+                                     ;; sentence has what its function gives
+                                     ;; it: (#$isa X (F C)) for a new
+                                     ;; collection-denoting term was refused
+                                     (not (let ((formula (cond ((nart-p arg) (nart-el-formula arg))
+                                                               ((consp arg) arg))))
+                                            (and formula
+                                                 (member col (ignore-errors (naut-all-isa formula)))))))
                             (when (not (defns-admit? col arg))
                               (when *noting-at-violations?*
                                 (note-at-violations (arg-isa-violations reln arg argnum col))
@@ -472,10 +480,19 @@ allow-escape-quote-when-quote-predicate + with-sbhl-resourced-marking-spaces dan
                           ;; #$Organism-Whole and #$PlanetMars are accepted,
                           ;; #$Planet, #$PhysicalDevice and #$Collection are
                           ;; not. The port refused all but #$Dog.
+                          ;; The same for a function term, which when
+                          ;; new in the sentence has no #$genls yet; and
+                          ;; nothing fails to be under #$Thing.
                           (when (and (not (genl? arg col))
+                                     (not (eq col #$Thing))
                                      (or (not (wff-lenient?))
-                                         (not (constant-p arg))
-                                         (ignore-errors (disjoint-with? arg col))))
+                                         (and (fort-p arg)
+                                              (ignore-errors (disjoint-with? arg col)))
+                                         (and (consp arg)
+                                              (some (lambda (genl)
+                                                      (and (fort-p genl)
+                                                           (ignore-errors (disjoint-with? genl col))))
+                                                    (ignore-errors (naut-all-genls arg))))))
                             (when *noting-at-violations?*
                               (note-at-violations (arg-genl-violations reln arg argnum col)))
                             (setf result t)
@@ -1000,8 +1017,18 @@ allow-escape-quote-when-quote-predicate + with-sbhl-resourced-marking-spaces dan
        ;; were left: a weak FORT gives what is asserted of it, so a strong
        ;; one gives everything that follows, and a function term that is not
        ;; reified gives what its function's result types give.
-       (:strong-fort (all-isa arg))
-       (:weak-fort (weak-fort-isa-collections arg))
+       ;; [Clyc] a function term reified a moment ago, in the sentence
+       ;; being checked, has its result types only once its #$termOfUnit
+       ;; hook has run: (#$isa X (F C)) for a new collection-denoting term
+       ;; was refused. What its function gives is counted too.
+       (:strong-fort (if (nart-p arg)
+                         (union (all-isa arg)
+                                (ignore-errors (naut-all-isa (nart-el-formula arg))))
+                         (all-isa arg)))
+       (:weak-fort (if (nart-p arg)
+                       (union (weak-fort-isa-collections arg)
+                              (ignore-errors (naut-all-isa (nart-el-formula arg))))
+                       (weak-fort-isa-collections arg)))
        (:naut (ignore-errors (naut-all-isa arg)))))
     (:quoted-isa
      (case v-arg-type

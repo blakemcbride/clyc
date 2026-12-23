@@ -965,8 +965,12 @@ c) if DIRECTION is non-nil, then DIRECTION must be its direction."
       (let ((*mapping-answer* nil))
         (map-other-index #'gather-assertions term)
         *mapping-answer*)
-      (when-let ((final-index (get-other-subindex term)))
-        (missing-larkc 31921))))
+      (when (get-other-subindex term)
+        ;; [Clyc] was (missing-larkc 31921): the assertions of that index
+        (let ((result nil))
+          (do-final-index-from-spec (assertion (other-final-index-spec term))
+            (push assertion result))
+          result))))
 
 (defun gather-assertions (assertion)
   (when (or (not *mapping-assertion-selection-fn*)

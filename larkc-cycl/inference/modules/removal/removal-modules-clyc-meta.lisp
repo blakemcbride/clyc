@@ -95,7 +95,8 @@ returns and that unify with the literal."
   "(#$natFunction <function term> <function>)"
   "(#$natFunction (#$TerritoryFn #$France) ?F)"
   (asent)
-  (let ((formula (removal-formula-arg asent 1)))
+  ;; only of a reified term, as on the server (steps-test.sh fnfam)
+  (let ((formula (and (nart-p (formula-arg asent 1)) (removal-formula-arg asent 1))))
     (when formula
       (list (list (formula-arg asent 1) (first formula))))))
 

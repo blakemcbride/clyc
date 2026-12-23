@@ -1416,8 +1416,11 @@ Return 1: Whether quiescence terminated early due to running out of keys."
 
 ;; From kb-indexing, dependent-narts
 (defmacro do-other-index ((var term &key type truth direction done) &body body)
-  ;; Body is after a missing-larkc, so is never entered
-  (declare (ignore body))
+  ;; [Clyc] The loop body stood behind (missing-larkc 30388). RECONSTRUCTED
+  ;; from the docstring of OTHER-FINAL-INDEX-SPEC-P ("the other index is the
+  ;; only one that needs to do post-hoc semantic filtering"): the stripped
+  ;; call was the test of the assertion's type. Killing a term whose "other"
+  ;; index was not empty failed (tools/tests/clone.sh).
   (when (or truth direction done)
     (error "Unhandled keyword parameters in do-other-index: :TRUTH ~s, :DIRECTION ~s, :DONE ~s" truth direction done))
   ;; TODO - are we multi-evaluating things like TERM?  are these intended to be simple literals/varnames in usage?
@@ -1432,9 +1435,10 @@ Return 1: Whether quiescence terminated early due to running out of keys."
                              (let* ((,var (iteration-next-without-values-macro-helper final-index-iterator token-var))
                                     (valid (not (eq token-var ,var))))
                                (when valid
-                                 (missing-larkc 30388)
-                                 ;;,@body
-                                 )
+                                 (when (or (null ,type)
+                                           (and (eq ,type :gaf) (gaf-assertion? ,var))
+                                           (and (eq ,type :rule) (not (gaf-assertion? ,var))))
+                                   ,@body))
                                (setf done-var (not valid))))))
          (when final-index-iterator
            (destroy-final-index-iterator final-index-iterator))))))

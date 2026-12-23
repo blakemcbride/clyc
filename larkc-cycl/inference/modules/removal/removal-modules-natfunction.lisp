@@ -101,8 +101,10 @@ and permission notice:
       (when function?
         (when (or (variable-p argnum)
                   (zerop argnum))
-          ;; Likely iterates over function nart args for argnum=0 or variable case
-          (missing-larkc 9450)))
+          ;; [Clyc] was (missing-larkc 9450): the terms it is the
+          ;; function of, position 0
+          (dolist (tou-assertion (ignore-errors (gather-function-extent-index fort)))
+            (removal-nat-argument-lookup-internal tou-assertion))))
       (if (variable-p argnum)
           (map-nart-arg-index #'removal-nat-argument-lookup-internal fort)
           (when (plusp argnum)

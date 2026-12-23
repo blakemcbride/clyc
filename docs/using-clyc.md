@@ -750,7 +750,7 @@ signals an error; none does.
 
 `tools/tests/clone.sh` copies about sixty terms of many kinds: it makes a
 new constant, asserts of it every fact asserted of the original, and then
-kills it. 792 of 809 facts are accepted, none fails, and every copy is
+kills it. All 809 facts are accepted, none fails, and every copy is
 removed without trace. The 17 refused are facts that use the copy as a
 collection or inside a function term before the fact that makes that well
 formed has been asserted. It also checks that the facts the KB had deduced
@@ -895,6 +895,9 @@ nothing. A rename is written to the journal as `(:rename "Old" "New")`.
 | `negfam` | ways a negation follows: disjointness, asserted false facts, negation predicates, a genl-pred's false fact, argument types, transitive and functional predicates, compound sentences | all 10 |
 | `posfam` | positive inference on new terms: transitive, reflexive, inverse and quaternary predicates, the `#$relationAll...` family, numbers and strings as arguments | all 9 |
 | `nearrev` | the `#$nearest...` predicates with the first argument open | 19 of 20 |
+| `mtfam` | a diamond of new microtheories: visibility, `#$ist` every way, negation and rules across microtheories, a decontextualized predicate, removing a `#$genlMt` link, killing a microtheory | all 10 |
+| `fnfam` | function terms: reified, binary, unreified, collection-denoting, in rules, and their removal | 7 of 8 |
+| `tmsfam` | truth maintenance: chains, two supports, circular supports, joins, withdrawn links, contradictions, `#$exceptWhen` | all 10 |
 | `negeval`, `notgenls`, `notgenlpreds`, `notexists` | negated evaluatable predicates; `(#$not (#$genls A B))` and `(#$not (#$genlPreds A B))` for 60 stored links each; negated existentials | 45 of 45, 60 of 60, 59 of 60, 22 of 24 |
 | `tvaopen`, `fortdefn` | inheritance of the `#$relationAllExists` family through genl-preds and specs; defn-tested collections asked of constants | 101 of 101, 33 of 33 |
 | `transkinds` | rules that prove a literal indirectly: a rule about a more specific collection or microtheory (`#$isa`, `#$genls`, `#$genlMt`), symmetric and asymmetric predicates, negation predicates, a genl-pred under negation, irreflexive predicates, and a rule with a variable as its predicate (used only with `:allow-unbound-predicate-transformation? t`) | all 14 |

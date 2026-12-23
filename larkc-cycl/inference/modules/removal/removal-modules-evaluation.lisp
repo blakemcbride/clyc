@@ -73,7 +73,10 @@ and permission notice:
 ;; answer. RECONSTRUCTED after the positive ones: true when the evaluation
 ;; succeeds and says no.
 (defun removal-not-eval-exclusive (asent &optional sense)
-  (removal-eval-exclusive asent sense))
+  ;; not for #$mtVisible, which has no #$evaluationDefn and its own
+  ;; negative module
+  (and (not (eq (atomic-sentence-predicate asent) #$mtVisible))
+       (removal-eval-exclusive asent sense)))
 
 (defun removal-not-eval-required (asent &optional sense)
   (declare (ignore sense))

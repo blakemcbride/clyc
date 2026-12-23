@@ -314,8 +314,13 @@ predicate is not a trigger for other modules."
                         (lambda (lit)
                           (and (eq #$natFunction (atomic-sentence-predicate lit))
                                (= 2 (length (atomic-sentence-args lit)))
-                               (or (eq functor (atomic-sentence-arg2 lit))
-                                   (not (fully-bound-p (atomic-sentence-arg2 lit)))))))))
+                               ;; Only a rule that names the function. The
+                               ;; KB's rules with a variable there are the
+                               ;; ones that give a term its result types
+                               ;; (#$resultIsa and the like); the
+                               ;; #$termOfUnit hook does that, and leaves an
+                               ;; ill-typed term untyped as the server does.
+                               (eq functor (atomic-sentence-arg2 lit)))))))
     (if boolean? (sublisp-boolean examine-lits) examine-lits)))
 
 (defun forward-nat-function-rule-select (asent)
