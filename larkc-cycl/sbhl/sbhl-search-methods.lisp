@@ -889,6 +889,19 @@ true closures of each of NODES. If CANDIDATES are provided, the answer will subs
     (setf nodes (fast-delete-duplicates nodes))
     (cond
       ((null nodes) nil)
+      ;; [Clyc] NEW clause. The sweep that the next clause prepares was
+      ;; stripped (1551), so the floors of several nodes are taken straight
+      ;; from the definition: what is in the backward closure of each.
+      ((not (singleton? nodes))
+       (let ((common nil)
+             (first? t))
+         (dolist (node nodes)
+           (let ((closure (sbhl-all-backward-true-nodes module node mt tv)))
+             (setf common (if first? closure (intersection common closure)))
+             (setf first? nil)))
+         (if candidates
+             (intersection common candidates)
+             common)))
       ((not (singleton? nodes))
        (let* ((*sbhl-search-module* module)
               (*sbhl-search-module-type* (get-sbhl-module-type module))
@@ -940,7 +953,8 @@ true closures of each of NODES. If CANDIDATES are provided, the answer will subs
        (if (sbhl-transfers-through-module-p module)
            ;; missing-larkc 1601 — likely sbhl-all-backward-true-nodes for the
            ;; single node, gathering its full backward closure
-           (setf result (missing-larkc 1601))
+           ;; [Clyc] was (missing-larkc 1601)
+           (setf result (sbhl-all-backward-true-nodes module (first nodes) mt tv))
            (setf result nodes))
        result)
       (t

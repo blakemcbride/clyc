@@ -118,7 +118,9 @@ and permission notice:
     ;; sbhl search to find which of COLLECTIONS include TERM, rather than
     ;; testing each one individually.
     (t
-     (missing-larkc 1529))))
+     ;; [Clyc] was (missing-larkc 1529): each one is tested
+     (remove-if-not (lambda (collection) (isa? v-term collection mt tv))
+                    collections))))
 
 ;; (defun min-isa-among (v-term collections &optional mt tv) ...) -- commented declareFunction (2 2)
 ;; (defun all-instances-among (col terms &optional mt tv) ...) -- commented declareFunction (2 2)

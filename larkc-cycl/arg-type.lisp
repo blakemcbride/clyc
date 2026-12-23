@@ -50,8 +50,17 @@ and permission notice:
 ;; Declare phase — ordered per declare_arg_type_file()
 
 (defun formula-args-ok-wrt-type? (formula &optional mt)
-  (if (mt-designating-literal? formula)
-      (missing-larkc 23217) ;; likely calls mt-literal-args-ok-wrt-type? to handle mt-designating literals
+  ;; [Clyc] The branch for a literal that names a microtheory was stripped
+  ;; (23217), so no rule with (#$ist MT <sentence>) in it could be asserted.
+  ;; RECONSTRUCTED: the inner sentence of an #$ist with a closed microtheory
+  ;; is checked there; any other such literal is checked as it stands.
+  (if (and (mt-designating-literal? formula)
+           (eq (formula-arg0 formula) #$ist)
+           (= 2 (length (formula-args formula)))
+           (hlmt-p (formula-arg1 formula))
+           (fully-bound-p (formula-arg1 formula))
+           (el-formula-p (formula-arg2 formula)))
+      (formula-args-ok-wrt-type? (formula-arg2 formula) (formula-arg1 formula))
       (formula-args-ok-wrt-type-int? formula mt)))
 
 ;; (defun why-not-formula-args-ok-wrt-type? (formula &optional mt) ...) -- no body, active declareFunction

@@ -99,11 +99,28 @@ SUPPORT, or #$Thing if the arg-type code yields no type constraints."
                   ;; type constraint sentences (isa/genls pos-lits) for a variable
                   ;; within a cnf, given the orphan constants #$isa, #$genls, #$TheList,
                   ;; (#$Thing) in this file's Internal Constants section.
-                  (missing-larkc 30346)))
+                  ;; [Clyc] was (missing-larkc 30346)
+                  (constraint-sentences-for-transformation-variable
+                   unintroduced-literal-var support-cnf)))
             (setf additional-pos-lits (nconc some-additional-pos-lits additional-pos-lits)))))
       (nreverse additional-pos-lits))))
 
-;; (defun constraint-sentences-for-transformation-variable (variable support-cnf) ...) -- active declareFunction, no body
+;; [Clyc] RECONSTRUCTED from the docstring above ("compute their type
+;; constraints implied by their originating SUPPORT, or #$Thing if the
+;; arg-type code yields no type constraints"): an (#$isa VAR COL) literal for
+;; each argument type of a place VAR stands in, in the support's literals.
+(defun constraint-sentences-for-transformation-variable (variable support-cnf)
+  (let ((cols nil))
+    (dolist (literal (append (neg-lits support-cnf) (pos-lits support-cnf)))
+      (let ((pred (and (consp literal) (first literal))))
+        (when (fort-p pred)
+          (loop for arg in (rest literal)
+                for argnum from 1
+                when (equal arg variable)
+                  do (dolist (col (ignore-errors (argn-isa pred argnum)))
+                       (pushnew col cols))))))
+    (mapcar (lambda (col) (list #$isa variable col))
+            (or (nreverse cols) (list #$Thing)))))
 ;; (defun inference-backchain-impossible (asent sense mt) ...) -- active declareFunction, no body
 ;; (defun transformation-backchain-for-predicate? (predicate) ...) -- active declareFunction, no body
 

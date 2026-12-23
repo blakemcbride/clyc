@@ -667,7 +667,7 @@ answers differ from `NAME-server.txt`.
 | `ternary` | 58 questions from facts of 29 predicates with three or four arguments, one and two places open | 57 |
 | `negs` | 146 negated questions: sampled facts with an argument taken from another fact of the same predicate, or the arguments swapped | 146 |
 | `wrules` | 89 of the `wide2` questions asked with one rule step | 89 |
-| `prules` | 78 questions with one rule step: two-literal chains and their single literals | 73 |
+| `prules` | 78 questions with one rule step: two-literal chains and their single literals | 74 |
 | `disjoint` | 24 questions with `#$disjointWith`: one argument open, both given, negated, in a conjunction | 24 |
 | `sentarg` | 44 questions with a compound sentence under `#$ist`, `#$knownSentence`, `#$unknownSentence` and `#$consistent`, and counting quantifiers | 42 |
 | `forall` | 28 universal and conditional sentences, answered by supposing | 22 |
@@ -684,7 +684,7 @@ answers differ from `NAME-server.txt`.
 | `rules2` | the same 181 with rules, depth 2 | 181 |
 | `joins` | 181 two-literal conjunctions built from the same facts | 99 |
 | `triples` | 130 three-literal conjunctions: 70 chains and 60 with one shared variable | 111 |
-| `mtrules` | 102 `(#$ist MT ...)` questions in 62 microtheories, with one rule step | 97 |
+| `mtrules` | 102 `(#$ist MT ...)` questions in 62 microtheories, with one rule step | 98 |
 | `negjoins` | 120 joins of a literal with `#$unknownSentence`, `#$not` or `#$different` of a second one | 117 |
 | `exjoins` | 120 joins with `#$thereExists` inside or around the conjunction | 115 |
 | `metapreds` | 198 questions about assertions as objects and other predicates answered by code (`#$assertionMt`, `#$assertionArguments`, `#$deductionSupports`, `#$denotes`, `#$exactlyAssertedSentence`, `#$equalSymbols` and others) | 194 |
@@ -793,6 +793,13 @@ the same. It uses its own journal and world files, not yours.
 `tools/tests/logic2-sweep.sh` is a second set of 26 forms (implications,
 `#$equiv`, `#$xor`, `#$forAll`, counting quantifiers, nested connectives) over
 261 facts; 6,768 of 6,786 give the expected answer and none fails.
+
+`tools/tests/ruleassert-sweep.sh` asserts about thirty shapes of rule (plain
+and forward, negated on either side, with an existential, a function term, a
+variable predicate, `#$ist`, `#$equiv`, `#$exceptWhen` and others) for 69
+pairs of predicates, asks the conclusion with one rule step and removes the
+rule: 2,208 tried, 651 accepted, none fails with an error and nothing is left
+behind.
 
 `tools/tests/eval-sweep.sh` does the same for the 249 functions that are
 evaluated by code, applying each to fifteen kinds of argument (7,938 calls,

@@ -112,8 +112,9 @@ and permission notice:
       (let ((new-neglits (contextualized-neg-lits contextualized-clause)))
         (dolist (moving-lit neglits-to-become-poslits)
           (setf new-neglits (delete moving-lit new-neglits)))
-        ;; Likely sets neg-lits of the clause — missing-larkc 32153
-        (missing-larkc 32153))
+        ;; [Clyc] was (missing-larkc 32153): the clause keeps the other
+        ;; negative literals
+        (rplaca contextualized-clause new-neglits))
       (let ((canonicalized-new-poslits (nmapcar #'inference-simplify-negated-true-sentence neglits-to-become-poslits)))
         (set-clause-pos-lits contextualized-clause
                              (nconc canonicalized-new-poslits
@@ -124,7 +125,20 @@ and permission notice:
       (rplaca rest-poslits (inference-simplify-contextualized-asent asent))))
   contextualized-clause)
 
-;; (defun inference-simplify-negated-true-sentence (contextualized-asent) ...) -- active declareFunction, no body
+;; [Clyc] Had no body. RECONSTRUCTED from its caller: a negative literal
+;; (#$trueSentence S) becomes a positive one. For S = (#$not Q) with Q atomic
+;; that is Q itself; otherwise (#$trueSentence (#$not S)).
+(defun inference-simplify-negated-true-sentence (contextualized-asent)
+  (let* ((mt (contextualized-asent-mt contextualized-asent))
+         (sentence (second (contextualized-asent-asent contextualized-asent))))
+    (if (and (consp sentence)
+             (eq (first sentence) #$not)
+             (consp (second sentence))
+             (fort-p (first (second sentence)))
+             (not (member (first (second sentence))
+                          (list #$and #$or #$not #$implies #$thereExists #$forAll))))
+        (make-contextualized-asent mt (second sentence))
+        (make-contextualized-asent mt (list #$trueSentence (list #$not sentence))))))
 ;; (defun inference-el-dnf (sentence mt &optional disjunction-free-el-vars-policy) ...) -- active declareFunction, no body
 
 (defun inference-simplify-contextualized-asent (contextualized-asent)

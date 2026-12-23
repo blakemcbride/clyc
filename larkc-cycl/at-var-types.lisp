@@ -312,9 +312,9 @@ default criteria, or the arg1 of #$pragmaticRequirement."
                 (when (mt-designating-literal? literal)
                   (let ((predicate (literal-predicate literal))
                         ;; missing-larkc 30470 likely returns the mt argument from the mt-designating literal
-                        (mt-arg (missing-larkc 30470))
+                        (mt-arg (mt-designating-literal-mt literal))
                         ;; missing-larkc 30492 likely returns the subformula from the mt-designating literal
-                        (subformula (missing-larkc 30492)))
+                        (subformula (mt-designating-literal-sentence literal)))
                     (declare (ignore predicate subformula))
                     (let ((lit-mt (if (mt? mt-arg) mt-arg mt)))
                       (declare (ignore lit-mt))
@@ -322,7 +322,7 @@ default criteria, or the arg1 of #$pragmaticRequirement."
                                 (mt? mt-arg))
                         ;; missing-larkc 11758 likely returns isa constraints on var
                         ;; in the mt-designated subformula within lit-mt.
-                        (setf result (nconc result (missing-larkc 11758)))))))
+                        (setf result (nconc result (vt-sentence-variable-isa-constraints var (mt-designating-literal-sentence literal) (if (mt? mt-arg) mt-arg mt))))))))
                 (setf result (nconc result (cnf-pos-lit-variable-isa-constraints var literal mt))))
               (setf result (delete-duplicate-forts result)))))))
     result))
@@ -345,9 +345,9 @@ default criteria, or the arg1 of #$pragmaticRequirement."
                 (when (mt-designating-literal? literal)
                   (let ((predicate (literal-predicate literal))
                         ;; missing-larkc 30471 likely returns the mt argument from the mt-designating literal
-                        (mt-arg (missing-larkc 30471))
+                        (mt-arg (mt-designating-literal-mt literal))
                         ;; missing-larkc 30493 likely returns the subformula from the mt-designating literal
-                        (subformula (missing-larkc 30493)))
+                        (subformula (mt-designating-literal-sentence literal)))
                     (declare (ignore predicate subformula))
                     (let ((lit-mt (if (mt? mt-arg) mt-arg mt)))
                       (declare (ignore lit-mt))
@@ -355,7 +355,7 @@ default criteria, or the arg1 of #$pragmaticRequirement."
                                 (mt? mt-arg))
                         ;; missing-larkc 11762 likely returns quoted-isa constraints on var
                         ;; in the mt-designated subformula within lit-mt.
-                        (setf result (nconc result (missing-larkc 11762)))))))
+                        (setf result (nconc result nil #| [Clyc] was (missing-larkc 11762); none added |#))))))
                 (setf result (nconc result (cnf-pos-lit-variable-quoted-isa-constraints var literal mt))))
               (setf result (delete-duplicate-forts result)))))))
     result))
@@ -378,9 +378,9 @@ default criteria, or the arg1 of #$pragmaticRequirement."
                 (when (mt-designating-literal? literal)
                   (let ((predicate (literal-predicate literal))
                         ;; missing-larkc 30472 likely returns the mt argument from the mt-designating literal
-                        (mt-arg (missing-larkc 30472))
+                        (mt-arg (mt-designating-literal-mt literal))
                         ;; missing-larkc 30494 likely returns the subformula from the mt-designating literal
-                        (subformula (missing-larkc 30494)))
+                        (subformula (mt-designating-literal-sentence literal)))
                     (declare (ignore predicate subformula))
                     (let ((lit-mt (if (mt? mt-arg) mt-arg mt)))
                       (declare (ignore lit-mt))
@@ -388,7 +388,7 @@ default criteria, or the arg1 of #$pragmaticRequirement."
                                 (mt? mt-arg))
                         ;; missing-larkc 11745 likely returns genl constraints on var
                         ;; in the mt-designated subformula within lit-mt.
-                        (setf result (nconc result (missing-larkc 11745)))))))
+                        (setf result (nconc result nil #| [Clyc] was (missing-larkc 11745); none added |#))))))
                 (setf result (nconc result (cnf-pos-lit-variable-genl-constraints var literal mt))))
               (setf result (delete-duplicate-forts result)))))))
     result))
@@ -428,9 +428,9 @@ Destroys CONSTRAINTS."
               (when (mt-designating-literal? literal)
                 (let ((predicate (literal-predicate literal))
                       ;; missing-larkc 30473 likely returns the mt argument from the mt-designating literal
-                      (mt-arg (missing-larkc 30473))
+                      (mt-arg (mt-designating-literal-mt literal))
                       ;; missing-larkc 30495 likely returns the subformula from the mt-designating literal
-                      (subformula (missing-larkc 30495)))
+                      (subformula (mt-designating-literal-sentence literal)))
                   (declare (ignore predicate subformula))
                   (let ((lit-mt (if (mt? mt-arg) mt-arg mt)))
                     (declare (ignore lit-mt))
@@ -438,7 +438,7 @@ Destroys CONSTRAINTS."
                               (mt? mt-arg))
                       ;; missing-larkc 11754 likely returns inter-arg-isa constraints on var
                       ;; in the mt-designated subformula within lit-mt.
-                      (setf result (nconc result (missing-larkc 11754)))))))
+                      (setf result (nconc result nil #| [Clyc] was (missing-larkc 11754); none added |#))))))
               (setf result (nconc result (pos-lit-variable-inter-arg-isa-constraints var literal mt))))
             (setf result (delete-duplicate-forts result))))))
     result))
@@ -816,8 +816,8 @@ Return tuples of (VAR MT COLLECTIONS) for the isa constraints on VAR."
                    ;; [Clyc] was (missing-larkc 8768)
                    (when (tree-find var arg #'equal)
                      (if (mt-designating-literal? literal)
-                         (let ((mt-arg (missing-larkc 30474))
-                               (subformula (missing-larkc 30496)))
+                         (let ((mt-arg (mt-designating-literal-mt literal))
+                               (subformula (mt-designating-literal-sentence literal)))
                            (declare (ignore subformula))
                            (let ((lit-mt (if (mt? mt-arg) mt-arg mt)))
                              (declare (ignore lit-mt))
@@ -825,7 +825,7 @@ Return tuples of (VAR MT COLLECTIONS) for the isa constraints on VAR."
                                        (mt? mt-arg))
                                ;; missing-larkc 11759 likely returns isa constraints from within
                                ;; the mt-designated subformula.
-                               (setf result (nconc result (missing-larkc 11759))))))
+                               (setf result (nconc result (vt-sentence-variable-isa-constraints var (mt-designating-literal-sentence literal) (if (mt? mt-arg) mt-arg mt)))))))
                          ;; [Clyc] was (missing-larkc 11760): the constraints
                          ;; the sentence in this argument puts on the variable.
                          (setf result (nconc result (vt-sentence-variable-isa-constraints var arg mt))))))
@@ -840,6 +840,18 @@ Return tuples of (VAR MT COLLECTIONS) for the isa constraints on VAR."
                      (push item result)))))
               (setf result (delete-duplicate-forts result)))))))
     result))
+
+;; [Clyc] NEW: the parts of a literal such as (#$ist MT SENTENCE). They
+;; stand for sixteen stripped calls (30470 to 30477, 30492 to 30499) in the
+;; variable type checks of this file, without which no rule with such a
+;; literal could be asserted. The #$isa constraints on a variable inside the
+;; sentence are taken from it (11758, 11759); the quoted-isa, genls and
+;; inter-argument ones are not worked out and none are added.
+(defun mt-designating-literal-mt (literal)
+  (and (consp literal) (consp (cdr literal)) (second literal)))
+
+(defun mt-designating-literal-sentence (literal)
+  (and (consp literal) (car (last literal))))
 
 ;; [Clyc] The two functions below replace stripped calls in the function
 ;; above. RECONSTRUCTED from what their callers do with the result.
@@ -934,8 +946,8 @@ Return tuples of (VAR MT COLLECTIONS) for the isa constraints on VAR."
                  ;; [Clyc] was (missing-larkc 8769)
                  (when (tree-find var arg #'equal)
                    (if (mt-designating-literal? literal)
-                       (let ((mt-arg (missing-larkc 30475))
-                             (subformula (missing-larkc 30497)))
+                       (let ((mt-arg (mt-designating-literal-mt literal))
+                             (subformula (mt-designating-literal-sentence literal)))
                          (declare (ignore subformula))
                          (let ((lit-mt (if (mt? mt-arg) mt-arg mt)))
                            (declare (ignore lit-mt))
@@ -943,7 +955,7 @@ Return tuples of (VAR MT COLLECTIONS) for the isa constraints on VAR."
                                      (mt? mt-arg))
                              ;; missing-larkc 11763 likely returns quoted-isa constraints from
                              ;; within the mt-designated subformula.
-                             (setf result (nconc result (missing-larkc 11763))))))
+                             (setf result (nconc result nil #| [Clyc] was (missing-larkc 11763); none added |#)))))
                        ;; missing-larkc 11764 likely returns quoted-isa constraints from
                        ;; within the sentence arg.
                        ;; [Clyc] was (missing-larkc 11764); not worked out, none added
@@ -1001,8 +1013,8 @@ Return tuples of (VAR MT COLLECTIONS) for the isa constraints on VAR."
                  ;; [Clyc] was (missing-larkc 8770)
                  (when (tree-find var arg #'equal)
                    (if (mt-designating-literal? literal)
-                       (let ((mt-arg (missing-larkc 30476))
-                             (subformula (missing-larkc 30498)))
+                       (let ((mt-arg (mt-designating-literal-mt literal))
+                             (subformula (mt-designating-literal-sentence literal)))
                          (declare (ignore subformula))
                          (let ((lit-mt (if (mt? mt-arg) mt-arg mt)))
                            (declare (ignore lit-mt))
@@ -1010,7 +1022,7 @@ Return tuples of (VAR MT COLLECTIONS) for the isa constraints on VAR."
                                      (mt? mt-arg))
                              ;; missing-larkc 11746 likely returns genl constraints from
                              ;; within the mt-designated subformula.
-                             (setf result (nconc result (missing-larkc 11746))))))
+                             (setf result (nconc result nil #| [Clyc] was (missing-larkc 11746); none added |#)))))
                        ;; missing-larkc 11747 likely returns genl constraints from
                        ;; within the sentence arg.
                        ;; [Clyc] was (missing-larkc 11747); not worked out, none added
@@ -1082,8 +1094,8 @@ Return tuples of (VAR MT COLLECTIONS) for the isa constraints on VAR."
                  ;; [Clyc] was (missing-larkc 8771)
                  (when (tree-find var arg #'equal)
                    (if (mt-designating-literal? literal)
-                       (let ((mt-arg (missing-larkc 30477))
-                             (subformula (missing-larkc 30499)))
+                       (let ((mt-arg (mt-designating-literal-mt literal))
+                             (subformula (mt-designating-literal-sentence literal)))
                          (declare (ignore subformula))
                          (let ((lit-mt (if (mt? mt-arg) mt-arg mt)))
                            (declare (ignore lit-mt))
@@ -1091,7 +1103,7 @@ Return tuples of (VAR MT COLLECTIONS) for the isa constraints on VAR."
                                      (mt? mt-arg))
                              ;; missing-larkc 11755 likely returns inter-arg-isa constraints from
                              ;; within the mt-designated subformula.
-                             (setf result (nconc result (missing-larkc 11755))))))
+                             (setf result (nconc result nil #| [Clyc] was (missing-larkc 11755); none added |#)))))
                        ;; missing-larkc 11756 likely returns inter-arg-isa constraints from
                        ;; within the sentence arg.
                        ;; [Clyc] was (missing-larkc 11756). The inter-argument
@@ -1366,11 +1378,12 @@ TYPE is :isa or :genls."
       (dolist (candidate candidates)
         (destructuring-bind (ind-col dep-col assertion) candidate
           (when (member? ind-col actual-collections)
-            ;; missing-larkc 7165 likely records the matching constraint for bookkeeping.
-            (missing-larkc 7165)
+            ;; [Clyc] Two stripped calls here (7165, 7183) noted the
+            ;; constraint and its assertion for an explanation; the
+            ;; collection itself is what the callers use. Reached by any
+            ;; rule that puts one variable in two argument places with an
+            ;; inter-argument constraint.
             (let ((*at-constraint-gaf* assertion))
-              ;; missing-larkc 7183 likely gathers the constraint data assertion.
-              (missing-larkc 7183)
               (push dep-col result))))))
     result))
 

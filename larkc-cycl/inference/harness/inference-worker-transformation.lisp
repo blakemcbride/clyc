@@ -74,9 +74,9 @@ with a supported problem of PROBLEM, and no supporting problems yet."
     (set-transformation-link-bindings transformation-link transformation-bindings)
     (set-transformation-link-supports transformation-link supports)
     (set-transformation-link-non-explanatory-subquery transformation-link non-explanatory-subquery)
-    (when non-explanatory-subquery
-      ;; Likely marks non-explanatory subquery on the problem store
-      (missing-larkc 35020))
+    ;; [Clyc] A stripped call here (35020) noted on the problem store that
+    ;; a link has a non-explanatory subquery. Nothing reads such a note in
+    ;; what was shipped, so none is made.
     transformation-link))
 
 (defun new-transformation-link-data (transformation-link)
@@ -670,8 +670,15 @@ Return the modified EXISTING-DNF."
                unrestricted-transformation-explanatory-dnf)
     (return-from compute-transformation-non-explanatory-subquery nil))
   (let* ((non-explanatory-dnf
-           ;; Likely computes the DNF difference between dependent and explanatory
-           (missing-larkc 30248))
+           ;; [Clyc] was (missing-larkc 30248): the literals of the
+           ;; dependent clause that are not explanatory (the type
+           ;; constraints added for a variable the rule leaves open)
+           (make-clause (set-difference (neg-lits unrestricted-transformation-dependent-dnf)
+                                        (neg-lits unrestricted-transformation-explanatory-dnf)
+                                        :test #'equal)
+                        (set-difference (pos-lits unrestricted-transformation-dependent-dnf)
+                                        (pos-lits unrestricted-transformation-explanatory-dnf)
+                                        :test #'equal)))
          (restricted-non-explanatory-dnf (apply-bindings transformation-bindings non-explanatory-dnf))
          (non-explanatory-query (dnf-and-mt-to-hl-query restricted-non-explanatory-dnf *mt*))
          (non-explanatory-subquery (apply-bindings-backwards
