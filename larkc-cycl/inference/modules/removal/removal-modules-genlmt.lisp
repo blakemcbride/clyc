@@ -48,7 +48,11 @@ and permission notice:
 
 (defun removal-genlmt-check-expand (asent &optional sense)
   (declare (ignore sense))
-  (when (genl-mt? (atomic-sentence-arg1 asent) (atomic-sentence-arg2 asent))
+  ;; [Clyc] only of microtheories: (#$genlMt #$Dog #$Dog) is not true on the
+  ;; server, and (#$genlMt #$Dog ?X) has no answer
+  (when (and (mt? (atomic-sentence-arg1 asent))
+             (mt? (atomic-sentence-arg2 asent))
+             (genl-mt? (atomic-sentence-arg1 asent) (atomic-sentence-arg2 asent)))
     (removal-add-node (make-hl-support :genlmt asent)))
   nil)
 
@@ -66,7 +70,7 @@ and permission notice:
         (length (all-genl-mts mt)))))
 
 (defun removal-all-genlmts-iterator (spec-mt)
-  (new-list-iterator (all-genl-mts spec-mt)))
+  (new-list-iterator (and (mt? spec-mt) (all-genl-mts spec-mt))))
 
 (defun removal-all-spec-mts-cost (asent &optional sense)
   (declare (ignore sense))
@@ -77,7 +81,7 @@ and permission notice:
         (length (all-spec-mts mt)))))
 
 (defun removal-all-spec-mts-iterator (genl-mt)
-  (new-list-iterator (all-spec-mts genl-mt)))
+  (new-list-iterator (and (mt? genl-mt) (all-spec-mts genl-mt))))
 
 (toplevel
   (inference-removal-module :removal-genlmt-check

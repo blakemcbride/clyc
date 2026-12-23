@@ -62,7 +62,44 @@ and permission notice:
 
 (defparameter *default-not-genlpreds-check-cost* 2)
 
-;; (defun removal-not-genlpreds-check-expand (asent &optional sense) ...) -- active declareFunction, no body
+;; [Clyc] RECONSTRUCTED; the body was stripped. Fitted to the server:
+;; (#$not (#$genlPreds A B)) is true when B is a proper spec-pred of A
+;; ((#$genlPreds #$linked #$acquaintedWith)) and not otherwise
+;; ((#$genlPreds #$isa #$acquaintedWith), (#$genlPreds #$linked #$linked)).
+(defun removal-not-genlpreds-check-expand (asent &optional sense)
+  (declare (ignore sense))
+  (let ((spec (atomic-sentence-arg1 asent))
+        (genl (atomic-sentence-arg2 asent)))
+    (when (and (not (equal spec genl))
+               (genl-predicate? genl spec)
+               (not (genl-predicate? spec genl)))
+      (removal-add-node (make-hl-support :genlpreds (list #$genlPreds genl spec)))))
+  nil)
+
+;; [Clyc] NEW: the same for #$genlInverse, which the server answers alike:
+;; (#$not (#$genlInverse #$linked #$acquaintedWith)) is true there because
+;; #$acquaintedWith is below #$linked, and the sentence the other way round
+;; is not.
+(defun removal-not-genlinverse-check-expand (asent &optional sense)
+  (declare (ignore sense))
+  (let ((spec (atomic-sentence-arg1 asent))
+        (genl (atomic-sentence-arg2 asent)))
+    (when (and (not (equal spec genl))
+               (or (genl-predicate? genl spec)
+                   (ignore-errors (genl-inverse? genl spec)))
+               (not (ignore-errors (genl-inverse? spec genl))))
+      (removal-add-node (make-hl-support :genlpreds (list #$genlPreds genl spec)))))
+  nil)
+
+(toplevel
+  (inference-removal-module :removal-not-genlinverse-check
+    (list :sense :neg
+          :predicate #$genlInverse
+          :required-pattern (list #$genlInverse :predicate-fort :predicate-fort)
+          :cost-expression '*default-not-genlpreds-check-cost*
+          :expand 'removal-not-genlinverse-check-expand
+          :documentation "(#$not (#$genlInverse <predicate> <predicate>)), when the second is below the first"
+          :example "(#$not (#$genlInverse #$linked #$acquaintedWith))")))
 
 (toplevel
   (inference-removal-module :removal-genlpreds-check

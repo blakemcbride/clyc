@@ -91,7 +91,10 @@ and permission notice:
   (let ((arg1 (atomic-sentence-arg1 asent))
         (arg2 (atomic-sentence-arg2 asent)))
     (when (and (collection? arg1) (collection? arg2)
-               (or (genl? arg1 arg2) (genl? arg2 arg1)))
+               (or (genl? arg1 arg2) (genl? arg2 arg1))
+               ;; [Clyc] not of #$Nothing, which is below everything and
+               ;; disjoint with it
+               (not (ignore-errors (disjoint-with? arg1 arg2))))
       (removal-add-node (make-hl-support :genls
                                          (if (genl? arg1 arg2)
                                              (list #$genls arg1 arg2)

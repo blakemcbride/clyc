@@ -95,6 +95,10 @@ What works, each checked against the server:
 - The same sentence asserted in more than one microtheory.
 - Negation of an ordinary predicate: `(#$not (P a b))` holds when a predicate
   linked to P by `#$negationPreds` or `#$negationInverse` is known of a and b.
+- Negation in the hierarchies: `(#$not (#$genls A B))` holds when A and B are
+  disjoint or B is a proper spec of A, `(#$not (#$genlPreds A B))` and
+  `(#$not (#$genlInverse A B))` when B is below A, and none of them merely
+  because no link is known. `#$genlMt` holds of microtheories only.
 - Transitive and reflexive predicates such as `#$superTaxons` and
   `#$genlFuncs`: the closure from either argument, and a check of two given
   terms. A reflexive predicate with both arguments open pairs each instance
@@ -624,6 +628,7 @@ answers differ from `NAME-server.txt`.
 | `joins` | 181 two-literal conjunctions built from the same facts | 99 |
 | `triples` | 130 three-literal conjunctions: 70 chains and 60 with one shared variable | 111 |
 | `mtrules` | 102 `(#$ist MT ...)` questions in 62 microtheories, with one rule step | 97 |
+| `negjoins` | 120 joins of a literal with `#$unknownSentence`, `#$not` or `#$different` of a second one | 117 |
 | `quoted` | 22 questions about `#$quotedIsa` and lookups by predicate alone | 22 |
 
 In the `defns` set the 17 that differ are the server's mistakes: it says 5
@@ -827,6 +832,10 @@ Where they differ:
   the server gives nothing though each part has answers, in six with
   `#$disjointWith` last it gives the answers for the first binding only or a
   few fewer, and in two Clyc finds more through an inheritance check.
+- `negjoins`: the server holds both `(#$disjointWith #$Collection #$Individual)`
+  and its negation, and `(#$not (#$rewriteOf X X))` of a term with a rewrite;
+  and one join where it denies `#$genlPreds` for five of eight more general
+  predicates and Clyc for all eight.
 - `mtrules`: three `#$broaderTerm` questions (see `prules`), two
   `#$disjointWith` enumerations in a narrow microtheory, where the server
   lists no sibling-disjoint collections, and one `#$typeGenls` answer.

@@ -159,7 +159,25 @@ and permission notice:
   ;; specs had none. The list is made at once for any size.
   (new-list-iterator (inference-all-specs collection)))
 
-;; (defun removal-not-superset-expand (asent &optional sense) ...) -- active declareFunction, no body
+;; [Clyc] RECONSTRUCTED; the body was stripped. Fitted to the server:
+;; (#$not (#$genls A B)) is true when the two are disjoint
+;; ((#$genls #$Dog #$Planet)) and when B is a proper spec of A
+;; ((#$genls #$Animal #$Dog)); it is not true merely because no path is
+;; known ((#$genls #$Dog #$BrownColor)). The server also says it of
+;; (#$genls #$Dog #$Dog), which is true; that is not copied.
+(defun removal-not-superset-expand (asent &optional sense)
+  (declare (ignore sense))
+  (let ((spec (atomic-sentence-arg1 asent))
+        (genl (atomic-sentence-arg2 asent)))
+    (when (and (fort-p spec) (fort-p genl)
+               (collection? spec) (collection? genl)
+               (not (equal spec genl))
+               (not (genl? spec genl)))
+      (cond ((genl? genl spec)
+             (removal-add-node (make-hl-support :genls (list #$genls genl spec))))
+            ((ignore-errors (disjoint-with? spec genl))
+             (removal-add-node (make-hl-support :disjointwith (list #$disjointWith spec genl)))))))
+  nil)
 
 (defun removal-genls-between-applicability (contextualized-dnf-clause)
   (removal-sbhl-between-applicability contextualized-dnf-clause #$genls))
