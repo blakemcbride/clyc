@@ -151,7 +151,7 @@ or NIL if it couldn't canonicalize."
             (unwind-protect
                 (let* ((*relevant-mt-function* (possibly-in-mt-determine-function mt))
                        (*mt* (possibly-in-mt-determine-mt mt))
-                       (*subordinate-fi-ops-p* nil))
+                       (*subordinate-fi-ops?* nil))
                   (setf copied-formula
                         (if destructive-p sentence (copy-formula sentence)))
                   (let ((*el-symbol-suffix-table* (make-hash-table :test #'eql))
@@ -187,7 +187,7 @@ or NIL if it couldn't canonicalize."
                             ;; result is taken as it stands instead
                             (setf quiesced-p t))
                           (incf count)))
-                      (setf subordinate-fi-ops-p *subordinate-fi-ops-p*)
+                      (setf subordinate-fi-ops-p *subordinate-fi-ops?*)
                       (when testing-p
                         (setf variables-memory *standardize-variables-memory*)))))
               (when (and local-state (null original-memoization-process))
@@ -376,17 +376,17 @@ or NIL if it couldn't canonicalize."
                          (*relevant-mt-function* (update-inference-mt-relevance-function mt))
                          (*relevant-mts* (update-inference-mt-relevance-mt-list mt))
                          (*within-assert* nil)
-                         (*check-arg-types-p* nil)
-                         (*at-check-arg-types-p* nil)
+                         (*check-arg-types?* nil)
+                         (*at-check-arg-types?* nil)
                          (*check-wff-semantics?* nil)
-                         (*check-wff-coherence-p* nil)
-                         (*check-var-types-p* nil)
-                         (*simplify-literal-p* nil)
-                         (*at-check-relator-constraints-p* nil)
-                         (*at-check-arg-format-p* nil)
-                         (*validate-constants-p* nil)
-                         (*suspend-sbhl-type-checking-p* t)
-                         (*subordinate-fi-ops-p* nil)
+                         (*check-wff-coherence?* nil)
+                         (*check-var-types?* nil)
+                         (*simplify-literal?* nil)
+                         (*at-check-relator-constraints?* nil)
+                         (*at-check-arg-format?* nil)
+                         (*validate-constants?* nil)
+                         (*suspend-sbhl-type-checking?* t)
+                         (*subordinate-fi-ops?* nil)
                          (*el-symbol-suffix-table* (make-hash-table :test #'eql))
                          (*standardize-variables-memory* nil))
                     (let ((wff-p (el-wff-syntax? formula)))
@@ -418,7 +418,7 @@ or NIL if it couldn't canonicalize."
                               ;; (#$not (#$ist #$BaseKB #$BaseKB)).
                               (setf quiesced-p t))
                             (incf count)))
-                        (setf subordinate-fi-ops-p *subordinate-fi-ops-p*)))))
+                        (setf subordinate-fi-ops-p *subordinate-fi-ops?*)))))
               (when (and local-state (null original-memoization-process))
                 (memoization-state-set-current-process-internal local-state nil)))))))
     (when (null unwrap-ist-p)
@@ -491,7 +491,7 @@ Also finds the nart version of a non-atomic mt before returning it, if one exist
 (defun canon-wff-p (formula &optional (mt *mt*))
   "[Cyc] Test whether FORMULA is well-formed for canonicalization."
   (let ((wff-p nil))
-    (let ((*provide-wff-suggestions-p* nil))
+    (let ((*provide-wff-suggestions?* nil))
       (if *recanonicalizing?*
           (setf wff-p (el-wff-syntax? formula))
           (setf wff-p (el-wff? formula mt))))
