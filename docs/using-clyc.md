@@ -147,7 +147,12 @@ What works, each checked against the server:
   `#$assertionTruth`, `#$assertionArguments` (what it rests on: its being
   asserted, or a deduction given as `(#$CycDeductionDatastructureFn <id>)`),
   `#$assertionDeductions`, and `#$deductionSupports` for the sentences such a
-  deduction rests on. `(#$denotes (#$Quote X) ?Y)` gives X.
+  deduction rests on. `(#$denotes (#$Quote X) ?Y)` gives X, as do `#$means`
+  and `#$expresses`. `#$assertionAssertTime` and `#$assertionAssertDate` give
+  when it was asserted, `#$myCreationDate` when a constant was made,
+  `#$termFormulas` the terms of a formula, `#$assertedTermSetSentences` the
+  stored sentences that mention every term of a set, and
+  `#$exactlyAssertedSentence` whether a sentence is stored as it stands.
 - Sentence-valued predicates: `#$ist` with the microtheory given or open,
   `#$knownSentence`, `#$unknownSentence`, `#$trueSentence`,
   `#$assertedSentence`, `#$consistent`. The sentence may be atomic or built
@@ -635,7 +640,7 @@ answers differ from `NAME-server.txt`.
 | `mtrules` | 102 `(#$ist MT ...)` questions in 62 microtheories, with one rule step | 97 |
 | `negjoins` | 120 joins of a literal with `#$unknownSentence`, `#$not` or `#$different` of a second one | 117 |
 | `exjoins` | 120 joins with `#$thereExists` inside or around the conjunction | 115 |
-| `metapreds` | 91 questions about assertions as objects and other predicates answered by code (`#$assertionMt`, `#$assertionArguments`, `#$deductionSupports`, `#$denotes`, `#$exactlyAssertedSentence`, `#$equalSymbols` and others) | 87 |
+| `metapreds` | 125 questions about assertions as objects and other predicates answered by code (`#$assertionMt`, `#$assertionArguments`, `#$deductionSupports`, `#$denotes`, `#$exactlyAssertedSentence`, `#$equalSymbols` and others) | 121 |
 | `evalpreds` | 30 questions for evaluatable predicates no other set asks (`#$mtVisible`, `#$differentSymbols`, `#$stringPrecedes`, `#$quantitySubsumes` and others) | 29 |
 | `quoted` | 22 questions about `#$quotedIsa` and lookups by predicate alone | 22 |
 

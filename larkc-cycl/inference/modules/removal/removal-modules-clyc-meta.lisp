@@ -1054,3 +1054,119 @@ atomic SENTENCE, which needs a fort among its arguments or as its predicate."
   "(#$strongestAssertedSentence (#$genls #$Dog ?X))"
   (asent)
   (mapcar #'list (stored-gaf-formulas-matching (removal-formula-arg asent 1))))
+
+;;; [Clyc] NEW, from the server's answers: when an assertion was made, the
+;;; date a constant was created, the terms of a formula, and what a quoted
+;;; expression means.
+
+(defparameter *month-constants*
+  (list #$January #$February #$March #$April #$May #$June #$July #$August
+        #$September #$October #$November #$December))
+
+(defun universal-date-term (date &optional second)
+  "DATE is yyyymmdd; SECOND, when given, is hhmmss."
+  (when (and (integerp date) (> date 10000))
+    (let* ((year (floor date 10000))
+           (month (mod (floor date 100) 100))
+           (day (mod date 100))
+           (term (and (<= 1 month 12)
+                      (list #$DayFn day (list #$MonthFn (nth (1- month) *month-constants*)
+                                              (list #$YearFn year))))))
+      (if (and term (integerp second))
+          (list #$SecondFn (mod second 100)
+                (list #$MinuteFn (mod (floor second 100) 100)
+                      (list #$HourFn (floor second 10000) term)))
+          term))))
+
+(define-tuple-removal-module :removal-assertion-assert-time #$assertionAssertTime (:fully-bound :anything)
+  "(#$assertionAssertTime <sentence> <yyyymmdd>)"
+  "(#$assertionAssertTime (#$isa #$Dog #$BiologicalSpecies) ?T)"
+  (asent)
+  (loop for assertion in (gaf-assertions-with-formula (removal-formula-arg asent 1))
+        for date = (ignore-errors (asserted-when-internal assertion))
+        when (integerp date) collect (list (formula-arg asent 1) date)))
+
+(define-tuple-removal-module :removal-assertion-assert-date #$assertionAssertDate (:fully-bound :anything)
+  "(#$assertionAssertDate <sentence> <date>)"
+  "(#$assertionAssertDate (#$isa #$Dog #$BiologicalSpecies) ?T)"
+  (asent)
+  (loop for assertion in (gaf-assertions-with-formula (removal-formula-arg asent 1))
+        for term = (universal-date-term (ignore-errors (asserted-when-internal assertion))
+                                        (ignore-errors (asserted-second-internal assertion)))
+        when term collect (list (formula-arg asent 1) term)))
+
+(define-tuple-removal-module :removal-my-creation-date #$myCreationDate (:fort :anything)
+  "(#$myCreationDate <constant> <date>)"
+  "(#$myCreationDate #$Dog ?T)"
+  (asent)
+  (let* ((term (formula-arg asent 1))
+         (date (universal-date-term (ignore-errors (bookkeeping-fpred-value #$myCreationTime term))
+                                    (ignore-errors (bookkeeping-fpred-value #$myCreationSecond term)))))
+    (when date (list (list term date)))))
+
+(defun formula-subterms (formula)
+  "FORMULA itself and everything in it, at any depth, without duplicates."
+  (let ((result nil))
+    (labels ((walk (object)
+               (pushnew object result :test #'equal)
+               (when (and (consp object) (listp (cdr (last object))))
+                 (mapc #'walk object))))
+      (walk formula))
+    (nreverse result)))
+
+(define-tuple-removal-module :removal-term-formulas #$termFormulas (:anything :fully-bound)
+  "(#$termFormulas <term> <formula>): the term occurs in the formula"
+  "(#$termFormulas ?X (#$isa #$Dog #$Collection))"
+  (asent)
+  (let ((formula (removal-formula-arg asent 2)))
+    (when formula
+      (mapcar (lambda (subterm) (list subterm (formula-arg asent 2)))
+              (formula-subterms formula)))))
+
+(toplevel
+  (dolist (predicate (list #$means #$expresses))
+    (inference-removal-module
+        (intern (format nil "REMOVAL-~a-QUOTE" (string-upcase (constant-name predicate))) :keyword)
+      (list :sense :pos :predicate predicate
+            :required-pattern (list predicate (cons #$Quote :fully-bound) :anything)
+            :cost-expression '*clyc-core-module-cost*
+            :expand 'removal-quote-means-expand
+            :documentation "(#$means (#$Quote <expression>) <expression>), and #$expresses for a sentence"
+            :example "(#$means (#$Quote #$Dog) ?X)"))))
+
+(defun removal-quote-means-expand (asent &optional sense)
+  (declare (ignore sense))
+  (let ((name (nart-expand (formula-arg asent 1))))
+    (when (and (consp name) (= 2 (length name)))
+      (removal-add-tuples asent (list (list (formula-arg asent 1) (second name))))))
+  nil)
+
+(defun gafs-mentioning-term (term)
+  (let ((*mt* #$EverythingPSC)
+        (*relevant-mt-function* #'relevant-mt-is-everything))
+    (remove-if-not #'gaf-assertion? (gather-index-in-any-mt term t))))
+
+(defun formula-mentions-term? (formula term)
+  "Whether TERM is an argument of FORMULA at any depth, function terms
+included: the server counts (#$termOfUnit (#$FemaleFn #$Dog) ...) for #$Dog."
+  (labels ((walk (object)
+             (cond ((equal object term) t)
+                   ((nart-p object) (walk (nart-el-formula object)))
+                   ((consp object) (some #'walk (if (listp (cdr (last object))) object nil))))))
+    (some #'walk (rest formula))))
+
+(define-tuple-removal-module :removal-asserted-term-set-sentences #$assertedTermSetSentences
+    ((cons #$TheSet :fully-bound) :anything)
+  "(#$assertedTermSetSentences (#$TheSet <term> ...) <sentence>): the stored
+sentences that have every one of the terms as an argument"
+  "(#$assertedTermSetSentences (#$TheSet #$Dog #$CanisGenus) ?S)"
+  (asent)
+  (let* ((set (nart-expand (formula-arg asent 1)))
+         (terms (and (consp set) (rest set))))
+    (when (and terms (every #'fort-p terms))
+      (remove-duplicates
+       (loop for assertion in (gafs-mentioning-term (first terms))
+             for formula = (gaf-formula assertion)
+             when (every (lambda (term) (formula-mentions-term? formula term)) terms)
+               collect (list (formula-arg asent 1) formula))
+       :test #'equal))))
