@@ -773,6 +773,12 @@ ill-formed on purpose (a string where a sentence is wanted, a number where a
 microtheory is), and reports any that fail with an error instead of simply
 having no answer. All 3,842 now end normally.
 
+`tools/tests/journal-test.sh` checks that changes outlast a session. It makes
+341 changes of every kind with the journal on, replays the journal in a fresh
+image and compares the two KBs assertion by assertion; then it saves a world
+half-way and starts from it with the whole journal. All three KBs come out
+the same. It uses its own journal and world files, not yours.
+
 `tools/tests/logic2-sweep.sh` is a second set of 26 forms (implications,
 `#$equiv`, `#$xor`, `#$forAll`, counting quantifiers, nested connectives) over
 261 facts; 6,768 of 6,786 give the expected answer and none fails.
