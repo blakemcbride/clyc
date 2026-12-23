@@ -803,8 +803,28 @@ and permission notice:
     (bubble-up-proof-to-link proof dependent-link))
   nil)
 
+;; [Clyc] When the focal literal of a join is rewritten by a rule, the join
+;; goes on through the residual transformation link (the rule's antecedent
+;; joined with the rest of the conjunction). The proofs the rule gives the
+;; focal literal on its own are then not also passed to the join: the server's
+;; answers to such a join are those of the residual conjunction alone.
+(defglobal *clyc-residual-transformation-joins*
+  (make-hash-table :test #'eq :weakness :key :synchronized t)
+  "transformation link -> the join-ordered links it has a residual link for")
+
+(defparameter *clyc-residual-joins-only?* t)
+
+(defun clyc-proof-goes-by-residual-link? (proof link)
+  (and *clyc-residual-joins-only?*
+       (eq :join-ordered (problem-link-type link))
+       (member link (gethash (proof-link proof) *clyc-residual-transformation-joins*)
+               :test #'eq)
+       t))
+
 (defun bubble-up-proof-to-link (proof dependent-link)
-  (when (proof-proven? proof)
+  (when (and (proof-proven? proof)
+             (or (eq :answer (problem-link-type dependent-link))
+                 (not (clyc-proof-goes-by-residual-link? proof dependent-link))))
     (let ((pcase-var (problem-link-type dependent-link)))
       (if (eq pcase-var :answer)
           (let ((inference (problem-link-supported-inference dependent-link)))

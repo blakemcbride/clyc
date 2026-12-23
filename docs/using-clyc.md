@@ -606,7 +606,7 @@ answers differ from `NAME-server.txt`.
 | `ternary` | 58 questions from facts of 29 predicates with three or four arguments, one and two places open | 57 |
 | `negs` | 146 negated questions: sampled facts with an argument taken from another fact of the same predicate, or the arguments swapped | 146 |
 | `wrules` | 89 of the `wide2` questions asked with one rule step | 89 |
-| `prules` | 78 questions with one rule step: two-literal chains and their single literals | 71 |
+| `prules` | 78 questions with one rule step: two-literal chains and their single literals | 73 |
 | `disjoint` | 24 questions with `#$disjointWith`: one argument open, both given, negated, in a conjunction | 24 |
 | `sentarg` | 44 questions with a compound sentence under `#$ist`, `#$knownSentence`, `#$unknownSentence` and `#$consistent`, and counting quantifiers | 42 |
 | `forall` | 28 universal and conditional sentences, answered by supposing | 22 |

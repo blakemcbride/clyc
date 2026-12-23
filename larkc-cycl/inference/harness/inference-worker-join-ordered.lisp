@@ -243,9 +243,10 @@ and permission notice:
 
 (defun join-ordered-link-restricted-non-focal-link? (join-ordered-link restriction-link)
   "[Cyc] Return booleanp; true iff RESTRICTION-LINK is a restricted non-focal link of JOIN-ORDERED-LINK"
-  (member restriction-link
-          (join-ordered-link-restricted-non-focal-links join-ordered-link)
-          :test #'eq))
+  ;; [Clyc] a table lookup: the original listed the index's keys on every
+  ;; call, which took most of the time of a join with many bindings
+  (nth-value 1 (gethash restriction-link
+                        (join-ordered-link-restricted-non-focal-link-index join-ordered-link))))
 
 ;; (defun join-ordered-link-restricted-non-focal-count (join-ordered-link) ...) -- active declareFunction, no body
 
@@ -271,6 +272,21 @@ and permission notice:
 
 ;; (defun remove-join-ordered-link-non-focal-proof (join-ordered-link v-bindings proof) ...) -- active declareFunction, no body
 
+;; [Clyc] The strategies ask, for a restricted non-focal problem, which
+;; join-ordered links it was restricted for, and the original finds them by
+;; going through every dependent link of the unrestricted problem. A join with
+;; rules can hang thousands of links on one problem, and that search then took
+;; most of the run. This table gives the join-ordered links of a restriction
+;; link directly; it is filled where the link's own index is.
+(defglobal *clyc-restriction-link-join-ordered-links*
+  (make-hash-table :test #'eq :weakness :key :synchronized t))
+
+(defun restriction-link-join-ordered-links (restriction-link)
+  "[Clyc] The valid join-ordered links that have RESTRICTION-LINK as a
+restricted non-focal link."
+  (remove-if-not #'valid-problem-link-p
+                 (gethash restriction-link *clyc-restriction-link-join-ordered-links*)))
+
 (defun add-join-ordered-link-restricted-non-focal-link (join-ordered-link
                                                         restriction-link
                                                         trigger-proof)
@@ -283,6 +299,8 @@ and permission notice:
     (setf (jo-link-data-restricted-non-focal-link-index
            (problem-link-data join-ordered-link))
           dict-contents))
+  (pushnew join-ordered-link
+           (gethash restriction-link *clyc-restriction-link-join-ordered-links*))
   join-ordered-link)
 
 ;; (defun remove-join-ordered-link-restricted-non-focal-link (join-ordered-link restriction-link) ...) -- active declareFunction, no body

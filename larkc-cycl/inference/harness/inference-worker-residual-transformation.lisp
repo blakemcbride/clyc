@@ -183,6 +183,8 @@ link -> the transformation link on the focal problem that motivated it.")
             (set-transformation-link-non-explanatory-subquery link nil)
             (setf (gethash link *clyc-residual-link-motivations*)
                   (cons transformation-link join-ordered-link))
+            (pushnew join-ordered-link
+                     (gethash transformation-link *clyc-residual-transformation-joins*))
             (connect-supporting-mapped-problem-with-dependent-link residual-mapped-problem link)
             (problem-link-open-all link)
             (propagate-problem-link link)

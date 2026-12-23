@@ -819,20 +819,20 @@ and halt when done (e.g. resource constraints exhausted)
     t))
 
 (defun simplest-inference-possibly-prune (inference)
+  ;; [Clyc] RECONSTRUCTED. The original pruned the problem store here when a
+  ;; count limit was reached (missing-larkc 35558, 35461). There is no pruning
+  ;; in the port, so nothing is freed and the inference then halts with
+  ;; :MAX-PROBLEM-COUNT or :MAX-PROOF-COUNT, where it used to fail on the
+  ;; stripped call and return its answers with no halt reason.
   (when (or (inference-max-problem-count-reached? inference)
             (inference-max-proof-count-reached? inference)
             (inference-prune-frequency-reached? inference))
-    (when
-        ;; Likely checks if a crazy-max problem count has been reached
-        (missing-larkc 35558)
-      (let ((store (inference-problem-store inference)))
+    (let* ((store (inference-problem-store inference))
+           (crazy (prob-store-crazy-max-problem-count store)))
+      (when (and (integerp crazy)
+                 (>= (problem-store-problem-count store) crazy))
         (error "Crazy amount of problems (~a) in store ~a"
-               (problem-store-problem-count store) store)))
-    (let ((strategy (simplest-inference-strategy inference)))
-      (declare (ignore strategy))
-      ;; Likely performs a store prune via the strategy
-      (return-from simplest-inference-possibly-prune
-        (missing-larkc 35461))))
+               (problem-store-problem-count store) store))))
   nil)
 
 (defun inference-prune-frequency-reached? (inference)
