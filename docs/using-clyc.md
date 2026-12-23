@@ -851,6 +851,7 @@ nothing. A rename is written to the journal as `(:rename "Old" "New")`.
 | `rulekinds` | rules that say something exists, with `#$or`, `#$equiv` or a negation in the conclusion, asserted negations, `#$exceptWhen` and `#$exceptFor`, a contradiction refused | all 16 |
 | `directives` | closed-world negation, `#$backchainRequired` and `#$backchainForbidden`, a rule with `#$unknownSentence`, query properties (`:max-number`, `:max-proof-depth`, `:inference-mode`, `:return` templates) and halt reasons | all 21 |
 | `badasserts` | 46 sentences that should mostly be refused: wrong argument types, a number as an instance of an ordinary collection, `#$termOfUnit` and `#$evaluate` sentences, a wrong number of arguments; each is asserted and removed and the assertion count checked | 43 |
+| `qprops` | 60 uses of query properties (`:max-step`, `:max-problem-count`, `:allowed-modules`, `:allowed-rules`, `:forget-extra-results?`, `:answer-language`, `:new-terms-allowed?` and others): the number of answers and the halt reason | 56 |
 | `skolems` | what is made and removed for a sentence with an existential: the function, its argument and result types, the counts of constants and assertions | all 16 |
 
 `run-all.sh` also runs the 29 paraphrase examples, 29 checks of the API macros, the guardian and `cyc-rename-variables` (`macros-clyc.lisp`), and the 28 browser checks.

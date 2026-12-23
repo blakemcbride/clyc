@@ -155,7 +155,17 @@ other removal tactics on the problem.")
   "[Cyc] Return T iff OBJECT is a valid HL module subtype."
   (member object *valid-hl-module-subtypes* :test #'eq))
 
-;; (defun allowed-modules-spec-p (object) ...) -- active declareFunction, no body
+;; [Clyc] RECONSTRUCTED; it had no body, and the three predicates below call
+;; it, so :allowed-modules with (:not ...), (:or ...) or (:and ...) failed.
+(defun allowed-modules-spec-p (object)
+  (or (eq object :all)
+      (and (keywordp object) (find-hl-module-by-name object) t)
+      (disjunctive-allowed-modules-spec-p object)
+      (conjunctive-allowed-modules-spec-p object)
+      (negated-allowed-modules-spec-p object)
+      (hl-module-type-spec-p object)
+      (hl-module-subtype-spec-p object)
+      (property-allowed-modules-spec-p object)))
 ;; (defun non-universal-allowed-modules-spec-p (object) ...) -- active declareFunction, no body
 
 (defun disjunctive-allowed-modules-spec-p (object)

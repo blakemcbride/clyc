@@ -653,8 +653,9 @@ tactics.  TACTIC must be a transformation tactic generator tactic, like TRANS-PR
     (let ((inference (strategy-inference strategy)))
       (when (not (inference-allows-use-of-all-rules? inference))
         (let ((allowed-rule-count
-                ;; Likely calls inference-allowed-rule-count or similar
-                (missing-larkc 35726)))
+                ;; [Clyc] was (missing-larkc 35726)
+                (let ((rules (inference-allowed-rules inference)))
+                  (and (listp rules) (length rules)))))
           (when (eql 0 allowed-rule-count)
             (return-from balanced-strategy-transformation-tactic-generated-enough? t))
           (when (positive-integer-p allowed-rule-count)
