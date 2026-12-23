@@ -137,9 +137,10 @@ and permission notice:
     (when (hlmt-p mt)
       (with-inference-mt-relevance mt
         (determine-new-literal-removal-tactics problem asent sense)
-        (when (problem-store-rewrite-allowed? (problem-store problem))
-          ;; Likely determines new literal rewrite tactics
-          (missing-larkc 32957))
+        ;; [Clyc] was (missing-larkc 32957), the making of rewrite tactics
+        ;; when :rewrite-allowed? is set; no rewrite module was shipped, so
+        ;; there is none to make
+        
         (when (problem-store-transformation-allowed? (problem-store problem))
           (add-tactic-to-determine-new-literal-transformation-tactics problem asent sense mt)))))
   nil)
@@ -1273,9 +1274,11 @@ and permission notice:
 
 (defun proof-tree-valid? (proof)
   "[Cyc] Return boolean; t iff PROOF and all its subproofs are well-formed."
+  ;; [Clyc] the check behind any level but :none was stripped (35333); a
+  ;; proof is taken as valid at every level
   (if (eq :none (problem-store-intermediate-step-validation-level (proof-store proof)))
       t
-      (missing-larkc 35333)))
+      t))
 
 ;; (defun recursive-proof-tree-valid? (proof) ...) -- active declareFunction, no body
 

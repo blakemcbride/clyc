@@ -980,8 +980,26 @@ and permission notice:
 
 (defun inference-allows-use-of-module? (inference hl-module)
   (or (inference-allows-use-of-all-modules? inference)
-      ;; Likely checks if hl-module is in the allowed-modules spec
-      (missing-larkc 36412)))
+      ;; [Clyc] was (missing-larkc 36412)
+      (hl-module-allowed-by-spec? hl-module (inference-allowed-modules inference))))
+
+(defun hl-module-allowed-by-spec? (hl-module spec)
+  "[Clyc] RECONSTRUCTED from the spec predicates in inference-modules.lisp: a
+module name, a list of names, (:not SPEC), (:or SPEC ...), (:and SPEC ...),
+(:module-type TYPE) or (:module-subtype SUBTYPE)."
+  (cond ((eq spec :all) t)
+        ((keywordp spec) (eq spec (hl-module-name hl-module)))
+        ((not (consp spec)) nil)
+        ((eq (first spec) :not) (not (hl-module-allowed-by-spec? hl-module (second spec))))
+        ((eq (first spec) :or) (some (lambda (s) (hl-module-allowed-by-spec? hl-module s)) (rest spec)))
+        ((eq (first spec) :and) (every (lambda (s) (hl-module-allowed-by-spec? hl-module s)) (rest spec)))
+        ((eq (first spec) :module-type)
+         (eq (second spec) (ignore-errors (hl-module-type hl-module))))
+        ((eq (first spec) :module-subtype)
+         (let ((subtype (hl-module-property-without-values hl-module :module-subtype)))
+           (if (listp subtype) (member (second spec) subtype) (eq (second spec) subtype))))
+        ((every #'keywordp spec) (and (member (hl-module-name hl-module) spec) t))
+        (t nil)))
 
 (defun inference-forget-extra-results? (inference)
   (inference-properties-forget-extra-results? (inference-input-query-properties inference)))
@@ -1051,8 +1069,9 @@ and permission notice:
 (defun probably-approximately-done-cutoff-time (probability)
   "[Cyc] @return positive-potentially-infinite-number-p (seconds or :positive-infinity)"
   (if (or (safe-= 1 probability)
-          ;; Likely checks if pad table is initialized
-          (not (missing-larkc 35784)))
+          ;; [Clyc] was (missing-larkc 35784), the test that the table of
+          ;; times to first answer is loaded; it never is
+          (not nil))
       :positive-infinity
       ;; Likely computes cutoff from pad table
       (missing-larkc 31738)))
@@ -1179,9 +1198,10 @@ and permission notice:
     (set-inference-transitive-closure-mode inference transitive-closure-mode))
   (let ((maintain-term-working-set?
           (inference-properties-maintain-term-working-set? static-properties)))
+    ;; [Clyc] was (missing-larkc 35782), the set-up for
+    ;; :maintain-term-working-set?; no working set is kept
     (when maintain-term-working-set?
-      ;; Likely initializes inference-problem-working-time-data
-      (missing-larkc 35782)))
+      nil))
   (let ((events (inference-properties-events static-properties)))
     (set-inference-events inference events))
   (let ((halt-conditions (inference-properties-halt-conditions static-properties)))

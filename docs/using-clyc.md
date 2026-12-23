@@ -79,6 +79,23 @@ A third argument gives query properties as a property list:
 | `:return` | `:bindings` (the default), `:supports`, `:bindings-and-supports`, or `(:template X)`: X once for each answer with the answer's values put in for its variables, so `(:template ?Y)` gives a plain list of values. |
 | `:inference-mode` | `:minimal` (no rules), `:shallow` or `:extended` (rules, to a depth the mode sets) in place of setting the limits one by one. |
 | `:allow-abnormality-checking?` | NIL to ignore the exceptions to rules. |
+| `:max-step` | Stop after this many steps of the planner. |
+| `:max-problem-count` | Stop when the search has made this many subproblems. The halt reason is then `:max-problem-count`. |
+| `:productivity-limit` | The most a single lookup may cost; a literal that would cost more is not looked up. `:positive-infinity` removes the limit. |
+| `:allowed-modules` | Which answering modules may be used: `:all` (the default), a module name, a list of names, or `(:not ...)`, `(:or ...)`, `(:and ...)`, `(:module-type ...)` over those. |
+| `:allowed-rules`, `:forbidden-rules` | Lists of rule assertions that may or may not be used. |
+| `:forget-extra-results?` | T to return no more than `:max-number` answers even when more were found. |
+| `:allow-indeterminate-results?` | NIL to leave out answers that are skolem terms. |
+| `:new-terms-allowed?` | NIL to leave out answers that are function terms made for the question. |
+| `:answer-language` | `:el` (the default) or `:hl`. |
+| `:continuable?` | T to keep the inference so that it can be run further; see below. |
+
+A limit may be given as NIL or `:positive-infinity` to mean none. Some
+properties the server knows are accepted and have no effect, because what
+they turn on is not in this engine: `:abduction-allowed?`, `:rewrite-allowed?`,
+`:forward-max-time`, `:cache-inference-results?`, `:metrics` for process
+times, and a few others. A value of the wrong kind (a string for a number)
+is an error.
 
 What works, each checked against the server:
 

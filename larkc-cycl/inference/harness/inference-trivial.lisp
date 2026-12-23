@@ -277,14 +277,28 @@ values but not others.  The handled and unhandled values are specified in
     ((trivial-strategist-handled-query-property-p property) t)
     (t (not (trivial-strategist-query-property-unhandled-reason property value)))))
 
+(defun trivial-strategist-property-default (property)
+  "[Clyc] The value a problem store or inference takes for PROPERTY when none is given."
+  (case property
+    (:transitive-closure-mode (inference-properties-transitive-closure-mode nil))
+    (:equality-reasoning-method (problem-store-properties-equality-reasoning-method nil))
+    (:equality-reasoning-domain (problem-store-properties-equality-reasoning-domain nil))
+    (:negation-by-failure? (problem-store-properties-negation-by-failure? nil))
+    (:completeness-minimization-allowed? (problem-store-properties-completeness-minimization-allowed? nil))
+    (:direction (problem-store-properties-direction nil))
+    (:evaluate-subl-allowed? (problem-store-properties-evaluate-subl-allowed? nil))
+    (:removal-allowed? t)))
+
 (defun trivial-strategist-query-property-unhandled-reason (property value)
   (when (member-eq? property *trivial-strategist-forbidden-properties*)
     (return-from trivial-strategist-query-property-unhandled-reason
       (if value property nil)))
   (when (member-eq? property *trivial-strategist-forbid-non-default-properties*)
     (return-from trivial-strategist-query-property-unhandled-reason
-      ;; Likely checks if value is the default for this property
-      (if (missing-larkc 36511) nil property)))
+      ;; [Clyc] was (missing-larkc 36511): the test that VALUE is the
+      ;; property's default. Any question with one of these properties
+      ;; failed here.
+      (if (equal value (trivial-strategist-property-default property)) nil property)))
   (case property
     (:max-transformation-depth
      (if (eql 0 value) nil :nonzero-max-transformation-depth))

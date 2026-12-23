@@ -183,7 +183,10 @@ other removal tactics on the problem.")
 
 (defun property-allowed-modules-spec-p (object)
   (and (doubleton? object)
-       (missing-larkc 36416)))
+       ;; [Clyc] was (missing-larkc 36416); by the two predicates above, a
+       ;; spec that names a property of the module
+       (keywordp (first object))
+       (not (member (first object) '(:not :or :and :module-type :module-subtype)))))
 
 ;; (defun hl-module-allowed? (hl-module allowed-modules-spec) ...) -- active declareFunction, no body
 

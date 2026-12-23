@@ -561,7 +561,8 @@ and permission notice:
            ;; Likely checks if object is a declared-inference-metric -- evidence: the other two branches
            ;; check the two explicitly listed metric sets, so this third branch would check the
            ;; dynamically declared set.
-           (missing-larkc 36316))))
+           ;; [Clyc] was (missing-larkc 36316); no further metrics are declared
+           nil)))
 
 (defun inference-query-metric-p (object)
   (and (query-metric-p object)

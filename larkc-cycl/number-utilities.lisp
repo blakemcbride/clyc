@@ -197,10 +197,19 @@ The answer is limited to SIGNIFICANT-DIGITS, when non-NIL."
 
 (defun potentially-infinite-number-times (num1 num2)
   (cond
-    ((negative-infinity-p num1) (missing-larkc 31728))
-    ((negative-infinity-p num2) (missing-larkc 31729))
-    ((positive-infinity-p num1) (missing-larkc 31744))
-    ((positive-infinity-p num2) (missing-larkc 31745))
+    ;; [Clyc] the four infinite cases were stripped (31728, 31729, 31744,
+    ;; 31745); reached by :max-problem-count :positive-infinity. Zero times
+    ;; infinity is taken as zero.
+    ((and (realp num1) (zerop num1)) 0)
+    ((and (realp num2) (zerop num2)) 0)
+    ((or (negative-infinity-p num1) (negative-infinity-p num2))
+     (let ((other (if (negative-infinity-p num1) num2 num1)))
+       (if (or (negative-infinity-p other) (and (realp other) (minusp other)))
+           :positive-infinity
+           :negative-infinity)))
+    ((or (positive-infinity-p num1) (positive-infinity-p num2))
+     (let ((other (if (positive-infinity-p num1) num2 num1)))
+       (if (and (realp other) (minusp other)) :negative-infinity :positive-infinity)))
     (t (* num1 num2))))
 
 (defun potentially-infinite-number-divided-by (num1 num2)

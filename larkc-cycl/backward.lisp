@@ -284,7 +284,9 @@ TRUTH indicates the truth of asent, either :TRUE or :FALSE.
         (when metrics
           ;; missing-larkc 31661 likely computes metric values from the metrics spec,
           ;; returning values for :answer-count, :time-to-first-answer, etc.
-          (setf metric-values (missing-larkc 31661)))))
+          ;; [Clyc] was (missing-larkc 31661); no metrics are computed on
+          ;; this path
+          (setf metric-values nil))))
     (values (nreverse answers) halt-reason metric-values)))
 
 ;; (defun removal-ask-compute-metric-values (metrics) ...) -- active declareFunction, no body

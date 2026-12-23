@@ -327,9 +327,10 @@ and permission notice:
 (defun inference-chooses-to-throw-away-problem-int (inference problem justify?)
   (when (and (not (inference-allows-use-of-all-rules? inference))
              ;; Likely checks whether all dependent links use forbidden transformations -- evidence: error msg mentions "allowed rules" and "link to this problem"
-             (missing-larkc 35378)
-             ;; Likely checks whether the problem was linked via transformation -- evidence: the pair of checks combined test rule-linkage
-             (missing-larkc 35466))
+             ;; [Clyc] was (missing-larkc 35378) and (missing-larkc 35466), the
+             ;; two tests of the proof-checker mode; without them no problem
+             ;; is thrown away on this ground
+             nil)
     (if justify?
         (return-from inference-chooses-to-throw-away-problem-int
           "proof checker mode is enabled and no allowed rules were used to link to this problem")

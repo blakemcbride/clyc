@@ -331,6 +331,11 @@ determine the MT, EL-QUERY, EXPLANATORY-EL-QUERY and HYPOTHETICAL-BINDINGS to us
 @return 2 the el-query (:TAUTOLOGY or possibly-inference-sentence-p)
 @return 3 the explanatory-el-query (nil or possibly-inference-sentence-p)
 @return 4 the hypothetical-bindings (nil or bindings-p)"
+  ;; [Clyc] The hypothesizing that :conditional-sentence? asks for was
+  ;; stripped (35554 below). An implication with a closed antecedent is
+  ;; answered by supposing in NEW-CYC-QUERY before it gets here, so the
+  ;; property is not acted on at this point and the sentence is asked as given.
+  (setf hypothesize? nil)
   (multiple-value-bind (input-el-query input-mt)
       (unwrap-if-ist-permissive input-el-query input-mt)
     (let ((mt nil)
@@ -620,8 +625,10 @@ seconds and forcefully aborts it instead."
   (let ((max-step (inference-max-step inference)))
     (when max-step
       (let ((step-count
-              ;; Likely retrieves the step count of the inference
-              (missing-larkc 35779)))
+              ;; [Clyc] was (missing-larkc 35779), INFERENCE-STEP-COUNT,
+              ;; which has no body
+              (let ((count (infrnc-step-count inference)))
+                (if (integerp count) count 0))))
         (return-from inference-max-step-reached? (>= step-count max-step)))))
   nil)
 
@@ -691,12 +698,11 @@ with no number or time cutoffs.")
 (defun strategy-type-from-static-properties (static-properties)
   (cond ((properties-indicate-forward-inference? static-properties)
          *forward-strategy-type*)
+        ;; [Clyc] The abductive strategy was not shipped (every function of
+        ;; it is bodiless), so :abduction-allowed? does not select it; the
+        ;; question is answered by the ordinary strategy, without abduction.
         ((balancing-tactician-enabled?)
-         (if (problem-store-properties-abduction-allowed? static-properties)
-             *abductive-strategy-type*
-             :balancing))
-        ((problem-store-properties-abduction-allowed? static-properties)
-         *abductive-strategy-type*)
+         :balancing)
         ((transformation-allowed-by-properties? static-properties)
          *default-strategy-type*)
         (t *exhaustive-removal-strategy-type*)))
@@ -789,22 +795,9 @@ and halt when done (e.g. resource constraints exhausted)
     (declare (ignore mt))
     (when (and (integerp forward-max-time)
                (> forward-max-time 0))
-      (unless (forward-propagate-p
-               ;; Likely retrieves the current forward propagation object
-               (missing-larkc 35761))
-        ;; Likely initializes forward propagation
-        (missing-larkc 35789))
-      (let ((store (inference-problem-store inference)))
-        (with-problem-store-memoization-state (store)
-          (let* ((space-var (problem-store-sbhl-resource-space store))
-                 (*resourced-sbhl-marking-spaces* space-var)
-                 (*resourcing-sbhl-marking-spaces-p* t)
-                 (*resourced-sbhl-marking-space-limit*
-                   (determine-marking-space-limit *resourced-sbhl-marking-spaces*)))
-            ;; Likely performs the actual forward propagation step
-            (missing-larkc 80)
-            (setf space-var *resourced-sbhl-marking-spaces*)
-            (set-problem-store-sbhl-resource-space store space-var))))))
+      ;; [Clyc] the forward propagation a query does when :forward-max-time
+      ;; is positive was stripped whole (35761, 35789, 80); nothing is done
+      nil))
   nil)
 
 (defun simplest-inference-done? (inference)
@@ -895,8 +888,13 @@ nil indicates it's not time to suspend yet (still more work to do)"
 (defun inference-disallows-answer-from-bindings? (inference answer-bindings)
   (unless (inference-allow-indeterminate-results? inference)
     (when
-        ;; Likely checks if any of the answer bindings are indeterminate
-        (missing-larkc 35567)
+        ;; [Clyc] was (missing-larkc 35567): an answer is indeterminate when
+        ;; a variable is bound to a skolem term
+        (some (lambda (binding)
+                (let ((value (cdr binding)))
+                  (or (ignore-errors (fast-skolem-nat? value))
+                      (ignore-errors (fast-non-skolem-indeterminate-term? value)))))
+              answer-bindings)
       (return-from inference-disallows-answer-from-bindings? t)))
   nil)
 

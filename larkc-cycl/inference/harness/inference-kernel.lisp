@@ -250,6 +250,34 @@ supposing: see the comment above."
                   (third (car object)))))
         (t (mapcar #'query-apply-kappas object))))
 
+(defun query-properties-with-plain-limits (properties)
+  "[Clyc] NEW. PROPERTIES with each limit that means 'none' written the way the
+harness expects it: NIL for :max-number, :max-step, :max-time,
+:max-transformation-depth and :max-proof-depth, and :positive-infinity for
+:max-problem-count and :productivity-limit. (:max-number :positive-infinity
+and :max-problem-count nil were type errors.) The same list when nothing
+needs changing."
+  (if (and (listp properties)
+           (loop for (key value) on properties by #'cddr
+                 thereis (or (and (eq value :positive-infinity)
+                                  (member key '(:max-number :max-step :max-time
+                                                :max-transformation-depth :max-proof-depth)))
+                             (and (null value)
+                                  (member key '(:max-problem-count :productivity-limit
+                                                :removal-backtracking-productivity-limit))))))
+      (loop for (key value) on properties by #'cddr
+            append (list key
+                         (cond ((and (eq value :positive-infinity)
+                                     (member key '(:max-number :max-step :max-time
+                                                   :max-transformation-depth :max-proof-depth)))
+                                nil)
+                               ((and (null value)
+                                     (member key '(:max-problem-count :productivity-limit
+                                                   :removal-backtracking-productivity-limit)))
+                                :positive-infinity)
+                               (t value))))
+      properties))
+
 (defun new-cyc-query (sentence &optional mt query-properties)
   "[Cyc] Creates, runs, and destroys an inference.  Returns the results,
 whose format is specified by the :return property of QUERY-PROPERTIES.
@@ -274,6 +302,10 @@ inference.  Don't forget to @xref destroy-problem-store when you're done.
   ;; [Clyc] A counting quantifier is asked as #$thereExists, and a compound
   ;; sentence under #$ist with a given microtheory is asked in that
   ;; microtheory; both as the server can be seen to do.
+  ;; [Clyc] "no limit" may be written either way for any limit
+  (let ((normal (query-properties-with-plain-limits query-properties)))
+    (unless (eq normal query-properties)
+      (return-from new-cyc-query (new-cyc-query sentence mt normal))))
   (let ((plain (query-plain-existentials sentence)))
     (unless (eq plain sentence)
       (return-from new-cyc-query (new-cyc-query plain mt query-properties))))
@@ -339,12 +371,11 @@ inference.  Don't forget to @xref destroy-problem-store when you're done.
 
 (defun update-query-metrics-wrt-timing-info (metrics timing-info)
   (when metrics
-    (let (;; Likely extracts user time from timing-info
-          (complete-user-time (missing-larkc 10258))
-          ;; Likely extracts system time from timing-info
-          (complete-system-time (missing-larkc 10257))
-          ;; Likely extracts total time from timing-info
-          (complete-total-time (missing-larkc 10259)))
+    ;; [Clyc] the three extractions were stripped (10258, 10257, 10259);
+    ;; the process times are not tracked and are reported as NIL
+    (let ((complete-user-time (and (consp timing-info) (ignore-errors (getf timing-info :user-time))))
+          (complete-system-time (and (consp timing-info) (ignore-errors (getf timing-info :system-time))))
+          (complete-total-time (and (consp timing-info) (ignore-errors (getf timing-info :wall-clock-time)))))
       (setf metrics (nsubstitute complete-user-time :complete-user-time metrics))
       (setf metrics (nsubstitute complete-system-time :complete-system-time metrics))
       (setf metrics (nsubstitute complete-total-time :complete-total-time metrics))))
@@ -527,12 +558,15 @@ the reason it stopped, the inference and the metrics."
         (when (inference-forget-extra-results? inference)
           ;; Likely filters down to max-number results;
           ;; debug path: 36245, non-debug path: 36246
-          (setf result (missing-larkc 36245)))
+          ;; [Clyc] was (missing-larkc 36245): with :forget-extra-results?
+          ;; only the first :max-number results are returned
+          (let ((max-number (inference-max-number inference)))
+            (when (and (integerp max-number) (listp result) (> (length result) max-number))
+              (setf result (subseq result 0 max-number)))))
         (when (inference-cache-results? inference)
-          (dolist (answer answers)
-            ;; Likely caches each answer result;
-            ;; debug path: 35551, non-debug path: 35552
-            (missing-larkc 35551)))))
+          ;; [Clyc] was (missing-larkc 35551), the caching of each answer
+          ;; for :cache-inference-results?; nothing is cached
+          nil)))
     (values result halt-reason return-inference metrics)))
 
 (defun inference-result-from-answers (inference answers)
@@ -551,12 +585,13 @@ the reason it stopped, the inference and the metrics."
         ((eql pcase-var :bindings-and-supports)
          (setf result (inference-result-from-answers-via-template answers '(:bindings :supports))))
         ((eql pcase-var :bindings-and-hypothetical-bindings)
+         ;; [Clyc] both parts were stripped (35766, 36248): the bindings as
+         ;; for :bindings, and the bindings the inference made for a
+         ;; hypothesized antecedent
          (let ((hypothetical-bindings
-                 ;; Likely extracts hypothetical bindings from the inference
-                 (missing-larkc 35766)))
+                 (ignore-errors (inference-hypothetical-bindings inference))))
            (setf result (list
-                          ;; Likely extracts regular bindings from answers
-                          (missing-larkc 36248)
+                          (inference-result-from-answers-via-template answers :bindings)
                           hypothetical-bindings))))
         (t
          (cond
@@ -566,11 +601,9 @@ the reason it stopped, the inference and the metrics."
                     ;; [Clyc] was (missing-larkc 36251): (:template <template>)
                     (second return-type)))
               (setf result (inference-result-from-answers-via-template answers template))))
-           ;; Likely checks for some other special return type
-           ((missing-larkc 36499)
-            (setf result
-                  ;; Likely computes result from answers using this special type
-                  (missing-larkc 36249)))
+           ;; [Clyc] a test for another special return type and its handling
+           ;; were stripped here (36499, 36249); a return type that is not
+           ;; known is an error, as below
            (t
             (error "Unexpected return type specified: ~a" return-type))))))
     result))
