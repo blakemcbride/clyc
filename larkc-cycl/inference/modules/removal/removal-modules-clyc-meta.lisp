@@ -518,6 +518,78 @@ returns and that unify with the literal."
     (mapcar (lambda (genl) (list pred genl))
             (nearest-by (remove pred (pred-values pred #$genlPreds 1 2)) #'genl-predicate?))))
 
+;; [Clyc] The four #$nearest... predicates asked from the other end,
+;; (#$nearestGenls ?X #$Dog): the terms with a stored link to the given one
+;; that have it among their nearest (answers-test.sh nearrev).
+(defun nearest-children (parent link-pred nearest-fn)
+  (let ((candidates (remove-duplicates
+                     (remove parent (ignore-errors (pred-values parent link-pred 2 1))))))
+    (when (<= (length candidates) 30000)
+      (remove-if-not (lambda (child)
+                       (and (fort-p child)
+                            (member parent (ignore-errors (funcall nearest-fn child)))))
+                     candidates))))
+
+(define-tuple-removal-module :removal-nearest-isa-instances #$nearestIsa (:not-fully-bound :fort)
+  "(#$nearestIsa <variable> <collection>)"
+  "(#$nearestIsa ?X #$GasGiant)"
+  (asent)
+  (let ((col (formula-arg asent 2)))
+    (mapcar (lambda (child) (list child col))
+            ;; every term with a stored #$isa link: the server does not
+            ;; leave out one that is also in a spec of the collection
+            (nearest-children col #$isa (lambda (term) (declare (ignore term)) (list col))))))
+
+(define-tuple-removal-module :removal-nearest-genls-specs #$nearestGenls (:not-fully-bound :fort)
+  "(#$nearestGenls <variable> <collection>)"
+  "(#$nearestGenls ?X #$CanisGenus)"
+  (asent)
+  (let ((col (formula-arg asent 2)))
+    (mapcar (lambda (child) (list child col))
+            (nearest-children col #$genls
+                              (lambda (spec)
+                                (minimal-collections (remove spec (asserted-genls spec))))))))
+
+(define-tuple-removal-module :removal-nearest-genl-mt-specs #$nearestGenlMt (:not-fully-bound :fort)
+  "(#$nearestGenlMt <variable> <microtheory>)"
+  "(#$nearestGenlMt ?X #$HumanActivitiesMt)"
+  (asent)
+  (let ((mt (formula-arg asent 2))
+        (*mt* #$EverythingPSC)
+        (*relevant-mt-function* #'relevant-mt-is-everything))
+    (mapcar (lambda (child) (list child mt))
+            ;; none with another microtheory in between; everything is
+            ;; below #$BaseKB, so there any other genlMt of the child is
+            (nearest-children mt #$genlMt
+                              (lambda (spec)
+                                (unless (some (lambda (between)
+                                                (and (not (eq between spec))
+                                                     (not (eq between mt))
+                                                     (or (eq mt #$BaseKB) (genl-mt? between mt))
+                                                     (not (genl-mt? mt between))))
+                                              (pred-values spec #$genlMt 1 2))
+                                  (list mt)))))))
+
+(define-tuple-removal-module :removal-nearest-genl-preds-specs #$nearestGenlPreds (:not-fully-bound :fort)
+  "(#$nearestGenlPreds <variable> <predicate>)"
+  "(#$nearestGenlPreds ?X #$spouse)"
+  (asent)
+  (let ((pred (formula-arg asent 2))
+        (*mt* #$EverythingPSC)
+        (*relevant-mt-function* #'relevant-mt-is-everything))
+    (mapcar (lambda (child) (list child pred))
+            ;; none with a predicate in between, however that one is linked
+            (nearest-children pred #$genlPreds
+                              (lambda (spec)
+                                (unless (some (lambda (between)
+                                                (and (not (eq between spec))
+                                                     (not (eq between pred))
+                                                     (genl-predicate? between pred)
+                                                     (not (genl-predicate? pred between))
+                                                     (not (genl-predicate? between spec))))
+                                              (ignore-errors (all-genl-predicates spec)))
+                                  (list pred)))))))
+
 ;; ASSUMPTION: the count is of every instance, asserted or inherited.
 (define-tuple-removal-module :removal-extent-cardinality #$extentCardinality (:fort :anything)
   "(#$extentCardinality <collection> <number of instances>)"
