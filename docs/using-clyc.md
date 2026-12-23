@@ -629,6 +629,7 @@ answers differ from `NAME-server.txt`.
 | `triples` | 130 three-literal conjunctions: 70 chains and 60 with one shared variable | 111 |
 | `mtrules` | 102 `(#$ist MT ...)` questions in 62 microtheories, with one rule step | 97 |
 | `negjoins` | 120 joins of a literal with `#$unknownSentence`, `#$not` or `#$different` of a second one | 117 |
+| `exjoins` | 120 joins with `#$thereExists` inside or around the conjunction | 115 |
 | `quoted` | 22 questions about `#$quotedIsa` and lookups by predicate alone | 22 |
 
 In the `defns` set the 17 that differ are the server's mistakes: it says 5
@@ -836,6 +837,8 @@ Where they differ:
   and its negation, and `(#$not (#$rewriteOf X X))` of a term with a rewrite;
   and one join where it denies `#$genlPreds` for five of eight more general
   predicates and Clyc for all eight.
+- `exjoins`: four joins whose answer depends on the literal the planner
+  starts from (see `triples`), and one `#$definingMt` enumeration.
 - `mtrules`: three `#$broaderTerm` questions (see `prules`), two
   `#$disjointWith` enumerations in a narrow microtheory, where the server
   lists no sibling-disjoint collections, and one `#$typeGenls` answer.
