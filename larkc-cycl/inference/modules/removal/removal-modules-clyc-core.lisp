@@ -817,3 +817,47 @@ hierarchy link counts too."
           :predicate #$knownSentence
           :required-pattern (list #$knownSentence :not-fully-bound)
           :preference-level :dispreferred)))
+
+;; [Clyc] #$genlMt of a union of microtheories, (#$MtUnionFn M1 M2 ...), as the
+;; server answers it (asked: open, closed and from the other side).  The union
+;; has the genl microtheories of each member and itself; nothing but itself is
+;; below it, not even a member.  New, not a port.
+(defun genlmt-union-term (term)
+  (let ((formula (if (nart-p term) (nart-el-formula term) term)))
+    (and (consp formula)
+         (eq (first formula) #$MtUnionFn)
+         (rest formula)
+         (every #'mt? (rest formula))
+         formula)))
+
+(defun removal-genlmt-union-required (asent &optional sense)
+  (declare (ignore sense))
+  (and (or (genlmt-union-term (atomic-sentence-arg1 asent))
+           (genlmt-union-term (atomic-sentence-arg2 asent)))
+       t))
+
+(defun removal-genlmt-union-expand (asent &optional sense)
+  (declare (ignore sense))
+  (let* ((arg1 (atomic-sentence-arg1 asent))
+         (arg2 (atomic-sentence-arg2 asent))
+         (union1 (genlmt-union-term arg1))
+         (union2 (genlmt-union-term arg2)))
+    (cond (union1
+           (let ((mts (list arg1)))
+             (dolist (mt (rest union1))
+               (dolist (genl (all-genl-mts mt))
+                 (pushnew genl mts :test #'equal)))
+             (removal-unify-and-add asent (nreverse mts) 2 :genlmt)))
+          (union2
+           (removal-unify-and-add asent (list arg2) 1 :genlmt))))
+  nil)
+
+(toplevel
+  (inference-removal-module :removal-genlmt-union
+    (list :sense :pos
+          :predicate #$genlMt
+          :required 'removal-genlmt-union-required
+          :cost-expression 1
+          :expand 'removal-genlmt-union-expand
+          :documentation "(#$genlMt (#$MtUnionFn <mt> ...) <anything>), (#$genlMt <anything> (#$MtUnionFn <mt> ...))"
+          :example "(#$genlMt (#$MtUnionFn #$BiologyMt #$AilmentMt) ?WHAT)")))

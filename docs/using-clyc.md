@@ -279,7 +279,7 @@ needs a time in the question. This is how the server behaves
 (`forms-test.sh timemt`, 28 of 28). You can assert in such a microtheory too.
 
 A question can be asked in several microtheories at once: what any one of them
-sees is found (`forms-test.sh mtunion`, 38 of 38 the same as the server).
+sees is found (`forms-test.sh mtunion`, 46 of 46 the same as the server).
 
 ```lisp
 (new-cyc-query '(#$isa ?X #$Planet)
@@ -886,7 +886,7 @@ nothing. A rename is written to the journal as `(:rename "Old" "New")`.
 | `rulekinds` | rules that say something exists, with `#$or`, `#$equiv` or a negation in the conclusion, asserted negations, `#$exceptWhen` and `#$exceptFor`, a contradiction refused | all 16 |
 | `directives` | closed-world negation, `#$backchainRequired` and `#$backchainForbidden`, a rule with `#$unknownSentence`, query properties (`:max-number`, `:max-proof-depth`, `:inference-mode`, `:return` templates) and halt reasons | all 21 |
 | `badasserts` | 46 sentences that should mostly be refused: wrong argument types, a number as an instance of an ordinary collection, `#$termOfUnit` and `#$evaluate` sentences, a wrong number of arguments; each is asserted and removed and the assertion count checked | 43 |
-| `mtunion` | 38 questions asked in a union of two microtheories, `(#$MtUnionFn MT1 MT2)`: lookups, a join, negation, a rule step, `#$ist`, and the accessors `isa?`, `genl?` and `all-isa` | all 38 |
+| `mtunion` | 38 questions asked in a union of two microtheories, `(#$MtUnionFn MT1 MT2)`: lookups, a join, negation, a rule step, `#$ist`, and the accessors `isa?`, `genl?` and `all-isa`; and 8 `#$genlMt` questions about a union | all 46 |
 | `modex`, `modex2` | 194 questions made from the example sentences of the inference modules that had no code: a variable for the predicate, `#$relationAll`, `#$RelationAllExistsFn` terms, `#$genlsDown`, `#$elementOf` with a collection, irreflexive and asymmetric predicates under negation, and negated questions about what is stored | 136 of 138, 54 of 56 |
 | `fwdkinds` | forward rules triggered indirectly: through a symmetric predicate, a spec-pred or inverse, an asserted negation, `#$isa`, `#$genls`, `#$quotedIsa` and `#$genlMt` of something more specific, a new function term, and what is withdrawn when the fact goes | all 16 |
 | `relfam` | facts asserted for module families the KB has no data for: `#$relationExistsInstance`, `#$relationInstanceExists`, commutative and partially commutative predicates, `#$reflexiveOn`, negated symmetric and asymmetric lookups, `#$natFunction`, collection-function terms | 16 of 19 |
