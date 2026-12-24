@@ -522,6 +522,50 @@ term in it."
 (defun removal-partially-commutative-supports (assertion)
   (list assertion (additional-isa-support (gaf-predicate assertion) #$PartiallyCommutativePredicate)))
 
+;;; A commutative predicate that is not a #$SymmetricBinaryPredicate, used
+;;; with two arguments (one of variable arity, say): the commutative modules
+;;; above want three arguments and the symmetric ones a symmetric predicate,
+;;; so (meet amy ?Y) missed a stored (meet ben amy). The server answers it
+;;; (steps-test.sh tripscen). NEW modules.
+
+(defun clyc-commutative-not-symmetric-predicate-p (predicate)
+  (and (fort-p predicate)
+       (inference-commutative-predicate-p predicate)
+       (not (inference-symmetric-predicate? predicate))))
+
+(toplevel
+  (inference-removal-module :removal-clyc-commutative-binary-lookup-pos
+    (list :sense :pos
+          :arity nil
+          :required-pattern '((:test clyc-commutative-not-symmetric-predicate-p) :anything :anything)
+          :cost 'removal-commutative-lookup-pos-cost
+          :input-extract-pattern '(:template (:bind asent) (:value asent))
+          :output-generate-pattern '(:call removal-commutative-lookup-pos-iterator :input)
+          :output-decode-pattern '(:template ((:bind bindings) (:bind assertion))
+                                             ((:value bindings) (:value assertion)))
+          :output-construct-pattern '(:call subst-bindings (:value bindings) (:value asent))
+          :support-pattern '(:call removal-commutative-supports (:value assertion))
+          :documentation "(<commutative predicate> <arg1> <arg2>)
+from (<commutative predicate> <arg2> <arg1>) assertion, for a commutative
+predicate that is not a #$SymmetricBinaryPredicate"
+          :example "(#$meet <some person> ?WHO)"))
+  (inference-removal-module :removal-clyc-commutative-binary-lookup-neg
+    (list :sense :neg
+          :arity nil
+          :required-pattern '((:test clyc-commutative-not-symmetric-predicate-p) :anything :anything)
+          :cost 'removal-commutative-lookup-neg-cost
+          :completeness-pattern '(:call removal-commutative-lookup-neg-completeness :input)
+          :input-extract-pattern '(:template (:bind asent) (:value asent))
+          :output-generate-pattern '(:call removal-commutative-lookup-neg-iterator :input)
+          :output-decode-pattern '(:template ((:bind bindings) (:bind assertion))
+                                             ((:value bindings) (:value assertion)))
+          :output-construct-pattern '(:call subst-bindings (:value bindings) (:value asent))
+          :support-pattern '(:call removal-commutative-supports (:value assertion))
+          :documentation "(#$not (<commutative predicate> <arg1> <arg2>))
+from (#$not (<commutative predicate> <arg2> <arg1>)) assertion, for a
+commutative predicate that is not a #$SymmetricBinaryPredicate"
+          :example "(#$not (#$meet <some person> ?WHO))")))
+
 ;;; (#$not (S a ?X)) from a stored (#$not (S b a)) for a symmetric S, and
 ;;; (#$not (A ?X ?Y)) from a stored (A b a) for an asymmetric A.
 

@@ -959,6 +959,7 @@ nothing. A rename is written to the journal as `(:rename "Old" "New")`.
 | `accscen` | a scenario: access control (who may read and write which document, through predicate hierarchies, bans, rules with exceptions, a transitive predicate, `#$unknownSentence`, a rule concluding a negation, overrides in a lower microtheory), then changes and kills. The step that differs is one answer more here, through a transitive predicate | 10 of 11 |
 | `zooscen` | a scenario: a zoo (collection-level facts such as `#$relationAllInstance` and `#$relationInstanceAll`, reifiable functions, `#$TheSet`, `#$evaluate` in a rule, quantified questions, ill-typed asserts on function terms, changes, kills) | 8 of 11; the three that differ are Clyc finding more true answers through collection-level facts |
 | `fwdscen` | a scenario: task tracking with nine forward rules that feed one another, then facts, links and rules withdrawn and replaced, direct facts beside deduced ones, kills | 11 of 11 |
+| `tripscen` | a scenario: transport (predicates of three and four arguments, variable arity, commutative and partially commutative predicates, argument constraints between places, rules joining a ternary predicate with itself, ill-formed asserts, changes, kills) | 8 of 10; in both that differ Clyc gives more true answers |
 | `inbase`, `inbase2` (forms) | the questions of `modules`, `metapreds` and `modex` (486), and of `wide`, `negs`, `ternary` and `tvaopen` (651), asked in `#$BaseKB`; answer counts | 482 of 486, 644 of 651 |
 | `inbio`, `inbase3` (forms) | the `inbase` questions asked in `#$BiologyMt` (486), and the `rules1` questions asked in `#$BaseKB` with one rule step (181); answer counts | 482 of 486, 181 of 181 |
 | `negeval`, `notgenls`, `notgenlpreds`, `notexists` | negated evaluatable predicates; `(#$not (#$genls A B))` and `(#$not (#$genlPreds A B))` for 60 stored links each; negated existentials | 45 of 45, 60 of 60, 59 of 60, 22 of 24 |
@@ -1037,8 +1038,8 @@ that were set aside as well and starts from the other literal.
 
 Which inference modules have their code is listed in
 [`hl-module-status.md`](hl-module-status.md), generated from the running
-system with `(write-hl-module-reference "docs/hl-module-status.md")`: 290 of
-the 410 registered modules name only functions that exist. The others are
+system with `(write-hl-module-reference "docs/hl-module-status.md")`: 292 of
+the 412 registered modules name only functions that exist. The others are
 passed over by the planner.
 
 - There is no writer for KB dumps in the OpenCyc binary format. State is
