@@ -130,6 +130,19 @@ remove from boxes during selection if necessary. (quiescence)
            (balanced-strategy-note-strategem-thrown-away-wrt-removal strategy candidate-strategem)))
         (balanced-strategy-pop-strategem-wrt-removal strategy)
         (balanced-strategy-strategically-deactivate-strategem strategy candidate-strategem :removal)
+        ;; [Clyc] A strategem passed over only because its problem is not
+        ;; relevant to the inference yet (no open link reaches it so far)
+        ;; must not leave the problem pending: pending and not set aside
+        ;; counts as thrown away, and when a link to the problem opened
+        ;; later nothing activated its tactics again. The instances of a
+        ;; collection were never listed that way and a four-literal join
+        ;; with an #$unknownSentence lost three of its four answers
+        ;; (steps-test.sh accscen).
+        (when (and (eq reason :irrelevant)
+                   (not (strategem-invalid-p candidate-strategem)))
+          (let ((problem (strategem-problem candidate-strategem)))
+            (unless (balanced-strategy-problem-active? strategy problem :removal)
+              (balanced-strategy-note-problem-unpending-wrt-removal strategy problem))))
         (consider-pruning-ramifications-of-ignored-strategem strategy candidate-strategem)))))
 
 (defun balanced-strategy-quiesce-new-root (strategy)
