@@ -791,12 +791,32 @@ and permission notice:
 (deflexical *max-proof-bubbling-depth* 50
   "[Cyc] the depth above which we forcibly halt recursive proof bubbling")
 
+;; [Clyc] What happens past the depth limit was stripped (35339) and stopped
+;; the whole inference: a recursive rule over a chain of some 25 links bubbles
+;; deeper than 50, and the reachability closure of a 60-node graph came out
+;; as 1,339 pairs of 1,405 with the halt reason left :UNINITIALIZED
+;; (steps-test.sh bigscen).  A proof that meets the limit is now put aside
+;; and bubbled up from the outermost call once that has unwound, so nothing
+;; is lost and the stack stays shallow.
+(defvar *deferred-bubbling-proofs* :none
+  "[Clyc] The proofs put aside by BUBBLE-UP-PROOF, or :NONE outside any bubbling.")
+
 (defun bubble-up-proof (proof)
-  (if (> *proof-bubbling-depth* *max-proof-bubbling-depth*)
-      (missing-larkc 35339)
-      (let ((*proof-bubbling-depth* (1+ *proof-bubbling-depth*)))
-        (let ((supported-problem (proof-supported-problem proof)))
-          (bubble-up-proof-from-problem proof supported-problem))))
+  (cond ((> *proof-bubbling-depth* *max-proof-bubbling-depth*)
+         (push proof *deferred-bubbling-proofs*))
+        ((eq *deferred-bubbling-proofs* :none)
+         ;; the outermost call
+         (let ((*deferred-bubbling-proofs* nil))
+           (let ((*proof-bubbling-depth* (1+ *proof-bubbling-depth*)))
+             (bubble-up-proof-from-problem proof (proof-supported-problem proof)))
+           (loop while *deferred-bubbling-proofs*
+                 do (let ((next (pop *deferred-bubbling-proofs*))
+                          (*proof-bubbling-depth* 1))
+                      (bubble-up-proof-from-problem next (proof-supported-problem next))))))
+        (t
+         (let ((*proof-bubbling-depth* (1+ *proof-bubbling-depth*)))
+           (let ((supported-problem (proof-supported-problem proof)))
+             (bubble-up-proof-from-problem proof supported-problem)))))
   nil)
 
 (defun bubble-up-proof-from-problem (proof problem)

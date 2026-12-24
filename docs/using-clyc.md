@@ -949,6 +949,7 @@ nothing. A rename is written to the journal as `(:rename "Old" "New")`.
 | `famscen` | a scenario: nine people with parents and ages, a mother function and nine rules (recursive ancestors, siblings, uncles, grandparents, older, childless, an `#$equals` conclusion), 60 questions at depths 0 to 4 | 9 of 9 |
 | `geoscen` | a scenario: continents, countries and cities under a transitive predicate, symmetric borders, single-valued capitals with a forward rule, populations in two microtheories, three rules | 7 of 8 |
 | `defscen` | a scenario: defaults with an exception (birds fly, penguins do not), overrides in a lower microtheory, weights with units, parts through a transitive predicate and a function, a term killed midway | 8 of 8 |
+| `bigscen` | a scenario at size: a 60-node graph with 110 edges, a recursive reachability rule, joins of up to four literals, query limits | 9 of 10 |
 | `inbase`, `inbase2` (forms) | the questions of `modules`, `metapreds` and `modex` (486), and of `wide`, `negs`, `ternary` and `tvaopen` (651), asked in `#$BaseKB`; answer counts | 482 of 486, 644 of 651 |
 | `inbio`, `inbase3` (forms) | the `inbase` questions asked in `#$BiologyMt` (486), and the `rules1` questions asked in `#$BaseKB` with one rule step (181); answer counts | 482 of 486, 181 of 181 |
 | `negeval`, `notgenls`, `notgenlpreds`, `notexists` | negated evaluatable predicates; `(#$not (#$genls A B))` and `(#$not (#$genlPreds A B))` for 60 stored links each; negated existentials | 45 of 45, 60 of 60, 59 of 60, 22 of 24 |
