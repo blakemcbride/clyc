@@ -1026,8 +1026,8 @@ that were set aside as well and starts from the other literal.
 
 Which inference modules have their code is listed in
 [`hl-module-status.md`](hl-module-status.md), generated from the running
-system with `(write-hl-module-reference "docs/hl-module-status.md")`: 283 of
-the 403 registered modules name only functions that exist. The others are
+system with `(write-hl-module-reference "docs/hl-module-status.md")`: 290 of
+the 410 registered modules name only functions that exist. The others are
 passed over by the planner.
 
 - There is no writer for KB dumps in the OpenCyc binary format. State is
