@@ -201,12 +201,30 @@ Any sentence not meeting any of the above criteria is negated by simply wrapping
     ((el-existential-p sentence)
      (list #$forAll (quantified-var sentence)                ; [Clyc] was stripped (30312)
            (negate-formula (quantified-sub-sentence sentence))))
-    ((el-existential-min-p sentence)
-     (missing-larkc 30318)) ;; likely negate-existential-min
-    ((el-existential-max-p sentence)
-     (missing-larkc 30316)) ;; likely negate-existential-max
-    ((el-existential-exact-p sentence)
-     (missing-larkc 30314)) ;; likely negate-existential-exact
+    ;; [Clyc] the three bounded existentials were stripped (30318, 30316,
+    ;; 30314). RECONSTRUCTED to the letter of the docstring of negation-in
+    ;; (transformations 8 to 10). A bound that is not a number is left
+    ;; under the negation.
+    ((and (el-existential-min-p sentence)
+          (integerp (formula-arg1 sentence)))
+     (make-ternary-formula #$thereExistAtMost (1- (formula-arg1 sentence))
+                           (quantified-var sentence)
+                           (negate-formula (quantified-sub-sentence sentence))))
+    ((and (el-existential-max-p sentence)
+          (integerp (formula-arg1 sentence)))
+     (make-ternary-formula #$thereExistAtLeast (1+ (formula-arg1 sentence))
+                           (quantified-var sentence)
+                           (negate-formula (quantified-sub-sentence sentence))))
+    ;; The docstring gives a disjunction of two bounded existentials of the
+    ;; same <form1>. The server refuses a rule with #$thereExistExactly in
+    ;; its antecedent as a tautology with <form1> both positive and
+    ;; negative (its why-not-wff-assert, steps-test.sh synscen), so that is
+    ;; what the negation comes to here.
+    ((and (el-existential-exact-p sentence)
+          (integerp (formula-arg1 sentence)))
+     (make-disjunction
+      (list (quantified-sub-sentence sentence)
+            (negate-formula (quantified-sub-sentence sentence)))))
     ((true-negated-var? sentence)
      (missing-larkc 30309)) ;; likely handles negated variable
     ((true-negated-formula? sentence)
@@ -346,20 +364,22 @@ Also assumes that implications and other weird logical operators have been remov
            (setf standardized (make-binary-formula quantifier new-var
                                                    (expression-nsubst-free-vars replace-new-var replace-old-var standardized-subform))))
          standardized)))
+    ;; [Clyc] this branch was stripped (30693, 30294, 30297, 30298, 30324,
+    ;; 29702). RECONSTRUCTED on the pattern of the regular quantifier
+    ;; above; the bound is kept as it is.
     ((el-bounded-existential-p sentence)
      (multiple-value-bind (quantifier bound old-var subform)
-         (missing-larkc 30693) ;; likely unmake-quaternary-formula for bounded existentials
+         (unmake-ternary-formula sentence)
        (declare (ignore subform))
        (let* ((standardized-subform (funcall-formula-arg 'recursively-standardize-variables sentence 3))
-              (new-var (missing-larkc 30294)) ;; likely el-uniquify-standardize for bounded existential var
-              (replace-old-var (missing-larkc 30297)) ;; likely el-var-without-quote on old-var
-              (replace-new-var (missing-larkc 30298)) ;; likely el-var-without-quote on new-var
+              (new-var (el-uniquify-standardize old-var))
+              (replace-old-var (el-var-without-quote old-var))
+              (replace-new-var (el-var-without-quote new-var))
               (standardized nil))
-         (declare (ignore old-var))
-         (missing-larkc 30324) ;; likely remember-variable-rename for bounded existential
+         (remember-variable-rename replace-old-var replace-new-var)
          (let ((*canonicalize-variables?* nil))
            (setf standardized (make-ternary-formula quantifier bound new-var
-                                                    (missing-larkc 29702)))) ;; 4th arg likely expression-nsubst-free-vars result
+                                                    (expression-nsubst-free-vars replace-new-var replace-old-var standardized-subform))))
          standardized)))
     ((czer-scoping-formula? sentence)
      (let* ((scoped-vars (czer-scoped-vars sentence)) ; [Clyc] was (missing-larkc 30890)
@@ -613,6 +633,11 @@ Assumes that *quantifier-info-list* is bound."
         (cond
           ((eq #$thereExists quant)
            (setf result (make-ternary-formula #$SkolemFunctionFn dependent-term-vars var dependent-sequence-var)))
+          ;; [Clyc] the bounded existentials were stripped here.
+          ;; RECONSTRUCTED from the arity and argument types of
+          ;; #$SkolemFuncNFn in the KB: the number is its fourth argument.
+          ((cyc-const-bounded-existential-operator-p quant)
+           (setf result (list #$SkolemFuncNFn dependent-term-vars var dependent-sequence-var num)))
           (t
            (el-error 4 "make-skolem-fn-fn doesn't know how to handle the quantifier ~S" quant)
            (return-from make-skolem-fn-fn nil)))

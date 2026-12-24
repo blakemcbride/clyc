@@ -223,7 +223,13 @@ What works, each checked against the server:
 - The counting quantifiers `#$thereExistExactly`, `#$thereExistAtLeast` and
   `#$thereExistAtMost` are asked as `#$thereExists`; the number is not
   checked. The server does the same (it says there are exactly 3 planets
-  and at least 30).
+  and at least 30). Asserted in the conclusion of a rule, or as a sentence
+  of its own, a counting quantifier makes one unnamed term whose last
+  argument is the number, as on the server: `(SKF-n b1 1)` for exactly 1,
+  `(SKF-n b1 (#$IntervalMinFn 2))` for at least 2,
+  `(SKF-n b1 (#$IntervalMaxFn 2))` for at most 2. In the antecedent of a
+  rule it is refused (the server stores a rule that never fires for at-least
+  and at-most, and refuses exactly).
 
 The taxonomy can also be asked directly, which is faster than a query:
 `(isa? term col mt)`, `(genl? spec genl mt)`, `(all-isa term mt)`,
@@ -961,6 +967,7 @@ nothing. A rename is written to the journal as `(:rename "Old" "New")`.
 | `fwdscen` | a scenario: task tracking with nine forward rules that feed one another, then facts, links and rules withdrawn and replaced, direct facts beside deduced ones, kills | 11 of 11 |
 | `tripscen` | a scenario: transport (predicates of three and four arguments, variable arity, commutative and partially commutative predicates, argument constraints between places, rules joining a ternary predicate with itself, ill-formed asserts, changes, kills) | 8 of 10; in both that differ Clyc gives more true answers |
 | `crsscen` | a scenario: course prerequisites (sixteen rules: a recursive pair, nested `#$unknownSentence` with `#$thereExists`, joins of up to five literals, `#$backchainForbidden` and `#$backchainRequired`, a prerequisite cycle, kills) | 8 of 10; the two that differ are the depth at which a recursive rule gives its answers |
+| `synscen` | a scenario: 28 rules of unusual logical shape (existentials and bounded existentials on either side, `#$forAll`, `#$equiv`, disjunctions, implications inside implications, nested `#$unknownSentence`), questions, changes, a kill | 40 of 41; Clyc refuses a bounded existential in an antecedent, which the server stores as a rule that never fires |
 | `inbase`, `inbase2` (forms) | the questions of `modules`, `metapreds` and `modex` (486), and of `wide`, `negs`, `ternary` and `tvaopen` (651), asked in `#$BaseKB`; answer counts | 482 of 486, 644 of 651 |
 | `inbio`, `inbase3` (forms) | the `inbase` questions asked in `#$BiologyMt` (486), and the `rules1` questions asked in `#$BaseKB` with one rule step (181); answer counts | 482 of 486, 181 of 181 |
 | `negeval`, `notgenls`, `notgenlpreds`, `notexists` | negated evaluatable predicates; `(#$not (#$genls A B))` and `(#$not (#$genlPreds A B))` for 60 stored links each; negated existentials | 45 of 45, 60 of 60, 59 of 60, 22 of 24 |

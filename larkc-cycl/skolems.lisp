@@ -818,6 +818,22 @@ and permission notice:
        (= 3 (length sentence))
        (el-var? (second sentence))))
 
+(defun skolem-bounded-sentence? (sentence)
+  "(#$thereExistExactly N ?X <form>) and its two kin."
+  (and (consp sentence)
+       (member (car sentence) (list #$thereExistExactly #$thereExistAtLeast #$thereExistAtMost))
+       (proper-list-p sentence)
+       (= 4 (length sentence))
+       (el-var? (third sentence))))
+
+(defun skolem-number-term (sentence)
+  "The last argument of the numbered skolem term for a bounded existential:
+N, (#$IntervalMinFn N) or (#$IntervalMaxFn N), as the server shows them."
+  (let ((bound (second sentence)))
+    (cond ((eq (car sentence) #$thereExistAtLeast) (list #$IntervalMinFn bound))
+          ((eq (car sentence) #$thereExistAtMost) (list #$IntervalMaxFn bound))
+          (t bound))))
+
 (defun skolem-free-variables (sentence)
   "The variables of SENTENCE that no quantifier binds, in order of appearance."
   (let ((bound nil)
@@ -827,6 +843,8 @@ and permission notice:
                  (when (or (skolem-quantified-sentence? s #$thereExists)
                            (skolem-quantified-sentence? s #$forAll))
                    (pushnew (second s) bound))
+                 (when (skolem-bounded-sentence? s)
+                   (pushnew (third s) bound))
                  (mapc #'note-bound s)))
              (gather (s)
                (cond ((el-var? s) (pushnew s seen))
@@ -843,10 +861,10 @@ placeholder term (MARKER . UNIVERSAL-VARIABLES), and the list of
 (MARKER VARIABLE UNIVERSAL-VARIABLES) made; or :UNSUPPORTED as second value
 for a quantifier under #$equiv or #$xor."
   (let ((skolems nil))
-    (labels ((skolemize (variable body positive? scope)
+    (labels ((skolemize (variable body positive? scope &optional (number-term nil numbered?))
                (let* ((marker (make-symbol "SKOLEM"))
-                      (placeholder (cons marker (copy-list scope))))
-                 (push (list marker variable (copy-list scope)) skolems)
+                      (placeholder (cons marker (append scope (when numbered? (list number-term))))))
+                 (push (list* marker variable (copy-list scope) (when numbered? (list number-term))) skolems)
                  (walk (subst placeholder variable body) positive? scope)))
              (walk (s positive? scope)
                (cond ((or (atom s) (not (proper-list-p s)))
@@ -866,6 +884,15 @@ for a quantifier under #$equiv or #$xor."
                       (if positive?
                           (skolemize (second s) (third s) positive? scope)
                           (walk (third s) positive? (append scope (list (second s))))))
+                     ;; A bounded existential in a positive place gets a
+                     ;; numbered skolem term, (SKF <universals> <number>).
+                     ;; In an antecedent it is left to the canonicalizer,
+                     ;; which stores a rule that never fires, as on the
+                     ;; server (steps-test.sh synscen).
+                     ((skolem-bounded-sentence? s)
+                      (if positive?
+                          (skolemize (third s) (fourth s) positive? scope (skolem-number-term s))
+                          s))
                      ((skolem-quantified-sentence? s #$forAll)
                       (if positive?
                           (walk (third s) positive? (append scope (list (second s))))
@@ -910,7 +937,9 @@ collection of an (#$isa TERM <collection>) literal."
 
 (defun sentence-to-skolemize? (sentence)
   (and (consp sentence)
-       (tree-find-if (lambda (x) (member x (list #$thereExists #$forAll))) sentence)
+       (tree-find-if (lambda (x) (member x (list #$thereExists #$forAll #$thereExistExactly
+                                                 #$thereExistAtLeast #$thereExistAtMost)))
+                     sentence)
        (multiple-value-bind (new skolems) (skolemize-el-sentence sentence)
          (declare (ignore new))
          (and (consp skolems) t))))
@@ -947,14 +976,19 @@ its assertions are still in the KB."
           (result nil)
           (first-new-id nil))
       (dolist (skolem skolems)
-        (destructuring-bind (marker variable arg-variables) skolem
+        (destructuring-bind (marker variable arg-variables &optional (number-term nil numbered?)) skolem
           (declare (ignore variable))
           (let* ((constant (cyc-create-new-ephemeral (new-skolem-function-name)))
-                 (placeholder (cons marker arg-variables)))
+                 (placeholder (cons marker (append arg-variables (when numbered? (list number-term))))))
             (push constant constants)
             (cyc-assert (list #$isa constant #$FixedAritySkolemFunction)
                         #$UniversalVocabularyMt '(:strength :monotonic))
-            (cyc-assert (list #$arity constant (length arg-variables))
+            ;; a bounded existential: the function takes the number as
+            ;; one more argument and is a #$FixedAritySkolemFuncN
+            (when numbered?
+              (cyc-assert (list #$isa constant #$FixedAritySkolemFuncN)
+                          #$UniversalVocabularyMt '(:strength :monotonic)))
+            (cyc-assert (list #$arity constant (+ (length arg-variables) (if numbered? 1 0)))
                         #$UniversalVocabularyMt '(:strength :monotonic))
             ;; the server also holds (#$skolem SKF) in #$BaseKB, not as an
             ;; asserted fact; here it is deduced from the #$isa
@@ -979,7 +1013,19 @@ its assertions are still in the KB."
             ;; type; that is what the server shows
             (dolist (col (remove #$Thing (skolem-term-isa-constraints placeholder skolemized mt)))
               (ignore-errors (cyc-assert (list #$resultIsa constant col) mt)))
-            (setf skolemized (subst constant marker skolemized :test #'eq)))))
+            (setf skolemized (subst constant marker skolemized :test #'eq))
+            ;; A numbered skolem term with no universal variable, (SKF 3):
+            ;; the server keeps its sentence as a rule (it answers only at
+            ;; transformation depth 1 and the term is no instance of
+            ;; anything until then; steps-test.sh synscen), where the term
+            ;; of an unnumbered function of no arguments is stored as a fact.
+            (when (and numbered? (null arg-variables))
+              (let ((term (list constant number-term))
+                    (term-variable (intern (format nil "?SKOLEM-TERM-~d" (length constants)))))
+                (setf skolemized
+                      (list #$implies
+                            (list #$termOfUnit term-variable term)
+                            (subst term-variable term skolemized :test #'equal))))))))
       (setf first-new-id (id-index-next-id *assertion-from-id*))
       ;; a sentence that mentions a skolem function is otherwise refused
       (setf result (let ((*inhibit-skolem-asserts?* nil))

@@ -302,19 +302,25 @@ NOte that arg2 does not need to be well-formed."
   "[Cyc] Return T iff OBJECT is a ternary formula whose arg0 is #$thereExistAtLeast.
 Note that OBJECT does not need to be well-formed."
   (and (el-formula-with-operator-p object #$thereExistAtLeast)
-       (missing-larkc 30544)))
+       ;; [Clyc] was (missing-larkc 30544): the ternary-formula test
+       (proper-list-p object)
+       (= 4 (length object))))
 
 (defun el-existential-max-p (object)
   "[Cyc] Return T iff OBJECT is a ternary formula whose arg0 is #$thereExistAtMost.
 Note that OBJECT does not need to be well-formed."
   (and (el-formula-with-operator-p object #$thereExistAtMost)
-       (missing-larkc 30545)))
+       ;; [Clyc] was (missing-larkc 30545): the ternary-formula test
+       (proper-list-p object)
+       (= 4 (length object))))
 
 (defun el-existential-exact-p (object)
   "[Cyc] Return T iff OBJECT is a ternary formula whose arg0 is #$thereExistExactly.
 Note that OBJECT does not need to be well-formed."
   (and (el-formula-with-operator-p object #$thereExistExactly)
-       (missing-larkc 30546)))
+       ;; [Clyc] was (missing-larkc 30546): the ternary-formula test
+       (proper-list-p object)
+       (= 4 (length object))))
 
 (defconstant *cyc-const-unary-logical-ops* (list #$not)
   "[Cyc] Used in the syntax checker.")
@@ -786,7 +792,10 @@ and (quantified-sub-sentence (#$thereExistsExactly 539 ?EVENT <form2>)) would re
     ((possibly-el-regularly-quantified-sentence-p sentence)
      (sentence-arg2 sentence))
     ((cycl-bounded-existential-sentence-p sentence)
-     (missing-larkc 29838))
+     ;; [Clyc] stripped (29838). RECONSTRUCTED from the docstring: the
+     ;; subsentence of (#$thereExistExactly N ?VAR <form>) is its third
+     ;; argument.
+     (formula-arg3 sentence))
     (t (el-error 4 "not quantified sentence: ~s" sentence))))
 
 (defun quantified-sub-sentence-argnum (sentence)
@@ -1481,7 +1490,10 @@ Returns NIL if LITERAL is negative or is not an EL formula."
                                                           (cons (quantified-var sentence)
                                                                 bound-vars)
                                                           var-func include-sequence-vars?)))
-           (possible-var (missing-larkc 30558)))
+           ;; [Clyc] stripped (30558). RECONSTRUCTED: the bound, the first
+           ;; argument of (#$thereExistAtLeast N ?VAR <form>), which may
+           ;; itself be a variable.
+           (possible-var (sentence-arg1 sentence)))
        (when (cyc-var? possible-var)
          (push possible-var result))
        (nreverse result)))
