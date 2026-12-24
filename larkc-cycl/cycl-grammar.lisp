@@ -298,11 +298,18 @@ and permission notice:
     ((not (el-formula-p object)) nil)
     ((not (cycl-predicate-p (cycl-formula-predicate object))) nil)
     ((not (wf-wrt-sequence-vars? object))
+     ;; [Clyc] was (missing-larkc 8036), the report of the violation; the
+     ;; value is NIL, as it was
      (when (note-wff-violation?)
-       (missing-larkc 8036)))
+       (note-wff-violation (list :not-wf-wrt-sequence-vars object)))
+     nil)
     ((not (cycl-argument-sequence-p (formula-args object :include)))
+     ;; [Clyc] was (missing-larkc 8037): an atomic sentence one of whose
+     ;; arguments is no term, as a function term with the wrong number of
+     ;; arguments (steps-test.sh partscen)
      (when (note-wff-violation?)
-       (missing-larkc 8037)))
+       (note-wff-violation (list :not-an-argument-sequence object)))
+     nil)
     ((not (cycl-formula-has-valid-arity? object)) nil)
     (t t)))
 

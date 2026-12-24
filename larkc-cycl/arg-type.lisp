@@ -312,6 +312,24 @@ but each of their args must be ok."
                       (ignore-errors (disjoint-with? type col mt))))
                (ignore-errors (min-isa fort mt))))))
 
+(defun defn-decided-type-rejects? (col arg mt)
+  "[Clyc] NEW, from server probes (steps-test.sh partscen). COL is decided by
+a #$defnIff test (#$Integer, a string type) and ARG does not pass it. Such a
+type is not checked leniently: the server refuses a constant where an
+integer is wanted, typed or not, as an argument of a predicate and as an
+argument of a function term."
+  (and (fort-p col)
+       (not (eq col #$Thing))
+       (ignore-errors (iff-defn col nil))
+       (not (ignore-errors (defns-admit? col arg)))
+       (not (and (or (fort-p arg) (nart-p arg))
+                 (ignore-errors (isa? arg col mt))))))
+
+(defun atom-has-defn-type? (col arg mt)
+  "[Clyc] A number or string is an instance only of what a defn admits."
+  (or (ignore-errors (defns-admit? col arg))
+      (ignore-errors (defns-admit-via-spec? col arg mt))))
+
 (defun naut-args-acceptable? (naut mt)
   "[Clyc] NEW, from server probes. The arguments of the function term NAUT
 meet its function's argument types the way the server wants them to when a
@@ -333,9 +351,16 @@ acceptable itself and have the type from its own function's result types."
                        ;; strict (#$admittedArgument): known to have the type
                        (every (lambda (col) (ignore-errors (isa? (or inner-nart arg) col mt))) cols))
                       ((fort-p arg)
-                       (notany (lambda (col) (fort-provably-not-isa? arg col mt)) cols))
+                       (notany (lambda (col) (or (fort-provably-not-isa? arg col mt)
+                                                 (defn-decided-type-rejects? col arg mt)))
+                               cols))
                       (inner-nart
-                       (notany (lambda (col) (fort-provably-not-isa? inner-nart col mt)) cols))
+                       (notany (lambda (col) (or (fort-provably-not-isa? inner-nart col mt)
+                                                 (defn-decided-type-rejects? col inner-nart mt)))
+                               cols))
+                      ;; a number or string
+                      ((or (numberp arg) (stringp arg))
+                       (every (lambda (col) (atom-has-defn-type? col arg mt)) cols))
                       ((and (consp arg)
                             (fort-p (car arg))
                             (ignore-errors (isa? (car arg) #$Function-Denotational #$EverythingPSC)))
@@ -428,7 +453,10 @@ an instance of every applicable arg-type."
                   ;; result types of its function, and the server refuses one
                   ;; whose result type is disjoint with the type required.
                   ((and (wff-lenient?) (constant-p arg))
-                   (setf isa-ok? t))
+                   ;; except for a type decided by a defn, see
+                   ;; defn-decided-type-rejects?
+                   (setf isa-ok? (notany (lambda (col) (defn-decided-type-rejects? col arg mt))
+                                         (ignore-errors (argn-isa reln argnum mt)))))
                   ;; [Clyc] a function term reified for this sentence whose
                   ;; own arguments are provably of the wrong type
                   ;; [Clyc] a function term new in this sentence, reified
