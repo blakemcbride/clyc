@@ -207,9 +207,26 @@ the trigonometric functions."
 
 ;;; Comparison. A range is greater than another when all of it is.
 
+;; Two quantities in different units are compared when the KB connects the
+;; units with #$unitMultiplicationFactor: the server says 90 minutes is more
+;; than an hour (steps-test.sh numscen). It has no factor between grams and
+;; kilograms in OpenCyc, and says nothing there; neither does this.
+(defun comparable-quantities (a b)
+  "As SAME-UNIT-QUANTITIES of A and B, with B converted to the unit of A."
+  (multiple-value-bind (unit-a low-a high-a) (parse-quantity a)
+    (multiple-value-bind (unit-b low-b high-b) (parse-quantity b)
+      (if (equal unit-a unit-b)
+          (values unit-a (list low-a low-b) (list high-a high-b))
+          (let ((factor (and unit-a unit-b
+                             (unit-conversion-factor unit-b unit-a))))
+            (unless (and factor (plusp factor)) (throw-unevaluatable))
+            (values unit-a
+                    (list low-a (* low-b factor))
+                    (list high-a (* high-b factor))))))))
+
 (defmacro define-arithmetic-predicate (name (low-1 high-1 low-2 high-2) &body body)
   `(define-arithmetic-function ,name (a b)
-     (multiple-value-bind (unit lows highs) (same-unit-quantities (list a b))
+     (multiple-value-bind (unit lows highs) (comparable-quantities a b)
        (declare (ignore unit))
        (let ((,low-1 (first lows)) (,high-1 (first highs))
              (,low-2 (second lows)) (,high-2 (second highs)))

@@ -970,6 +970,7 @@ nothing. A rename is written to the journal as `(:rename "Old" "New")`.
 | `synscen` | a scenario: 28 rules of unusual logical shape (existentials and bounded existentials on either side, `#$forAll`, `#$equiv`, disjunctions, implications inside implications, nested `#$unknownSentence`), questions, changes, a kill | 40 of 41; Clyc refuses a bounded existential in an antecedent, which the server stores as a rule that never fires |
 | `seqscen` | a scenario: sequence variables (variable-arity predicates and a function, rules with a dotted tail on either side, questions with tails, arity violations, changes, kills) | 23 of 24 |
 | `edscen` | a scenario: a library whose terms are renamed, merged, moved between microtheories, recreated and rewritten while forward and backward rules depend on them | 18 of 18 |
+| `numscen` | a scenario: quantities with units (masses, lengths, money and durations in mixed units, rules that compare and compute with them, evaluations, ill-typed quantity facts) | 24 of 24 |
 | `inbase`, `inbase2` (forms) | the questions of `modules`, `metapreds` and `modex` (486), and of `wide`, `negs`, `ternary` and `tvaopen` (651), asked in `#$BaseKB`; answer counts | 482 of 486, 644 of 651 |
 | `inbio`, `inbase3` (forms) | the `inbase` questions asked in `#$BiologyMt` (486), and the `rules1` questions asked in `#$BaseKB` with one rule step (181); answer counts | 482 of 486, 181 of 181 |
 | `negeval`, `notgenls`, `notgenlpreds`, `notexists` | negated evaluatable predicates; `(#$not (#$genls A B))` and `(#$not (#$genlPreds A B))` for 60 stored links each; negated existentials | 45 of 45, 60 of 60, 59 of 60, 22 of 24 |
@@ -1072,8 +1073,11 @@ passed over by the planner.
   are not derived. What is known of B is carried over to A when
   `(#$rewriteOf A B)` holds, as deduced facts that go when either support
   goes.
-- Quantities in different units do not combine, and there are no weeks in
-  date arithmetic; both as on the server.
+- Quantities in different units are not added or subtracted, and there are
+  no weeks in date arithmetic; both as on the server. They are compared
+  (`#$greaterThan` and the like) when the KB connects the units, which in
+  OpenCyc means durations: 90 minutes is more than an hour, but 2 kilograms
+  against 500 grams has no answer.
 - English is produced from names and templates only (see "English"), and
   there is no parsing of English into CycL.
 - The browser shows what an answer rests on, not the steps of the inference

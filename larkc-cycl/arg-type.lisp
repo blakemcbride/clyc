@@ -286,7 +286,17 @@ but each of their args must be ok."
        ;; and #$Distance are disjoint only as siblings), while for a
        ;; constant it does count (sdcfam).
        (let ((*ignoring-sdc?* t))
-       (let ((types (ignore-errors (naut-all-isa arg mt))))
+       ;; A functor that is itself a reified function term, as the unit
+       ;; (#$Centi #$Meter) in ((#$Centi #$Meter) 250), gives its result
+       ;; types through its NART (numscen).
+       (let ((types (ignore-errors
+                     (naut-all-isa (let ((functor-nart (and (consp arg)
+                                                            (consp (car arg))
+                                                            (ignore-errors (find-nart (car arg))))))
+                                     (if functor-nart
+                                         (cons functor-nart (cdr arg))
+                                         arg))
+                                   mt))))
          (every (lambda (constraint)
                   (or (not (fort-p constraint))
                       (eq constraint #$Thing)
@@ -1183,7 +1193,13 @@ an instance of every applicable arg-type."
       (and (not (nart-p v-term))
            (function-term? v-term)
            (or (fort-p (nat-functor v-term))
-               (not (missing-larkc 8828)))))) ;; likely checks if functor is closable
+               ;; [Clyc] stripped (8828). ASSUMPTION: a functor that is
+               ;; itself a function term, as in ((#$Centi #$Meter) 250),
+               ;; counts when it has no variable in it.
+               (let ((functor (nat-functor v-term)))
+                 (and (consp functor)
+                      (not (variable-term-wrt-arg-type? functor))
+                      (not (formula-find-if 'variable-term-wrt-arg-type? functor))))))))
 
 (defun tou-wrt-arg-type? (v-term)
   (declare (ignore v-term))

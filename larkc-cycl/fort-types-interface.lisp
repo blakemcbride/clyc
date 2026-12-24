@@ -234,7 +234,11 @@ Note Currently (2/00) we assume that microtheories must be defined as such in th
   (if (fort-p term)
       (logical-connective-p term)
       (or (isa? term #$LogicalConnective mt)
-          (missing-larkc 5400))))
+          ;; [Clyc] stripped (5400). RECONSTRUCTED as the same test in
+          ;; any microtheory, which is what the fort branch does. A term
+          ;; that is not a fort stood here as an operator when a fact
+          ;; with ((#$Centi #$Meter) 250) was asserted (numscen).
+          (isa-in-any-mt? term #$LogicalConnective))))
 
 (defun microtheory-designating-relation-p (fort)
   "[Cyc] Is FORT a microtheory designating relation?"
