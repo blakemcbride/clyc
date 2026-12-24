@@ -169,6 +169,11 @@
   (destructuring-bind (term argnum relation) (formula-args asent)
     (when (and (integerp argnum)
                (fort-p relation)
+               ;; [Clyc] no place beyond the relation's #$arityMax (argfam;
+               ;; for a fixed #$arity this is an ASSUMPTION)
+               (let ((most (or (ignore-errors (arity relation))
+                               (ignore-errors (arity-max relation)))))
+                 (or (not (integerp most)) (<= argnum most)))
                ;; [Clyc] strict, as on the server: the term must be known
                ;; to have the type. An assert is checked leniently, so a
                ;; sentence can be asserted whose arguments are not admitted.

@@ -123,6 +123,15 @@ and permission notice:
 ;; (defun supported-not-disjoint-with (col &optional mt) ...) -- 1 required, 1 optional, no body
 ;; (defun mdw-after-adding (argument assertion) ...) -- 2 required, 0 optional, no body
 ;; (defun mdw-after-removing (argument assertion) ...) -- 2 required, 0 optional, no body
+
+;; [Clyc] The #$afterRemoving hook of #$disjointWith had no body: a removed
+;; fact left its link, and the two collections stayed disjoint (argfam).
+;; The mirror of GENLS-AFTER-REMOVING.
+(defun mdw-after-removing (argument assertion)
+  (sbhl-after-removing argument assertion (get-sbhl-module #$disjointWith))
+  (sbhl-cache-removal-maintainence assertion)
+  nil)
+
 ;; (defun clear-mdw-graph () ...) -- 0 required, 0 optional, no body
 ;; (defun clear-node-mdw-links (col) ...) -- 1 required, 0 optional, no body
 ;; (defun reset-mdw-links (col) ...) -- 1 required, 0 optional, no body

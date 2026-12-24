@@ -660,7 +660,12 @@ an instance of every applicable arg-type."
 
 (defun mal-inter-arg? (reln ind-arg ind-argnum dep-arg dep-argnum test)
   (case test
-    (:isa (mal-inter-arg-isa? reln ind-arg ind-argnum dep-arg dep-argnum))
+    ;; [Clyc] also in the strict check the server holds an inter-argument
+    ;; type only against a term in a collection disjoint with it (argfam):
+    ;; (#$admittedSentence (P a b)) with (#$interArgIsa1-2 P A B) is true for
+    ;; a b not known to be a B.  The ported strict test was
+    ;; MAL-INTER-ARG-ISA?.
+    (:isa (mal-inter-arg-not-isa-disjoint? reln ind-arg ind-argnum dep-arg dep-argnum))
     (:not-isa (mal-inter-arg-not-isa? reln ind-arg ind-argnum dep-arg dep-argnum))
     (:not-isa-disjoint (mal-inter-arg-not-isa-disjoint? reln ind-arg ind-argnum dep-arg dep-argnum))
     (:genls (missing-larkc 11255)) ;; likely mal-inter-arg-genls?
