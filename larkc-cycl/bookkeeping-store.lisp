@@ -59,7 +59,15 @@ and permission notice:
          (arg2 (sentence-arg2 asent)))
     (hl-assert-bookkeeping-binary-gaf pred arg1 arg2 mt)))
 
-;; (defun bookkeeping-predicate-hl-storage-module-unassert (argument-spec cnf mt) ...) -- active declareFunction, no body
+;; [Clyc] no body in LarKC; the mirror of the assert
+(defun bookkeeping-predicate-hl-storage-module-unassert (argument-spec cnf mt)
+  (declare (ignore argument-spec))
+  (let* ((asent (gaf-cnf-literal cnf))
+         (pred (atomic-sentence-predicate asent))
+         (arg1 (sentence-arg1 asent))
+         (arg2 (sentence-arg2 asent)))
+    (unassert-bookkeeping-binary-gaf pred arg1 arg2 mt)
+    t))
 
 (defun my-creator-hl-storage-module-applicable? (argument-spec cnf mt direction variable-map)
   (when (bookkeeping-predicate-hl-storage-module-applicable? argument-spec cnf mt direction variable-map)
@@ -252,20 +260,18 @@ This index also serves as the store for these bookkeeping assertions.")
   (let ((success? t))
     (dolist (cons (bookkeeping-binary-gaf-store))
       (destructuring-bind (pred . subindex) cons
-        (declare (ignore pred))
         (let ((arg2 (bookkeeping-intermediate-index-lookup subindex v-term)))
           (when arg2
-            (when (null (missing-larkc 31828))
+            ;; [Clyc] stripped (31828 to 31830): the facts are removed
+            (when (null (unassert-bookkeeping-binary-gaf pred v-term arg2 #$BookkeepingMt))
               (setf success? nil))))))
     (let ((created-terms (terms-created-by v-term)))
       (dolist (created-term created-terms)
-        (declare (ignore created-term))
-        (when (null (missing-larkc 31829))
+        (when (null (unassert-bookkeeping-binary-gaf #$myCreator created-term v-term #$BookkeepingMt))
           (setf success? nil))))
     (let ((created-terms (terms-created-for v-term)))
       (dolist (created-term created-terms)
-        (declare (ignore created-term))
-        (when (null (missing-larkc 31830))
+        (when (null (unassert-bookkeeping-binary-gaf #$myCreationPurpose created-term v-term #$BookkeepingMt))
           (setf success? nil))))
     success?))
 

@@ -444,17 +444,10 @@ NIL means that the current second is to be used.")
   (when (pos-atomic-clause-p cnf)
     (let ((asent (atomic-clause-asent cnf)))
       (when (ist-sentence-p asent)
-        ;; missing-larkc 30485 likely extracts the sub-mt from the ist sentence
-        (let ((sub-mt (missing-larkc 30485)))
-          (declare (ignore sub-mt))
-          ;; missing-larkc 30505 likely extracts the sub-sentence from the ist sentence
-          (let ((subsentence (missing-larkc 30505)))
-            (declare (ignore subsentence))
-            ;; missing-larkc 8813 likely canonicalizes the sub-sentence into cnf form
-            (let ((sub-cnfs (missing-larkc 8813)))
-              (dolist (sub-cnf sub-cnfs)
-                (when (eq :backward (fi-cnf-default-direction sub-cnf))
-                  (return-from fi-cnf-default-direction :backward))))))
+        ;; [Clyc] stripped (30485, 30505, 8813): the direction of the
+        ;; sentence inside the #$ist; backward when it has a variable
+        (when (expression-find-if #'el-var? (sentence-arg2 asent))
+          (return-from fi-cnf-default-direction :backward))
         (return-from fi-cnf-default-direction :forward))))
   (if (and (atomic-clause-p cnf)
            (ground-clause-p cnf))

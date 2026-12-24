@@ -124,6 +124,65 @@ stands for; NIL for any other sentence or when its rule is not in MT."
                   sentence)))
     (and (consp atom) (eq (first atom) #$termOfUnit))))
 
+;; [Clyc] Three kinds of sentence are not stored but acted on, as the server
+;; does (steps-test.sh storfam).  Their HL storage modules (ist,
+;; assertion-direction, constant-name) have no bodies in LarKC.
+;; - (#$assertionDirection S D): the assertions with sentence S, which may be
+;;   an (#$ist MT ...), get direction D.  With :code a fact is no longer
+;;   found by lookup, as for the KB's own.
+;; - (#$constantName C "name"): C is renamed.
+;; - a conjunction with an (#$ist MT ...) among its conjuncts: each conjunct
+;;   is asserted on its own.
+;; The fourth such module, #$performSubL, would evaluate a form given in a
+;; sentence; it is left without code on purpose.
+(defun cycl-direction-p (object)
+  (and (member object (list #$Forward-AssertionDirection #$Backward-AssertionDirection
+                            #$Code-AssertionDirection))
+       t))
+
+(defun cycl-direction-keyword (object)
+  (cond ((eq object #$Forward-AssertionDirection) :forward)
+        ((eq object #$Backward-AssertionDirection) :backward)
+        ((eq object #$Code-AssertionDirection) :code)))
+
+(defun assertion-direction-sentence? (sentence)
+  (and (consp sentence) (eq (first sentence) #$assertionDirection)
+       (= (length sentence) 3)
+       (consp (second sentence))
+       (cycl-direction-p (third sentence))))
+
+(defun constant-name-sentence? (sentence)
+  (and (consp sentence) (eq (first sentence) #$constantName)
+       (= (length sentence) 3)
+       (constant-p (second sentence))
+       (stringp (third sentence))))
+
+(defun conjunction-with-ist? (sentence)
+  (and (consp sentence) (eq (first sentence) #$and)
+       (some (lambda (conjunct) (and (consp conjunct) (eq (first conjunct) #$ist)))
+             (rest sentence))))
+
+(defun cyc-assert-special? (sentence)
+  (or (assertion-direction-sentence? sentence)
+      (conjunction-with-ist? sentence)))
+
+(defun cyc-assert-special (sentence mt properties)
+  "The result for a sentence that is acted on, not stored."
+  (cond ((assertion-direction-sentence? sentence)
+         (multiple-value-bind (inner inner-mt) (unwrap-if-ist (second sentence) mt)
+           (let ((assertions (ignore-errors (find-assertions-cycl inner inner-mt)))
+                 (direction (cycl-direction-keyword (third sentence))))
+             (dolist (assertion assertions)
+               (unless (eq (assertion-direction assertion) direction)
+                 (tms-change-direction assertion direction)))
+             (and assertions t))))
+        ((conjunction-with-ist? sentence)
+         (let ((ok t))
+           (dolist (conjunct (rest sentence))
+             (unless (cyc-assert conjunct mt properties)
+               (setf ok nil)))
+           ok))))
+
 (defun cyc-assert (sentence &optional mt properties)
   "[Cyc] Assert SENTENCE in the specified MT.
    properties; :strength el-strength-p (:default or :monotonic)
@@ -141,6 +200,11 @@ stands for; NIL for any other sentence or when its rule is not in MT."
         (unwrap-if-ist sentence mt)
       (when (term-of-unit-gaf-sentence? right-sentence)
         (return-from cyc-assert nil))
+      ;; [Clyc] renaming is journalled as a rename
+      (when (constant-name-sentence? right-sentence)
+        (return-from cyc-assert
+          (or (equal (third right-sentence) (constant-name (second right-sentence)))
+              (and (cyc-rename (second right-sentence) (third right-sentence)) t))))
       (with-kb-journal-entry (result (list :assert
                                            (kb-journal-term right-sentence)
                                            (kb-journal-term right-mt)
@@ -149,7 +213,9 @@ stands for; NIL for any other sentence or when its rule is not in MT."
         ;; first (see the end of skolems.lisp), and an exception is stored
         ;; as a sentence about #$abnormal
         (let ((exception (exception-sentence-translation right-sentence right-mt)))
-          (setf result (cond (exception
+          (setf result (cond ((cyc-assert-special? right-sentence)
+                              (cyc-assert-special right-sentence right-mt properties))
+                             (exception
                               (fi-assert-int exception right-mt strength direction))
                              ((sentence-to-skolemize? right-sentence)
                               (skolem-assert right-sentence right-mt strength direction))
