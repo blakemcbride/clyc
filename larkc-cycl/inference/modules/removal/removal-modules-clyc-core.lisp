@@ -661,8 +661,13 @@ left out of the result."
                               (removal-ist-support-mts bound-sentence supports)))
                 (let ((mt-bindings (term-unify mt-arg mt t t)))
                   (when mt-bindings
-                    (let ((all-bindings (append (remove-if (lambda (b) (eq (car b) t)) mt-bindings)
-                                                v-bindings)))
+                    ;; The (T . T) that stands for "true, nothing bound" must
+                    ;; not ride along with a real binding: (#$ist ?M (P a))
+                    ;; then failed with "Incomplete variable map" when rules
+                    ;; were allowed (steps-test.sh liftscen).
+                    (let ((all-bindings (or (remove-if (lambda (b) (eq (car b) t))
+                                                       (append mt-bindings v-bindings))
+                                            v-bindings)))
                       (removal-add-node
                        (make-hl-support :opaque (list #$ist mt bound-sentence))
                        all-bindings supports))))))))))

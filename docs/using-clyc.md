@@ -971,6 +971,7 @@ nothing. A rename is written to the journal as `(:rename "Old" "New")`.
 | `seqscen` | a scenario: sequence variables (variable-arity predicates and a function, rules with a dotted tail on either side, questions with tails, arity violations, changes, kills) | 23 of 24 |
 | `edscen` | a scenario: a library whose terms are renamed, merged, moved between microtheories, recreated and rewritten while forward and backward rules depend on them | 18 of 18 |
 | `numscen` | a scenario: quantities with units (masses, lengths, money and durations in mixed units, rules that compare and compute with them, evaluations, ill-typed quantity facts) | 24 of 24 |
+| `liftscen` | a scenario: `#$ist` in rules (facts that disagree between five microtheories, rules that read from and conclude into named and variable microtheories, `#$ist` questions asked four ways, relinking, a killed microtheory) | 29 of 29 |
 | `inbase`, `inbase2` (forms) | the questions of `modules`, `metapreds` and `modex` (486), and of `wide`, `negs`, `ternary` and `tvaopen` (651), asked in `#$BaseKB`; answer counts | 482 of 486, 644 of 651 |
 | `inbio`, `inbase3` (forms) | the `inbase` questions asked in `#$BiologyMt` (486), and the `rules1` questions asked in `#$BaseKB` with one rule step (181); answer counts | 482 of 486, 181 of 181 |
 | `negeval`, `notgenls`, `notgenlpreds`, `notexists` | negated evaluatable predicates; `(#$not (#$genls A B))` and `(#$not (#$genlPreds A B))` for 60 stored links each; negated existentials | 45 of 45, 60 of 60, 59 of 60, 22 of 24 |
