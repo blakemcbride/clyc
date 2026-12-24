@@ -85,12 +85,21 @@ and permission notice:
             (when (tree-find skolem cnf #'equal)
               (push cnf cnfs-of-skolem)))
           (unless done?
-            ;; missing-larkc 30255 likely returns dependent-cnfs derived from the skolem,
-            ;; used to gather additional cnfs that depend on this skolem term.
-            (csome (dependent-cnfs-of-skolem (missing-larkc 30255) done?)
-              ;; missing-larkc 11707 likely checks constraints on the dependent cnf involving the skolem.
-              (setf ok? (and (missing-larkc 11707) ok?))
-              (setf done? (at-finished? (not ok?))))))))
+            ;; [Clyc] stripped (30255, 11707): the clauses that depend on the
+            ;; skolem, and the check of each. RECONSTRUCTED: the skolem term
+            ;; stands for an existential variable, so each clause that
+            ;; mentions it is checked with that variable in its place (a
+            ;; rule with a #$thereExists inside a nested #$unknownSentence
+            ;; could not be asserted; steps-test.sh crsscen).
+            (let ((variable (if (and (consp skolem) (funcall var? (third skolem)))
+                                (third skolem)
+                                (make-symbol "?SKOLEM"))))
+              (csome (dependent-cnf cnfs-of-skolem done?)
+                (setf ok? (and (cnf-variables-arg-constraints-ok?
+                                (subst variable skolem dependent-cnf :test #'equal)
+                                mt var?)
+                               ok?))
+                (setf done? (at-finished? (not ok?)))))))))
     ok?))
 
 ;; (defun at-var-type-dnfs (sentence mt include-syntax?) ...) -- 3 required, 0 optional, commented declareFunction, no body
