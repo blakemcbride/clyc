@@ -869,6 +869,13 @@ like), `cdestructuring-bind`, `cwith-output-to-string`,
 `constant-via-star-completion`, `denots-of-string` (the terms a string names)
 and `generate-phrase-for-java`. All 39 are the same.
 
+The `api6` set has 53 calls of the asking and explaining functions:
+`ask-template`, `query-template`, `ask-variable`, `query-variable`, `el-wff?`,
+`ask-justified`, `query-justified`, `why-not-wff`, `why-not-wff-assert`,
+`why-isa?`, `why-genl?`, `why-not-isa?` and `why-not-genl?`. 42 are the same.
+The others are explanations that name a different but equally valid chain of
+`#$genls` links or a different constraint than the server picks.
+
 Of the 1,492 names in the API tables, 153 still have no definition. The
 server was asked about 70 of them and has no definition for most either;
 they are names of natural-language, formula-template, external data source

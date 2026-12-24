@@ -451,11 +451,11 @@ Returning NIL does not mean that SENTENCE is ill-formed."
             ;; [Clyc] was (missing-larkc 8096). No negated fact could be asserted.
             (sbhl-true? literal mt)
           ;; [Clyc] was stripped (8088); the note's shape is an assumption
-          (note-wff-violation (list :conflict-asserting-false-sbhl))
+          (note-wff-violation (list :conflict-asserting-false-sbhl literal mt))
           (setf conflict? t))
         (when (sbhl-false? literal mt)
           ;; [Clyc] was stripped (8089); the note's shape is an assumption
-          (note-wff-violation (list :conflict-asserting-true-sbhl))
+          (note-wff-violation (list :conflict-asserting-true-sbhl literal mt))
           (setf conflict? t)))
     conflict?))
 
@@ -714,15 +714,21 @@ of the non-atomic sentence NASENT are semantically well-formed."
        (setf mal? t))
       ((sequence-var formula)
        (unless (<= (expression-arity formula :ignore) v-arity)
-         ;; [Clyc] was stripped (8014); the note's shape is an assumption
-         (note-wff-violation (list :violated-arity))
+         ;; [Clyc] was stripped (8014); the note has the server's shape (api6)
+         (note-wff-violation (arity-violation-note #$arity (formula-arg0 formula) v-arity formula))
          (setf mal? t)))
       ((not (= v-arity (expression-arity formula)))
-       ;; [Clyc] was stripped (8015); the note's shape is an assumption
-       (note-wff-violation (list :violated-arity))
+       ;; [Clyc] was stripped (8015); the note has the server's shape (api6)
+       (note-wff-violation (arity-violation-note #$arity (formula-arg0 formula) v-arity formula))
        (setf mal? t))
       (t (setf mal? nil)))
     mal?))
+
+;; [Clyc] (:VIOLATED-ARITY #$arity RELN N FORMULA (:WFF-ORIGINAL-FORMULA ...)
+;; (:WFF-FORMULA ...)), as the server's why-not-wff gives it.
+(defun arity-violation-note (pred relation number formula)
+  (list* :violated-arity pred relation number formula
+         (ignore-errors (wff-violation-verbose-data))))
 
 (defun mal-variable-arity? (formula)
   "[Cyc] Does FORMULA, with variable-arity relation arg0, comply with applicable arity constraints?"
@@ -739,8 +745,8 @@ of the non-atomic sentence NASENT are semantically well-formed."
            (setf mal? t))
           ((and (not (>= v-arity arity-min))
                 (null (sequence-var formula)))
-           ;; [Clyc] was stripped (8017); the note's shape is an assumption
-           (note-wff-violation (list :violated-arity))
+           ;; [Clyc] was stripped (8017); the shape of the fixed-arity note
+           (note-wff-violation (arity-violation-note #$arityMin relation arity-min formula))
            (setf mal? t))))
       (when arity-max
         (cond
@@ -749,8 +755,8 @@ of the non-atomic sentence NASENT are semantically well-formed."
            (note-wff-violation (list :mal-arity))
            (setf mal? t))
           ((not (<= v-arity arity-max))
-           ;; [Clyc] was stripped (8019); the note's shape is an assumption
-           (note-wff-violation (list :violated-arity))
+           ;; [Clyc] was stripped (8019); the shape of the fixed-arity note
+           (note-wff-violation (arity-violation-note #$arityMax relation arity-max formula))
            (setf mal? t)))))
     mal?))
 

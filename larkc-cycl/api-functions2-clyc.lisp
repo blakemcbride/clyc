@@ -612,17 +612,69 @@
   (when (genl-inverse? pred genl-inverse mt tv)
     (list (make-genl-inverse-support pred genl-inverse))))
 
+;; [Clyc] The two functions below gave only an asserted negation.  The server
+;; justifies by disjointness (api6): the #$genls chain from each side up to
+;; two collections asserted disjoint, and that #$disjointWith fact.  Which
+;; chain it takes when there are several is its own business; this gives
+;; shortest ones.  Nothing for two collections that are disjoint only as
+;; siblings.
+(defun asserted-disjoint-pair (lower-a lower-b)
+  "Values: a genl of LOWER-A (or itself), a genl of LOWER-B (or itself), and the
+stored sentence that calls the two disjoint; NIL when there is none."
+  (dolist (above-a (cons lower-a (ignore-errors (all-genls lower-a))))
+    (when (fort-p above-a)
+      (dolist (argnums '((1 . 2) (2 . 1)))
+        (dolist (other (ignore-errors (pred-values above-a #$disjointWith (car argnums) (cdr argnums))))
+          (when (and (fort-p other)
+                     (or (eq other lower-b) (ignore-errors (genl? lower-b other))))
+            (return-from asserted-disjoint-pair
+              (values above-a other
+                      (if (= 1 (car argnums))
+                          (list #$disjointWith above-a other)
+                          (list #$disjointWith other above-a))))))))))
+
+(defun genls-chain-justification (lower upper)
+  (let ((path (and (not (eq lower upper)) (asserted-genls-path lower upper))))
+    (loop for (below above) on path
+          while above
+          collect (list (list #$genls below above) :true))))
+
+(defun why-disjoint-collections (lower-a lower-b)
+  (multiple-value-bind (above-a above-b sentence) (asserted-disjoint-pair lower-a lower-b)
+    (when sentence
+      (append (genls-chain-justification lower-a above-a)
+              (list (list sentence :true))
+              (genls-chain-justification lower-b above-b)))))
+
 (defun why-not-genl? (spec genl &optional mt tv behavior)
   "[Cyc] Justification of (not (genls SPEC GENL))"
   (declare (ignore behavior))
-  (when (not-genl? spec genl mt tv)
-    (list (list (list #$not (list #$genls spec genl)) :true))))
+  (with-optional-mt-relevance (mt)
+    (cond ((member genl (ignore-errors (asserted-false-values spec #$genls 1 2 mt)))
+           (list (list (list #$not (list #$genls spec genl)) :true)))
+          ((and (fort-p spec) (fort-p genl) (ignore-errors (disjoint-with? spec genl)))
+           (let ((why (why-disjoint-collections spec genl)))
+             (and why
+                  (cons (make-hl-support :isa (list #$isa #$genls #$TransitiveBinaryPredicate)
+                                         #$UniversalVocabularyMt :true-def)
+                        why))))
+          ((not-genl? spec genl mt tv)
+           (list (list (list #$not (list #$genls spec genl)) :true))))))
 
 (defun why-not-isa? (term collection &optional mt tv behavior)
   "[Cyc] Returns justification of (not (isa TERM COLLECTION))"
   (declare (ignore tv behavior))
-  (when (member collection (asserted-false-values term #$isa 1 2 mt))
-    (list (list (list #$not (list #$isa term collection)) :true))))
+  (with-optional-mt-relevance (mt)
+    (if (member collection (asserted-false-values term #$isa 1 2 mt))
+        (list (list (list #$not (list #$isa term collection)) :true))
+        (dolist (col (ignore-errors (asserted-isa term)))
+          (when (and (fort-p col) (fort-p collection)
+                     (ignore-errors (disjoint-with? col collection)))
+            (let ((why (why-disjoint-collections col collection)))
+              (when why
+                ;; the server writes the truth of this one link as a term
+                (return (cons (list (list #$isa term col) #$True-JustificationTruth)
+                              why)))))))))
 
 (defun why-not-genl-predicate? (spec genl &optional mt tv behavior)
   "[Cyc] A justification of (not (genlPreds SPEC GENL))"

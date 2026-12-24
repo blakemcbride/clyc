@@ -238,6 +238,20 @@ allow-escape-quote-when-quote-predicate + with-sbhl-resourced-marking-spaces dan
 
 ;; (defun arg-isa-required-violation (reln argnum &optional mt) ...) -- no body, commented declareFunction
 
+;; [Clyc] The server's shape for this violation (api6):
+;; (:MAL-ARG-WRT-ARG-NOT-ISA-DISJOINT ARG RELN ARGNUM COL MT
+;;  (:AT-CONSTRAINT-GAF gaf) ... (:WFF-FORMULA ...)), one for each constraint
+;; that names COL.
+(defun arg-not-isa-disjoint-notes (reln arg argnum col)
+  (let ((constraints (gethash col *at-applicable-arg-types-with-assertions*)))
+    (if constraints
+        (mapcar (lambda (details)
+                  (arg-isa-violation-int reln arg argnum col details
+                                         :mal-arg-wrt-arg-not-isa-disjoint))
+                constraints)
+        (list (list* :mal-arg-wrt-arg-not-isa-disjoint arg reln argnum col *mt*
+                     (ignore-errors (wff-violation-verbose-data)))))))
+
 (defun mal-arg-not-isa-disjoint? (reln arg argnum)
   "[Cyc] Are any arg-isa collections applicable to arg number ARGNUM of relation RELN known to not include ARG?"
   (when *at-check-not-isa-disjoint?*
@@ -269,7 +283,7 @@ allow-escape-quote-when-quote-predicate + with-sbhl-resourced-marking-spaces dan
                                 ((any-disjoint-with? isa-collections arg-isa)
                                  (when *noting-at-violations?*
                                    ;; missing-larkc 11268 likely notes arg-not-isa-disjoint violations
-                                   (note-at-violation (list :mal-arg-not-isa-disjoint reln argnum arg)))
+                                   (note-at-violations (arg-not-isa-disjoint-notes reln arg argnum arg-isa)))
                                  (setf result t)
                                  (setf done? (at-finished? result)))
                                 ((and (eq :naut *at-arg-type*)
@@ -305,7 +319,7 @@ allow-escape-quote-when-quote-predicate + with-sbhl-resourced-marking-spaces dan
                               ((any-disjoint-with? isa-collections arg-isa)
                                (when *noting-at-violations?*
                                  ;; missing-larkc 11271 likely notes arg-not-isa-disjoint violations
-                                 (note-at-violation (list :mal-arg-not-isa-disjoint reln argnum arg)))
+                                 (note-at-violations (arg-not-isa-disjoint-notes reln arg argnum arg-isa)))
                                (setf result t)
                                (setf done? (at-finished? result)))
                               ((and (eq :naut *at-arg-type*)

@@ -223,6 +223,10 @@ more than one link, the support for the transitivity of #$genls."
   (declare (ignore tv behavior))
   (with-optional-mt-relevance (mt)
     (let ((path (and (genl? spec genl) (asserted-genls-path spec genl))))
+      ;; [Clyc] a collection and itself: the server's reflexive support (api6)
+      (when (and (eq spec genl) (fort-p spec) (ignore-errors (collection? spec)))
+        (return-from why-genl?
+          (list (make-hl-support :reflexive (list #$genls spec genl) #$BaseKB :true-def))))
       (when (cdr path)
         (append (loop for (lower upper) on path
                       while upper
