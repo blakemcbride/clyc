@@ -238,6 +238,11 @@ allow-escape-quote-when-quote-predicate + with-sbhl-resourced-marking-spaces dan
                             (let ((*wff-violations* nil))
                               (cond
                                 ((not (fort-p arg-isa)))
+                                ;; [Clyc] a term that is an instance of the type is not refused for
+                                ;; also having a type disjoint with it (#$France is a #$GeographicalAgent
+                                ;; and a #$GeographicalRegion with every microtheory in view); the
+                                ;; server does not refuse it (fcp)
+                                ((and (fort-p arg) (ignore-errors (isa? arg arg-isa))))
                                 ((any-disjoint-with? isa-collections arg-isa)
                                  (when *noting-at-violations?*
                                    ;; missing-larkc 11268 likely notes arg-not-isa-disjoint violations
@@ -269,6 +274,11 @@ allow-escape-quote-when-quote-predicate + with-sbhl-resourced-marking-spaces dan
                           (let ((*wff-violations* nil))
                             (cond
                               ((not (fort-p arg-isa)))
+                              ;; [Clyc] a term that is an instance of the type is not refused for
+                              ;; also having a type disjoint with it (#$France is a #$GeographicalAgent
+                              ;; and a #$GeographicalRegion with every microtheory in view); the
+                              ;; server does not refuse it (fcp)
+                              ((and (fort-p arg) (ignore-errors (isa? arg arg-isa))))
                               ((any-disjoint-with? isa-collections arg-isa)
                                (when *noting-at-violations?*
                                  ;; missing-larkc 11271 likely notes arg-not-isa-disjoint violations

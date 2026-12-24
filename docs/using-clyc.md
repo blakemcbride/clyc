@@ -697,6 +697,7 @@ answers differ from `NAME-server.txt`.
 | `evalpreds` | 46 questions for evaluatable predicates no other set asks (indexicals, `#$mtVisible`, `#$differentSymbols`, `#$stringPrecedes`, `#$quantitySubsumes` and others) | 45 |
 | `istopen` | 18 questions: `(#$ist ?MT ...)` for sentences answered from the hierarchies, and `#$elementOf` a set given by a condition | 18 |
 | `quoted` | 22 questions about `#$quotedIsa` and lookups by predicate alone | 22 |
+| `fcp` | 49 questions about predicates that a function corresponds to (`#$functionCorrespondingPredicate`: `#$territoryOf`, `#$correspondingAIS`, `#$radius`), asked about existing function terms | 49 |
 
 In the `defns` set the 17 that differ are the server's mistakes: it says 5
 is not an instance of `(#$IntegerFromToFn 0 10)` and "abc" not of
@@ -987,8 +988,8 @@ that were set aside as well and starts from the other literal.
 
 Which inference modules have their code is listed in
 [`hl-module-status.md`](hl-module-status.md), generated from the running
-system with `(write-hl-module-reference "docs/hl-module-status.md")`: 282 of
-the 402 registered modules name only functions that exist. The others are
+system with `(write-hl-module-reference "docs/hl-module-status.md")`: 283 of
+the 403 registered modules name only functions that exist. The others are
 passed over by the planner.
 
 - There is no writer for KB dumps in the OpenCyc binary format. State is
