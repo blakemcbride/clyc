@@ -71,6 +71,16 @@ allow-escape-quote-when-quote-predicate + with-sbhl-resourced-marking-spaces dan
 ;;; (11260 to 11289). Each is now (note-at-violation (list <check> reln argnum
 ;;; arg)), where <check> names the function; the shape of the note is an assumption.
 
+(defun own-arg-constraint? (reln col)
+  "[Clyc] Is COL named by a true fact about RELN itself (not one about a genl)?"
+  (or (not (fort-p reln))
+      (let ((*mt* #$EverythingPSC)
+            (*relevant-mt-function* #'relevant-mt-is-everything))
+        (some (lambda (assertion)
+                (and (valid-assertion assertion)
+                     (member col (rest (gaf-args assertion)) :test #'equal)))
+              (ignore-errors (gather-gaf-arg-index reln 1))))))
+
 (defun mal-arg-isa? (reln arg argnum)
   "[Cyc] Do the arg-isa collections applicable to arg number ARGNUM of relation RELN include ARG?"
   (when *at-check-arg-isa?*
@@ -133,6 +143,15 @@ allow-escape-quote-when-quote-predicate + with-sbhl-resourced-marking-spaces dan
                               (*permitting-denotational-terms-admitted-by-defn-via-isa?* nil))
                           (when (and (not (fort-has-type? arg col))
                                      (not (collection-difference-admits? col arg))
+                                     ;; [Clyc] a type the relation only
+                                     ;; inherits (through #$genlPreds or
+                                     ;; #$genlInverse) is held against a
+                                     ;; constant only when the constant is in
+                                     ;; a collection disjoint with it, in the
+                                     ;; strict check too (inhfam)
+                                     (or (not (constant-p arg))
+                                         (own-arg-constraint? reln col)
+                                         (fort-provably-not-isa? arg col *mt*))
                                      ;; [Clyc] a function term new in this
                                      ;; sentence has what its function gives
                                      ;; it: (#$isa X (F C)) for a new
@@ -153,7 +172,11 @@ allow-escape-quote-when-quote-predicate + with-sbhl-resourced-marking-spaces dan
                         (when done? (return))
                         (let ((*wff-violations* nil))
                           (when (and (not (has-type? arg col))
-                                     (not (collection-difference-admits? col arg)))
+                                     (not (collection-difference-admits? col arg))
+                                     ;; [Clyc] as in the loop above (inhfam)
+                                     (or (not (constant-p arg))
+                                         (own-arg-constraint? reln col)
+                                         (fort-provably-not-isa? arg col *mt*)))
                             (when *noting-at-violations?*
                               (note-at-violations (arg-isa-violations reln arg argnum col))
                               (note-at-violations (wff-violations)))
