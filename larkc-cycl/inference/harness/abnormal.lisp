@@ -56,7 +56,9 @@ and permission notice:
            ;; #$exceptFor, a fact, counted as an exception.
            (plusp (or (ignore-errors (num-exception-rule-index rule)) 0))
            (and (abnormality-except-support-enabled?)
-                (excepted-assertion? rule)))))
+                (excepted-assertion? rule))
+           ;; [Clyc] or a pragmatic requirement
+           (plusp (or (ignore-errors (num-pragma-rule-index rule)) 0)))))
 
 (defun rule-bindings-abnormal? (store rule rule-bindings transformation-mt)
   "[Cyc] Return non-nil iff RULE-BINDINGS can be proven to be abnormal wrt RULE in
@@ -64,7 +66,45 @@ in problem-store STORE under the assumptions of TRANSFORMATION-MT."
   (when (rule-has-exceptions? rule)
     (let ((bound-values-to-check (mapcar #'variable-binding-value
                                          (canonicalize-proof-bindings rule-bindings))))
-      (abnormality-check-internal store rule bound-values-to-check transformation-mt)))) ; [Clyc] was stripped (35171)
+      (or (abnormality-check-internal store rule bound-values-to-check transformation-mt) ; [Clyc] was stripped (35171)
+          (pragmatic-requirement-unmet? rule bound-values-to-check transformation-mt)))))
+
+;; [Clyc] NEW.  A (#$pragmaticRequirement COND RULE) is stored as the rule
+;; COND => (#$meetsPragmaticRequirement (#$TheList <RULE's variables>) RULE)
+;; (see EXCEPTION-SENTENCE-TRANSLATION).  A use of RULE with given values
+;; is dropped, like an abnormal one, unless COND with those values has an
+;; answer in the microtheory.  The original merged COND into the transformed
+;; problem (36427, stripped); this check after the proof gives the same
+;; answers for a closed condition.
+(defun pragmatic-requirement-unmet? (rule bound-values mt)
+  (let ((*abnormality-checking-enabled* nil))
+    (dolist (requirement (ignore-errors (gather-pragma-rule-index rule)) nil)
+      (let* ((formula (ignore-errors (assertion-el-formula requirement)))
+             (condition (and (consp formula) (eq (first formula) #$implies) (second formula)))
+             (conclusion (and condition (third formula)))
+             (variables (and (consp conclusion) (rest (second conclusion)))))
+        (when (and condition
+                   (= (length variables) (length bound-values))
+                   (ignore-errors (relevant-mt? (assertion-mt requirement))))
+          (let ((instance (pragmatic-condition-to-ask
+                           (sublis (mapcar #'cons variables bound-values) condition))))
+            (unless (or (null instance)
+                        (ignore-errors (new-cyc-query instance mt (list :max-number 1))))
+              (return t))))))))
+
+(defun pragmatic-condition-to-ask (condition)
+  "CONDITION without its (#$forwardNonTriggerLiteral ...) parts, which mark a
+literal for forward inference and are nothing to prove (the KB's own
+requirements have them); NIL when nothing is left."
+  (flet ((marker? (sentence)
+           (and (consp sentence) (eq (first sentence) #$forwardNonTriggerLiteral))))
+    (cond ((marker? condition) nil)
+          ((and (consp condition) (eq (first condition) #$and))
+           (let ((rest (remove-if #'marker? (rest condition))))
+             (cond ((null rest) nil)
+                   ((null (cdr rest)) (first rest))
+                   (t (cons #$and rest)))))
+          (t condition))))
 
 (defvar *abnormality-transformation-depth* 1)
 

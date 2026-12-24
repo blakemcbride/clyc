@@ -119,19 +119,27 @@ and permission notice:
   "The #$abnormal sentence that SENTENCE, an #$exceptWhen or #$exceptFor,
 stands for; NIL for any other sentence or when its rule is not in MT."
   (when (and (consp sentence)
-             (member (car sentence) (list #$exceptWhen #$exceptFor))
+             (member (car sentence) (list #$exceptWhen #$exceptFor #$pragmaticRequirement))
              (proper-list-p sentence)
              (= 3 (length sentence)))
     (let* ((rule-sentence (third sentence))
            (rule (if (assertion-p rule-sentence)
                      rule-sentence
-                     (ignore-errors (find-assertion-cycl rule-sentence mt)))))
+                     ;; [Clyc] the rule may be written (#$ist MT rule)
+                     (multiple-value-bind (inner inner-mt) (unwrap-if-ist rule-sentence mt)
+                       (ignore-errors (find-assertion-cycl inner inner-mt))))))
       (when (and (assertion-p rule) (rule-assertion? rule))
         (let ((variables (mapcar (lambda (name) (intern (string-upcase name) :clyc))
                                  (assertion-variable-names rule))))
           (cond ((eq (car sentence) #$exceptWhen)
                  (list #$implies (second sentence)
                        (list #$abnormal (cons #$TheList variables) rule)))
+                ;; [Clyc] (#$pragmaticRequirement COND RULE) likewise, as a
+                ;; rule from COND to #$meetsPragmaticRequirement (ctlfam);
+                ;; RULE-BINDINGS-ABNORMAL? then asks COND for each use
+                ((eq (car sentence) #$pragmaticRequirement)
+                 (list #$implies (second sentence)
+                       (list #$meetsPragmaticRequirement (cons #$TheList variables) rule)))
                 ((= 1 (length variables))
                  (list #$abnormal (list #$TheList (second sentence)) rule))))))))
 
@@ -188,13 +196,16 @@ stands for; NIL for any other sentence or when its rule is not in MT."
 ;; meant is found and the fact stored is (#$except <assertion>), which is
 ;; what EXCEPTED-ASSERTION? looks for.  NIL when there is no such assertion.
 (defun except-sentence? (sentence)
-  (and (consp sentence) (eq (first sentence) #$except)
+  ;; also the other one-place predicates of an assertion the server takes
+  ;; with the assertion written as a sentence (ctlfam)
+  (and (consp sentence)
+       (member (first sentence) (list #$except #$highlyRelevantAssertion #$knownAntecedentRule))
        (= (length sentence) 2)
        (consp (second sentence))))
 
 (defun except-sentence-translations (sentence mt)
   (multiple-value-bind (inner inner-mt) (unwrap-if-ist (second sentence) mt)
-    (mapcar (lambda (assertion) (list #$except assertion))
+    (mapcar (lambda (assertion) (list (first sentence) assertion))
             (ignore-errors (find-assertions-cycl inner inner-mt)))))
 
 (defun cyc-assert-special? (sentence)
