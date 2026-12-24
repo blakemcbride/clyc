@@ -950,6 +950,7 @@ nothing. A rename is written to the journal as `(:rename "Old" "New")`.
 | `geoscen` | a scenario: continents, countries and cities under a transitive predicate, symmetric borders, single-valued capitals with a forward rule, populations in two microtheories, three rules | 7 of 8 |
 | `defscen` | a scenario: defaults with an exception (birds fly, penguins do not), overrides in a lower microtheory, weights with units, parts through a transitive predicate and a function, a term killed midway | 8 of 8 |
 | `bigscen` | a scenario at size: a 60-node graph with 110 edges, a recursive reachability rule, joins of up to four literals, query limits | 9 of 10 |
+| `taxscen` | a scenario: a 63-collection tree with cross links and 80 instances, edited (a link cut, a subtree moved, a middle collection killed, a cycle), questions and accessor calls after each edit | 16 of 16 |
 | `inbase`, `inbase2` (forms) | the questions of `modules`, `metapreds` and `modex` (486), and of `wide`, `negs`, `ternary` and `tvaopen` (651), asked in `#$BaseKB`; answer counts | 482 of 486, 644 of 651 |
 | `inbio`, `inbase3` (forms) | the `inbase` questions asked in `#$BiologyMt` (486), and the `rules1` questions asked in `#$BaseKB` with one rule step (181); answer counts | 482 of 486, 181 of 181 |
 | `negeval`, `notgenls`, `notgenlpreds`, `notexists` | negated evaluatable predicates; `(#$not (#$genls A B))` and `(#$not (#$genlPreds A B))` for 60 stored links each; negated existentials | 45 of 45, 60 of 60, 59 of 60, 22 of 24 |
