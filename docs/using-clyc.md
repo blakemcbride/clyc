@@ -398,6 +398,13 @@ its function term and comes and goes with it.
   built from it. It also kills every term X for which the KB has
   `(#$termDependsOn X TERM)` or `(#$definingMt X TERM)`, as the server does,
   so killing a microtheory takes the terms defined in it.
+- `(cyc-assert '(#$except (#$ist MT SENTENCE)) LOWER-MT)` switches an
+  assertion of MT off in LOWER-MT and below: the fact is not found there, a
+  rule does not fire, and what was concluded only from it goes too. Unassert
+  the same sentence to switch it on again.
+- A few sentences are acted on when asserted and not stored:
+  `(#$assertionDirection S D)` changes the direction of the assertions with
+  sentence S, and `(#$constantName C "name")` renames C.
 
 ### Kinds of rule
 
@@ -922,6 +929,7 @@ nothing. A rename is written to the journal as `(:rename "Old" "New")`.
 | `eqfam` | `#$rewriteOf` and `#$equals` asserted of new terms; numbers, quantities and dates as arguments, joined with comparisons and `#$evaluate` | 7 of 7 |
 | `hierfam` | hierarchy links (`#$genlPreds`, `#$genlInverse`, `#$negationPreds`, `#$negationInverse`, `#$genls`, `#$genlMt`, `#$resultIsa`) asserted, removed and asserted again | 8 of 8 |
 | `hookfam` | effects of KB hooks: `#$elementOf` asserted, `#$preservesGenlsInArg`, arity limits changed, `#$quotedIsa` removed, `#$relationAllInstance` and `#$transitiveViaArg` added and removed, terms killed with the term they depend on | 9 of 9 |
+| `exfam` | `(#$except ASSERTION)`: a fact, a rule and a forward conclusion switched off in a more specific microtheory | 6 of 6 |
 | `inbase`, `inbase2` (forms) | the questions of `modules`, `metapreds` and `modex` (486), and of `wide`, `negs`, `ternary` and `tvaopen` (651), asked in `#$BaseKB`; answer counts | 482 of 486, 644 of 651 |
 | `inbio`, `inbase3` (forms) | the `inbase` questions asked in `#$BiologyMt` (486), and the `rules1` questions asked in `#$BaseKB` with one rule step (181); answer counts | 482 of 486, 181 of 181 |
 | `negeval`, `notgenls`, `notgenlpreds`, `notexists` | negated evaluatable predicates; `(#$not (#$genls A B))` and `(#$not (#$genlPreds A B))` for 60 stored links each; negated existentials | 45 of 45, 60 of 60, 59 of 60, 22 of 24 |

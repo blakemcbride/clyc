@@ -184,8 +184,22 @@ stands for; NIL for any other sentence or when its rule is not in MT."
        (some (lambda (conjunct) (and (consp conjunct) (eq (first conjunct) #$ist)))
              (rest sentence))))
 
+;; [Clyc] (#$except S), S a sentence or (#$ist MT sentence): the assertion
+;; meant is found and the fact stored is (#$except <assertion>), which is
+;; what EXCEPTED-ASSERTION? looks for.  NIL when there is no such assertion.
+(defun except-sentence? (sentence)
+  (and (consp sentence) (eq (first sentence) #$except)
+       (= (length sentence) 2)
+       (consp (second sentence))))
+
+(defun except-sentence-translations (sentence mt)
+  (multiple-value-bind (inner inner-mt) (unwrap-if-ist (second sentence) mt)
+    (mapcar (lambda (assertion) (list #$except assertion))
+            (ignore-errors (find-assertions-cycl inner inner-mt)))))
+
 (defun cyc-assert-special? (sentence)
   (or (assertion-direction-sentence? sentence)
+      (except-sentence? sentence)
       (conjunction-with-ist? sentence)))
 
 (defun cyc-assert-special (sentence mt properties)
@@ -198,6 +212,15 @@ stands for; NIL for any other sentence or when its rule is not in MT."
                (unless (eq (assertion-direction assertion) direction)
                  (tms-change-direction assertion direction)))
              (and assertions t))))
+        ((except-sentence? sentence)
+         (let ((translations (except-sentence-translations sentence mt))
+               (ok t))
+           (dolist (translation translations)
+             (unless (fi-assert-int translation mt
+                                    (get-assert-property properties :strength :default)
+                                    (get-assert-property properties :direction))
+               (setf ok nil)))
+           (and translations ok)))
         ((conjunction-with-ist? sentence)
          (let ((ok t))
            (dolist (conjunct (rest sentence))
@@ -267,12 +290,17 @@ stands for; NIL for any other sentence or when its rule is not in MT."
                                          (kb-journal-term right-sentence)
                                          (kb-journal-term right-mt)))
       (setf result (let ((exception (exception-sentence-translation right-sentence right-mt)))
+                     (cond
+                       ((except-sentence? right-sentence)
+                        (dolist (translation (except-sentence-translations right-sentence right-mt) t)
+                          (fi-unassert-int translation right-mt)))
+                       (t
                      (if exception
                          (fi-unassert-int exception right-mt)
                          (or (skolem-unassert right-sentence right-mt)
                              (fi-unassert-int (or (sentence-without-universal-quantifiers right-sentence)
                                                   right-sentence)
-                                              right-mt)))))
+                                              right-mt)))))))
       ;; [Clyc] The server returns T whatever the sentence: one that is not
       ;; in the KB, one that could not be asserted, one with the wrong
       ;; number of arguments (nine kinds asked). So T here as well.

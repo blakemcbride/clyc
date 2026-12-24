@@ -680,7 +680,12 @@ left out of the result."
   (let ((mt *mt*) (function *relevant-mt-function*) (mts *relevant-mts*))
     (lambda (assertion)
       (let ((*mt* mt) (*relevant-mt-function* function) (*relevant-mts* mts))
-        (ignore-errors (relevant-mt? (assertion-mt assertion)))))))
+        (ignore-errors
+         (and (relevant-mt? (assertion-mt assertion))
+              ;; [Clyc] nor one an (#$except ...) in view switches off
+              ;; (exfam); with every microtheory in view none is
+              (or (any-or-all-mts-are-relevant?)
+                  (not (excepted-assertion? assertion)))))))))
 
 ;; [Clyc] For the hierarchy predicates (#$isa, #$genls, #$genlPreds and the
 ;; other SBHL ones) the server counts a stored link as asserted whatever
