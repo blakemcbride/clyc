@@ -68,13 +68,35 @@ and permission notice:
 ;; (defun cyc-recreate (constant) ...) -- active declareFunction, no body
 ;; (defun new-constant-name-spec-p (object) ...) -- active declareFunction, no body
 
+;; [Clyc] A term that depends on another goes with it, as on the server
+;; (steps-test.sh hookfam): X of (#$termDependsOn X FORT) and of
+;; (#$definingMt X FORT), in any microtheory.  The KB names the hook
+;; REMOVE-DEPENDENT-TERM for these predicates; it is not in LarKC.
+;; ASSUMPTION: only killing FORT does this, not removing the fact.
+(defun terms-depending-on (fort)
+  (let ((result nil)
+        (*mt* #$EverythingPSC)
+        (*relevant-mt-function* #'relevant-mt-is-everything))
+    (dolist (pred (list #$termDependsOn #$definingMt))
+      (dolist (assertion (ignore-errors (gather-gaf-arg-index fort 2 pred)))
+        (when (and (valid-assertion assertion)
+                   (eq :true (assertion-truth assertion)))
+          (let ((dependent (gaf-arg assertion 1)))
+            (when (and (fort-p dependent) (not (eq dependent fort)))
+              (pushnew dependent result))))))
+    result))
+
 (defun cyc-kill (fort)
   "[Cyc] Kill FORT and all its uses from the KB.  If FORT is a microtheory, all assertions
    in that microtheory are removed."
   (declare (type (satisfies fort-p) fort))
   (let ((journal-term (ignore-errors (kb-journal-term fort))))
     (with-kb-journal-entry (result (list :kill journal-term))
-      (setf result (fi-kill-int fort))
+      (let ((dependents (terms-depending-on fort)))
+        (setf result (fi-kill-int fort))
+        (dolist (dependent dependents)
+          (when (ignore-errors (valid-fort? dependent))
+            (cyc-kill dependent))))
       (skolem-table-sweep))))
 
 ;; (defun cyc-rewrite (source-fort target-fort) ...) -- active declareFunction, no body
