@@ -1,0 +1,13 @@
+(in-package :clyc)
+;; The same steps as asrtfam-server.subl, both made from asrtfam-steps.txt. Compare the (:TAG ...) lines.
+(setf *inference-debug?* nil *print-circle* nil *print-pretty* nil)
+(defmacro pr (form) `(handler-case (print ,form) (error (e) (print (list :error ',(second form) (remove #\Newline (princ-to-string e)))))))
+(defvar *m* nil) (defvar *m2* nil) (defvar *u* nil) (defvar *i1* nil) (defvar *i2* nil)
+(csetq *m* (cyc-create-new-ephemeral "ClycPrMt"))
+(csetq *m2* (cyc-create-new-ephemeral "ClycPrLowMt"))
+(csetq *u* (cyc-create-new-ephemeral "clycPrU"))
+(csetq *i1* (cyc-create-new-ephemeral "ClycPrA"))
+(csetq *i2* (cyc-create-new-ephemeral "ClycPrB"))
+(pr (list :s (cyc-assert (list #$isa *m* #$Microtheory) #$UniversalVocabularyMt) (cyc-assert (list #$genlMt *m* #$BaseKB) #$UniversalVocabularyMt) (cyc-assert (list #$isa *m2* #$Microtheory) #$UniversalVocabularyMt) (cyc-assert (list #$genlMt *m2* *m*) #$UniversalVocabularyMt) (cyc-assert (list #$isa *u* #$UnaryPredicate) #$UniversalVocabularyMt) (cyc-assert (list *u* *i1*) *m*) (cyc-assert (list *u* *i2*) *m2*)))
+(pr (list :a (length (new-cyc-query (list #$assertedSentence (list *u* '?X)) *m*)) (length (new-cyc-query (list #$assertedSentence (list *u* '?X)) *m2*)) (length (new-cyc-query (list #$assertedSentence (list *u* '?X)) #$BaseKB)) (length (new-cyc-query (list #$assertedSentence (list *u* *i2*)) *m*)) (length (new-cyc-query (list #$exactlyAssertedSentence (list *u* '?X)) *m*)) (length (new-cyc-query (list #$assertedSentence (list '?P *i2*)) *m*)) (length (new-cyc-query (list #$assertedTermSentences *i2* '?S) *m*)) (length (new-cyc-query (list #$assertedTermSentences *i2* '?S) *m2*)) (length (new-cyc-query (list #$assertedPredicateArg *i2* '?N '?P) *m*)) (length (new-cyc-query (list #$assertedPredicateArg *i2* '?N '?P) *m2*)) (length (new-cyc-query (list #$ist-Asserted '?M (list *u* '?X)) *m*)) (length (new-cyc-query (list #$assertedPredicateArg '?T 1 *u*) *m*))))
+(pr (list :k (cyc-kill *u*) (cyc-kill *m2*) (cyc-kill *m*) (cyc-kill *i1*) (cyc-kill *i2*)))

@@ -1,0 +1,6 @@
+(:SETUP T T T T T T T T T T T T T T T T T T T T T T T)
+(:FLIP T T 0 1 1 0 1 T 1 0 1 0 1 T 0 1 1 0 1 T 0 1 1 0 1 T 0 0 0 0 0 T 0 0 0 0 0)
+(:MTS T T 1 1 T T 1 1 2 1 1)
+(:DIRECTION T T 0 T 1 T 2 1 0 1 0 1 T 1 0 1 0 1 2 T 0 2 T 1 T 1 T 0 0)
+(:RULESTR T T T 1 1 1 T T 0 1 T 1)
+(:KILL T T T T T T T T T T T)

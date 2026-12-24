@@ -1,0 +1,57 @@
+;;; forward-sweep.lisp (tools/tests/forward-sweep.sh): a check of forward
+;;; inference that needs no server. For each rule of the KB that has drawn
+;;; conclusions, up to two of them are taken whose supports include an
+;;; asserted fact; the fact is removed and asserted again, and the conclusion
+;;; must be there afterwards. A conclusion that stays through the removal
+;;; (it has another argument) is counted apart.
+(in-package :clyc)
+(setf *print-pretty* nil)
+(defun short (e) (let ((s (remove #\Newline (princ-to-string e)))) (subseq s 0 (min 170 (length s)))))
+(let ((per-rule (make-hash-table)) (cases nil) (rules 0) (tried 0) (back 0) (stayed 0) (lost nil)
+      (errors (make-hash-table :test #'equal)) (a0 (assertion-count)))
+  (dotimes (id (deduction-count))
+    (let ((d (find-deduction-by-id id)))
+      (when (and d (valid-deduction? d))
+        (let* ((sup (deduction-supports d))
+               (rule (find-if (lambda (s) (and (assertion-p s) (rule-assertion? s))) sup))
+               (c (deduction-assertion d)))
+          (when (and rule (assertion-p c) (gaf-assertion? c) (< (gethash rule per-rule 0) 2)
+                     (not (tree-find-if #'assertion-p (gaf-formula c))))
+            (let ((fact (find-if (lambda (s) (and (assertion-p s) (gaf-assertion? s) (asserted-assertion? s)
+                                                  (= 1 (length (assertion-arguments s)))
+                                                  (eq :true (assertion-truth s))
+                                                  (member (assertion-direction s) '(:forward :backward))
+                                                  (not (member (gaf-arg s 0) (list #$termOfUnit #$isa #$genls #$genlMt)))
+                                                  (not (tree-find-if #'assertion-p (gaf-formula s)))))
+                                 sup)))
+              (when fact
+                (incf (gethash rule per-rule 0))
+                (push (list rule fact (gaf-formula c) (assertion-mt c)) cases))))))))
+  (setf rules (hash-table-count per-rule))
+  (dolist (case (reverse cases))
+    (destructuring-bind (rule fact conclusion cmt) case
+      (when (and (valid-assertion? fact) (valid-assertion? rule))
+        (let ((formula (assertion-el-formula fact)) (mt (assertion-mt fact))
+              (strength (assertion-strength fact)) (direction (assertion-direction fact)))
+          (incf tried)
+          (handler-case
+              (flet ((there? () (and (ignore-errors (let ((*mt* #$EverythingPSC) (*relevant-mt-function* #'relevant-mt-is-everything))
+                                                      (find-gaf-any-mt conclusion)))
+                                     t)))
+                (let ((n0 (assertion-count)) (n1 nil))
+                (cyc-unassert formula mt) (setf n1 (assertion-count))
+                (let ((between (there?)))
+                  (cyc-assert formula mt (list :strength strength :direction direction))
+                  (when (> (abs (- (assertion-count) n0)) 15) (format t "~%BIG ~d removed ~d ~s ~s" (- (assertion-count) n0) (- n0 n1) formula mt))
+                  (cond ((not (there?))
+                         (when (< (length lost) 150)
+                           (push (list (assertion-el-formula rule) (assertion-mt rule) formula mt conclusion cmt) lost)))
+                        (between (incf stayed))
+                        (t (incf back))))))
+            (error (e) (incf (gethash (short e) errors 0))))))))
+  (format t "~%FORWARD rules ~d cases ~d drawn-again ~d never-left ~d lost ~d errors ~d drift ~d~%" rules tried back stayed
+          (- tried back stayed (let ((c 0)) (maphash (lambda (k v) (declare (ignore k)) (incf c v)) errors) c))
+          (let ((c 0)) (maphash (lambda (k v) (declare (ignore k)) (incf c v)) errors) c)
+          (- (assertion-count) a0))
+  (maphash (lambda (k v) (format t "~%ERR ~d ~a" v k)) errors)
+  (dolist (l (reverse lost)) (format t "~%LOST ~s" l)))

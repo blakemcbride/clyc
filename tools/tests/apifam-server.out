@@ -1,0 +1,8 @@
+(:SETUP T T T T T T T T T T T T T T T T T T T T T T T T T T T T)
+(:GENLS ("#$ClycApMid") ("#$ClycApLow" "#$ClycApMid" "#$ClycApTop") ("#$ClycApMid" "#$ClycApSide") ("#$ClycApLow" "#$ClycApMid" "#$ClycApSide" "#$ClycApTop") ("#$ClycApMid") ("#$ClycApMid" "#$ClycApSide") T NIL ("#$ClycApLow") ("#$ClycApTop") 4 ("#$ClycApTop") ("#$ClycApMid") ("#$ClycApLow" "#$ClycApMid" "#$ClycApSide" "#$ClycApTop"))
+(:ISA ("#$ClycApLow") ("#$ClycApLow" "#$ClycApMid" "#$ClycApTop") ("#$ClycApLow") ("#$ClycApItemB") ("#$ClycApItemA" "#$ClycApItemB" "#$ClycApItemC") ("#$ClycApOtherA") ("#$ClycApOtherA" "#$ClycApOtherB") T NIL 3 T NIL)
+(:DISJ T T NIL T NIL T)
+(:PREDS ("#$clycApA") ("#$clycApA" "#$clycApB") ("#$clycApA" "#$clycApB") ("#$clycApB") ("#$clycApA") ("#$clycApA") 2 ("#$ClycApTop") ("#$ClycApOther") ("#$ClycApOther") T T NIL T NIL)
+(:FACTS T T T 1 1 1 1 0 "(#$clycApA #$ClycApItemA #$ClycApOtherA)" #$ClycApMt :FORWARD :TRUE :DEFAULT T NIL NIL 3)
+(:CONSTS "ClycApItemA" T #$ClycApItemA2 "ClycApItemA2" NIL T ("#$ClycApItemA2") 3)
+(:KILL T T T T T T T T T T T T T T T)

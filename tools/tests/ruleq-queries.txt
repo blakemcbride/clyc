@@ -1,0 +1,6 @@
+(#$minimizeExtent #$myCreator)
+(#$minimizeExtent ?X)
+(#$transitiveViaArg ?Q ?P ?N)
+(#$arg4Isa ?P ?C)
+(#$coExtensional ?A ?B)
+(#$collectionIsaBackchainEncouraged ?X)

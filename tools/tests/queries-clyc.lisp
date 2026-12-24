@@ -1,0 +1,22 @@
+(in-package :clyc)
+;; Each query prints the number of answers and the halt reason; compare with
+;; queries-server.subl run on the OpenCyc server.
+(setf *inference-debug?* t)
+(defmacro q (sentence &optional (mt '#$EverythingPSC))
+  `(handler-case (multiple-value-bind (r h) (new-cyc-query ',sentence ,mt)
+                   (format t "~&Q ~s~%   => ~d answers, ~s~%" ',sentence (length r) h))
+     (error (e) (format t "~&Q ~s~%   ERROR: ~a~%" ',sentence
+                        (subseq (remove #\Newline (princ-to-string e)) 0 (min 150 (length (remove #\Newline (princ-to-string e)))))))))
+(q (#$genls #$Dog #$Animal))
+(q (#$genls #$Dog #$Plant))
+(q (#$isa ?X #$Planet))
+(q (#$isa #$PlanetMars ?X))
+(q (#$genls ?X #$Dog))
+(q (#$genls #$Dog ?X))
+(q (#$capitalCity #$France ?X))
+(q (#$comment #$Dog ?X))
+(q (#$isa ?X #$Dog))
+(q (#$genlMt #$UniverseDataMt ?X))
+(q (#$and (#$isa ?X #$Planet) (#$isa ?X #$Individual)))
+(q (#$disjointWith #$Dog #$Cat))
+(q (#$arity #$isa ?N))

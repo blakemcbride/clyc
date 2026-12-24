@@ -1,0 +1,54 @@
+# Recurring kinds of port bug and Lisp pitfalls
+
+Kinds of defect the port has shown again and again, likely to come up again. Fixes are committed on `master` in `clyc/` and marked `[Clyc]` in comments. Paths are relative to `clyc/` unless absolute; newest findings are at the end.
+
+- `let` where Java bound variables in sequence, so `let*` is needed (`tools/letfix.py` found and fixed 290).
+- Misspelled names: `foo-p` for `foo?` or the reverse, in both functions and variables.
+- Predicate names used as types, as in `(declare (type assertion-p x))`; `subl-support.lisp` now defines these with `deftype`.
+- SubL locks are re-entrant, so the port must use recursive locks.
+- SubL runtime functions and variables with no definition (`open-binary`, `current-process` and others, now in `subl-support.lisp`).
+- NART internals LarKC never shipped. A minimal storage layer is written; lookup of a NART by its formula (`nart-lookup`) is still missing.
+- KB format drift: OpenCyc 4.0 (2012) stores SBHL link nodes as sets where this 2009 engine expects lists; they are converted on input in `cfasl-kb-methods.lisp`.
+- `check-type` is a no-op macro, as LarKC configured it; as a function it evaluated type names as variables.
+- Keyword arguments passed to functions that take `test` and `key` positionally.
+- Wrong initial values and missing guards in hand-ported loops (`map-formula-args` corrupted every formula it mapped).
+- Lowercase `(:conc-name "foo-")` strings in `defstruct`, which made accessors with lowercase names that nothing could call.
+- Whole files or sections inside `#| |#` (for example `dictionary.lisp`): check that a definition is not commented out before relying on it.
+- A `cond` branch ending in `dolist` returns NIL instead of the accumulated value.
+- Unbalanced parentheses that still load: an unclosed `defun` swallows the definitions after it (found one in `at-var-types.lisp`).
+- A macro argument wrapped in an extra list, as in `(with-inference-mt-relevance (mt) ...)` or `(must (var) ...)`, which compiles as a call to an undefined function.
+- Java name mangling left in a symbol (`productivity-G` for `productivity->`).
+- A search loop that returns after its first element: `expression-find` and `expression-find-if` did, which silently disabled a lot of code. Fixing one of these can expose errors in code that never ran before.
+- Destructive operations on a list that CL may share: `remove-if-not` can return a tail of its argument, so `nmapcar` over its result changed the original (`npackage-xnf-clause`).
+- A closing parenthesis one form too late, so that the else branch of an `if` becomes the last form of the then branch (`problem-has-relevant-supporting-problem?`, which made every split conjunction fail). `tools/iflint.py` lists candidates; the six it reports now are false positives.
+- A function documented as returning a destructible list that returns shared structure: `remove` on a stored list, then `nconc` by the caller, made the removal-module table circular.
+- `filter-plist` reversing its result, `do-id-index` not returning from its outer loop, and a stray trailing `nil` after a `cond` (`commutative-argnums`).
+- Printing an inference, strategy or problem struct without `*print-circle*` or a small `*print-level*` overflows the stack; trace with a wrapper that prints short names.
+- A stray `nil` as the last form of a function whose `cond` computes the value (`content-link-supports`). `tools/condnil.py` lists candidates; most of its 32 hits are functions called for effect.
+- A reconstructed macro that evaluates an argument form on every pass of its loop (`do-iterator-without-values-internal`).
+- A writer function that exists but is not attached to its generic function (`cfasl-output-object` had no method for integers), and the CFASL writers for every KB object, which were stripped. To learn a wire format, put `proxy.py`-style logging between the Java client and the real server and read the bytes.
+- A set-contents slot that is NIL, a list or a bare object (a one-element set) where the port expects a hash table; the set-contents functions and `do-set` now take all four.
+- Errors inside `#$afterAdding` and `#$afterRemoving` hooks are swallowed unless `*debug-after-addings?*` is T; set it when a hook seems to do nothing.
+- SubL's `ignore` used as a function, and names the port misspelled (`with-rw-lock-write-lock`, `iterator-done`).
+- Functions named in declarations but never defined (support modules, defns, index iterators): look for the name before assuming a caller works.
+- The KB names its hooks and checks by function name (`#$afterAdding`, `#$afterRemoving`, `#$defnIff`, `#$evaluationDefn`), and a name with no definition is skipped without a word. When the server does something Clyc does not, look for such a name first.
+- An index iterator whose state machine is stripped loops for ever, but only on a term with a full (non-simple) index, so small tests pass. The NART-arg, rule and meta-rule iterators now build their specs as a list.
+- An evaluation function is called with its arguments spread when the relation has an arity and with one list when it has none, and an argument may itself be a list (a formula, a quantity, a date) or a NART; use `define-evaluation-function`, `define-arithmetic-function` or `define-date-function`, which sort that out.
+- `:exclusive t` on a removal module makes it never apply: the value must be a function of the literal (`removal-always-exclusive`), with `:supplants :all` to replace the lookup modules.
+- A string compared in the wrong case: `guess-hl-module-is-check?` looked for "check" in an upper-case module name, so no module without its own expand function was ever run as a check (transitive and reflexive checks among them).
+- A guard that rejects NIL where the callers mean "what is already in force" (`with-inference-mt-relevance-validate`).
+- A cost function that reaches stripped code used to fail the whole literal; the module is now skipped and counted in `*missing-larkc-skipped*`.
+- `(length (first (new-cyc-query ...)))` is the size of the first answer, not the number of answers.
+- Assertions with direction `:code` are skipped by lookups (`direction-is-relevant`), and the server skips them too, except for `#$definingTimeUnit`, which has its own module here.
+- A ported "is this module useful" test that wrongly says no (`tva-unify-useful?`); when a module with working code never shows up in `literal-removal-options`, call its `:required` function by hand.
+- A strategic heuristic whose function was stripped scores 0 (`happiness-funcall`) and is counted in `*missing-larkc-skipped*`.
+- Two list helpers were wrong and broke anything that touched a newly declared predicate: `alist-push` stored the value itself for a new key where a list was wanted (the arg-type cache), and `alist-has-key?` used `member` on the pairs and was never true (so no predicate had a "somewhere" cache hook, and `genl-predicate?` denied a new `#$genlPreds` link). Tests on terms that are already in the KB do not exercise the caches; make new terms.
+- A hook table that is emptied with `clrhash` is not built again, because the builder runs only when the table is NIL; set it to NIL (`decache-after-addings`).
+- `removal-module-expand-func-funcall-int` and its `required` twin dispatch on a fixed list of function names, some to `missing-larkc`; a function you define must be wired in there too if its name is on the list (`removal-tva-check-expand`).
+- `(#$Quote X)` anywhere in a sentence failed in `quote-syntax-p` (stripped); it now passes.
+- A relation with no arity in the KB gets its arguments as one list, and `define-evaluation-function` cannot tell that list from a single argument that is a list when there is an optional parameter; write such a function with `&rest` (`cyc-scientific-number-to-string`).
+- `do-set` walked the hash table itself, and a body that added to the set (a proof bubbling up makes new links) then got the number 0 as an element ("0 is not of type PROBLEM-LINK"). It now lists the elements first. Never `maphash` over a table the body may add to.
+- A special variable defined in a later file is not special where an earlier file binds it: `let` makes a lexical binding and the callee sees the old value. Declare it special in the binding (`rewrite-of-propagation.lisp` binds `*forward-inference-assertibles-queue*`).
+- A python `str.replace` of a line that occurs in two functions changes both (`get-asserted-argument` lost its value that way and every unassert then did nothing while returning T). Assert the count before replacing.
+- A one-letter test variable can collide with Lisp: `(defvar *e* ...)` fails in SBCL, where `*e*` is a constant in the `clyc` package. Give step-test variables longer names.
+- Always rebuild in full. The port inlines many functions, so ASDF's partial rebuilds leave stale code.

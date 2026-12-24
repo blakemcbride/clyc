@@ -1,0 +1,12 @@
+(in-package :clyc)
+;; The same steps as namefam-server.subl, both made from namefam-steps.txt. Compare the (:TAG ...) lines.
+(setf *inference-debug?* nil *print-circle* nil *print-pretty* nil)
+(defmacro pr (form) `(handler-case (print ,form) (error (e) (print (list :error ',(second form) (remove #\Newline (princ-to-string e)))))))
+(defvar *m* nil) (defvar *m2* nil) (defvar *u* nil) (defvar *i1* nil)
+(csetq *m* (cyc-create-new-ephemeral "ClycPrMt"))
+(csetq *m2* (cyc-create-new-ephemeral "ClycPrLowMt"))
+(csetq *u* (cyc-create-new-ephemeral "clycPrU"))
+(csetq *i1* (cyc-create-new-ephemeral "ClycPrA"))
+(pr (list :s (cyc-assert (list #$isa *m* #$Microtheory) #$UniversalVocabularyMt) (cyc-assert (list #$genlMt *m* #$BaseKB) #$UniversalVocabularyMt) (cyc-assert (list #$isa *m2* #$Microtheory) #$UniversalVocabularyMt) (cyc-assert (list #$genlMt *m2* *m*) #$UniversalVocabularyMt) (cyc-assert (list #$isa *u* #$UnaryPredicate) #$UniversalVocabularyMt) (cyc-assert (list *u* *i1*) *m*)))
+(pr (list :a (length (new-cyc-query (list #$assertionMt (list *u* *i1*) '?M) *m*)) (length (new-cyc-query (list #$assertionMt (list *u* *i1*) '?M) *m2*)) (length (new-cyc-query (list #$assertionMt (list *u* *i1*) '?M) #$BaseKB)) (length (new-cyc-query (list #$assertionDirection (list *u* *i1*) '?M) *m2*)) (length (new-cyc-query (list #$assertedSentence (list *u* *i1*)) *m2*)) (length (new-cyc-query (list #$assertionMt (list #$isa *u* #$UnaryPredicate) '?M) *m*)) (length (new-cyc-query (list #$assertionMt (list #$isa *u* #$UnaryPredicate) '?M) #$UniversalVocabularyMt)) (length (new-cyc-query (list #$assertionMt (list #$isa *u* #$UnaryPredicate) '?M) #$BaseKB)) (length (new-cyc-query (list #$isa *u* #$UnaryPredicate) #$BaseKB)) (length (new-cyc-query (list #$assertedSentence (list #$isa *u* #$UnaryPredicate)) #$BaseKB)) (length (new-cyc-query (list #$myCreationTime *u* '?T) #$BookkeepingMt)) (length (new-cyc-query (list #$myCreationTime *u* '?T) *m*)) (length (new-cyc-query (list #$myCreationTime #$Dog '?T) #$BookkeepingMt)) (length (new-cyc-query (list #$myCreationTime #$Dog '?T) #$UniversalVocabularyMt))))
+(pr (list :k (cyc-kill *u*) (cyc-kill *m2*) (cyc-kill *m*) (cyc-kill *i1*)))

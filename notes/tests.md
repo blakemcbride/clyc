@@ -1,0 +1,165 @@
+# Tests against the server and current scores
+
+`tools/tests/run-all.sh` runs every test that has a saved server reference and prints one line each. The full regression (run-all plus the self-checks of `self-checks.md`) takes about 90 minutes. Update the score here, and the row in `clyc/docs/using-clyc.md`, whenever one changes.
+
+## Current results
+
+- basic 93 of 95
+- ruleq 5 of 6
+- forall 23 of 28
+- typing 24 of 24
+- fnvar 32 of 36
+- equals 33 of 34
+- negisa 29 of 30
+- sentarg 42 of 44
+- reflexive 32 of 36
+- disjoint 24 of 24
+- wide 358 of 358
+- wide2 178 of 178
+- collfns 27 of 30
+- pairs 138 of 139
+- pairs2 122 of 139
+- tvap 63 of 63
+- ternary 58 of 58
+- negs 146 of 146
+- wrules 89 of 89
+- prules 72 of 78
+- setfns 43 of 44
+- timepreds 175 of 175
+- timepreds2 33 of 33
+- evaluate 246 of 250
+- evaluate2 123 of 123
+- evaluate3 43 of 43
+- evaluate4 21 of 21
+- defns 35 of 52
+- modules 157 of 160
+- lookup 181 of 181
+- rules1 181 of 181
+- rules2 181 of 181
+- joins 99 of 181
+- triples 111 of 130
+- mtrules 98 of 102
+- negjoins 117 of 120
+- exjoins 115 of 120
+- metapreds 194 of 198
+- evalpreds 45 of 46
+- istopen 18 of 18
+- modex 137 of 138
+- modex2 54 of 56
+- tvaopen 101 of 101
+- fortdefn 33 of 33
+- negeval 45 of 45
+- notgenls 60 of 60
+- notgenlpreds 59 of 60
+- notexists 22 of 24
+- nearrev 19 of 20
+- quoted 22 of 22
+- fcp 49 of 49
+- notadm 36 of 38
+- api 91 of 92
+- api2 140 of 140
+- api3 80 of 80
+- api4 39 of 39
+- api5 25 of 25
+- api6 42 of 53
+- mts 176 of 179
+- timemt 28 of 28
+- mtunion 46 of 46
+- qprops 55 or 56 of 60
+- inbase 482 of 486
+- inbase2 644 of 651
+- inbio 482 of 486
+- inbase3 181 of 181
+- assert 21 of 21
+- nart 10 of 10
+- hooks 6 of 6
+- preds 18 of 18
+- terms 17 of 17
+- forward 6 of 6
+- forward2 14 of 14
+- chains 14 of 14
+- edit 8 of 8
+- rulekinds 16 of 16
+- skolems 16 of 16
+- directives 21 of 21
+- badasserts 43 of 46
+- transkinds 14 of 14
+- fwdkinds 16 of 16
+- relfam 16 of 19
+- commkinds 10 to 13 of 13
+- metafam 9 of 9
+- negfam 10 of 10
+- posfam 9 of 9
+- mtfam 10 of 10
+- fnfam 7 of 8
+- tmsfam 10 of 10
+- rulefam 7 of 8
+- typefam 13 of 13
+- typefam2 7 of 7
+- typefam3 7 of 7
+- colfam 9 of 10
+- qfam 9 of 9
+- apifam 8 of 8
+- tvafam 7 of 8
+- strfam 7 of 7
+- killfam 9 of 9
+- sdcfam 11 of 11
+- quotfam 6 of 6
+- kernfam 6 of 6
+- timefam 8 of 8
+- asrtfam 3 of 3
+- metamt 6 of 6
+- namefam 3 of 3
+- storfam 8 of 8
+- argfam 8 of 8
+- setfam 6 of 7
+- eqfam 7 of 7
+- hierfam 8 of 8
+- hookfam 9 of 9
+- exfam 6 of 6
+- ctlfam 7 of 7
+- strenfam 6 of 6
+- contrafam 7 of 7
+- inhfam 7 of 7
+- symfam 7 of 7
+- fwdfam 7 of 7
+- famscen 9 of 9
+- geoscen 7 of 8
+- defscen 8 of 8
+- bigscen 9 of 10
+- taxscen 16 of 16
+- orgscen 8 of 13
+- shopscen 13 of 13
+- calscen 11 of 11
+- viewscen 13 of 13
+- partscen 10 of 10
+- accscen 10 of 11
+- zooscen 8 of 11
+- fwdscen 11 of 11
+- tripscen 8 of 10
+- crsscen 8 of 10
+- synscen 40 of 41
+- seqscen 23 of 24
+- edscen 18 of 18
+- numscen 24 of 24
+- liftscen 29 of 29
+- orgscen 8 of 13
+- paraphrase 29 of 29
+- macros 29 of 29
+- browser 28 of 28
+
+## How the test scripts work
+
+`answers-test.sh NAME` compares whole answers for the sentences in `NAME-queries.txt` with `NAME-server.txt`; `forms-test.sh NAME` compares the values of the forms in `NAME-forms.txt` with `NAME-server.txt` (the `api` set: 92 calls of plain API accessors; 44 of them, `comment`, `isa`, `min-isa`, `genls`, `specs`, `instances`, `arg1-isa`, `constant-apropos`, `cyc-query` and others, had no body in the port and are new in `api-functions-clyc.lisp`; the `api2` set: 140 calls of the 280 or so further functions in `api-functions2-clyc.lisp` and `api-functions3-clyc.lisp`, the set and predicate hierarchy tests, lookups by microtheory, the `gt-` family, constant names, `fi-` and the editing functions; then the `api3` set: 80 calls of `api-functions4-clyc.lisp`, SubL primitives, locks, processes, dictionaries, function-term tests, the most general microtheories of a link and continued queries; then the `api4` set: 39 calls of names the server has that were still undefined here (`bq-list` and relatives, `cdestructuring-bind`, `disassemble-integer-to-fixnums`, `phrase-for-mt`, `constant-via-star-completion`, `denots-of-string`), all the same; 149 of the 1,492 names in the API tables are still undefined, and of 70 of them the server was asked about it lacks most too (`boolean` cannot be defined: it is a Common Lisp type name); `cyc-true-subl` and `cyc-evaluate-subl` are left undefined on purpose, since a query could then run Lisp and the browser's query page takes no token; a form that signals an error on the server is saved as `:ERROR`); `steps-test.sh NAME` compares the lines `NAME-clyc.lisp` prints with `NAME-server.out`; either takes `--server` to ask the server again. `basic` and `ruleq` hold the queries of the older count-based files (`queries*-clyc.lisp`, `rules-clyc.lisp`), which remain. `tools/run-forms.sh FILE` rebuilds everything, loads the KB and evaluates one file (about 10 s); `tools/try-load.sh` does the same but stops at the first error with a longer backtrace. A constant name that is not in the KB drops the server into its debugger and the run hangs until the timeout; Clyc instead makes an empty constant silently, so check names against `opencyc-4.0-kb.lisp` first. Work on Clyc by fixing the first error and repeating. `tools/undefined-functions.txt` lists the 352 functions the port called but never defined (as of 2026-12-21; some are since fixed). About 200 of them were struct accessors whose `:conc-name` strings were lowercase; that is fixed.
+
+## Scenario generators
+
+`tools/tests/gen/` holds the Python generators of the scenario tests (moved there from a session scratch directory on 2026-12-24): `mk<name>.py` writes `<name>-steps.txt`, `-clyc.lisp` and `-server.subl` into `tools/tests/`. Each is `mkfamscen-head.py` (with its `name=` and `terms=` lines replaced and the `people=` line removed), then `<name>-body.py`, then `mkfamscen-tail.py`. `all.sh` there runs `run-all.sh` and every self-check, the full regression (about 105 minutes); `all40.out` is its last clean result, to compare the next one with:
+`f(){ cut -c1-120 $1 | grep -v '^[SC] \|^LOST\|=>\|^MISS\|journal /tmp'; }; diff <(f all40.out) <(f new.out)`.
+
+## Where the work stood on 2026-12-24 (evening)
+
+- Last clean regression: `tools/tests/gen/all42.out` (copy: `all-last-clean.out`), at commit `ist with the microtheory open ...; liftscen`. Nothing is uncommitted in `clyc/`.
+- Queued, server reference taken (stable over two runs), Clyc not yet run: `excscen` (default rules with `#$exceptFor`/`#$exceptWhen`, asserted negations against rules, monotonic rules, exceptions in a lower microtheory, undoing them, two kills). Next step: `tools/tests/steps-test.sh excscen`, follow each difference down, then add `excscen` to the `for` line of `run-all.sh`, a line here and a row in `clyc/docs/using-clyc.md`.
+- Scenario areas not yet tried: strings and names in rules, dates beyond `calscen`, larger API-driven edits (`cyc-add-argument`, `cyc-remove-argument` amid rules).
+- Open, recorded and not chased: the recursive-rule depth table (`planner.md`), the unsteady join through collection-level facts (`zooscen`), a bounded existential in an antecedent (`synscen`), `(route . ?ARGS)` after a kill (`seqscen`).

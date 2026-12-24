@@ -1,0 +1,6 @@
+(:SETUP T T T T T T T T T T T T T T)
+(:QISA T 2 1 1 1 0 0 1 NIL 1 1 1 1 0 0 0 0)
+(:ARGQ T T T T T 3 1 1 1 T NIL 1)
+(:SENT T T T T NIL NIL NIL T NIL 1 0 0 1 0 T 0 0)
+(:QUOTE T T T T T T 2 1 1 0 3 1 2)
+(:KILL T T T T T T T T T T T)

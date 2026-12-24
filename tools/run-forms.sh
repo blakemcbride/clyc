@@ -1,0 +1,14 @@
+#!/bin/bash
+# run-forms.sh forms.lisp [seconds] [width]: rebuild Clyc, load the 4.0 KB, then load forms.lisp. Errors show a short backtrace.
+/home/blake/Backup/Cyc/clyc/tools/build-core.sh /tmp/clyc.core.$USER > /tmp/clyc-build.$USER.log 2>&1 || { tail /tmp/clyc-build.$USER.log; exit 1; }
+cat > /tmp/clyc-dbg.lisp <<L
+(in-package :clyc)
+(handler-bind ((warning #'muffle-warning))
+ (setf *dump-verbose* nil *silent-progress?* t)
+ (system-code-initializations)
+ (handler-case (load-kb "/home/blake/Backup/Cyc/opencyc-4.0/server/cyc/run/units/5022/") (error (e) (format t "~&[load-kb stopped: ~a]~%" (remove #\Newline (subseq (princ-to-string e) 0 (min 90 (length (princ-to-string e))))))))
+ (format t "~&;;; Load of KB done~%") (setf *print-circle* nil)
+ (handler-bind ((error (lambda (e) (format t "~&*** ERROR: ~a~%" e) (sb-debug:print-backtrace :count 12) (sb-ext:exit :code 3 :abort t))))
+   (load "$1")))
+L
+systemd-run --user --scope -q -p MemoryMax=20G -p MemorySwapMax=0 timeout ${2:-90} sbcl --core /tmp/clyc.core.$USER --dynamic-space-size 16GB --noinform --non-interactive --load /tmp/clyc-dbg.lisp 2>&1 | sed -n '/load-kb stopped\|^;;; Load of KB/,$p' | grep -v ': (SB-\|: ((FLET\|: ((LAMBDA\|: (EVAL\|: (LOAD' | cut -c1-${3:-300}

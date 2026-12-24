@@ -1,0 +1,60 @@
+;;; logic-sweep.lisp (tools/tests/logic-sweep.sh): about 300 stored facts, up
+;;; to three of each predicate, each asked in its own microtheory inside the
+;;; logical forms below; each form has an answer it must give.
+(in-package :clyc)
+(setf *print-pretty* nil)
+(defun short (e) (let ((s (remove #\Newline (princ-to-string e)))) (subseq s 0 (min 160 (length s)))))
+(let ((by-pred (make-hash-table)) (asked 0) (facts 0) (bad (make-hash-table)) (errors (make-hash-table :test #'equal)) (misses nil))
+  (loop for id from 23 below (assertion-count) by 31
+        for a = (find-assertion-by-id id)
+        when (and a (valid-assertion? a) (gaf-assertion? a) (eq :true (assertion-truth a))
+                  (not (eq :code (assertion-direction a))))
+          do (let ((p (gaf-arg a 0)))
+               (when (and (fort-p p) (< (length (gethash p by-pred)) 3))
+                 (push a (gethash p by-pred)))))
+  (maphash
+   (lambda (p as)
+     (declare (ignore p))
+     (dolist (a as)
+       (let* ((f (nart-expand (gaf-formula a))) (mt (assertion-mt a)))
+         (when (and (listp f) (<= 3 (length f)) (fort-p mt)
+                    (not (tree-find-if #'assertion-p f))
+                    (not (tree-find-if (lambda (x) (and (symbolp x) x (cyc-var? x))) f)))
+           (incf facts)
+           (let* ((last (car (last f)))
+                  (open (append (butlast f) (list '?X)))
+                  (forms
+                    `((:not (#$not ,f) ,mt :none)
+                      (:notnot (#$not (#$not ,f)) ,mt :some)
+                      (:exists (#$thereExists ?X ,open) ,mt :some)
+                      (:and (#$and ,f (#$equals 1 1)) ,mt :some)
+                      (:and-false (#$and ,f (#$equals 1 2)) ,mt :none)
+                      (:or (#$or ,f (#$equals 1 2)) ,mt :some)
+                      (:or-not (#$or (#$not ,f) (#$equals 1 2)) ,mt :none)
+                      (:known (#$knownSentence ,f) ,mt :some)
+                      (:unknown (#$unknownSentence ,f) ,mt :none)
+                      (:asserted (#$assertedSentence ,f) ,mt :some)
+                      (:ist (#$ist ,mt ,f) ,#$EverythingPSC :some)
+                      (:open-equals (#$and ,open (#$equals ?X ,last)) ,mt :some)
+                      (:open-different (#$and ,open (#$different ?X ,last)) ,mt :not-last))))
+             (dolist (form forms)
+               (destructuring-bind (kind q qmt want) form
+                 (incf asked)
+                 (handler-case
+                     (let* ((answers (let ((*inference-debug?* t)) (new-cyc-query q qmt '(:max-time 15))))
+                            (ok (ecase want
+                                  (:some answers)
+                                  (:none (null answers))
+                                  (:not-last (notany (lambda (b) (equal (cdr (assoc '?X b)) last)) answers)))))
+                       (unless ok
+                         (incf (gethash kind bad 0))
+                         (when (< (length misses) 300) (push (list kind q qmt) misses))))
+                   (error (e) (incf (gethash (short e) errors 0))
+                     (when (< (length misses) 300) (push (list :error kind (short e) q qmt) misses)))))))))))
+   by-pred)
+  (format t "~%LOGIC facts ~d asked ~d wrong ~d errors ~d~%" facts asked
+          (let ((c 0)) (maphash (lambda (k v) (declare (ignore k)) (incf c v)) bad) c)
+          (let ((c 0)) (maphash (lambda (k v) (declare (ignore k)) (incf c v)) errors) c))
+  (maphash (lambda (k v) (format t "~%KIND ~a ~d" k v)) bad)
+  (maphash (lambda (k v) (format t "~%ERR ~d ~a" v k)) errors)
+  (dolist (m (reverse misses)) (format t "~%MISS ~s" m)))

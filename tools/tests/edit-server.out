@@ -1,0 +1,8 @@
+(:SETUP T T T T)
+(:FIND-OR-CREATE T "ClycEdThingC")
+(:RENAME "ClycEdThingRenamed" NIL T T)
+(:RENAME-TAKEN 0 NIL "ClycEdThingRenamed")
+(:BEFORE-MERGE NIL T)
+(:MERGE T T T NIL NIL)
+(:UNIQUIFY "ClycEdNoSuchName" 0 NIL T)
+(:CLEANUP T T T NIL)

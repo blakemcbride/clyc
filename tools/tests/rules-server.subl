@@ -1,0 +1,2 @@
+(clet ((qs '((#$minimizeExtent #$myCreator) (#$minimizeExtent ?X) (#$transitiveViaArg ?Q ?P ?N) (#$arg4Isa ?P ?C) (#$coExtensional ?A ?B) (#$collectionIsaBackchainEncouraged ?X) ))) (cdolist (q qs) (cdolist (depth '(0 1)) (cmultiple-value-bind (r h) (new-cyc-query q #$EverythingPSC (list :max-transformation-depth depth)) (format t "~%Q~d ~s~%   => ~d answers, ~s~%" depth q (length r) h)))))
+(halt-cyc-image)

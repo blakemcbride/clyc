@@ -1,0 +1,6 @@
+(:SETUP T T T T T T T T T T T T T T T T T T)
+(:ARG NIL 0 0 T 0 T 0 NIL NIL 0 T NIL T 0 T 0 NIL 0)
+(:MERGE "ClycKeItemE" 2 1 NIL 3)
+(:RECREATE 2 "ClycKeItemC" 0 0 T)
+(:TMS T 1)
+(:KILL T T T T T T T T)

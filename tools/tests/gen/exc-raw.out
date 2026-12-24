@@ -1,0 +1,278 @@
+Found a java executable.
+Got init form: (progn (load "init/jrtl-release-init.lisp")  (load "init/port-init.lisp"))
+Got remote debugging port: 0
+Got main class: com.cyc.tool.subl.jrtl.nativeCode.subLisp.SubLMain
+Logging is not supported for this release ....
+Not using canonicalized library paths.
+Warning: Cannot find required class path element plugins ....
+Running 64 bit Java ....
+Running with server flag ...
+Running with escape analysis ...
+Running with compressed memory ...
+Running with parallel garbage collector ...
+Running with increased permanent size ...
+Running with increased code cache ...
+Running without fast optimizations ...
+Running without remote debugging enabled ...
+Release supports XML-based system parameters.
+Using init/parameters.lisp as is.
+Starting Cyc with command
+java  -server -Xms5000m -Xmx8000m -XX:ReservedCodeCacheSize=96m -XX:MaxPermSize=256m -XX:+DoEscapeAnalysis -XX:+UseCompressedOops -XX:+UseParallelGC      -cp lib/cyc.jar:lib/subl.jar:lib/cycSparqlEndpoint.jar:lib/commons-math-3.0-SNAPSHOT.jar:lib/ext:lib/ant-1.6.5.jar:lib/jetty-security-8.0.4.v20111024.jar:lib/jetty-xml-8.0.4.v20111024.jar:lib/ecj-3.5.1.jar:lib/jetty-server-8.0.4.v20111024.jar:lib/jsp-2.1-glassfish-2.1.v20100127.jar:lib/jetty-continuation-8.0.4.v20111024.jar:lib/jetty-servlet-8.0.4.v20111024.jar:lib/jsp-api-2.1-glassfish-2.1.v20100127.jar:lib/jetty-http-8.0.4.v20111024.jar:lib/jetty-util-8.0.4.v20111024.jar:lib/jetty-io-8.0.4.v20111024.jar:lib/jetty-webapp-8.0.4.v20111024.jar:lib/servlet-api-3.0.20100224.jar com.cyc.tool.subl.jrtl.nativeCode.subLisp.SubLMain -f (progn (load "init/jrtl-release-init.lisp")  (load "init/port-init.lisp")) 
+OpenJDK 64-Bit Server VM warning: ignoring option MaxPermSize=256m; support was removed in 8.0
+Starting Cyc.
+ Loading implementation classes ... 
+ ......... 10% ......... 20% ......... 30% ......... 40% ......... 50% 
+ ......... 60% ......... 70% ......... 80% ......... 90% ......... 100% 
+ Done.
+Internal initialization time = 2.394 secs.
+;;; loading init/jrtl-release-init.lisp ... 
+;;; loading init/jrtl-init.lisp ... 
+Warning: No KB is loaded.  System KB initializations will not be run.
+
+
+;;; Loading KB from units/5022/ at 12/24/2026 16:20:54
+Loading special objects ...  DONE (0:00)
+Initializing HL backing store caches from units/5022/.
+
+;;; Loading essential KB at 12/24/2026 16:20:54
+Freeing clause-strucs DONE (0:00)
+Freeing KB HL supports DONE (0:00)
+Freeing deductions DONE (0:00)
+Freeing assertions DONE (0:00)
+Freeing NARTs DONE (0:00)
+Freeing constants DONE (0:00)
+Determining maximum unrepresented-term SUID DONE (0:00)
+Loading constant shells DONE (0:00)
+Loading clause-struc definitions DONE (0:00)
+Deduction definitions will be swapped in lazily from units/5022/deduction.cfasl and units/5022/deduction-index.cfasl
+Initializing deduction handles only DONE (0:00)
+Assertion definitions will be swapped in lazily from units/5022/assertion.cfasl and units/5022/assertion-index.cfasl
+KB HL supports will be swapped in lazily from units/5022/kb-hl-support.cfasl and units/5022/kb-hl-support-index.cfasl
+Loading bookkeeping assertions ...  DONE (0:00)
+Loading rule utility experience ...  DONE (0:00)
+
+;;; Loading computable KB at 12/24/2026 16:20:54
+Loading KB unrepresented terms DONE (0:01)
+Constant indexing will be swapped in lazily from units/5022/indices.cfasl and units/5022/indices-index.cfasl
+NART indexing will be swapped in lazily from units/5022/nat-indices.cfasl and units/5022/nat-indices-index.cfasl
+Unrepresented term indexing will be swapped in lazily from units/5022/unrepresented-term-indices.cfasl and units/5022/unrepresented-term-indices-index.cfasl
+Loading assertion indices DONE (0:00)
+Loading auxiliary indices  DONE (0:00)
+Loading bookkeeping indices ...  DONE (0:00)
+Loading KB HL support indexing ...  DONE (0:00)
+Loading rule set ...  DONE (0:00)
+
+;;; Loading computable remaining HL at 12/24/2026 16:20:55
+NART HL formulas will be swapped in lazily from units/5022/nart-hl-formula.cfasl and units/5022/nart-hl-formula-index.cfasl
+Loading miscellaneous stuff ...  DONE (0:00)
+Loading SBHL graphs ...  DONE (0:00)
+Loading SBHL time state ...  DONE (0:00)
+Loading SBHL cache ...  DONE (0:01)
+Loading cardinality estimates ...  DONE (0:00)
+Loading arg-type cache ...  DONE (0:00)
+Loading defns cache ...  DONE (0:00)
+Loading somewhere cache ...  DONE (0:00)
+Loading arity cache ...  DONE (0:00)
+Loading TVA cache ...  DONE (0:00)
+Loading reformulator rules ...  DONE (0:00)
+Loading lexicon cache...  DONE (0:00)
+
+;;; Performing KB initializations at 12/24/2026 16:20:56
+Computing bogus constant names in code...  DONE (0:00)
+Initializing some equality assertions somewhere...  DONE (0:00)
+Initializing all arg type predicate caches... 
+Initializing #$interArgIsa cache DONE (0:00)
+Initializing #$interArgFormat cache DONE (0:00)
+ DONE (0:00)
+Initializing old constant name table DONE (0:00)
+Initializing KB variables...  DONE (0:00)
+
+;;; Rebuilding computable-but-not-dumpable-yet-KB at 12/24/2026 16:20:58
+Initializing #$genTemplate-Constrained... DONE (0:00)
+Initializing #$genTemplate... DONE (0:00)
+Removing invalid PPH phrases DONE (0:00)
+Found no invalid PPH phrases.
+Swapping out assertion objects DONE (0:00)
+Swapping out deduction objects DONE (0:00)
+Swapping out constant-index objects DONE (0:00)
+Swapping out nart-index objects DONE (0:00)
+Swapping out nart-hl-formula objects DONE (0:00)
+Swapping out unrepresented-term-index objects DONE (0:00)
+Swapping out kb-hl-support objects DONE (0:00)
+Enforcing SBHL caching policies  DONE (0:00)
+
+;;; Load of KB 5022 completed (0:04) at 12/24/2026 16:20:58
+
+;;; KB 5022 statistics
+FORTs                   :    236349
+ Constants              :    188111
+  cached indexing       :         2  (0.00106%)
+ NARTs                  :     48238
+  cached indexing       :         0  (0%)
+  cached HL formulas    :         0  (0%)
+Assertions              :   2266075
+ KB Assertions          :   1889842
+  cached                :         0  (0%)
+ Bookkeeping Assertions :    376233
+Deductions              :    337085
+  cached                :         0  (0%)
+KB HL supports          :     17942
+  cached                :         0  (0%)
+Unrepresented terms     :    592483
+  cached indexing       :         0  (0%)
+;;; ... init/jrtl-init.lisp loaded; SHA-1: 4339ff6b6cf81ab2b39a4414d3df15d5b4769d96
+;;; loading init/release-specific-init.lisp ... 
+;;; ... init/release-specific-init.lisp loaded; SHA-1: 29830c8808a3005178bb03c009b00caa8d45c180
+;;; ... init/jrtl-release-init.lisp loaded; SHA-1: 9a1ccc12f5e373dc350bcabf47f30b38c8c8d243
+;;; loading init/port-init.lisp ... 
+Initializing HL backing store caches from units/5022/.
+;;  At this point the cyc http server is running and you can access
+;;  Cyc directly via the local web browser.
+;;  http://localhost:3602/cgi-bin/cyccgi/cg?cb-start
+;;  You can browse cyc via the Guest account or perform updates by
+;;  logging on as CycAdminstrator.
+
+Enabling base TCP services to port 3600.
+;;; ... init/port-init.lisp loaded; SHA-1: 5b1f6ab375fb8a8927e1c1884f6dc5b3b115c02f
+Initialization time = 5.548 secs.
+
+Start time: Thu Dec 24 16:20:59 CST 2026
+Lisp implementation: Cycorp Java SubL Runtime Environment
+JVM: Temurin OpenJDK 64-Bit Server VM 1.8.0_514 (25.514-b01)
+Current KB: 5022
+Patch Level: 10.140388
+Working Directory: /home/blake/Backup/Cyc/opencyc-4.0/server/cyc/run
+Running on: cyberpower
+OS: Linux 7.3.9-200.fc44.x86_64 (amd64)
+HTTP server listening on port 3602.  Connect via URL http://cyberpower:3602/cgi-bin/cg?cb-start
+Ready for services.
+Total memory allocated to VM: 7305MB.
+Memory currently used: 1032MB.
+Memory currently available: 6273MB.
+CYC(1): [Time: 0.002 secs]
+#$ClycExM
+T
+CYC(2): [Time: 0.001 secs]
+#$ClycExM2
+T
+CYC(3): [Time: 0.0 secs]
+#$ClycExAnimal
+T
+CYC(4): [Time: 0.0 secs]
+#$ClycExBird
+T
+CYC(5): [Time: 0.0 secs]
+#$ClycExPenguin
+T
+CYC(6): [Time: 0.0 secs]
+#$ClycExBat
+T
+CYC(7): [Time: 0.0 secs]
+#$ClycExFish
+T
+CYC(8): [Time: 0.0 secs]
+#$ClycExRobin
+T
+CYC(9): [Time: 0.001 secs]
+#$ClycExTweety
+T
+CYC(10): [Time: 0.0 secs]
+#$ClycExRob
+T
+CYC(11): [Time: 0.0 secs]
+#$ClycExPingu
+T
+CYC(12): [Time: 0.001 secs]
+#$ClycExPat
+T
+CYC(13): [Time: 0.0 secs]
+#$ClycExPolly
+T
+CYC(14): [Time: 0.0 secs]
+#$ClycExBatty
+T
+CYC(15): [Time: 0.0 secs]
+#$ClycExNemo
+T
+CYC(16): [Time: 0.0 secs]
+#$ClycExRex
+T
+CYC(17): [Time: 0.0 secs]
+#$clycExChases
+T
+CYC(18): [Time: 0.001 secs]
+#$clycExLegs
+T
+CYC(19): [Time: 0.0 secs]
+#$clycExFriend
+T
+CYC(20): [Time: 0.0 secs]
+#$clycExFlies
+T
+CYC(21): [Time: 0.0 secs]
+#$clycExSwims
+T
+CYC(22): [Time: 0.0 secs]
+#$clycExSings
+T
+CYC(23): [Time: 0.0 secs]
+#$clycExInjured
+T
+CYC(24): [Time: 0.0 secs]
+#$clycExCaged
+T
+CYC(25): [Time: 0.0 secs]
+#$clycExWild
+T
+CYC(26): [Time: 0.0 secs]
+#$clycExNests
+T
+CYC(27): [Time: 0.001 secs]
+#$clycExDiver
+T
+CYC(28): [Time: 0.0 secs]
+#$clycExTame
+T
+CYC(29): 
+(:SETUP T T T T T T T T T T T T T T T T T T T T T T T T T T T T T T T T T T T T T T T T T T T T T T) [Time: 1.185 secs]
+(:SETUP T T T T T T T T T T T T T T T T T T T T T T T T T T T T T T T T T T T T T T T T T T T T T T)
+CYC(30): 
+(:FACTS T T T T T T T T T T T T T T T) [Time: 0.039 secs]
+(:FACTS T T T T T T T T T T T T T T T)
+CYC(31): 
+(:RULES T T T T T T T T T T) [Time: 0.033 secs]
+(:RULES T T T T T T T T T T)
+CYC(32): 
+(:BASE 6 6 5 5 5 5 3 3 0 2 0 2 6 6 0 0 2 2) [Time: 0.197 secs]
+(:BASE 6 6 5 5 5 5 3 3 0 2 0 2 6 6 0 0 2 2)
+CYC(33): 
+(:X1 T 5 5 5 5 5 5 3 3 0 1 0 2 6 6 0 0 2 2) [Time: 0.151 secs]
+(:X1 T 5 5 5 5 5 5 3 3 0 1 0 2 6 6 0 0 2 2)
+CYC(34): 
+(:X2 T 4 4 5 5 5 5 3 3 0 1 0 2 6 6 0 0 2 2) [Time: 0.131 secs]
+(:X2 T 4 4 5 5 5 5 3 3 0 1 0 2 6 6 0 0 2 2)
+CYC(35): 
+(:X3 T 3 3 5 5 5 5 3 3 0 1 0 2 6 6 0 0 2 2) [Time: 0.16 secs]
+(:X3 T 3 3 5 5 5 5 3 3 0 1 0 2 6 6 0 0 2 2)
+CYC(36): 
+(:X4 T T T 3 3 5 5 4 4 2 2 0 1 0 2 6 6 0 0 2 2) [Time: 0.178 secs]
+(:X4 T T T 3 3 5 5 4 4 2 2 0 1 0 2 6 6 0 0 2 2)
+CYC(37): 
+(:NEG T T T T T 4 4 6 6 4 4 2 2 0 1 0 2 6 6 1 1 2 2 0 1 1 0 0 1 2 1 1 1) [Time: 0.181 secs]
+(:NEG T T T T T 4 4 6 6 4 4 2 2 0 1 0 2 6 6 1 1 2 2 0 1 1 0 0 1 2 1 1 1)
+CYC(38): 
+(:MONO T T 5 5 6 6 4 4 2 2 0 1 0 2 6 6 3 3 2 2 1 1 1 1) [Time: 0.14 secs]
+(:MONO T T 5 5 6 6 4 4 2 2 0 1 0 2 6 6 3 3 2 2 1 1 1 1)
+CYC(39): 
+(:LOCAL NIL T NIL 5 5 6 6 4 4 1 1 0 1 0 1 6 6 3 3 2 2 5 5 6 6 4 4 2 2 0 1 0 2 6 6 3 3 2 2) [Time: 0.293 secs]
+(:LOCAL NIL T NIL 5 5 6 6 4 4 1 1 0 1 0 1 6 6 3 3 2 2 5 5 6 6 4 4 2 2 0 1 0 2 6 6 3 3 2 2)
+CYC(40): 
+(:UNDO T T T 6 6 6 6 4 4 2 2 0 2 0 2 6 6 3 3 2 2 T T 6 6 6 6 5 5 2 2 0 2 0 2 6 6 3 3 2 2 T 4 4 6 6 5 5 2 2 0 1 0 2 6 6 3 3 2 2 T 6 6 6 6 5 5 2 2 0 2 0 2 6 6 3 3 2 2) [Time: 0.378 secs]
+(:UNDO T T T 6 6 6 6 4 4 2 2 0 2 0 2 6 6 3 3 2 2 T T 6 6 6 6 5 5 2 2 0 2 0 2 6 6 3 3 2 2 T 4 4 6 6 5 5 2 2 0 1 0 2 6 6 3 3 2 2 T 6 6 6 6 5 5 2 2 0 2 0 2 6 6 3 3 2 2)
+CYC(41): 
+(:KILLED T #$ClycExPenguin 5 5 4 4 3 3 0 0 0 1 0 0 5 5 1 1 2 2 T #$clycExInjured 5 5 4 4 3 3 0 0 0 1 0 0 5 5 1 1 2 2 5 5 4 4 3 3 0 0 0 1 0 0 5 5 1 1 2 2) [Time: 0.19 secs]
+(:KILLED T #$ClycExPenguin 5 5 4 4 3 3 0 0 0 1 0 0 5 5 1 1 2 2 T #$clycExInjured 5 5 4 4 3 3 0 0 0 1 0 0 5 5 1 1 2 2 5 5 4 4 3 3 0 0 0 1 0 0 5 5 1 1 2 2)
+CYC(42): 
+(:KILL T T T T T T T T T T T T T T T T T T T T T T T T T T T T) [Time: 0.026 secs]
+(:KILL T T T T T T T T T T T T T T T T T T T T T T T T T T T T)
+CYC(43): Warning: Halting Cyc image : done

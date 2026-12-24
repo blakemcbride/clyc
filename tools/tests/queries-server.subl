@@ -1,0 +1,2 @@
+(clet ((qs '((#$genls #$Dog #$Animal) (#$genls #$Dog #$Plant) (#$isa ?X #$Planet) (#$isa #$PlanetMars ?X) (#$genls ?X #$Dog) (#$genls #$Dog ?X) (#$capitalCity #$France ?X) (#$comment #$Dog ?X) (#$isa ?X #$Dog) (#$genlMt #$UniverseDataMt ?X) (#$and (#$isa ?X #$Planet) (#$isa ?X #$Individual)) (#$disjointWith #$Dog #$Cat) (#$arity #$isa ?N)))) (cdolist (q qs) (cmultiple-value-bind (r h) (new-cyc-query q #$EverythingPSC) (format t "~&Q ~s~%   => ~d answers, ~s~%" q (length r) h))))
+(halt-cyc-image)

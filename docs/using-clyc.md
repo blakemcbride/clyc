@@ -19,8 +19,9 @@ the source.
   constants, 48,238 NARTs and 1,889,842 assertions.
 - About 2 GB of RAM.
 
-The scripts named below live in a `tools/` directory beside the `clyc/`
-checkout.
+The scripts named below live in the `tools/` directory of the `clyc/`
+checkout, and the paths are relative to it. They expect the OpenCyc 4.0
+release unpacked as `opencyc-4.0/` beside the checkout.
 
 ## Starting
 

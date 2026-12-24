@@ -1,0 +1,31 @@
+;;; closed.lisp: part of the sweep (tools/tests/sweep.sh). About 700 stored
+;;; facts, up to eight of each predicate and false ones included, are asked as
+;;; closed questions in their own microtheories; each must be true.
+(in-package :clyc)
+(setf *print-pretty* nil)
+(defun short (e) (let ((s (remove #\Newline (princ-to-string e)))) (subseq s 0 (min 160 (length s)))))
+(let ((by-pred (make-hash-table)) (asked 0) (missed 0) (errors (make-hash-table :test #'equal)) (misses nil))
+  (loop for id from 17 below (assertion-count) by 29
+        for a = (find-assertion-by-id id)
+        when (and a (valid-assertion? a) (gaf-assertion? a) (not (eq :code (assertion-direction a))))
+          do (let ((p (gaf-arg a 0)))
+               (when (and (fort-p p) (< (length (gethash p by-pred)) 8))
+                 (push a (gethash p by-pred)))))
+  (maphash (lambda (p as)
+             (declare (ignore p))
+             (dolist (a as)
+               (let* ((formula (nart-expand (gaf-formula a))) (mt (assertion-mt a))
+                      (q (if (eq :false (assertion-truth a)) (list #$not formula) formula)))
+                 (when (and (listp formula) (not (tree-find-if #'assertion-p formula))
+                            (not (tree-find-if (lambda (x) (and (symbolp x) x (cyc-var? x))) formula)))
+                   (incf asked)
+                   (handler-case
+                       (unless (let ((*inference-debug?* t)) (new-cyc-query q mt '(:max-time 20)))
+                         (incf missed)
+                         (when (< (length misses) 200) (push (list q mt) misses)))
+                     (error (e) (incf (gethash (short e) errors 0))
+                       (when (< (length misses) 200) (push (list :error (short e) q mt) misses))))))))
+           by-pred)
+  (format t "~%CLOSED preds ~d asked ~d not-true ~d errors ~d~%" (hash-table-count by-pred) asked missed (let ((c 0)) (maphash (lambda (k v) (declare (ignore k)) (incf c v)) errors) c))
+  (maphash (lambda (k v) (format t "~%ERR ~d ~a" v k)) errors)
+  (dolist (m (reverse misses)) (format t "~%MISS ~s" m)))

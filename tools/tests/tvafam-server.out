@@ -1,0 +1,8 @@
+(:SETUP T T T T T T T T T T T T T T T T T T T T T T T T T T T T T T T T T T T T)
+(:UP T T 1 0 1 1 1 0 0 1 0 1)
+(:DOWN T T 0 1 1 1 1 T 2 1 1)
+(:TRANS T T T T T 1 1 1 1 2 1 T T 1 1)
+(:ISA T T T 0 1 T T 0 1 T 1)
+(:SPEC T T 1 1 0 2 1 T 1 1)
+(:UNDO T 0 1 1 T 0 1 T 0 0 1)
+(:KILL T T T T T T T T T T T T T T T T T)

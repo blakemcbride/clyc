@@ -1,0 +1,7 @@
+(:SETUP T T T T T T T T T T T T T T T T T T T T T T T T T T T T T T T T T)
+(:JOIN T T T T T T 0 2 2 1 1 1 0 1 1 0 1 1 0 1 1 0 1 1 0 0 0)
+(:NEGANTE T T T T T T 0 1 1 0 1 1 0 1 1 0 0 0 1 1 1)
+(:DISJ T T T T T T 0 1 1 0 0 0 0 1 1 0 0 0 0 0 0)
+(:NEGCONC T T 0 1 1 0 1 1 0 1 1 0 1 1 T T T 0 1 1 1 2 2 0 1 1)
+(:CHAIN T T T 0 1 1 0 0 1 0 0 1 0 1 1)
+(:KILL T T T T T T T T T T T T T T)

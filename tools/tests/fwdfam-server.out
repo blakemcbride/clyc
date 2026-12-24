@@ -1,0 +1,7 @@
+(:SETUP T T T T T T T T T T T T T T T T T T T T T T T T T T T T T T T T T T T T)
+(:EXCEPTWHEN T T T T T 1 1 1 T 1 1 1 T 1 1 1 T T 2 2 2)
+(:PRAGMA T T T T 1 1 1 T T 1 1 1 T T 2 2 2)
+(:EXCEPT T T T T T 2 0 2 T T 2 4 4 T 2 3 4)
+(:LOWER T T T T T T T 0 3 3 1 T 0 2 2 T #$clycFxPred8 0 0 0)
+(:SKOLEM T 0 0 T 0 T 0 T T T T NIL 0 1 1)
+(:KILL T T T T T T T T T T T T T T T T T)

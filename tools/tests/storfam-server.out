@@ -1,0 +1,8 @@
+(:SETUP T T T T T T T T T T T T T T T T T T T T T T T)
+(:IST T 0 1 0 1 0 1 0 1 T 0 0 0 0 T T 0 0 0 0)
+(:ISTNEST T 0 1 0 1 1 1 1 1 T 0 1 0 1 T 0 1 0 1)
+(:ISTAND T 0 2 0 2 T 1 4 0 4)
+(:CREATOR T T T NIL 1 1 1 0 1 1 0 NIL 0 T 0)
+(:DIRECTION T T 1 0 0 1 T 1 0 0 1 0 0 0 0)
+(:NAME T "ClycSfRenamedItem" 1 1)
+(:KILL T T T T T T T T T T T)

@@ -1,0 +1,7 @@
+(:SETUP T T T T T T T T T T T T T T T T T T T T T T T T T)
+(:U T T 0 0 0 0 T 1 1 0 0 0 0 0 T 0 0 0 T)
+(:G T T 0 0 0 0 1 0 0 T T NIL T T T T T T T T 7)
+(:T T T T T T T T T NIL T T NIL 0 1 1 1 0 0 0 0 1 1 1)
+(:F T T T T T NIL 0 1 0 0 T T NIL 3 3 1 1 1 0)
+(:NEG T T T T 1 0 0 0 T T T T NIL T 1 0 2 1 0 1 1 1 0 1)
+(:KILL T T T T T T T T T T T T T T T T T T T T T T T T T)
