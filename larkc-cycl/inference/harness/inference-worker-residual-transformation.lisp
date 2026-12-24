@@ -126,6 +126,32 @@ link -> the transformation link on the focal problem that motivated it.")
 (defun clyc-residual-link-motivating-transformation-link (link)
   (car (gethash link *clyc-residual-link-motivations*)))
 
+(defun clyc-problem-is-a-question? (problem)
+  "Is PROBLEM the root of an inference (has an answer link above it)?"
+  (do-set (link (problem-dependent-links problem))
+    (when (eq :answer (problem-link-type link))
+      (return-from clyc-problem-is-a-question? t)))
+  nil)
+
+(defun clyc-problem-rests-on? (problem ancestor)
+  "Does ANCESTOR depend on PROBLEM, through any chain of links?"
+  (let ((seen (make-hash-table :test #'eq))
+        (queue (list problem))
+        (steps 0))
+    (setf (gethash problem seen) t)
+    (loop while (and queue (< steps 5000))
+          do (let ((current (pop queue)))
+               (incf steps)
+               (do-set (link (problem-dependent-links current))
+                 (let ((above (ignore-errors (problem-link-supported-problem link))))
+                   (when (and above (problem-p above))
+                     (when (eq above ancestor)
+                       (return-from clyc-problem-rests-on? t))
+                     (unless (gethash above seen)
+                       (setf (gethash above seen) t)
+                       (push above queue)))))))
+    nil))
+
 (defun possibly-add-residual-transformation-link (join-ordered-link transformation-link)
   (let* ((problem (problem-link-supported-problem join-ordered-link))
          (store (problem-store problem))
@@ -183,8 +209,22 @@ link -> the transformation link on the focal problem that motivated it.")
             (set-transformation-link-non-explanatory-subquery link nil)
             (setf (gethash link *clyc-residual-link-motivations*)
                   (cons transformation-link join-ordered-link))
-            (pushnew join-ordered-link
-                     (gethash transformation-link *clyc-residual-transformation-joins*))
+            ;; [Clyc] Not when the focal problem itself rests on this
+            ;; conjunction.  A recursive rule, (anc ?X ?Z) from
+            ;; (parent ?X ?Y) and (anc ?Y ?Z), has the question as the focal
+            ;; literal of its own antecedent; each proof of the question
+            ;; must go back into the join, or the recursion stops after one
+            ;; round (3 of the server's 5 ancestors, steps-test.sh famscen).
+            ;; Only when the focal problem is itself what was asked: in a
+            ;; question that is a join whose literal has such a rule, the
+            ;; server's answers are those of the residual conjunction
+            ;; (prules; 1,114, where feeding the proofs back gives 1,274).
+            ;; Tried and dropped: deciding by the conjunction's depth.
+            (unless (let ((focal (mapped-problem-problem focal-mapped-problem)))
+                      (and (clyc-problem-is-a-question? focal)
+                           (clyc-problem-rests-on? problem focal)))
+              (pushnew join-ordered-link
+                       (gethash transformation-link *clyc-residual-transformation-joins*)))
             (connect-supporting-mapped-problem-with-dependent-link residual-mapped-problem link)
             (problem-link-open-all link)
             (propagate-problem-link link)

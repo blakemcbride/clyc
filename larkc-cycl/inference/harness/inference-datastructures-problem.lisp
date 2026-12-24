@@ -296,16 +296,45 @@ and permission notice:
 ;; $sym120 (BINDINGS gensym), $sym121 (DO-DICTIONARY-CONTENTS→do-dictionary),
 ;; $sym122 (PROBLEM-PROOF-BINDINGS-INDEX), $sym124 (STATUS-VAR gensym),
 ;; $sym126 (PROOF-HAS-STATUS?)
+;; [Clyc] The proofs are listed before the body runs.  The body often adds a
+;; proof to the same problem (a recursive rule makes a problem its own
+;; subproblem, and bubbling a proof up a join then proves the problem again
+;; for another binding), and walking the hash table while it grows gave the
+;; number 0 for a proof list ("0 is not of type LIST"), swallowed unless
+;; *INFERENCE-DEBUG?*, which cost the rest of the answers: an ancestor query
+;; over ten parent facts returned 3 of 5.
 (defmacro do-problem-proofs ((proof-var problem &key proof-status done) &body body)
-  (with-temp-vars (proof-list status-var)
-    (let ((_bindings (gensym "_BINDINGS")))
-      `(let ((,status-var ,proof-status))
-         (do-dictionary (,_bindings ,proof-list (problem-proof-bindings-index ,problem)
-                         ,@(when done (list done)))
-           (dolist (,proof-var ,proof-list)
-             ,@(when done `((when ,done (return nil))))
-             (when (proof-has-status? ,proof-var ,status-var)
-               ,@body)))))))
+  (with-temp-vars (proofs status-var seen problem-var more?)
+    `(let ((,status-var ,proof-status)
+           (,problem-var ,problem)
+           (,seen (make-hash-table :test #'eq))
+           (,more? t))
+       ;; pass after pass until one finds no proof it has not had: the
+       ;; proofs the body adds are walked too, as the original's walk over
+       ;; the live table did
+       (loop while ,more?
+             do (setf ,more? nil)
+                (let ((,proofs (problem-proofs-snapshot ,problem-var)))
+                  (dolist (,proof-var ,proofs)
+                    ,@(when done `((when ,done (return nil))))
+                    (unless (gethash ,proof-var ,seen)
+                      (setf (gethash ,proof-var ,seen) t)
+                      (setf ,more? t)
+                      (when (proof-has-status? ,proof-var ,status-var)
+                        ,@body))))
+                ,@(when done `((when ,done (setf ,more? nil))))))))
+
+(defun problem-proofs-snapshot (problem)
+  (let ((result nil)
+        (index (problem-proof-bindings-index problem)))
+    (when (hash-table-p index)
+      (maphash (lambda (bindings proof-list)
+                 (declare (ignore bindings))
+                 (when (listp proof-list)
+                   (dolist (proof proof-list)
+                     (push proof result))))
+               index))
+    (nreverse result)))
 
 
 (defun problem-proof-bindings-index (problem)
