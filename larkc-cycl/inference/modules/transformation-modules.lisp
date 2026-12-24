@@ -166,7 +166,11 @@ and permission notice:
 ;; backwards. RECONSTRUCTED as the positive ones above with the other sense;
 ;; the shared functions they call take the sense as an argument.
 (defun trans-predicate-neg-required (asent)
-  (trans-predicate-required asent))
+  ;; [Clyc] a stored positive fact is no reason not to look for a proof of
+  ;; the negation: the server proves (#$not (P a b)) from a rule read
+  ;; backwards though (P a b) is asserted (strenfam)
+  (declare (ignore asent))
+  t)
 
 (defun trans-predicate-neg-cost (asent)
   (trans-predicate-cost asent :neg))

@@ -1020,6 +1020,10 @@ stated of every instance of a collection the term belongs to"
             (ignore-errors (hlmt-equal? (assertion-mt assertion) home)))))))
 
 (defun gaf-assertions-with-formula (sentence)
+  ;; [Clyc] a false assertion is named by its sentence with or without the
+  ;; #$not (strenfam)
+  (when (and (consp sentence) (eq (first sentence) #$not) (consp (second sentence)))
+    (setf sentence (second sentence)))
   (when (and (el-formula-p sentence) (fully-bound-p sentence))
     (let* ((in-view? (gaf-assertion-naming-test))
            (pred (formula-arg0 sentence))
@@ -1029,12 +1033,16 @@ stated of every instance of a collection the term belongs to"
            (candidates (cond (argnum
                               (ignore-errors
                                (gather-gaf-arg-index (formula-arg sentence (1+ argnum)) (1+ argnum)
-                                                     (and (fort-p pred) pred))))
-                             ((fort-p pred) (ignore-errors (gather-predicate-extent-index pred))))))
+                                                     (and (fort-p pred) pred) nil nil)))
+                             ((fort-p pred) (ignore-errors (gather-predicate-extent-index pred nil nil))))))
       (remove-if-not (lambda (assertion)
                        (and (gaf-assertion? assertion)
                             (funcall in-view? assertion)
-                            (equal sentence (gaf-formula assertion))))
+                            (let ((formula (gaf-formula assertion)))
+                              (equal sentence
+                                     (if (and (consp formula) (eq (first formula) #$not))
+                                         (second formula)
+                                         formula)))))
                      candidates))))
 
 (defun asserted-argument-keyword-term (argument)
@@ -1084,7 +1092,11 @@ being asserted or a deduction"
   "(#$assertionArguments (#$isa #$Dog #$BiologicalSpecies) ?A)"
   (asent)
   (let ((sentence (removal-formula-arg asent 1)))
-    (loop for assertion in (gaf-assertions-with-formula sentence)
+    ;; [Clyc] only with every microtheory in view: the server gives nothing
+    ;; for this in a particular microtheory, the assertion's own included
+    ;; (strenfam, inbase)
+    (loop for assertion in (and (any-or-all-mts-are-relevant?)
+                                (gaf-assertions-with-formula sentence))
           append (loop for argument in (assertion-arguments assertion)
                        for term = (assertion-argument-term argument)
                        when term collect (list (formula-arg asent 1) term)))))
@@ -1097,7 +1109,11 @@ being asserted or a deduction"
   "(#$assertionHLAssertedArgumentKeyword (#$isa #$Dog #$BiologicalSpecies) ?K)"
   (asent)
   (let ((sentence (removal-formula-arg asent 1)))
-    (loop for assertion in (gaf-assertions-with-formula sentence)
+    ;; [Clyc] only with every microtheory in view: the server gives nothing
+    ;; for this in a particular microtheory, the assertion's own included
+    ;; (strenfam, inbase)
+    (loop for assertion in (and (any-or-all-mts-are-relevant?)
+                                (gaf-assertions-with-formula sentence))
           append (loop for argument in (assertion-arguments assertion)
                        when (asserted-argument-p argument)
                          collect (list (formula-arg asent 1)
