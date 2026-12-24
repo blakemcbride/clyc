@@ -814,7 +814,19 @@ letter the capital before the small one."
         (when (and formula (not (eq mt source-fort)))
           (let ((new-formula (subst target-fort source-fort formula :test #'equal)))
             (unless (equal new-formula formula)
-              (cyc-assert new-formula mt (list :strength strength :direction direction))))))))
+              ;; The server moves a fact without checking it against what
+              ;; the target already is: an essay merged into a novel leaves
+              ;; a term of both, disjoint, types (steps-test.sh edscen).
+              ;; The checks are off as they are in fi-kill-int.
+              (let ((*check-arg-types?* nil)
+                    (*at-check-arg-types?* nil)
+                    (*check-wff-semantics?* nil)
+                    (*check-wff-coherence?* nil)
+                    (*check-var-types?* nil)
+                    (*at-check-relator-constraints?* nil)
+                    (*at-check-arg-format?* nil)
+                    (*suspend-sbhl-type-checking?* t))
+                (cyc-assert new-formula mt (list :strength strength :direction direction)))))))))
   target-fort)
 
 (defun cyc-merge (kill-fort keep-fort)
