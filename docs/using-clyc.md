@@ -698,6 +698,7 @@ answers differ from `NAME-server.txt`.
 | `istopen` | 18 questions: `(#$ist ?MT ...)` for sentences answered from the hierarchies, and `#$elementOf` a set given by a condition | 18 |
 | `quoted` | 22 questions about `#$quotedIsa` and lookups by predicate alone | 22 |
 | `fcp` | 49 questions about predicates that a function corresponds to (`#$functionCorrespondingPredicate`: `#$territoryOf`, `#$correspondingAIS`, `#$radius`), asked about existing function terms | 49 |
+| `notadm` | 19 sentences that are not admitted (a hierarchy predicate with an argument of the wrong kind), negated and inside `#$admittedSentence` | 36 of 38 |
 
 In the `defns` set the 17 that differ are the server's mistakes: it says 5
 is not an instance of `(#$IntegerFromToFn 0 10)` and "abc" not of

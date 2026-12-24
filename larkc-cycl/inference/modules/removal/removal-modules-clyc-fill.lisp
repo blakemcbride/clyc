@@ -168,6 +168,13 @@ predicate is a variable; looked up through its first indexed argument."
   (declare (ignore asent sense))
   *hl-module-check-cost*)
 
+;; [Clyc] T while (#$not (#$elementOf X C)) is asked as (#$not (#$isa X C)):
+;; the #$isa sentence being inadmissible does not make the #$elementOf one
+;; false (the server says (#$not (#$isa #$Dog #$Thing)) with every
+;; microtheory in view, through a constraint on #$isa, and not
+;; (#$not (#$elementOf #$Dog #$Thing))).
+(defvar *not-admitted-neg-suspended?* nil)
+
 (defun removal-not-elementof-collection-check-expand (asent &optional sense)
   "(#$not (#$elementOf TERM COL)) when (#$isa TERM COL) has no answer: the
 server says this of #$PlanetMars and #$GasGiant, which are not disjoint."
@@ -176,7 +183,8 @@ server says this of #$PlanetMars and #$GasGiant, which are not disjoint."
   ;; (steps-test.sh metafam; #$GasGiant is completely enumerable)
   (let ((sentence (list #$isa (atomic-sentence-arg1 asent) (atomic-sentence-arg2 asent))))
     (when (and (fully-bound-p sentence)
-               (removal-recursive-ask-compound (list #$not sentence) *mt*))
+               (let ((*not-admitted-neg-suspended?* t))
+                 (removal-recursive-ask-compound (list #$not sentence) *mt*)))
       (removal-add-node (make-hl-support :opaque (list #$not asent)))))
   nil)
 
@@ -751,6 +759,10 @@ disjoint with the type the predicate requires at its place"
 (defun removal-not-admitted-neg-applies? (asent)
   (let ((pred (atomic-sentence-predicate asent)))
     (and (fort-p pred)
+         (not *not-admitted-neg-suspended?*)
+         ;; asked with something that is no microtheory (module-sweep):
+         ;; no answer
+         (ignore-errors (hlmt-p *mt*))
          (not (member pred (list #$admittedSentence #$admittedArgument)))
          ;; Judged leniently, as an assert is, not strictly as
          ;; #$admittedSentence is: the server does not deny a stored fact
@@ -781,3 +793,22 @@ disjoint with the type the predicate requires at its place"
           :expand 'removal-not-admitted-neg-expand
           :documentation "(#$not (<predicate> . <fully bound>)) when the sentence is not admitted"
           :example "(#$not (#$arity #$isa 3))")))
+
+;; [Clyc] The predicates that take only their own modules do not get the
+;; generic module above, and the server affirms the negation of a sentence
+;; that is not admitted for them too: (#$not (#$genls #$PlanetMars #$Dog)),
+;; (#$not (#$isa #$Dog #$PlanetMars)), (#$not (#$genlMt #$Dog #$BaseKB)),
+;; (#$not (#$genlPreds #$isa #$between)).  One module each, for the six asked.
+(toplevel
+  (dolist (pred (list #$isa #$genls #$genlMt #$genlPreds #$elementOf #$termOfUnit))
+    (inference-removal-module
+     (intern (format nil "REMOVAL-NOT-ADMITTED-NEG-~:@(~a~)" (constant-name pred)) :keyword)
+     (list :sense :neg
+           :predicate pred
+           :required-pattern (cons pred :fully-bound)
+           :required 'removal-not-admitted-neg-required
+           :cost-expression '*typical-hl-module-check-cost*
+           :completeness :incomplete
+           :expand 'removal-not-admitted-neg-expand
+           :documentation "(#$not (<predicate> . <fully bound>)) when the sentence is not admitted"
+           :example "(#$not (#$genls #$PlanetMars #$Dog))"))))
