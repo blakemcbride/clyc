@@ -106,11 +106,67 @@ and permission notice:
              ;; Likely propagates mtds via union link, parallel to other link type cases
              (missing-larkc 35424))))))
 
+;; [Clyc] NEW. The depth signature of a residual conjunction, literal by
+;; literal as the original had it (in stripped code,
+;; compute-residual-transformation-mtds): a literal that came from the rule's
+;; antecedent is one deeper than the focal literal the rule rewrote, and a
+;; literal that came from the rest of the conjunction keeps the depth it had
+;; there. Giving every literal "the deepest plus one" cost a rule step that
+;; was never taken: (samebuy ?X ?Y) from two (bought ...) literals, each
+;; itself from a rule, needed depth 3 for the server's 2 (steps-test.sh
+;; shopscen). NIL when the literals cannot be told apart.
+(defun clyc-residual-conjunction-mtds (parent-mtds t-link)
+  (let* ((motivation (gethash t-link *clyc-residual-link-motivations*))
+         (clauses (gethash t-link *clyc-residual-link-literals*))
+         (jo-link (cdr motivation))
+         (mapped (transformation-link-supporting-mapped-problem t-link)))
+    (when (and motivation clauses mapped (consp parent-mtds)
+               (singleton? (problem-query (mapped-problem-problem mapped))))
+      (let* ((focal-mtds (join-ordered-link-focal-mtds jo-link parent-mtds))
+             (non-focal-mtds (join-ordered-link-non-focal-mtds jo-link parent-mtds))
+             (focal-depth (and focal-mtds
+                               (ignore-errors
+                                (let ((*transformation-depth-computation* :counterintuitive))
+                                  (min-transformation-depth-from-signature focal-mtds)))))
+             (antecedent (first clauses))
+             (non-focal (second clauses))
+             (clause (apply-bindings (mapped-problem-variable-map mapped)
+                                     (copy-tree (problem-sole-clause
+                                                 (mapped-problem-problem mapped)))))
+             (ok? t))
+        (when (integerp focal-depth)
+          (labels ((non-focal-depths (lits depths)
+                     ;; LITS of the non-focal clause with their depths
+                     (cond ((integerp non-focal-mtds)
+                            (mapcar (lambda (lit) (cons lit non-focal-mtds)) lits))
+                           ((and (listp depths) (= (length depths) (length lits)))
+                            (mapcar #'cons lits depths))
+                           (t (setf ok? nil) nil)))
+                   (depth-of (lit antecedent-lits table)
+                     (let ((from-rule (and (member lit antecedent-lits :test #'equal)
+                                           (1+ focal-depth)))
+                           (from-rest (cdr (assoc lit table :test #'equal))))
+                       (cond ((and (integerp from-rule) (integerp from-rest))
+                              (min from-rule from-rest))
+                             ((integerp from-rule) from-rule)
+                             ((integerp from-rest) from-rest)
+                             (t (setf ok? nil) 0)))))
+            (let* ((neg-table (non-focal-depths (neg-lits non-focal)
+                                                (and (consp non-focal-mtds) (first non-focal-mtds))))
+                   (pos-table (non-focal-depths (pos-lits non-focal)
+                                                (and (consp non-focal-mtds) (second non-focal-mtds))))
+                   (result (list (mapcar (lambda (lit) (depth-of lit (neg-lits antecedent) neg-table))
+                                         (neg-lits clause))
+                                 (mapcar (lambda (lit) (depth-of lit (pos-lits antecedent) pos-table))
+                                         (pos-lits clause)))))
+              (when ok?
+                (intern-problem-query-depth-signature result)))))))))
+
 (defun propagate-mtds-via-transformation-link (parent-mtds t-link inference)
   ;; [Clyc] A link that stands for a residual transformation link is on a
-  ;; conjunction, whose signature has a depth for each literal; the residual
-  ;; conjunction gets one more than the deepest (the original gave each
-  ;; literal its own, in stripped code).
+  ;; conjunction, whose signature has a depth for each literal; see
+  ;; clyc-residual-conjunction-mtds. When that cannot tell, the residual
+  ;; conjunction gets one more than the deepest.
   (must (or (single-literal-problem-query-depth-signature-p parent-mtds)
             (clyc-residual-link-motivating-transformation-link t-link))
         "Time to support ~S propagation" parent-mtds)
@@ -125,7 +181,9 @@ and permission notice:
                                                 ((consp x) (walk (car x)) (walk (cdr x))))))
                                  (walk parent-mtds))
                                deepest)))
-           (child-mtds (new-initial-pqds supporting-problem-query (1+ parent-depth))))
+           (child-mtds (or (and (not (single-literal-problem-query-depth-signature-p parent-mtds))
+                                (ignore-errors (clyc-residual-conjunction-mtds parent-mtds t-link)))
+                           (new-initial-pqds supporting-problem-query (1+ parent-depth)))))
       (propagate-min-transformation-depth-signature supporting-problem child-mtds inference))))
 
 ;; (defun propagate-mtds-via-residual-transformation-link (parent-mtds rt-link inference) ...) -- active declareFunction, no body

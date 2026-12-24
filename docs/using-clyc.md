@@ -685,7 +685,7 @@ answers differ from `NAME-server.txt`.
 | `ternary` | 58 questions from facts of 29 predicates with three or four arguments, one and two places open | 58 |
 | `negs` | 146 negated questions: sampled facts with an argument taken from another fact of the same predicate, or the arguments swapped | 146 |
 | `wrules` | 89 of the `wide2` questions asked with one rule step | 89 |
-| `prules` | 78 questions with one rule step: two-literal chains and their single literals | 74 |
+| `prules` | 78 questions with one rule step: two-literal chains and their single literals | 72 |
 | `disjoint` | 24 questions with `#$disjointWith`: one argument open, both given, negated, in a conjunction | 24 |
 | `sentarg` | 44 questions with a compound sentence under `#$ist`, `#$knownSentence`, `#$unknownSentence` and `#$consistent`, and counting quantifiers | 42 |
 | `forall` | 28 universal and conditional sentences, answered by supposing | 22 |
@@ -951,6 +951,9 @@ nothing. A rename is written to the journal as `(:rename "Old" "New")`.
 | `defscen` | a scenario: defaults with an exception (birds fly, penguins do not), overrides in a lower microtheory, weights with units, parts through a transitive predicate and a function, a term killed midway | 8 of 8 |
 | `bigscen` | a scenario at size: a 60-node graph with 110 edges, a recursive reachability rule, joins of up to four literals, query limits | 9 of 10 |
 | `taxscen` | a scenario: a 63-collection tree with cross links and 80 instances, edited (a link cut, a subtree moved, a middle collection killed, a cycle), questions and accessor calls after each edit | 16 of 16 |
+| `orgscen` | a scenario: an organisation (departments under a transitive predicate with inheritance by `#$transitiveViaArg`, reporting lines with a recursive rule, salaries, projects with a single lead, three forward rules), then a reorganisation, facts in a lower microtheory and two kills. The five steps that differ are all answers Clyc gives and the server does not: the recursive rule asked forwards, and joins where the closed inheritance check finds what the server, starting from the other literal, misses | 8 of 13 |
+| `shopscen` | a scenario: a shop (prices, stock, weights, labels, orders with a ternary quantity predicate, rules with arithmetic, comparisons, sets, strings and `#$unknownSentence`, a completely asserted predicate), then changes, a lower microtheory and kills | 13 of 13 |
+| `calscen` | a scenario: events in calendar months, years and a decade, rules that compare the intervals (`#$startsAfterEndingOf`, `#$temporallySubsumes`, `#$temporallyIntersects`, `#$contiguousAfter`), people and double bookings | 11 of 11 |
 | `inbase`, `inbase2` (forms) | the questions of `modules`, `metapreds` and `modex` (486), and of `wide`, `negs`, `ternary` and `tvaopen` (651), asked in `#$BaseKB`; answer counts | 482 of 486, 644 of 651 |
 | `inbio`, `inbase3` (forms) | the `inbase` questions asked in `#$BiologyMt` (486), and the `rules1` questions asked in `#$BaseKB` with one rule step (181); answer counts | 482 of 486, 181 of 181 |
 | `negeval`, `notgenls`, `notgenlpreds`, `notexists` | negated evaluatable predicates; `(#$not (#$genls A B))` and `(#$not (#$genlPreds A B))` for 60 stored links each; negated existentials | 45 of 45, 60 of 60, 59 of 60, 22 of 24 |
@@ -991,7 +994,10 @@ Where they differ:
 - `prules`: the server's `(#$broaderTerm X ?Y)` with one rule step has three
   answers with no visible source (`(#$CycLObjectTypeFn #$CycLSentence)` and
   the like), `(#$broaderTerm ?X #$Occident)` lacks `#$TheEmptySet` here, and
-  one `#$rewriteOf` join gives 12 answers for the server's 3.
+  one `#$rewriteOf` join gives 12 answers for the server's 3. Two joins of an
+  inherited literal with a rule-derived one give more answers than the
+  server (1,367 for 1,114 and 240 for 120): each literal may take its own
+  rule step, as the scenario tests require, and the extra answers are true.
 - `triples`: the answer to a join can depend on which literal the planner
   starts from, because some literals list less when asked openly than they
   accept when asked about one term (`(#$disjointWith #$Person ?X)` lists

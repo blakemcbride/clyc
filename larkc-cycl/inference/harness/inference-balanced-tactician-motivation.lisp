@@ -733,10 +733,64 @@ enabled, prevents the motivation from flowing.")
       (balanced-strategy-activate-transformation-link strategy transformation-link)))
   nil)
 
+;; [Clyc] NEW
+(defun clyc-problem-is-a-residual-conjunction? (problem)
+  "Was PROBLEM made by a link that stands for a residual transformation link?"
+  (do-set (link (problem-dependent-links problem))
+    (when (clyc-residual-link-motivating-transformation-link link)
+      (return-from clyc-problem-is-a-residual-conjunction? t)))
+  nil)
+
+;; [Clyc] NEW
+(defun clyc-recursive-rule? (rule)
+  "Does some antecedent literal of RULE unify with a literal it concludes?"
+  (and (rule-assertion? rule)
+       (let ((cnf (assertion-cnf rule)))
+         (dolist (pos-lit (pos-lits cnf) nil)
+           (dolist (neg-lit (neg-lits cnf))
+             (when (unify-possible pos-lit neg-lit)
+               (return-from clyc-recursive-rule? t)))))))
+
 (defun balanced-strategy-activate-transformation-link (strategy transformation-link)
   (balanced-strategy-note-problem-unpending-wrt-transformation strategy (problem-link-supported-problem transformation-link))
   (let ((transformation-tactic (transformation-link-tactic transformation-link)))
-    (unless (balanced-strategy-chooses-to-throw-away-tactic? strategy transformation-tactic :transformation)
+    (unless (if (clyc-residual-link-motivating-transformation-link transformation-link)
+                ;; [Clyc] A link that stands for a residual transformation
+                ;; link borrows the tactic of the focal literal's problem.
+                ;; That problem may be finished with transformation by now
+                ;; (a second rule step inside a residual conjunction comes
+                ;; later), which says nothing about this link: the
+                ;; conjunction the link is on is asked instead. Without this
+                ;; a join whose literal needs two steps of a recursive rule
+                ;; lost the answers of the second step (steps-test.sh
+                ;; orgscen).
+                ;; A rule whose antecedent has its own conclusion's
+                ;; predicate is not taken a second time this way (inside a
+                ;; conjunction that is itself residual): with no
+                ;; depth limit the conjunctions would grow for ever (the
+                ;; original guards its residual links in the same way against
+                ;; a rule with two such literals,
+                ;; *balanced-strategy-self-expanding-rule-fix-enabled?*).
+                (or (and (clyc-problem-is-a-residual-conjunction?
+                          (problem-link-supported-problem transformation-link))
+                         (clyc-recursive-rule?
+                          (transformation-link-rule-assertion transformation-link)))
+                    (balanced-strategy-chooses-to-throw-away-tactic?
+                     strategy transformation-tactic :transformation t)
+                    (balanced-strategy-chooses-to-throw-away-problem?
+                     strategy (problem-link-supported-problem transformation-link)
+                     :transformation nil)
+                    ;; the literal the rule rewrites, at its depth in this
+                    ;; conjunction, must still be allowed a rule step
+                    (let ((jo-link (cdr (gethash transformation-link
+                                                 *clyc-residual-link-motivations*))))
+                      (and jo-link
+                           (not (handler-case
+                                    (logical-tactic-transformation-allowed-wrt-max-transformation-depth?
+                                     (strategy-inference strategy)
+                                     (join-ordered-link-tactic jo-link))
+                                  (error () t))))))
+                (balanced-strategy-chooses-to-throw-away-tactic? strategy transformation-tactic :transformation))
       (if (balanced-strategy-chooses-to-set-aside-tactic? strategy transformation-tactic :transformation nil nil t)
           ;; Likely notes transformation link set-aside -- evidence: parallel to activation below
           ;; [Clyc] was (missing-larkc 36527). RECONSTRUCTED.
@@ -912,7 +966,24 @@ enabled, prevents the motivation from flowing.")
                         (let* ((candidate-tactic-productivity (tactic-max-removal-productivity candidate-tactic strategy))
                                (candidate-tactic-preference (tactic-strategic-preference-level candidate-tactic strategy))
                                (candidate-tactic-literal-count (connected-conjunction-tactic-literal-count candidate-tactic))
-                               (magic-wand? (magic-wand-tactic? candidate-tactic strategy)))
+                               (magic-wand? (or (magic-wand-tactic? candidate-tactic strategy)
+                                                ;; [Clyc] MAGIC-WAND-TACTIC? reads the
+                                                ;; productivity stored on the tactic,
+                                                ;; this choice the current one. A focal
+                                                ;; literal whose tactics have all run
+                                                ;; and found nothing (an open time
+                                                ;; comparison, already tried for another
+                                                ;; conjunction) costs 0 now and 100 as
+                                                ;; stored, so it was not seen as a magic
+                                                ;; wand and was chosen as the cheapest:
+                                                ;; the conjunction then had no answers
+                                                ;; (steps-test.sh calscen).
+                                                (and (eql 0 candidate-tactic-productivity)
+                                                     (logical-tactic-with-unique-lookahead-problem-p candidate-tactic)
+                                                     (under-magic-wand-max-preference-level?
+                                                      candidate-tactic-preference)
+                                                     (tactic-strictly-less-preferred-than-some-sibling?
+                                                      candidate-tactic strategy)))))
                           (when magic-wand?
                             (setf candidate-tactic-preference :disallowed))
                           (when (or (not committed-tactic)

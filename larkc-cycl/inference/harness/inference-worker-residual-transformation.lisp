@@ -123,6 +123,12 @@ and permission notice:
   "[Clyc] A transformation link that stands for a residual transformation
 link -> the transformation link on the focal problem that motivated it.")
 
+(defglobal *clyc-residual-link-literals* (make-hash-table :test #'eq :weakness :key)
+  "[Clyc] A link that stands for a residual transformation link -> (ANTECEDENT
+RESTRICTED-NON-FOCAL), the two clauses its residual conjunction was put
+together from, in the variables of the conjunction the link is on. Read by
+the depth signature (clyc-residual-conjunction-mtds).")
+
 (defun clyc-residual-link-motivating-transformation-link (link)
   (car (gethash link *clyc-residual-link-motivations*)))
 
@@ -209,6 +215,8 @@ link -> the transformation link on the focal problem that motivated it.")
             (set-transformation-link-non-explanatory-subquery link nil)
             (setf (gethash link *clyc-residual-link-motivations*)
                   (cons transformation-link join-ordered-link))
+            (setf (gethash link *clyc-residual-link-literals*)
+                  (list antecedent-clause restricted-non-focal-clause))
             ;; [Clyc] Not when the focal problem itself rests on this
             ;; conjunction.  A recursive rule, (anc ?X ?Z) from
             ;; (parent ?X ?Y) and (anc ?Y ?Z), has the question as the focal
