@@ -134,7 +134,12 @@ and permission notice:
   (negation-inverse-after-adding source assertion)
   nil)
 
-;; (defun negation-predicate-after-removing (source assertion) ...) -- commented declareFunction (2 0)
+;; [Clyc] no body in LarKC: a removed #$negationPreds fact left its link, and
+;; the negation it gave stayed true (hierfam).  The twin of
+;; NEGATION-INVERSE-AFTER-REMOVING.
+(defun negation-predicate-after-removing (source assertion)
+  (sbhl-after-removing source assertion (get-sbhl-module #$negationPreds))
+  nil)
 
 (defun negation-inverse-after-removing (source assertion)
   "[Cyc] Modifier. Removes sbhl links with @see sbhl-after-removing."
