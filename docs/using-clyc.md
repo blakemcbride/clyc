@@ -917,6 +917,7 @@ nothing. A rename is written to the journal as `(:rename "Old" "New")`.
 | `storfam` | sentences that are acted on when asserted: `(#$assertionDirection S D)` changes the direction of an assertion, `(#$constantName C "name")` renames, a conjunction of `(#$ist MT ...)` sentences, and the bookkeeping predicates in `#$BookkeepingMt` | 8 of 8 |
 | `argfam` | predicates of variable arity, inter-argument types, wrong arity, `#$argGenl`, `#$disjointWith` asserted and removed, `#$genls` cycles, `#$coExtensional` | 8 of 8 |
 | `setfam` | the collection functions (`#$CollectionUnionFn`, `#$CollectionIntersectionFn`, `#$CollectionDifferenceFn`, `#$CollectionSubsetFn`) and `#$TheSet`/`#$TheSetOf` on new terms | 6 of 7 |
+| `eqfam` | `#$rewriteOf` and `#$equals` asserted of new terms; numbers, quantities and dates as arguments, joined with comparisons and `#$evaluate` | 7 of 7 |
 | `inbase`, `inbase2` (forms) | the questions of `modules`, `metapreds` and `modex` (486), and of `wide`, `negs`, `ternary` and `tvaopen` (651), asked in `#$BaseKB`; answer counts | 482 of 486, 644 of 651 |
 | `inbio`, `inbase3` (forms) | the `inbase` questions asked in `#$BiologyMt` (486), and the `rules1` questions asked in `#$BaseKB` with one rule step (181); answer counts | 482 of 486, 181 of 181 |
 | `negeval`, `notgenls`, `notgenlpreds`, `notexists` | negated evaluatable predicates; `(#$not (#$genls A B))` and `(#$not (#$genlPreds A B))` for 60 stored links each; negated existentials | 45 of 45, 60 of 60, 59 of 60, 22 of 24 |

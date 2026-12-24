@@ -131,10 +131,38 @@ equal to V-TERM; function terms are given as formulas."
                (setf failure? t)
                (setf result nil)))))))))
 
+(defun asserted-equal? (obj1 obj2)
+  "[Clyc] A true (#$equals OBJ1 OBJ2) fact, either way round, in view."
+  (flet ((stored? (a b)
+           (and (fort-p a)
+                (some (lambda (assertion)
+                        (and (valid-assertion assertion)
+                             (eq :true (assertion-truth assertion))
+                             (equal (nart-expand (gaf-arg assertion 2)) (nart-expand b))
+                             (relevant-mt? (assertion-mt assertion))))
+                      (ignore-errors (gather-gaf-arg-index a 1 #$equals))))))
+    (or (stored? obj1 obj2) (stored? obj2 obj1))))
+
+(defun asserted-equal-terms (v-term)
+  "[Clyc] The terms a true #$equals fact in view pairs with V-TERM."
+  (let ((result nil))
+    (when (fort-p v-term)
+      (dolist (pair '((1 . 2) (2 . 1)))
+        (dolist (assertion (ignore-errors (gather-gaf-arg-index v-term (car pair) #$equals)))
+          (when (and (valid-assertion assertion)
+                     (eq :true (assertion-truth assertion))
+                     (relevant-mt? (assertion-mt assertion)))
+            (pushnew (nart-expand (gaf-arg assertion (cdr pair))) result :test #'equal)))))
+    result))
+
 (defun different?-binary (obj1 obj2 &optional unknown-value)
   (cond
     ((term-unify obj1 obj2) nil)
     ((rewrite-equal? obj1 obj2) nil) ; [Clyc] see REWRITE-EQUAL-TERMS
+    ;; [Clyc] nor are two terms different that an #$equals fact in view makes
+    ;; equal (eqfam): the server denies (#$different A B) and
+    ;; (#$not (#$equals A B)) after (#$equals A B) is asserted
+    ((asserted-equal? obj1 obj2) nil)
     ((and (subl-strict-atomic-term-p obj1)
           (subl-strict-atomic-term-p obj2))
      t)

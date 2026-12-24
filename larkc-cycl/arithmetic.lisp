@@ -49,12 +49,13 @@ and permission notice:
   (throw :unevaluatable t))
 
 (defun arithmetic-result (number)
-  "Cyc gives an integer where the result is whole and a float otherwise."
+  "Cyc gives an integer where an exact result is whole and a float otherwise."
   (cond ((integerp number) number)
         ((and (rationalp number) (= 1 (denominator number))) (numerator number))
         ((rationalp number) (coerce number 'double-float))
-        ((and (floatp number) (= number (ffloor number)) (< (abs number) 1d15))
-         (truncate number))
+        ;; [Clyc] a float stays a float, as on the server: (#$PlusFn 5.0 1) is
+        ;; 6.0 and (#$evaluate 6 (#$PlusFn 5.0 1)) is not true (eqfam).  It
+        ;; was made an integer when whole.
         (t number)))
 
 ;;; Quantities. A quantity is a plain number, (UNIT n) or (UNIT min max), where

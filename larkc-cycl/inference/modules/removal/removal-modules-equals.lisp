@@ -61,7 +61,11 @@ and permission notice:
                           unify-justification)))
     ;; terms a #$rewriteOf assertion makes equal to the closed side
     (flet ((try (closed other)
-             (dolist (equal-term (rewrite-equal-terms closed))
+             ;; [Clyc] and the terms of #$equals facts in view, stored either
+             ;; way round (the canonical order of the two follows their GUIDs)
+             (dolist (equal-term (union (rewrite-equal-terms closed)
+                                        (asserted-equal-terms closed)
+                                        :test #'equal))
                (multiple-value-bind (v-bindings unify-justification)
                    (term-unify other equal-term t t)
                  (when v-bindings
@@ -94,7 +98,8 @@ and permission notice:
   (let ((arg1 (atomic-sentence-arg1 asent))
         (arg2 (atomic-sentence-arg2 asent)))
     (unless (or (term-unify arg1 arg2 t t)
-                (rewrite-equal? arg1 arg2))
+                (rewrite-equal? arg1 arg2)
+                (asserted-equal? arg1 arg2)) ; [Clyc] eqfam
       (removal-add-node (make-hl-support :equality (make-negation asent)))))
   nil)
 

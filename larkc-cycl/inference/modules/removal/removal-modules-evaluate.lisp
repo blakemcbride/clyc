@@ -49,6 +49,10 @@ and permission notice:
     (multiple-value-bind (answer valid? contextualized?)
         (cyc-evaluate expression)
       (when valid?
+        ;; [Clyc] two floats of different precision that are the same number
+        ;; (2.5 as read and 2.5d0 as computed) are the same answer
+        (when (and (floatp result-arg) (floatp answer) (= result-arg answer))
+          (setf answer result-arg))
         (multiple-value-bind (v-bindings unify-justification)
             (term-unify result-arg answer t t)
           (when v-bindings

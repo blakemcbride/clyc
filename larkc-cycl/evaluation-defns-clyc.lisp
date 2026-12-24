@@ -82,7 +82,12 @@ they arrived as one list of arguments and not as one argument that is a list."
 (define-evaluation-function cyc-sqrt (x)
   (let ((x (evaluation-number x)))
     (when (minusp x) (throw-unevaluatable))
-    (arithmetic-result (sqrt (coerce x 'double-float)))))
+    ;; [Clyc] the whole root of an integer is an integer, of a float a float
+    ;; (the server: 4 for 16, 2.0 for 4.0)
+    (let ((root (sqrt (coerce x 'double-float))))
+      (if (and (integerp x) (= root (ffloor root)))
+          (truncate root)
+          (arithmetic-result root)))))
 
 (define-evaluation-function cyc-inverse (x)
   (arithmetic-result (/ 1 (evaluation-number x))))
