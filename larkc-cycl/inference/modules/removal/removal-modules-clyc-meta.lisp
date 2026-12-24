@@ -639,6 +639,15 @@ returns and that unify with the literal."
   (let ((set (formula-arg asent 1)))
     (list (list set (length (the-set-of-elements-by-query set *mt*))))))
 
+;; [Clyc] a written-out set has as many as it has different elements (setfam)
+(define-tuple-removal-module :removal-extent-cardinality-of-the-set #$extentCardinality
+  ((cons #$TheSet :fully-bound) :anything)
+  "(#$extentCardinality (#$TheSet <term> ...) <number of elements>)"
+  "(#$extentCardinality (#$TheSet #$PlanetMars #$PlanetVenus) ?N)"
+  (asent)
+  (let ((set (formula-arg asent 1)))
+    (list (list set (length (remove-duplicates (rest set) :test #'equal))))))
+
 (define-tuple-removal-module :removal-extent-cardinality-of-collection-of #$extentCardinality
   (:fully-bound :anything)
   "(#$extentCardinality (#$TheCollectionOf <variable> <sentence>) <number of instances>)"

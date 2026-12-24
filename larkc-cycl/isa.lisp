@@ -202,7 +202,7 @@ and permission notice:
     ;; and missing-larkc 30562 extracts the individual collections from that set.
     ;; Likely el-extensional-set-elements or similar, since el-extensional-set-p
     ;; was just tested on (formula-arg1 collection).
-    (let ((colls (missing-larkc 30562)))
+    (let ((colls (formula-args (formula-arg1 collection)))) ; [Clyc] was (missing-larkc 30562)
       (dolist (sub-coll colls)
         (unless (and (el-fort-p sub-coll)
                      (isa? v-term sub-coll mt tv))
