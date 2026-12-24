@@ -611,7 +611,7 @@ left out of the result."
                      (mapcar #'assertion-mt
                              (remove-if-not (lambda (assertion)
                                               (equal (gaf-formula assertion) bound-sentence))
-                                            (ignore-errors (asserted-gafs-matching bound-sentence t))))))
+                                            (ignore-errors (asserted-gafs-matching bound-sentence t t))))))
                (list #$InferencePSC)))
           (t nil))))
 
@@ -677,9 +677,21 @@ left out of the result."
       (let ((*mt* mt) (*relevant-mt-function* function) (*relevant-mts* mts))
         (ignore-errors (relevant-mt? (assertion-mt assertion)))))))
 
-(defun asserted-gafs-matching (sentence &optional any-mt?)
+;; [Clyc] For the hierarchy predicates (#$isa, #$genls, #$genlPreds and the
+;; other SBHL ones) the server counts a stored link as asserted whatever
+;; it rests on: (#$genls #$Dog #$CanisGenus) has only a deduction in the
+;; dump and is an answer of #$ist-Asserted and #$assertedPredicateArg.
+(defun counts-as-asserted? (assertion)
+  (or (asserted-assertion? assertion)
+      (and (gaf-assertion? assertion)
+           (ignore-errors (sbhl-predicate-p (gaf-predicate assertion)))
+           (assertion-has-truth assertion :true))))
+
+(defun asserted-gafs-matching (sentence &optional any-mt? strictly?)
   "The asserted GAFs that unify with the atomic SENTENCE, in the microtheories
-in view, or in any when ANY-MT?."
+in view, or in any when ANY-MT?.  With STRICTLY? only those with an asserted
+argument (what (#$ist ?MT S) names on the server); otherwise a stored
+hierarchy link counts too."
   (let* ((in-view? (assertion-in-view-test))
          (pred (formula-arg0 sentence))
          (argnum (position-if #'indexed-term-p (formula-args sentence)))
@@ -690,7 +702,9 @@ in view, or in any when ANY-MT?."
                                                   (and (fort-p pred) pred)))
                            ((fort-p pred) (gather-predicate-extent-index pred)))))
     (remove-if-not (lambda (assertion)
-                     (and (asserted-assertion? assertion)
+                     (and (if strictly?
+                              (asserted-assertion? assertion)
+                              (counts-as-asserted? assertion))
                           (or any-mt? (funcall in-view? assertion))
                           (term-unify sentence (gaf-formula assertion) t t)))
                    candidates)))

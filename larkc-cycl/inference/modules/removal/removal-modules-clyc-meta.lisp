@@ -305,7 +305,7 @@ returns and that unify with the literal."
         (*relevant-mt-function* #'relevant-mt-is-everything))
     (remove-if-not (lambda (assertion)
                      (and (gaf-assertion? assertion)
-                          (asserted-assertion? assertion)
+                          (counts-as-asserted? assertion)
                           (funcall in-view? assertion)
                           (member term (rest (gaf-formula assertion)))))
                    (gather-index-in-any-mt term t))))
