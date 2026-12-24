@@ -78,14 +78,21 @@ in problem-store STORE under the assumptions of TRANSFORMATION-MT."
 ;; answers for a closed condition.
 (defun pragmatic-requirement-unmet? (rule bound-values mt)
   (let ((*abnormality-checking-enabled* nil))
-    (dolist (requirement (ignore-errors (gather-pragma-rule-index rule)) nil)
+    (dolist (requirement (let ((*mt* #$EverythingPSC)
+                               (*relevant-mt-function* #'relevant-mt-is-everything))
+                           (ignore-errors (gather-pragma-rule-index rule)))
+                         nil)
       (let* ((formula (ignore-errors (assertion-el-formula requirement)))
              (condition (and (consp formula) (eq (first formula) #$implies) (second formula)))
              (conclusion (and condition (third formula)))
              (variables (and (consp conclusion) (rest (second conclusion)))))
         (when (and condition
                    (= (length variables) (length bound-values))
-                   (ignore-errors (relevant-mt? (assertion-mt requirement))))
+                   ;; in view from MT (the caller's own relevance may be
+                   ;; that of a forward propagation)
+                   (ignore-errors
+                    (with-inference-mt-relevance mt
+                      (relevant-mt? (assertion-mt requirement)))))
           (let ((instance (pragmatic-condition-to-ask
                            (sublis (mapcar #'cons variables bound-values) condition))))
             (unless (or (null instance)
@@ -159,8 +166,25 @@ just returns a nice, simple boolean."
         (let ((*within-forward-inference?* nil))
           ;; [Clyc] Both calls were stripped (35173, 35175). The catcher is
           ;; FORWARD-BINDINGS-ABNORMAL?, which returns the thrown value.
-          (when (abnormality-check-internal nil rule bound-values-to-check propagation-mt)
+          (when (or (abnormality-check-internal nil rule bound-values-to-check propagation-mt)
+                    ;; [Clyc] a forward rule's pragmatic requirements (fwdfam)
+                    (pragmatic-requirement-unmet? rule bound-values-to-check propagation-mt))
             (throw :inference-rejected t))))))
   nil)
 
 ;; (defun signal-abnormal (rule bound-values-to-check) ...) -- active declareFunction, no body
+
+
+;; [Clyc] The #$afterRemoving hook of #$except, named by the KB and not in
+;; LarKC.  When an exception goes, the assertion it switched off is put
+;; through forward inference again, so that a forward rule fires for the
+;; facts it passed over meanwhile (fwdfam).
+(defun cyc-except-removed (argument assertion)
+  (declare (ignore argument))
+  (let ((excepted (gaf-arg assertion 1)))
+    (when (and (assertion-p excepted) (valid-assertion excepted)
+               (eq (assertion-direction excepted) :forward))
+      (queue-forward-assertion excepted)))
+  nil)
+
+(toplevel (register-kb-function 'cyc-except-removed))

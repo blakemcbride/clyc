@@ -71,13 +71,29 @@ and permission notice:
 ;; $sym18 = CANONICAL-COMMUTATIVE-PERMUTATIONS
 ;; $list19 = (FUNCTION HL-VAR?) — passes #'hl-var? to canonical-commutative-permutations
 ;; Iterates over canonical commutative permutations with #'hl-var? and penetrate-args?.
+;; [Clyc] For a closed sentence the original looks up the canonical order
+;; only, which misses a fact stored the other way round: one asserted before
+;; its predicate was made symmetric keeps the order it was given (symfam;
+;; the canonical order of two new constants follows their GUIDs, so the
+;; failure came and went).  A closed binary sentence is looked up both ways.
+(defun commutative-permutations-to-look-up (formula penetrate-args?)
+  (let ((permutations (canonical-commutative-permutations formula #'hl-var? penetrate-args?)))
+    (if (and (consp formula)
+             (= 3 (length formula))
+             (ground? formula #'hl-var?))
+        (remove-duplicates (append permutations
+                                   (list formula
+                                         (list (first formula) (third formula) (second formula))))
+                           :test #'equal)
+        permutations)))
+
 (defmacro do-formula-canonical-commutative-permutations ((permuted-formula source-formula
                                                           &key done penetrate-args?)
                                                          &body body)
   (with-temp-vars (source-formula-var)
     `(let ((,source-formula-var ,source-formula))
-       (dolist (,permuted-formula (canonical-commutative-permutations
-                                   ,source-formula-var #'hl-var? ,penetrate-args?))
+       (dolist (,permuted-formula (commutative-permutations-to-look-up
+                                   ,source-formula-var ,penetrate-args?))
          (unless ,done
            ,@body)))))
 

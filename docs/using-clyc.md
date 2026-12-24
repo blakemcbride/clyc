@@ -404,7 +404,7 @@ its function term and comes and goes with it.
   the same sentence to switch it on again.
 - `(#$pragmaticRequirement CONDITION (#$ist MT RULE))` makes CONDITION, which
   names RULE's variables as RULE does, a requirement for each use of RULE in a
-  backward proof.
+  proof, backward or forward.
 - A few sentences are acted on when asserted and not stored:
   `(#$assertionDirection S D)` changes the direction of the assertions with
   sentence S, and `(#$constantName C "name")` renames C.
@@ -937,6 +937,8 @@ nothing. A rename is written to the journal as `(:rename "Old" "New")`.
 | `strenfam` | strength and direction: a fact made false and true again at default and monotonic strength, in two microtheories; direction of facts and rules given and changed; a rule read backwards from a negated conclusion | 6 of 6 |
 | `contrafam` | rules read backwards: negated antecedent literals from negated conclusions, disjunctive conclusions, `#$equiv`, chains, at depths 0 to 2 | 7 of 7 |
 | `inhfam` | inherited constraints: argument types through `#$genlPreds` and `#$genlInverse`, predicates of different arity, `#$typeGenls`, `#$genlFuncs`, `#$argGenl` | 7 of 7 |
+| `symfam` | a predicate made symmetric, asymmetric, transitive, reflexive, irreflexive or antisymmetric after it has facts, and the property withdrawn | 7 of 7 |
+| `fwdfam` | forward rules with `#$exceptWhen`, `#$pragmaticRequirement` and `#$except`, facts in a lower microtheory, existential and function-term conclusions | 7 of 7 |
 | `inbase`, `inbase2` (forms) | the questions of `modules`, `metapreds` and `modex` (486), and of `wide`, `negs`, `ternary` and `tvaopen` (651), asked in `#$BaseKB`; answer counts | 482 of 486, 644 of 651 |
 | `inbio`, `inbase3` (forms) | the `inbase` questions asked in `#$BiologyMt` (486), and the `rules1` questions asked in `#$BaseKB` with one rule step (181); answer counts | 482 of 486, 181 of 181 |
 | `negeval`, `notgenls`, `notgenlpreds`, `notexists` | negated evaluatable predicates; `(#$not (#$genls A B))` and `(#$not (#$genlPreds A B))` for 60 stored links each; negated existentials | 45 of 45, 60 of 60, 59 of 60, 22 of 24 |

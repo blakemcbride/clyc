@@ -717,6 +717,10 @@ an instance of every applicable arg-type."
 
 (defun gaf-ok-wrt-anti-symmetric-pred? (literal &optional mt)
   (or (/= 2 (length (formula-args literal)))
+      ;; [Clyc] a predicate that is symmetric as well has its converse by
+      ;; that; the server does not refuse it (symfam).  Without this the
+      ;; answer depended on which order the two arguments were stored in.
+      (ignore-errors (symmetric-predicate? (literal-predicate literal)))
       (equal (literal-arg1 literal) (literal-arg2 literal))
       (not (gaf-converse-asserted? literal mt))))
 
