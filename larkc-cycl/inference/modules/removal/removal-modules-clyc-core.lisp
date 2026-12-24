@@ -62,7 +62,14 @@
   (declare (ignore sense))
   (let ((col (atomic-sentence-arg1 asent)))
     (when (fort-p col)
-      (removal-unify-and-add asent (minimal-collections (remove col (asserted-genls col))) 2 :genls)))
+      (removal-unify-and-add asent
+                             (or (minimal-collections (remove col (asserted-genls col)))
+                                 ;; [Clyc] a collection with no #$genls in view
+                                 ;; has #$Thing, as on the server (metamt)
+                                 (and (not (eq col #$Thing))
+                                      (ignore-errors (isa? col #$Collection))
+                                      (list #$Thing)))
+                             2 :genls)))
   nil)
 
 ;;; #$quotedIsa with the collection open
@@ -123,9 +130,7 @@
 (defun removal-negation-preds-inherited-expand (asent &optional sense)
   (declare (ignore sense))
   (let* ((arg1 (atomic-sentence-arg1 asent))
-         (arg2 (atomic-sentence-arg2 asent))
-         (*mt* #$EverythingPSC)
-         (*relevant-mt-function* #'relevant-mt-is-everything))
+         (arg2 (atomic-sentence-arg2 asent)))
     (cond ((and (fort-p arg1) (fort-p arg2))
            ;; Both given: true when general predicates of the two are linked.
            (when (some (lambda (genl)

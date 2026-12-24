@@ -261,6 +261,14 @@ returns and that unify with the literal."
 ;;; Bookkeeping: who made a constant and when. These are kept outside the
 ;;; assertion store (bookkeeping-store.lisp).
 
+;; [Clyc] Answered only where #$BookkeepingMt is in view, as on the server:
+;; (#$myCreationTime #$Dog ?T) has an answer in #$BookkeepingMt and with
+;; every microtheory in view, and none in #$BaseKB or
+;; #$UniversalVocabularyMt.
+(defun bookkeeping-in-view? ()
+  (or (ignore-errors (any-or-all-mts-are-relevant?))
+      (ignore-errors (relevant-mt? #$BookkeepingMt))))
+
 (defun removal-bookkeeping-expand (asent &optional sense)
   (declare (ignore sense))
   (let ((pred (formula-arg0 asent))
@@ -268,7 +276,8 @@ returns and that unify with the literal."
         (arg2 (formula-arg asent 2)))
     (removal-add-tuples
      asent
-     (cond ((fort-p arg1)
+     (cond ((not (bookkeeping-in-view?)) nil)
+           ((fort-p arg1)
             (let ((value (bookkeeping-fpred-value pred arg1)))
               (and value (list (list arg1 value)))))
            ((fully-bound-p arg2)
@@ -535,9 +544,8 @@ returns and that unify with the literal."
   "(#$nearestGenlPreds <predicate> <predicate>)"
   "(#$nearestGenlPreds #$wife ?X)"
   (asent)
-  (let ((pred (formula-arg asent 1))
-        (*mt* #$EverythingPSC)
-        (*relevant-mt-function* #'relevant-mt-is-everything))
+  ;; [Clyc] in the microtheory of the question, not in all (metamt)
+  (let ((pred (formula-arg asent 1)))
     (mapcar (lambda (genl) (list pred genl))
             (nearest-by (remove pred (pred-values pred #$genlPreds 1 2)) #'genl-predicate?))))
 
@@ -597,9 +605,7 @@ returns and that unify with the literal."
   "(#$nearestGenlPreds <variable> <predicate>)"
   "(#$nearestGenlPreds ?X #$spouse)"
   (asent)
-  (let ((pred (formula-arg asent 2))
-        (*mt* #$EverythingPSC)
-        (*relevant-mt-function* #'relevant-mt-is-everything))
+  (let ((pred (formula-arg asent 2)))
     (mapcar (lambda (child) (list child pred))
             ;; none with a predicate in between, however that one is linked
             (nearest-children pred #$genlPreds
@@ -834,9 +840,7 @@ stated of every instance of a collection the term belongs to"
 (defun removal-negation-inverse-inherited-expand (asent &optional sense)
   (declare (ignore sense))
   (let* ((arg1 (atomic-sentence-arg1 asent))
-         (arg2 (atomic-sentence-arg2 asent))
-         (*mt* #$EverythingPSC)
-         (*relevant-mt-function* #'relevant-mt-is-everything))
+         (arg2 (atomic-sentence-arg2 asent)))
     (cond ((and (fort-p arg1) (fort-p arg2))
            (when (some (lambda (value) (genl-predicate? arg2 value))
                        (inherited-negation-inverses arg1))
@@ -886,9 +890,7 @@ stated of every instance of a collection the term belongs to"
 (defun removal-negation-preds-inherited-expand (asent &optional sense)
   (declare (ignore sense))
   (let* ((arg1 (atomic-sentence-arg1 asent))
-         (arg2 (atomic-sentence-arg2 asent))
-         (*mt* #$EverythingPSC)
-         (*relevant-mt-function* #'relevant-mt-is-everything))
+         (arg2 (atomic-sentence-arg2 asent)))
     (cond ((and (fort-p arg1) (fort-p arg2))
            (when (some (lambda (value) (and (fort-p value) (genl-predicate? arg2 value)))
                        (inherited-negation-preds arg1))
@@ -988,9 +990,30 @@ stated of every instance of a collection the term belongs to"
 ;;; sentence must be closed: every stored assertion with that formula, in any
 ;;; microtheory, deduced or asserted, is one answer.
 
+;; [Clyc] Which assertion a closed sentence names depends on where it is
+;; asked, as on the server: with every microtheory in view, each stored
+;; assertion with that formula; in a particular microtheory, only the one in
+;; the microtheory where the sentence would be stored if asserted there. So
+;; a fact in M is not named from a microtheory below M, though it is seen
+;; there, and (#$isa P #$UnaryPredicate), which goes to
+;; #$UniversalVocabularyMt wherever it is asserted, is named from anywhere
+;; (metamt and a probe).
+(defun gaf-assertion-naming-test ()
+  (if (ignore-errors (any-or-all-mts-are-relevant?))
+      (constantly t)
+      (let ((mt *mt*))
+        (lambda (assertion)
+          (let ((home (or (ignore-errors
+                           (let ((formula (gaf-formula assertion)))
+                             (and (decontextualized-literal? formula)
+                                  (decontextualized-literal-convention-mt formula))))
+                          mt)))
+            (ignore-errors (hlmt-equal? (assertion-mt assertion) home)))))))
+
 (defun gaf-assertions-with-formula (sentence)
   (when (and (el-formula-p sentence) (fully-bound-p sentence))
-    (let* ((pred (formula-arg0 sentence))
+    (let* ((in-view? (gaf-assertion-naming-test))
+           (pred (formula-arg0 sentence))
            (argnum (position-if #'fort-p (formula-args sentence)))
            (*mt* #$EverythingPSC)
            (*relevant-mt-function* #'relevant-mt-is-everything)
@@ -1001,6 +1024,7 @@ stated of every instance of a collection the term belongs to"
                              ((fort-p pred) (ignore-errors (gather-predicate-extent-index pred))))))
       (remove-if-not (lambda (assertion)
                        (and (gaf-assertion? assertion)
+                            (funcall in-view? assertion)
                             (equal sentence (gaf-formula assertion))))
                      candidates))))
 
@@ -1255,8 +1279,9 @@ atomic SENTENCE, which needs a fort among its arguments or as its predicate."
   "(#$myCreationDate #$Dog ?T)"
   (asent)
   (let* ((term (formula-arg asent 1))
-         (date (universal-date-term (ignore-errors (bookkeeping-fpred-value #$myCreationTime term))
-                                    (ignore-errors (bookkeeping-fpred-value #$myCreationSecond term)))))
+         (date (and (bookkeeping-in-view?)
+                    (universal-date-term (ignore-errors (bookkeeping-fpred-value #$myCreationTime term))
+                                         (ignore-errors (bookkeeping-fpred-value #$myCreationSecond term))))))
     (when date (list (list term date)))))
 
 (defun formula-subterms (formula)
@@ -1297,9 +1322,12 @@ atomic SENTENCE, which needs a fort among its arguments or as its predicate."
   nil)
 
 (defun gafs-mentioning-term (term)
-  (let ((*mt* #$EverythingPSC)
+  (let ((in-view? (assertion-in-view-test))
+        (*mt* #$EverythingPSC)
         (*relevant-mt-function* #'relevant-mt-is-everything))
-    (remove-if-not #'gaf-assertion? (gather-index-in-any-mt term t))))
+    (remove-if-not (lambda (assertion)
+                     (and (gaf-assertion? assertion) (funcall in-view? assertion)))
+                   (gather-index-in-any-mt term t))))
 
 (defun formula-mentions-term? (formula term)
   "Whether TERM is an argument of FORMULA at any depth, function terms
