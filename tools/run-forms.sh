@@ -11,4 +11,4 @@ cat > /tmp/clyc-dbg.lisp <<L
  (handler-bind ((error (lambda (e) (format t "~&*** ERROR: ~a~%" e) (sb-debug:print-backtrace :count 12) (sb-ext:exit :code 3 :abort t))))
    (load "$1")))
 L
-systemd-run --user --scope -q -p MemoryMax=20G -p MemorySwapMax=0 timeout ${2:-90} sbcl --core /tmp/clyc.core.$USER --dynamic-space-size 16GB --noinform --non-interactive --load /tmp/clyc-dbg.lisp 2>&1 | sed -n '/load-kb stopped\|^;;; Load of KB/,$p' | grep -v ': (SB-\|: ((FLET\|: ((LAMBDA\|: (EVAL\|: (LOAD' | cut -c1-${3:-300}
+systemd-run --user --scope -q -p MemoryMax=20G -p MemorySwapMax=0 timeout -k 15 ${2:-90} sbcl --core /tmp/clyc.core.$USER --dynamic-space-size 16GB --noinform --non-interactive --load /tmp/clyc-dbg.lisp 2>&1 | sed -n '/load-kb stopped\|^;;; Load of KB/,$p' | grep -v ': (SB-\|: ((FLET\|: ((LAMBDA\|: (EVAL\|: (LOAD' | cut -c1-${3:-300}

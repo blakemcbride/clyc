@@ -148,6 +148,7 @@
 - datescen 28 of 28
 - argscen 18 of 18
 - listscen 28 of 28
+- macscen 23 of 24
 - orgscen 8 of 13
 - paraphrase 29 of 29
 - macros 29 of 29
