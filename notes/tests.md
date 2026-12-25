@@ -156,7 +156,7 @@
 - hypscen 39 of 47
 - eqscen 33 of 39
 - typscen 13 of 16
-- funscen 24 of 35
+- funscen 28 of 35
 - unitscen 20 of 20
 - timescen 20 of 23
 - negscen 22 of 22

@@ -167,7 +167,10 @@ A third returned value is T iff the evaluation included evaluation of a contextu
   "[Cyc] Return the expected evaluation arity for RELATION."
   (cond
     ((fort-p relation) (arity relation))
-    ((function-to-arg-function-p relation) (missing-larkc 29793))
+    ;; [Clyc] was (missing-larkc 29793): one place of the predicate is the value
+    ((function-to-arg-function-p relation)
+     (let ((arity (arity (nat-arg2 relation))))
+       (and (integerp arity) (1- arity))))
     ((lambda-function-p relation) (missing-larkc 30575))))
 
 (defun-cached cached-evaluation-function (relation)
@@ -180,5 +183,35 @@ A third returned value is T iff the evaluation included evaluation of a contextu
   (and (el-formula-with-operator-p object #$FunctionToArg)
        (formula-arity= object 2)
        (integerp (nat-arg1 object))
-       (missing-larkc 29794)))
+       ;; [Clyc] was (missing-larkc 29794). ASSUMPTION: the second argument
+       ;; names a predicate.
+       (fort-p (nat-arg2 object))
+       t))
+
+;; [Clyc] NEW; named by evaluation-function and never defined.
+;; ((#$FunctionToArg N P) A1 ...) is the one value V for which P holds of the
+;; arguments with V put in at place N (the server: steps-test.sh funscen).
+(defun cyc-function-to-arg (&rest args)
+  (let* ((relation *cyc-evaluate-relation*)
+         (argnum (nat-arg1 relation))
+         (predicate (nat-arg2 relation))
+         (variable (intern "?FUNCTION-TO-ARG-VALUE" :clyc))
+         (sentence (cons predicate
+                         (append (subseq args 0 (min (1- argnum) (length args)))
+                                 (list variable)
+                                 (nthcdr (1- argnum) args))))
+         (values (remove-duplicates
+                  (loop for answer in (ignore-errors
+                                       (new-cyc-query sentence *mt*
+                                                      '(:max-transformation-depth 0)))
+                        for pair = (assoc variable answer)
+                        when pair collect (cdr pair))
+                  :test #'equal)))
+    ;; a place can have a named value and a function term for it besides,
+    ;; (bornIn ann rome) and (BirthFn ann): the server gives the named one
+    (when (and (rest values) (singleton? (remove-if #'consp values)))
+      (setf values (remove-if #'consp values)))
+    (if (singleton? values)
+        (first values)
+        (throw :unevaluatable t))))
 

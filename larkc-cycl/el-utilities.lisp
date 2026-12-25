@@ -1345,9 +1345,20 @@ Returns NIL if LITERAL is negative or is not an EL formula."
                              (if (fort-p nat)
                                  (functor? nat)
                                  ;; [Clyc] was (missing-larkc 6974), a test
-                                 ;; of a function term that is not reified;
-                                 ;; such a term is not taken for a function.
-                                 nil)))))
+                                 ;; of a function term that is not reified.
+                                 ;; RECONSTRUCTED from the docstring ("a NAT
+                                 ;; whose result is a denotational function"):
+                                 ;; its functor has a #$resultIsa that is a
+                                 ;; kind of function, as #$FunctionToArg has.
+                                 (let ((functor (nat-functor term)))
+                                   (and (fort-p functor)
+                                        (some (lambda (col)
+                                                (and (fort-p col)
+                                                     (ignore-errors
+                                                      (genl-in-any-mt? col #$Function-Denotational))))
+                                              (ignore-errors
+                                               (with-all-mts (result-isa functor))))
+                                        t)))))))
 
 (defun hl-relation-expression? (object)
   "[Cyc] Returns T iff OBJECT is a nart."
