@@ -158,12 +158,15 @@ and permission notice:
   (declare (ignore sense))
   (let ((v-term (atomic-sentence-arg1 asent))
         (collection (atomic-sentence-arg2 asent)))
-    ;; A number or a string is an instance only of what a defn admits it
-    ;; to: the server denies (#$isa 5 #$Dog) and (#$isa "a" #$Collection).
+    ;; The server denies (#$isa 5 #$Dog) and (#$isa "a" #$Collection), but
+    ;; not (#$isa 5 C) for a new collection C whose only definition is a
+    ;; sufficient one that 5 fails (declscen): see
+    ;; CLYC-NON-FORT-ISA-EXCLUDED?.
     (when (and (not (fort-p v-term))
                (or (ignore-errors (defns-reject? collection v-term))
                    (and (or (numberp v-term) (stringp v-term))
-                        (not (ignore-errors (defns-admit? collection v-term))))))
+                        (fort-p collection)
+                        (clyc-non-fort-isa-excluded? v-term collection *mt*))))
       (removal-add-node (make-hl-support :defn (make-negation asent)))))
   nil)
 ;; (defun removal-isa-defn-pos-required (asent &optional sense) ...) -- active declareFunction, no body

@@ -36,6 +36,8 @@ step('setup',*setup)
 
 def F(fn,*args): return "(fif (fboundp (quote %s)) (funcall (quote %s) %s) :nofn)"%(fn,fn,' '.join(emit(a) for a in args))
 step('qisa',F('quoted-isa?','i1','c3','m'),A('(#$quotedIsa i1 c3)'),F('quoted-isa?','i1','c3','m'),Q('(#$quotedIsa i1 ?X)'),U('(#$quotedIsa i1 c3)'),F('quoted-isa?','i1','c3','m'),Q('(#$quotedIsa i1 c3)'),A('(#$quotedIsa i1 c2)'),F('quoted-isa?','i1','c1','m'),U('(#$quotedIsa i1 c2)'),F('quoted-isa?','i1','c1','m'),F('quoted-isa?','i1','c2','m'))
+NQ=lambda: [Q('(#$not (#$quotedIsa i2 c3))'),Q('(#$not (#$quotedIsa i2 c1))'),Q('(#$not (#$quotedIsa i2 #$Individual))'),Q('(#$not (#$quotedIsa i2 #$CycLConstant))'),Q('(#$not (#$quotedIsa i2 #$CycLVariable))'),Q('(#$not (#$quotedIsa 5 c3))')]
+step('nqisa',*NQ(),A('(#$quotedIsa i2 c3)'),*NQ(),U('(#$quotedIsa i2 c3)'),*NQ())
 step('tdo',A('(#$termDependsOn i3 i4)',UV),U('(#$termDependsOn i3 i4)',UV),'(null (find-constant "ClycH3Item3"))',Q('(#$termDependsOn ?X i4)','#$EverythingPSC'))
 I=lambda: [Q('(p1 i1 i2)','mx'),Q('(p1 ?X ?Y)','mx'),Q('(p1 i1 i2)','m'),Q('(#$ist mx (p1 i1 i2))'),Q('(#$ist ?M (p1 i1 i2))'),Q('(#$ist mx (p1 ?X ?Y))','#$BaseKB')]
 step('ist',A('(#$ist mx (p1 i1 i2))'),*I(),U('(#$ist mx (p1 i1 i2))'),*I(),A('(p1 i1 i2)','mx'),U('(#$ist mx (p1 i1 i2))'),*I())

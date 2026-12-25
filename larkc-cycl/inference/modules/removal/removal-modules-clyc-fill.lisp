@@ -240,8 +240,21 @@ server says this of #$PlanetMars and #$GasGiant, which are not disjoint."
 
 (defun removal-quoted-isa-collection-check-neg-expand (asent &optional sense)
   (declare (ignore sense))
-  (unless (quoted-collection-without-defn? (atomic-sentence-arg2 asent))
-    (removal-add-node-when-unanswered asent)))
+  ;; [Clyc] Fitted again to the server (hookfam3): for a constant it denies
+  ;; the negation with a new collection that has no definition, with
+  ;; #$Individual and with #$CycLConstant, and affirms it with #$CycLVariable
+  ;; (a definition rejects the constant) and with #$Dog and #$Collection.
+  ;; The rule that gives all of these: the negation holds when the positive
+  ;; question fails and either a quoted definition of the collection rejects
+  ;; the term or the collection is disjoint with one the term is a quoted
+  ;; instance of.
+  (let ((v-term (atomic-sentence-arg1 asent))
+        (col (atomic-sentence-arg2 asent)))
+    (when (and (fort-p col)
+               (not (quoted-collection-without-defn? col))
+               (or (ignore-errors (defns-reject?-int col v-term *mt* t))
+                   (ignore-errors (any-disjoint-with? (all-quoted-isa v-term) col))))
+      (removal-add-node-when-unanswered asent))))
 
 ;; the same for #$termFormulas, whose functions are named the other way round
 (defun removal-term-formulas-check-cost-neg (asent &optional sense)

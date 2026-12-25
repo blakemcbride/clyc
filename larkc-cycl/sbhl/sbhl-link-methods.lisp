@@ -493,8 +493,8 @@ from the *non-fort-isa-table*, with mt and tv relevance filtering."
   (let ((ins (gaf-arg1 gaf)))
     (when (non-fort-p ins)
       (when (true-assertion? gaf)
-        ;; missing-larkc 1763 — add-non-fort-isa
-        (missing-larkc 1763)
+        ;; [Clyc] was stripped (1763)
+        (add-non-fort-isa gaf)
         (return-from possibly-add-non-fort-isa t))))
   nil)
 
@@ -503,13 +503,51 @@ from the *non-fort-isa-table*, with mt and tv relevance filtering."
   (let ((ins (gaf-arg1 gaf)))
     (when (non-fort-p ins)
       (when (true-assertion? gaf)
-        ;; missing-larkc 1809 — remove-non-fort-isa
-        (missing-larkc 1809)
+        ;; [Clyc] was stripped (1809)
+        (remove-non-fort-isa gaf)
         (return-from possibly-remove-non-fort-isa t))))
   nil)
 
-;; (defun add-non-fort-isa (gaf) ...) -- commented declareFunction, no body
-;; (defun remove-non-fort-isa (gaf) ...) -- commented declareFunction, no body
+;; [Clyc] The two functions below were declared with no body. RECONSTRUCTED
+;; from the two tables and their readers (DO-NON-FORT-ISAS, NON-FORT-ISA? and
+;; the instance loop of the SBHL search): the isa table maps a term that is
+;; no FORT to (COLLECTION MT TV) tuples, the instance table maps a collection
+;; to (TERM MT TV) tuples. Without them an asserted (#$isa 7 C) was stored
+;; and never found by (#$isa ?X C) (declscen).
+(defun clyc-ensure-non-fort-isa-tables ()
+  (when (uninitialized-p *non-fort-isa-table*)
+    (setf *non-fort-isa-table* (make-hash-table :test #'equal)))
+  (when (uninitialized-p *non-fort-instance-table*)
+    (setf *non-fort-instance-table* (make-hash-table :test #'eq)))
+  nil)
+
+(defun add-non-fort-isa (gaf)
+  (let ((ins (gaf-arg1 gaf))
+        (col (gaf-arg2 gaf))
+        (mt (assertion-mt gaf))
+        (tv (assertion-sbhl-tv gaf)))
+    (when (fort-p col)
+      (clyc-ensure-non-fort-isa-tables)
+      (pushnew (list col mt tv) (gethash ins *non-fort-isa-table*) :test #'equal)
+      (pushnew (list ins mt tv) (gethash col *non-fort-instance-table*) :test #'equal)))
+  nil)
+
+(defun remove-non-fort-isa (gaf)
+  (let ((ins (gaf-arg1 gaf))
+        (col (gaf-arg2 gaf))
+        (mt (assertion-mt gaf))
+        (tv (assertion-sbhl-tv gaf)))
+    (when (fort-p col)
+      (clyc-ensure-non-fort-isa-tables)
+      (let ((isas (remove (list col mt tv) (gethash ins *non-fort-isa-table*) :test #'equal))
+            (instances (remove (list ins mt tv) (gethash col *non-fort-instance-table*) :test #'equal)))
+        (if isas
+            (setf (gethash ins *non-fort-isa-table*) isas)
+            (remhash ins *non-fort-isa-table*))
+        (if instances
+            (setf (gethash col *non-fort-instance-table*) instances)
+            (remhash col *non-fort-instance-table*)))))
+  nil)
 ;; (defun clear-sbhl-links-within-mt (arg1 arg2 &optional arg3) ...) -- commented declareFunction, no body
 ;; (defun clear-sbhl-links (arg1 &optional arg2) ...) -- commented declareFunction, no body
 ;; (defun clear-all-sbhl-links (arg1) ...) -- commented declareFunction, no body

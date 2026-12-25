@@ -571,6 +571,18 @@ a skolem as a functor."
 ;; (defun except-for-wff? (literal) ...) -- commented declaration, no body
 ;; (defun tou-mt-ok? (literal mt) ...) -- commented declaration, no body
 
+;; [Clyc] NEW. Whether the number or string TERM cannot be an instance of
+;; COLLECTION: no definition admits it there, and either a definition of the
+;; collection rejects it or the collection is disjoint with one whose
+;; definition admits it.
+(defun clyc-non-fort-isa-excluded? (v-term collection mt)
+  (and (not (ignore-errors (defns-admit? collection v-term)))
+       (or (ignore-errors (defns-reject? collection v-term mt))
+           (some (lambda (col)
+                   (ignore-errors (disjoint-with? col collection mt)))
+                 (ignore-errors (defn-collections-admitting v-term))))
+       t))
+
 (defun wff-wrt-literal-idiosyncrasies? (literal mt)
   (if (enforce-literal-idiosyncrasies?)
       (let ((pred (literal-predicate literal)))
@@ -595,13 +607,18 @@ a skolem as a functor."
                                             (ignore-errors (reifiable-function-p (first x)))))))))
                    (and (function-term? arg1) (function-term? arg2)))))
               ((and (eq pred #$isa) (not (el-negation-p literal)))
-               ;; [Clyc] a number or string is an instance only of what a
-               ;; defn admits it to; the server refuses (#$isa 5 #$Dog)
+               ;; [Clyc] fitted to the server. It refuses (#$isa 5 #$Dog) and
+               ;; (#$isa "q" C) when C has a necessary definition that "q"
+               ;; fails, and accepts (#$isa 7 C) for a new collection C with
+               ;; no definition that rejects 7 (declscen). So a number or
+               ;; string may be an instance of a collection unless a
+               ;; definition of the collection rejects it or the collection
+               ;; is disjoint with one whose definition admits it.
                (let ((arg1 (formula-arg literal 1))
                      (arg2 (formula-arg literal 2)))
-                 (not (and (or (numberp arg1) (stringp arg1))
-                           (fort-p arg2)
-                           (not (ignore-errors (defns-admit? arg2 arg1)))))))
+                 (or (not (or (numberp arg1) (stringp arg1)))
+                     (not (fort-p arg2))
+                     (not (clyc-non-fort-isa-excluded? arg1 arg2 mt)))))
               ((member pred (list #$exceptFor #$commutativeInArgs
                                   #$commutativeInArgsAndRest))
                t)

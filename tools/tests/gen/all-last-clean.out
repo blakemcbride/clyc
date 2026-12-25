@@ -1,4 +1,4 @@
-FROZEN image built at commit 851ee03
+FROZEN image built at commit 88f45ac
 basic      SAME 93 of 95
 ruleq      SAME 5 of 6
 forall     SAME 23 of 28
@@ -65,9 +65,14 @@ inbase     SAME 482 of 486
 inbase2    SAME 644 of 651
 inbio      SAME 482 of 486
 inbase3    SAME 181 of 181
-api6       SAME 43 of 53
-depspec    SAME 62 of 71
-depspec2   SAME 62 of 77
+api6       SAME 44 of 53
+depspec    SAME 71 of 71
+depspec2   SAME 74 of 77
+client     SAME 32 of 33
+evalfn     SAME 35 of 35
+eqcarry    SAME 14 of 14
+elpreds    SAME 31 of 31
+gap2       SAME 196 of 216
 assert     SAME 21 of 21
 nart       SAME 10 of 10
 hooks      SAME 6 of 6
@@ -84,7 +89,7 @@ badasserts SAME 43 of 46
 transkinds SAME 14 of 14
 fwdkinds   SAME 16 of 16
 relfam     SAME 16 of 19
-commkinds  SAME 10 of 13
+commkinds  SAME 13 of 13
 metafam    SAME 9 of 9
 negfam     SAME 10 of 10
 posfam     SAME 9 of 9
@@ -124,6 +129,7 @@ fwdfam     SAME 7 of 7
 rwfam      SAME 13 of 13
 fwdnegfam  SAME 15 of 15
 fifam      SAME 6 of 6
+edfam2     SAME 16 of 16
 famscen    SAME 9 of 9
 geoscen    SAME 7 of 8
 defscen    SAME 8 of 8
@@ -156,21 +162,22 @@ colscen    SAME 31 of 31
 hypscen    SAME 39 of 47
 eqscen     SAME 33 of 39
 typscen    SAME 13 of 16
-funscen    SAME 28 of 35
+funscen    SAME 32 of 35
 unitscen   SAME 20 of 20
 timescen   SAME 20 of 23
 negscen    SAME 22 of 22
 propscen   SAME 27 of 34
 abdscen    SAME 32 of 41
-./run-all.sh: line 30: bdscen: command not found
 paraphrase SAME 29 of 29
+cyclops    CYCLOPS OK left-behind few
 macros     SAME 29 of 29
 browser    28 of 28 checks ok
 javaquery  SAME 12 of 12
-javaaccess SAME 179 of 185
+javaaccess SAME 180 of 185
 javaaccess2 SAME 86 of 91
-javaunit   UNIT 31 of 32
+javaunit   UNIT 32 of 32
 javaunit2  UNIT2 57 of 58
+javaexamples EXAMPLES SAME 59 of 59
 == sweep
 SWEEP preds 126 gafs 525 asked 1102 missed 29 errors 0
 CLOSED preds 133 asked 713 not-true 1 errors 0
@@ -206,7 +213,7 @@ LOST ((#$implies (#$and (?PRED . ?ARGS) (#$argGenl ?PRED ?N ?COL) (#$argN ?ARGN 
 == module-sweep
 ASKED 4037 ERRKINDS 0
 == eval-sweep
-ASKED 7938 ANSWERED 538 ERRKINDS 0
+ASKED 7938 ANSWERED 607 ERRKINDS 0
 FUNCTIONS 249
 == assert-sweep
 ASSERT preds 98 tried 4424 accepted 278 removed 278 errkinds 0 left-behind -3
@@ -239,6 +246,6 @@ JOURNAL replayed 341 failed 0
 JOURNAL replayed constants 188199 narts 48239 assertions 1890130 new 208
 JOURNAL only-in-first 0 only-in-replay 0
 ;;; world started: 188,172 constants, 48,238 NARTs, 1,890,025 assertions
-;;; journal /tmp/clyc-journal.pbdCWS/j.lisp: 171 changes applied
+;;; journal /tmp/clyc-journal.w9uM9Q/j.lisp: 171 changes applied
 JOURNAL from-world constants 188199 narts 48239 assertions 1890130 new 208
 JOURNAL world: only-in-first 0 only-from-world 0

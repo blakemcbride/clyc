@@ -793,7 +793,7 @@ an instance of every applicable arg-type."
            (when (anti-transitive-predicate? predicate)
              (let ((*gather-at-predicate-violations?* t)
                    (*at-predicate-violations* nil))
-               (setf ok? (and t ; [Clyc] NOT RECONSTRUCTED (23210): the anti-transitive check is skipped
+               (setf ok? (and (gaf-ok-wrt-anti-transitive-pred? literal mt) ; [Clyc] was stripped (23210)
                               ok?)))))
           (:negation-preds
            (let ((*gather-at-predicate-violations?* t)
@@ -849,7 +849,34 @@ an instance of every applicable arg-type."
                 (missing-larkc 7155)))))) ;; likely reports at-violation
     ok?)))
 
-;; (defun gaf-ok-wrt-anti-transitive-pred? (gaf &optional mt) ...) -- no body, active declareFunction
+;; [Clyc] was declared with no body. RECONSTRUCTED from the meaning of
+;; #$AntiTransitiveBinaryPredicate and the server's behaviour (declscen): with
+;; (P a b) and (P b c) stored it refuses (P a c) and answers (#$not (P a c)).
+;; The two other ways a new fact can close such a triangle are refused too.
+(defun gaf-ok-wrt-anti-transitive-pred? (gaf &optional mt)
+  (or (/= 2 (length (formula-args gaf)))
+      (let ((pred (reify-arg-when-closed-naut gaf 0))
+            (arg1 (reify-arg-when-closed-naut gaf 1))
+            (arg2 (reify-arg-when-closed-naut gaf 2)))
+        (or (not (fort-p pred))
+            (not (anti-transitive-predicate? pred))
+            (let* ((*mt* (update-inference-mt-relevance-mt mt))
+                   (*relevant-mt-function* (update-inference-mt-relevance-function mt))
+                   (*relevant-mts* (update-inference-mt-relevance-mt-list mt)))
+              (flet ((values-of (term index gather)
+                       (and (indexed-term-p term)
+                            (ignore-errors (pred-values term pred index gather)))))
+                (let ((after1 (values-of arg1 1 2))
+                      (before2 (values-of arg2 2 1))
+                      (before1 (values-of arg1 2 1))
+                      (after2 (values-of arg2 1 2)))
+                  (not (or
+                        ;; (P a b) and (P b c) are stored: (P a c) is the short cut
+                        (intersection after1 before2 :test #'equal)
+                        ;; (P z a) and the short cut (P z c) are stored
+                        (intersection before1 before2 :test #'equal)
+                        ;; (P c z) and the short cut (P a z) are stored
+                        (intersection after1 after2 :test #'equal))))))))))
 ;; (defun anti-transitive-violations (gaf mt) ...) -- no body, active declareFunction
 ;; (defun gather-anti-transitive-violations (pred arg1 arg2) ...) -- no body, active declareFunction
 ;; (defun search-for-anti-transitive-pred-violation (assertion) ...) -- no body, active declareFunction

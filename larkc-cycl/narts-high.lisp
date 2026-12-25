@@ -532,6 +532,27 @@ Returns OBJECT itself if no substitutions can be made."
                               :forward)))))))
               (propagate-arg #$resultIsaArg #$isa)
               (propagate-arg #$resultGenlArg #$genls))
+            ;; [Clyc] (#$resultIsaArgIsa F N): the term is an instance of
+            ;; each collection its Nth argument is asserted to be an instance
+            ;; of (declscen: on the server (#$isa (KindFn rex) ?C) gives the
+            ;; collections of rex). The argument's own #$isa assertion is
+            ;; among the supports, so the conclusion goes when it goes.
+            (dolist (result-assertion (gather-gaf-arg-index functor 1 #$resultIsaArgIsa))
+              (when (and (valid-assertion result-assertion)
+                         (eq :true (assertion-truth result-assertion)))
+                (let* ((argnum (gaf-arg2 result-assertion))
+                       (arg (and (integerp argnum) (< 0 argnum (length formula))
+                                 (nth argnum formula))))
+                  (when (fort-p arg)
+                    (dolist (isa-assertion (gather-gaf-arg-index arg 1 #$isa))
+                      (when (and (valid-assertion isa-assertion)
+                                 (eq :true (assertion-truth isa-assertion))
+                                 (fort-p (gaf-arg2 isa-assertion)))
+                        (hl-add-argument
+                         (create-deduction-spec (list assertion result-assertion isa-assertion))
+                         (make-gaf-cnf (list #$isa nart (gaf-arg2 isa-assertion)))
+                         (assertion-mt isa-assertion)
+                         :forward)))))))
             (propagate #$resultIsa #$isa)
             (propagate #$resultGenl #$genls)
             ;; [Clyc] seen on the server for the term of a skolem function:
