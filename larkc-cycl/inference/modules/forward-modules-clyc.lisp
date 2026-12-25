@@ -105,16 +105,19 @@
     (forward-module-callback asent :neg examine-lit :pos rule))
   nil)
 
-;;; (#$not (#$isa a COL)) triggers a rule with (#$not (#$isa ?X COL)); a
-;;; rule about a genl of COL is not triggered, as on the server.
+;;; (#$not (#$isa a COL)) triggers a rule with (#$not (#$isa ?X S)) for COL
+;;; and for each spec S of COL (what is no animal is no dog; steps-test.sh
+;;; fwdnegfam). A rule about a genl of COL is not triggered, as on the server.
 
 (defun forward-not-isa-rule-select (asent)
   (let ((col (atomic-sentence-arg2 asent))
         (rules nil))
     (when (fort-p col)
-      (dolist (direction (relevant-directions))
-        (do-isa-rule-index (rule col :sense :pos :direction direction)
-          (push rule rules))))
+      (dolist (spec (adjoin col (ignore-errors (all-specs col))))
+        (when (fort-p spec)
+          (dolist (direction (relevant-directions))
+            (do-isa-rule-index (rule spec :sense :pos :direction direction)
+              (pushnew rule rules))))))
     rules))
 
 (defun forward-not-isa-expand-int (asent rule &optional boolean?)
@@ -123,15 +126,80 @@
                         rule :pos
                         (lambda (lit)
                           (and (eq #$isa (atomic-sentence-predicate lit))
-                               (eq col (atomic-sentence-arg2 lit)))))))
+                               (let ((lit-col (atomic-sentence-arg2 lit)))
+                                 (or (eq col lit-col)
+                                     (and (fort-p lit-col)
+                                          (ignore-errors (genl? lit-col col))))))))))
     (if boolean? (sublisp-boolean examine-lits) examine-lits)))
 
 (defun forward-not-isa-rule-filter (asent rule)
   (forward-not-isa-expand-int asent rule t))
 
 (defun forward-not-isa-expand (asent rule)
-  (dolist (examine-lit (forward-not-isa-expand-int asent rule))
-    (forward-module-callback asent :neg examine-lit :pos rule))
+  (let ((col (atomic-sentence-arg2 asent)))
+    (dolist (examine-lit (forward-not-isa-expand-int asent rule))
+      (let ((lit-col (atomic-sentence-arg2 examine-lit)))
+        (if (eq col lit-col)
+            (forward-module-callback asent :neg examine-lit :pos rule)
+            (forward-module-callback (list #$isa (atomic-sentence-arg1 asent) lit-col)
+                                     :neg examine-lit :pos rule
+                                     (list (make-hl-support :genls (list #$genls lit-col col))))))))
+  nil)
+
+;;; A fact (P a) in MT triggers a rule with (#$ist MT (P ?X)) in its
+;;; antecedent, and a false one a rule with (#$ist MT (#$not (P ?X))). The
+;;; microtheory must be the fact's own: a fact in a genl microtheory of MT
+;;; does not trigger on the server either (steps-test.sh fwdnegfam). The
+;;; selection of the rules and the positive filter were there; the expand
+;;; functions and the whole negative module had no body.
+
+(defun forward-ist-trigger-mt ()
+  "The microtheory of the fact being propagated; *mt* is the propagation one."
+  (declare (special *forward-inference-gaf*))
+  (if (and (boundp '*forward-inference-gaf*)
+           (assertion-p *forward-inference-gaf*))
+      (assertion-mt *forward-inference-gaf*)
+      *mt*))
+
+(defun forward-ist-pos-expand (asent rule)
+  (dolist (examine-lit (forward-ist-pos-expand-int asent rule))
+    (if (el-negation-p (literal-arg2 examine-lit))
+        (forward-module-callback (list #$ist (forward-ist-trigger-mt) (list #$not asent)) :neg examine-lit :pos rule)
+        (forward-module-callback (list #$ist (forward-ist-trigger-mt) asent) :pos examine-lit :neg rule)))
+  nil)
+
+(defun forward-ist-neg-rule-select (asent)
+  (all-ist-predicate-forward-rules (atomic-sentence-predicate asent)))
+
+(defun forward-ist-neg-expand-int (asent rule &optional boolean?)
+  (let* ((pred (atomic-sentence-predicate asent))
+         (cnf (assertion-cnf rule))
+         (examine-lits
+           (append
+            ;; (#$ist MT (#$not (P ...))) in the antecedent
+            (remove-if-not (lambda (lit)
+                             (and (eq #$ist (atomic-sentence-predicate lit))
+                                  (let ((sub (literal-arg2 lit)))
+                                    (and (el-negation-p sub)
+                                         (eq pred (literal-predicate sub))))))
+                           (neg-lits cnf))
+            ;; (#$not (#$ist MT (P ...))) in the antecedent
+            (remove-if-not (lambda (lit)
+                             (and (eq #$ist (atomic-sentence-predicate lit))
+                                  (let ((sub (literal-arg2 lit)))
+                                    (and (not (el-negation-p sub))
+                                         (eq pred (literal-predicate sub))))))
+                           (pos-lits cnf)))))
+    (if boolean? (sublisp-boolean examine-lits) examine-lits)))
+
+(defun forward-ist-neg-rule-filter (asent rule)
+  (forward-ist-neg-expand-int asent rule t))
+
+(defun forward-ist-neg-expand (asent rule)
+  (dolist (examine-lit (forward-ist-neg-expand-int asent rule))
+    (if (el-negation-p (literal-arg2 examine-lit))
+        (forward-module-callback (list #$ist (forward-ist-trigger-mt) (list #$not asent)) :pos examine-lit :neg rule)
+        (forward-module-callback (list #$ist (forward-ist-trigger-mt) asent) :neg examine-lit :pos rule)))
   nil)
 
 ;;; (#$quotedIsa a COL) triggers a rule about (#$quotedIsa ?X G) for a genl
