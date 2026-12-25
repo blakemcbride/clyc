@@ -152,7 +152,7 @@
 - retscen 44 of 48
 - aggscen 39 of 39
 - colscen 31 of 31
-- hypscen 35 of 47
+- hypscen 39 of 47
 - eqscen 33 of 39
 - typscen 13 of 16
 - funscen 24 of 35

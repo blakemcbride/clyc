@@ -259,7 +259,18 @@ above."
                           (values (list nil) :exhaust-total nil nil)
                           (new-cyc-query (third sentence)
                                          (if (and hypothetical-mt real-mt?) hypothetical-mt mt)
-                                         plain-properties)))
+                                         ;; Under a #$forAll the consequent is
+                                         ;; asked without rules, as the server
+                                         ;; does: a rule with #$unknownSentence
+                                         ;; holds of a term nothing is known
+                                         ;; of, and "every staff member is
+                                         ;; idle" came out true (hypscen).
+                                         (if for-all?
+                                             (list* :max-transformation-depth 0
+                                                    (loop for (property value) on plain-properties by #'cddr
+                                                          unless (eq property :max-transformation-depth)
+                                                            append (list property value)))
+                                             plain-properties))))
                      (t
                       (new-cyc-query sentence
                                      (if (and hypothetical-mt real-mt?) hypothetical-mt mt)
