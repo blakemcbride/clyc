@@ -197,7 +197,14 @@ NIL means that the current second is to be used.")
         (when name-collision
           ;; missing-larkc 31584 likely calls unique-name-wrt-case to generate
           ;; a new name that doesn't clash case-insensitively
-          (let ((new-name (missing-larkc 31584)))
+          ;; [Clyc] RECONSTRUCTED: the server makes "dog" (which clashes
+          ;; with #$Dog) into dog-9, dog-6, ...: a dash and a number picked
+          ;; at random until nothing clashes.
+          (let ((new-name (loop for range = 10 then (* range 2)
+                                for candidate = (format nil "~a-~d" name (1+ (random range)))
+                                unless (or (find-constant candidate)
+                                           (constant-name-case-collision candidate))
+                                  return candidate)))
             (signal-fi-warning (list :name-clash "NAME clash for ~S ; renaming to ~S" name new-name))
             (setf name new-name))))))
   (unless (or (null external-id)

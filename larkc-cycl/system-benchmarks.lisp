@@ -83,10 +83,25 @@ and permission notice:
           (benchmark-cyclops-teardown mt-1 mt-2 collections parent ancestor sibling family))))
     (setf values (nreverse values))
     (when (> n 1)
-      (missing-larkc 31856))
+      ;; [Clyc] was (missing-larkc 31856), by its place the summary of the
+      ;; sampled values (BENCHMARK-CYCLOPS-PRINT-STATISTICAL-SUMMARY, which has
+      ;; no body). ASSUMPTION: its wording.
+      (let ((*read-default-float-format* 'double-float)
+            (sorted (sort (copy-list values) #'<)))
+        (when sorted
+          (format stream "~%CycLOPs over ~d runs : median ~a, lowest ~a, highest ~a~%"
+                  (length sorted)
+                  (float (significant-digits (median sorted) 4) 1d0)
+                  (float (significant-digits (first sorted) 4) 1d0)
+                  (float (significant-digits (car (last sorted)) 4) 1d0)))))
     values))
 
-;; (defun benchmark-cyclops (&optional power stream) ...) -- active declareFunction, no body
+;; [Clyc] RECONSTRUCTED: declared with no body. One run of the benchmark; the
+;; value is the CycLOPs figure, as on the 4.0 server (the Java client's
+;; CyclopsBenchmark class sends "(benchmark-cyclops)").
+(defun benchmark-cyclops (&optional (power *benchmark-cyclops-power*) (stream *standard-output*))
+  "[Cyc] Run the CycLOPs benchmark once and return the CycLOPs value."
+  (first (benchmark-cyclops-n-times 1 power stream)))
 
 (defun median-cyclops (n &optional (power *benchmark-cyclops-power*) (stream *standard-output*) (throw-away-first-n 0))
   "[Cyc] Runs benchmark-cyclops N times and returns the median recorded value."
@@ -126,7 +141,8 @@ and permission notice:
   (let* ((time nil)
          (time-var (get-internal-real-time)))
     (benchmark-cyclops-guts-int 0 power mt-1 mt-2 bottom-collection parent ancestor sibling family)
-    (setf time (/ (- (get-internal-real-time) time-var) internal-time-units-per-second))
+    ;; [Clyc] a float, as SubL's division gives; CL's would be a ratio
+    (setf time (/ (float (- (get-internal-real-time) time-var) 1d0) internal-time-units-per-second))
     time))
 
 (defun benchmark-cyclops-guts-int (uniquifier power mt-1 mt-2 bottom-collection parent ancestor sibling family)
@@ -178,7 +194,7 @@ and permission notice:
   (let* ((k (- (expt 2 power) 1))
          (efficiency (/ guts-time k))
          (cyclops (/ 1 efficiency))
-         (bogomips (machine-bogomips)))
+         (bogomips (let ((value (machine-bogomips))) (and value (float (rationalize value) 1d0)))))
     (benchmark-cyclops-print-statistics stream bogomips k guts-time efficiency cyclops)
     cyclops))
 
@@ -462,11 +478,11 @@ and permission notice:
     (when bogomips
       (format stream "~%Bogomips :~% ~S" bogomips))
     (format stream "~%Scaling factor :~% ~S" k)
-    (format stream "~%Elapsed time (seconds) :~% ~S" (significant-digits guts-time 4))
-    (format stream "~%Efficiency (seconds/op) :~% ~S" (significant-digits efficiency 4))
-    (format stream "~%CycLOPs :~% ~S" (significant-digits cyclops 4))
+    (format stream "~%Elapsed time (seconds) :~% ~S" (float (significant-digits guts-time 4) 1d0))
+    (format stream "~%Efficiency (seconds/op) :~% ~S" (float (significant-digits efficiency 4) 1d0))
+    (format stream "~%CycLOPs :~% ~S" (float (significant-digits cyclops 4) 1d0))
     (when bogomips
-      (format stream "~%Bogomips/CycLOPs : ~% ~S" (significant-digits (/ bogomips cyclops) 4)))
+      (format stream "~%Bogomips/CycLOPs : ~% ~S" (float (significant-digits (/ bogomips cyclops) 4) 1d0)))
     (terpri stream)
     (force-output stream))
   stream)

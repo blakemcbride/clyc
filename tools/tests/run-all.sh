@@ -29,6 +29,7 @@ want steps && stp assert nart hooks preds terms forward forward2 chains edit rul
 want scen && stp famscen geoscen defscen bigscen taxscen orgscen shopscen calscen viewscen partscen accscen zooscen fwdscen tripscen crsscen synscen seqscen edscen numscen liftscen excscen strscen datescen argscen listscen macscen retscen aggscen colscen hypscen eqscen typscen funscen unitscen timescen negscen propscen abdscen
 if want misc; then
   printf '%-10s %s\n' paraphrase "$("$T/../run-forms.sh" "$T/paraphrase-clyc.lisp" 300 300 | grep '^SAME')"
+  printf '%-10s %s\n' cyclops "$("$T/../run-forms.sh" "$T/cyclops-clyc.lisp" 300 300 | grep '^CYCLOPS')"
   printf '%-10s %s\n' macros "$("$T/../run-forms.sh" "$T/macros-clyc.lisp" 300 300 | grep '^SAME')"
   printf '%-10s %s of 28 checks ok\n' browser "$("$T/browser-test.sh" | grep -c '^ok')"
   printf '%-10s %s\n' javaquery "$("$T/java-query-test.sh" | tail -1)"
