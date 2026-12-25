@@ -109,8 +109,14 @@
 
 (defun collection-leaves (col &optional mt tv)
   "[Cyc] Returns the minimally-general (the most specific) among all-specs of COL"
+  ;; A leaf is a spec with no spec of its own but itself. (This was computed
+  ;; by comparing every pair of specs, over a minute for the 12,000 specs of
+  ;; #$Animal; the Java client's own unit test asks exactly that.)
   (with-optional-mt-relevance (mt)
-    (minimal-collections (remove-if-not #'fort-p (all-specs col nil tv)))))
+    (remove-if (lambda (spec)
+                 (some (lambda (sub) (not (eq sub spec)))
+                       (ignore-errors (specs spec nil tv))))
+               (remove-if-not #'fort-p (all-specs col nil tv)))))
 
 (defun all-dependent-specs (col &optional mt tv)
   "[Cyc] Returns all specs s of COL s.t. every path connecting s to any genl of COL must pass through COL"

@@ -289,6 +289,17 @@ return DEFAULT instead of signalling."
   "SubL's return statement. Only valid as the last form of a function body."
   form)
 
+;; [Clyc] NEW: SubL's DEFINE, which API clients use to define a function of
+;; their own in the image (the OpenCyc Java client's unit tests do). The API
+;; evaluator is Lisp's EVAL, so this is an ordinary DEFUN; inside it RET
+;; returns from the function wherever it stands.
+(defmacro define (name arglist &body body)
+  (let ((block-name (gensym "DEFINE")))
+    `(defun ,name ,arglist
+       (block ,block-name
+         (macrolet ((ret (&optional form) `(return-from ,',block-name ,form)))
+           ,@body)))))
+
 (defmacro do-hash-table ((key value table &key done) &body body)
   (alexandria:with-gensyms (k v)
     `(block nil

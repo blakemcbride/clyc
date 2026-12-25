@@ -45,11 +45,94 @@ and permission notice:
 (defvar *eval-in-api?* nil
   "[Cyc] Process all API commands using a SubL interpreter which validates API function calls.")
 
+;; [Clyc] NEW. A request read from the binary port has no reader behind it:
+;; the Java client sends a backquoted form as the symbol ` followed by the
+;; template, and inside it a , or ,@ symbol before each part to evaluate
+;; ((identity ` (|,| (f x) |,| y))). The server takes that; here it is turned
+;; into the calls that build the list before the request is evaluated.
+(defun clyc-api-marker? (object name)
+  (and (symbolp object) (not (null object)) (string= (symbol-name object) name)))
+
+(defun clyc-api-backquote-template (template)
+  (cond ((atom template) (list 'quote template))
+        (t (let ((segments nil)
+                 (rest template))
+             (loop while (consp rest)
+                   do (let ((item (pop rest)))
+                        (cond ((and (clyc-api-marker? item ",") (consp rest))
+                               (push (list 'list (clyc-api-expand-backquotes (pop rest))) segments))
+                              ((and (clyc-api-marker? item ",@") (consp rest))
+                               (push (clyc-api-expand-backquotes (pop rest)) segments))
+                              (t (push (list 'list (clyc-api-backquote-template item)) segments)))))
+             (when rest
+               (push (list 'quote rest) segments))
+             (cons 'append (nreverse segments))))))
+
+(defun clyc-api-expand-backquotes (form)
+  (cond ((atom form) form)
+        ((eq (car form) 'quote) form)
+        ;; a text with a backquote is read by clyc-api-read-from-string (below)
+        ((and (clyc-api-marker? (first form) "READ-FROM-STRING")
+              (consp (cdr form))
+              (stringp (second form))
+              (null (cddr form))
+              (find #\` (second form)))
+         (list 'clyc-api-read-from-string (second form)))
+        (t (let ((result nil)
+                 (rest form))
+             (loop while (consp rest)
+                   do (let ((item (pop rest)))
+                        (if (and (clyc-api-marker? item "`") (consp rest))
+                            (push (clyc-api-backquote-template (pop rest)) result)
+                            (push (clyc-api-expand-backquotes item) result))))
+             (let ((expanded (nreverse result)))
+               (when rest
+                 (setf (cdr (last expanded)) rest))
+               expanded)))))
+
+;; [Clyc] NEW. The OpenCyc Java client deals with a backquote in a command
+;; itself: it sends (read-from-string "<the command as text>") and expects
+;; the form back as a plain list that builds the template, which it then
+;; sends for evaluation. Lisp's reader gives backquote objects that cannot be
+;; sent, so such a request is read here with a reader that turns `, , and ,@
+;; into calls of APPEND, LIST and QUOTE.
+(defun clyc-api-bq-form (template)
+  (cond ((atom template) (list 'quote template))
+        ((eq (car template) :clyc-unquote) (second template))
+        (t (let ((segments nil)
+                 (rest template))
+             (loop while (consp rest)
+                   do (let ((item (pop rest)))
+                        (cond ((and (consp item) (eq (car item) :clyc-unquote))
+                               (push (list 'list (second item)) segments))
+                              ((and (consp item) (eq (car item) :clyc-splice))
+                               (push (second item) segments))
+                              (t (push (list 'list (clyc-api-bq-form item)) segments)))))
+             (when rest
+               (push (list 'quote rest) segments))
+             (cons 'append (nreverse segments))))))
+
+(defun clyc-api-read-from-string (string)
+  ;; a copy of the current table, which has the #$ reader
+  (let ((*readtable* (copy-readtable))
+        (*read-eval* nil)
+        (*package* (find-package :clyc)))
+    (set-macro-character #\` (lambda (stream char)
+                               (declare (ignore char))
+                               (clyc-api-bq-form (read stream t nil t))))
+    (set-macro-character #\, (lambda (stream char)
+                               (declare (ignore char))
+                               (if (eql (peek-char nil stream nil nil t) #\@)
+                                   (progn (read-char stream t nil t)
+                                          (list :clyc-splice (read stream t nil t)))
+                                   (list :clyc-unquote (read stream t nil t)))))
+    (values (read-from-string string))))
+
 (defun cyc-api-eval (api-request)
   "[Cyc] Evaluate API-REQUEST under the evaluation assumptions of the CYC-API server"
   (if *eval-in-api?*
       (missing-larkc 10828)
-      (eval-in-api-subl-eval api-request)))
+      (eval-in-api-subl-eval (clyc-api-expand-backquotes api-request))))
 
 (defun possibly-cyc-api-eval (api-request)
   "[Cyc] Call EVAL on API-REQUEST.

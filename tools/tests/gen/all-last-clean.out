@@ -1,4 +1,4 @@
-FROZEN image built at commit e30e96b
+FROZEN image built at commit ac73eef
 basic      SAME 93 of 95
 ruleq      SAME 5 of 6
 forall     SAME 23 of 28
@@ -82,7 +82,7 @@ badasserts SAME 43 of 46
 transkinds SAME 14 of 14
 fwdkinds   SAME 16 of 16
 relfam     SAME 16 of 19
-commkinds  SAME 13 of 13
+commkinds  SAME 12 of 13
 metafam    SAME 9 of 9
 negfam     SAME 10 of 10
 posfam     SAME 9 of 9
@@ -162,6 +162,8 @@ abdscen    SAME 32 of 41
 paraphrase SAME 29 of 29
 macros     SAME 29 of 29
 browser    28 of 28 checks ok
+javaquery  SAME 12 of 12
+javaaccess SAME 178 of 185
 == sweep
 SWEEP preds 126 gafs 525 asked 1102 missed 29 errors 0
 CLOSED preds 133 asked 713 not-true 1 errors 0
@@ -171,8 +173,7 @@ CONCLUSIONS 497 drawn-again 497
 == refind
 REFIND tried 19483 (gafs 19471 rules 12) found 19476 missed-gafs 7 missed-rules 0 errors 0
 == rules-sweep
-RULES in-kb 917 tried 188 no-case 105 open-consequent 1 proved 68 not-proved 12 errors 2
-ERR 2 This call was replaced for LarKC purposes. Originally a method was called. Refer to number 5414
+RULES in-kb 917 tried 188 no-case 107 open-consequent 1 proved 68 not-proved 12 errors 0
 == clone
 CLONE terms 63 facts 809 accepted 809 rejected 0 errors 0 kill-failed 0 left-behind 0
 DERIVED facts 96 also-hold-of-the-copy 86
@@ -198,7 +199,7 @@ LOST ((#$implies (#$and (?PRED . ?ARGS) (#$argGenl ?PRED ?N ?COL) (#$argN ?ARGN 
 == module-sweep
 ASKED 4037 ERRKINDS 0
 == eval-sweep
-ASKED 7938 ANSWERED 536 ERRKINDS 0
+ASKED 7938 ANSWERED 538 ERRKINDS 0
 FUNCTIONS 249
 == assert-sweep
 ASSERT preds 98 tried 4424 accepted 278 removed 278 errkinds 0 left-behind -3
@@ -216,8 +217,7 @@ KIND EXISTS-EXACTLY 3
 KIND UNKNOWN-OPEN 1
 KIND AND-THREE 3
 == ruleassert-sweep
-ERR This call was replaced for LarKC purposes. Originally a method was called. Refer to number 5414 x2 e.g. (:ASK (#$not (#$rewriteOf ?X ?Y)) :RULE (#$implies (#$argQuotedIsa ?X ?Y ?Z) (#$not (#$rewri
-RULEASSERT preds 70 tried 2208 accepted 651 asked 651 answered 578 removed 651 errkinds 1 left-behind 4 constants 0
+RULEASSERT preds 70 tried 2208 accepted 651 asked 651 answered 580 removed 651 errkinds 0 left-behind 4 constants 0
   => 1 :EXHAUST-TOTAL (((?W #$JuvenileFn #$Poodle)))
   => 1 :EXHAUST-TOTAL (NIL)
   => 0 :EXHAUST-TOTAL NIL
@@ -232,7 +232,7 @@ JOURNAL replayed 341 failed 0
 JOURNAL replayed constants 188199 narts 48239 assertions 1890130 new 208
 JOURNAL only-in-first 0 only-in-replay 0
 ;;; world started: 188,172 constants, 48,238 NARTs, 1,890,025 assertions
-;;; journal /tmp/clyc-journal.iEehWR/j.lisp: 171 changes applied
+;;; journal /tmp/clyc-journal.zp1u8n/j.lisp: 171 changes applied
 JOURNAL from-world constants 188199 narts 48239 assertions 1890130 new 208
 JOURNAL world: only-in-first 0 only-from-world 0
 exit 0

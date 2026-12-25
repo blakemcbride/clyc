@@ -903,7 +903,9 @@ limit."
 
 (defun put-api-user-variable (var value)
   "[Cyc] Sets the value of a the user variable VAR to the given VALUE."
-  (setf (gethash var *api-user-variables-table*) value))
+  ;; the server gives NIL (the Java client's own unit test expects it)
+  (setf (gethash var *api-user-variables-table*) value)
+  nil)
 
 (defun get-api-user-variable (var)
   "[Cyc] Gets the value of a the user variable VAR."

@@ -281,6 +281,10 @@ numeric argument is 1 and the second otherwise."
                                    (member operator (list #$and #$or #$not #$implies
                                                           #$thereExists #$forAll))))))))
     (cond ((and sentence? (member force '(nil :default :none))) nil)
+          ;; a predicate asked for on its own gets the KB's string for it,
+          ;; "doer" for #$doneBy (inside a sentence it keeps its name)
+          ((and (constant-p object) (paraphrase-predicate-name? object))
+           (or (paraphrase-kb-string object) (constant-name object)))
           ((and sentence? (eq force :question))
            (format nil "Is it true that ~a?" (generate-phrase object)))
           (t (generate-phrase object)))))
@@ -312,3 +316,31 @@ numeric argument is 1 and the second otherwise."
   (register-cyc-api-function 'denots-mt-for-language '(language) "The microtheory a language's words are looked up in." nil '(listp))
   (register-cyc-api-function 'equals-el? '(object1 object2 &optional mt clausal-form)
                              "Whether two expressions are the same but for the names of their variables." nil '(booleanp)))
+
+;;; [Clyc] NEW: the answers of a query as XML, as the OpenCyc Java client
+;;; asks for them (CycAccess.queryResultsToXMLString). The layout is the
+;;; server's: one <binding> for each answer, in it an element for each
+;;; variable (its name in lower case without the question mark, in
+;;; alphabetical order) with the value on a line of its own; <binding/> for a
+;;; closed question that is true.
+(defun query-results-to-xml-string (sentence mt &optional properties format)
+  (declare (ignore format))
+  (let ((answers (new-cyc-query sentence mt properties))
+        (*print-pretty* nil))
+    (with-output-to-string (out)
+      (format out "<?xml version=\"1.0\" encoding=\"US-ASCII\" standalone=\"yes\" ?>~%<root>~%")
+      (dolist (answer answers)
+        (if (null answer)
+            (format out "  <binding/>~%")
+            (progn
+              (format out "  <binding>~%")
+              (dolist (binding (sort (copy-list answer) #'string<
+                                     :key (lambda (b) (symbol-name (car b)))))
+                (let ((name (string-downcase (string-left-trim "?" (symbol-name (car binding))))))
+                  (format out "    <~a>~%    ~s~%    </~a>~%" name (cdr binding) name)))
+              (format out "  </binding>~%"))))
+      (format out "</root>"))))
+
+(toplevel
+  (register-cyc-api-function 'query-results-to-xml-string '(sentence mt &optional properties format)
+                             "The answers of a query as an XML string." nil '(stringp)))

@@ -397,8 +397,10 @@ and permission notice:
 
 (defun cfasl-output-other-symbol (object stream)
   (cfasl-raw-write-byte *cfasl-opcode-other-symbol* stream)
-  (unless (cyc-package-symbol-p object)
-    (cfasl-output (symbol-package object) stream))
+  ;; [Clyc] A symbol of another package was preceded by its package, whose
+  ;; output method is stripped (30993), so the result of a client's own
+  ;; DEFMACRO could not be sent. The client reads a name only; every symbol
+  ;; goes by its name.
   (cfasl-output-string (symbol-name object) stream)
   object)
 
@@ -529,9 +531,38 @@ and permission notice:
                   (return)))
           list))))
 
+;; [Clyc] was (missing-larkc 4931), and the two vector opcodes below were
+;; left as comments. RECONSTRUCTED from the OpenCyc Java client, which reads
+;; and writes a vector of bytes as opcode 26, the length as an integer and
+;; then the bytes raw; any other vector goes as opcode 14, the length and
+;; then each element.
 (defmethod cfasl-output-object ((object vector) stream)
-  ;; TODO - should be easy
-  (missing-larkc 4931))
+  (cond ((every (lambda (item) (typep item '(unsigned-byte 8))) object)
+         (cfasl-raw-write-byte *cfasl-opcode-byte-vector* stream)
+         (cfasl-output (length object) stream)
+         (loop for byte across object do (cfasl-raw-write-byte byte stream)))
+        (t
+         (cfasl-raw-write-byte *cfasl-opcode-general-vector* stream)
+         (cfasl-output (length object) stream)
+         (loop for item across object do (cfasl-output item stream))))
+  object)
+
+(defun cfasl-input-byte-vector (stream)
+  (let* ((length (cfasl-input-object stream))
+         (vector (make-array length)))
+    (dotimes (i length)
+      (setf (aref vector i) (cfasl-raw-read-byte stream)))
+    vector))
+
+(defun cfasl-input-general-vector (stream)
+  (let* ((length (cfasl-input-object stream))
+         (vector (make-array length)))
+    (dotimes (i length)
+      (setf (aref vector i) (cfasl-input-object stream)))
+    vector))
+
+(declare-cfasl-opcode *cfasl-opcode-general-vector* 14 'cfasl-input-general-vector)
+(declare-cfasl-opcode *cfasl-opcode-byte-vector* 26 'cfasl-input-byte-vector)
 
 
   ;; TODO - vector types
