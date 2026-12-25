@@ -12,6 +12,7 @@
 # The expected results are in clyc/docs/using-clyc.md, "Checking Clyc against
 # the server".
 T=$(cd "$(dirname "$0")" && pwd)
+. "$T/freeze.sh"
 want() { [ -z "$groups" ] || case " $groups " in *" $1 "*) return 0;; *) return 1;; esac; }
 groups="$*"
 ans() { for n in "$@"; do printf '%-10s %s\n' "$n" "$("$T/answers-test.sh" $n | tail -1)"; done; }

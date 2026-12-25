@@ -2,7 +2,7 @@
 # Rebuild the Clyc image, run load-kb on the OpenCyc 4.0 KB, then evaluate the
 # forms in an optional Lisp file. Shows the first error with a short backtrace.
 #   try-load.sh [forms.lisp] [seconds] [lines-of-output]
-here=$(cd "$(dirname "$0")" && pwd); top=$(dirname "$(dirname "$here")"); core=/tmp/clyc.core.$USER
+here=$(cd "$(dirname "$0")" && pwd); top=$(dirname "$(dirname "$here")"); core=${CLYC_FROZEN_CORE:-/tmp/clyc.core.$USER}
 log=/tmp/clyc-try.$USER.log
 "$here/build-core.sh" "$core" > /tmp/clyc-build.$USER.log 2>&1 || { tail -20 /tmp/clyc-build.$USER.log; exit 1; }
 systemd-run --user --scope -q -p MemoryMax=20G -p MemorySwapMax=0 timeout "${2:-100}" \

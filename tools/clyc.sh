@@ -29,7 +29,7 @@ here=$(cd "$(dirname "$0")" && pwd); top=$(dirname "$(dirname "$here")")
 kb=${CLYC_KB:-$top/opencyc-4.0/server/cyc/run/units/5022/}
 journal=${CLYC_JOURNAL:-$top/clyc-journal.lisp}
 world=${CLYC_WORLD:-$top/clyc-world.core}
-core=/tmp/clyc.core.$USER
+core=${CLYC_FROZEN_CORE:-/tmp/clyc.core.$USER}
 rebuild=; save=; api=; browser=; files=()
 for a in "$@"; do
   case "$a" in

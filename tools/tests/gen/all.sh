@@ -1,5 +1,6 @@
 #!/bin/bash
 cd /home/blake/Backup/Cyc/clyc/tools/tests
+. ./freeze.sh
 # all.sh: the full regression.  all.sh sweeps NAME ...: only those self-checks.
 if [ "$1" = sweeps ]; then shift; list="$*"; else
 timeout 6000 ./run-all.sh 2>&1 | tail -300
