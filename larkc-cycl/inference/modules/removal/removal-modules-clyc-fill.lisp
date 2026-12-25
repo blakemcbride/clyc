@@ -730,7 +730,14 @@ commutative predicate that is not a #$SymmetricBinaryPredicate"
   "The first (ARGNUM TERM COL) where TERM is provably not in the COL that
 ASENT's predicate requires at ARGNUM, or NIL."
   (let ((pred (atomic-sentence-predicate asent)))
-    (when (and (fort-p pred) (not (hl-predicate-p pred)))
+    (when (and (fort-p pred) (not (hl-predicate-p pred))
+               ;; not in the proof of a negated literal by a rule, as for
+               ;; the not-admitted module below (steps test admneg)
+               (let ((problem (ignore-errors (currently-active-problem))))
+                 (not (and problem
+                           (fboundp 'clyc-problem-under-negative-transformation?)
+                           (ignore-errors
+                            (funcall 'clyc-problem-under-negative-transformation? problem))))))
       (loop for arg in (atomic-sentence-args asent)
             for argnum from 1
             do (when (fort-p arg)
@@ -819,10 +826,44 @@ disjoint with the type the predicate requires at its place"
 ;;; wrong type. With a variable in the sentence the server says nothing.
 ;;; NEW module.
 
+;; [Clyc] NEW, from server probes (steps test admneg). The server does not
+;; use this module in the proof of a negated literal by a rule: with (#$implies
+;; (P ?X) (Q ?X 2)) and a (Q a 2) that is not admitted, (#$not (Q a 2)) is
+;; true but (#$not (P a)) is not concluded, while a positive literal is
+;; proved through a rule whose antecedent holds such a negation. Without the
+;; limit Clyc drew conclusions from sentences that were only ill formed
+;; ((#$broaderTerm #$ImamSadiqUniversity #$UnitedStatesOfAmerica), answers
+;; test sampd1). ASSUMPTION: the nearest transformation above the problem
+;; decides.
+(defun clyc-problem-under-negative-transformation? (problem)
+  "True when the nearest transformation link above PROBLEM transformed a
+negated literal."
+  (let ((seen nil)
+        (frontier (list problem))
+        (steps 0))
+    (loop while (and frontier (< steps 200))
+          do (let ((current (pop frontier)))
+               (incf steps)
+               (unless (member current seen)
+                 (push current seen)
+                 (do-problem-dependent-links (link current)
+                   (let ((supported (ignore-errors (problem-link-supported-problem link))))
+                     (cond ((null supported))
+                           ((transformation-link-p link)
+                            (when (and (single-literal-problem-p supported)
+                                       (eq :neg (single-literal-problem-sense supported)))
+                              (return-from clyc-problem-under-negative-transformation? t)))
+                           ((problem-p supported)
+                            (push supported frontier))))))))
+    nil))
+
 (defun removal-not-admitted-neg-applies? (asent)
   (let ((pred (atomic-sentence-predicate asent)))
     (and (fort-p pred)
          (not *not-admitted-neg-suspended?*)
+         (let ((problem (ignore-errors (currently-active-problem))))
+           (not (and problem
+                     (ignore-errors (clyc-problem-under-negative-transformation? problem)))))
          ;; asked with something that is no microtheory (module-sweep):
          ;; no answer
          (ignore-errors (hlmt-p *mt*))

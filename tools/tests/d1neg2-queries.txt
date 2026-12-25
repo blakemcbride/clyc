@@ -1,0 +1,8 @@
+(#$and (#$isa ?X #$QuaternaryRelation) (#$not (#$arity ?X 4)))
+(#$and (#$genls #$ExistingObjectType #$Collection) (#$not (#$isa #$ProductProviderFn-Seller #$CollectionDenotingFunction)))
+(#$and (#$equals ?X #$getMeasurementAtTimes) (#$not (#$arity ?X 4)))
+(#$and (#$isa ?X #$QuaternaryRelation) (#$not (#$arity ?X 2)))
+(#$and (#$elementOf ?X (#$TheSet #$isa #$genls #$Dog)) (#$not (#$arity ?X 3)))
+(#$and (#$elementOf ?X (#$TheSet #$isa #$genls #$Dog)) (#$not (#$isa #$Dog ?X)))
+(#$and (#$elementOf ?X (#$TheSet #$isa #$genls #$Dog #$Collection)) (#$not (#$genls ?X #$Dog)))
+(#$and (#$elementOf ?X (#$TheSet 2 3 4)) (#$not (#$arity #$isa ?X)))

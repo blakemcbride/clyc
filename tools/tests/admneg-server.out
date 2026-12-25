@@ -1,0 +1,8 @@
+(:SETUP T T T T T T T T T T T T T T T T T T T T T T T T T T T T T T T T T T T T T T T T)
+(:CONTRA T (":Y") NIL NIL NIL NIL)
+(:CONTRA2 T NIL NIL (":Y") T (":Y") NIL)
+(:ANTE T T T T ("#$Dog" "#$getMeasurementAtTimes" "#$isa") (":Y") T T ("#$Dog" "#$getMeasurementAtTimes" "#$isa"))
+(:SEF T T (":Y") T NIL NIL T ("#$Dog" "#$PlanetMars" "#$getMeasurementAtTimes" "#$isa") ("#$Dog" "#$PlanetMars" "#$getMeasurementAtTimes" "#$isa"))
+(:ILL T T (":Y") NIL NIL T T T ("(#$ClycAnA #$ClycAnB)"))
+(:SPLIT T (":Y") NIL T T NIL NIL T NIL NIL T NIL)
+(:KILL T T T T T T T T T T T T T T T T T T T)
