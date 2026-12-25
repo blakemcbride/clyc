@@ -178,6 +178,6 @@ To read a step test's differences item by item: `./steps-test.sh NAME > out.txt;
 
 ## Where the work stood on 2026-12-24 (evening)
 
-- Last clean regression: `tools/tests/gen/all48.out` (copy: `all-last-clean.out`), at commit `9cdec77` (`An open time comparison waits in a conjunction ...`): the same as `all47.out` plus `unitscen` and `timescen` (`commkinds` 13 of 13 this time; it varies).
+- Last clean regression: `tools/tests/gen/all49.out` (copy: `all-last-clean.out`), at commit `4211cd5` (source as of `6c5d9b0`, the removal strategy's set-asides): the same as `all48.out` plus `negscen` and `propscen` (`commkinds` 11 of 13 this time; it varies).
 - Scenario areas tried so far are listed in `planner.md` and `modules.md`; pick a new one for the next scenario.
 - Open, recorded and not chased: the recursive-rule depth table (`planner.md`), the unsteady join through collection-level facts (`zooscen`), a bounded existential in an antecedent (`synscen`), `(route . ?ARGS)` after a kill (`seqscen`).
