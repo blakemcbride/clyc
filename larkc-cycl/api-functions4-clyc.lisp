@@ -1352,3 +1352,196 @@ thing it is and a phrase for the kind, the last after a dot."
                   destroy-problem-store-by-name find-problem-store-by-name))
     (register-api-predefined-function name))
   (register-cyc-api-function 'pph-precision-p '(object) "Whether OBJECT is a paraphrase precision." nil '(booleanp)))
+
+;;; [Clyc] NEW: the EL and HL syntax predicates of the 4.0 server that had no
+;;; body here (tools/tests/server-has-missing.txt). Written to the server's
+;;; answers for thirty kinds of object (forms test elpreds).
+
+(defun el-variable? (object)
+  "[Cyc] Whether OBJECT is an EL variable."
+  (and (el-var? object) t))
+
+(defun clyc-el-operator-kind (object)
+  "For a proper list: :sentence when its operator is a predicate, a logical
+operator or a quantifier, :term when it is a function, :either when it is a
+variable, NIL otherwise."
+  (when (and (consp object) (null (cdr (last object))))
+    (let ((operator (car object)))
+      (cond ((el-var? operator) :either)
+            ((not (fort-p operator)) nil)
+            ((ignore-errors (function? operator)) :term)
+            ((or (ignore-errors (predicate? operator))
+                 (ignore-errors (logical-connective-p operator))
+                 (ignore-errors (quantifier-p operator))
+                 (member operator (list #$and #$or #$not #$implies #$equiv #$xor
+                                        #$thereExists #$forAll #$ist)))
+             :sentence)))))
+
+(defun clyc-el-syntax-ok? (object)
+  (and (ignore-errors (el-wff-syntax? object)) t))
+
+(defun el-non-atomic-term? (object)
+  "[Cyc] Whether OBJECT is a function applied to arguments, as an EL formula."
+  (and (member (clyc-el-operator-kind object) '(:term :either))
+       (every (lambda (arg) (or (atom arg) (clyc-el-operator-kind arg))) (cdr object))
+       ;; the number of arguments is checked: (#$MeatFn #$Dog #$Cat) is none
+       (or (eq (clyc-el-operator-kind object) :either)
+           (and (ignore-errors (cycl-nat-p object)) t))
+       t))
+
+(defun el-non-atomic-term-askable? (object) (el-non-atomic-term? object))
+(defun el-non-atomic-term-assertible? (object) (el-non-atomic-term? object))
+(defun function-expression? (object) (el-non-atomic-term? object))
+
+(defun el-reifiable-non-atomic-term? (object)
+  "[Cyc] Whether OBJECT is a closed EL formula of a reifiable function."
+  (and (el-non-atomic-term? object)
+       (fort-p (car object))
+       (ignore-errors (reifiable-functor? (car object)))
+       (not (tree-find-if #'el-var? object))
+       t))
+
+(defun el-sentence? (object)
+  "[Cyc] Whether OBJECT is an EL sentence by its syntax. A variable or a
+keyword stands for one."
+  (cond ((el-var? object) t)
+        ((keywordp object) t)
+        ((member (clyc-el-operator-kind object) '(:sentence :either))
+         (or (eq (clyc-el-operator-kind object) :either)
+             (clyc-el-syntax-ok? object)))
+        (t nil)))
+
+(defun el-sentence-askable? (object)
+  "[Cyc] Whether OBJECT can be asked: an EL sentence or an assertion."
+  (or (assertion-p object) (el-sentence? object)))
+
+(defun el-sentence-assertible? (object)
+  "[Cyc] Whether OBJECT can be asserted by its form and argument types."
+  (cond ((assertion-p object) t)
+        ((keywordp object) nil)
+        ((el-var? object) t)
+        ((el-sentence? object)
+         (or (eq (clyc-el-operator-kind object) :either)
+             (and (ignore-errors (el-wff? object)) t)))
+        (t nil)))
+
+(defun cycl-query? (object) (el-sentence-askable? object))
+(defun cyc-query? (object) (el-sentence-assertible? object))
+(defun clpe? (object) (el-sentence-assertible? object))
+
+(defun el-assertion? (object)
+  "[Cyc] Whether OBJECT is an assertion."
+  (and (assertion-p object) t))
+
+(defun hl-assertion-p (object)
+  (and (assertion-p object) t))
+
+(defun clyc-el-atomic-term? (object)
+  (or (constant-p object) (el-var? object) (stringp object) (numberp object) (keywordp object)))
+
+(defun el-expression? (object)
+  "[Cyc] Whether OBJECT is an EL sentence or an EL term."
+  (and (or (clyc-el-atomic-term? object)
+           (el-non-atomic-term? object)
+           (el-sentence? object))
+       t))
+
+(defun el-expression-askable? (object) (el-expression? object))
+
+(defun el-expression-assertible? (object)
+  (and (not (keywordp object))
+       (not (assertion-p object))
+       (or (and (clyc-el-atomic-term? object) t)
+           (el-non-atomic-term? object)
+           (el-sentence-assertible? object))))
+
+(defun el-wft? (v-term &optional mt v-properties)
+  "[Cyc] Whether TERM is a well-formed term or sentence, HL objects included."
+  (declare (ignore v-properties))
+  (cond ((or (fort-p v-term) (assertion-p v-term) (el-var? v-term)
+             (stringp v-term) (numberp v-term))
+         t)
+        ((not (consp v-term)) nil)
+        ((eq (clyc-el-operator-kind v-term) :either) t)
+        ((eq (clyc-el-operator-kind v-term) :term)
+         ;; the arguments' types are checked too: (#$MeatFn 12) is ill formed
+         (and (el-non-atomic-term? v-term)
+              (ignore-errors (el-wff? (list #$isa v-term #$Thing) (or mt *mt*)))
+              t))
+        ((eq (clyc-el-operator-kind v-term) :sentence)
+         (and (ignore-errors (el-wff? v-term (or mt *mt*))) t))
+        (t nil)))
+
+(defun el-wfe? (v-term &optional mt v-properties)
+  "[Cyc] Whether TERM is a well-formed expression."
+  (el-wft? v-term mt v-properties))
+
+(defun el-wff-assertible? (sentence &optional mt v-properties)
+  "[Cyc] Whether SENTENCE is well formed for asserting in MT."
+  (declare (ignore v-properties))
+  (cond ((assertion-p sentence) t)
+        ((el-var? sentence) t)
+        ((not (consp sentence)) nil)
+        ((eq (clyc-el-operator-kind sentence) :either) t)
+        ((eq (clyc-el-operator-kind sentence) :sentence)
+         (and (clyc-el-syntax-ok? sentence)
+              (null (ignore-errors (why-not-wff-assert sentence (or mt *mt*))))
+              t))
+        (t nil)))
+
+(defun hl-closed-denotational-term-p (object)
+  (and (fort-p object) t))
+
+(defun hl-non-atomic-term-p (object)
+  (and (nart-p object) t))
+
+(defun hl-indexed-term-p (object)
+  (and (or (fort-p object) (assertion-p object)) t))
+
+(defun hl-expression-p (object)
+  (and (or (fort-p object) (assertion-p object) (stringp object) (numberp object)) t))
+
+(defun cyc-relation-expression? (object)
+  "[Cyc] Whether OBJECT is a relation applied to arguments, as a formula or a NART."
+  (or (nart-p object)
+      (and (consp object)
+           (null (cdr (last object)))
+           (let ((operator (car object)))
+             (or (el-var? operator)
+                 (and (fort-p operator) (ignore-errors (relation? operator)))))
+           t)))
+
+(defun term-set? (object)
+  "[Cyc] Whether OBJECT is a non-empty list of terms, none of them a sentence."
+  (and (consp object)
+       (null (cdr (last object)))
+       (every (lambda (element)
+                (or (and (atom element) element)
+                    (el-non-atomic-term? element)))
+              object)
+       t))
+
+(defun cyc-el-var-list? (object)
+  "[Cyc] Whether OBJECT is a list of EL variables, the empty list included."
+  (and (listp object)
+       (null (cdr (last object)))
+       (every #'el-var? object)
+       t))
+
+(defun cycl-reformulator-directive? (object)
+  (let ((sentence (if (assertion-p object) (ignore-errors (assertion-el-formula object)) object))
+        (collection (find-constant "ReformulatorDirectivePredicate")))
+    (and collection (consp sentence) (fort-p (first sentence))
+         (ignore-errors (isa? (first sentence) collection #$EverythingPSC))
+         t)))
+
+(defun cycl-simplifier-directive? (object)
+  (let ((sentence (if (assertion-p object) (ignore-errors (assertion-el-formula object)) object))
+        (collection (find-constant "SimplifierDirectivePredicate")))
+    (and collection (consp sentence) (fort-p (first sentence))
+         (ignore-errors (isa? (first sentence) collection #$EverythingPSC))
+         t)))
+
+(defun el-find-nart (formula)
+  "[Cyc] The NART whose formula is the EL formula FORMULA, or NIL."
+  (and (consp formula) (ignore-errors (find-nart formula))))
