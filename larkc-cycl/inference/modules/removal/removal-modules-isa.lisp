@@ -187,7 +187,38 @@ and permission notice:
                  (formula (make-binary-formula predicate object unified-arg2)))
             (removal-add-node (make-hl-support :isa formula)
                               v-bindings
-                              unify-justification))))))
+                              unify-justification)))))
+    ;; [Clyc] NEW. A stored (#$isa OBJECT NAUT) whose function term has no
+    ;; NART is not in the SBHL graph, so ALL-ISA leaves it out; the server
+    ;; lists it: (#$isa #$Afghani-Afghanistan ?X) gives
+    ;; (#$UnitOfMoneyOfGeopoliticalEntityFn #$Afghanistan) (answers test
+    ;; sampand). The closed question is false on both systems, because
+    ;; asking it reifies the term.
+    (when (indexed-term-p object)
+      (dolist (assertion (ignore-errors (gather-gaf-arg-index object 1 #$isa)))
+        (let ((collection (gaf-arg2 assertion)))
+          (when (and (consp collection)
+                     (eq :true (assertion-truth assertion))
+                     (not (member collection collections :test #'equal)))
+            (multiple-value-bind (v-bindings unify-justification)
+                (term-unify arg2 collection t t)
+              (when v-bindings
+                (removal-add-node assertion v-bindings unify-justification)))
+            ;; When the term does have a NART (the assertion was stored
+            ;; before it), the server also gives what lies above the NART:
+            ;; (#$isa #$DollarsPerUnit ?X) includes #$UnitOfMoney.
+            (let ((nart (find-nart collection)))
+              (when nart
+                (dolist (genl (ignore-errors (all-genls nart)))
+                  (unless (or (eq genl nart) (member genl collections :test #'equal))
+                    (push genl collections)
+                    (multiple-value-bind (v-bindings unify-justification)
+                        (term-unify arg2 genl t t)
+                      (when v-bindings
+                        (removal-add-node
+                         (make-hl-support :isa (make-binary-formula predicate object genl))
+                         v-bindings
+                         (cons assertion unify-justification)))))))))))))
   nil)
 
 (defun removal-all-instances-cost (asent &optional sense)

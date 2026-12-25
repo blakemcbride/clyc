@@ -153,6 +153,8 @@ and permission notice:
 for this module to enumerate.")
 
 (defvar *tva-closure-follows-inverses?* t)
+(defvar *tva-unify?* nil
+  "T while REMOVAL-TVA-UNIFY-ITERATOR answers an open literal.")
 
 (defun tva-specs (pred)
   "A list of (ARGNUM TRANSITIVE-PREDICATE DIRECTION) for PRED. DIRECTION is :UP
@@ -199,8 +201,16 @@ predicate TRANS, without NODE; or :TOO-MANY."
                             (all-genl-predicates node)
                             (all-spec-predicates node)))
                        ((eq direction :up)
-                        (union (all-genl-predicates node)
-                               (ignore-errors (all-genl-inverses node))))
+                        ;; Upward the server follows #$genlInverse for a
+                        ;; closed question only: (#$strictlyFunctionalInArgs
+                        ;; #$blockSubsumesInstruction ?Y) gives nothing,
+                        ;; though the predicate's genl-inverse has a 2, and
+                        ;; the closed question with 2 is true by :tva
+                        ;; (answers test sampand2).
+                        (if *tva-unify?*
+                            (all-genl-predicates node)
+                            (union (all-genl-predicates node)
+                                   (ignore-errors (all-genl-inverses node)))))
                        (t
                         (union (all-spec-predicates node)
                                (ignore-errors (all-spec-inverses node))))))
@@ -395,7 +405,8 @@ work of :REMOVAL-TVA-UNIFY-CLOSURE, which an inference does not use unless its
 transitive closure mode asks for it, and whose code was stripped."
   (let* ((args (atomic-sentence-args asent))
          (results (make-hash-table :test #'equal))
-         (ordered nil))
+         (ordered nil)
+         (*tva-unify?* t))
     (loop for (case-asent specs) in (tva-cases asent)
           do (multiple-value-bind (assertions allowed) (tva-candidate-assertions case-asent specs)
                (dolist (assertion assertions)
@@ -404,8 +415,12 @@ transitive closure mode asks for it, and whose code was stripped."
                                      for value in asserted
                                      for values in allowed
                                      collect (if values arg value))))
-                   ;; the assertion itself is the lookup module's answer
-                   (unless (equal tuple asserted)
+                   ;; the assertion itself is the lookup module's answer,
+                   ;; unless its direction is :code, which lookup passes
+                   ;; over: the server gives (#$resultIsa #$DBEntryFn #$Thing),
+                   ;; a :code fact, with a :tva support (answers test sampand).
+                   (unless (and (equal tuple asserted)
+                                (not (eq :code (assertion-direction assertion))))
                      (let ((v-bindings (term-unify args tuple t t)))
                        (when (and v-bindings (not (gethash v-bindings results)))
                          (setf (gethash v-bindings results) t)
@@ -427,7 +442,9 @@ predicate, as the original's docstring says."
   (declare (ignore sense))
   (and (consp asent)
        (fully-bound-p asent)
-       (ignore-errors (asserted-gafs-matching asent))
+       ;; (a :code assertion is not found by lookup)
+       (some (lambda (assertion) (not (eq :code (assertion-direction assertion))))
+             (ignore-errors (asserted-gafs-matching asent)))
        t))
 
 (defun removal-tva-check-expand (asent &optional sense)
@@ -435,7 +452,8 @@ predicate, as the original's docstring says."
   (loop for (case-asent specs) in (tva-cases asent)
         do (let ((assertion (first (tva-candidate-assertions case-asent specs))))
              (when (and assertion
-                        (not (equal (gaf-formula assertion) asent)))
+                        (or (not (equal (gaf-formula assertion) asent))
+                            (eq :code (assertion-direction assertion))))
                (removal-add-node (make-hl-support :tva asent) nil (list assertion))
                (return))))
   nil)

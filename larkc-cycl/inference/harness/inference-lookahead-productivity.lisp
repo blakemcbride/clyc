@@ -59,11 +59,25 @@ and permission notice:
     ;; taken as the focal literal of a join, and the strategy commits to that
     ;; order and returns no answers. The OpenCyc 4.0 server does exactly that:
     ;; (#$and (#$isa ?X #$Planet) (#$comment ?X ?C)) gives it nothing.
-    (dolist (tactic (problem-tactics problem))
-      (when (and (generalized-removal-tactic-p tactic)
-                 (tactic-possible? tactic)
-                 (not (member tactic tactics)))
-        (push tactic tactics)))
+    ;; Not for a split tactic (*clyc-count-costly-tactics-in-lookahead?*
+    ;; NIL): its literals share no variable, so there is no order to choose,
+    ;; and one costly tactic on a literal must not put the whole split over
+    ;; the productivity limit when the literal's other tactics answer it.
+    ;; Nor when a tactic the strategy will run already expects answers: the
+    ;; literal is then costed by that tactic. (#$coExtensional ?X ?Y) has
+    ;; lookups of 300 and 600 and a :removal-reflexive-map of 18 million;
+    ;; counting the last put the literal over the limit, and its join with
+    ;; (#$isa ?X #$KEClarifyingCollectionType) returned nothing.
+    (when (and *clyc-count-costly-tactics-in-lookahead?*
+               (notany (lambda (tactic)
+                         (and (generalized-removal-tactic-p tactic)
+                              (productivity-> (tactic-original-productivity tactic) 0)))
+                       tactics))
+      (dolist (tactic (problem-tactics problem))
+        (when (and (generalized-removal-tactic-p tactic)
+                   (tactic-possible? tactic)
+                   (not (member tactic tactics)))
+          (push tactic tactics))))
     (dolist (tactic tactics)
       (multiple-value-bind (max-lookahead-productivity max-lookahead-justification)
           (tactic-max-removal-productivity tactic strategic-context)

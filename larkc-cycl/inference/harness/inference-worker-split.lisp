@@ -150,8 +150,18 @@ that they could be irrelevant."
       (set-tactic-strategic-productivity tactic strategy strategic-productivity)))
   tactic)
 
+(defvar *clyc-count-costly-tactics-in-lookahead?* t
+  "[Clyc] NEW. Whether PROBLEM-MAX-REMOVAL-PRODUCTIVITY also counts the removal
+tactics the strategy would not run. NIL while a split tactic is costed.")
+
 (defun compute-split-tactic-productivity (supported-problem supporting-problem strategy)
-  (memoized-problem-max-removal-productivity supporting-problem strategy))
+  ;; [Clyc] was (memoized-problem-max-removal-productivity ...). Not memoized
+  ;; and without the tactics the strategy would not run: see
+  ;; *clyc-count-costly-tactics-in-lookahead?*. A fully open literal with a
+  ;; costly tactic (#$coExtensional through :removal-reflexive-map), beside
+  ;; a closed literal, lost all its answers (answers test sampand).
+  (let ((*clyc-count-costly-tactics-in-lookahead?* nil))
+    (problem-max-removal-productivity supporting-problem strategy)))
 
 (deflexical *split-tactic-default-preference-level* :preferred
   "[Cyc] The default preference level used for split tactics.
