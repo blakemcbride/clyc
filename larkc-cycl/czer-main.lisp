@@ -1048,12 +1048,25 @@ Also finds the nart version of a non-atomic mt before returning it, if one exist
 (defun czer-create-narts-p ()
   t)
 
+;; [Clyc] A NART made while a question is canonicalized gets its forward
+;; inference at once, as one made by an assert does. On the server, asking
+;; (P a (F a)) with (#$functionCorrespondingPredicate-Canonical F P 2) reifies
+;; (F a), the KB's forward rule on #$termOfUnit concludes (P a (F a)), and the
+;; answer is yes (funscen). Without this the new #$termOfUnit assertion waited
+;; for nothing.
+(defun clyc-czer-create-nart (function)
+  (if *within-fi-operation?*
+      (find-or-create-nart function)
+      (let ((*forward-inference-environment* (get-forward-inference-environment)))
+        (prog1 (find-or-create-nart function)
+          (ignore-errors (perform-forward-inference))))))
+
 (defun reify-functions-in (clauses functions)
   (dolist (function (sort (copy-list functions) #'> :key #'tree-count-atoms))
     (when (no-free-variables? function)
       (let ((nart (or (find-nart function)
                       (and (czer-create-narts-p)
-                           (find-or-create-nart function)))))
+                           (clyc-czer-create-nart function)))))
         (when (nart-p nart)
           (setf clauses (subst nart function clauses :test #'equal))))))
   clauses)
@@ -1942,9 +1955,13 @@ Also finds the nart version of a non-atomic mt before returning it, if one exist
 (defun psc-query-p (&optional (mt *mt*))
   "[Cyc] Return T if this is a PSC (problem-solving context) query."
   (and (within-query?)
-       ;; missing-larkc 32154: psc-mt-p or within-psc-p check;
-       ;; determines if the current context is a problem-solving context
-       (missing-larkc 32154)))
+       ;; [Clyc] RECONSTRUCTED (stripped 32154, a psc-mt-p or within-psc-p
+       ;; check): whether MT is a problem-solving context such as
+       ;; #$EverythingPSC or #$InferencePSC.
+       (let ((mt (or mt *mt*)))
+         (and (fort-p mt)
+              (ignore-errors (isa? mt #$ProblemSolvingCntxt #$UniversalVocabularyMt))
+              t))))
 
 ;; (defun canonicalizer-problem-p (sentence) ...) -- active declareFunction, no body
 ;; (defun tl-canonicalizer-problem-p (sentence) ...) -- active declareFunction, no body

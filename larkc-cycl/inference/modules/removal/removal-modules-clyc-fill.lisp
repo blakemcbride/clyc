@@ -856,3 +856,66 @@ disjoint with the type the predicate requires at its place"
            :expand 'removal-not-admitted-neg-expand
            :documentation "(#$not (<predicate> . <fully bound>)) when the sentence is not admitted"
            :example "(#$not (#$genls #$PlanetMars #$Dog))"))))
+
+;;; [Clyc] NEW: a closed question about a term that an #$equals fact in view
+;;; makes equal to another is answered from what is known of the other. On
+;;; the 4.0 server, after (P a b) and (#$equals d b), (P a d) is true, and so
+;;; is (P a (F c)) after (#$equals (F c) b); an open (P a ?X) still gives b
+;;; alone (probe of 2026-12-25, funscen). The server's own module for this is
+;;; not in LarKC.
+
+(defparameter *clyc-within-equality-check?* nil
+  "Bound while a sentence with an equal term put in is asked, so that the
+asking does not start the same search again.")
+
+(defun clyc-equality-check-variants (asent)
+  "ASENT with one or more arguments replaced by terms asserted equal to them
+(at most 64 sentences, ASENT itself not among them)."
+  (let ((choices (mapcar (lambda (arg)
+                           (cons arg (and (or (fort-p arg) (consp arg))
+                                          (ignore-errors (asserted-equal-terms arg)))))
+                         (formula-args asent :ignore))))
+    (when (some #'cdr choices)
+      (let ((variants (list nil)))
+        (dolist (choice (reverse choices))
+          (setf variants (loop for tail in variants
+                               append (loop for term in choice collect (cons term tail))))
+          (when (> (length variants) 64)
+            (setf variants (subseq variants 0 64))))
+        (remove asent (mapcar (lambda (args) (cons (formula-arg0 asent) args)) variants)
+                :test #'equal)))))
+
+(defun removal-clyc-equality-check-required (asent &optional sense)
+  (declare (ignore sense))
+  (and (not *clyc-within-equality-check?*)
+       (fully-bound-p asent)
+       (let ((predicate (atomic-sentence-predicate asent)))
+         (and (fort-p predicate)
+              (not (member predicate (list #$equals #$different #$isa #$genls #$termOfUnit
+                                           #$unknownSentence #$knownSentence)))))
+       (some (lambda (arg)
+               (and (or (fort-p arg) (consp arg))
+                    (ignore-errors (asserted-equal-terms-direct arg))))
+             (formula-args asent :ignore))
+       t))
+
+(defun removal-clyc-equality-check-expand (asent &optional sense)
+  (declare (ignore sense))
+  (let ((*clyc-within-equality-check?* t))
+    (dolist (variant (clyc-equality-check-variants asent))
+      (when (ignore-errors (removal-recursive-ask variant *mt*))
+        (removal-add-node (make-hl-support :opaque asent))
+        (return))))
+  nil)
+
+(toplevel
+  (inference-removal-module :removal-clyc-equality-check-pos
+    (list :sense :pos
+          :arity nil
+          :required-pattern (cons :fort :fully-bound)
+          :required 'removal-clyc-equality-check-required
+          :cost-expression '*clyc-core-module-cost*
+          :expand 'removal-clyc-equality-check-expand
+          :documentation "(<predicate> . <closed arguments>) where an argument is asserted #$equals
+to another term: true when the sentence with the other term is"
+          :example "(#$bordersOn <a term asserted equal to #$France> #$Germany)")))
