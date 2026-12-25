@@ -1598,7 +1598,17 @@ correspond to an evaluatable function"
 
 ;; The parts of a date written with the calendar functions.
 (defun clyc-date-part (date functor)
-  "The first argument of the FUNCTOR term in the nested date term DATE."
+  "The first argument of the FUNCTOR term in the nested date term DATE. For
+#$Now the year or the hour of the clock (the server gives the current year
+for (#$yearOfDate ?Y #$Now))."
+  (when (eq date #$Now)
+    (multiple-value-bind (second minute hour day month year) (get-decoded-time)
+      (declare (ignore second minute month))
+      (return-from clyc-date-part
+        (cond ((eq functor #$YearFn) year)
+              ((eq functor #$DayFn) day)
+              ((eq functor #$HourFn) hour)
+              (t nil)))))
   (let ((date (if (nart-p date) (nart-el-formula date) date)))
     (loop while (consp date)
           do (when (eq (car date) functor)
@@ -1624,89 +1634,116 @@ correspond to an evaluatable function"
                     "(#$hourNumberOfDate ?H (#$HourFn 7 (#$DayFn 4 (#$MonthFn #$March (#$YearFn 2012)))))"))
 
 ;; (#$regexStringMatch REGEX STRING): REGEX matches somewhere in STRING. A
-;; small matcher: literal characters, the dot, classes in brackets, the two
-;; anchors, a backslash before a character, and the repeats * + ? after one
-;; of those. A pattern with a group or an alternative gets no answer.
+;; small backtracking matcher: literal characters, the dot, classes in
+;; brackets, \d \w \s, the two anchors, groups, alternatives, and the
+;; repeats * + ? after a character, class or group.
 (defun clyc-regex-parse (pattern)
-  "A list of (KIND DATA REPEAT) items, or :UNSUPPORTED."
-  (let ((items nil) (i 0) (n (length pattern)))
-    (loop while (< i n)
-          do (let ((ch (char pattern i)) (item nil))
-               (cond ((member ch '(#\( #\) #\| #\{ #\}))
-                      (return-from clyc-regex-parse :unsupported))
-                     ((and (char= ch #\^) (= i 0)) (setf item (list :start nil)))
-                     ((and (char= ch #\$) (= i (1- n))) (setf item (list :end nil)))
-                     ((char= ch #\.) (setf item (list :any nil)))
-                     ((char= ch #\\)
-                      (when (= (1+ i) n) (return-from clyc-regex-parse :unsupported))
-                      (incf i)
-                      (let ((next (char pattern i)))
-                        (setf item (case next
-                                     (#\d (list :class (list nil (cons #\0 #\9))))
-                                     (#\w (list :class (list nil (cons #\a #\z) (cons #\A #\Z)
-                                                             (cons #\0 #\9) (cons #\_ #\_))))
-                                     (#\s (list :class (list nil (cons #\Space #\Space)
-                                                             (cons #\Tab #\Tab))))
-                                     (t (list :char next))))))
-                     ((char= ch #\[)
-                      (let* ((close (position #\] pattern :start (+ i 2)))
-                             (body (and close (subseq pattern (1+ i) close)))
-                             (negated? (and body (plusp (length body)) (char= (char body 0) #\^)))
-                             (ranges nil))
-                        (unless close (return-from clyc-regex-parse :unsupported))
-                        (when negated? (setf body (subseq body 1)))
-                        (loop with j = 0
-                              while (< j (length body))
-                              do (if (and (< (+ j 2) (length body)) (char= (char body (1+ j)) #\-))
-                                     (progn (push (cons (char body j) (char body (+ j 2))) ranges)
-                                            (incf j 3))
-                                     (progn (push (cons (char body j) (char body j)) ranges)
-                                            (incf j))))
-                        (setf item (list :class (cons negated? ranges)))
-                        (setf i close)))
-                     (t (setf item (list :char ch))))
-               (incf i)
-               (when (and (< i n) (member (char pattern i) '(#\* #\+ #\?))
-                          (not (member (first item) '(:start :end))))
-                 (setf item (append item (list (char pattern i))))
-                 (incf i))
-               (push item items)))
-    (nreverse items)))
+  "The syntax tree of PATTERN: (:alt SEQ ...), a SEQ being a list of
+(ATOM REPEAT) with ATOM one of (:char C), (:any), (:class NEGATED? . RANGES),
+(:start), (:end), (:group ALT). NIL when PATTERN is not understood."
+  (let ((i 0) (n (length pattern)))
+    (labels ((peek () (and (< i n) (char pattern i)))
+             (fail () (return-from clyc-regex-parse nil))
+             (parse-alt ()
+               (let ((seqs (list (parse-seq))))
+                 (loop while (eql (peek) #\|)
+                       do (incf i) (push (parse-seq) seqs))
+                 (cons :alt (nreverse seqs))))
+             (parse-seq ()
+               (let ((items nil))
+                 (loop for ch = (peek)
+                       while (and ch (not (member ch '(#\| #\)))))
+                       do (let ((atom (parse-atom)) (repeat nil))
+                            (when (and (member (peek) '(#\* #\+ #\?))
+                                       (not (member (first atom) '(:start :end))))
+                              (setf repeat (peek))
+                              (incf i))
+                            (push (list atom repeat) items)))
+                 (nreverse items)))
+             (parse-atom ()
+               (let ((ch (peek)))
+                 (incf i)
+                 (case ch
+                   (#\( (let ((inner (parse-alt)))
+                          (unless (eql (peek) #\)) (fail))
+                          (incf i)
+                          (list :group inner)))
+                   (#\^ (list :start))
+                   (#\$ (list :end))
+                   (#\. (list :any))
+                   ((#\{ #\}) (fail))
+                   (#\\ (let ((next (peek)))
+                          (unless next (fail))
+                          (incf i)
+                          (case next
+                            (#\d (list :class nil (cons #\0 #\9)))
+                            (#\w (list :class nil (cons #\a #\z) (cons #\A #\Z)
+                                       (cons #\0 #\9) (cons #\_ #\_)))
+                            (#\s (list :class nil (cons #\Space #\Space) (cons #\Tab #\Tab)))
+                            (t (list :char next)))))
+                   (#\[ (let* ((close (position #\] pattern :start (min n (1+ i))))
+                               (body (and close (subseq pattern i close)))
+                               (negated? (and body (plusp (length body)) (char= (char body 0) #\^)))
+                               (ranges nil))
+                          (unless close (fail))
+                          (when negated? (setf body (subseq body 1)))
+                          (loop with j = 0
+                                while (< j (length body))
+                                do (if (and (< (+ j 2) (length body)) (char= (char body (1+ j)) #\-))
+                                       (progn (push (cons (char body j) (char body (+ j 2))) ranges)
+                                              (incf j 3))
+                                       (progn (push (cons (char body j) (char body j)) ranges)
+                                              (incf j))))
+                          (setf i (1+ close))
+                          (list* :class negated? ranges)))
+                   (t (list :char ch))))))
+      (let ((tree (parse-alt)))
+        (if (< i n) nil tree)))))
 
-(defun clyc-regex-item-matches? (item ch)
-  (ecase (first item)
-    (:any t)
-    (:char (char= ch (second item)))
-    (:class (let ((in? (some (lambda (range) (char<= (car range) ch (cdr range)))
-                             (rest (second item)))))
-              (if (first (second item)) (not in?) in?)))))
-
-(defun clyc-regex-match-here (items string pos)
-  (cond ((null items) t)
-        ((eq (first (first items)) :start)
-         (and (= pos 0) (clyc-regex-match-here (rest items) string pos)))
-        ((eq (first (first items)) :end)
-         (and (= pos (length string)) (clyc-regex-match-here (rest items) string pos)))
-        (t (let* ((item (first items))
-                  (repeat (third item))
-                  (matches? (and (< pos (length string))
-                                 (clyc-regex-item-matches? item (char string pos)))))
-             (case repeat
-               ((nil) (and matches? (clyc-regex-match-here (rest items) string (1+ pos))))
-               (#\? (or (and matches? (clyc-regex-match-here (rest items) string (1+ pos)))
-                        (clyc-regex-match-here (rest items) string pos)))
-               (t (let ((end pos))
-                    (loop while (and (< end (length string))
-                                     (clyc-regex-item-matches? item (char string end)))
-                          do (incf end))
-                    (loop for stop from end downto (if (char= repeat #\+) (1+ pos) pos)
-                          thereis (clyc-regex-match-here (rest items) string stop)))))))))
+(defun clyc-regex-match (tree string pos k)
+  "Call K with the position after each way TREE matches STRING from POS,
+until K returns true."
+  (labels ((match-alt (alt pos k)
+             (some (lambda (seq) (match-seq seq pos k)) (rest alt)))
+           (match-seq (items pos k)
+             (if (null items)
+                 (funcall k pos)
+                 (destructuring-bind (atom repeat) (first items)
+                   (let ((rest-k (lambda (p) (match-seq (rest items) p k))))
+                     (case repeat
+                       ((nil) (match-atom atom pos rest-k))
+                       (#\? (or (match-atom atom pos rest-k) (funcall rest-k pos)))
+                       (#\* (match-star atom pos rest-k))
+                       (#\+ (match-atom atom pos (lambda (p) (match-star atom p rest-k)))))))))
+           (match-star (atom pos k)
+             (or (match-atom atom pos (lambda (p) (and (> p pos) (match-star atom p k))))
+                 (funcall k pos)))
+           (match-atom (atom pos k)
+             (ecase (first atom)
+               (:start (and (= pos 0) (funcall k pos)))
+               (:end (and (= pos (length string)) (funcall k pos)))
+               (:group (match-alt (second atom) pos k))
+               ((:char :any :class)
+                (and (< pos (length string))
+                     (let ((ch (char string pos)))
+                       (ecase (first atom)
+                         (:any t)
+                         (:char (char= ch (second atom)))
+                         (:class (let ((in? (some (lambda (range) (char<= (car range) ch (cdr range)))
+                                                  (cddr atom))))
+                                   (if (second atom) (not in?) in?)))))
+                     (funcall k (1+ pos)))))))
+    (match-alt tree pos k)))
 
 (defun clyc-regex-search (pattern string)
-  (let ((items (clyc-regex-parse pattern)))
-    (and (listp items)
-         (loop for start from 0 to (length string)
-               thereis (clyc-regex-match-here items string start)))))
+  "The start and end of the first place PATTERN matches in STRING, or NIL."
+  (let ((tree (clyc-regex-parse pattern)))
+    (when tree
+      (loop for start from 0 to (length string)
+            do (let ((end nil))
+                 (when (clyc-regex-match tree string start
+                                         (lambda (p) (setf end p) t))
+                   (return (values start end))))))))
 
 (define-tuple-removal-module :removal-regex-string-match #$regexStringMatch
   (:fully-bound :fully-bound)
@@ -1718,16 +1755,117 @@ correspond to an evaluatable function"
          (clyc-regex-search regex string)
          (list (list regex string)))))
 
+;; (#$regexSubstringMatch REGEX STRING START END): the first match, END being
+;; the place of its last character.
+(define-tuple-removal-module :removal-regex-substring-match #$regexSubstringMatch
+  (:fully-bound :fully-bound :anything :anything)
+  "(#$regexSubstringMatch <regular expression> <string> <integer> <integer>)"
+  "(#$regexSubstringMatch \"b.\" \"abcd\" ?START ?END)"
+  (asent)
+  (destructuring-bind (regex string &rest ignore) (formula-args asent)
+    (declare (ignore ignore))
+    (when (and (stringp regex) (stringp string))
+      (multiple-value-bind (start end) (clyc-regex-search regex string)
+        (and start (> end start)
+             (list (list regex string start (1- end))))))))
+
 ;; (#$assertionSentence ASSERTION SENTENCE)
 (define-tuple-removal-module :removal-assertion-sentence #$assertionSentence
-  (:anything :fully-bound)
+  (:anything '(:fort . :anything))
   "(#$assertionSentence <assertion> <sentence>)"
   "(#$assertionSentence ?A (#$isa #$Dog #$BiologicalSpecies))"
   (asent)
   (let ((sentence (formula-arg asent 2)))
     (when (el-formula-p sentence)
-      (mapcar (lambda (assertion) (list assertion sentence))
+      (mapcar (lambda (assertion) (list assertion (gaf-formula assertion)))
               (asserted-gafs-matching sentence)))))
+
+;; The other predicates of an assertion, written as its sentence:
+;; (#$assertionStrength S STRENGTH), (#$assertionID S ID),
+;; (#$assertionJustificationAttribute S ATTRIBUTE). From the server: a fact
+;; with an asserted argument has #$AssertedBelief, one that rests on a
+;; deduction only #$SupportedByMaterialImplication.
+(defun clyc-assertions-of-sentence-arg (arg)
+  (cond ((assertion-p arg) (list arg))
+        ((el-formula-p arg)
+         (remove-if-not (assertion-in-view-test)
+                        (let ((*mt* #$EverythingPSC)
+                              (*relevant-mt-function* #'relevant-mt-is-everything))
+                          (ignore-errors (find-visible-assertions-cycl arg)))))))
+
+(macrolet ((assertion-attribute-module (name predicate example value-form)
+             `(define-tuple-removal-module ,name ,predicate (:fully-bound :anything)
+                ,(format nil "(~a <assertion> <value>)" predicate)
+                ,example
+                (asent)
+                (let ((arg (formula-arg asent 1)))
+                  (remove-duplicates
+                   (loop for assertion in (clyc-assertions-of-sentence-arg arg)
+                         for value = ,value-form
+                         when value collect (list arg value))
+                   :test #'equal)))))
+  (assertion-attribute-module :removal-assertion-strength #$assertionStrength
+    "(#$assertionStrength (#$isa #$Dog #$BiologicalSpecies) ?S)"
+    (if (eq (assertion-strength assertion) :monotonic)
+        #$Monotonic-JustificationStrength
+        #$Default-JustificationStrength))
+  (assertion-attribute-module :removal-assertion-id #$assertionID
+    "(#$assertionID (#$isa #$Dog #$BiologicalSpecies) ?N)"
+    (assertion-id assertion))
+  (assertion-attribute-module :removal-assertion-justification-attribute #$assertionJustificationAttribute
+    "(#$assertionJustificationAttribute (#$isa #$Dog #$BiologicalSpecies) ?X)"
+    (if (asserted-assertion? assertion)
+        #$AssertedBelief
+        #$SupportedByMaterialImplication)))
+
+;; (#$instancesOfDisjointCollections A B): some collection A is an instance
+;; of is disjoint with one B is an instance of.
+(define-tuple-removal-module :removal-instances-of-disjoint-collections #$instancesOfDisjointCollections
+  (:fort :fort)
+  "(#$instancesOfDisjointCollections <term> <term>)"
+  "(#$instancesOfDisjointCollections #$PlanetMars #$Dog)"
+  (asent)
+  (destructuring-bind (a b) (formula-args asent)
+    (let ((isas-a (minimal-collections (asserted-isa a)))
+          (isas-b (minimal-collections (asserted-isa b))))
+      (and (some (lambda (col-a)
+                   (some (lambda (col-b) (ignore-errors (disjoint-with? col-a col-b))) isas-b))
+                 isas-a)
+           (list (list a b))))))
+
+;; A date and a kind of calendar interval. ASSUMPTION from two answers of the
+;; server: (#$temporallySubsumes-InsType (#$YearFn 2012) #$CalendarMonth) and
+;; (#$temporallySubsumedBy-InsType (#$MonthFn #$March (#$YearFn 2012))
+;; #$CalendarYear) are true. Taken to compare the size of the date's own
+;; interval with that of the kind.
+(defun clyc-calendar-rank (type)
+  (position type (list #$CalendarSecond #$CalendarMinute #$CalendarHour #$CalendarDay
+                       #$CalendarMonth #$CalendarYear)))
+
+(defun clyc-date-calendar-rank (date)
+  (let ((date (if (nart-p date) (nart-el-formula date) date)))
+    (and (consp date)
+         (position (car date) (list #$SecondFn #$MinuteFn #$HourFn #$DayFn #$MonthFn #$YearFn)))))
+
+(define-tuple-removal-module :removal-temporally-subsumes-ins-type #$temporallySubsumes-InsType
+  (:fully-bound :fort)
+  "(#$temporallySubsumes-InsType <date> <kind of calendar interval>)"
+  "(#$temporallySubsumes-InsType (#$YearFn 2012) #$CalendarMonth)"
+  (asent)
+  (destructuring-bind (date type) (formula-args asent)
+    (let ((date-rank (clyc-date-calendar-rank date)) (type-rank (clyc-calendar-rank type)))
+      (and date-rank type-rank (> date-rank type-rank)
+           (list (list date type))))))
+
+(define-tuple-removal-module :removal-temporally-subsumed-by-ins-type #$temporallySubsumedBy-InsType
+  (:fully-bound :fort)
+  "(#$temporallySubsumedBy-InsType <date> <kind of calendar interval>)"
+  "(#$temporallySubsumedBy-InsType (#$MonthFn #$March (#$YearFn 2012)) #$CalendarYear)"
+  (asent)
+  (destructuring-bind (date type) (formula-args asent)
+    (let ((date-rank (clyc-date-calendar-rank date)) (type-rank (clyc-calendar-rank type)))
+      (and date-rank type-rank (< date-rank type-rank)
+           (list (list date type))))))
 
 ;; The parts of a microtheory: (#$mtMonad MT MONAD), (#$mtTimeIndex MT TIME),
 ;; (#$mtTimeParameter MT PARAMETER).
@@ -1760,7 +1898,8 @@ correspond to an evaluatable function"
   (let ((mt (formula-arg asent 1)))
     (multiple-value-bind (monad index) (clyc-mt-space-parts mt)
       (declare (ignore monad))
-      (and index (list (list mt index))))))
+      ;; a microtheory with no time of its own holds always
+      (list (list mt (or index #$Always-TimeInterval))))))
 
 (define-tuple-removal-module :removal-mt-time-parameter #$mtTimeParameter (:fully-bound :anything)
   "(#$mtTimeParameter <microtheory> <time parameter>)"
