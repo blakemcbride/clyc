@@ -144,6 +144,9 @@
 - numscen 24 of 24
 - liftscen 29 of 29
 - excscen 14 of 14
+- strscen 28 of 29
+- datescen 28 of 28
+- argscen 18 of 18
 - orgscen 8 of 13
 - paraphrase 29 of 29
 - macros 29 of 29
@@ -161,5 +164,5 @@
 ## Where the work stood on 2026-12-24 (evening)
 
 - Last clean regression: `tools/tests/gen/all43.out` (copy: `all-last-clean.out`), at commit `A closed question keeps trying rules ...; excscen`.
-- Scenario areas not yet tried: strings and names in rules, dates beyond `calscen`, larger API-driven edits (`cyc-add-argument`, `cyc-remove-argument` amid rules).
+- `strscen`, `datescen` and `argscen` were added after the last regression (no source change). Scenario areas not yet tried: lists and sets in rules, `#$relationAllExists` and the other rule macros amid changes, queries with `:return` templates over rule answers.
 - Open, recorded and not chased: the recursive-rule depth table (`planner.md`), the unsteady join through collection-level facts (`zooscen`), a bounded existential in an antecedent (`synscen`), `(route . ?ARGS)` after a kill (`seqscen`).

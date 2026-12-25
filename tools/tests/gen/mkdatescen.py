@@ -63,7 +63,7 @@ RS=['(#$implies (#$and (starts ?T ?S) (ends ?T ?E) (#$evaluate ?D (#$TimeElapsed
 '(#$implies (#$and (starts ?T ?S) (#$evaluate ?N (#$DayNumberInDateFn ?S)) (#$greaterThan ?N 15)) (latemonth ?T))',
 '(#$implies (#$and (due ?T ?D) (#$evaluate ?B (#$DateBeforeFn ?D (#$WeeksDuration 1)))) (warn ?T ?B))',
 '(#$implies (#$and (starts ?T ?S) (#$temporallySubsumes (#$YearFn 2010) ?S)) (in2010 ?T))',
-'(#$implies (#$and (starts ?T ?S) (#$evaluate ?X (#$DateEncodeStringFn "YYYY-MM-DD" ?S))) (label ?T ?X))']
+'(#$implies (#$and (starts ?T ?S) (#$evaluate ?X (#$DateEncodeStringFn "YYYY" ?S))) (label ?T ?X))']
 for i_,r_ in enumerate(RS): step('r%d'%i_,A(r_))
 ALL=['(dur ?T ?D)','(late ?T)','(weekday ?T ?W)','(weekend ?T)','(startyear ?T ?Y)','(startmonth ?T ?M)','(review ?T ?D)','(precedes ?A ?B)','(longtask ?T)','(sameday ?A ?B)','(inmarch ?T)','(span ?T ?I)','(latemonth ?T)','(warn ?T ?B)','(in2010 ?T)','(label ?T ?X)']
 def allq(mt='m',ds=(D1,D2)):
