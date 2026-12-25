@@ -143,6 +143,7 @@
 - edscen 18 of 18
 - numscen 24 of 24
 - liftscen 29 of 29
+- excscen 14 of 14
 - orgscen 8 of 13
 - paraphrase 29 of 29
 - macros 29 of 29
@@ -159,7 +160,6 @@
 
 ## Where the work stood on 2026-12-24 (evening)
 
-- Last clean regression: `tools/tests/gen/all42.out` (copy: `all-last-clean.out`), at commit `ist with the microtheory open ...; liftscen`. Nothing is uncommitted in `clyc/`.
-- Queued, server reference taken (stable over two runs), Clyc not yet run: `excscen` (default rules with `#$exceptFor`/`#$exceptWhen`, asserted negations against rules, monotonic rules, exceptions in a lower microtheory, undoing them, two kills). Next step: `tools/tests/steps-test.sh excscen`, follow each difference down, then add `excscen` to the `for` line of `run-all.sh`, a line here and a row in `clyc/docs/using-clyc.md`.
+- Last clean regression: `tools/tests/gen/all43.out` (copy: `all-last-clean.out`), at commit `A closed question keeps trying rules ...; excscen`.
 - Scenario areas not yet tried: strings and names in rules, dates beyond `calscen`, larger API-driven edits (`cyc-add-argument`, `cyc-remove-argument` amid rules).
 - Open, recorded and not chased: the recursive-rule depth table (`planner.md`), the unsteady join through collection-level facts (`zooscen`), a bounded existential in an antecedent (`synscen`), `(route . ?ARGS)` after a kill (`seqscen`).

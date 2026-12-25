@@ -259,6 +259,12 @@ and permission notice:
 
 (defun strategy-has-enough-proofs-for-problem? (strategy problem)
   (and (tactically-good-problem-p problem)
+       ;; [Clyc] NEW. A problem stays good after its proof is rejected (the
+       ;; rejection of an abnormal proof is lazy and nothing takes the
+       ;; status back), so a closed question whose first proof was by a
+       ;; rule with an exception never tried its other rules. One proof
+       ;; is enough only while one still stands.
+       (problem-has-some-proven-proof? problem)
        (or (strategy-wants-one-answer? strategy)
            (and (strategy-unique-wrt-bindings? strategy)
                 (or (closed-problem-p problem)

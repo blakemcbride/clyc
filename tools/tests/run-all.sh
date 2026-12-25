@@ -21,7 +21,7 @@ printf '%-10s %s\n' inbase2 "$("$T/forms-test.sh" inbase2 | tail -1)"
 printf '%-10s %s\n' inbio "$("$T/forms-test.sh" inbio | tail -1)"
 printf '%-10s %s\n' inbase3 "$("$T/forms-test.sh" inbase3 | tail -1)"
 printf '%-10s %s\n' api6 "$("$T/forms-test.sh" api6 | tail -1)"
-for n in assert nart hooks preds terms forward forward2 chains edit rulekinds skolems directives badasserts transkinds fwdkinds relfam commkinds metafam negfam posfam mtfam fnfam tmsfam rulefam typefam typefam2 typefam3 colfam qfam apifam tvafam strfam killfam sdcfam quotfam kernfam timefam asrtfam metamt namefam storfam argfam setfam eqfam hierfam hookfam exfam ctlfam strenfam contrafam inhfam symfam fwdfam famscen geoscen defscen bigscen taxscen orgscen shopscen calscen viewscen partscen accscen zooscen fwdscen tripscen crsscen synscen seqscen edscen numscen liftscen; do
+for n in assert nart hooks preds terms forward forward2 chains edit rulekinds skolems directives badasserts transkinds fwdkinds relfam commkinds metafam negfam posfam mtfam fnfam tmsfam rulefam typefam typefam2 typefam3 colfam qfam apifam tvafam strfam killfam sdcfam quotfam kernfam timefam asrtfam metamt namefam storfam argfam setfam eqfam hierfam hookfam exfam ctlfam strenfam contrafam inhfam symfam fwdfam famscen geoscen defscen bigscen taxscen orgscen shopscen calscen viewscen partscen accscen zooscen fwdscen tripscen crsscen synscen seqscen edscen numscen liftscen excscen; do
   printf '%-10s %s\n' "$n" "$("$T/steps-test.sh" $n | tail -1)"
 done
 printf '%-10s %s\n' paraphrase "$("$T/../run-forms.sh" "$T/paraphrase-clyc.lisp" 300 300 | grep '^SAME')"
