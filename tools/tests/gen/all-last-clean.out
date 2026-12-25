@@ -1,3 +1,4 @@
+FROZEN image built at commit e30e96b
 basic      SAME 93 of 95
 ruleq      SAME 5 of 6
 forall     SAME 23 of 28
@@ -20,7 +21,7 @@ tvap       SAME 63 of 63
 ternary    SAME 58 of 58
 negs       SAME 146 of 146
 wrules     SAME 89 of 89
-prules     SAME 72 of 78
+prules     SAME 74 of 78
 setfns     SAME 43 of 44
 timepreds  SAME 175 of 175
 timepreds2 SAME 33 of 33
@@ -32,7 +33,7 @@ defns      SAME 35 of 52
 modules    SAME 157 of 160
 lookup     SAME 181 of 181
 rules1     SAME 181 of 181
-rules2     SAME 181 of 181
+rules2     SAME 180 of 181
 joins      SAME 99 of 181
 triples    SAME 111 of 130
 mtrules    SAME 99 of 102
@@ -50,6 +51,7 @@ notgenls   SAME 60 of 60
 notgenlpreds SAME 59 of 60
 notexists  SAME 22 of 24
 nearrev    SAME 19 of 20
+modinc     SAME 35 of 37
 api        SAME 91 of 92
 api2       SAME 140 of 140
 api3       SAME 80 of 80
@@ -58,12 +60,12 @@ api5       SAME 25 of 25
 mts        SAME 176 of 179
 timemt     SAME 28 of 28
 mtunion    SAME 46 of 46
-qprops     SAME 56 of 60
+qprops     SAME 62 of 65
 inbase     SAME 482 of 486
 inbase2    SAME 644 of 651
 inbio      SAME 482 of 486
 inbase3    SAME 181 of 181
-api6       SAME 42 of 53
+api6       SAME 43 of 53
 assert     SAME 21 of 21
 nart       SAME 10 of 10
 hooks      SAME 6 of 6
@@ -80,7 +82,7 @@ badasserts SAME 43 of 46
 transkinds SAME 14 of 14
 fwdkinds   SAME 16 of 16
 relfam     SAME 16 of 19
-commkinds  SAME 11 of 13
+commkinds  SAME 13 of 13
 metafam    SAME 9 of 9
 negfam     SAME 10 of 10
 posfam     SAME 9 of 9
@@ -117,21 +119,23 @@ contrafam  SAME 7 of 7
 inhfam     SAME 7 of 7
 symfam     SAME 7 of 7
 fwdfam     SAME 7 of 7
+rwfam      SAME 13 of 13
+fwdnegfam  SAME 15 of 15
 famscen    SAME 9 of 9
 geoscen    SAME 7 of 8
 defscen    SAME 8 of 8
-bigscen    SAME 9 of 10
+bigscen    SAME 10 of 10
 taxscen    SAME 16 of 16
-orgscen    SAME 8 of 13
+orgscen    SAME 11 of 13
 shopscen   SAME 13 of 13
 calscen    SAME 11 of 11
 viewscen   SAME 13 of 13
 partscen   SAME 10 of 10
 accscen    SAME 10 of 11
-zooscen    SAME 8 of 11
+zooscen    SAME 9 of 11
 fwdscen    SAME 11 of 11
 tripscen   SAME 8 of 10
-crsscen    SAME 8 of 10
+crsscen    SAME 9 of 10
 synscen    SAME 40 of 41
 seqscen    SAME 23 of 24
 edscen     SAME 18 of 18
@@ -143,17 +147,18 @@ datescen   SAME 28 of 28
 argscen    SAME 18 of 18
 listscen   SAME 28 of 28
 macscen    SAME 23 of 24
-retscen    SAME 44 of 48
+retscen    SAME 48 of 48
 aggscen    SAME 39 of 39
 colscen    SAME 31 of 31
 hypscen    SAME 39 of 47
 eqscen     SAME 33 of 39
 typscen    SAME 13 of 16
-funscen    SAME 24 of 35
+funscen    SAME 28 of 35
 unitscen   SAME 20 of 20
 timescen   SAME 20 of 23
 negscen    SAME 22 of 22
-propscen   SAME 26 of 34
+propscen   SAME 27 of 34
+abdscen    SAME 32 of 41
 paraphrase SAME 29 of 29
 macros     SAME 29 of 29
 browser    28 of 28 checks ok
@@ -166,7 +171,8 @@ CONCLUSIONS 497 drawn-again 497
 == refind
 REFIND tried 19483 (gafs 19471 rules 12) found 19476 missed-gafs 7 missed-rules 0 errors 0
 == rules-sweep
-RULES in-kb 917 tried 188 no-case 107 open-consequent 1 proved 68 not-proved 12 errors 0
+RULES in-kb 917 tried 188 no-case 105 open-consequent 1 proved 68 not-proved 12 errors 2
+ERR 2 This call was replaced for LarKC purposes. Originally a method was called. Refer to number 5414
 == clone
 CLONE terms 63 facts 809 accepted 809 rejected 0 errors 0 kill-failed 0 left-behind 0
 DERIVED facts 96 also-hold-of-the-copy 86
@@ -190,7 +196,7 @@ LOST ((#$implies (#$and (?PRED . ?ARGS) (#$isa ?INDEP-INS ?INDEP-COL) (#$argN ?D
 LOST ((#$implies (#$and (?PRED . ?ARGS) (#$argGenl ?PRED ?N ?COL) (#$argN ?ARGN ?N (?PRED . ?ARGS))) (#$genls ?ARGN ?COL)) #$BaseKB (#$typeGenls #$CodeDeficiencyFacetingType #$ComputerCodeTypeByDefici
 LOST ((#$implies (#$and (?PRED . ?ARGS) (#$argGenl ?PRED ?N ?COL) (#$argN ?ARGN ?N (?PRED . ?ARGS))) (#$genls ?ARGN ?COL)) #$BaseKB (#$requiredActorSlots #$GradientAcrossBiologicalMembrane #$gradientA
 == module-sweep
-ASKED 3842 ERRKINDS 0
+ASKED 4037 ERRKINDS 0
 == eval-sweep
 ASKED 7938 ANSWERED 536 ERRKINDS 0
 FUNCTIONS 249
@@ -210,7 +216,8 @@ KIND EXISTS-EXACTLY 3
 KIND UNKNOWN-OPEN 1
 KIND AND-THREE 3
 == ruleassert-sweep
-RULEASSERT preds 70 tried 2208 accepted 651 asked 651 answered 580 removed 651 errkinds 0 left-behind 4 constants 0
+ERR This call was replaced for LarKC purposes. Originally a method was called. Refer to number 5414 x2 e.g. (:ASK (#$not (#$rewriteOf ?X ?Y)) :RULE (#$implies (#$argQuotedIsa ?X ?Y ?Z) (#$not (#$rewri
+RULEASSERT preds 70 tried 2208 accepted 651 asked 651 answered 578 removed 651 errkinds 1 left-behind 4 constants 0
   => 1 :EXHAUST-TOTAL (((?W #$JuvenileFn #$Poodle)))
   => 1 :EXHAUST-TOTAL (NIL)
   => 0 :EXHAUST-TOTAL NIL
@@ -225,7 +232,7 @@ JOURNAL replayed 341 failed 0
 JOURNAL replayed constants 188199 narts 48239 assertions 1890130 new 208
 JOURNAL only-in-first 0 only-in-replay 0
 ;;; world started: 188,172 constants, 48,238 NARTs, 1,890,025 assertions
-;;; journal /tmp/clyc-journal.uPKcIw/j.lisp: 171 changes applied
+;;; journal /tmp/clyc-journal.iEehWR/j.lisp: 171 changes applied
 JOURNAL from-world constants 188199 narts 48239 assertions 1890130 new 208
 JOURNAL world: only-in-first 0 only-from-world 0
 exit 0
