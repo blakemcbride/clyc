@@ -164,6 +164,29 @@ returns and that unify with the literal."
           :documentation "(#$not (#$memberOfList <item> (#$TheList ...)))"
           :example "(#$not (#$memberOfList 3 (#$TheList 1 2)))")))
 
+;; [Clyc] NEW. (#$not (#$subsetOf (#$TheSet ...) (#$TheSet ...))) when some
+;; member of the first is not in the second, as the server answers (answers
+;; test sampnegnat).
+(defun removal-not-subset-of-sets-expand (asent &optional sense)
+  (declare (ignore sense))
+  (let ((subset (removal-formula-arg asent 1))
+        (set (removal-formula-arg asent 2)))
+    (when (and (consp subset) (consp set)
+               (eq (first subset) #$TheSet)
+               (eq (first set) #$TheSet)
+               (not (subsetp (rest subset) (rest set) :test #'equal)))
+      (removal-add-node (make-hl-support :opaque (list #$not asent)))))
+  nil)
+
+(toplevel
+  (inference-removal-module :removal-not-subset-of-sets
+    (list :sense :neg :predicate #$subsetOf
+          :required-pattern (list #$subsetOf :fully-bound :fully-bound)
+          :cost-expression '*clyc-core-module-cost*
+          :expand 'removal-not-subset-of-sets-expand
+          :documentation "(#$not (#$subsetOf (#$TheSet ...) (#$TheSet ...)))"
+          :example "(#$not (#$subsetOf (#$TheSet 1 4) (#$TheSet 1 2 3)))")))
+
 ;; [Clyc] The server answers #$subsetOf by its own modules alone: an asserted
 ;; (#$subsetOf A B), #$genls beneath it and (#$subsetOf A A) all get no answer
 ;; there, and the false (#$subsetOf (#$TheSet 1 2 3 4 5 6) (#$TheSet 1 2 3 4 5))

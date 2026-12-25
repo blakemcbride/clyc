@@ -6,15 +6,17 @@
 import re,random,sys
 seed=int(sys.argv[1]) if len(sys.argv)>1 else 3
 name=sys.argv[2] if len(sys.argv)>2 else 'sampneg'
-pat=re.compile(r"^\(ke-assert '\((#\$[A-Za-z0-9_?-]+)((?: (?:#\$[A-Za-z0-9_?-]+|-?\d+(?:\.\d+)?|\"[^\"\\()]{0,40}\"))+)\) (#\$[A-Za-z0-9_-]+) :(?:default|monotonic) :(?:forward|backward)\)$")
+natonly=name.endswith('nat')   # only facts with a function term as an argument
+pat=re.compile(r"^\(ke-assert '\((#\$[A-Za-z0-9_?-]+)((?: (?:#\$[A-Za-z0-9_?-]+|-?\d+(?:\.\d+)?|\"[^\"\\()]{0,40}\"|\(#\$[A-Za-z0-9_?-]+(?: (?:#\$[A-Za-z0-9_?-]+|-?\d+(?:\.\d+)?|\"[^\"\\()]{0,40}\"))+\)))+)\) (#\$[A-Za-z0-9_-]+) :(?:default|monotonic) :(?:forward|backward)\)$")
 skip={'#$comment','#$termOfUnit'}
 by={}
 for line in open('/home/blake/Backup/Cyc/opencyc-4.0-kb.lisp',encoding='latin-1'):
     m=pat.match(line.rstrip('\n'))
     if not m or m.group(1) in skip: continue
+    if natonly != ('(' in m.group(2)): continue
     by.setdefault(m.group(1),[]).append((m.group(2).strip(),m.group(3)))
 r=random.Random(seed)
-argpat=re.compile(r'#\$[A-Za-z0-9_?-]+|-?\d+(?:\.\d+)?|"[^"]*"')
+argpat=re.compile(r'\([^()]*\)|#\$[A-Za-z0-9_?-]+|-?\d+(?:\.\d+)?|"[^"]*"')
 out=[]
 reps=int(sys.argv[3]) if len(sys.argv)>3 else 1
 for p in sorted(by)*reps:

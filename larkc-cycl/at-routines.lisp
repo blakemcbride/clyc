@@ -673,7 +673,14 @@ allow-escape-quote-when-quote-predicate + with-sbhl-resourced-marking-spaces dan
 ;; after (P a b) it refuses (P a c) and affirms (#$not (P a c)) (steps test
 ;; sefneg). #$strictlyFunctionalInArgs and #$functionalInArgs do neither.
 (defun clyc-note-single-entry-format-in-args (reln argnum)
+  ;; Any open format lifts it, one inherited from a genl-pred too: the server
+  ;; does not deny (#$collectionUnion A S) beside a stored (#$collectionUnion
+  ;; B S), where #$covering above it is open in that place (answers test
+  ;; sampnegnat). A #$SingleEntry given by #$argFormat is lifted only by an
+  ;; open format on the predicate itself (see below).
   (when (and (fort-p reln)
+             (not (intersection *at-applicable-arg-types*
+                                (list #$SetTheFormat #$openEntryFormatInArgs)))
              (member argnum (ignore-errors
                              (pred-values-in-any-mt reln #$singleEntryFormatInArgs))))
     (pushnew #$SingleEntry *at-applicable-arg-types*)))

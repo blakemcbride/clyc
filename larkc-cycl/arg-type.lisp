@@ -1105,7 +1105,15 @@ an instance of every applicable arg-type."
 
 (defun single-entry-ok? (literal argnum mt)
   (when *at-check-sef?*
-    (null (sef-violations literal argnum mt))))
+    ;; [Clyc] A function term offered for the place breaks nothing: it may
+    ;; denote what is stored there. After (P d b) the server accepts
+    ;; (P d (#$JuvenileFn #$Dog)) and does not affirm its negation (steps
+    ;; test sefnat); a constant, number or string beside a stored function
+    ;; term is refused.
+    (let ((arg (formula-arg literal argnum)))
+      (or (consp arg)
+          (nart-p arg)
+          (null (sef-violations literal argnum mt))))))
 
 ;; (defun literal-single-entry-ok? (literal argnum mt) ...) -- no body, active declareFunction
 ;; (defun why-not-literal-single-entry-ok? (literal argnum mt &optional v4) ...) -- no body, active declareFunction

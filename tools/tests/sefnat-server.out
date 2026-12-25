@@ -1,0 +1,7 @@
+(:SETUP T T T T T T T T T T T T T T T T T T T T T T T T T T T T T T T T T T T T T T T T T T T T T T T T T T T T T T)
+(:SETUP2 T T T T T T T T)
+(:B2 T T (":Y") NIL NIL T (":Y") NIL NIL T (":Y") NIL NIL T (":Y") NIL NIL T (":Y") NIL NIL)
+(:B1 T T (":Y") NIL NIL T (":Y") NIL NIL T (":Y") NIL NIL T (":Y") NIL NIL T (":Y") NIL NIL)
+(:T2 T T (":Y") NIL NIL T (":Y") NIL NIL T (":Y") NIL NIL T (":Y") NIL NIL T (":Y") NIL NIL T (":Y") NIL NIL)
+(:VAL T T (":Y") NIL T NIL NIL T)
+(:KILL T T T T T T T T T T T T T T T T T T T T T T T)
