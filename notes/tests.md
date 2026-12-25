@@ -151,6 +151,7 @@
 - macscen 23 of 24
 - retscen 44 of 48
 - aggscen 39 of 39
+- colscen 31 of 31
 - orgscen 8 of 13
 - paraphrase 29 of 29
 - macros 29 of 29
@@ -168,5 +169,5 @@
 ## Where the work stood on 2026-12-24 (evening)
 
 - Last clean regression: `tools/tests/gen/all45.out` (copy: `all-last-clean.out`), at commit `710493d` (`Rule depth passes through join links ...; retscen`): the same as `all43.out` plus the six scenarios added since.
-- `strscen`, `datescen`, `argscen`, `aggscen` was added after the last regression (three source changes with it, checked by the quick group and `setfam`, `listscen`, `numscen`). `macscen` asks its count questions at depth 2 again since the runaway was fixed (`planner.md`). Scenario areas tried so far are listed in `planner.md`; pick a new one for the next scenario.
+- `strscen`, `datescen`, `argscen`, `aggscen` and `colscen` were added after the last regression (four source changes with them, checked by the quick group and `setfam`, `listscen`, `numscen`). `macscen` asks its count questions at depth 2 again since the runaway was fixed (`planner.md`). Scenario areas tried so far are listed in `planner.md`; pick a new one for the next scenario.
 - Open, recorded and not chased: the recursive-rule depth table (`planner.md`), the unsteady join through collection-level facts (`zooscen`), a bounded existential in an antecedent (`synscen`), `(route . ?ARGS)` after a kill (`seqscen`).

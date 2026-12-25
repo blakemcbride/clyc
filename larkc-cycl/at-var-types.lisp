@@ -674,12 +674,18 @@ Return tuples of (VAR MT COLLECTIONS) for the isa constraints on VAR."
            ((collection? arg2)
             (push arg2 result))
            ((first-order-naut? arg2)
-            (if (ground? arg2)
-                ;; missing-larkc 6955 likely returns min-isa of the closed NAUT arg2,
-                ;; computing the isa constraints from a ground non-atomic term.
-                (setf result (nconc result (missing-larkc 6955)))
-                ;; missing-larkc 6959 likely returns isa constraints for an open NAUT arg2.
-                (setf result (nconc result (missing-larkc 6959))))))))
+            ;; [Clyc] was (missing-larkc 6955) for a closed function term
+            ;; and (missing-larkc 6959) for an open one, so no rule with
+            ;; (#$isa ?X (F ...)) in it could be asserted when (F ...) is not
+            ;; reified (steps-test.sh colscen). RECONSTRUCTED: the variable
+            ;; is an instance of the collection the term denotes, so of the
+            ;; collections that term is known to be a spec of (from
+            ;; #$resultGenl and #$resultGenlArg); none is known for an open
+            ;; term whose argument in that place is a variable.
+            (setf result
+                  (nconc result
+                         (remove-if-not #'fort-p
+                                        (ignore-errors (naut-direct-genls arg2)))))))))
       ((or (tou-lit? literal)
            (evaluate-lit? literal))
        (let ((arg1 (vt-unskolemize-term (literal-arg1 literal))))
