@@ -117,7 +117,15 @@ the trigonometric functions."
     (dolist (object objects)
       (multiple-value-bind (u low high) (parse-quantity object)
         (cond (first? (setf unit u first? nil))
-              ((not (equal u unit)) (throw-unevaluatable)))
+              ((equal u unit))
+              ;; [Clyc] another unit is converted to the first when the KB
+              ;; connects the two: the server gives (#$HoursDuration 1.5)
+              ;; for two hours less thirty minutes, and nothing for a
+              ;; kilometer plus 500 meters, which OpenCyc does not connect
+              ;; (steps-test.sh unitscen)
+              (t (let ((factor (and u unit (unit-conversion-factor u unit))))
+                   (unless (and factor (plusp factor)) (throw-unevaluatable))
+                   (setf low (* low factor) high (* high factor)))))
         (push low lows)
         (push high highs)))
     (values unit (nreverse lows) (nreverse highs))))
@@ -323,8 +331,10 @@ an evaluatable function."
 (defun sorted-collection-values (collection function)
   "The values, smallest first; they must share a unit."
   (let ((values (collection-values collection function)))
-    (same-unit-quantities values)
-    (sort (copy-list values) #'< :key (lambda (value) (nth-value 1 (parse-quantity value))))))
+    ;; compared in the first one's unit, returned as they were given
+    (multiple-value-bind (unit lows) (same-unit-quantities values)
+      (declare (ignore unit))
+      (mapcar #'car (sort (mapcar #'cons values lows) #'< :key #'cdr)))))
 
 (define-arithmetic-function cyc-maximum (collection function)
   (car (last (sorted-collection-values collection function))))
