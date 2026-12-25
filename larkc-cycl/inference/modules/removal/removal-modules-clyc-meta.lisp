@@ -1550,3 +1550,369 @@ correspond to an evaluatable function"
                                         (not (genl-mt? mt other))))
                                  common))
                          common)))))
+
+;;; ---------------------------------------------------------------------
+;;; [Clyc] NEW (answers-test.sh rmsp). The KB lists the predicates the
+;;; server has a removal module of its own for (the quoted instances of
+;;; #$RemovalModuleSupportedPredicate-Specific). These are fifteen of them
+;;; that LarKC has nothing for, each written from the server's answers.
+
+(defun clyc-el-set-items (object)
+  (and (consp object) (eq (car object) #$TheSet) (cdr object)))
+
+;; (#$nthLargestElement X N SET FN): the element of SET whose value under FN
+;; is the Nth largest.
+(defun clyc-nth-elements (n set function largest?)
+  (let ((items (clyc-el-set-items set)))
+    (when (and items (integerp n) (<= 1 n (length items)))
+      (let ((valued (mapcar (lambda (item)
+                              (cons (if (eq function #$IdentityFn)
+                                        item
+                                        (ignore-errors (cyc-evaluate (list function item))))
+                                    item))
+                            items)))
+        (when (every (lambda (pair) (realp (car pair))) valued)
+          (let* ((sorted (sort valued (if largest? #'> #'<) :key #'car))
+                 (value (car (nth (1- n) sorted))))
+            (mapcar #'cdr (remove value sorted :key #'car :test-not #'=))))))))
+
+(define-tuple-removal-module :removal-nth-largest-element #$nthLargestElement
+  (:anything :fully-bound :fully-bound :fully-bound)
+  "(#$nthLargestElement <thing> <integer> <set> <function>)"
+  "(#$nthLargestElement ?X 2 (#$TheSet 5 3 9) #$IdentityFn)"
+  (asent)
+  (destructuring-bind (item n set function) (formula-args asent)
+    (declare (ignore item))
+    (mapcar (lambda (found) (list found n set function))
+            (clyc-nth-elements n set function t))))
+
+(define-tuple-removal-module :removal-nth-smallest-element #$nthSmallestElement
+  (:anything :fully-bound :fully-bound :fully-bound)
+  "(#$nthSmallestElement <thing> <integer> <set> <function>)"
+  "(#$nthSmallestElement ?X 1 (#$TheSet 5 3 9) #$IdentityFn)"
+  (asent)
+  (destructuring-bind (item n set function) (formula-args asent)
+    (declare (ignore item))
+    (mapcar (lambda (found) (list found n set function))
+            (clyc-nth-elements n set function nil))))
+
+;; The parts of a date written with the calendar functions.
+(defun clyc-date-part (date functor)
+  "The first argument of the FUNCTOR term in the nested date term DATE."
+  (let ((date (if (nart-p date) (nart-el-formula date) date)))
+    (loop while (consp date)
+          do (when (eq (car date) functor)
+               (return (second date)))
+             (setf date (car (last date))))))
+
+(macrolet ((date-part-module (name predicate functor example)
+             `(define-tuple-removal-module ,name ,predicate
+                (:anything :fully-bound)
+                ,(format nil "(~a <part> <date>)" predicate)
+                ,example
+                (asent)
+                (let* ((date (formula-arg asent 2))
+                       (part (clyc-date-part date ,functor)))
+                  (and part (list (list part date)))))))
+  (date-part-module :removal-year-of-date #$yearOfDate #$YearFn
+                    "(#$yearOfDate ?Y (#$MonthFn #$March (#$YearFn 2012)))")
+  (date-part-module :removal-month-of-date #$monthOfDate #$MonthFn
+                    "(#$monthOfDate ?M (#$MonthFn #$March (#$YearFn 2012)))")
+  (date-part-module :removal-day-number-of-date #$dayNumberOfDate #$DayFn
+                    "(#$dayNumberOfDate ?D (#$DayFn 4 (#$MonthFn #$March (#$YearFn 2012))))")
+  (date-part-module :removal-hour-number-of-date #$hourNumberOfDate #$HourFn
+                    "(#$hourNumberOfDate ?H (#$HourFn 7 (#$DayFn 4 (#$MonthFn #$March (#$YearFn 2012)))))"))
+
+;; (#$regexStringMatch REGEX STRING): REGEX matches somewhere in STRING. A
+;; small matcher: literal characters, the dot, classes in brackets, the two
+;; anchors, a backslash before a character, and the repeats * + ? after one
+;; of those. A pattern with a group or an alternative gets no answer.
+(defun clyc-regex-parse (pattern)
+  "A list of (KIND DATA REPEAT) items, or :UNSUPPORTED."
+  (let ((items nil) (i 0) (n (length pattern)))
+    (loop while (< i n)
+          do (let ((ch (char pattern i)) (item nil))
+               (cond ((member ch '(#\( #\) #\| #\{ #\}))
+                      (return-from clyc-regex-parse :unsupported))
+                     ((and (char= ch #\^) (= i 0)) (setf item (list :start nil)))
+                     ((and (char= ch #\$) (= i (1- n))) (setf item (list :end nil)))
+                     ((char= ch #\.) (setf item (list :any nil)))
+                     ((char= ch #\\)
+                      (when (= (1+ i) n) (return-from clyc-regex-parse :unsupported))
+                      (incf i)
+                      (let ((next (char pattern i)))
+                        (setf item (case next
+                                     (#\d (list :class (list nil (cons #\0 #\9))))
+                                     (#\w (list :class (list nil (cons #\a #\z) (cons #\A #\Z)
+                                                             (cons #\0 #\9) (cons #\_ #\_))))
+                                     (#\s (list :class (list nil (cons #\Space #\Space)
+                                                             (cons #\Tab #\Tab))))
+                                     (t (list :char next))))))
+                     ((char= ch #\[)
+                      (let* ((close (position #\] pattern :start (+ i 2)))
+                             (body (and close (subseq pattern (1+ i) close)))
+                             (negated? (and body (plusp (length body)) (char= (char body 0) #\^)))
+                             (ranges nil))
+                        (unless close (return-from clyc-regex-parse :unsupported))
+                        (when negated? (setf body (subseq body 1)))
+                        (loop with j = 0
+                              while (< j (length body))
+                              do (if (and (< (+ j 2) (length body)) (char= (char body (1+ j)) #\-))
+                                     (progn (push (cons (char body j) (char body (+ j 2))) ranges)
+                                            (incf j 3))
+                                     (progn (push (cons (char body j) (char body j)) ranges)
+                                            (incf j))))
+                        (setf item (list :class (cons negated? ranges)))
+                        (setf i close)))
+                     (t (setf item (list :char ch))))
+               (incf i)
+               (when (and (< i n) (member (char pattern i) '(#\* #\+ #\?))
+                          (not (member (first item) '(:start :end))))
+                 (setf item (append item (list (char pattern i))))
+                 (incf i))
+               (push item items)))
+    (nreverse items)))
+
+(defun clyc-regex-item-matches? (item ch)
+  (ecase (first item)
+    (:any t)
+    (:char (char= ch (second item)))
+    (:class (let ((in? (some (lambda (range) (char<= (car range) ch (cdr range)))
+                             (rest (second item)))))
+              (if (first (second item)) (not in?) in?)))))
+
+(defun clyc-regex-match-here (items string pos)
+  (cond ((null items) t)
+        ((eq (first (first items)) :start)
+         (and (= pos 0) (clyc-regex-match-here (rest items) string pos)))
+        ((eq (first (first items)) :end)
+         (and (= pos (length string)) (clyc-regex-match-here (rest items) string pos)))
+        (t (let* ((item (first items))
+                  (repeat (third item))
+                  (matches? (and (< pos (length string))
+                                 (clyc-regex-item-matches? item (char string pos)))))
+             (case repeat
+               ((nil) (and matches? (clyc-regex-match-here (rest items) string (1+ pos))))
+               (#\? (or (and matches? (clyc-regex-match-here (rest items) string (1+ pos)))
+                        (clyc-regex-match-here (rest items) string pos)))
+               (t (let ((end pos))
+                    (loop while (and (< end (length string))
+                                     (clyc-regex-item-matches? item (char string end)))
+                          do (incf end))
+                    (loop for stop from end downto (if (char= repeat #\+) (1+ pos) pos)
+                          thereis (clyc-regex-match-here (rest items) string stop)))))))))
+
+(defun clyc-regex-search (pattern string)
+  (let ((items (clyc-regex-parse pattern)))
+    (and (listp items)
+         (loop for start from 0 to (length string)
+               thereis (clyc-regex-match-here items string start)))))
+
+(define-tuple-removal-module :removal-regex-string-match #$regexStringMatch
+  (:fully-bound :fully-bound)
+  "(#$regexStringMatch <regular expression> <string>)"
+  "(#$regexStringMatch \"a.c\" \"abc\")"
+  (asent)
+  (destructuring-bind (regex string) (formula-args asent)
+    (and (stringp regex) (stringp string)
+         (clyc-regex-search regex string)
+         (list (list regex string)))))
+
+;; (#$assertionSentence ASSERTION SENTENCE)
+(define-tuple-removal-module :removal-assertion-sentence #$assertionSentence
+  (:anything :fully-bound)
+  "(#$assertionSentence <assertion> <sentence>)"
+  "(#$assertionSentence ?A (#$isa #$Dog #$BiologicalSpecies))"
+  (asent)
+  (let ((sentence (formula-arg asent 2)))
+    (when (el-formula-p sentence)
+      (mapcar (lambda (assertion) (list assertion sentence))
+              (asserted-gafs-matching sentence)))))
+
+;; The parts of a microtheory: (#$mtMonad MT MONAD), (#$mtTimeIndex MT TIME),
+;; (#$mtTimeParameter MT PARAMETER).
+(defun clyc-mt-space-parts (mt)
+  "The monad, time index and time parameter of the microtheory term MT."
+  (let ((mt (if (nart-p mt) (nart-el-formula mt) mt)))
+    (if (and (consp mt) (eq (car mt) #$MtSpace))
+        (let ((monad nil) (index nil) (parameter nil))
+          (dolist (part (rest mt))
+            (cond ((and (consp part) (eq (car part) #$MtTimeDimFn))
+                   (setf index (second part)))
+                  ((and (consp part) (eq (car part) #$MtTimeWithGranularityDimFn))
+                   (setf index (second part) parameter (third part)))
+                  ((null monad) (setf monad part))))
+          (values monad index parameter))
+        (values mt nil nil))))
+
+(define-tuple-removal-module :removal-mt-monad #$mtMonad (:fully-bound :anything)
+  "(#$mtMonad <microtheory> <microtheory>)"
+  "(#$mtMonad (#$MtSpace #$BaseKB (#$MtTimeDimFn #$Now)) ?M)"
+  (asent)
+  (let* ((mt (formula-arg asent 1))
+         (monad (clyc-mt-space-parts mt)))
+    (and monad (list (list mt monad)))))
+
+(define-tuple-removal-module :removal-mt-time-index #$mtTimeIndex (:fully-bound :anything)
+  "(#$mtTimeIndex <microtheory> <time interval>)"
+  "(#$mtTimeIndex (#$MtSpace #$BaseKB (#$MtTimeDimFn (#$YearFn 2012))) ?T)"
+  (asent)
+  (let ((mt (formula-arg asent 1)))
+    (multiple-value-bind (monad index) (clyc-mt-space-parts mt)
+      (declare (ignore monad))
+      (and index (list (list mt index))))))
+
+(define-tuple-removal-module :removal-mt-time-parameter #$mtTimeParameter (:fully-bound :anything)
+  "(#$mtTimeParameter <microtheory> <time parameter>)"
+  "(#$mtTimeParameter (#$MtSpace #$BaseKB (#$MtTimeWithGranularityDimFn (#$YearFn 2012) #$CalendarDay)) ?T)"
+  (asent)
+  (let ((mt (formula-arg asent 1)))
+    (multiple-value-bind (monad index parameter) (clyc-mt-space-parts mt)
+      (declare (ignore monad index))
+      (and parameter (list (list mt parameter))))))
+
+;; The nearest collections of a given type.
+(define-tuple-removal-module :removal-nearest-genls-of-type #$nearestGenlsOfType
+  (:fort :fort :anything)
+  "(#$nearestGenlsOfType <collection> <collection type> <collection>)"
+  "(#$nearestGenlsOfType #$Dog #$BiologicalTaxon ?X)"
+  (asent)
+  (destructuring-bind (col type &rest ignore) (formula-args asent)
+    (declare (ignore ignore))
+    (mapcar (lambda (genl) (list col type genl))
+            (minimal-collections
+             (remove-if-not (lambda (genl) (ignore-errors (isa? genl type)))
+                            (remove col (all-genls col)))))))
+
+(define-tuple-removal-module :removal-nearest-isa-of-type #$nearestIsaOfType
+  (:fort :fort :anything)
+  "(#$nearestIsaOfType <term> <collection type> <collection>)"
+  "(#$nearestIsaOfType #$PlanetMars #$Collection ?X)"
+  (asent)
+  (destructuring-bind (term type &rest ignore) (formula-args asent)
+    (declare (ignore ignore))
+    (let ((candidates nil))
+      (dolist (col (asserted-isa term))
+        (dolist (genl (cons col (all-genls col)))
+          (when (ignore-errors (isa? genl type))
+            (pushnew genl candidates))))
+      (mapcar (lambda (col) (list term type col))
+              (minimal-collections candidates)))))
+
+(define-tuple-removal-module :removal-nearest-common-genls-of-set #$nearestCommonGenlsOfSet
+  (:fully-bound :anything)
+  "(#$nearestCommonGenlsOfSet <set of collections> <collection>)"
+  "(#$nearestCommonGenlsOfSet (#$TheSet #$GasGiant #$TerrestrialPlanet) ?X)"
+  (asent)
+  (let* ((set (formula-arg asent 1))
+         (cols (clyc-el-set-items set)))
+    (when (and cols (every #'fort-p cols))
+      (let ((common (adjoin (first cols) (all-genls (first cols)))))
+        (dolist (col (rest cols))
+          (setf common (intersection common (adjoin col (all-genls col)))))
+        (mapcar (lambda (col) (list set col))
+                (minimal-collections common))))))
+
+;; (#$cycLForSubL CYCL SUBL): the CycL term for a SubL object.
+(define-tuple-removal-module :removal-cycl-for-subl #$cycLForSubL (:anything :fully-bound)
+  "(#$cycLForSubL <CycL expression> <SubL expression>)"
+  "(#$cycLForSubL ?X 5)"
+  (asent)
+  (let ((subl (formula-arg asent 2)))
+    (list (list (list #$SubLQuoteFn subl) subl))))
+
+;; (#$assertedArg1BinaryPreds COL PRED): some instance of COL has an asserted
+;; fact of the binary predicate PRED with the instance first.
+;; (#$assertedArg1BinaryPreds-Count COL PRED N): N instances have.
+(defun clyc-asserted-arg1-binary-pred-counts (col)
+  "An alist from predicate to the number of instances of COL with an asserted
+fact of it."
+  (let ((counts nil)
+        (instances (ignore-errors (all-fort-instances col)))
+        (in-view? (assertion-in-view-test)))
+    (when (<= (length instances) 5000)
+      (dolist (instance instances)
+        (let ((seen nil))
+          (dolist (assertion (let ((*mt* #$EverythingPSC)
+                                   (*relevant-mt-function* #'relevant-mt-is-everything))
+                               (ignore-errors (gather-gaf-arg-index instance 1))))
+            (when (and (gaf-assertion? assertion)
+                       (funcall in-view? assertion)
+                       (assertion-has-truth assertion :true)
+                       (asserted-assertion? assertion))
+              (let ((formula (gaf-formula assertion)))
+                (when (and (= 3 (length formula)) (fort-p (first formula)))
+                  (pushnew (first formula) seen)))))
+          (dolist (pred seen)
+            (let ((entry (assoc pred counts)))
+              (if entry (incf (cdr entry)) (push (cons pred 1) counts)))))))
+    counts))
+
+(define-tuple-removal-module :removal-asserted-arg1-binary-preds #$assertedArg1BinaryPreds
+  (:fort :anything)
+  "(#$assertedArg1BinaryPreds <collection> <binary predicate>)"
+  "(#$assertedArg1BinaryPreds #$Planet ?P)"
+  (asent)
+  (let ((col (formula-arg asent 1)))
+    (mapcar (lambda (entry) (list col (car entry)))
+            (clyc-asserted-arg1-binary-pred-counts col))))
+
+(define-tuple-removal-module :removal-asserted-arg1-binary-preds-count #$assertedArg1BinaryPreds-Count
+  (:fort :anything :anything)
+  "(#$assertedArg1BinaryPreds-Count <collection> <binary predicate> <integer>)"
+  "(#$assertedArg1BinaryPreds-Count #$Planet ?P ?N)"
+  (asent)
+  (let ((col (formula-arg asent 1)))
+    (mapcar (lambda (entry) (list col (car entry) (cdr entry)))
+            (clyc-asserted-arg1-binary-pred-counts col))))
+
+;; (#$setOfListWithSameMemberInPos SET N LISTS): a set of those of LISTS
+;; that have the same member in place N.
+(define-tuple-removal-module :removal-set-of-list-with-same-member-in-pos #$setOfListWithSameMemberInPos
+  (:anything :fully-bound :fully-bound)
+  "(#$setOfListWithSameMemberInPos <set> <integer> <set of lists>)"
+  "(#$setOfListWithSameMemberInPos ?S 1 (#$TheSet (#$TheList 1 2) (#$TheList 1 3) (#$TheList 2 3)))"
+  (asent)
+  (destructuring-bind (set n lists) (formula-args asent)
+    (declare (ignore set))
+    (let ((items (clyc-el-set-items lists))
+          (groups nil))
+      (when (and (integerp n) (plusp n)
+                 (every (lambda (item) (and (consp item) (eq (car item) #$TheList))) items))
+        (dolist (item items)
+          (when (< n (length item))
+            (let* ((key (nth n item))
+                   (entry (assoc key groups :test #'equal)))
+              (if entry
+                  (push item (cdr entry))
+                  (push (list key item) groups)))))
+        (mapcar (lambda (entry) (list (cons #$TheSet (cdr entry)) n lists))
+                groups)))))
+
+;; (#$maximalConsistentSubsets SET SUBSET): a largest subset of the
+;; collections in SET in which no two are disjoint.
+(define-tuple-removal-module :removal-maximal-consistent-subsets #$maximalConsistentSubsets
+  (:fully-bound :anything)
+  "(#$maximalConsistentSubsets <set of collections> <set>)"
+  "(#$maximalConsistentSubsets (#$TheSet #$Dog #$Cat #$Animal) ?X)"
+  (asent)
+  (let* ((set (formula-arg asent 1))
+         (cols (clyc-el-set-items set))
+         (n (length cols))
+         (consistent nil))
+    (when (and cols (<= n 12) (every #'fort-p cols))
+      (dotimes (mask (ash 1 n))
+        (let ((subset (loop for i from 0 below n
+                            when (logbitp i mask) collect (nth i cols))))
+          (when (and subset
+                     (loop for (a . rest) on subset
+                           never (some (lambda (b) (ignore-errors (disjoint-with? a b))) rest)))
+            (push subset consistent))))
+      (mapcar (lambda (subset) (list set (cons #$TheSet subset)))
+              (remove-if (lambda (subset)
+                           (some (lambda (other)
+                                   (and (not (eq other subset))
+                                        (subsetp subset other)
+                                        (< (length subset) (length other))))
+                                 consistent))
+                         consistent)))))
