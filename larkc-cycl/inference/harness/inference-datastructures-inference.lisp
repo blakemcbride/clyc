@@ -1594,6 +1594,66 @@ and permission notice:
 ;; (defun inference-wasted-time-after-last-answer (inference) ...) -- active declareFunction, no body
 ;; (defun inference-latency-improvement-from-iterativity (inference) ...) -- active declareFunction, no body
 
+;;; [Clyc] NEW: the metric functions that were declared and had no body.
+;;; Steps and times of an answer are those recorded when it was made.
+
+(defun clyc-inference-answers-in-order (inference)
+  (sort (copy-list (inference-all-answers inference)) #'< :key #'inf-answer-suid))
+
+(defun inference-first-answer-step-count (inference)
+  (let ((answer (first (clyc-inference-answers-in-order inference))))
+    (and answer (inf-answer-step-count answer))))
+
+(defun inference-last-answer-step-count (inference)
+  (let ((answer (first (last (clyc-inference-answers-in-order inference)))))
+    (and answer (inf-answer-step-count answer))))
+
+(defun inference-steps-per-answer (inference)
+  (let ((count (inference-answer-count inference))
+        (steps (inference-cumulative-step-count inference)))
+    (and (plusp count) (numberp steps)
+         (let ((ratio (/ steps count)))
+           (if (integerp ratio) ratio (float ratio 1d0))))))
+
+(defun inference-first-answer-elapsed-time (inference)
+  (let ((answer (first (clyc-inference-answers-in-order inference))))
+    (and answer (inf-answer-elapsed-creation-time answer))))
+
+(defun inference-last-answer-elapsed-time (inference)
+  (let ((answer (first (last (clyc-inference-answers-in-order inference)))))
+    (and answer (inf-answer-elapsed-creation-time answer))))
+
+(defun inference-time-per-answer (inference)
+  (let ((count (inference-answer-count inference))
+        (time (inference-cumulative-time inference)))
+    (and (plusp count) (numberp time) (/ time count))))
+
+(defun problem-store-link-count (store)
+  (let ((count 0))
+    (do-problem-store-links (id link store)
+      (incf count))
+    count))
+
+(defun clyc-problem-store-count-tactics (store &optional status)
+  (let ((count 0))
+    (do-problem-store-problems (id problem store)
+      (dolist (tactic (problem-tactics problem))
+        (when (or (null status) (eq status (tactic-status tactic)))
+          (incf count))))
+    count))
+
+(defun problem-store-tactic-count (store)
+  (clyc-problem-store-count-tactics store))
+
+(defun problem-store-possible-tactic-count (store)
+  (clyc-problem-store-count-tactics store :possible))
+
+(defun problem-store-executed-tactic-count (store)
+  (clyc-problem-store-count-tactics store :executed))
+
+(defun problem-store-discarded-tactic-count (store)
+  (clyc-problem-store-count-tactics store :discarded))
+
 (defun inference-compute-metrics (inference)
   (let* ((template (inference-metrics-template inference))
          (metrics (tree-gather template #'inference-query-metric-p))
@@ -1609,11 +1669,21 @@ and permission notice:
   (let ((store (inference-problem-store inference))
         (metrics-bindings nil)
         (answer-query-properties nil))
-    (declare (ignore store))
     (dolist (metric metrics)
-      (let ((metric-object (missing-larkc 36314)))
+      ;; [Clyc] were (missing-larkc 36314) and (missing-larkc 36313).
+      ;; RECONSTRUCTED: the metric is looked up in the table filled by
+      ;; declare-inference-metric and its function is called on the
+      ;; inference or its problem store, as its third field says. A metric
+      ;; whose function has no body gives NIL.
+      (let ((metric-object (gethash metric *inference-metrics-store*)))
         (if metric-object
-            (let ((result (missing-larkc 36313)))
+            (let* ((function (inf-metric-evaluation-func metric-object))
+                   (result (and (fboundp function)
+                                (ignore-errors
+                                 (funcall function
+                                          (if (eq :store (inf-metric-evaluation-arg1 metric-object))
+                                              store
+                                              inference))))))
               (push (cons metric result) metrics-bindings))
             (cond
               ((eq metric :new-root-times)

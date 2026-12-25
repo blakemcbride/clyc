@@ -284,12 +284,30 @@ TRUTH indicates the truth of asent, either :TRUE or :FALSE.
         (when metrics
           ;; missing-larkc 31661 likely computes metric values from the metrics spec,
           ;; returning values for :answer-count, :time-to-first-answer, etc.
-          ;; [Clyc] was (missing-larkc 31661); no metrics are computed on
-          ;; this path
-          (setf metric-values nil))))
+          ;; [Clyc] was (missing-larkc 31661). RECONSTRUCTED after the
+          ;; declared removal-ask-compute-metric-values and the server's
+          ;; values on this path.
+          (setf metric-values (removal-ask-compute-metric-values metrics (length answers))))))
     (values (nreverse answers) halt-reason metric-values)))
 
-;; (defun removal-ask-compute-metric-values (metrics) ...) -- active declareFunction, no body
+;; [Clyc] NEW; the declaration had METRICS only. On this path there is no
+;; inference and no problem store: the server gives the number of answers,
+;; a time for each answer and 0.0 for the gain from iterating, and NIL for
+;; every other metric (the counts of problems, proofs, links, tactics).
+;; The times are not measured here and are given as 0.0.
+(defun removal-ask-compute-metric-values (metrics answer-count)
+  (labels ((value (metric)
+             (case metric
+               (:answer-count answer-count)
+               ((:time-per-answer :latency-improvement-from-iterativity
+                 :time-to-first-answer :time-to-last-answer :total-time)
+                (and (plusp answer-count) 0.0d0))
+               (otherwise nil)))
+           (walk (tree)
+             (cond ((keywordp tree) (value tree))
+                   ((consp tree) (cons (walk (car tree)) (walk (cdr tree))))
+                   (t tree))))
+    (walk metrics)))
 ;; (defun note-removal-ask-done (halt-reason) ...) -- active declareFunction, no body
 
 (defun inference-hl-module-cost-too-expensive (hl-module cost)

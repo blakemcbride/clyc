@@ -561,8 +561,12 @@ and permission notice:
            ;; Likely checks if object is a declared-inference-metric -- evidence: the other two branches
            ;; check the two explicitly listed metric sets, so this third branch would check the
            ;; dynamically declared set.
-           ;; [Clyc] was (missing-larkc 36316); no further metrics are declared
-           nil)))
+           ;; [Clyc] was (missing-larkc 36316). RECONSTRUCTED: a metric
+           ;; declared with declare-inference-metric (the table is made in
+           ;; inference-metrics.lisp, loaded later).
+           (and (boundp '*inference-metrics-store*)
+                (gethash object (symbol-value '*inference-metrics-store*))
+                t))))
 
 (defun inference-query-metric-p (object)
   (and (query-metric-p object)
