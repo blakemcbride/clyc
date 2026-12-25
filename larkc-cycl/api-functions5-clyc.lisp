@@ -541,3 +541,153 @@ functions."
   ;; The server gives the EL variables for :HL too.
   (declare (ignore answer-language))
   (mapcar #'inference-answer-el-bindings answers))
+
+;;; The macros that define a function the KB names
+
+(defun deregister-kb-function (function-symbol)
+  "[Cyc] Note that SYMBOL is no longer expected to be a function symbol referenced by the KB."
+  (remhash function-symbol *kb-function-table*)
+  t)
+
+(defmacro define-kb (name arglist &body body)
+  "[Cyc] Define NAME as a function the KB refers to."
+  `(progn (define ,name ,arglist ,@body)
+          (register-kb-function ',name)
+          ',name))
+
+(defmacro define-after-adding (name arglist &body body)
+  `(define-kb ,name ,arglist ,@body))
+
+(defmacro define-after-removing (name arglist &body body)
+  `(define-kb ,name ,arglist ,@body))
+
+(defmacro define-rule-after-adding (name arglist &body body)
+  `(define-kb ,name ,arglist ,@body))
+
+(defmacro define-rule-after-removing (name arglist &body body)
+  `(define-kb ,name ,arglist ,@body))
+
+(defmacro define-collection-defn (name arglist &body body)
+  `(define-kb ,name ,arglist ,@body))
+
+(defmacro define-evaluation-defn (name arglist &body body)
+  `(define-kb ,name ,arglist ,@body))
+
+(defmacro define-expansion-defn (name arglist &body body)
+  `(define-kb ,name ,arglist ,@body))
+
+(defmacro with-the-cyclist ((cyclist) &body body)
+  "[Cyc] Run BODY with CYCLIST as the cyclist."
+  `(let ((*the-cyclist* ,cyclist))
+     ,@body))
+
+(defmacro progress-cdolist ((var list &optional message) &body body)
+  "[Cyc] DOLIST that notes its progress under MESSAGE."
+  (declare (ignore message))
+  `(dolist (,var ,list)
+     ,@body))
+
+;;; More canonicalizer entry points
+
+(defun canon-forms-equal? (cnfs1 cnfs2 &optional mt)
+  "Whether the two canonical forms have the same clauses."
+  (declare (ignore mt))
+  (flet ((clauses (forms)
+           (sort (mapcar (lambda (entry) (prin1-to-string (first entry))) forms) #'string<)))
+    (and (listp cnfs1) (listp cnfs2)
+         (equal (clauses cnfs1) (clauses cnfs2)))))
+
+(defun test-canonicalize-assert-sentence (sentence &optional (mt *mt*))
+  (values (canonicalize-assert-sentence sentence mt)))
+
+(defun test-canonicalize-assert (sentence &optional (mt *mt*))
+  (values (canonicalize-assert-sentence sentence mt)))
+
+(defun find-assertions-via-tl (sentence &optional (mt *mt*))
+  "The assertions of SENTENCE in MT."
+  (find-assertions-cycl sentence mt))
+
+(defun simplify-transitive-redundancies (sentence)
+  "SENTENCE without each conjunct (PRED X B) that another conjunct (PRED X A)
+gives by the transitivity of PRED."
+  ;; ASSUMPTION: seen on the server for #$genls only; #$genlPreds and
+  ;; #$genlMt are treated alike.
+  (if (and (consp sentence) (eq (first sentence) #$and))
+      (flet ((implies? (pred a b)
+               (and (fort-p a) (fort-p b) (not (eq a b))
+                    (cond ((eq pred #$genls) (genl? a b))
+                          ((eq pred #$genlPreds) (genl-predicate? a b))
+                          ((eq pred #$genlMt) (genl-mt? a b))))))
+        (let* ((conjuncts (rest sentence))
+               (kept (remove-if
+                      (lambda (lit)
+                        (and (consp lit) (= (length lit) 3)
+                             (some (lambda (other)
+                                     (and (not (eq other lit))
+                                          (consp other) (= (length other) 3)
+                                          (eq (first other) (first lit))
+                                          (equal (second other) (second lit))
+                                          (implies? (first lit) (third other) (third lit))))
+                                   conjuncts)))
+                      conjuncts)))
+          (cond ((null kept) sentence)
+                ((null (rest kept)) (first kept))
+                (t (cons #$and kept)))))
+      sentence))
+
+;;; #$InstantiateFn and #$FindOrInstantiateFn
+
+(defun cyc-instantiate (prefix mt set)
+  "[Cyc] A new constant whose name begins with PREFIX, asserted in MT to be an element of SET."
+  (unless (and (stringp prefix) (valid-constant-name-p prefix) (fort-p set) (collection? set))
+    (throw-unevaluatable))
+  (let ((constant (cyc-create-new-ephemeral (uniquify-constant-name prefix))))
+    (unless (and constant (cyc-assert (list #$isa constant set) mt))
+      (throw-unevaluatable))
+    constant))
+
+(defun cyc-find-or-instantiate (prefix mt set)
+  "[Cyc] An element of SET in MT: one that exists, or else a new constant whose name begins with PREFIX."
+  (unless (and (fort-p set) (collection? set))
+    (throw-unevaluatable))
+  (or (first (all-fort-instances set mt))
+      (cyc-instantiate prefix mt set)))
+
+;;; #$HTMLForTextContainingStringsFn
+
+(defun cyc-html-for-text-containing-strings (text string-set)
+  "TEXT cut down to the sentences that hold one of the strings of STRING-SET,
+each occurrence in bold, with ... where sentences were left out between two
+that stay."
+  (let ((strings (and (consp string-set) (eq (first string-set) #$TheSet)
+                      (remove-if-not #'stringp (rest string-set)))))
+    (unless (and (stringp text) strings)
+      (throw-unevaluatable))
+    (let ((sentences nil) (start 0))
+      ;; A sentence ends at a full stop, question mark or exclamation mark.
+      (loop for i from 0 below (length text)
+            when (member (char text i) '(#\. #\? #\!))
+              do (push (string-trim " " (subseq text start (1+ i))) sentences)
+                 (setf start (1+ i)))
+      (let ((tail (string-trim " " (subseq text start))))
+        (when (plusp (length tail)) (push tail sentences)))
+      (setf sentences (nreverse sentences))
+      (let ((pieces nil) (skipped? nil) (any? nil))
+        (dolist (sentence sentences)
+          (if (some (lambda (s) (search s sentence)) strings)
+              (progn
+                (when (and skipped? any?) (push "..." pieces))
+                (dolist (s strings)
+                  (setf sentence
+                        (with-output-to-string (out)
+                          (loop with from = 0
+                                for found = (search s sentence :start2 from)
+                                do (write-string sentence out :start from :end (or found (length sentence)))
+                                while found
+                                do (format out "<b>~a</b>" s)
+                                   (setf from (+ found (length s)))))))
+                (push sentence pieces)
+                (setf any? t skipped? nil))
+              (setf skipped? t)))
+        (unless any? (throw-unevaluatable))
+        (format nil "~{~a~^ ~}" (nreverse pieces))))))
