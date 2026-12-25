@@ -1059,7 +1059,19 @@ Also finds the nart version of a non-atomic mt before returning it, if one exist
       (find-or-create-nart function)
       (let ((*forward-inference-environment* (get-forward-inference-environment)))
         (prog1 (find-or-create-nart function)
-          (ignore-errors (perform-forward-inference))))))
+          ;; The forward step runs with the checking switches at their
+          ;; global values. The canonicalizer of a question turns the type
+          ;; checks off, and with them off
+          ;; (#$territoryOf #$PlanetMars (#$TerritoryFn #$PlanetMars)) was
+          ;; filed for a question about that term, which the server does not
+          ;; conclude (steps-test.sh nart).
+          (let ((switches '(*check-wff-semantics?* *check-var-types?* *check-arg-types?*
+                            *at-check-arg-types?* *at-check-arg-format?*
+                            *at-check-relator-constraints?* *relax-type-restrictions-for-nats*
+                            *simplify-literal?* *validate-constants?*
+                            *within-ask* *within-query* *within-canonicalizer?* *within-wff?*)))
+            (progv switches (mapcar #'sb-ext:symbol-global-value switches)
+              (ignore-errors (perform-forward-inference))))))))
 
 (defun reify-functions-in (clauses functions)
   (dolist (function (sort (copy-list functions) #'> :key #'tree-count-atoms))

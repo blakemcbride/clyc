@@ -1,0 +1,543 @@
+;;; -*- Mode: LISP; Package: CLYC -*-
+;;;
+;;; [Clyc] NEW. Functions the OpenCyc 4.0 server defines whose bodies were
+;;; not in the LarKC release (tools/tests/server-has-missing.txt). Each is
+;;; written from its name, its declared arguments and the server's answers
+;;; (tools/tests/gap2-forms.txt).
+
+(in-package :clyc)
+
+;;; Negation predicates
+
+(defun all-negation-preds (pred &optional mt)
+  "[Cyc] all of the negation-predicates of PRED"
+  (all-negation-predicates pred mt))
+
+(defun all-negation-inverses (pred &optional mt tv)
+  "[Cyc] all of the negation-inverses of PRED"
+  (sbhl-all-implied-disjoins (get-sbhl-module #$negationInverse) pred mt tv))
+
+(defun negation-pred? (pred1 pred2 &optional mt)
+  "[Cyc] Is PRED2 a negation predicate of PRED1?"
+  (and (member pred2 (all-negation-predicates pred1 mt)) t))
+
+(defun negation-inverse? (pred1 pred2 &optional mt tv)
+  "[Cyc] Is PRED2 a negation inverse of PRED1?"
+  (and (member pred2 (all-negation-inverses pred1 mt tv)) t))
+
+(defun some-negation-pred-or-inverse? (pred &optional mt tv)
+  (and (or (all-negation-predicates pred mt tv)
+           (all-negation-inverses pred mt tv))
+       t))
+
+(defun max-floor-mts-of-negation-pred-paths (pred1 pred2 &optional tv)
+  "[Cyc] In what (most-genl) mts is PRED2 a negation predicate of PRED1?"
+  (declare (ignore tv))
+  (let* ((preds (remove-duplicates
+                 (append (list pred1 pred2)
+                         (with-every-mt-relevant (all-genl-predicates pred1))
+                         (with-every-mt-relevant (all-genl-predicates pred2)))))
+         (candidates (append (link-assertion-mts preds #$negationPreds)
+                             (link-assertion-mts preds #$genlPreds))))
+    (clyc-max-mts-where candidates (lambda (mt) (negation-pred? pred1 pred2 mt)))))
+
+(defun max-floor-mts-of-negation-inverse-paths (pred1 pred2 &optional tv)
+  "[Cyc] In what (most-genl) mts is PRED2 a negation inverse of PRED1?"
+  (let* ((preds (remove-duplicates
+                 (append (list pred1 pred2)
+                         (with-every-mt-relevant (all-genl-predicates pred1))
+                         (with-every-mt-relevant (all-genl-predicates pred2)))))
+         (candidates (append (link-assertion-mts preds #$negationInverse)
+                             (link-assertion-mts preds #$genlPreds))))
+    (clyc-max-mts-where candidates (lambda (mt) (negation-inverse? pred1 pred2 mt tv)))))
+
+(defun clyc-max-mts-where (candidates test)
+  "As MAX-MTS-WHERE, but #$BaseKB stays beside #$UniversalVocabularyMt: the
+server names both for a negation link."
+  (let ((passing (remove-if-not test (remove-duplicates candidates :test #'equal))))
+    (remove-if (lambda (mt)
+                 (some (lambda (other)
+                         (and (not (equal other mt))
+                              (genl-mt? mt other)
+                              (not (genl-mt? other mt))))
+                       passing))
+               passing)))
+
+;;; ASSUMPTION for the six MIN-MTS-OF-...-PATHS: the server answers with a
+;;; list of microtheory sets, one set for each way the link holds. The sets
+;;; seen all had one member, the microtheory MAX-FLOOR-MTS-OF-...-PATHS
+;;; names, so each of its microtheories is given as a set of one.
+
+(defun min-mts-of-genls-paths (spec genl &optional tv)
+  (mapcar #'list (max-floor-mts-of-genls-paths spec genl tv)))
+
+(defun min-mts-of-isa-paths (v-term collection &optional tv)
+  (mapcar #'list (max-floor-mts-of-isa-paths v-term collection tv)))
+
+(defun max-floor-mts-of-genl-pred-paths (spec genl)
+  (max-floor-mts-of-genl-predicate-paths spec genl))
+
+(defun min-mts-of-genl-pred-paths (spec genl &optional tv)
+  (mapcar #'list (max-floor-mts-of-genl-predicate-paths spec genl tv)))
+
+(defun min-mts-of-genl-inverse-paths (spec genl &optional tv)
+  (mapcar #'list (max-floor-mts-of-genl-inverse-paths spec genl tv)))
+
+(defun min-mts-of-negation-pred-paths (pred1 pred2 &optional tv)
+  (mapcar #'list (max-floor-mts-of-negation-pred-paths pred1 pred2 tv)))
+
+(defun min-mts-of-negation-inverse-paths (pred1 pred2 &optional tv)
+  (mapcar #'list (max-floor-mts-of-negation-inverse-paths pred1 pred2 tv)))
+
+;;; Taxonomy
+
+(defun not-genls? (col not-genl &optional mt tv)
+  "[Cyc] Return whether collection NOT-GENL is not a genl of COL."
+  ;; The server answers T whenever the genls link does not hold.
+  (not (genl? col not-genl mt tv)))
+
+(defun all-instances-with-max (col max)
+  "At most MAX of the instances of COL."
+  (let ((all (all-instances col)))
+    (if (> (length all) max) (subseq all 0 max) all)))
+
+(defun all-specs-with-max (col max)
+  "At most MAX of the specs of COL."
+  (let ((all (all-specs col)))
+    (if (> (length all) max) (subseq all 0 max) all)))
+
+(defun all-fort-instances (col &optional mt tv)
+  "[Cyc] The instances of COL that are forts."
+  (remove-if-not #'fort-p (all-instances col mt tv)))
+
+(defun gt-superior? (predicate superior inferior &optional mt)
+  "[Cyc] Returns whether fort SUPERIOR is hierarchically higher (wrt transitive PREDICATE) to fort INFERIOR?"
+  (gt-has-superior? predicate inferior superior mt))
+
+(defun gt-inferior? (predicate arg1 arg2 &optional mt)
+  "[Cyc] Returns whether fort ARG1 is hierarchically lower (wrt transitive PREDICATE) to fort ARG2?"
+  (gt-has-superior? predicate arg1 arg2 mt))
+
+;;; Evaluation definitions the KB names
+
+(defun cyc-string-search (substring string)
+  "The position of SUBSTRING in STRING, whatever the case of the letters."
+  (and (stringp substring) (stringp string)
+       (search substring string :test #'char-equal)))
+
+(defun cyc-remove-substring (string substring)
+  "STRING without any occurrence of SUBSTRING."
+  (if (or (not (stringp string)) (not (stringp substring)) (zerop (length substring)))
+      string
+      (with-output-to-string (out)
+        (loop with start = 0
+              for found = (search substring string :start2 start)
+              do (write-string string out :start start :end (or found (length string)))
+              while found
+              do (setf start (+ found (length substring)))))))
+
+(defun cyc-numeric-string (object)
+  "[Cyc] defnIff for a string of digits."
+  (and (stringp object) (every #'digit-char-p object)))
+
+(defun cyc-universal-date (object)
+  "[Cyc] defnIff for #$UniversalDate"
+  (and (universal-date-p object) t))
+
+(defun cyc-universal-second (object)
+  "[Cyc] defnIff for #$UniversalSecond"
+  (and (universal-second-p object) t))
+
+(defun cyc-system-real-number (object)
+  "[Cyc] defnIff for #$SubLRealNumber"
+  (realp object))
+
+(defun cyc-maybe-prime-number? (object)
+  "Whether OBJECT is a positive integer with no divisor between itself and 1.
+The server counts 1."
+  (and (integerp object)
+       (plusp object)
+       (or (< object 4)
+           (and (oddp object)
+                (if (< object 1000000000000)
+                    (loop for d from 3 to (isqrt object) by 2
+                          never (zerop (mod object d)))
+                    (loop for base in '(2 3 5 7 11 13 17 19 23 29 31 37)
+                          always (clyc-strong-probable-prime? object base)))))))
+
+(defun clyc-strong-probable-prime? (n base)
+  (let ((d (1- n)) (s 0))
+    (loop while (evenp d) do (setf d (ash d -1)) (incf s))
+    (let ((x (clyc-expt-mod base d n)))
+      (or (= x 1) (= x (1- n))
+          (loop repeat (1- s)
+                do (setf x (mod (* x x) n))
+                thereis (= x (1- n)))))))
+
+(defun clyc-expt-mod (base power modulus)
+  (let ((result 1) (b (mod base modulus)))
+    (loop while (plusp power)
+          do (when (oddp power) (setf result (mod (* result b) modulus)))
+             (setf b (mod (* b b) modulus) power (ash power -1)))
+    result))
+
+(defun suf-defn? (collection function)
+  "Whether FUNCTION is asserted as a sufficient definition of COLLECTION."
+  (and (fort-p collection)
+       (with-every-mt-relevant
+         (member function (pred-values collection #$defnSufficient 1 2)
+                 :test (lambda (fn value)
+                         (or (eq fn value)
+                             (and (consp value) (eq fn (second value)))))))
+       t))
+
+;;; Trees, variables and assertions
+
+(defun symbol-in-tree-p (symbol tree)
+  "Whether the non-NIL SYMBOL is somewhere in TREE."
+  (and symbol
+       (labels ((walk (x)
+                  (cond ((eq x symbol) t)
+                        ((consp x) (or (walk (car x)) (walk (cdr x))))
+                        (t nil))))
+         (walk tree))))
+
+(defun variable-lookup (variable bindings)
+  "[Cyc] The value of VARIABLE in BINDINGS."
+  (cdr (assoc variable bindings)))
+
+(defun unknown-assertion? (assertion)
+  "Whether ASSERTION has the truth value unknown."
+  (and (assertion-p assertion)
+       (valid-assertion? assertion)
+       (eq (assertion-truth assertion) :unknown)))
+
+(defun mal-variables (sentence)
+  "The variables of SENTENCE whose names are not valid variable names."
+  (let ((result nil))
+    (labels ((walk (x)
+               (cond ((consp x) (walk (car x)) (walk (cdr x)))
+                     ((and (el-var? x) (not (valid-el-var? x)))
+                      (pushnew x result)))))
+      (walk sentence))
+    (nreverse result)))
+
+(defun system-code-initializations-run-p ()
+  t)
+
+(defun find-visible-assertions-cycl (sentence &optional mt)
+  "The assertions of SENTENCE in the microtheories MT sees, or in any
+microtheory when MT is not given."
+  (let ((all (ignore-errors (find-kb-assertions sentence nil))))
+    (if (and mt (not (member mt (list #$EverythingPSC #$InferencePSC))))
+        (remove-if-not (lambda (assertion)
+                         (genl-mt? mt (assertion-mt assertion)))
+                       all)
+        all)))
+
+(defun find-visible-assertion-cycl (sentence &optional mt)
+  (first (find-visible-assertions-cycl sentence mt)))
+
+(defun sentence-assertions-in-mt (sentence mt truth)
+  "The assertions of SENTENCE that MT sees."
+  ;; The server gives the true assertion when asked for :false too.
+  (declare (ignore truth))
+  (find-visible-assertions-cycl sentence mt))
+
+;;; Canonicalizer entry points
+
+(defun canonicalize-cycl (sentence &optional (mt *mt*))
+  "[Cyc] Converts the EL sentence SENTENCE to its canonical HL representation."
+  (canonicalize-cycl-sentence sentence mt))
+
+(defun canonicalize-wf-cycl (sentence &optional (mt *mt*))
+  "[Cyc] Canonicalize sentence, skipping wff check (assumes well-formed)."
+  (canonicalize-wf-cycl-sentence sentence mt))
+
+(defun canonicalize-ask (sentence &optional (mt *mt*))
+  (canonicalize-ask-sentence sentence mt))
+
+(defun extract-el-clauses (thing)
+  "The clauses of the canonical form THING with its HL variables turned back
+into the EL variables its binding lists name."
+  (mapcar (lambda (entry)
+            (destructuring-bind (clause &optional blist &rest ignore) entry
+              (declare (ignore ignore))
+              (sublis (mapcar (lambda (pair) (cons (cdr pair) (car pair))) blist)
+                      clause)))
+          thing))
+
+(defun clyc-canon-clauses (object mt ask?)
+  (let ((canon (if ask? (canonicalize-ask-sentence object mt) (canonicalize-cycl-sentence object mt))))
+    (if (consp canon)
+        (sort (mapcar (lambda (entry) (prin1-to-string (first entry))) canon) #'string<)
+        canon)))
+
+(defun canon-equal? (object1 object2 &optional (mt *mt*) clausal-form verbosify?)
+  "Whether the two sentences have the same canonical form."
+  (declare (ignore clausal-form verbosify?))
+  (and (equal (clyc-canon-clauses object1 mt nil) (clyc-canon-clauses object2 mt nil)) t))
+
+(defun canon-assert-equal? (object1 object2 &optional (mt *mt*) clausal-form verbosify?)
+  (canon-equal? object1 object2 mt clausal-form verbosify?))
+
+(defun canon-query-equal? (object1 object2 &optional (mt *mt*) clausal-form verbosify?)
+  "Whether the two questions have the same canonical form."
+  (declare (ignore clausal-form verbosify?))
+  (and (equal (clyc-canon-clauses object1 mt t) (clyc-canon-clauses object2 mt t)) t))
+
+(defun unquoted-symbol-in-tree-p (symbol tree)
+  ;; ASSUMPTION: the server's answers for this are those of SYMBOL-IN-TREE-P
+  ;; in every case tried, a symbol under QUOTE included.
+  (symbol-in-tree-p symbol tree))
+
+(defun hl-var-for-default-el-var (el-var)
+  "The HL variable whose default EL name EL-VAR is: ?VAR3 gives variable 3."
+  (let* ((name (and (symbolp el-var) (string-upcase (symbol-name el-var))))
+         (id (and name
+                  (> (length name) 4)
+                  (string= "?VAR" name :end2 4)
+                  (every #'digit-char-p (subseq name 4))
+                  (parse-integer name :start 4))))
+    (if id
+        (find-variable-by-id id)
+        (error "~s is not the default name of an HL variable" el-var))))
+
+;;; The argument constraints on the variables of a formula
+
+(defun clyc-relation-variable-constraints (var relation mt accessor)
+  (when (and (consp relation) (fort-p (first relation)))
+    (let ((result nil))
+      (loop for arg in (rest relation)
+            for argnum from 1
+            when (eq arg var)
+              do (dolist (col (funcall accessor (first relation) argnum mt))
+                   (pushnew col result)))
+      ;; The server names the constraints of the later argument place first.
+      result)))
+
+(defun relation-variable-isa-constraints (var relation mt)
+  "The collections the argument places VAR fills in RELATION must be instances of."
+  (clyc-relation-variable-constraints var relation mt #'argn-isa))
+
+(defun relation-variable-genl-constraints (var relation mt)
+  "The collections the argument places VAR fills in RELATION must be specs of."
+  (clyc-relation-variable-constraints var relation mt #'argn-genl))
+
+(defun clyc-min-cols-in-order (cols mt)
+  "COLS without those that have a proper spec among them, order kept."
+  (remove-if (lambda (col)
+               (some (lambda (other)
+                       (and (not (eq other col))
+                            (genl? other col mt)
+                            (not (genl? col other mt))))
+                     cols))
+             cols))
+
+(defun formula-variables-arg-constraints (formula mt &optional (var? #'cyc-var?))
+  "A sentence that states what the argument places of FORMULA require of its
+variables: #$isa conjuncts, then #$genls conjuncts, each variable in the
+order it is first met. Negated parts of FORMULA are not looked at."
+  (let ((vars nil) (isas nil) (genls nil))
+    (labels ((note (table var cols)
+               (let ((entry (assoc var table)))
+                 (dolist (col cols)
+                   (unless (member col (cdr entry))
+                     (setf (cdr entry) (append (cdr entry) (list col)))))))
+             (walk (x)
+               (when (and (consp x) (not (eq (first x) #$not)))
+                 (loop for arg in (rest x)
+                       for argnum from 1
+                       do (cond ((and (funcall var? arg) (fort-p (first x)))
+                                 (unless (member arg vars)
+                                   (setf vars (append vars (list arg)))
+                                   (push (list arg) isas)
+                                   (push (list arg) genls))
+                                 (when (and (= argnum 1) (fort-p (third x)) (null (cdddr x)))
+                                   (cond ((eq (first x) #$isa) (note isas arg (list (third x))))
+                                         ((eq (first x) #$genls) (note genls arg (list (third x))))))
+                                 (note isas arg (argn-isa (first x) argnum mt))
+                                 (note genls arg (argn-genl (first x) argnum mt)))
+                                ((consp arg) (walk arg)))))))
+      (walk formula))
+    (let ((conjuncts
+            (append
+             (loop for var in vars
+                   append (loop for col in (clyc-min-cols-in-order (cdr (assoc var isas)) mt)
+                                collect (list #$isa var col)))
+             (loop for var in vars
+                   append (loop for col in (clyc-min-cols-in-order (cdr (assoc var genls)) mt)
+                                collect (list #$genls var col))))))
+      (cond ((null conjuncts) nil)
+            ((null (rest conjuncts)) (first conjuncts))
+            (t (cons #$and conjuncts))))))
+
+(defun sample-leaf-instances (col &optional (n 1) mt tv)
+  "N of the instances of COL, picked at random."
+  (let ((pool (remove-duplicates (all-instances col mt tv)))
+        (result nil))
+    (check-type n integer)
+    (loop repeat n
+          while pool
+          do (let ((pick (nth (random (length pool)) pool)))
+               (push pick result)
+               (setf pool (remove pick pool))))
+    (nreverse result)))
+
+(defun cyc-find-or-create-nart (nat &optional mt)
+  "[Cyc] The NART of the function term NAT, made when there is none."
+  (declare (ignore mt))
+  (if (nart-p nat)
+      nat
+      (progn
+        (unless (and (consp nat) (fort-p (first nat)))
+          (error "~s is not a function term" nat))
+        (or (find-nart nat)
+            (find-or-create-nart (nart-substitute-recursive nat))))))
+
+;;; Inference accessors
+
+(defun inference-error-suspend-status-p (object)
+  (and (consp object)
+       (eq :error (first object))
+       (consp (rest object))
+       (null (cddr object))))
+
+(defun asent-sense-and-mt-to-problem-query (asent sense mt)
+  "The problem query of the one literal ASENT with SENSE in MT."
+  (let ((contextualized (list mt asent)))
+    (if (eq sense :neg)
+        (list (list (list contextualized) nil))
+        (list (list nil (list contextualized))))))
+
+(defun query-properties-from-legacy-ask-parameters (&optional backchain number time depth)
+  "The query properties that stand for the four arguments of the old ask
+functions."
+  (append (cond ((null backchain) nil)
+                ((eq backchain t) (list :max-transformation-depth nil))
+                (t (list :max-transformation-depth backchain)))
+          (and number (list :max-number number))
+          (and time (list :max-time time))
+          (and depth (list :max-proof-depth depth))
+          (list :cache-inference-results? nil
+                :answer-language :el
+                :allowed-rules :all
+                :return :bindings
+                :result-uniqueness :bindings
+                :allow-hl-predicate-transformation? nil
+                :allow-unbound-predicate-transformation? nil
+                :allow-evaluatable-predicate-transformation? nil
+                :productivity-limit 2000000
+                :intermediate-step-validation-level :none
+                :negation-by-failure? nil)))
+
+(defun new-continuable-inference (sentence &optional mt query-properties)
+  "[Cyc] A new inference for SENTENCE in MT that has not been run."
+  (new-continuable-inference-int sentence mt nil query-properties))
+
+(defun find-problem-by-id (store id)
+  (id-index-lookup (problem-store-problem-id-index store) id))
+
+(defun find-proof-by-id (store id)
+  (id-index-lookup (problem-store-proof-id-index store) id))
+
+(defun find-strategy-by-id (store id)
+  (id-index-lookup (problem-store-strategy-id-index store) id))
+
+(defun find-problem-by-el-query (store el-query &optional (mt *mt*))
+  "The problem of STORE that the question EL-QUERY in MT makes."
+  (let ((canon (canonicalize-ask-sentence el-query mt)))
+    (and (consp canon)
+         (find-problem-by-query
+          store
+          (mapcar (lambda (entry)
+                    (destructuring-bind (neg pos) (first entry)
+                      (list (mapcar (lambda (asent) (list mt asent)) neg)
+                            (mapcar (lambda (asent) (list mt asent)) pos))))
+                  canon)))))
+
+(defun problem-store-strategy-count (store)
+  (id-index-count (problem-store-strategy-id-index store)))
+
+(defun problem-store-rejected-proof-count (store)
+  (let ((count 0))
+    (do-problem-store-proofs (id proof store)
+      (when (proof-rejected? proof) (incf count)))
+    count))
+
+(defun problem-store-first-link-of-type (store type)
+  (do-problem-store-links (id link store)
+    (when (eq type (problem-link-type link))
+      (return-from problem-store-first-link-of-type link)))
+  nil)
+
+(defun clyc-problem-store-link-type-count (store type)
+  (let ((count 0))
+    (do-problem-store-links (id link store)
+      (when (eq type (problem-link-type link)) (incf count)))
+    count))
+
+(defun problem-store-rewrite-link-count (store)
+  (clyc-problem-store-link-type-count store :rewrite))
+
+(defun problem-store-restriction-link-count (store)
+  (clyc-problem-store-link-type-count store :restriction))
+
+(defun problem-store-residual-transformation-link-count (store)
+  (clyc-problem-store-link-type-count store :residual-transformation))
+
+(defun problem-store-tactic-of-type-with-status-count (store &optional type status)
+  (let ((count 0))
+    (do-problem-store-problems (id problem store)
+      (dolist (tactic (problem-tactics problem))
+        (when (and (or (null status) (eq status (tactic-status tactic)))
+                   (or (null type) (eq type (tactic-type tactic))))
+          (incf count))))
+    count))
+
+(defun clyc-collection-size (collection)
+  (cond ((hash-table-p collection) (hash-table-count collection))
+        ((listp collection) (length collection))
+        (t (set-contents-size collection))))
+
+(defun problem-argument-link-count (problem)
+  (clyc-collection-size (problem-argument-links problem)))
+
+(defun problem-dependent-link-count (problem)
+  (clyc-collection-size (problem-dependent-links problem)))
+
+(defun problem-executed-tactics (problem)
+  (remove-if-not #'tactic-executed? (problem-tactics problem)))
+
+(defun problem-executed-tactic-count (problem)
+  (length (problem-executed-tactics problem)))
+
+(defun problem-discarded-tactic-count (problem)
+  (count-if #'tactic-discarded? (problem-tactics problem)))
+
+(defun inference-hl-mts (inference)
+  "The microtheories of the literals of INFERENCE's question."
+  (let ((result nil))
+    (dolist (clause (inference-hl-query inference))
+      (dolist (literals clause)
+        (dolist (literal literals)
+          (pushnew (first literal) result :test #'equal))))
+    (nreverse result)))
+
+(defun inference-answer-justification-proofs (justification)
+  (inf-ans-just-proofs justification))
+
+(defun inference-answer-el-sentence (answer)
+  "The question of ANSWER's inference with the answer's values in place of its variables."
+  (sublis (inference-answer-el-bindings answer)
+          (inference-input-el-query (inference-answer-inference answer))
+          :test #'equal))
+
+(defun inference-answer-bindings-equal? (answer1 answer2)
+  (and (equal (inference-answer-bindings answer1) (inference-answer-bindings answer2)) t))
+
+(defun inference-answers-to-bindings (answers answer-language)
+  "The bindings of each of ANSWERS."
+  ;; The server gives the EL variables for :HL too.
+  (declare (ignore answer-language))
+  (mapcar #'inference-answer-el-bindings answers))

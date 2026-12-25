@@ -576,6 +576,7 @@ and permission notice:
                                      (:file "api-functions2-clyc")
                                      (:file "api-functions3-clyc")
                                      (:file "api-functions4-clyc")
+                                     (:file "api-functions5-clyc")
                                      ;; [Clyc] new file: the last functions called but never defined
                                      (:file "undefined-functions-clyc")
                                      (:file "kb-export")
