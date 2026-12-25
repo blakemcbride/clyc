@@ -154,6 +154,7 @@
 - colscen 31 of 31
 - hypscen 35 of 47
 - eqscen 33 of 39
+- typscen 13 of 16
 - orgscen 8 of 13
 - paraphrase 29 of 29
 - macros 29 of 29

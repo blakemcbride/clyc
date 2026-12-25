@@ -215,7 +215,9 @@ and permission notice:
 ;;; (#$Meter 5), is not handled.
 
 (define-defn cyc-real-number (object) (realp object))
-(define-defn cyc-rational-number (object) (rationalp object))
+;; The server counts a float too: (#$isa 2.5 #$RationalNumber) holds there
+;; (steps-test.sh typscen).
+(define-defn cyc-rational-number (object) (realp object))
 (define-defn cyc-positive-number (object) (and (realp object) (plusp object)))
 (define-defn cyc-negative-number (object) (and (realp object) (minusp object)))
 (define-defn cyc-non-negative-number (object) (and (realp object) (not (minusp object))))
