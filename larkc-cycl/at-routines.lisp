@@ -647,6 +647,16 @@ allow-escape-quote-when-quote-predicate + with-sbhl-resourced-marking-spaces dan
 
 ;; (defun arg-not-genl-disjoint-violations (reln arg argnum col) ...) -- no body, commented declareFunction
 
+;; [Clyc] NEW. (#$singleEntryFormatInArgs RELN N) declares the same thing as
+;; (#$argFormat RELN N #$SingleEntry), and the server holds a predicate to it:
+;; after (P a b) it refuses (P a c) and affirms (#$not (P a c)) (steps test
+;; sefneg). #$strictlyFunctionalInArgs and #$functionalInArgs do neither.
+(defun clyc-note-single-entry-format-in-args (reln argnum)
+  (when (and (fort-p reln)
+             (member argnum (ignore-errors
+                             (pred-values-in-any-mt reln #$singleEntryFormatInArgs))))
+    (pushnew #$SingleEntry *at-applicable-arg-types*)))
+
 (defun mal-arg-format? (reln arg argnum)
   "[Cyc] Check arg format constraints for ARGNUM of RELN against ARG."
   (when *at-check-arg-format?*
@@ -661,6 +671,7 @@ allow-escape-quote-when-quote-predicate + with-sbhl-resourced-marking-spaces dan
                        (*resourced-sbhl-marking-spaces* (possibly-new-marking-resource already-resourcing-p))
                        (*resourcing-sbhl-marking-spaces-p* t))
                   (applicable-arg-type-collections reln argnum :format)
+                (clyc-note-single-entry-format-in-args reln argnum)
                   ;; [Clyc] ASSUMPTION: a place declared open is not held to a
                   ;; narrower format declared for it as well. The KB has
                   ;; both for argument 2 of #$argFormat, and two #$argFormat
@@ -687,6 +698,7 @@ allow-escape-quote-when-quote-predicate + with-sbhl-resourced-marking-spaces dan
                      (*resourced-sbhl-marking-spaces* (possibly-new-marking-resource already-resourcing-p))
                      (*resourcing-sbhl-marking-spaces-p* t))
                 (applicable-arg-type-collections reln argnum :format)
+                (clyc-note-single-entry-format-in-args reln argnum)
                   ;; [Clyc] ASSUMPTION: a place declared open is not held to a
                   ;; narrower format declared for it as well. The KB has
                   ;; both for argument 2 of #$argFormat, and two #$argFormat

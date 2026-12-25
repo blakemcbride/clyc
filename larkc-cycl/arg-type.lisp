@@ -1215,13 +1215,12 @@ an instance of every applicable arg-type."
 ;; (defun spatio-temporally--intersecting-ok? (literal argnum mt) ...) -- no body, active declareFunction
 ;; (defun stief-violations (literal argnum mt) ...) -- no body, active declareFunction
 ;; [Clyc] Had no body in LarKC. An interval-entry argument may hold several
-;; values when they are intervals that overlap. Only the plain-number case is
-;; written: two different numbers do not overlap, so a number is treated as a
-;; single entry. Any other value is let through unchecked.
+;; values when they are intervals that overlap. Not checked: the server does
+;; not deny (P d 2) beside a stored (P d 1) for such a place (steps test
+;; sefneg), so two different numbers are let through as well.
 (defun interval-entry-ok? (literal argnum mt)
-  (if (numberp (formula-arg literal argnum))
-      (single-entry-ok? literal argnum mt)
-      t))
+  (declare (ignore literal argnum mt))
+  t)
 
 (defun set-entry-ok? (literal argnum mt)
   (declare (ignore literal argnum mt))
