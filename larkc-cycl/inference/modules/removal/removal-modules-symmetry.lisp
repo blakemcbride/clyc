@@ -78,9 +78,16 @@ and permission notice:
 ;; failure came and went).  A closed binary sentence is looked up both ways.
 (defun commutative-permutations-to-look-up (formula penetrate-args?)
   (let ((permutations (canonical-commutative-permutations formula #'hl-var? penetrate-args?)))
+    ;; [Clyc] only for a predicate that is symmetric. Without that test the
+    ;; lookup of #$assertedSentence, which uses this too, found (P b a) for
+    ;; (P a b) with any predicate: (#$assertedSentence (#$genls B A)) was
+    ;; true whenever (#$genls A B) was asserted (compscen).
     (if (and (consp formula)
              (= 3 (length formula))
-             (ground? formula #'hl-var?))
+             (ground? formula #'hl-var?)
+             (fort-p (first formula))
+             (or (ignore-errors (symmetric-predicate? (first formula)))
+                 (ignore-errors (commutative-relation? (first formula)))))
         (remove-duplicates (append permutations
                                    (list formula
                                          (list (first formula) (third formula) (second formula))))

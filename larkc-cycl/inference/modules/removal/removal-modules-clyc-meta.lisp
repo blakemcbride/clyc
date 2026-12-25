@@ -1505,3 +1505,48 @@ sentences that have every one of the terms as an argument"
           :documentation "(<predicate> <argument> ... <value>), for a predicate declared to
 correspond to an evaluatable function"
           :example "(#$timeElapsed (#$YearFn 2002) (#$YearFn 2005) ?X)")))
+
+;;; [Clyc] NEW (compscen): two more "nearest" predicates the server answers
+;;; and Clyc did not.
+
+;; The server gives the most specific of the collections an argument place is
+;; constrained to: with (#$arg1Isa P B) and (#$arg1Isa P C), B a spec of C,
+;; (#$nearestArgIsa P 1 ?X) is B.
+(define-tuple-removal-module :removal-nearest-arg-isa #$nearestArgIsa
+  (:fort :fully-bound :anything)
+  "(#$nearestArgIsa <relation> <integer> <collection>)"
+  "(#$nearestArgIsa #$wife 1 ?X)"
+  (asent)
+  (destructuring-bind (reln argnum &rest ignore) (formula-args asent)
+    (declare (ignore ignore))
+    (when (and (integerp argnum) (plusp argnum))
+      (mapcar (lambda (col) (list reln argnum col))
+              (minimal-collections (remove-if-not #'fort-p (argn-isa reln argnum)))))))
+
+;; (#$nearestCommonGenlMt M BaseKB ?X) is #$BaseKB on the server: the most
+;; specific of the microtheories both see, each counted as seeing itself.
+(define-tuple-removal-module :removal-nearest-common-genl-mt #$nearestCommonGenlMt
+  (:fort :fort :anything)
+  "(#$nearestCommonGenlMt <microtheory> <microtheory> <microtheory>)"
+  "(#$nearestCommonGenlMt #$UniverseDataMt #$BaseKB ?X)"
+  (asent)
+  (destructuring-bind (a b &rest ignore) (formula-args asent)
+    (declare (ignore ignore))
+    (let ((common (cond
+                    ;; one of the two sees the other: that one is the answer
+                    ;; (#$BaseKB and its equals see one another, and the
+                    ;; server names #$BaseKB alone)
+                    ((genl-mt? a b) (list b))
+                    ((genl-mt? b a) (list a))
+                    (t (intersection (adjoin a (all-genl-mts a))
+                                     (adjoin b (all-genl-mts b)))))))
+      (mapcar (lambda (mt) (list a b mt))
+              ;; NEAREST-BY keeps what has nothing nearer: here an mt that no
+              ;; other common mt is a spec of
+              (remove-if (lambda (mt)
+                           (some (lambda (other)
+                                   (and (not (eq other mt))
+                                        (genl-mt? other mt)
+                                        (not (genl-mt? mt other))))
+                                 common))
+                         common)))))
