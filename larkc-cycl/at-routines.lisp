@@ -647,6 +647,27 @@ allow-escape-quote-when-quote-predicate + with-sbhl-resourced-marking-spaces dan
 
 ;; (defun arg-not-genl-disjoint-violations (reln arg argnum col) ...) -- no body, commented declareFunction
 
+;; [Clyc] NEW. True when an open format among the applicable ones is declared
+;; for RELN itself. One that is inherited from a more general predicate does
+;; not lift a single-entry format: #$prettyString-Canonical is single-entry
+;; in its second place though #$prettyString is open there, and the server
+;; affirms (#$not (#$prettyString-Canonical X "another string")) (sampneg).
+(defun clyc-open-format-declared-on-reln? (reln argnum)
+  (and (intersection *at-applicable-arg-types*
+                     (list #$SetTheFormat #$openEntryFormatInArgs))
+       (or (not (fort-p reln))
+           (let ((open (list #$SetTheFormat #$openEntryFormatInArgs))
+                 (binary (find-constant (format nil "arg~dFormat" argnum)))
+                 (*mt* #$EverythingPSC)
+                 (*relevant-mt-function* #'relevant-mt-is-everything))
+             (or (and binary
+                      (intersection open (ignore-errors (pred-values reln binary))))
+                 (dolist (assertion (ignore-errors (gather-gaf-arg-index reln 1 #$argFormat)) nil)
+                   (let ((formula (gaf-formula assertion)))
+                     (when (and (eql argnum (third formula))
+                                (member (fourth formula) open))
+                       (return t)))))))))
+
 ;; [Clyc] NEW. (#$singleEntryFormatInArgs RELN N) declares the same thing as
 ;; (#$argFormat RELN N #$SingleEntry), and the server holds a predicate to it:
 ;; after (P a b) it refuses (P a c) and affirms (#$not (P a c)) (steps test
@@ -677,8 +698,7 @@ allow-escape-quote-when-quote-predicate + with-sbhl-resourced-marking-spaces dan
                   ;; both for argument 2 of #$argFormat, and two #$argFormat
                   ;; facts about one predicate, which the interval format
                   ;; alone would forbid.
-                  (when (intersection *at-applicable-arg-types*
-                                      (list #$SetTheFormat #$openEntryFormatInArgs))
+                  (when (clyc-open-format-declared-on-reln? reln argnum)
                     (setf *at-applicable-arg-types* nil))
                   (when *at-applicable-arg-types*
                     (unless done?
@@ -704,8 +724,7 @@ allow-escape-quote-when-quote-predicate + with-sbhl-resourced-marking-spaces dan
                   ;; both for argument 2 of #$argFormat, and two #$argFormat
                   ;; facts about one predicate, which the interval format
                   ;; alone would forbid.
-                  (when (intersection *at-applicable-arg-types*
-                                      (list #$SetTheFormat #$openEntryFormatInArgs))
+                  (when (clyc-open-format-declared-on-reln? reln argnum)
                     (setf *at-applicable-arg-types* nil))
                 (when *at-applicable-arg-types*
                   (unless done?

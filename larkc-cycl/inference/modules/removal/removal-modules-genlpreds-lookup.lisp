@@ -452,12 +452,31 @@ and permission notice:
   (let ((result nil)
         (*mt* #$EverythingPSC)
         (*relevant-mt-function* #'relevant-mt-is-everything))
-    (dolist (genl (adjoin pred (ignore-errors (all-genl-predicates pred))))
-      (dolist (linked (append (ignore-errors (pred-values genl meta-pred 1 2))
-                              (ignore-errors (pred-values genl meta-pred 2 1))))
-        (when (fort-p linked)
-          (dolist (spec (adjoin linked (ignore-errors (all-spec-predicates linked))))
-            (pushnew spec result)))))
+    (dolist (linked (negation-links-through-genls pred meta-pred))
+      (dolist (spec (adjoin linked (ignore-errors (all-spec-predicates linked))))
+        (pushnew spec result)))
+    result))
+
+;; [Clyc] NEW. A link of a genl-inverse counts the other way round: with
+;; (#$genlInverse #$rewriteOf #$qaConflateCompletely) and (#$negationInverse
+;; #$qaConflateCompletely #$qaConflateCompletely) the server's support for
+;; (#$not (#$rewriteOf A A)), where (#$rewriteOf A A) is asserted, is
+;; (#$negationInverse #$rewriteOf #$rewriteOf) (answers test sampneg).
+(defun negation-links-through-genls (pred meta-pred)
+  "The predicates linked by META-PRED to PRED or a genl-pred of it, and those
+linked by the other of #$negationPreds and #$negationInverse to a
+genl-inverse of PRED. Call with every microtheory in view."
+  (let ((result nil)
+        (other (if (eq meta-pred #$negationPreds) #$negationInverse #$negationPreds)))
+    (flet ((note (genl link-pred)
+             (dolist (linked (append (ignore-errors (pred-values genl link-pred 1 2))
+                                     (ignore-errors (pred-values genl link-pred 2 1))))
+               (when (fort-p linked)
+                 (pushnew linked result)))))
+      (dolist (genl (adjoin pred (ignore-errors (all-genl-predicates pred))))
+        (note genl meta-pred))
+      (dolist (genl (ignore-errors (all-genl-inverses pred)))
+        (note genl other)))
     result))
 
 (defun inference-some-negation-pred-or-inverse? (pred)
@@ -471,11 +490,7 @@ and permission notice:
   (let ((result nil)
         (*mt* #$EverythingPSC)
         (*relevant-mt-function* #'relevant-mt-is-everything))
-    (dolist (genl (adjoin pred (ignore-errors (all-genl-predicates pred))))
-      (dolist (linked (append (ignore-errors (pred-values genl meta-pred 1 2))
-                              (ignore-errors (pred-values genl meta-pred 2 1))))
-        (when (fort-p linked)
-          (pushnew linked result))))
+    (setf result (negation-links-through-genls pred meta-pred))
     result))
 
 (defun negation-lookup-results (asent meta-pred)
@@ -490,12 +505,21 @@ well as what is asserted."
       (dolist (pred (negation-linked-predicates (atomic-sentence-predicate asent) meta-pred))
         (dolist (result (ignore-errors (removal-ask (cons pred args) *mt*)))
           (destructuring-bind (v-bindings supports) result
+            ;; [Clyc] What a module computes does not count here, only what
+            ;; is looked up: with (#$negationPreds #$equals
+            ;; #$instancesOfDisjointCollections) the server does not deny
+            ;; (#$rewriteOf A B) of two things of disjoint collections until
+            ;; a transformation step is allowed (answers test sampneg).
+            (unless (some (lambda (support)
+                            (and (hl-support-p support)
+                                 (eq :opaque (hl-support-module support))))
+                          supports)
             (push (list v-bindings
                         (append supports
                                 (list (make-hl-support
                                        :opaque
                                        (list meta-pred pred (atomic-sentence-predicate asent))))))
-                  results)))))
+                  results))))))
     (nreverse results)))
 
 (defun removal-negationpreds-lookup-completeness (asent)

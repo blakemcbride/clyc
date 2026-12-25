@@ -1835,7 +1835,10 @@ until K returns true."
   (destructuring-bind (a b) (formula-args asent)
     (let ((isas-a (minimal-collections (asserted-isa a)))
           (isas-b (minimal-collections (asserted-isa b))))
-      (and (some (lambda (col-a)
+      ;; a term with itself: no answer on the server, whatever it is an
+      ;; instance of
+      (and (not (equal a b))
+           (some (lambda (col-a)
                    (some (lambda (col-b) (ignore-errors (disjoint-with? col-a col-b))) isas-b))
                  isas-a)
            (list (list a b))))))
