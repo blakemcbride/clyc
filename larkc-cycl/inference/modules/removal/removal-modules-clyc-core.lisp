@@ -443,9 +443,17 @@ value T when that could be worked out."
               (values (and (funcall test s1 e1 s2 e2) t) t)
               (values nil nil)))))))
 
+;; [Clyc] With an argument open the comparison is not to be tried in a
+;; conjunction: its lookup finds nothing, costs nothing, and so was chosen
+;; first whenever every other literal was dispreferred too, and the
+;; conjunction came out empty:
+;;   (#$and (#$startingDate ?A ?S) (#$endingDate ?B ?E)
+;;          (#$startsAfterEndingOf ?S ?E))
+;; gave nothing, also one level down, with ?S bound and ?E still open
+;; (steps-test.sh timescen; the server gives nothing either).
 (defun time-interval-relation-delay-preference (asent bindable-vars strategic-context)
   (declare (ignore asent bindable-vars strategic-context))
-  :grossly-dispreferred)
+  :disallowed)
 
 (defun removal-time-interval-relation-required (asent &optional sense)
   (declare (ignore sense))
@@ -493,13 +501,16 @@ value T when that could be worked out."
       ;; conjunction the literal should wait for another to bind it. Without
       ;; this the planner tried it first whenever the other literal looked
       ;; dearer, found nothing by lookup and gave up on the conjunction.
-      (inference-preference-module
+      ;; [Clyc] Not for #$startingDate and #$endingDate: they are stored
+      ;; facts of events first of all, and an open one is how a join begins.
+      (unless (member predicate (list #$startingDate #$endingDate))
+       (inference-preference-module
        (intern (format nil "TIME-INTERVAL-~a-DELAY-POS" (string-upcase (constant-name predicate))) :keyword)
        (list :sense :pos :predicate predicate
              :required-pattern (list :or
                                      (list predicate :not-fully-bound :anything)
                                      (list predicate :anything :not-fully-bound))
-             :preference 'time-interval-relation-delay-preference)))))
+             :preference 'time-interval-relation-delay-preference))))))
 
 ;;; Sentence-valued predicates. The sentence argument is asked as a query of
 ;;; its own. Only an atomic sentence is handled, through REMOVAL-ASK.
