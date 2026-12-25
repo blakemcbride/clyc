@@ -1296,6 +1296,12 @@ sentences a deduction rests on"
 ;;; [Clyc] NEW, from the server's answers: four more predicates that have no
 ;;; stored facts and whose modules LarKC did not ship.
 
+;; [Clyc] Only its own module answers it: the server gives nothing for
+;; (#$equalStrings-CaseInsensitive #$Dog #$Dog) or with 5 and 5, though the
+;; predicate is a #$ReflexiveBinaryPredicate (steps test refltype).
+(toplevel
+  (register-solely-specific-removal-module-predicate #$equalStrings-CaseInsensitive))
+
 (define-tuple-removal-module :removal-equal-strings-case-insensitive
     #$equalStrings-CaseInsensitive (:fully-bound :fully-bound)
   "(#$equalStrings-CaseInsensitive <string> <string>)"

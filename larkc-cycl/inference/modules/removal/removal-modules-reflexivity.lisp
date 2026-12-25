@@ -60,7 +60,15 @@ and permission notice:
           ;; #$PlanetMars and gives nothing for (#$temporallySubsumes
           ;; (#$YearFn 2004) ?X) or (#$greaterThanOrEqualTo 3 ?X). Without
           ;; this the planner took the one answer for a join and stopped.
-          (and (or (fort-p arg1) (fort-p arg2))
+          ;; [Clyc] 2026-12-25: a new reflexive predicate does answer
+          ;; (P 5 ?X) with 5 on the server (steps test refltype), so the
+          ;; limit is kept only for predicates the server evaluates or has a
+          ;; module of its own for, which the two examples above are.
+          (and (or (fort-p arg1) (fort-p arg2)
+                   (let ((pred (atomic-sentence-predicate asent)))
+                     (not (or (ignore-errors (inference-evaluatable-predicate? pred))
+                              (member #$RemovalModuleSupportedPredicate-Specific
+                                      (ignore-errors (pred-values-in-any-mt pred #$quotedIsa)))))))
                (term-unify arg1 arg2 t t))
         (when v-bindings
           (let ((formula (subst-bindings v-bindings asent)))
