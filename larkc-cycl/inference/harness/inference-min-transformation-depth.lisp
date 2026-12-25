@@ -76,6 +76,12 @@ and permission notice:
 (defun propagate-min-transformation-depth-signature (problem mtds inference)
   (let ((updated? (note-problem-min-transformation-depth-signature problem inference mtds)))
     (when updated?
+      ;; [Clyc] What the strategies decided about the problem at its old
+      ;; depth no longer holds (a problem thrown away wrt transformation at
+      ;; the full rule depth may be reached again by a shorter path).
+      (ignore-errors
+       (set-problem-recompute-thrown-away-wrt-all-relevant-strategies-and-all-motivations problem)
+       (set-problem-tactics-recompute-thrown-away-wrt-all-relevant-strategies-and-all-motivations problem))
       (let* ((set-contents-var (problem-argument-links problem))
              (basis-object (do-set-contents-basis-object set-contents-var))
              (state (do-set-contents-initial-state basis-object set-contents-var)))

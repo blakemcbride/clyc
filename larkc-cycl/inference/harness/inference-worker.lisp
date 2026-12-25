@@ -819,9 +819,24 @@ and permission notice:
              (bubble-up-proof-from-problem proof supported-problem)))))
   nil)
 
+;; [Clyc] A problem that is the first literal of many joins not yet started
+;; (the open (#$isa ?X #$Collection) under ten thousand rows of a wider join)
+;; passed each of its proofs to every one of those links, to be refused by
+;; LINK-PERMITS-PROOF-PROPAGATION? only after a search of the link's
+;; supporting problems and a look in a locked table: 86% of the time of such
+;; a query. A join link with no open place and no manifested second problem
+;; permits nothing, and is now skipped at once.
+(defun clyc-link-certainly-refuses-proofs? (link)
+  (let ((type (problem-link-type link)))
+    (and (or (eq type :join) (eq type :join-ordered))
+         (eql 0 (problem-link-open-flags link))
+         (not (and (eq type :join-ordered)
+                   (join-ordered-link-has-non-focal-mapped-problem? link))))))
+
 (defun bubble-up-proof-from-problem (proof problem)
   (do-set (dependent-link (problem-dependent-links problem))
-    (bubble-up-proof-to-link proof dependent-link))
+    (unless (clyc-link-certainly-refuses-proofs? dependent-link)
+      (bubble-up-proof-to-link proof dependent-link)))
   nil)
 
 ;; [Clyc] When the focal literal of a join is rewritten by a rule, the join

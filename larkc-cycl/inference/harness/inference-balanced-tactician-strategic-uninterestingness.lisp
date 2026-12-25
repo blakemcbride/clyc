@@ -733,13 +733,62 @@ might be set aside wrt MOTIVATION.  If T, the analysis will not be redone."
 ;; (defun balanced-strategy-chooses-to-ignore-link? (strategy link motivation) ...) -- active declareFunction, no body
 ;; (defun balanced-strategy-chooses-to-throw-away-all-tactics-wrt-removal? (strategy problem &optional problem-already-considered?) ...) -- active declareFunction, no body
 
+(defparameter *clyc-drop-spent-literals-at-full-depth?* t
+  "[Clyc] NEW. When true, removal tactics do not keep a closed literal at the
+full rule depth from being thrown away wrt :transformation.")
+
+(defun clyc-problem-at-full-transformation-depth? (strategy problem)
+  "[Clyc] NEW. True when PROBLEM is closed, its rule depth for STRATEGY's
+inference has reached the inference's :max-transformation-depth, and so has
+that of every problem above it up to the nearest transformation links. The
+last matters: a closed check that fails at the full depth under a conjunction
+with depth left must not end that conjunction, whose other literals a rule may
+still rewrite (steps test orgscen lost an answer of a recursive rule so)."
+  (let* ((inference (ignore-errors (strategy-inference strategy)))
+         (max (and inference (ignore-errors (inference-max-transformation-depth inference)))))
+    (and *clyc-drop-spent-literals-at-full-depth?*
+         (integerp max)
+         (closed-problem-p problem)
+         (let ((seen nil) (frontier (list problem)) (ok t))
+           (loop while (and ok frontier)
+                 do (let ((current (pop frontier)))
+                      (unless (member current seen)
+                        (push current seen)
+                        (let ((depth (ignore-errors (problem-min-transformation-depth current inference))))
+                          (cond ((or (> (length seen) 60)
+                                     (not (integerp depth))
+                                     (< depth max))
+                                 (setf ok nil))
+                                (t
+                                 (do-problem-dependent-links (link current)
+                                   (unless (or (transformation-link-p link)
+                                               (eq :answer (problem-link-type link)))
+                                     (let ((supported (ignore-errors (problem-link-supported-problem link))))
+                                       (when (problem-p supported)
+                                         (push supported frontier)))))))))))
+           ok))))
+
 (defun balanced-strategy-chooses-to-throw-away-all-tactics? (strategy problem motivation &optional (problem-already-considered? nil))
   (when (not problem-already-considered?)
     (when (balanced-strategy-chooses-to-throw-away-problem? strategy problem motivation)
       (return-from balanced-strategy-chooses-to-throw-away-all-tactics? t)))
   (dolist (tactic (problem-tactics problem))
-    (when (not (balanced-strategy-chooses-to-throw-away-tactic? strategy tactic motivation t))
-      (return-from balanced-strategy-chooses-to-throw-away-all-tactics? nil)))
+    ;; [Clyc] A removal tactic says nothing about transformation. Without
+    ;; this exception no clause threw one away wrt :transformation, so a
+    ;; literal at the full rule depth whose removal tactics had all run and
+    ;; found nothing was never thrown away wrt :transformation, never became
+    ;; pending and never no-good, and the rest of its conjunction was worked
+    ;; on to the end: a four-literal join that took 2 seconds at depth 0 did
+    ;; not end in 40 at depth 1 (notes/planner.md, 2026-12-25).
+    ;; Only for a problem that is at the full rule depth already: one
+    ;; above it may still get its transformation tactics motivated, and
+    ;; with the exception there a recursive rule lost an answer at depth 2
+    ;; (steps test orgscen).
+    (unless (and (eq motivation :transformation)
+                 (generalized-removal-tactic-p tactic)
+                 (clyc-problem-at-full-transformation-depth? strategy problem))
+      (when (not (balanced-strategy-chooses-to-throw-away-tactic? strategy tactic motivation t))
+        (return-from balanced-strategy-chooses-to-throw-away-all-tactics? nil))))
   t)
 
 (defun balanced-strategy-chooses-to-set-aside-all-tactics? (strategy problem motivation &optional (problem-already-considered? nil))
