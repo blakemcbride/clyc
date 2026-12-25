@@ -90,11 +90,12 @@ A third argument gives query properties as a property list:
 | `:new-terms-allowed?` | NIL to leave out answers that are function terms made for the question. |
 | `:answer-language` | `:el` (the default) or `:hl`. |
 | `:continuable?` | T to keep the inference so that it can be run further; see below. |
+| `:rewrite-allowed?` | T to let a closed literal of one of three pairs of equivalent forms be answered from the other: `(#$subSituationTypes A B)` and `(#$relationAllExists #$subSituations A B)`, `(#$subEventTypes A B)` and `(#$relationAllExists #$subEvents A B)`, `(#$groupTypeMemberType A B)` and `(#$relationAllInstance #$groupMemberType A B)`. The supports are the stored fact and `(:code RULE #$BaseKB :TRUE-DEF)`. |
 | `:abduction-allowed?` | T to let a literal that is not known be assumed. A closed literal is then true with the support `(:abduction SENTENCE MT :TRUE-DEF)`; an open one gets, for each variable, a term `(#$AbducedTermFn (#$CycProblemStoreFn ID) TYPE N)` whose TYPE is the argument's constraint. Not assumed: a literal known false, one whose argument is of a collection disjoint with the argument's constraint, one of a `#$NonAbduciblePredicate` or an evaluatable predicate, a variable in an argument with `#$notAbducibleForArg` or of a `#$NonAbducibleCollection`. A rule marked `#$nonAbducibleRule` takes no assumed literal. |
 
 A limit may be given as NIL or `:positive-infinity` to mean none. Some
 properties the server knows are accepted and have no effect, because what
-they turn on is not in this engine: `:rewrite-allowed?`,
+they turn on is not in this engine:
 `:forward-max-time`, `:cache-inference-results?`, `:metrics` for process
 times, and a few others. A value of the wrong kind (a string for a number)
 is an error.
@@ -999,6 +1000,7 @@ nothing. A rename is written to the journal as `(:rename "Old" "New")`.
 | `negscen` | a scenario: negation (asserted negations, rules that conclude or use one, `#$negationPreds`, `#$negationInverse`, disjointness, symmetric, irreflexive and asymmetric predicates, `#$completeExtentAsserted`), 46 closed and 18 open negative questions at depths 0 and 1, fifteen contradicting asserts, the declarations removed, a lower microtheory and kills | all 22 |
 | `propscen` | a scenario: twelve questions over eight rules on a small graph, each asked with 29 sets of query properties (depth and proof-depth limits, `:max-number`, `:transformation-allowed?`, `:inference-mode`, `:productivity-limit`, `:negation-by-failure?`, `:continuable?`, `:transitive-closure-mode` and others), comparing the number of answers and the halt reason | 27 of 34; six are a join of the recursive rule with another rule at depth 2, where Clyc finds one more true answer |
 | `abdscen` | a scenario: abduction (`:abduction-allowed? t`): 47 questions at depths 0 and 1 over four rules, closed and open literals, negations, joins, the non-abducible predicates, arguments and collections, ill-typed literals, supports | 32 of 41; in the others Clyc gives further assumptions the server does not (a known value for one literal of a join with the other assumed) |
+| `rwfam` | `:rewrite-allowed?`: the six rewritten forms closed and open, with the property on, off and absent at depths 0 and 1, and the supports | 13 of 13 |
 | `inbase`, `inbase2` (forms) | the questions of `modules`, `metapreds` and `modex` (486), and of `wide`, `negs`, `ternary` and `tvaopen` (651), asked in `#$BaseKB`; answer counts | 482 of 486, 644 of 651 |
 | `inbio`, `inbase3` (forms) | the `inbase` questions asked in `#$BiologyMt` (486), and the `rules1` questions asked in `#$BaseKB` with one rule step (181); answer counts | 482 of 486, 181 of 181 |
 | `negeval`, `notgenls`, `notgenlpreds`, `notexists` | negated evaluatable predicates; `(#$not (#$genls A B))` and `(#$not (#$genlPreds A B))` for 60 stored links each; negated existentials | 45 of 45, 60 of 60, 59 of 60, 22 of 24 |

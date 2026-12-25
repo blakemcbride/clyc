@@ -213,3 +213,99 @@ and permission notice:
           :example "(#$relationAllExists #$subEvents #$CompostingProcess #$DecompositionProcess)
     ----->
     (#$subEventTypes #$CompostingProcess #$DecompositionProcess)")))
+
+;;; [Clyc] NEW. The rewrite worker (inference-worker-rewrite.lisp) and the
+;;; six expand functions named above were stripped, so the rewrite modules
+;;; never ran. What the server does with :rewrite-allowed? t was taken from
+;;; its answers on new terms: a closed literal of one of the six patterns is
+;;; true when the equivalent literal is known (looked up, no rule step), and
+;;; the supports are that fact and (:code RULE #$BaseKB :TRUE-DEF), RULE being
+;;; the implication of the module. An open literal is not rewritten. Here the
+;;; same is done by six removal modules that apply only when the problem
+;;; store allows rewriting.
+
+(defun clyc-rewrite-required (asent &optional sense)
+  (declare (ignore asent sense))
+  (let ((store (currently-active-problem-store)))
+    (and store (problem-store-rewrite-allowed? store) t)))
+
+(defun clyc-rewrite-expand (asent other-sentence rule)
+  (let* ((answers (ignore-errors
+                   (new-cyc-query other-sentence *mt*
+                                  '(:max-transformation-depth 0
+                                    :return :bindings-and-supports))))
+         ;; the answer that rests on the stored fact, when there is one
+         (supports (second (or (find-if (lambda (answer)
+                                          (some #'assertion-p (second answer)))
+                                        answers)
+                               (first answers)))))
+    (when supports
+      (removal-add-node (first supports) nil
+                        (append (rest supports)
+                                (list (make-hl-support :code rule #$BaseKB)))))
+    (when (and answers (null supports))
+      (removal-add-node (make-hl-support :code rule #$BaseKB)))
+    asent)
+  nil)
+
+(defmacro define-clyc-rewrite-module (name predicate pattern other rule documentation)
+  "PATTERN and OTHER are functions of the two arguments WHOLE and PART."
+  (let ((expand (intern (format nil "~a-EXPAND" (symbol-name name)) :clyc)))
+    `(progn
+       (defun ,expand (asent &optional sense)
+         (declare (ignore sense))
+         (let* ((args (formula-args asent))
+                (whole (first (last args 2)))
+                (part (first (last args))))
+           (clyc-rewrite-expand asent ,other ,rule)))
+       (toplevel
+         (inference-removal-module ,name
+           (list :sense :pos :predicate ,predicate
+                 :required-pattern ,pattern
+                 :required 'clyc-rewrite-required
+                 :cost-expression 1
+                 :completeness :incomplete
+                 :expand ',expand
+                 :documentation ,documentation))))))
+
+(define-clyc-rewrite-module :removal-clyc-rewrite-ral-sub-situations #$relationAllExists
+  (list #$relationAllExists #$subSituations :fully-bound :fully-bound)
+  (list #$subSituationTypes whole part)
+  (list #$implies (list #$subSituationTypes '?whole-type '?part-type)
+        (list #$relationAllExists #$subSituations '?whole-type '?part-type))
+  "(#$relationAllExists #$subSituations <fort1> <fort2>) from (#$subSituationTypes <fort1> <fort2>), with :rewrite-allowed? t")
+
+(define-clyc-rewrite-module :removal-clyc-rewrite-sub-situation-types #$subSituationTypes
+  (list #$subSituationTypes :fully-bound :fully-bound)
+  (list #$relationAllExists #$subSituations whole part)
+  (list #$implies (list #$relationAllExists #$subSituations '?whole-type '?part-type)
+        (list #$subSituationTypes '?whole-type '?part-type))
+  "(#$subSituationTypes <fort1> <fort2>) from (#$relationAllExists #$subSituations <fort1> <fort2>), with :rewrite-allowed? t")
+
+(define-clyc-rewrite-module :removal-clyc-rewrite-ral-sub-events #$relationAllExists
+  (list #$relationAllExists #$subEvents :fully-bound :fully-bound)
+  (list #$subEventTypes whole part)
+  (list #$implies (list #$subEventTypes '?whole-type '?part-type)
+        (list #$relationAllExists #$subEvents '?whole-type '?part-type))
+  "(#$relationAllExists #$subEvents <fort1> <fort2>) from (#$subEventTypes <fort1> <fort2>), with :rewrite-allowed? t")
+
+(define-clyc-rewrite-module :removal-clyc-rewrite-sub-event-types #$subEventTypes
+  (list #$subEventTypes :fully-bound :fully-bound)
+  (list #$relationAllExists #$subEvents whole part)
+  (list #$implies (list #$relationAllExists #$subEvents '?whole-type '?part-type)
+        (list #$subEventTypes '?whole-type '?part-type))
+  "(#$subEventTypes <fort1> <fort2>) from (#$relationAllExists #$subEvents <fort1> <fort2>), with :rewrite-allowed? t")
+
+(define-clyc-rewrite-module :removal-clyc-rewrite-rai-group-member-type #$relationAllInstance
+  (list #$relationAllInstance #$groupMemberType :fully-bound :fully-bound)
+  (list #$groupTypeMemberType whole part)
+  (list #$implies (list #$groupTypeMemberType '?grouptype '?membertype)
+        (list #$relationAllInstance #$groupMemberType '?grouptype '?membertype))
+  "(#$relationAllInstance #$groupMemberType <fort1> <fort2>) from (#$groupTypeMemberType <fort1> <fort2>), with :rewrite-allowed? t")
+
+(define-clyc-rewrite-module :removal-clyc-rewrite-group-type-member-type #$groupTypeMemberType
+  (list #$groupTypeMemberType :fully-bound :fully-bound)
+  (list #$relationAllInstance #$groupMemberType whole part)
+  (list #$implies (list #$relationAllInstance #$groupMemberType '?grouptype '?membertype)
+        (list #$groupTypeMemberType '?grouptype '?membertype))
+  "(#$groupTypeMemberType <fort1> <fort2>) from (#$relationAllInstance #$groupMemberType <fort1> <fort2>), with :rewrite-allowed? t")
