@@ -135,8 +135,9 @@ two and normalizing introduced no new variables; otherwise NIL."
 ;;;   that property any other kind of sentence is ill-formed.
 ;;; - (#$implies A B) asked without the property is the plain truth
 ;;;   function: see NEW-CYC-QUERY.
-;;; Supposing what the KB denies proves nothing by itself: B is asked all the
-;;; same. Unlike the server, which leaves its hypothetical terms in the KB,
+;;; Supposing what the KB denies proves nothing by itself under
+;;; :conditional-sentence?: B is asked all the same. Under a #$forAll it makes
+;;; the sentence true. Unlike the server, which leaves its hypothetical terms in the KB,
 ;;; everything made here is removed again, and none of it is written to the
 ;;; journal.
 
@@ -175,6 +176,8 @@ two and normalizing introduced no new variables; otherwise NIL."
 above."
   (let ((made nil)
         (hypothetical-mt nil)
+        (contradiction? nil)
+        (for-all? (eq (first sentence) #$forAll))
         (real-mt? (and mt (fort-p mt) (not (member mt (list #$EverythingPSC #$InferencePSC)))))
         (plain-properties (loop for (property value) on query-properties by #'cddr
                                 unless (eq property :conditional-sentence?)
@@ -207,7 +210,20 @@ above."
                                      (when (fort-p type)
                                        (ignore-errors
                                         (cyc-assert-wff (list #$isa argument type) (suppose-mt)))))))
-                      (ignore-errors (cyc-assert-wff antecedent (suppose-mt))))))
+                      ;; Under a #$forAll, what the KB already denies of the
+                      ;; new term cannot be supposed, and the sentence then
+                      ;; holds, as on the server: (#$not (#$thereExists ?X
+                      ;; (#$and (#$elementOf ?X (#$TheSet 1 2)) ...))), which
+                      ;; is asked as a #$forAll (answers-test.sh notexists).
+                      ;; Not so for an implication asked with
+                      ;; :conditional-sentence? (steps-test.sh hypscen).
+                      (if (and for-all?
+                               (ignore-errors
+                                (new-cyc-query (list #$not antecedent)
+                                               (if real-mt? (suppose-mt) mt)
+                                               '(:max-number 1))))
+                          (setf contradiction? t)
+                          (ignore-errors (cyc-assert-wff antecedent (suppose-mt)))))))
              (stand-in (variable sentence)
                (let ((term (new-hypothetical-constant
                             (hypothetical-term-prefix variable sentence))))
@@ -239,9 +255,11 @@ above."
                       (dolist (variable (sentence-free-variables (second sentence)))
                         (setf sentence (subst (stand-in variable sentence) variable sentence)))
                       (suppose (second sentence))
-                      (new-cyc-query (third sentence)
-                                     (if (and hypothetical-mt real-mt?) hypothetical-mt mt)
-                                     plain-properties))
+                      (if contradiction?
+                          (values (list nil) :exhaust-total nil nil)
+                          (new-cyc-query (third sentence)
+                                         (if (and hypothetical-mt real-mt?) hypothetical-mt mt)
+                                         plain-properties)))
                      (t
                       (new-cyc-query sentence
                                      (if (and hypothetical-mt real-mt?) hypothetical-mt mt)
