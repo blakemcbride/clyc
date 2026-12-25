@@ -1,0 +1,8 @@
+(:SETUP T T T T T T T T T T T T T T T T T T T T T T T T T T T T T T T T T T T T T T T T T T T T T T T T T T T T T T T T T T T)
+(:NTL T T T NIL T T NIL T NIL NIL)
+(:EQUIV T T T ("(#$ClycFrA #$ClycFrB)" "(#$ClycFrD #$ClycFrC)") ("(#$ClycFrB #$ClycFrA)" "(#$ClycFrC #$ClycFrD)") T T T ("(#$ClycFrA #$ClycFrB)") ("(#$ClycFrC #$ClycFrD)") ("(#$ClycFrA #$ClycFrB)" "(#$ClycFrD #$ClycFrC)") ("(#$ClycFrB #$ClycFrA)" "(#$ClycFrC #$ClycFrD)") T ("(#$ClycFrC #$ClycFrD)"))
+(:FN T T ("(#$ClycFrA 6)") T ("(#$ClycFrA 7)") (":Y") (":Y") T ("(#$ClycFrA 15)"))
+(:CONCL T T NIL ("(#$ClycFrA #$ClycFrB)") T ("#$ClycFrA") T NIL T ("(#$ClycFrA #$ClycFrB)") T NIL NIL NIL)
+(:ANTE T T T T T ("(#$ClycFrA #$ClycFrB)" "(#$ClycFrC #$ClycFrD)") T ("(#$ClycFrA #$ClycFrB)" "(#$ClycFrC #$ClycFrD)") T ("(#$ClycFrA #$ClycFrB)" "(#$ClycFrC #$ClycFrD)"))
+(:XOR NIL NIL (":Y") NIL NIL)
+(:KILL T T T T T T T T T T T T T T T T T T T T T T T T T)
