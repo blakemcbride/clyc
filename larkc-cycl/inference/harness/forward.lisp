@@ -518,6 +518,18 @@ and a rule-assertion? as its arg2 (the forward rule being used).")
 (defun handle-forward-deduction-in-mt-as-assertible (asent truth mt supports)
   (let* ((gaf-formula (possibly-negate asent truth))
          (canon-cnfs nil))
+    ;; [Clyc] A forward rule does not store a fact of a #$notAssertible
+    ;; predicate or collection: on the server, with (#$notAssertible P) in
+    ;; force, a forward rule that concludes (P b c) adds nothing (metascen).
+    (let ((pred (and (consp asent) (first asent))))
+      (when (and (fort-p pred)
+                 (ignore-errors
+                  (or (not-assertible-predicate? pred mt)
+                      (and (eq pred #$isa)
+                           (fort-p (third asent))
+                           (not-assertible-collection? (third asent) mt)))))
+        (push (list gaf-formula mt) *forward-non-wff-conclusions*)
+        (return-from handle-forward-deduction-in-mt-as-assertible nil)))
     (if *assume-forward-deduction-is-wf?*
         (multiple-value-setq (canon-cnfs mt)
           (canonicalize-wf-assert-sentence gaf-formula mt)) ; [Clyc] was stripped (31067)

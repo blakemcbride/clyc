@@ -932,3 +932,56 @@ asking does not start the same search again.")
           :documentation "(<predicate> . <closed arguments>) where an argument is asserted #$equals
 to another term: true when the sentence with the other term is"
           :example "(#$bordersOn <a term asserted equal to #$France> #$Germany)")))
+
+;;; [Clyc] NEW: #$sentenceImplies and #$sentenceEquiv for two closed
+;;; sentences. The server has modules of its own for them (the KB marks both
+;;; predicates as supported by a specific removal module) and LarKC has
+;;; none. From its answers (metascen): entailment is logical only, no rule of
+;;; the KB is used; (#$and A B) implies A; the order of conjuncts, a double
+;;; negation and the rewriting of #$implies as a disjunction make no
+;;; difference. What is done here gives those answers: both sentences are
+;;; put in clause form, and the first implies the second when each clause of
+;;; the second holds every literal of some clause of the first. That is
+;;; sound and not complete (no resolution between clauses).
+(defun clyc-sentence-clauses (sentence)
+  (let ((canon (ignore-errors (canonicalize-cycl-sentence sentence *mt*))))
+    (and (consp canon)
+         (mapcar #'first canon))))
+
+(defun clyc-clause-subsumes? (clause1 clause2)
+  (and (subsetp (first clause1) (first clause2) :test #'equal)
+       (subsetp (second clause1) (second clause2) :test #'equal)))
+
+(defun clyc-sentence-implies? (antecedent consequent)
+  (or (equal antecedent consequent)
+      (let ((clauses1 (clyc-sentence-clauses antecedent))
+            (clauses2 (clyc-sentence-clauses consequent)))
+        (and clauses1 clauses2
+             (every (lambda (clause2)
+                      (some (lambda (clause1) (clyc-clause-subsumes? clause1 clause2))
+                            clauses1))
+                    clauses2)))))
+
+(defun removal-clyc-sentence-implies-expand (asent &optional sense)
+  (declare (ignore sense))
+  (let ((arg1 (atomic-sentence-arg1 asent))
+        (arg2 (atomic-sentence-arg2 asent)))
+    (when (and (consp arg1) (consp arg2)
+               (clyc-sentence-implies? arg1 arg2)
+               (or (not (eq (atomic-sentence-predicate asent) #$sentenceEquiv))
+                   (clyc-sentence-implies? arg2 arg1)))
+      (removal-add-node (make-hl-support :opaque asent))))
+  nil)
+
+(toplevel
+  (dolist (pred (list #$sentenceImplies #$sentenceEquiv))
+    (inference-removal-module
+     (intern (format nil "REMOVAL-CLYC-~:@(~a~)-CHECK" (constant-name pred)) :keyword)
+     (list :sense :pos
+           :predicate pred
+           :required-pattern (list pred :fully-bound :fully-bound)
+           :cost-expression '*typical-hl-module-check-cost*
+           :completeness :incomplete
+           :expand 'removal-clyc-sentence-implies-expand
+           :documentation "(<predicate> <sentence> <sentence>): logical entailment between two closed sentences, by their clause forms"
+           :example "(#$sentenceImplies (#$and (#$isa #$Dog #$Collection) (#$isa #$Cat #$Collection)) (#$isa #$Dog #$Collection))"))))

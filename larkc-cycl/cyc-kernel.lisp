@@ -209,14 +209,20 @@ stands for; NIL for any other sentence or when its rule is not in MT."
 (defun except-sentence? (sentence)
   ;; also the other one-place predicates of an assertion the server takes
   ;; with the assertion written as a sentence (ctlfam)
+  ;; and #$irrelevantAssertion and the two-place #$assertionUtility, whose
+  ;; first argument is the assertion (metascen)
   (and (consp sentence)
-       (member (first sentence) (list #$except #$highlyRelevantAssertion #$knownAntecedentRule))
-       (= (length sentence) 2)
+       (or (and (member (first sentence)
+                        (list #$except #$highlyRelevantAssertion #$knownAntecedentRule
+                              #$irrelevantAssertion))
+                (= (length sentence) 2))
+           (and (member (first sentence) (list #$assertionUtility #$assertionUtility-1))
+                (= (length sentence) 3)))
        (consp (second sentence))))
 
 (defun except-sentence-translations (sentence mt)
   (multiple-value-bind (inner inner-mt) (unwrap-if-ist (second sentence) mt)
-    (mapcar (lambda (assertion) (list (first sentence) assertion))
+    (mapcar (lambda (assertion) (list* (first sentence) assertion (cddr sentence)))
             (ignore-errors (find-assertions-cycl inner inner-mt)))))
 
 (defun cyc-assert-special? (sentence)
