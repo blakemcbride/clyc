@@ -242,11 +242,18 @@ more than one link, the support for the transitivity of #$genls."
   (declare (ignore tv behavior))
   (with-optional-mt-relevance (mt)
     (when (isa? v-term collection)
-      (dolist (col (asserted-isa v-term))
-        (when (or (eq col collection) (and (fort-p col) (genl? col collection)))
-          (return (cons (list (list #$isa v-term col) :true)
-                        (and (not (eq col collection))
-                             (why-genl? col collection)))))))))
+      ;; the shortest: the asserted link itself when there is one, else
+      ;; the asserted collection with the fewest #$genls steps from it (the
+      ;; server's choice in forms-test.sh api6)
+      (let ((best nil))
+        (dolist (col (asserted-isa v-term))
+          (when (or (eq col collection) (and (fort-p col) (genl? col collection)))
+            (let ((just (cons (list (list #$isa v-term col) :true)
+                              (and (not (eq col collection))
+                                   (why-genl? col collection)))))
+              (when (or (null best) (< (length just) (length best)))
+                (setf best just)))))
+        best))))
 
 ;;; Microtheories and predicates
 

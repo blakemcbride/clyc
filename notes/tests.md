@@ -61,11 +61,11 @@
 - api3 80 of 80
 - api4 39 of 39
 - api5 25 of 25
-- api6 42 of 53
+- api6 43 of 53
 - mts 176 of 179
 - timemt 28 of 28
 - mtunion 46 of 46
-- qprops 55 or 56 of 60
+- qprops 55 to 57 of 60
 - inbase 482 of 486
 - inbase2 644 of 651
 - inbio 482 of 486
