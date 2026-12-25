@@ -171,6 +171,8 @@
 
 ## Scenario generators
 
+To read a step test's differences item by item: `./steps-test.sh NAME > out.txt; ./cells-diff.py out.txt` prints, for each step that differs, the place of each differing item (from 0, in the order the generator made the step's forms) with the server's and Clyc's value, or what each side has alone when the values are lists of answers. Count the place off against the generator's list of questions.
+
 `tools/tests/gen/` holds the Python generators of the scenario tests (moved there from a session scratch directory on 2026-12-24): `mk<name>.py` writes `<name>-steps.txt`, `-clyc.lisp` and `-server.subl` into `tools/tests/`. Each is `mkfamscen-head.py` (with its `name=` and `terms=` lines replaced and the `people=` line removed), then `<name>-body.py`, then `mkfamscen-tail.py`. `all.sh` there runs `run-all.sh` and every self-check, the full regression (about 105 minutes); `all40.out` is its last clean result, to compare the next one with:
 `f(){ cut -c1-120 $1 | grep -v '^[SC] \|^LOST\|=>\|^MISS\|journal /tmp'; }; diff <(f all40.out) <(f new.out)`.
 
