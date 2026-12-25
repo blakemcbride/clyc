@@ -684,8 +684,11 @@ allow-escape-quote-when-quote-predicate + with-sbhl-resourced-marking-spaces dan
   (when (and (fort-p reln)
              (not (eq reln #$equals))
              (not (ignore-errors (genl-predicate? reln #$equals #$EverythingPSC)))
-             (not (intersection *at-applicable-arg-types*
-                                (list #$SetTheFormat #$openEntryFormatInArgs)))
+             ;; (the constant #$openEntryFormatInArgs given as a format by a
+             ;; genl-pred does not lift it: #$functionCorrespondingPredicate
+             ;; under #$functionCorrespondingPredicate-Generic stays
+             ;; single-entry in its third place, answers test sampneg2)
+             (not (member #$SetTheFormat *at-applicable-arg-types*))
              (member argnum (ignore-errors
                              (pred-values-in-any-mt reln #$singleEntryFormatInArgs))))
     (pushnew #$SingleEntry *at-applicable-arg-types*)))

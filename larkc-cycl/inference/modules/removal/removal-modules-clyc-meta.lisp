@@ -1296,6 +1296,26 @@ sentences a deduction rests on"
 ;;; [Clyc] NEW, from the server's answers: four more predicates that have no
 ;;; stored facts and whose modules LarKC did not ship.
 
+;; [Clyc] NEW. (#$not (#$equalStrings-CaseInsensitive "abc" "abd")): two
+;; strings that differ by more than case (answers test negeval). Needed since
+;; the predicate takes only its own modules.
+(defun removal-not-equal-strings-case-insensitive-expand (asent &optional sense)
+  (declare (ignore sense))
+  (let ((a (formula-arg asent 1))
+        (b (formula-arg asent 2)))
+    (when (and (stringp a) (stringp b) (not (string-equal a b)))
+      (removal-add-node (make-hl-support :opaque (list #$not asent)))))
+  nil)
+
+(toplevel
+  (inference-removal-module :removal-not-equal-strings-case-insensitive
+    (list :sense :neg :predicate #$equalStrings-CaseInsensitive
+          :required-pattern (list #$equalStrings-CaseInsensitive :fully-bound :fully-bound)
+          :cost-expression '*clyc-core-module-cost*
+          :expand 'removal-not-equal-strings-case-insensitive-expand
+          :documentation "(#$not (#$equalStrings-CaseInsensitive <string> <string>))"
+          :example "(#$not (#$equalStrings-CaseInsensitive \"abc\" \"abd\"))")))
+
 ;; [Clyc] Only its own module answers it: the server gives nothing for
 ;; (#$equalStrings-CaseInsensitive #$Dog #$Dog) or with 5 and 5, though the
 ;; predicate is a #$ReflexiveBinaryPredicate (steps test refltype).
