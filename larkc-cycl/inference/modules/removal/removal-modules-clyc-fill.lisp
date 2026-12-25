@@ -250,10 +250,16 @@ server says this of #$PlanetMars and #$GasGiant, which are not disjoint."
   ;; instance of.
   (let ((v-term (atomic-sentence-arg1 asent))
         (col (atomic-sentence-arg2 asent)))
-    (when (and (fort-p col)
-               (not (quoted-collection-without-defn? col))
-               (or (ignore-errors (defns-reject?-int col v-term *mt* t))
-                   (ignore-errors (any-disjoint-with? (all-quoted-isa v-term) col))))
+    ;; Also when the sentence is not admitted at all, as with something
+    ;; that is no collection in the second place: the server affirms
+    ;; (#$not (#$quotedIsa #$Dog #$PlanetMars)) (notadm, modex).
+    (when (or (and (fort-p col)
+                   (not (quoted-collection-without-defn? col))
+                   (or (ignore-errors (defns-reject?-int col v-term *mt* t))
+                       (ignore-errors (any-disjoint-with? (all-quoted-isa v-term) col))))
+              (and (fully-bound-p asent)
+                   (ignore-errors (hlmt-p *mt*))
+                   (not (ignore-errors (el-wff? asent *mt*)))))
       (removal-add-node-when-unanswered asent))))
 
 ;; the same for #$termFormulas, whose functions are named the other way round
