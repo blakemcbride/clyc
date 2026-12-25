@@ -358,8 +358,8 @@ Will delegate to the correct defns checks for quoted/non-quoted using QUOTED?"
               (let ((*defn-collection* col))
                 (when (viable-defn? defn col)
                   (if (if quoted?
-                          ;; missing-larkc 5365 likely calls quiet-quoted-defn-admits?
-                          (missing-larkc 5365)
+                          ;; [Clyc] was stripped (5365)
+                          (quiet-quoted-defn-admits? defn term col mt)
                           (quiet-defn-admits? defn term col mt))
                       (progn
                         (setf admitted? t)

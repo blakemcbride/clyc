@@ -409,12 +409,18 @@ an instance of every applicable arg-type."
 ;; with a new, plain collection (quotfam) and refuses one where a string, a
 ;; SubL symbol or a sentence is wanted ((#$comment X #$PlanetMars),
 ;; (#$defnIff C #$Dog), (#$afterAdding P #$PlanetMars); ten asked).
+;; A collection with only a sufficient definition leaves it open too: the
+;; server takes a constant where the place is typed with a collection whose
+;; one definition is a #$quotedDefnSufficient, and refuses it for a
+;; #$quotedDefnIff or a #$quotedDefnNecessary (qdefscen).
 (defun constant-quoted-type-lenient? (reln arg argnum mt)
   (and (constant-p arg)
        (notany (lambda (col)
                  (and (fort-p col)
-                      (or (ignore-errors (has-some-defn? col t))
-                          (ignore-errors (has-some-defn? col nil)))))
+                      (or (ignore-errors (iff-defn col t))
+                          (ignore-errors (nec-defns col t))
+                          (ignore-errors (iff-defn col nil))
+                          (ignore-errors (nec-defns col nil)))))
                (ignore-errors (argn-quoted-isa reln argnum mt)))))
 
 (defun weak-fort-types-ok? (reln arg argnum &optional mt)

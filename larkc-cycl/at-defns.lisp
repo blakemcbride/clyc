@@ -323,7 +323,15 @@ and permission notice:
 ;; (defun quiet-quoted-defns-admit? (collection v-term &optional mt) ...) -- no body
 ;; (defun quiet-quoted-sufficient-defns-admit? (collection v-term &optional mt) ...) -- no body
 ;; (defun quiet-quoted-defns-reject? (collection v-term &optional mt) ...) -- no body
-;; (defun quiet-quoted-defn-admits? (defn v-term collection &optional mt) ...) -- no body
+;; [Clyc] had no body. RECONSTRUCTED as the quoted twin of QUIET-DEFN-ADMITS?.
+;; Its stripped call (5365, in SUF-DEFN-ADMITS?) made every check against a
+;; collection with a #$quotedDefnSufficient signal an error (qdefscen).
+(defun quiet-quoted-defn-admits? (defn v-term collection &optional mt)
+  (let ((*noting-at-violations?* nil)
+        (*accumulating-at-violations?* nil)
+        (*noting-wff-violations?* nil)
+        (*accumulating-wff-violations?* nil))
+    (quoted-defn-admits? defn v-term collection mt)))
 
 (defun quoted-defn-admits? (defn v-term collection &optional mt)
   "[Cyc] Does quoted DEFN of COLLECTION admit V-TERM?"
