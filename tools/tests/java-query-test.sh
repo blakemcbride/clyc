@@ -2,7 +2,7 @@
 # java-query-test.sh [BASE]: the OpenCyc Java client's query worker
 # (CycAccess.executeQuery, DefaultInferenceWorkerSynch) against a Cyc API on
 # 127.0.0.1 with base port BASE (default 3600): Clyc started with
-# `tools/clyc.sh --api`, or the OpenCyc server. Prints lines Q1 to Q8; the
+# `tools/clyc.sh --api`, or the OpenCyc server. Prints lines Q1 to Q12; the
 # server's are kept in java-query-server.txt. With no argument it starts
 # Clyc itself on base port 3640, compares, and stops it.
 here=$(cd "$(dirname "$0")" && pwd); top=$(dirname "$(dirname "$(dirname "$here")")")

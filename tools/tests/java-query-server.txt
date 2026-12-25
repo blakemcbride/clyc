@@ -6,3 +6,7 @@ Q5 15 [((?X . PlanetJupiter) (?C . GasGiant)), ((?X . PlanetJupiter) (?C . Plane
 Q6 [PlanetJupiter, PlanetNeptune, PlanetSaturn, PlanetTauBooB, PlanetUranus]
 Q7 true
 Q8 3
+Q9 2 5 :SUSPENDED Max results reached
+Q10 5 10 :SUSPENDED Exhausted
+Q11 released
+Q12 4

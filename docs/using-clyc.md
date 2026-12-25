@@ -585,8 +585,8 @@ inference parameters, status and suspend reason. They ask through
 `open-cyc-start-continuable-query` and get the inference's identifiers, its
 answers and its status as partial results while the request runs;
 `open-cyc-continue-query` runs such an inference further.
-`tools/tests/java-query-test.sh` compares eight such calls with the server's
-results (8 of 8). A result may hold keywords and floating-point numbers.
+`tools/tests/java-query-test.sh` compares twelve such calls with the server's
+results (12 of 12, with an inference run further twice and released). A result may hold keywords and floating-point numbers.
 
 `tools/tests/java-access-test.sh` calls 185 `CycAccess` methods in turn, the
 lookups (`getComment`, `getIsas`, `getAllGenls`, `getAllInstances`, `isa`,

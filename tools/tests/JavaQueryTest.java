@@ -34,6 +34,27 @@ public class JavaQueryTest {
     } catch (Exception e) { System.out.println("Q6 error: " + e.getClass().getSimpleName() + " " + e.getMessage()); }
     try { System.out.println("Q7 " + c.isQueryTrue(c.makeCycList("(#$isa #$PlanetMars #$Planet)"), c.makeELMt("UniverseDataMt"))); } catch (Exception e) { System.out.println("Q7 error: " + e.getClass().getSimpleName()); }
     System.out.println("Q8 " + c.converseObject("(+ 1 2)"));
+    // an inference run further, and its resources released
+    try {
+      DefaultInferenceParameters p3 = new DefaultInferenceParameters(c);
+      p3.put(new CycSymbol(":MAX-NUMBER"), Integer.valueOf(2));
+      DefaultInferenceWorkerSynch w = new DefaultInferenceWorkerSynch("(#$isa ?X #$Planet)", c.makeELMt("UniverseDataMt"), p3, c, 30000);
+      int n1 = w.performSynchronousInference().size();
+      DefaultInferenceParameters p4 = new DefaultInferenceParameters(c);
+      p4.put(new CycSymbol(":MAX-NUMBER"), Integer.valueOf(3));
+      w.continueInference(p4);
+      for (int i = 0; i < 100 && w.getAnswersCount() < n1 + 3; i++) Thread.sleep(100);
+      Thread.sleep(500);
+      System.out.println("Q9 " + n1 + " " + w.getAnswersCount() + " " + w.getInferenceStatus() + " " + w.getSuspendReason());
+      int n2 = w.getAnswersCount();
+      w.continueInference(new DefaultInferenceParameters(c));
+      for (int i = 0; i < 100 && w.getAnswersCount() < 10; i++) Thread.sleep(100);
+      Thread.sleep(500);
+      System.out.println("Q10 " + n2 + " " + w.getAnswersCount() + " " + w.getInferenceStatus() + " " + w.getSuspendReason());
+      w.releaseInferenceResources(10000);
+      System.out.println("Q11 released");
+    } catch (Exception e) { System.out.println("Q9 error: " + e.getClass().getSimpleName() + " " + e.getMessage()); }
+    System.out.println("Q12 " + c.converseObject("(+ 2 2)"));
     c.close();
   }
 }
