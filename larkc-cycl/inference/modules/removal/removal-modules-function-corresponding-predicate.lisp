@@ -61,9 +61,59 @@ and permission notice:
                             :done ,done-var)
            ,@body)))))
 
+;; [Clyc] The original value is NIL and stays so. The two expand functions
+;; below had no bodies; they are written, and were tried with the switch on
+;; (steps-test.sh funscen: on new terms the server says yes to (P a (F a))
+;; for (#$functionCorrespondingPredicate-Canonical F P 2), because asking
+;; makes it reify (F a) and a forward rule of the KB then concludes the fact).
+;; But on the KB's own terms the server answers neither
+;; (#$territoryOf #$France (#$TerritoryFn #$France)) nor
+;; (#$capitalCity #$France ?X): with the switch on, answers-test.sh fcp fell
+;; from 49 of 49 to 43 and five other sets lost a point or two.
 (defglobal *use-fcp-removal-module?* nil)
 
-;; (defun removal-fcp-check-expand (asent &optional sense) ...) -- active declareFunction, no body
+;; [Clyc] NEW
+(defun clyc-fcp-tuples (asent)
+  "For each declaration that pairs the predicate of ASENT with a function that
+is not evaluatable: the arguments of ASENT with the function's term in its
+place, when the other arguments are bound and are of the function's argument
+types."
+  (let ((pred (atomic-sentence-predicate asent))
+        (args (formula-args asent :ignore))
+        (tuples nil))
+    (do-fcp-assertions-for-pred (fcp-as pred)
+      (let ((function (gaf-arg1 fcp-as))
+            (nat-argnum (gaf-arg3 fcp-as)))
+        (when (and (fort-p function)
+                   (integerp nat-argnum)
+                   (<= 1 nat-argnum (length args))
+                   (not (ignore-errors (evaluatable-function-p function))))
+          (let* ((others (loop for arg in args
+                               for argnum from 1
+                               unless (= argnum nat-argnum) collect arg))
+                 (naut (cons function others)))
+            (when (and (every #'fully-bound-p others)
+                       (ignore-errors (naut-args-well-typed-anywhere? naut)))
+              (let* ((given (nth (1- nat-argnum) args))
+                     (value (if (and (nart-p given)
+                                     (equal (nart-expand given) (nart-expand naut)))
+                                given
+                                (or (ignore-errors (find-nart naut)) naut))))
+                (push (loop for arg in args
+                            for argnum from 1
+                            collect (if (= argnum nat-argnum) value arg))
+                      tuples)))))))
+    tuples))
+
+;; [Clyc] was declared with no body. RECONSTRUCTED.
+(defun removal-fcp-check-expand (asent &optional sense)
+  (declare (ignore sense))
+  (dolist (tuple (clyc-fcp-tuples asent))
+    (when (equal (mapcar #'nart-expand tuple)
+                 (mapcar #'nart-expand (formula-args asent :ignore)))
+      (removal-add-node (make-hl-support :opaque asent) nil)
+      (return)))
+  nil)
 
 (defun removal-fcp-check-required (asent &optional sense)
   (declare (ignore sense))
@@ -86,7 +136,11 @@ and permission notice:
               (setf ans t))))))
     ans))
 
-;; (defun removal-fcp-find-nat-expand (asent &optional sense) ...) -- active declareFunction, no body
+;; [Clyc] was declared with no body. RECONSTRUCTED.
+(defun removal-fcp-find-nat-expand (asent &optional sense)
+  (declare (ignore sense))
+  (removal-add-tuples asent (clyc-fcp-tuples asent))
+  nil)
 
 (defun removal-fcp-find-nat-required (asent &optional sense)
   (declare (ignore sense))
