@@ -682,8 +682,43 @@ an instance of every applicable arg-type."
         (setf done? (at-finished? not-ok?))))
     not-ok?))
 
+;; [Clyc] NEW. The check of the #$argNotIsa family (#$arg1NotIsa to
+;; #$arg5NotIsa, #$argNotIsa and #$argsNotIsa) was not in LarKC at all: the
+;; test :NOT-ISA had no case in MAL-INTRA-ARG?, so such a constraint was never
+;; enforced. The server refuses a fact whose argument is an instance of a
+;; collection the place forbids, says no to #$admittedSentence and
+;; #$admittedArgument and affirms the negation (nargscen).
+(defun clyc-arg-not-isa-collections (reln argnum)
+  (let ((result nil)
+        (numbered (nth (1- argnum)
+                       (list #$arg1NotIsa #$arg2NotIsa #$arg3NotIsa #$arg4NotIsa #$arg5NotIsa))))
+    (when numbered
+      (dolist (col (pred-values reln numbered 1 2))
+        (pushnew col result)))
+    (dolist (col (pred-values reln #$argsNotIsa 1 2))
+      (pushnew col result))
+    (dolist (assertion (gather-gaf-arg-index reln 1 #$argNotIsa))
+      (when (and (eq :true (assertion-truth assertion))
+                 (eql argnum (gaf-arg2 assertion)))
+        (pushnew (gaf-arg3 assertion) result)))
+    result))
+
+(defun mal-arg-not-isa? (reln arg argnum)
+  (when (and *at-check-arg-not-isa?*
+             (fort-p reln)
+             (integerp argnum)
+             (plusp argnum))
+    (let ((mal? nil))
+      (dolist (col (ignore-errors (clyc-arg-not-isa-collections reln argnum)))
+        (when (and (fort-p col)
+                   (ignore-errors (has-type? arg col *mt*)))
+          (setf mal? t)
+          (note-at-violation (list :mal-arg-wrt-arg-not-isa arg reln argnum col *mt*))))
+      mal?)))
+
 (defun mal-intra-arg? (reln arg argnum test)
   (case test
+    (:not-isa (mal-arg-not-isa? reln arg argnum))
     (:isa (mal-arg-isa? reln arg argnum))
     (:quoted-isa (mal-arg-quoted-isa? reln arg argnum))
     (:genls (mal-arg-genls? reln arg argnum))
