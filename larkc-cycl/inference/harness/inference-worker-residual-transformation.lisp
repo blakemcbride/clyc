@@ -158,6 +158,8 @@ the depth signature (clyc-residual-conjunction-mtds).")
                        (push above queue)))))))
     nil))
 
+(defparameter *clyc-residual-nesting-limit?* nil)
+
 ;; [Clyc] NEW
 (defun clyc-residual-nesting-reaches-depth-limit? (problem)
   "Was PROBLEM reached only through as many residual links, one under
@@ -218,7 +220,8 @@ by a restriction or split is as deep as the conjunction it came from."
                    (problem-link-supported-problem transformation-link))
                (singleton? (problem-query problem))
                (singleton? (problem-query (mapped-problem-problem antecedent-mapped-problem)))
-               (not (clyc-residual-nesting-reaches-depth-limit? problem))
+               (or (not *clyc-residual-nesting-limit?*)
+                   (not (clyc-residual-nesting-reaches-depth-limit? problem)))
                ;; once for each pair
                (not (do-set (link (problem-argument-links problem))
                       (let ((motivation (gethash link *clyc-residual-link-motivations*)))

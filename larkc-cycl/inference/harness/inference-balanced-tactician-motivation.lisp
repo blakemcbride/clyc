@@ -162,16 +162,23 @@ principled fix.")
   nil)
 
 (defun balanced-strategy-propagate-transformation-motivation-to-transformation-link (strategy t-link)
-  (if (balanced-strategy-chooses-to-make-d-a-new-root? strategy t-link)
-      (let ((residual-problem (transformation-link-supporting-problem t-link)))
-        (balanced-strategy-possibly-make-new-root strategy residual-problem))
-      (let ((count 0))
-        (dolist (new-root
-                 ;; Likely computes transformation-link new root candidates -- evidence: iterates over new roots for T link
-                 (missing-larkc 35713))
-          (when (balanced-strategy-possibly-make-new-root strategy new-root)
-            (incf count)))
-        count)))
+  ;; [Clyc] The else branch was (dolist (new-root (missing-larkc 35713)) ...),
+  ;; the declared but bodiless balanced-strategy-transformation-new-root-candidates.
+  ;; RECONSTRUCTED as the residual conjunctions, which is what the docstring
+  ;; of balanced-strategy-chooses-to-make-d-a-new-root? says is chosen in
+  ;; place of D. The server's problem store shows the same: with
+  ;; (anc ?X ?Z) from (par ?X ?Y) and (anc ?Y ?Z), the antecedent got by
+  ;; rewriting the open (anc ?Y ?Z) of a conjunction is never worked on
+  ;; itself, only the residual conjunction is (notes/planner.md).
+  (let ((candidates (balanced-strategy-residual-conjunction-new-root-candidates strategy t-link)))
+    (if (null candidates)
+        (let ((residual-problem (transformation-link-supporting-problem t-link)))
+          (balanced-strategy-possibly-make-new-root strategy residual-problem))
+        (let ((count 0))
+          (dolist (new-root candidates)
+            (when (balanced-strategy-possibly-make-new-root strategy new-root)
+              (incf count)))
+          count))))
 
 (defun balanced-strategy-chooses-to-make-d-a-new-root? (strategy t-link)
   "[Cyc] @return booleanp; whether STRATEGY chooses that 'D', rather than '(^ A D), should
@@ -205,6 +212,20 @@ enabled, prevents the motivation from flowing.")
                              (loop until (do-set-contents-done? basis-object-3 state-4)
                                    do (let ((rt-link (do-set-contents-next basis-object-3 state-4)))
                                         (when (do-set-contents-element-valid? state-4 rt-link)
+                                          ;; [Clyc] NEW: the transformation link that
+                                          ;; stands for a residual transformation link
+                                          ;; (possibly-add-residual-transformation-link)
+                                          (let ((motivation (gethash rt-link *clyc-residual-link-motivations*)))
+                                            (when (and motivation
+                                                       (eq (car motivation) t-link)
+                                                       (eq (cdr motivation) jo-link-var-1)
+                                                       (problem-link-with-supporting-problem-p rt-link))
+                                              (let ((candidate-new-root (problem-link-sole-supporting-problem rt-link)))
+                                                (when (and (problem-relevant-to-strategy? candidate-new-root strategy)
+                                                           (or (not *balanced-strategy-new-roots-check-for-t-on-jo-link?*)
+                                                               (balanced-strategy-link-head-motivated-wrt-transformation?
+                                                                strategy (join-ordered-link-tactic jo-link-var-1))))
+                                                  (push candidate-new-root new-roots)))))
                                           (when (problem-link-has-type? rt-link :residual-transformation)
                                             ;; Likely checks if RT link is open/valid -- evidence: guards new root candidate selection
                                             (when (missing-larkc 35060)

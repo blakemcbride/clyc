@@ -699,7 +699,7 @@ answers differ from `NAME-server.txt`.
 | `ternary` | 58 questions from facts of 29 predicates with three or four arguments, one and two places open | 58 |
 | `negs` | 146 negated questions: sampled facts with an argument taken from another fact of the same predicate, or the arguments swapped | 146 |
 | `wrules` | 89 of the `wide2` questions asked with one rule step | 89 |
-| `prules` | 78 questions with one rule step: two-literal chains and their single literals | 72 |
+| `prules` | 78 questions with one rule step: two-literal chains and their single literals | 74 |
 | `disjoint` | 24 questions with `#$disjointWith`: one argument open, both given, negated, in a conjunction | 24 |
 | `sentarg` | 44 questions with a compound sentence under `#$ist`, `#$knownSentence`, `#$unknownSentence` and `#$consistent`, and counting quantifiers | 42 |
 | `forall` | 28 universal and conditional sentences, answered by supposing | 22 |
@@ -713,7 +713,7 @@ answers differ from `NAME-server.txt`.
 | `modules` | 160 queries on predicates about terms, formulas and assertions, transitive predicates, spec-predicate lookups | 157 |
 | `lookup` | 181 queries: one asserted fact from each of 92 binary predicates, asked with each argument open | 181 |
 | `rules1` | the same 181 with rules, depth 1 | 181 |
-| `rules2` | the same 181 with rules, depth 2 | 181 |
+| `rules2` | the same 181 with rules, depth 2 | 180 |
 | `joins` | 181 two-literal conjunctions built from the same facts | 99 |
 | `triples` | 130 three-literal conjunctions: 70 chains and 60 with one shared variable | 111 |
 | `mtrules` | 102 `(#$ist MT ...)` questions in 62 microtheories, with one rule step | 98 |
@@ -963,9 +963,9 @@ nothing. A rename is written to the journal as `(:rename "Old" "New")`.
 | `famscen` | a scenario: nine people with parents and ages, a mother function and nine rules (recursive ancestors, siblings, uncles, grandparents, older, childless, an `#$equals` conclusion), 60 questions at depths 0 to 4 | 9 of 9 |
 | `geoscen` | a scenario: continents, countries and cities under a transitive predicate, symmetric borders, single-valued capitals with a forward rule, populations in two microtheories, three rules | 7 of 8 |
 | `defscen` | a scenario: defaults with an exception (birds fly, penguins do not), overrides in a lower microtheory, weights with units, parts through a transitive predicate and a function, a term killed midway | 8 of 8 |
-| `bigscen` | a scenario at size: a 60-node graph with 110 edges, a recursive reachability rule, joins of up to four literals, query limits | 9 of 10 |
+| `bigscen` | a scenario at size: a 60-node graph with 110 edges, a recursive reachability rule, joins of up to four literals, query limits | 10 of 10 |
 | `taxscen` | a scenario: a 63-collection tree with cross links and 80 instances, edited (a link cut, a subtree moved, a middle collection killed, a cycle), questions and accessor calls after each edit | 16 of 16 |
-| `orgscen` | a scenario: an organisation (departments under a transitive predicate with inheritance by `#$transitiveViaArg`, reporting lines with a recursive rule, salaries, projects with a single lead, three forward rules), then a reorganisation, facts in a lower microtheory and two kills. The five steps that differ are all answers Clyc gives and the server does not: the recursive rule asked forwards, and joins where the closed inheritance check finds what the server, starting from the other literal, misses | 8 of 13 |
+| `orgscen` | a scenario: an organisation (departments under a transitive predicate with inheritance by `#$transitiveViaArg`, reporting lines with a recursive rule, salaries, projects with a single lead, three forward rules), then a reorganisation, facts in a lower microtheory and two kills. The five steps that differ are all answers Clyc gives and the server does not: the recursive rule asked forwards, and joins where the closed inheritance check finds what the server, starting from the other literal, misses | 11 of 13 |
 | `shopscen` | a scenario: a shop (prices, stock, weights, labels, orders with a ternary quantity predicate, rules with arithmetic, comparisons, sets, strings and `#$unknownSentence`, a completely asserted predicate), then changes, a lower microtheory and kills | 13 of 13 |
 | `calscen` | a scenario: events in calendar months, years and a decade, rules that compare the intervals (`#$startsAfterEndingOf`, `#$temporallySubsumes`, `#$temporallyIntersects`, `#$contiguousAfter`), people and double bookings | 11 of 11 |
 | `viewscen` | a scenario: six microtheories in a lattice, facts, negations and rules spread over them, every question asked from every microtheory, `#$ist`, `#$MtUnionFn`, contradictions between microtheories, links cut and added, a microtheory killed | 13 of 13 |
@@ -986,7 +986,7 @@ nothing. A rename is written to the journal as `(:rename "Old" "New")`.
 | `argscen` | a scenario: `cyc-add-argument`, `cyc-remove-argument` and `cyc-remove-all-arguments` amid forward and backward rules | 18 of 18 |
 | `listscen` | a scenario: lists and sets in rules (first, last, nth, length, reverse, join, position and rest of a list, `#$memberOfList`, `#$elementOf`, `#$subsetOf`, unions, a list's set; 41 direct evaluations; edits, ill-typed lists, kills) | 28 of 28 |
 | `macscen` | a scenario: rule macros (`#$relationAllExists`, `#$relationAllInstance`, `#$relationInstanceAll`, `#$relationExistsAll`, `#$relationAllExistsCount`, `#$relationAll` and others) with two rules on top, then new instances, removed macros, macros on a subcollection, clashing facts, a lower microtheory, ill-typed macros and kills | 23 of 24 |
-| `retscen` | a scenario: `:return` templates (a variable, lists, a dotted pair, constants, a variable the question lacks) over the answers of eight rules at depths 0 to 2, with `:supports`, `:max-number`, `:answer-language`, changes, a lower microtheory and kills | 44 of 48 |
+| `retscen` | a scenario: `:return` templates (a variable, lists, a dotted pair, constants, a variable the question lacks) over the answers of eight rules at depths 0 to 2, with `:supports`, `:max-number`, `:answer-language`, changes, a lower microtheory and kills | 48 of 48 |
 | `aggscen` | a scenario: sets given by a condition and aggregates (`#$TheSetOf` with `#$elementOf`, `#$subsetOf`, `#$PlusAll`, `#$Maximum`, `#$Minimum`, `#$Average` with `#$IdentityFn` or a `#$Lambda`, `#$SetExtentFn`, `#$extentCardinality`, `#$TheCollectionOf`) in questions and nine rules, with changes, a lower microtheory and kills | all 39 |
 | `colscen` | a scenario: collections built by functions (`#$SubcollectionOfWithRelationToFn`, `-FromFn`, `-ToTypeFn`, `-FromTypeFn`, `#$CollectionIntersection2Fn`, `#$CollectionIntersectionFn`, `#$CollectionUnionFn`, `#$CollectionDifferenceFn`, nested) as the collection of `#$isa` and `#$genls` questions, in four rules and in asserted facts, with changes, a lower microtheory and kills | all 31 |
 | `hypscen` | a scenario: hypothetical questions (closed and open implications asked plainly and with `:conditional-sentence? t`, `#$forAll`, nested and compound consequents) over seven rules, with changes, a lower microtheory and kills | 39 of 47; Clyc answers a plain implication with a variable in its consequent, which the server calls ill-formed |
