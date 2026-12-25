@@ -643,7 +643,8 @@ gives by the transitivity of PRED."
 
 (defun cyc-instantiate (prefix mt set)
   "[Cyc] A new constant whose name begins with PREFIX, asserted in MT to be an element of SET."
-  (unless (and (stringp prefix) (valid-constant-name-p prefix) (fort-p set) (collection? set))
+  (unless (and (stringp prefix) (valid-constant-name-p prefix) (fort-p set) (collection? set)
+               (possibly-mt-p mt))
     (throw-unevaluatable))
   (let ((constant (cyc-create-new-ephemeral (uniquify-constant-name prefix))))
     (unless (and constant (cyc-assert (list #$isa constant set) mt))
@@ -652,7 +653,7 @@ gives by the transitivity of PRED."
 
 (defun cyc-find-or-instantiate (prefix mt set)
   "[Cyc] An element of SET in MT: one that exists, or else a new constant whose name begins with PREFIX."
-  (unless (and (fort-p set) (collection? set))
+  (unless (and (fort-p set) (collection? set) (possibly-mt-p mt))
     (throw-unevaluatable))
   (or (first (all-fort-instances set mt))
       (cyc-instantiate prefix mt set)))

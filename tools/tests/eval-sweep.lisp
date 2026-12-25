@@ -10,7 +10,8 @@
   (let ((*inference-debug?* t))
     (handler-case (when (new-cyc-query sentence #$EverythingPSC '(:max-time 5)) (incf *answered*))
       (error (e)
-        (let ((msg (subseq (remove #\Newline (princ-to-string e)) 0 (min 130 (length (princ-to-string e))))))
+        (let* ((text (remove #\Newline (princ-to-string e)))
+               (msg (subseq text 0 (min 130 (length text)))))
           (push sentence (gethash msg *errs*)))))))
 (let* ((*mt* #$EverythingPSC) (*relevant-mt-function* #'relevant-mt-is-everything)
        (functions (remove-duplicates
