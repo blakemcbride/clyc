@@ -678,7 +678,12 @@ allow-escape-quote-when-quote-predicate + with-sbhl-resourced-marking-spaces dan
   ;; B S), where #$covering above it is open in that place (answers test
   ;; sampnegnat). A #$SingleEntry given by #$argFormat is lifted only by an
   ;; open format on the predicate itself (see below).
+  ;; Not #$equals and what is beneath it (#$rewriteOf): the KB declares both
+  ;; places of #$equals single-entry, and the server accepts (#$equals a c)
+  ;; beside (#$equals a b) all the same (steps test eqscen).
   (when (and (fort-p reln)
+             (not (eq reln #$equals))
+             (not (ignore-errors (genl-predicate? reln #$equals #$EverythingPSC)))
              (not (intersection *at-applicable-arg-types*
                                 (list #$SetTheFormat #$openEntryFormatInArgs)))
              (member argnum (ignore-errors

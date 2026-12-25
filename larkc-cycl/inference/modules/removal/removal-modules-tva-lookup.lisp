@@ -248,6 +248,46 @@ asserted VALUE gives. :TOO-MANY when a closure is over the limit."
                    (pushnew node values :test #'equal)))))
     values))
 
+;; [Clyc] NEW. The facts of a predicate with one term at one place can be very
+;; many (every WordNet mapping has the same ontology term), and a join asked
+;; for them once for each of thousands of rows, each time to keep the few with
+;; a given string at another place: (#$and (#$overlappingExternalConcept ?P ?O
+;; ?S) (#$overlappingExternalConcept ?C ?O ?S)) did not end in a minute. A
+;; large set is now grouped once by the value at such a second place. The
+;; grouping is kept while no assertion is made or removed.
+(defglobal *tva-candidate-groups* (make-hash-table :test #'equal))
+(defglobal *tva-candidate-groups-stamp* nil)
+(defparameter *tva-candidate-grouping-minimum* 500
+  "A set of facts smaller than this is filtered directly.")
+
+(defun tva-indexed-candidates (value argnum pred allowed)
+  "The facts of PRED with VALUE at ARGNUM; when they are many and ALLOWED
+gives a short list of values for another place, only those that have one of
+them there."
+  (let ((other (loop for values in allowed
+                     for n from 1
+                     when (and (/= n argnum) (consp values) (<= (length values) 20))
+                       return n)))
+    (if (or (null other)
+            (< (or (ignore-errors (num-gaf-arg-index value argnum pred)) 0)
+               *tva-candidate-grouping-minimum*))
+        (gather-gaf-arg-index value argnum pred)
+        (let ((stamp (cons (assertion-count) (id-index-next-id *assertion-from-id*))))
+          (unless (equal stamp *tva-candidate-groups-stamp*)
+            (clrhash *tva-candidate-groups*)
+            (setf *tva-candidate-groups-stamp* stamp))
+          (let* ((key (list (list *mt* *relevant-mt-function* *relevant-mts*) pred argnum value other))
+                 (groups (or (gethash key *tva-candidate-groups*)
+                             (setf (gethash key *tva-candidate-groups*)
+                                   (let ((table (make-hash-table :test #'equal)))
+                                     (dolist (assertion (gather-gaf-arg-index value argnum pred))
+                                       (let ((formula (gaf-formula assertion)))
+                                         (when (> (length formula) other)
+                                           (push assertion (gethash (nth other formula) table)))))
+                                     table)))))
+            (loop for wanted in (nth (1- other) allowed)
+                  append (gethash wanted groups)))))))
+
 (defun tva-candidate-assertions (asent specs)
   "Two values: the assertions of ASENT's predicate that could stand in for
 ASENT, and for each argument place the values allowed there (NIL for an open
@@ -311,7 +351,8 @@ place). NIL when a closure is over the limit."
                                              (num-predicate-extent-index candidate-pred))
                                             0)))
                                (loop for value in (nth (1- best-argnum) allowed)
-                                     append (gather-gaf-arg-index value best-argnum candidate-pred))
+                                     append (tva-indexed-candidates value best-argnum candidate-pred
+                                                                    allowed))
                                (gather-predicate-extent-index candidate-pred)))))
         (values (remove-if-not
                  (lambda (assertion)
