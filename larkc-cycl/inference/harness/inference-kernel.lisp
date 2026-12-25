@@ -70,9 +70,31 @@ two and normalizing introduced no new variables; otherwise NIL."
                   (el-dnf-int (copy-tree sentence) (or mt *mt*) nil)))))
       (when (and (el-disjunction-p dnf)
                  (rest (formula-args dnf)))
-        (let ((original-vars (tree-gather sentence #'el-var?)))
+        (let ((original-vars (tree-gather sentence #'el-var?))
+              (bound nil))
           (when (subsetp (tree-gather dnf #'el-var?) original-vars)
-            (formula-args dnf)))))))
+            ;; [Clyc] A variable the sentence binds with #$thereExists comes
+            ;; out of the normal form as a skolem term. It is put back, and
+            ;; each disjunct that has it gets its own quantifier:
+            ;; (#$thereExists ?J (#$implies (P a ?J) (Q a))) was called
+            ;; ill-formed, since the disjuncts seemed to differ in their
+            ;; variables (steps-test.sh hypscen).
+            (labels ((unskolem (x)
+                       (cond ((and (consp x)
+                                   (eq (car x) #$SkolemFunctionFn)
+                                   (proper-list-p x)
+                                   (= 4 (length x))
+                                   (el-var? (third x)))
+                              (pushnew (third x) bound)
+                              (third x))
+                             ((consp x) (cons (unskolem (car x)) (unskolem (cdr x))))
+                             (t x))))
+              (mapcar (lambda (disjunct)
+                        (let ((disjunct (unskolem disjunct)))
+                          (dolist (variable bound disjunct)
+                            (when (tree-find variable disjunct)
+                              (setf disjunct (list #$thereExists variable disjunct))))))
+                      (formula-args dnf)))))))))
 
 (defun new-cyc-query-via-disjuncts (disjuncts mt query-properties)
   (let ((results nil)
@@ -80,9 +102,9 @@ two and normalizing introduced no new variables; otherwise NIL."
         (max-number (getf query-properties :max-number)))
     ;; The OpenCyc 4.0 server rejects a disjunction whose disjuncts do not all
     ;; have the same free variables (tested).
-    (let ((vars (tree-gather (first disjuncts) #'el-var?)))
+    (let ((vars (sentence-free-variables (first disjuncts))))
       (dolist (disjunct (rest disjuncts))
-        (when (set-exclusive-or vars (tree-gather disjunct #'el-var?))
+        (when (set-exclusive-or vars (sentence-free-variables disjunct))
           (return-from new-cyc-query-via-disjuncts
             (values nil :ill-formed nil nil)))))
     (dolist (disjunct disjuncts)
@@ -103,14 +125,20 @@ two and normalizing introduced no new variables; otherwise NIL."
 
 ;;; [Clyc] Hypothetical reasoning. NEW: the original's code for conditional
 ;;; sentences is not in LarKC. This does what the OpenCyc server can be seen
-;;; to do. For (#$forAll ?X BODY) a new constant stands for ?X (the server
-;;; names its own HYP-Planet-188117 and the like). For (#$implies A B) with
-;;; nothing open in A, the conjuncts of A are asserted in a microtheory made
-;;; for the purpose and B is then asked. An antecedent the KB denies makes
-;;; the implication true: on the server, too, supposing that #$PlanetMars is
-;;; a #$Dog proves anything. Unlike the server, which leaves its
-;;; hypothetical terms in the KB, everything made here is removed again, and
-;;; none of it is written to the journal.
+;;; to do (steps-test.sh hypscen and the probes recorded in notes/modules.md).
+;;; - (#$forAll ?X BODY): a new constant stands for ?X (the server names its
+;;;   own HYP-Planet-188117 and the like) and BODY is asked of it.
+;;; - (#$implies A B) asked with :conditional-sentence? t: a new constant
+;;;   stands for each variable of A, the conjuncts of A are asserted in a
+;;;   microtheory made for the purpose, and B is then asked there, itself as
+;;;   an ordinary question (an implication inside B is not supposed). With
+;;;   that property any other kind of sentence is ill-formed.
+;;; - (#$implies A B) asked without the property is the plain truth
+;;;   function: see NEW-CYC-QUERY.
+;;; Supposing what the KB denies proves nothing by itself: B is asked all the
+;;; same. Unlike the server, which leaves its hypothetical terms in the KB,
+;;; everything made here is removed again, and none of it is written to the
+;;; journal.
 
 (defvar *hypothetical-term-counter* 0)
 
@@ -143,12 +171,14 @@ two and normalizing introduced no new variables; otherwise NIL."
     (format nil "HYP-~a" (if type (constant-name type) "Thing"))))
 
 (defun new-cyc-query-via-hypothesis (sentence mt query-properties)
-  "Answer SENTENCE, a #$forAll or an #$implies with a closed antecedent, by
-supposing: see the comment above."
+  "Answer SENTENCE, a #$forAll or an #$implies, by supposing: see the comment
+above."
   (let ((made nil)
-        (contradiction? nil)
         (hypothetical-mt nil)
         (real-mt? (and mt (fort-p mt) (not (member mt (list #$EverythingPSC #$InferencePSC)))))
+        (plain-properties (loop for (property value) on query-properties by #'cddr
+                                unless (eq property :conditional-sentence?)
+                                  append (list property value)))
         (*kb-journal-replaying?* t))    ; nothing here goes into the journal
     (labels ((suppose-mt ()
                (or hypothetical-mt
@@ -177,34 +207,45 @@ supposing: see the comment above."
                                      (when (fort-p type)
                                        (ignore-errors
                                         (cyc-assert-wff (list #$isa argument type) (suppose-mt)))))))
-                      ;; What the KB already denies cannot be supposed: then
-                      ;; the implication holds whatever it concludes.
-                      (if (ignore-errors
-                           (new-cyc-query (list #$not antecedent)
-                                          (if real-mt? (suppose-mt) mt)
-                                          '(:max-number 1)))
-                          (setf contradiction? t)
-                          (ignore-errors (cyc-assert-wff antecedent (suppose-mt)))))))
+                      (ignore-errors (cyc-assert-wff antecedent (suppose-mt))))))
+             (stand-in (variable sentence)
+               (let ((term (new-hypothetical-constant
+                            (hypothetical-term-prefix variable sentence))))
+                 (push term made)
+                 term))
              (ask (sentence)
                (cond ((and (hypothetical-query-sentence? sentence)
                            (eq (first sentence) #$forAll))
                       (destructuring-bind (variable body) (rest sentence)
-                        (let ((term (new-hypothetical-constant
-                                     (hypothetical-term-prefix variable body))))
-                          (push term made)
-                          (ask (subst term variable body)))))
-                     ((hypothetical-query-sentence? sentence)
+                        ;; "for all X, if X equals T then B" is B of T
+                        (if (and (consp body) (proper-list-p body)
+                                 (= 3 (length body))
+                                 (eq (first body) #$implies)
+                                 (consp (second body)) (proper-list-p (second body))
+                                 (= 3 (length (second body)))
+                                 (eq (first (second body)) #$equals)
+                                 (or (and (eq (second (second body)) variable)
+                                          (not (tree-find variable (third (second body)))))
+                                     (and (eq (third (second body)) variable)
+                                          (not (tree-find variable (second (second body)))))))
+                            (let ((term (if (eq (second (second body)) variable)
+                                            (third (second body))
+                                            (second (second body)))))
+                              (ask (subst term variable (third body))))
+                            (ask (subst (stand-in variable body) variable body)))))
+                     ((and (consp sentence) (proper-list-p sentence)
+                           (= 3 (length sentence))
+                           (eq (first sentence) #$implies))
+                      (dolist (variable (sentence-free-variables (second sentence)))
+                        (setf sentence (subst (stand-in variable sentence) variable sentence)))
                       (suppose (second sentence))
-                      (if contradiction?
-                          (values (list nil) :exhaust-total nil nil)
-                          (ask (third sentence))))
-                     ((and (consp sentence) (eq (first sentence) #$implies) made)
-                      ;; something still open in the antecedent: it cannot be supposed
-                      (values nil :exhaust-total nil nil))
+                      (new-cyc-query (third sentence)
+                                     (if (and hypothetical-mt real-mt?) hypothetical-mt mt)
+                                     plain-properties))
                      (t
                       (new-cyc-query sentence
                                      (if (and hypothetical-mt real-mt?) hypothetical-mt mt)
-                                     query-properties)))))
+                                     plain-properties)))))
       (unwind-protect (ask sentence)
         (dolist (term made)
           (when (valid-constant? term)
@@ -355,9 +396,32 @@ inference.  Don't forget to @xref destroy-problem-store when you're done.
                                                        (third body)))))
                            mt query-properties))
           (t (values nil :exhaust-total nil nil))))))
+  ;; [Clyc] :conditional-sentence? t asks for an implication to be answered
+  ;; by supposing its antecedent; the server calls any other sentence
+  ;; ill-formed then. Without it an implication with a closed antecedent is
+  ;; the plain truth function: it holds when the antecedent is known false
+  ;; or the consequent is proved. A #$forAll is answered by supposing
+  ;; (steps-test.sh hypscen).
+  (when (getf query-properties :conditional-sentence?)
+    (return-from new-cyc-query
+      (if (and (consp sentence) (proper-list-p sentence)
+               (= 3 (length sentence))
+               (eq (first sentence) #$implies))
+          (new-cyc-query-via-hypothesis sentence mt query-properties)
+          (values nil :ill-formed nil nil))))
   (when (hypothetical-query-sentence? sentence)
     (return-from new-cyc-query
-      (new-cyc-query-via-hypothesis sentence mt query-properties)))
+      (cond ((eq (first sentence) #$forAll)
+             (new-cyc-query-via-hypothesis sentence mt query-properties))
+            ;; A variable in the consequent: the server calls the question
+            ;; ill-formed. Here the answers of the consequent are given,
+            ;; each of which makes the implication true (not copied: true
+            ;; and fuller; logic2-sweep.sh asks this of 261 facts).
+            ((sentence-free-variables (third sentence))
+             (new-cyc-query (third sentence) mt query-properties))
+            (t
+             (new-cyc-query (list #$or (list #$not (second sentence)) (third sentence))
+                            mt query-properties)))))
   ;; [Clyc] A disjunctive query is answered one disjunct at a time; see
   ;; NEW-CYC-QUERY-VIA-DISJUNCTS below.
   (let ((disjuncts (query-top-level-disjuncts sentence mt)))

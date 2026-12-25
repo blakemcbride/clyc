@@ -348,7 +348,13 @@ definition of variable the canonicalizer is using at the time."
                (and (or (el-existential-p formula)
                         (el-bounded-existential-p formula))
                     (or (within-negation?)
-                        (missing-larkc 30530)))))
+                        ;; [Clyc] In a question an existential that is not
+                        ;; negated is an ordinary open variable, so the
+                        ;; stripped test is not reached there:
+                        ;; (#$or (#$not (P a)) (#$thereExists ?X (Q a ?X)))
+                        ;; stopped with an error (steps-test.sh hypscen).
+                        (and (not (within-ask?))
+                             (missing-larkc 30530))))))
       (and (within-ask?)
            (or (and (within-negation?)
                     (or (el-existential-p formula)

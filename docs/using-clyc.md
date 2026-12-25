@@ -295,24 +295,31 @@ sees is found (`forms-test.sh mtunion`, 46 of 46 the same as the server).
 
 ### Supposing
 
-A sentence that begins with `#$forAll`, and an `#$implies` with nothing open
-in its antecedent, are answered by supposing:
+A sentence that begins with `#$forAll` is answered by supposing, and so is an
+`#$implies` asked with the query property `:conditional-sentence? t`:
 
 ```lisp
 (new-cyc-query '(#$forAll ?X (#$implies (#$isa ?X #$Planet) (#$isa ?X #$Thing)))
                #$EverythingPSC)                            ; => (NIL), true
-(new-cyc-query '(#$implies (#$isa #$PlanetMars #$Planet) (#$isa #$PlanetMars ?W))
-               #$EverythingPSC)                            ; bindings for ?W
+(new-cyc-query '(#$implies (worksOn Ann ProjectB) (busy Ann)) mt
+               '(:conditional-sentence? t :max-transformation-depth 1))
+(new-cyc-query '(#$implies (#$isa ?S Manager) (#$isa ?S Staff)) mt
+               '(:conditional-sentence? t))                ; => (NIL): for any ?S
 ```
 
-A new constant stands for the quantified variable and gets the types its
-place in the antecedent requires. The antecedent is asserted in a
-microtheory made for the query, the consequent is asked, and then the
-constant and the microtheory are removed; none of it is written to the
-journal. An antecedent the KB denies, such as `(#$isa #$PlanetMars #$Dog)`,
-makes the implication true whatever it concludes. An implication with a
-variable open in its antecedent is still answered as the disjunction "not A,
-or B".
+A new constant stands for the quantified variable, or for each variable of
+the antecedent, and gets the types its place in the antecedent requires. The
+antecedent is asserted in a microtheory made for the query, the consequent is
+asked there as an ordinary question, and then the constants and the
+microtheory are removed; none of it is written to the journal. Supposing what
+the KB denies proves nothing by itself. With `:conditional-sentence? t` a
+sentence that is not an implication is ill-formed, as on the server.
+
+Without that property an implication is the plain truth function "not A, or
+B", as on the server: `(#$implies A B)` with A closed holds when A is known to
+be false or B is proved, whatever one has to do with the other. With a
+variable open in B the answers are those of B (the server calls that question
+ill-formed). So a "what if" question must say `:conditional-sentence? t`.
 
 In the `forall` test set 22 of 28 are the same as the server. In five of the
 others Clyc gives the logically correct or fuller answer: the server finds
@@ -982,6 +989,7 @@ nothing. A rename is written to the journal as `(:rename "Old" "New")`.
 | `retscen` | a scenario: `:return` templates (a variable, lists, a dotted pair, constants, a variable the question lacks) over the answers of eight rules at depths 0 to 2, with `:supports`, `:max-number`, `:answer-language`, changes, a lower microtheory and kills | 44 of 48 |
 | `aggscen` | a scenario: sets given by a condition and aggregates (`#$TheSetOf` with `#$elementOf`, `#$subsetOf`, `#$PlusAll`, `#$Maximum`, `#$Minimum`, `#$Average` with `#$IdentityFn` or a `#$Lambda`, `#$SetExtentFn`, `#$extentCardinality`, `#$TheCollectionOf`) in questions and nine rules, with changes, a lower microtheory and kills | all 39 |
 | `colscen` | a scenario: collections built by functions (`#$SubcollectionOfWithRelationToFn`, `-FromFn`, `-ToTypeFn`, `-FromTypeFn`, `#$CollectionIntersection2Fn`, `#$CollectionIntersectionFn`, `#$CollectionUnionFn`, `#$CollectionDifferenceFn`, nested) as the collection of `#$isa` and `#$genls` questions, in four rules and in asserted facts, with changes, a lower microtheory and kills | all 31 |
+| `hypscen` | a scenario: hypothetical questions (closed and open implications asked plainly and with `:conditional-sentence? t`, `#$forAll`, nested and compound consequents) over seven rules, with changes, a lower microtheory and kills | 35 of 47; Clyc says yes to a `#$forAll` that a rule makes true, and answers a plain implication with a variable in its consequent, which the server calls ill-formed |
 | `inbase`, `inbase2` (forms) | the questions of `modules`, `metapreds` and `modex` (486), and of `wide`, `negs`, `ternary` and `tvaopen` (651), asked in `#$BaseKB`; answer counts | 482 of 486, 644 of 651 |
 | `inbio`, `inbase3` (forms) | the `inbase` questions asked in `#$BiologyMt` (486), and the `rules1` questions asked in `#$BaseKB` with one rule step (181); answer counts | 482 of 486, 181 of 181 |
 | `negeval`, `notgenls`, `notgenlpreds`, `notexists` | negated evaluatable predicates; `(#$not (#$genls A B))` and `(#$not (#$genlPreds A B))` for 60 stored links each; negated existentials | 45 of 45, 60 of 60, 59 of 60, 22 of 24 |
