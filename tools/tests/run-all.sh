@@ -33,4 +33,5 @@ if want misc; then
   printf '%-10s %s of 28 checks ok\n' browser "$("$T/browser-test.sh" | grep -c '^ok')"
   printf '%-10s %s\n' javaquery "$("$T/java-query-test.sh" | tail -1)"
   printf '%-10s %s\n' javaaccess "$("$T/java-access-test.sh" | tail -1)"
+  printf '%-10s %s\n' javaaccess2 "$("$T/java-access2-test.sh" | tail -1)"
 fi

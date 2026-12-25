@@ -594,9 +594,12 @@ lookups (`getComment`, `getIsas`, `getAllGenls`, `getAllInstances`, `isa`,
 and so on) and the changes (`makeCycConstant`, `createCollection`,
 `createBinaryPredicate`, `createMicrotheory`, `assertIsa`, `assertGaf`,
 `assertComment`, `unassertGaf`, `kill`), and compares each result with the
-server's: 178 are the same. The other seven are explanations that name a
-different chain of links, one order of values, one term the server leaves
-quoted, and a symbol value the server refuses to give.
+server's: 179 are the same. The other six are explanations that name a
+different chain of links, one order of values, and a symbol value the
+server refuses to give. `java-access2-test.sh` does the same for 91 more
+calls (the less common lookups and the other create and assert helpers): 86
+are the same; in the other five the server refuses or does nothing and Clyc
+acts (`assertHLGaf`, `unassertMtContentsWithoutTranscript`).
 
 Requests are read in package `CLYC`. Besides Lisp, the SubL forms `clet`,
 `csetq`, `cdolist`, `pif`, `pwhen`, `cand`, `cor` and a few more are defined.

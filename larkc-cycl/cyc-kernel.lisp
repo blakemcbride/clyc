@@ -299,8 +299,17 @@ stands for; NIL for any other sentence or when its rule is not in MT."
 (defun cyc-unassert (sentence &optional mt)
   "[Cyc] Remove the assertions canonicalized from FORMULA in the microtheory MT.
    Return T if the operation succeeded, otherwise return NIL."
-  (declare (type (satisfies possibly-sentence-p) sentence)
+  (declare (type (or assertion (satisfies possibly-sentence-p)) sentence)
            (type (or null (satisfies possibly-mt-p)) mt))
+  ;; [Clyc] An assertion in place of a sentence is taken as its formula in
+  ;; its own microtheory: the Java client's unassertMtContents sends the
+  ;; assertions it was given. (The server takes it without an error and
+  ;; removes nothing.)
+  (when (assertion-p sentence)
+    (unless (valid-assertion? sentence)
+      (return-from cyc-unassert nil))
+    (setf mt (assertion-mt sentence)
+          sentence (assertion-formula sentence)))
   (multiple-value-bind (right-sentence right-mt)
       (unwrap-if-ist sentence mt)
     (when (term-of-unit-gaf-sentence? right-sentence)

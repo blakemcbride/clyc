@@ -1,0 +1,91 @@
+B1 predicateRelates true
+B2 predicateRelates false
+B3 predicateRelates true
+B4 getCyclist CycAdministrator
+B5 makeCycNaut (TerritoryFn France)
+B6 getGafsForNaut error: ConverseException
+B7 getGafsForPredicates 5 [(isa PlanetMars CelestialBody), (isa PlanetMars Individual), (isa PlanetMars Planet), (isa PlanetMars RoundObject), (isa PlanetMars TerrestrialPlanet)]
+B8 getGafsForPredicates 6 [(isa PlanetMars CelestialBody), (isa PlanetMars Individual), (isa PlanetMars Planet), (isa PlanetMars PlanetInTheSolarSystem), (isa PlanetMars RoundObject), (isa PlanetMars TerrestrialPlanet)]
+B9 queryVariables error: RuntimeException
+B10 askWithVariables 15 [(PlanetJupiter (LargeFn Planet)), (PlanetJupiter GasGiant), (PlanetJupiter Planet), (PlanetNeptune (LargeFn Planet)), (PlanetNeptune GasGiant), (PlanetNeptune Planet), (PlanetSaturn (LargeFn Planet)), (PlanetSaturn GasGiant), (PlanetSaturn Planet), (PlanetTauBooB (LargeFn Planet)), (PlanetTauBooB GasGiant), (PlanetTauBooB Planet), (PlanetUranus (LargeFn Planet)), (PlanetUranus GasGiant), (Plan
+B11 askCycQuery error: RuntimeException
+B12 getBackchainImplicationRules error: ConverseException
+B13 getWhyGenlParaphrase error: ClassCastException
+B14 getWhyIsaParaphrase error: RuntimeException
+B15 queriesEqualAtEL error: ConverseException
+B16 isGafValidAssertion true
+B17 isGafValidAssertion false
+B18 getMWSDenotsOfString error: ConverseException
+B19 getSynonymousExternalConcepts 0 []
+B20 makeUniqueCycConstant ClycJbU
+B21 makeCycConstant ClycJbCol
+B22 makeCycConstant ClycJbCol2
+B23 makeCycConstant ClycJbT
+B24 makeCycConstant clycJbPred
+B25 makeCycConstant clycJbPred2
+B26 makeCycConstant ClycJbFn
+B27 makeCycConstant ClycJbMt
+B28 assertIsaCollection null
+B29 assertIsaCollection null
+B30 isCollection true
+B31 assertGenls null
+B32 assertIsaBinaryPredicate null
+B33 assertIsaBinaryPredicate null
+B34 isBinaryPredicate true
+B35 assertGenlPreds null
+B36 getGenlPreds 1 [clycJbPred]
+B37 assertArgIsa null
+B38 assertArgIsa null
+B39 getArg1Isas 1 [ClycJbCol]
+B40 getArg2Isas 1 [ClycJbCol]
+B41 assertArg1Genl null
+B42 getArgNGenls 1 [ClycJbCol]
+B43 assertArg1FormatSingleEntry null
+B44 getArg1Formats 0 []
+B45 assertIsa null
+B46 assertQuotedIsa null
+B47 isQuotedIsa true
+B48 isa true
+B49 assertConceptuallyRelated null
+B50 assertHLGaf error: ConverseException
+B51 getGafs 0 []
+B52 predicateRelates false
+B53 assertIsa null
+B54 assertResultIsa null
+B55 assertResultGenl null
+B56 getResultIsas 1 [ClycJbCol]
+B57 assertIsa null
+B58 assertGenlMt null
+B59 isGenlMtOf true
+B60 assertGaf null
+B61 getAllAssertionsInMt 1 [(() ((#$isa #$ClycJbT #$ClycJbCol)))]
+B62 assertTermDependsOn null
+B63 assertDefiningMt null
+B64 unassertMatchingAssertionsWithoutTranscript null
+B65 getAllAssertionsInMt 1 [(() ((#$isa #$ClycJbT #$ClycJbCol)))]
+B66 assertGaf null
+B67 unassertMtContentsWithoutTranscript null
+B68 getAllAssertionsInMt 1 [(() ((#$isa #$ClycJbT #$ClycJbCol)))]
+B69 assertSentence error: ConverseException
+B70 isa false
+B71 ensureWffConstraints null
+B72 createCollectorMt ClycJbCollectorMt
+B73 createKbSubsetCollection error: CycApiException
+B74 createIndivDenotingUnaryFunction ClycJbIndFn
+B75 getArity 1
+B76 getResultIsas 1 [ClycJbCol]
+B77 createMicrotheorySystem [ClycJbSysMt, ClycJbSysVocabMt, ClycJbSysDataMt]
+B78 kill null
+B79 kill null
+B80 kill null
+B81 kill null
+B82 kill null
+B83 kill null
+B84 kill null
+B85 kill null
+B86 kill null
+B- absent ClycJbSubset
+B87 kill null
+B88 kill null
+B89 kill null
+B90 kill null

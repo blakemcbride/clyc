@@ -984,9 +984,16 @@ Also finds the nart version of a non-atomic mt before returning it, if one exist
         (when functions
           (setf functions (delete-duplicates functions :test #'equal))
           (setf relation
-                ;; missing-larkc 31100: subst-canon-fns or similar;
-                ;; substitutes reified versions of each function term into relation
-                (missing-larkc 31100)))
+                ;; [Clyc] was (missing-larkc 31100), "substitutes reified
+                ;; versions of each function term into relation".
+                ;; RECONSTRUCTED with the same replacement reify-functions
+                ;; makes in clauses; RELATION itself is left when
+                ;; REIFY-RELATION-P is NIL. Reached by canonicalize-term
+                ;; (the Java client's askWithVariables and getHLCycTerm).
+                (reify-functions-in relation
+                                    (if reify-relation-p
+                                        functions
+                                        (remove relation functions :test #'equal)))))
         relation)
       (progn
         (el-error 4 "Tried to reify functions within ~A, but it was not a relation expression."
