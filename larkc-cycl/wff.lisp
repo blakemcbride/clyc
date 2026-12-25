@@ -898,7 +898,10 @@ of the non-atomic sentence NASENT are semantically well-formed."
             (possibly-in-mt (mt)
               (simplify-cycl-sentence sentence))))
         (setf result (wff-violations))))
-    result))
+    ;; [Clyc] see CLYC-WHY-NOT-WFT-WITHIN
+    (or result
+        (and (hlmt-p mt)
+             (clyc-why-not-wft-within sentence mt)))))
 
 ;; commented declareFunction, but body present in Java — ported for reference
 (defun why-not-wff-assert (sentence &optional (mt *mt*) (v-properties nil))
@@ -911,7 +914,41 @@ of the non-atomic sentence NASENT are semantically well-formed."
         (setf result (why-not-wff sentence mt))))
     result))
 
-;; (defun why-not-wft (term &optional mt properties) ...) -- commented declaration, no body
+;; [Clyc] was declared with no body. RECONSTRUCTED from the server's answers:
+;; the violations of the function term TERM itself, its arity first and then
+;; the types of its arguments (tools/tests/gap2-forms.txt).
+(defun why-not-wft (v-term &optional (mt *mt*) (v-properties nil))
+  (declare (ignore v-properties))
+  (let ((formula (if (nart-p v-term) (nart-el-formula v-term) v-term))
+        (result nil))
+    (when (and (consp formula) (fort-p (first formula)))
+      (let ((*noting-at-violations?* t)
+            (*accumulating-at-violations?* t)
+            (*noting-wff-violations?* t)
+            (*accumulating-wff-violations?* t)
+            (*wff-violations* nil)
+            (*check-wff-semantics?* t)
+            (*wff-formula* formula)
+            (*wff-original-formula* formula))
+        (or (ignore-errors (mal-arity? formula))
+            (ignore-errors (possibly-in-mt (mt) (mal-arg-types? formula mt))))
+        (setf result (wff-violations))))
+    result))
+
+;; [Clyc] NEW: the violations of the function terms inside SENTENCE. The
+;; sentence-level check refuses a sentence with an ill-typed function term
+;; without noting why.
+(defun clyc-why-not-wft-within (sentence mt)
+  (let ((result nil))
+    (labels ((walk (x)
+               (when (consp x)
+                 (when (and (fort-p (first x)) (ignore-errors (function? (first x))))
+                   (dolist (violation (why-not-wft x mt))
+                     (pushnew violation result :test #'equal)))
+                 (dolist (arg (rest x)) (walk arg)))))
+      (when (consp sentence)
+        (dolist (arg (rest sentence)) (walk arg))))
+    (nreverse result)))
 
 ;; commented declareFunction, but body present in Java — ported for reference
 (defun why-not-wff-ask (sentence &optional (mt *mt*) (v-properties nil))

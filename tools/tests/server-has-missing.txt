@@ -52,8 +52,6 @@ cyc-subl-kct-metric-identifier-p
 cyc-substitute-nlte
 cyc-substitute-quoted-formula-arg
 cyc-substitute-quoted-formula-arg-position
-cyc-syntactic-formula
-cyc-syntactic-formula-arity-ok
 cyc-term-uri-fn
 cyc-thesaurus-feature
 cyc-transform-relation-tuples
@@ -183,9 +181,7 @@ unicode-vector-to-display
 useless-nart?
 valid-sbhl-links-p
 varmap-unique-el-var-wrt-vars
-why-not-query-ok
 why-not-semantically-wf-wrt-types
-why-not-wft
 with-space-profiling-to-string
 write-specific-transcript-file-as-ke-text
 xml-tokenized-http-request

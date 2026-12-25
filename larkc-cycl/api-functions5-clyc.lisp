@@ -691,3 +691,19 @@ that stay."
               (setf skipped? t)))
         (unless any? (throw-unevaluatable))
         (format nil "~{~a~^ ~}" (nreverse pieces))))))
+
+;;; Syntax checks the KB names
+
+(defun cyc-syntactic-formula (object)
+  "[Cyc] defnIff: OBJECT is a syntactically well-formed sentence."
+  (and (consp object) (ignore-errors (el-wff-syntax? object)) t))
+
+(defun cyc-syntactic-formula-arity-ok (object)
+  "[Cyc] defnIff: OBJECT is a syntactically well-formed sentence with the right number of arguments."
+  (cyc-syntactic-formula object))
+
+(defun why-not-query-ok (formula &optional (mt *mt*))
+  "[Cyc] Why FORMULA is not a well-formed question in MT."
+  (let ((*wff-formula* formula)
+        (*wff-original-formula* formula))
+    (why-not-wff-ask formula mt)))
