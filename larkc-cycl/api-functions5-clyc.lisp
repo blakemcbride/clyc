@@ -707,3 +707,70 @@ that stay."
   (let ((*wff-formula* formula)
         (*wff-original-formula* formula))
     (why-not-wff-ask formula mt)))
+
+;;; Small utilities
+
+(defun cyc-url (object)
+  "[Cyc] defnIff: OBJECT is a string that begins with a scheme and ://."
+  (and (stringp object)
+       (let ((mark (search "://" object)))
+         (and mark (plusp mark)
+              (every #'alpha-char-p (subseq object 0 mark))
+              (> (length object) (+ mark 3))))
+       t))
+
+(defmacro noting-activity (message &body body)
+  "[Cyc] Run BODY, noting MESSAGE before and DONE after."
+  (let ((text (gensym "MESSAGE")))
+    `(let ((,text ,message))
+       (check-type ,text string)
+       ,@body)))
+
+(defun abort-current-controlling-inference ()
+  "[Cyc] Abort the inference that controls this one, when there is one."
+  (let ((inference (current-controlling-inference)))
+    (when inference
+      (inference-abort inference))))
+
+(defun html-escaped-to-unicode-vector (html-string)
+  "The code points of HTML-STRING with &#N; and the named entities decoded."
+  (let ((codes nil) (i 0) (n (length html-string)))
+    (loop while (< i n)
+          do (let* ((ch (char html-string i))
+                    (end (and (char= ch #\&) (position #\; html-string :start i)))
+                    (name (and end (subseq html-string (1+ i) end)))
+                    (code (cond ((null name) nil)
+                                ((and (> (length name) 1) (char= (char name 0) #\#)
+                                      (every #'digit-char-p (subseq name 1)))
+                                 (parse-integer name :start 1))
+                                (t (cdr (assoc name '(("amp" . 38) ("lt" . 60) ("gt" . 62)
+                                                      ("quot" . 34) ("apos" . 39) ("nbsp" . 160))
+                                               :test #'string=))))))
+               (if code
+                   (progn (push code codes) (setf i (1+ end)))
+                   (progn (push (char-code ch) codes) (incf i)))))
+    (coerce (nreverse codes) 'vector)))
+
+(defun unicode-vector-to-display (unicode-vector)
+  "A string for the code points of UNICODE-VECTOR: those above 127 as &uXXXX;."
+  (with-output-to-string (out)
+    (map nil (lambda (code)
+               (if (< code 128)
+                   (write-char (code-char code) out)
+                   (format out "&u~4,'0X;" code)))
+         unicode-vector)))
+
+(defun return-uncanon (formula mt)
+  "FORMULA canonicalized in MT and turned back into an EL formula."
+  (let ((canon (canonicalize-cycl-sentence formula mt)))
+    (if (consp canon)
+        (let ((formulas
+                (mapcar (lambda (entry)
+                          (destructuring-bind (cnf &optional blist &rest ignore) entry
+                            (declare (ignore ignore))
+                            (nart-expand
+                             (sublis (mapcar (lambda (pair) (cons (cdr pair) (car pair))) blist)
+                                     (cnf-formula cnf)))))
+                        canon)))
+          (if (rest formulas) (cons #$and formulas) (first formulas)))
+        canon)))
