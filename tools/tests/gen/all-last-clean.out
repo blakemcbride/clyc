@@ -1,4 +1,4 @@
-FROZEN image built at commit f367320
+FROZEN image built at commit a2bdd32
 basic      SAME 93 of 95
 ruleq      SAME 5 of 6
 forall     SAME 23 of 28
@@ -19,10 +19,10 @@ pairs      SAME 138 of 139
 pairs2     SAME 122 of 139
 tvap       SAME 63 of 63
 ternary    SAME 58 of 58
-negs       SAME 144 of 146
+negs       SAME 146 of 146
 wrules     SAME 89 of 89
 prules     SAME 74 of 78
-setfns     SAME 43 of 44
+setfns     SAME 44 of 44
 timepreds  SAME 175 of 175
 timepreds2 SAME 33 of 33
 evaluate   SAME 246 of 250
@@ -30,14 +30,14 @@ evaluate2  SAME 123 of 123
 evaluate3  SAME 43 of 43
 evaluate4  SAME 21 of 21
 defns      SAME 35 of 52
-modules    SAME 157 of 160
+modules    SAME 159 of 160
 lookup     SAME 181 of 181
 rules1     SAME 181 of 181
 rules2     SAME 180 of 181
 joins      SAME 99 of 181
 triples    SAME 111 of 130
 mtrules    SAME 99 of 102
-negjoins   SAME 117 of 120
+negjoins   SAME 118 of 120
 exjoins    SAME 115 of 120
 metapreds  SAME 196 of 198
 evalpreds  SAME 45 of 46
@@ -46,7 +46,7 @@ modex      SAME 137 of 138
 modex2     SAME 54 of 56
 tvaopen    SAME 101 of 101
 fortdefn   SAME 33 of 33
-negeval    SAME 45 of 45
+negeval    SAME 44 of 45
 notgenls   SAME 60 of 60
 notgenlpreds SAME 59 of 60
 notexists  SAME 22 of 24
@@ -54,6 +54,15 @@ nearrev    SAME 19 of 20
 modinc     SAME 35 of 37
 rmsp       SAME 51 of 51
 rmsp2      SAME 52 of 52
+rmsp3      SAME 24 of 24
+samp       SAME 1012 of 1015
+sampnat    SAME 469 of 471
+sampneg    SAME 797 of 800
+sampneg2   SAME 1778 of 1780
+d1neg      SAME 17 of 18
+d1neg2     SAME 8 of 8
+sampnegnat SAME 804 of 806
+sampr      SAME 3386 of 3386
 api        SAME 91 of 92
 api2       SAME 140 of 140
 api3       SAME 80 of 80
@@ -63,9 +72,9 @@ mts        SAME 176 of 179
 timemt     SAME 28 of 28
 mtunion    SAME 46 of 46
 qprops     SAME 62 of 65
-inbase     SAME 484 of 486
+inbase     SAME 485 of 486
 inbase2    SAME 644 of 651
-inbio      SAME 484 of 486
+inbio      SAME 485 of 486
 inbase3    SAME 181 of 181
 api6       SAME 44 of 53
 depspec    SAME 71 of 71
@@ -91,7 +100,7 @@ badasserts SAME 43 of 46
 transkinds SAME 14 of 14
 fwdkinds   SAME 16 of 16
 relfam     SAME 16 of 19
-commkinds  SAME 9 of 13
+commkinds  SAME 10 of 13
 metafam    SAME 9 of 9
 negfam     SAME 10 of 10
 posfam     SAME 9 of 9
@@ -117,7 +126,7 @@ metamt     SAME 6 of 6
 namefam    SAME 3 of 3
 storfam    SAME 8 of 8
 argfam     SAME 8 of 8
-setfam     SAME 6 of 7
+setfam     SAME 7 of 7
 eqfam      SAME 7 of 7
 hierfam    SAME 8 of 8
 hookfam    SAME 9 of 9
@@ -182,6 +191,11 @@ qdefscen   SAME 18 of 19
 compscen   SAME 16 of 16
 frulescen  SAME 8 of 8
 commscen   SAME 8 of 9
+rmacscen   SAME 10 of 10
+sefneg     SAME 12 of 12
+admneg     SAME 8 of 8
+sefnat     SAME 7 of 7
+refltype   SAME 9 of 9
 paraphrase SAME 29 of 29
 cyclops    CYCLOPS OK left-behind few
 macros     SAME 29 of 29
@@ -196,7 +210,7 @@ javaexamples EXAMPLES SAME 59 of 59
 SWEEP preds 126 gafs 525 asked 1102 missed 29 errors 0
 CLOSED preds 133 asked 713 not-true 1 errors 0
 == roundtrip
-ROUND preds 102 tried 221 ok 204 drift 25
+ROUND preds 102 tried 221 ok 204 drift 21
 CONCLUSIONS 497 drawn-again 497
 == refind
 REFIND tried 19483 (gafs 19471 rules 12) found 19476 missed-gafs 7 missed-rules 0 errors 0
@@ -215,7 +229,7 @@ KIND OR-NOT 1
 == api-sweep
 API terms 901 calls 48756 errors 0 kinds 0
 == forward-sweep
-FORWARD rules 63 cases 95 drawn-again 61 never-left 26 lost 8 errors 0 drift -341
+FORWARD rules 63 cases 95 drawn-again 61 never-left 26 lost 8 errors 0 drift -381
 LOST ((#$implies (#$argIsa ?RELN 1 ?COL) (#$arg1Isa ?RELN ?COL)) #$UniversalVocabularyMt (#$argIsa #$argAndRestIsa 1 #$Relation) #$LogicalTruthMt (#$arg1Isa #$argAndRestIsa #$Relation) #$UniversalVoca
 LOST ((#$implies (#$genlInverse ?SPEC-INVERSE #$genls) (#$afterAdding ?SPEC-INVERSE (#$SubLQuoteFn PROPAGATE-INVERSE-TO-GENLS))) #$BaseKB (#$genlPreds #$leftSideType #$leftOrRightSideType) #$Universal
 LOST ((#$implies (#$argQuotedIsa ?RELN 1 ?COL) (#$arg1QuotedIsa ?RELN ?COL)) #$UniversalVocabularyMt (#$argQuotedIsa #$thereExists 1 #$CycLVariable) #$LogicalTruthMt (#$arg1QuotedIsa #$thereExists #$C
@@ -225,7 +239,7 @@ LOST ((#$implies (#$and (?PRED . ?ARGS) (#$isa ?INDEP-INS ?INDEP-COL) (#$argN ?D
 LOST ((#$implies (#$and (?PRED . ?ARGS) (#$argGenl ?PRED ?N ?COL) (#$argN ?ARGN ?N (?PRED . ?ARGS))) (#$genls ?ARGN ?COL)) #$BaseKB (#$typeGenls #$CodeDeficiencyFacetingType #$ComputerCodeTypeByDefici
 LOST ((#$implies (#$and (?PRED . ?ARGS) (#$argGenl ?PRED ?N ?COL) (#$argN ?ARGN ?N (?PRED . ?ARGS))) (#$genls ?ARGN ?COL)) #$BaseKB (#$requiredActorSlots #$GradientAcrossBiologicalMembrane #$gradientA
 == module-sweep
-ASKED 5147 ERRKINDS 0
+ASKED 5184 ERRKINDS 0
 == eval-sweep
 ASKED 7938 ANSWERED 608 ERRKINDS 0
 FUNCTIONS 249
@@ -235,12 +249,12 @@ LOST 1 by (#$isa #$Collection #$Collection)
 == api-ill-sweep
 API terms 24 calls 4029 errors 81 kinds 81
 == logic2-sweep
-LOGIC facts 261 asked 6786 wrong 18 errors 0
+LOGIC facts 261 asked 6786 wrong 22 errors 0
 KIND ELEMENT-OF 7
-KIND EQUIV-FALSE 1
-KIND XOR-BOTH 1
-KIND NOT-OR 1
-KIND IST-NOT 1
+KIND EQUIV-FALSE 2
+KIND XOR-BOTH 2
+KIND NOT-OR 2
+KIND IST-NOT 2
 KIND EXISTS-EXACTLY 3
 KIND UNKNOWN-OPEN 1
 KIND AND-THREE 3
@@ -260,6 +274,6 @@ JOURNAL replayed 341 failed 0
 JOURNAL replayed constants 188199 narts 48239 assertions 1890130 new 208
 JOURNAL only-in-first 0 only-in-replay 0
 ;;; world started: 188,172 constants, 48,238 NARTs, 1,890,025 assertions
-;;; journal /tmp/clyc-journal.22UHPq/j.lisp: 171 changes applied
+;;; journal /tmp/clyc-journal.1LbFvH/j.lisp: 171 changes applied
 JOURNAL from-world constants 188199 narts 48239 assertions 1890130 new 208
 JOURNAL world: only-in-first 0 only-from-world 0
