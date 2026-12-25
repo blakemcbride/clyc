@@ -1304,11 +1304,11 @@ allow-escape-quote-when-quote-predicate + with-sbhl-resourced-marking-spaces dan
     ((eql constraint-type :inter-arg-isa)
      (inter-arg-isa-pred ind-argnum dep-argnum))
     ((eql constraint-type :inter-arg-not-isa)
-     ;; missing-larkc 7195 likely calls inter-arg-not-isa-pred
-     (missing-larkc 7195))
+     ;; [Clyc] was stripped (7195)
+     (inter-arg-not-isa-pred ind-argnum dep-argnum))
     ((eql constraint-type :inter-arg-genl)
-     ;; missing-larkc 7192 likely calls inter-arg-genl-pred
-     (missing-larkc 7192))
+     ;; [Clyc] was stripped (7192)
+     (inter-arg-genl-pred ind-argnum dep-argnum))
     ((eql constraint-type :inter-arg-format)
      (inter-arg-format-pred ind-argnum dep-argnum))
     ((eql constraint-type :inter-arg-different)
@@ -1320,11 +1320,11 @@ allow-escape-quote-when-quote-predicate + with-sbhl-resourced-marking-spaces dan
     ((eql constraint-type :inter-arg-isa)
      (inter-arg-isa-inverse ind-arg dep-arg))
     ((eql constraint-type :inter-arg-not-isa)
-     ;; missing-larkc 7194 likely calls inter-arg-not-isa-inverse
-     (missing-larkc 7194))
+     ;; [Clyc] was stripped (7194)
+     (inter-arg-not-isa-inverse ind-arg dep-arg))
     ((eql constraint-type :inter-arg-genl)
-     ;; missing-larkc 7191 likely calls inter-arg-genl-inverse
-     (missing-larkc 7191))
+     ;; [Clyc] was stripped (7191)
+     (inter-arg-genl-inverse ind-arg dep-arg))
     ((eql constraint-type :inter-arg-format)
      ;; missing-larkc 6878 likely calls inter-arg-format-inverse
      (missing-larkc 6878))

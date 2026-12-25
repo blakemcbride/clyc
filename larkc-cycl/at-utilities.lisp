@@ -113,15 +113,39 @@ and permission notice:
              (member? dep-arg '(1 2)))
     (inter-arg-isa-pred dep-arg ind-arg)))
 
-;; (defun inter-arg-not-isa-pred (ind-arg dep-arg) ...) -- 2 required, 0 optional, no body, commented declareFunction
-;; (defun inter-arg-not-isa-inverse (ind-arg dep-arg) ...) -- 2 required, 0 optional, no body, commented declareFunction
+;; [Clyc] The two functions below had no body in LarKC, and the callers'
+;; stripped calls (7195, 7194) made every check of a predicate with an
+;; #$interArgNotIsa constraint signal an error: nothing could be asserted
+;; with such a predicate and #$admittedSentence said no to everything
+;; (iargscen). RECONSTRUCTED on the pattern of INTER-ARG-ISA-PRED from the
+;; nine such predicates the OpenCyc 4.0 KB has.
+(defun inter-arg-not-isa-pred (ind-arg dep-arg)
+  (cond ((and (eql ind-arg 1) (eql dep-arg 2)) #$interArgNotIsa1-2)
+        ((and (eql ind-arg 1) (eql dep-arg 3)) #$interArgNotIsa1-3)
+        ((and (eql ind-arg 1) (eql dep-arg 4)) #$interArgNotIsa1-4)
+        ((and (eql ind-arg 2) (eql dep-arg 3)) #$interArgNotIsa2-3)
+        ((and (eql ind-arg 2) (eql dep-arg 4)) #$interArgNotIsa2-4)
+        ((and (eql ind-arg 2) (eql dep-arg 5)) #$interArgNotIsa2-5)
+        ((and (eql ind-arg 3) (eql dep-arg 4)) #$interArgNotIsa3-4)
+        ((and (eql ind-arg 3) (eql dep-arg 5)) #$interArgNotIsa3-5)
+        ((and (eql ind-arg 4) (eql dep-arg 5)) #$interArgNotIsa4-5)
+        (t nil)))
+
+(defun inter-arg-not-isa-inverse (ind-arg dep-arg)
+  (when (and (member? ind-arg '(1 2))
+             (member? dep-arg '(1 2)))
+    (inter-arg-not-isa-pred dep-arg ind-arg)))
 ;; [Clyc] Had no body in LarKC. The OpenCyc 4.0 KB has three such predicates.
 (defun inter-arg-genl-pred (ind-arg dep-arg)
   (cond ((and (eql ind-arg 1) (eql dep-arg 2)) #$interArgGenl1-2)
         ((and (eql ind-arg 2) (eql dep-arg 1)) #$interArgGenl2-1)
         ((and (eql ind-arg 2) (eql dep-arg 4)) #$interArgGenl2-4)
         (t nil)))
-;; (defun inter-arg-genl-inverse (ind-arg dep-arg) ...) -- 2 required, 0 optional, no body, commented declareFunction
+;; [Clyc] had no body
+(defun inter-arg-genl-inverse (ind-arg dep-arg)
+  (when (and (member? ind-arg '(1 2))
+             (member? dep-arg '(1 2)))
+    (inter-arg-genl-pred dep-arg ind-arg)))
 
 (defun implication-op? (symbol)
   (member? symbol *implication-operators* #'eq))
