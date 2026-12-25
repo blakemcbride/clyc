@@ -588,6 +588,16 @@ answers and its status as partial results while the request runs;
 `tools/tests/java-query-test.sh` compares eight such calls with the server's
 results (8 of 8). A result may hold keywords and floating-point numbers.
 
+`tools/tests/java-access-test.sh` calls 185 `CycAccess` methods in turn, the
+lookups (`getComment`, `getIsas`, `getAllGenls`, `getAllInstances`, `isa`,
+`areDisjoint`, `getArg1Isas`, `getArity`, `getGeneratedPhrase`, `isQueryTrue`
+and so on) and the changes (`makeCycConstant`, `createCollection`,
+`createBinaryPredicate`, `createMicrotheory`, `assertIsa`, `assertGaf`,
+`assertComment`, `unassertGaf`, `kill`), and compares each result with the
+server's: 178 are the same. The other seven are explanations that name a
+different chain of links, one order of values, one term the server leaves
+quoted, and a symbol value the server refuses to give.
+
 Requests are read in package `CLYC`. Besides Lisp, the SubL forms `clet`,
 `csetq`, `cdolist`, `pif`, `pwhen`, `cand`, `cor` and a few more are defined.
 Only the functions the client library calls at connection time and those in

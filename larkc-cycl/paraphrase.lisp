@@ -246,3 +246,69 @@ numeric argument is 1 and the second otherwise."
         (format nil "~a~a~:[.~;~]" (char-upcase (char phrase 0)) (subseq phrase 1)
                 (find (char phrase (1- (length phrase))) ".!?"))
         phrase)))
+
+;;; [Clyc] NEW: what the OpenCyc Java client calls for a phrase
+;;; (CycAccess.getGeneratedPhrase through NLFormat) and for comparing two
+;;; expressions. Written from the server's answers (java-access-test.sh).
+
+(defvar *pph-domain-mt* (list #$MtSpace #$CyclishParaphraseMt (list #$MtTimeDimFn #$Now))
+  "The microtheory a paraphrase takes its facts from; the server's value.")
+
+(defvar *lexicon-lookup-mt*
+  (list #$MtSpace #$AllEnglishValidatedLexicalMicrotheoryPSC #$AnytimePSC)
+  "The microtheory words are looked up in; the server's value.")
+
+(defmacro with-precise-paraphrase-on (&body body) `(progn ,@body))
+(defmacro with-precise-paraphrase-off (&body body) `(progn ,@body))
+(defmacro omitting-hyperlinks-in-pph-html-mode (&body body) `(progn ,@body))
+
+(defun get-language-for-code (code)
+  "The language of a two-letter code. English is the only one with phrases here."
+  (and (stringp code) (string-equal code "en") #$EnglishLanguage))
+
+(defun denots-mt-for-language (language)
+  (and (eq language #$EnglishLanguage) *lexicon-lookup-mt*))
+
+(defun generate-text-w/sentential-force (object &optional (force :default) nl-preds
+                                                  language-mt domain-mt mode)
+  "A phrase for OBJECT. A sentence gets one only when a force is asked for
+(:declarative, :question, :imperative), as on the server."
+  (declare (ignore nl-preds language-mt domain-mt mode))
+  (let ((sentence? (and (consp object)
+                        (let ((operator (first object)))
+                          (and (fort-p operator)
+                               (or (ignore-errors (predicate? operator))
+                                   (member operator (list #$and #$or #$not #$implies
+                                                          #$thereExists #$forAll))))))))
+    (cond ((and sentence? (member force '(nil :default :none))) nil)
+          ((and sentence? (eq force :question))
+           (format nil "Is it true that ~a?" (generate-phrase object)))
+          (t (generate-phrase object)))))
+
+(defun equals-el? (object1 object2 &optional mt clausal-form)
+  "Are the two expressions the same but for the names of their variables?"
+  (declare (ignore mt clausal-form))
+  (labels ((rename (tree table counter)
+             (cond ((el-var? tree)
+                    (or (cdr (assoc tree (car table)))
+                        (let ((new (intern (format nil "?V~d" (incf (car counter))) :clyc)))
+                          (push (cons tree new) (car table))
+                          new)))
+                   ((consp tree)
+                    (let ((head (rename (car tree) table counter)))
+                      (cons head (rename (cdr tree) table counter))))
+                   (t tree))))
+    (and (equal (rename object1 (list nil) (list 0))
+                (rename object2 (list nil) (list 0)))
+         t)))
+
+(toplevel
+  (register-api-predefined-macro 'with-precise-paraphrase-off)
+  (register-api-predefined-macro 'omitting-hyperlinks-in-pph-html-mode)
+  (register-cyc-api-function 'generate-text-w/sentential-force
+                             '(object &optional force nl-preds language-mt domain-mt mode)
+                             "A phrase for OBJECT." nil '(stringp))
+  (register-cyc-api-function 'get-language-for-code '(code) "The language of a two-letter code." nil '(fort-p))
+  (register-cyc-api-function 'denots-mt-for-language '(language) "The microtheory a language's words are looked up in." nil '(listp))
+  (register-cyc-api-function 'equals-el? '(object1 object2 &optional mt clausal-form)
+                             "Whether two expressions are the same but for the names of their variables." nil '(booleanp)))

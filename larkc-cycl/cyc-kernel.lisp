@@ -66,7 +66,15 @@ and permission notice:
 ;; (defun cyc-find-or-create-new-permanent (name) ...) -- active declareFunction, no body
 ;; (defun cyc-rename (constant name) ...) -- active declareFunction, no body
 ;; (defun cyc-recreate (constant) ...) -- active declareFunction, no body
-;; (defun new-constant-name-spec-p (object) ...) -- active declareFunction, no body
+;; [Clyc] was declared without a body and stood in as "always true". Written
+;; from the server's answers: :unnamed, or a string of at least two of the
+;; characters a constant name may have (ASCII letters and digits, - _ :).
+(defun new-constant-name-spec-p (object)
+  (or (eq object :unnamed)
+      (and (stringp object)
+           (valid-constant-name-p object)
+           (every (lambda (char) (< (char-code char) 128)) object)
+           t)))
 
 ;; [Clyc] A term that depends on another goes with it, as on the server
 ;; (steps-test.sh hookfam): X of (#$termDependsOn X FORT) and of

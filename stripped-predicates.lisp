@@ -60,7 +60,6 @@ and permission notice:
                  deduction-spec-p
                  explanatory-subquery-spec-p
                  inference-status-p
-                 new-constant-name-spec-p
                  problem-link-type-p
                  problem-link-with-single-supporting-problem-p
                  strategy-type-property-p

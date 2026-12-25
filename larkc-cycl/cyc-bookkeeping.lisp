@@ -36,10 +36,15 @@ and permission notice:
 
 (in-package :clyc)
 
+;;; [Clyc] The four macros below were ported with their whole argument list
+;;; in one more pair of parentheses, ((bookkeeping-info &body body)), so a
+;;; call in the shape every client writes,
+;;; (with-bookkeeping-info INFO FORM ...), was an error; the OpenCyc Java
+;;; client wraps every change it makes that way (java-access-test.sh).
 ;;; Macros (declare section ordering: with-bookkeeping-info, with-assertion-bookkeeping-info,
 ;;;         possibly-with-bookkeeping-info, without-bookkeeping)
 
-(defmacro with-bookkeeping-info ((bookkeeping-info &body body))
+(defmacro with-bookkeeping-info (bookkeeping-info &body body)
   "[Cyc] Binds *cyc-bookkeeping-info* to BOOKKEEPING-INFO, which must
 be a plist.  The cyc-* functions will use this bookkeeping info
 if it is bound.  Supported bookkeeping properties for the plist include:
@@ -60,7 +65,7 @@ if it is bound.  Supported bookkeeping properties for the plist include:
 ;;   $sym13/$sym14 = *THE-SECOND* / ASSERTED-SECOND — extract second from assertion
 ;; The macro binds special variables from the assertion's bookkeeping fields,
 ;; then wraps body with with-bookkeeping-info using those values.
-(defmacro with-assertion-bookkeeping-info ((assertion &body body))
+(defmacro with-assertion-bookkeeping-info (assertion &body body)
   (with-temp-vars (assertion-var)
     `(let ((,assertion-var ,assertion))
        (check-type ,assertion-var #'assertion-p)
@@ -78,15 +83,15 @@ if it is bound.  Supported bookkeeping properties for the plist include:
 ;;   $sym16$PROGN — wraps the expansion
 ;; The macro creates bookkeeping info from the currently-bound special variables
 ;; *the-cyclist*, *the-date*, *ke-purpose*, *the-second* and wraps the body.
-(defmacro possibly-with-bookkeeping-info ((&body body))
+(defmacro possibly-with-bookkeeping-info (&body body)
   `(progn
-     (with-bookkeeping-info ((new-bookkeeping-info *the-cyclist* *the-date* *ke-purpose* *the-second*))
+     (with-bookkeeping-info (new-bookkeeping-info *the-cyclist* *the-date* *ke-purpose* *the-second*)
        ,@body)))
 
 ;; Reconstructed from Internal Constants evidence:
 ;;   $list17 = ((*CYC-BOOKKEEPING-INFO* NIL)) — clet binding list
 ;; Simply disables bookkeeping by binding *cyc-bookkeeping-info* to NIL.
-(defmacro without-bookkeeping ((&body body))
+(defmacro without-bookkeeping (&body body)
   `(clet ((*cyc-bookkeeping-info* nil))
      ,@body))
 

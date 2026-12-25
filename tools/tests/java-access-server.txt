@@ -1,0 +1,185 @@
+A1 getComment The planet Mars -- the fourth planet from the Sun.
+A2 getComment A #$BiologicalSpecies (scientific name 'Canis familiaris') that is a specialization of #$CanineAnimal (q.v.).  Each instance of #$Dog is a canine animal that has either been bred to be a domestic pet (see #$DomesticatedAnimal) or is a wild canine animal that is not an instance of #$Wolf, #$Fox, or any other non-dog specialization of #$CanineAnimal. Note that although #$Dog and #$Wolf are considere
+A3 getIsas 6 [CelestialBody, Individual, Planet, PlanetInTheSolarSystem, RoundObject, TerrestrialPlanet]
+A4 getIsas 5 [CelestialBody, Individual, Planet, RoundObject, TerrestrialPlanet]
+A5 getGenls 2 [(LargeFn Planet), Planet]
+A6 getGenls 2 [(LargeFn Planet), Planet]
+A7 getMinGenls 2 [CanisGenus, DomesticatedAnimal]
+A8 getMinGenls 1 [(LargeFn Planet)]
+A9 getSpecs 5 [(LargeFn Planet), (SmallFn Planet), GasGiant, PlanetInTheSolarSystem, TerrestrialPlanet]
+A10 getSpecs 5 [(LargeFn Planet), (SmallFn Planet), GasGiant, PlanetInTheSolarSystem, TerrestrialPlanet]
+A11 getMaxSpecs 3 [(LargeFn Planet), (SmallFn Planet), PlanetInTheSolarSystem]
+A12 getGenlSiblings 0 []
+A13 getSiblings 4 [(LargeFn Planet), (SmallFn Planet), PlanetInTheSolarSystem, TerrestrialPlanet]
+A14 getSpecSiblings 4 [(LargeFn Planet), (SmallFn Planet), PlanetInTheSolarSystem, TerrestrialPlanet]
+A15 getAllGenls 46 [(CollectionDifferenceFn SpatialThing Situation), (CollectionDifferenceFn TemporalThing BiologicalLivingObject), (CollectionDifferenceFn Thing PerceptualAgent), (CollectionDifferenceFn Thing Person), (CollectionUnionFn (TheSet SpatialThing VectorInterval)), (CollectionUnionFn (TheSet TemporalThing Collection)), (LargeFn Planet), (SpatialScaleComparableIndividualsFn Kilometer), Agent-Underspecif
+A16 getAllGenls 40 [(CollectionDifferenceFn SpatialThing Situation), (CollectionDifferenceFn TemporalThing BiologicalLivingObject), (CollectionDifferenceFn Thing PerceptualAgent), (CollectionDifferenceFn Thing Person), (CollectionUnionFn (TheSet SpatialThing VectorInterval)), (CollectionUnionFn (TheSet TemporalThing Collection)), (LargeFn Planet), (SpatialScaleComparableIndividualsFn Kilometer), AstronomicalBody,
+A17 getAllSpecs 7 [(LargeFn Planet), (SmallFn Planet), GasGiant, InferiorTerrestrialPlanet, Planet, PlanetInTheSolarSystem, TerrestrialPlanet]
+A18 getAllSpecs 7 [(LargeFn Planet), (SmallFn Planet), GasGiant, InferiorTerrestrialPlanet, Planet, PlanetInTheSolarSystem, TerrestrialPlanet]
+A19 getAllGenlsWrt 46 [(CollectionDifferenceFn SpatialThing Situation), (CollectionDifferenceFn TemporalThing BiologicalLivingObject), (CollectionDifferenceFn Thing PerceptualAgent), (CollectionDifferenceFn Thing Person), (CollectionUnionFn (TheSet SpatialThing VectorInterval)), (CollectionUnionFn (TheSet TemporalThing Collection)), (LargeFn Planet), (SpatialScaleComparableIndividualsFn Kilometer), Agent-Underspecif
+A20 getAllDependentSpecs 4 [(SmallFn Planet), GasGiant, Planet, PlanetInTheSolarSystem]
+A21 getMinIsas 3 [CelestialBody, PlanetInTheSolarSystem, TerrestrialPlanet]
+A22 getMinIsas 2 [CelestialBody, TerrestrialPlanet]
+A23 getInstances 5 [PlanetJupiter, PlanetNeptune, PlanetSaturn, PlanetTauBooB, PlanetUranus]
+A24 getInstances 5 [PlanetJupiter, PlanetNeptune, PlanetSaturn, PlanetTauBooB, PlanetUranus]
+A25 getInstanceSiblings 66785 [(AISForFn (ReferenceWorkEntryFn Wikipedia-WebSite "Africa")), (AISForFn (ReferenceWorkEntryFn Wikipedia-WebSite "Angola")), (AISForFn (ReferenceWorkEntryFn Wikipedia-WebSite "Atlantic Ocean")), (AISForFn (ReferenceWorkEntryFn Wikipedia-WebSite "Bootsy Collins")), (AISForFn (ReferenceWorkEntryFn Wikipedia-WebSite "Cabinda")), (AISForFn (ReferenceWorkEntryFn Wikipedia-WebSite "Congo-Kinshasa"
+A26 getAllIsa 69 [(CollectionDifferenceFn SpatialThing Situation), (CollectionDifferenceFn TemporalThing BiologicalLivingObject), (CollectionDifferenceFn Thing PerceptualAgent), (CollectionDifferenceFn Thing Person), (CollectionUnionFn (TheSet SolidTangibleThing GaseousTangibleThing LiquidTangibleThing)), (CollectionUnionFn (TheSet SolidTangibleThing LiquidTangibleThing)), (CollectionUnionFn (TheSet SpatialThin
+A27 getAllIsa 60 [(CollectionDifferenceFn SpatialThing Situation), (CollectionDifferenceFn TemporalThing BiologicalLivingObject), (CollectionDifferenceFn Thing PerceptualAgent), (CollectionDifferenceFn Thing Person), (CollectionUnionFn (TheSet SolidTangibleThing GaseousTangibleThing LiquidTangibleThing)), (CollectionUnionFn (TheSet SolidTangibleThing LiquidTangibleThing)), (CollectionUnionFn (TheSet SpatialThin
+A28 getAllInstances 11 [Krypton-ThePlanet, PlanetEarth, PlanetJupiter, PlanetMars, PlanetMercury, PlanetNeptune, PlanetPluto, PlanetSaturn, PlanetTauBooB, PlanetUranus, PlanetVenus]
+A29 getAllInstances 10 [PlanetEarth, PlanetJupiter, PlanetMars, PlanetMercury, PlanetNeptune, PlanetPluto, PlanetSaturn, PlanetTauBooB, PlanetUranus, PlanetVenus]
+A30 getAllQuotedInstances 0 []
+A31 isa true
+A32 isa true
+A33 isa true
+A34 isa false
+A35 isQuotedIsa false
+A36 isSpecOf true
+A37 isSpecOf true
+A38 isGenlOf true
+A39 isGenlOf false
+A40 isGenlPredOf false
+A41 isGenlInverseOf false
+A42 isGenlMtOf true
+A43 isGenlMtOf false
+A44 areTacitCoextensional false
+A45 areAssertedCoextensional false
+A46 areIntersecting true
+A47 areHierarchical true
+A48 areDisjoint true
+A49 areDisjoint false
+A50 areDisjoint error: RuntimeException
+A51 getLocalDisjointWith 4 [Coyote-Animal, Fox, Jackal, Wolf]
+A52 getDisjointWiths 6 [(CollectionDifferenceFn Organism-Whole Animal), (DeadPhysicalRemainsFn Animal), DeadAnimal, MedicalDetailContainingEntity, Microorganism, SocialEnvironment]
+A53 getCoExtensionals 0 []
+A54 getWhyGenl 3 [((genls (LargeFn Planet) Planet) :TRUE), ((genls GasGiant (LargeFn Planet)) :TRUE), (:ISA (isa genls TransitiveBinaryPredicate) UniversalVocabularyMt :TRUE-DEF)]
+A55 getWhyIsa 2 [((genls PlanetInTheSolarSystem Planet) :TRUE), ((isa PlanetMars PlanetInTheSolarSystem) :TRUE)]
+A56 getWhyCollectionsIntersect 6 [((genls CanineAnimal Eutheria) :TRUE), ((genls CanisGenus CanineAnimal) :TRUE), ((genls Dog CanisGenus) :TRUE), ((genls Eutheria ViviparousAnimal) :TRUE), ((genls ViviparousAnimal Animal) :TRUE), (:ISA (isa genls TransitiveBinaryPredicate) UniversalVocabularyMt :TRUE-DEF)]
+A57 getCollectionLeaves 3 [GasGiant, InferiorTerrestrialPlanet, PlanetInTheSolarSystem]
+A58 getMinCol no such method
+A59 getMaxCols no such method
+A60 getMinCols no such method
+A61 getGenlPreds 2 [likesObject, mutualAcquaintances]
+A62 getAllGenlPreds 21 [acquaintedWith, agentInterestedIn, awareOf, awareOfExistenceOf, hasEmotionAbout, into-UnderspecifiedContainer, knowsAbout, likes-Generic, likesAsFriend, likesObject, linked, mutualAcquaintances, partwiseDisjoint, positiveVestedInterest, spatiallyDisjoint, spatiallyRelated, temporalBoundsIntersect, temporallyCoexist, temporallyIntersects, temporallyRelated, vestedInterest]
+A63 getAllSpecPreds 6 [boyfriend, emergencyContactPerson, friends, girlfriend, hasPets, likesAsFriend]
+A64 getAllSpecInverses 3 [boyfriend, friends, girlfriend]
+A65 getAllSpecMts 927 [(AVAnalysisContextFn (AVWorkWithIDFn 1)), (AVAnalysisContextFn (AVWorkWithIDFn 106498)), (AVAnalysisContextFn (AVWorkWithIDFn 107826)), (AVAnalysisContextFn (AVWorkWithIDFn 108320)), (AVAnalysisContextFn (AVWorkWithIDFn 11105)), (AVAnalysisContextFn (AVWorkWithIDFn 117893)), (AVAnalysisContextFn (AVWorkWithIDFn 118928)), (AVAnalysisContextFn (AVWorkWithIDFn 119365)), (AVAnalysisContextFn (AVW
+A66 getArg1Isas 1 [PerceptualAgent-Embodied]
+A67 getArg2Isas 1 [PerceptualAgent-Embodied]
+A68 getArg1Isas 1 [PerceptualAgent-Embodied]
+A69 getArg3Isas error: ConverseException
+A70 getArgNIsas 1 [PerceptualAgent-Embodied]
+A71 getResultIsas 3 [GeographicalRegion, GeographicalRegion-Declared, Individual]
+A72 getArgNGenls 1 [Thing]
+A73 getArg1Formats 1 [SetTheFormat]
+A74 getArg2Formats 1 [SetTheFormat]
+A75 getArity 2
+A76 getArity 0
+A77 getArity 1
+A78 isMicrotheory true
+A79 isMicrotheory false
+A80 isCollection true
+A81 isCollection false
+A82 isIndividual true
+A83 isIndividual false
+A84 isFunction true
+A85 isFunction false
+A86 isEvaluatablePredicate true
+A87 isEvaluatablePredicate false
+A88 isPredicate true
+A89 isPredicate false
+A90 isUnaryPredicate false
+A91 isBinaryPredicate true
+A92 isValidConstantName true
+A93 isValidConstantName false
+A94 isConstantNameAvailable false
+A95 isConstantNameAvailable true
+A96 isQuotedCollection error: CycApiException
+A97 getConstantByName Dog
+A98 getConstantByName null
+A99 getKnownFortByName Dog
+A100 getConstantName error: ConverseException
+A101 getConstantGuid bd58daa0-9c29-11b1-9dad-c379636f7270
+A102 getConstantByGuid Dog
+A103 getKnownConstantByGuid Dog
+A104 findConstantsForNames 3 [Dog, NIL, PlanetMars]
+A105 find Dog
+A106 find null
+A107 getGeneratedPhrase Mars
+A108 getImpreciseGeneratedPhrase no such method
+A109 getParaphrase error: RuntimeException
+A110 getNameStrings 0 []
+A111 isWellFormedFormula true
+A112 isWellFormedFormula false
+A113 isFormulaWellFormed true
+A114 isFormulaWellFormed false
+A115 isCycLNonAtomicReifableTerm true
+A116 isCycLNonAtomicUnreifableTerm true
+A117 isGround false
+A118 isGround true
+A119 countAllInstances 10
+A120 isQueryTrue true
+A121 isQueryTrue false
+A122 queryVariable 0 []
+A123 askWithVariable 5 [PlanetJupiter, PlanetNeptune, PlanetSaturn, PlanetTauBooB, PlanetUranus]
+A124 askNewCycQuery error: RuntimeException
+A125 isBackchainRequired false
+A126 isBackchainEncouraged false
+A127 isBackchainDiscouraged false
+A128 isBackchainForbidden false
+A129 isIrreflexivePredicate false
+A130 isIrreflexivePredicate false
+A131 getBackchainRules 0 []
+A132 getForwardChainRules 0 []
+A133 hasSomePredicateUsingTerm true
+A134 countUsingBestIndex error: ConverseException
+A135 getArg2 TerrestrialPlanet
+A136 getArg2s 60 [(CollectionDifferenceFn SpatialThing Situation), (CollectionDifferenceFn TemporalThing BiologicalLivingObject), (CollectionDifferenceFn Thing PerceptualAgent), (CollectionDifferenceFn Thing Person), (CollectionUnionFn (TheSet SolidTangibleThing GaseousTangibleThing LiquidTangibleThing)), (CollectionUnionFn (TheSet SolidTangibleThing LiquidTangibleThing)), (CollectionUnionFn (TheSet SpatialThin
+A137 getArg1s 5 [PlanetJupiter, PlanetNeptune, PlanetSaturn, PlanetTauBooB, PlanetUranus]
+A138 getArg1 PlanetJupiter
+A139 getApplicableBinaryPredicates no such method
+A140 getGafs 5 [(isa PlanetMars CelestialBody), (isa PlanetMars Individual), (isa PlanetMars Planet), (isa PlanetMars RoundObject), (isa PlanetMars TerrestrialPlanet)]
+A141 getGafs 6 [(isa PlanetMars CelestialBody), (isa PlanetMars Individual), (isa PlanetMars Planet), (isa PlanetMars PlanetInTheSolarSystem), (isa PlanetMars RoundObject), (isa PlanetMars TerrestrialPlanet)]
+A142 getPredicateValueTuplesInMt 3 [(Planet), (RoundObject), (TerrestrialPlanet)]
+A143 getHLCycTerm 2 [(TerritoryFn France), QUOTE]
+A144 getELCycTerm 2 [(TerritoryFn France), QUOTE]
+A145 canonicalizeHLMT no such method
+A146 getKePurpose null
+A147 isOpenCyc true
+A148 getSymbolValue error: ConverseException
+A149 hasValidLease true
+A150 getSimplifiedSentence error: ConverseException
+A151 equalsEL true
+A152 isFunctionBound error: ConverseException
+A153 isFunctionBound error: ConverseException
+A154 getDenotsOfString 3 [Ares-TheGod, MutilatingSomeone, PlanetMars]
+A155 constantNameCaseCollision Dog
+A156 getExternalIDString Mx4rvVjaoJwpEbGdrcN5Y29ycA
+A157 makeCycConstant ClycJaT1
+A158 findOrCreate ClycJaT2
+A159 createCollection ClycJaCol
+A160 assertIsa null
+A161 isa true
+A162 assertGenls null
+A163 isa true
+A164 assertComment null
+A165 getComment a test term
+A166 assertGaf null
+A167 getAllInstances 2 [ClycJaT1, ClycJaT2]
+A168 unassertGaf null
+A169 getAllInstances 1 [ClycJaT1]
+A170 assertWithTranscript error: ConverseException
+A171 isa false
+A172 assertNameString error: CycApiException
+A173 createIndividual ClycJaInd
+A174 createBinaryPredicate clycJaPred
+A175 getArg1Isas 1 [ClycJaCol]
+A176 getAllInstances 2 [ClycJaInd, ClycJaT1]
+A177 createMicrotheory ClycJaMt
+A178 isMicrotheory true
+A179 kill null
+A180 kill null
+A181 kill null
+A182 kill null
+A183 kill null
+A184 kill null
+A185 getConstantByName null
