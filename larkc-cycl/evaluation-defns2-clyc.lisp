@@ -741,3 +741,101 @@ on every Cyc image. This is the last part of an OpenCyc URI."
 (define-evaluation-function cyc-next-integer-in-sequence-starting-at (v-term start)
   (unless (integerp start) (throw-unevaluatable))
   (next-integer-in-sequence v-term start))
+
+;;; [Clyc] NEW: more functions the KB names with #$evaluationDefn that had no
+;;; definition; the 4.0 server has them. Answers compared in the forms test
+;;; evalfn.
+
+(define-evaluation-function cyc-map-function-over-list-until (function list test)
+  ;; The results up to and including that of the first item for which
+  ;; (TEST item) holds. When none does, the server gives the whole list of
+  ;; results (the KB comment says no value).
+  (let ((results nil))
+    (dolist (item (evaluation-list-items list))
+      (push (evaluation-apply function item) results)
+      (when (new-cyc-query (list test item) #$EverythingPSC) (return)))
+    (evaluation-el-list (nreverse results))))
+
+(define-evaluation-function cyc-map-function-over-list-until-result (function list test)
+  ;; The same with the test made on the result; here no value when none passes.
+  (let ((results nil))
+    (dolist (item (evaluation-list-items list) (throw-unevaluatable))
+      (let ((value (evaluation-apply function item)))
+        (push value results)
+        (when (new-cyc-query (list test value) #$EverythingPSC)
+          (return (evaluation-el-list (nreverse results))))))))
+
+(define-evaluation-function cyc-map-function-with-args-over-lists
+    (function const-indices const-args var-indices var-arg-lists)
+  ;; FUNCTION applied once for each position of the lists in VAR-ARG-LISTS;
+  ;; argument number (nth k VAR-INDICES) comes from the k-th list, argument
+  ;; number (nth j CONST-INDICES) is always (nth j CONST-ARGS).
+  (let* ((const-indices (evaluation-list-items const-indices))
+         (const-args (evaluation-list-items const-args))
+         (var-indices (evaluation-list-items var-indices))
+         (var-lists (mapcar #'evaluation-list-items (evaluation-list-items var-arg-lists)))
+         (count (+ (length const-indices) (length var-indices))))
+    (unless (and (= (length const-indices) (length const-args))
+                 (= (length var-indices) (length var-lists))
+                 var-lists
+                 (every (lambda (l) (= (length l) (length (first var-lists)))) var-lists)
+                 (equal (sort (append (copy-list const-indices) (copy-list var-indices)) #'<)
+                        (loop for i below count collect i)))
+      (throw-unevaluatable))
+    (evaluation-el-list
+     (loop for i below (length (first var-lists))
+           collect (let ((args (make-list count)))
+                     (loop for index in const-indices for arg in const-args
+                           do (setf (nth index args) arg))
+                     (loop for index in var-indices for l in var-lists
+                           do (setf (nth index args) (nth i l)))
+                     (apply #'evaluation-apply function args))))))
+
+(define-evaluation-function cyc-term-similarity-metric (thing-1 thing-2)
+  ;; The generalizations two things share over all the generalizations of
+  ;; either, where a generalization is anything in ALL-GENLS or ALL-ISA.
+  ;; This gives the server's numbers exactly (141/154 for #$Dog and #$Cat).
+  (if (equal thing-1 thing-2)
+      1
+      (flet ((generalizations (thing)
+               (union (ignore-errors (all-genls thing #$EverythingPSC))
+                      (ignore-errors (all-isa thing #$EverythingPSC)))))
+        (let* ((g1 (generalizations thing-1))
+               (g2 (generalizations thing-2))
+               (all (length (union g1 g2))))
+          (if (zerop all)
+              (throw-unevaluatable)
+              (float (/ (length (intersection g1 g2)) all) 1d0))))))
+
+(define-evaluation-function cyc-contextual-url (local-url base-uri)
+  ;; As the server does it: a local URL that starts with a slash is put
+  ;; after the whole base, any other is given back unchanged.
+  (let ((local (evaluation-string local-url))
+        (base (evaluation-string base-uri)))
+    (list #$URLFn (if (and (plusp (length local)) (char= (char local 0) #\/))
+                      (concatenate 'string base local)
+                      local))))
+
+(defun bilateral-form-of-sentence (sentence function)
+  (labels ((walk (x)
+             (cond ((consp x) (cons (walk (car x)) (walk (cdr x))))
+                   ((and (fort-p x)
+                         (ignore-errors (isa? x #$SymmetricAnatomicalPartType #$EverythingPSC)))
+                    (list function x))
+                   (t x))))
+    (walk sentence)))
+
+(defun cyc-bilateral-form-of-sentence-left (sentence)
+  (bilateral-form-of-sentence sentence #$LeftObjectOfPairFn))
+
+(defun cyc-bilateral-form-of-sentence-right (sentence)
+  (bilateral-form-of-sentence sentence #$RightObjectOfPairFn))
+
+;; The #$defnIff of #$CycLCanonicalizerDirective: a sentence (or assertion)
+;; whose predicate is a #$CanonicalizerDirectivePredicate.
+(defun cycl-canonicalizer-directive? (object)
+  (let ((sentence (if (assertion-p object) (ignore-errors (assertion-el-formula object)) object)))
+    (and (consp sentence)
+         (fort-p (first sentence))
+         (ignore-errors (isa? (first sentence) #$CanonicalizerDirectivePredicate #$EverythingPSC))
+         t)))

@@ -24,7 +24,7 @@ if [ -n "$groups" ] && want quick; then
   stp assert forward edit tmsfam famscen bigscen excscen
 fi
 want answers && ans basic ruleq forall quoted fcp notadm typing fnvar equals negisa sentarg reflexive disjoint wide wide2 collfns pairs pairs2 tvap ternary negs wrules prules setfns timepreds timepreds2 evaluate evaluate2 evaluate3 evaluate4 defns modules lookup rules1 rules2 joins triples mtrules negjoins exjoins metapreds evalpreds istopen modex modex2 tvaopen fortdefn negeval notgenls notgenlpreds notexists nearrev modinc
-want forms && frm api api2 api3 api4 api5 mts timemt mtunion qprops inbase inbase2 inbio inbase3 api6 depspec depspec2 client
+want forms && frm api api2 api3 api4 api5 mts timemt mtunion qprops inbase inbase2 inbio inbase3 api6 depspec depspec2 client evalfn
 want steps && stp assert nart hooks preds terms forward forward2 chains edit rulekinds skolems directives badasserts transkinds fwdkinds relfam commkinds metafam negfam posfam mtfam fnfam tmsfam rulefam typefam typefam2 typefam3 colfam qfam apifam tvafam strfam killfam sdcfam quotfam kernfam timefam asrtfam metamt namefam storfam argfam setfam eqfam hierfam hookfam exfam ctlfam strenfam contrafam inhfam symfam fwdfam rwfam fwdnegfam fifam
 want scen && stp famscen geoscen defscen bigscen taxscen orgscen shopscen calscen viewscen partscen accscen zooscen fwdscen tripscen crsscen synscen seqscen edscen numscen liftscen excscen strscen datescen argscen listscen macscen retscen aggscen colscen hypscen eqscen typscen funscen unitscen timescen negscen propscen abdscen
 if want misc; then
