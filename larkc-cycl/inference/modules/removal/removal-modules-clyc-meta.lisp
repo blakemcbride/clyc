@@ -1963,9 +1963,9 @@ until K returns true."
 ;; (#$assertedArg1BinaryPreds COL PRED): some instance of COL has an asserted
 ;; fact of the binary predicate PRED with the instance first.
 ;; (#$assertedArg1BinaryPreds-Count COL PRED N): N instances have.
-(defun clyc-asserted-arg1-binary-pred-counts (col)
+(defun clyc-asserted-arg1-binary-pred-counts (col &optional any-arity?)
   "An alist from predicate to the number of instances of COL with an asserted
-fact of it."
+fact of it: of binary predicates, or with ANY-ARITY? of all."
   (let ((counts nil)
         (instances (ignore-errors (all-fort-instances col)))
         (in-view? (assertion-in-view-test)))
@@ -1980,7 +1980,7 @@ fact of it."
                        (assertion-has-truth assertion :true)
                        (asserted-assertion? assertion))
               (let ((formula (gaf-formula assertion)))
-                (when (and (= 3 (length formula)) (fort-p (first formula)))
+                (when (and (or any-arity? (= 3 (length formula))) (fort-p (first formula)))
                   (pushnew (first formula) seen)))))
           (dolist (pred seen)
             (let ((entry (assoc pred counts)))
@@ -2004,6 +2004,21 @@ fact of it."
   (let ((col (formula-arg asent 1)))
     (mapcar (lambda (entry) (list col (car entry) (cdr entry)))
             (clyc-asserted-arg1-binary-pred-counts col))))
+
+;; (#$assertedArg1BinaryPreds-CountMin COL PRED N): at least N instances have.
+;; N must be given (the server answers nothing when it is open). As on the
+;; server, a predicate of any arity counts here.
+(define-tuple-removal-module :removal-asserted-arg1-binary-preds-count-min #$assertedArg1BinaryPreds-CountMin
+  (:fort :anything :fully-bound)
+  "(#$assertedArg1BinaryPreds-CountMin <collection> <binary predicate> <integer>)"
+  "(#$assertedArg1BinaryPreds-CountMin #$Planet ?P 9)"
+  (asent)
+  (let ((col (formula-arg asent 1))
+        (n (formula-arg asent 3)))
+    (when (integerp n)
+      (loop for entry in (clyc-asserted-arg1-binary-pred-counts col t)
+            when (>= (cdr entry) n)
+              collect (list col (car entry) n)))))
 
 ;; (#$setOfListWithSameMemberInPos SET N LISTS): a set of those of LISTS
 ;; that have the same member in place N.
