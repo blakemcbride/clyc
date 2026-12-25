@@ -1,6 +1,6 @@
 # Tests against the server and current scores
 
-`tools/tests/run-all.sh` runs every test that has a saved server reference and prints one line each. The full regression (run-all plus the self-checks of `self-checks.md`) takes about 90 minutes. Update the score here, and the row in `clyc/docs/using-clyc.md`, whenever one changes.
+`tools/tests/run-all.sh` runs every test that has a saved server reference and prints one line each. The full regression (run-all plus the self-checks of `self-checks.md`) takes about 110 minutes. It is run only after a batch of fixes (about five source changes, or at the end of a session); after a single fix run the test that showed the fault and `run-all.sh quick` (a few tests of each kind) or one group: `run-all.sh answers`, `forms`, `steps`, `scen` or `misc`. Update the score here, and the row in `clyc/docs/using-clyc.md`, whenever one changes.
 
 ## Current results
 
@@ -147,6 +147,7 @@
 - strscen 28 of 29
 - datescen 28 of 28
 - argscen 18 of 18
+- listscen 28 of 28
 - orgscen 8 of 13
 - paraphrase 29 of 29
 - macros 29 of 29
@@ -163,6 +164,6 @@
 
 ## Where the work stood on 2026-12-24 (evening)
 
-- Last clean regression: `tools/tests/gen/all43.out` (copy: `all-last-clean.out`), at commit `A closed question keeps trying rules ...; excscen`.
+- Last clean regression: `tools/tests/gen/all43.out` (copy: `all-last-clean.out`), at commit `A closed question keeps trying rules ...; excscen`. Since then, checked by parts only: the `listscen` fix (`hierfam`, `badasserts`, `listscen`, and the self-checks `forward-sweep`, `assert-sweep`, `roundtrip`, all as in `all43.out`).
 - `strscen`, `datescen` and `argscen` were added after the last regression (no source change). Scenario areas not yet tried: lists and sets in rules, `#$relationAllExists` and the other rule macros amid changes, queries with `:return` templates over rule answers.
 - Open, recorded and not chased: the recursive-rule depth table (`planner.md`), the unsteady join through collection-level facts (`zooscen`), a bounded existential in an antecedent (`synscen`), `(route . ?ARGS)` after a kill (`seqscen`).

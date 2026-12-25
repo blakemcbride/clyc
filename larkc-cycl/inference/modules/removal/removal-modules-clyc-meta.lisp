@@ -61,12 +61,23 @@ returns and that unify with the literal."
          ;; the planner, or in a conjunction its literal looks free, is
          ;; tried first and the conjunction is given up:
          ;; (#$and (N ?X ?S) (#$equalStrings-CaseInsensitive ?S "a")).
-         ,@(when (and pattern (every (lambda (p) (eq p :fully-bound)) pattern))
+         ;; The same holds for a module that needs some argument bound, while
+         ;; that argument is open: (#$and (P ?X ?L) (#$memberOfList ?Y ?L))
+         ;; gave nothing (steps-test.sh listscen).
+         ;; Only for #$memberOfList: done for every such pattern (#$isa,
+         ;; #$argN and others) hierfam lost a point and the forward and
+         ;; assert self-checks gave no result.
+         ,@(when (and pattern
+                      (or (every (lambda (p) (eq p :fully-bound)) pattern)
+                          (and (member :fully-bound pattern)
+                               (member predicate
+                                       (list #$memberOfList)))))
              `((inference-preference-module
                 ,(intern (format nil "~a-DELAY-UNTIL-CLOSED" (symbol-name name)) :keyword)
                 (list :sense :pos :predicate ,predicate
                       :required-pattern
                       (list :or ,@(loop for i from 0 below (length pattern)
+                                        when (eq (nth i pattern) :fully-bound)
                                         collect `(list ,predicate
                                                        ,@(loop for j from 0 below (length pattern)
                                                                collect (if (= i j) :not-fully-bound :anything)))))
@@ -133,6 +144,25 @@ returns and that unify with the literal."
   (let ((list (removal-formula-arg asent 2)))
     (when (eq (first list) #$TheList)
       (mapcar (lambda (item) (list item list)) (rest list)))))
+
+;; [Clyc] NEW. (#$not (#$memberOfList X (#$TheList ...))): X is none of the
+;; listed things, as the server answers (steps-test.sh listscen).
+(defun removal-not-member-of-list-expand (asent &optional sense)
+  (declare (ignore sense))
+  (let ((list (removal-formula-arg asent 2)))
+    (when (and (eq (first list) #$TheList)
+               (not (member (formula-arg asent 1) (rest list) :test #'equal)))
+      (removal-add-node (make-hl-support :opaque (list #$not asent)))))
+  nil)
+
+(toplevel
+  (inference-removal-module :removal-not-member-of-list
+    (list :sense :neg :predicate #$memberOfList
+          :required-pattern (list #$memberOfList :fully-bound :fully-bound)
+          :cost-expression '*clyc-core-module-cost*
+          :expand 'removal-not-member-of-list-expand
+          :documentation "(#$not (#$memberOfList <item> (#$TheList ...)))"
+          :example "(#$not (#$memberOfList 3 (#$TheList 1 2)))")))
 
 (define-tuple-removal-module :removal-subset-of-sets #$subsetOf (:fully-bound :fully-bound)
   "(#$subsetOf (#$TheSet ...) (#$TheSet ...))"
