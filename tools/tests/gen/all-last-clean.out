@@ -1,4 +1,4 @@
-FROZEN image built at commit 88f45ac
+FROZEN image built at commit f367320
 basic      SAME 93 of 95
 ruleq      SAME 5 of 6
 forall     SAME 23 of 28
@@ -8,7 +8,7 @@ notadm     SAME 36 of 38
 typing     SAME 24 of 24
 fnvar      SAME 32 of 36
 equals     SAME 33 of 34
-negisa     SAME 29 of 30
+negisa     SAME 30 of 30
 sentarg    SAME 42 of 44
 reflexive  SAME 32 of 36
 disjoint   SAME 24 of 24
@@ -19,7 +19,7 @@ pairs      SAME 138 of 139
 pairs2     SAME 122 of 139
 tvap       SAME 63 of 63
 ternary    SAME 58 of 58
-negs       SAME 146 of 146
+negs       SAME 144 of 146
 wrules     SAME 89 of 89
 prules     SAME 74 of 78
 setfns     SAME 43 of 44
@@ -39,7 +39,7 @@ triples    SAME 111 of 130
 mtrules    SAME 99 of 102
 negjoins   SAME 117 of 120
 exjoins    SAME 115 of 120
-metapreds  SAME 194 of 198
+metapreds  SAME 196 of 198
 evalpreds  SAME 45 of 46
 istopen    SAME 18 of 18
 modex      SAME 137 of 138
@@ -52,6 +52,8 @@ notgenlpreds SAME 59 of 60
 notexists  SAME 22 of 24
 nearrev    SAME 19 of 20
 modinc     SAME 35 of 37
+rmsp       SAME 51 of 51
+rmsp2      SAME 52 of 52
 api        SAME 91 of 92
 api2       SAME 140 of 140
 api3       SAME 80 of 80
@@ -61,9 +63,9 @@ mts        SAME 176 of 179
 timemt     SAME 28 of 28
 mtunion    SAME 46 of 46
 qprops     SAME 62 of 65
-inbase     SAME 482 of 486
+inbase     SAME 484 of 486
 inbase2    SAME 644 of 651
-inbio      SAME 482 of 486
+inbio      SAME 484 of 486
 inbase3    SAME 181 of 181
 api6       SAME 44 of 53
 depspec    SAME 71 of 71
@@ -72,7 +74,7 @@ client     SAME 32 of 33
 evalfn     SAME 35 of 35
 eqcarry    SAME 14 of 14
 elpreds    SAME 31 of 31
-gap2       SAME 196 of 216
+gap2       SAME 239 of 239
 assert     SAME 21 of 21
 nart       SAME 10 of 10
 hooks      SAME 6 of 6
@@ -89,7 +91,7 @@ badasserts SAME 43 of 46
 transkinds SAME 14 of 14
 fwdkinds   SAME 16 of 16
 relfam     SAME 16 of 19
-commkinds  SAME 13 of 13
+commkinds  SAME 9 of 13
 metafam    SAME 9 of 9
 negfam     SAME 10 of 10
 posfam     SAME 9 of 9
@@ -130,6 +132,7 @@ rwfam      SAME 13 of 13
 fwdnegfam  SAME 15 of 15
 fifam      SAME 6 of 6
 edfam2     SAME 16 of 16
+hookfam3   SAME 8 of 8
 famscen    SAME 9 of 9
 geoscen    SAME 7 of 8
 defscen    SAME 8 of 8
@@ -168,6 +171,17 @@ timescen   SAME 20 of 23
 negscen    SAME 22 of 22
 propscen   SAME 27 of 34
 abdscen    SAME 32 of 41
+ctlscen    SAME 47 of 47
+declscen   SAME 28 of 31
+hookscen   SAME 10 of 12
+iargscen   SAME 18 of 18
+relqscen   SAME 25 of 25
+metascen   SAME 9 of 9
+nargscen   SAME 18 of 18
+qdefscen   SAME 18 of 19
+compscen   SAME 16 of 16
+frulescen  SAME 8 of 8
+commscen   SAME 8 of 9
 paraphrase SAME 29 of 29
 cyclops    CYCLOPS OK left-behind few
 macros     SAME 29 of 29
@@ -211,9 +225,9 @@ LOST ((#$implies (#$and (?PRED . ?ARGS) (#$isa ?INDEP-INS ?INDEP-COL) (#$argN ?D
 LOST ((#$implies (#$and (?PRED . ?ARGS) (#$argGenl ?PRED ?N ?COL) (#$argN ?ARGN ?N (?PRED . ?ARGS))) (#$genls ?ARGN ?COL)) #$BaseKB (#$typeGenls #$CodeDeficiencyFacetingType #$ComputerCodeTypeByDefici
 LOST ((#$implies (#$and (?PRED . ?ARGS) (#$argGenl ?PRED ?N ?COL) (#$argN ?ARGN ?N (?PRED . ?ARGS))) (#$genls ?ARGN ?COL)) #$BaseKB (#$requiredActorSlots #$GradientAcrossBiologicalMembrane #$gradientA
 == module-sweep
-ASKED 4037 ERRKINDS 0
+ASKED 5147 ERRKINDS 0
 == eval-sweep
-ASKED 7938 ANSWERED 607 ERRKINDS 0
+ASKED 7938 ANSWERED 608 ERRKINDS 0
 FUNCTIONS 249
 == assert-sweep
 ASSERT preds 98 tried 4424 accepted 278 removed 278 errkinds 0 left-behind -3
@@ -246,6 +260,6 @@ JOURNAL replayed 341 failed 0
 JOURNAL replayed constants 188199 narts 48239 assertions 1890130 new 208
 JOURNAL only-in-first 0 only-in-replay 0
 ;;; world started: 188,172 constants, 48,238 NARTs, 1,890,025 assertions
-;;; journal /tmp/clyc-journal.w9uM9Q/j.lisp: 171 changes applied
+;;; journal /tmp/clyc-journal.22UHPq/j.lisp: 171 changes applied
 JOURNAL from-world constants 188199 narts 48239 assertions 1890130 new 208
 JOURNAL world: only-in-first 0 only-from-world 0
