@@ -270,18 +270,40 @@ the trigonometric functions."
 ;;; Functions over a set or list: (#$Maximum SET FUNCTION) applies FUNCTION to
 ;;; each member and combines the results.
 
+(defun collection-items (collection)
+  "The members of a written-out set or list, or of a set given by a
+condition, (#$TheSetOf ?X <sentence>), whose sentence is asked in the
+microtheory of the question. An empty one cannot be evaluated (the server
+gives no value for the sum or the greatest of nothing)."
+  (let* ((collection (nart-expand collection))
+         (items (cond ((not (consp collection)) nil)
+                      ((member (car collection) (list #$TheSet #$TheList))
+                       (cdr collection))
+                      ((member (car collection) (list #$TheSetOf #$TheCollectionOf))
+                       (the-set-of-elements-by-query collection *mt*)))))
+    (or items (throw-unevaluatable))))
+
+(defun apply-unary-function-term (function item)
+  "The value of FUNCTION for ITEM: #$IdentityFn, a (#$Lambda (?X) <body>), or
+an evaluatable function."
+  (cond ((eq function #$IdentityFn) item)
+        ((and (consp function)
+              (eq (car function) #$Lambda)
+              (= 3 (length function))
+              (consp (second function))
+              (null (cdr (second function))))
+         (let ((body (subst item (first (second function)) (third function)
+                            :test #'equal)))
+           (if (consp body)
+               (multiple-value-bind (value valid?) (cyc-evaluate body)
+                 (if valid? value (throw-unevaluatable)))
+               body)))
+        (t (multiple-value-bind (value valid?) (cyc-evaluate (list function item))
+             (if valid? value (throw-unevaluatable))))))
+
 (defun collection-values (collection function)
-  (let ((collection (nart-expand collection)))
-    (unless (and (consp collection)
-                 (member (car collection) (list #$TheSet #$TheList))
-                 (cdr collection))
-      (throw-unevaluatable))
-    (mapcar (lambda (item)
-              (if (eq function #$IdentityFn)
-                  item
-                  (multiple-value-bind (value valid?) (cyc-evaluate (list function item))
-                    (if valid? value (throw-unevaluatable)))))
-            (cdr collection))))
+  (mapcar (lambda (item) (apply-unary-function-term function item))
+          (collection-items collection)))
 
 (define-arithmetic-function cyc-plus-all (collection function)
   (multiple-value-bind (unit lows highs)

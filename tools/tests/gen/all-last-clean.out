@@ -138,6 +138,12 @@ edscen     SAME 18 of 18
 numscen    SAME 24 of 24
 liftscen   SAME 29 of 29
 excscen    SAME 14 of 14
+strscen    SAME 28 of 29
+datescen   SAME 28 of 28
+argscen    SAME 18 of 18
+listscen   SAME 28 of 28
+macscen    SAME 23 of 24
+retscen    SAME 44 of 48
 paraphrase SAME 29 of 29
 macros     SAME 29 of 29
 browser    28 of 28 checks ok
@@ -209,6 +215,7 @@ JOURNAL replayed 341 failed 0
 JOURNAL replayed constants 188199 narts 48239 assertions 1890130 new 208
 JOURNAL only-in-first 0 only-in-replay 0
 ;;; world started: 188,172 constants, 48,238 NARTs, 1,890,025 assertions
-;;; journal /tmp/clyc-journal.86kJTP/j.lisp: 171 changes applied
+;;; journal /tmp/clyc-journal.7FD5Xv/j.lisp: 171 changes applied
 JOURNAL from-world constants 188199 narts 48239 assertions 1890130 new 208
 JOURNAL world: only-in-first 0 only-from-world 0
+exit 0

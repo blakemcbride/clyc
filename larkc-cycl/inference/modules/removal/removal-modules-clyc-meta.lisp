@@ -175,6 +175,15 @@ returns and that unify with the literal."
                 (eq (first set) #$TheSet))
            (when (subsetp (rest subset) (rest set) :test #'equal)
              (list (formula-args asent))))
+          ;; [Clyc] a written-out set within a set given by a condition:
+          ;; each member must meet the condition (steps-test.sh aggscen)
+          ((and (consp subset) (consp set)
+                (eq (first subset) #$TheSet)
+                (eq (first set) #$TheSetOf)
+                (= 3 (length set)))
+           (when (subsetp (rest subset) (the-set-of-elements-by-query set *mt*)
+                          :test #'equal)
+             (list (formula-args asent))))
           ;; [Clyc] a set given by a condition is within a collection when
           ;; whatever meets the condition is an instance: asked by supposing,
           ;; as the server does
@@ -660,6 +669,15 @@ returns and that unify with the literal."
                (not (and (nart-p col)
                          (eq (first (nart-el-formula col)) #$TheCollectionOf))))
       (list (list col (length (all-instances col)))))))
+
+;; [Clyc] With its collection open the literal can do nothing, and a join
+;; must bind the collection first: (#$and (#$genls ?C COL)
+;; (#$extentCardinality ?C ?N)) gave nothing (steps-test.sh aggscen).
+(inference-preference-module
+ :extent-cardinality-delay-until-bound
+ (list :sense :pos :predicate #$extentCardinality
+       :required-pattern (list #$extentCardinality :not-fully-bound :anything)
+       :preference-level :grossly-dispreferred))
 
 (define-tuple-removal-module :removal-extent-cardinality-of-set #$extentCardinality
   ((cons #$TheSetOf :fully-bound) :anything)

@@ -258,9 +258,13 @@ they arrived as one list of arguments and not as one argument that is a list."
     (evaluation-make-set (remove-if (lambda (item) (member item b-items :test #'equal))
                                     (evaluation-set-items a)))))
 
-;; The server returns the set itself for an explicit set.
+;; The server returns the set itself for an explicit set, and the elements
+;; found for a set given by a condition.
 (define-evaluation-function cyc-set-extent (set)
-  (evaluation-make-set (copy-list (evaluation-set-items set))))
+  (let ((set (nart-expand set)))
+    (if (and (consp set) (member (car set) (list #$TheSetOf #$TheCollectionOf)))
+        (evaluation-make-set (the-set-of-elements-by-query set *mt*))
+        (evaluation-make-set (copy-list (evaluation-set-items set))))))
 
 ;;; Formulas
 

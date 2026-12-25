@@ -1,0 +1,221 @@
+basic      SAME 93 of 95
+ruleq      SAME 5 of 6
+forall     SAME 23 of 28
+quoted     SAME 22 of 22
+fcp        SAME 49 of 49
+notadm     SAME 36 of 38
+typing     SAME 24 of 24
+fnvar      SAME 32 of 36
+equals     SAME 33 of 34
+negisa     SAME 29 of 30
+sentarg    SAME 42 of 44
+reflexive  SAME 32 of 36
+disjoint   SAME 24 of 24
+wide       SAME 358 of 358
+wide2      SAME 178 of 178
+collfns    SAME 27 of 30
+pairs      SAME 138 of 139
+pairs2     SAME 122 of 139
+tvap       SAME 63 of 63
+ternary    SAME 58 of 58
+negs       SAME 146 of 146
+wrules     SAME 89 of 89
+prules     SAME 72 of 78
+setfns     SAME 43 of 44
+timepreds  SAME 175 of 175
+timepreds2 SAME 33 of 33
+evaluate   SAME 246 of 250
+evaluate2  SAME 123 of 123
+evaluate3  SAME 43 of 43
+evaluate4  SAME 21 of 21
+defns      SAME 35 of 52
+modules    SAME 157 of 160
+lookup     SAME 181 of 181
+rules1     SAME 181 of 181
+rules2     SAME 181 of 181
+joins      SAME 99 of 181
+triples    SAME 111 of 130
+mtrules    SAME 99 of 102
+negjoins   SAME 117 of 120
+exjoins    SAME 115 of 120
+metapreds  SAME 194 of 198
+evalpreds  SAME 45 of 46
+istopen    SAME 18 of 18
+modex      SAME 137 of 138
+modex2     SAME 54 of 56
+tvaopen    SAME 101 of 101
+fortdefn   SAME 33 of 33
+negeval    SAME 45 of 45
+notgenls   SAME 60 of 60
+notgenlpreds SAME 59 of 60
+notexists  SAME 22 of 24
+nearrev    SAME 19 of 20
+api        SAME 91 of 92
+api2       SAME 140 of 140
+api3       SAME 80 of 80
+api4       SAME 39 of 39
+api5       SAME 25 of 25
+mts        SAME 176 of 179
+timemt     SAME 28 of 28
+mtunion    SAME 46 of 46
+qprops     SAME 56 of 60
+inbase     SAME 482 of 486
+inbase2    SAME 644 of 651
+inbio      SAME 482 of 486
+inbase3    SAME 181 of 181
+api6       SAME 42 of 53
+assert     SAME 21 of 21
+nart       SAME 10 of 10
+hooks      SAME 6 of 6
+preds      SAME 18 of 18
+terms      SAME 17 of 17
+forward    SAME 6 of 6
+forward2   SAME 14 of 14
+chains     SAME 14 of 14
+edit       SAME 8 of 8
+rulekinds  SAME 16 of 16
+skolems    SAME 16 of 16
+directives SAME 21 of 21
+badasserts SAME 43 of 46
+transkinds SAME 14 of 14
+fwdkinds   SAME 16 of 16
+relfam     SAME 16 of 19
+commkinds  SAME 10 of 13
+metafam    SAME 9 of 9
+negfam     SAME 10 of 10
+posfam     SAME 9 of 9
+mtfam      SAME 10 of 10
+fnfam      SAME 7 of 8
+tmsfam     SAME 10 of 10
+rulefam    SAME 7 of 8
+typefam    SAME 13 of 13
+typefam2   SAME 7 of 7
+typefam3   SAME 7 of 7
+colfam     SAME 9 of 10
+qfam       SAME 9 of 9
+apifam     SAME 8 of 8
+tvafam     SAME 7 of 8
+strfam     SAME 7 of 7
+killfam    SAME 9 of 9
+sdcfam     SAME 11 of 11
+quotfam    SAME 6 of 6
+kernfam    SAME 6 of 6
+timefam    SAME 8 of 8
+asrtfam    SAME 3 of 3
+metamt     SAME 6 of 6
+namefam    SAME 3 of 3
+storfam    SAME 8 of 8
+argfam     SAME 8 of 8
+setfam     SAME 6 of 7
+eqfam      SAME 7 of 7
+hierfam    SAME 8 of 8
+hookfam    SAME 9 of 9
+exfam      SAME 6 of 6
+ctlfam     SAME 7 of 7
+strenfam   SAME 6 of 6
+contrafam  SAME 7 of 7
+inhfam     SAME 7 of 7
+symfam     SAME 7 of 7
+fwdfam     SAME 7 of 7
+famscen    SAME 9 of 9
+geoscen    SAME 7 of 8
+defscen    SAME 8 of 8
+bigscen    SAME 9 of 10
+taxscen    SAME 16 of 16
+orgscen    SAME 8 of 13
+shopscen   SAME 13 of 13
+calscen    SAME 11 of 11
+viewscen   SAME 13 of 13
+partscen   SAME 10 of 10
+accscen    SAME 10 of 11
+zooscen    SAME 8 of 11
+fwdscen    SAME 11 of 11
+tripscen   SAME 8 of 10
+crsscen    SAME 8 of 10
+synscen    SAME 40 of 41
+seqscen    SAME 23 of 24
+edscen     SAME 18 of 18
+numscen    SAME 24 of 24
+liftscen   SAME 29 of 29
+excscen    SAME 14 of 14
+strscen    SAME 28 of 29
+datescen   SAME 28 of 28
+argscen    SAME 18 of 18
+listscen   SAME 28 of 28
+macscen    SAME 23 of 24
+retscen    SAME 44 of 48
+paraphrase SAME 29 of 29
+macros     SAME 29 of 29
+browser    28 of 28 checks ok
+== sweep
+SWEEP preds 126 gafs 525 asked 1102 missed 29 errors 0
+CLOSED preds 133 asked 713 not-true 1 errors 0
+== roundtrip
+ROUND preds 102 tried 221 ok 204 drift 25
+CONCLUSIONS 497 drawn-again 497
+== refind
+REFIND tried 19483 (gafs 19471 rules 12) found 19476 missed-gafs 7 missed-rules 0 errors 0
+== rules-sweep
+RULES in-kb 917 tried 188 no-case 107 open-consequent 1 proved 68 not-proved 12 errors 0
+== clone
+CLONE terms 63 facts 809 accepted 809 rejected 0 errors 0 kill-failed 0 left-behind 0
+DERIVED facts 96 also-hold-of-the-copy 86
+UNDERIVED ((3 . #$prettyString) (3 . #$isa) (1 . #$afterAdding) (1 . #$afterRemoving))
+== joins-sweep
+JOINS asked 155 ok 152 missed 3 errors 0
+== logic-sweep
+LOGIC facts 300 asked 3900 wrong 2 errors 0
+KIND NOT 1
+KIND OR-NOT 1
+== api-sweep
+API terms 901 calls 48756 errors 0 kinds 0
+== forward-sweep
+FORWARD rules 63 cases 95 drawn-again 61 never-left 26 lost 8 errors 0 drift -341
+LOST ((#$implies (#$argIsa ?RELN 1 ?COL) (#$arg1Isa ?RELN ?COL)) #$UniversalVocabularyMt (#$argIsa #$argAndRestIsa 1 #$Relation) #$LogicalTruthMt (#$arg1Isa #$argAndRestIsa #$Relation) #$UniversalVoca
+LOST ((#$implies (#$genlInverse ?SPEC-INVERSE #$genls) (#$afterAdding ?SPEC-INVERSE (#$SubLQuoteFn PROPAGATE-INVERSE-TO-GENLS))) #$BaseKB (#$genlPreds #$leftSideType #$leftOrRightSideType) #$Universal
+LOST ((#$implies (#$argQuotedIsa ?RELN 1 ?COL) (#$arg1QuotedIsa ?RELN ?COL)) #$UniversalVocabularyMt (#$argQuotedIsa #$thereExists 1 #$CycLVariable) #$LogicalTruthMt (#$arg1QuotedIsa #$thereExists #$C
+LOST ((#$implies (#$argQuotedIsa ?RELN 1 ?COL) (#$arg1QuotedIsa ?RELN ?COL)) #$UniversalVocabularyMt (#$argQuotedIsa #$forAll 1 #$CycLVariable) #$LogicalTruthMt (#$arg1QuotedIsa #$forAll #$CycLVariabl
+LOST ((#$implies (#$and (?PRED . ?ARGS) (#$isa ?INDEP-INS ?INDEP-COL) (#$argN ?DEP-INS ?DEP-ARGNUM (?PRED . ?ARGS)) (#$argN ?INDEP-INS ?INDEP-ARGNUM (?PRED . ?ARGS)) (#$interArgIsa ?PRED ?INDEP-ARGNUM
+LOST ((#$implies (#$and (?PRED . ?ARGS) (#$isa ?INDEP-INS ?INDEP-COL) (#$argN ?DEP-INS ?DEP-ARGNUM (?PRED . ?ARGS)) (#$argN ?INDEP-INS ?INDEP-ARGNUM (?PRED . ?ARGS)) (#$interArgIsa ?PRED ?INDEP-ARGNUM
+LOST ((#$implies (#$and (?PRED . ?ARGS) (#$argGenl ?PRED ?N ?COL) (#$argN ?ARGN ?N (?PRED . ?ARGS))) (#$genls ?ARGN ?COL)) #$BaseKB (#$typeGenls #$CodeDeficiencyFacetingType #$ComputerCodeTypeByDefici
+LOST ((#$implies (#$and (?PRED . ?ARGS) (#$argGenl ?PRED ?N ?COL) (#$argN ?ARGN ?N (?PRED . ?ARGS))) (#$genls ?ARGN ?COL)) #$BaseKB (#$requiredActorSlots #$GradientAcrossBiologicalMembrane #$gradientA
+== module-sweep
+ASKED 3842 ERRKINDS 0
+== eval-sweep
+ASKED 7938 ANSWERED 536 ERRKINDS 0
+FUNCTIONS 249
+== assert-sweep
+ASSERT preds 98 tried 4424 accepted 278 removed 278 errkinds 0 left-behind -3
+LOST 1 by (#$isa #$Collection #$Collection)
+== api-ill-sweep
+API terms 24 calls 4029 errors 81 kinds 81
+== logic2-sweep
+LOGIC facts 261 asked 6786 wrong 18 errors 0
+KIND ELEMENT-OF 7
+KIND EQUIV-FALSE 1
+KIND XOR-BOTH 1
+KIND NOT-OR 1
+KIND IST-NOT 1
+KIND EXISTS-EXACTLY 3
+KIND UNKNOWN-OPEN 1
+KIND AND-THREE 3
+== ruleassert-sweep
+RULEASSERT preds 70 tried 2208 accepted 651 asked 651 answered 580 removed 651 errkinds 0 left-behind 4 constants 0
+  => 1 :EXHAUST-TOTAL (((?W #$JuvenileFn #$Poodle)))
+  => 1 :EXHAUST-TOTAL (NIL)
+  => 0 :EXHAUST-TOTAL NIL
+  => 8 :EXHAUST-TOTAL (((?C #$ToySizedVarietyFn #$Poodle)
+  => 1 :EXHAUST-TOTAL (((?W #$AdultFn #$Dog)))
+  => 1 :EXHAUST-TOTAL (((?W #$AdultFn #$Poodle)))
+(:NARTS 48239) 
+== journal-test
+JOURNAL made     constants 188199 narts 48239 assertions 1890130 new 208
+JOURNAL entries 341
+JOURNAL replayed 341 failed 0
+JOURNAL replayed constants 188199 narts 48239 assertions 1890130 new 208
+JOURNAL only-in-first 0 only-in-replay 0
+;;; world started: 188,172 constants, 48,238 NARTs, 1,890,025 assertions
+;;; journal /tmp/clyc-journal.7FD5Xv/j.lisp: 171 changes applied
+JOURNAL from-world constants 188199 narts 48239 assertions 1890130 new 208
+JOURNAL world: only-in-first 0 only-from-world 0
+exit 0
