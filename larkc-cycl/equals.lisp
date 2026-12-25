@@ -132,20 +132,16 @@ equal to V-TERM; function terms are given as formulas."
                (setf result nil)))))))))
 
 (defun asserted-equal? (obj1 obj2)
-  "[Clyc] A true (#$equals OBJ1 OBJ2) fact, either way round, in view."
-  (flet ((stored? (a b)
-           (and (fort-p a)
-                (some (lambda (assertion)
-                        (and (valid-assertion assertion)
-                             (eq :true (assertion-truth assertion))
-                             (equal (nart-expand (gaf-arg assertion 2)) (nart-expand b))
-                             (relevant-mt? (assertion-mt assertion))))
-                      (ignore-errors (gather-gaf-arg-index a 1 #$equals))))))
-    (or (stored? obj1 obj2) (stored? obj2 obj1))))
+  "[Clyc] Do true #$equals facts in view, taken either way round and one after
+another, make OBJ1 and OBJ2 equal?"
+  (and (member (nart-expand obj2) (asserted-equal-terms obj1) :test #'equal)
+       t))
 
-(defun asserted-equal-terms (v-term)
+(defun asserted-equal-terms-direct (v-term)
   "[Clyc] The terms a true #$equals fact in view pairs with V-TERM."
-  (let ((result nil))
+  (let ((result nil)
+        (v-term (let ((nart (and (consp v-term) (ignore-errors (find-nart v-term)))))
+                  (or nart v-term))))
     (when (fort-p v-term)
       (dolist (pair '((1 . 2) (2 . 1)))
         (dolist (assertion (ignore-errors (gather-gaf-arg-index v-term (car pair) #$equals)))
@@ -154,6 +150,21 @@ equal to V-TERM; function terms are given as formulas."
                      (relevant-mt? (assertion-mt assertion)))
             (pushnew (nart-expand (gaf-arg assertion (cdr pair))) result :test #'equal)))))
     result))
+
+(defun asserted-equal-terms (v-term)
+  "[Clyc] The terms that true #$equals facts in view make equal to V-TERM,
+through any number of them: the server answers (#$equals ?X a) with c after
+(#$equals a b) and (#$equals b c) (steps-test.sh eqscen). V-TERM itself is not
+among them."
+  (let* ((start (nart-expand v-term))
+         (seen (list start))
+         (queue (list v-term)))
+    (loop while (and queue (< (length seen) 500))
+          do (dolist (other (asserted-equal-terms-direct (pop queue)))
+               (unless (member other seen :test #'equal)
+                 (push other seen)
+                 (push other queue))))
+    (remove start seen :test #'equal)))
 
 (defun different?-binary (obj1 obj2 &optional unknown-value)
   (cond

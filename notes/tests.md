@@ -153,6 +153,7 @@
 - aggscen 39 of 39
 - colscen 31 of 31
 - hypscen 35 of 47
+- eqscen 33 of 39
 - orgscen 8 of 13
 - paraphrase 29 of 29
 - macros 29 of 29
@@ -169,6 +170,6 @@
 
 ## Where the work stood on 2026-12-24 (evening)
 
-- Last clean regression: `tools/tests/gen/all45.out` (copy: `all-last-clean.out`), at commit `710493d` (`Rule depth passes through join links ...; retscen`): the same as `all43.out` plus the six scenarios added since.
-- `strscen`, `datescen`, `argscen`, `aggscen`, `colscen` and `hypscen` were added after the last regression (seven source changes with them, the last on how implications are asked, checked also by `forall`, `zooscen`, `synscen`, `directives`, `qfam`, `rulefam`, `defscen` and the two logic self-checks; checked by the quick group and `setfam`, `listscen`, `numscen`). `macscen` asks its count questions at depth 2 again since the runaway was fixed (`planner.md`). Scenario areas tried so far are listed in `planner.md`; pick a new one for the next scenario.
+- Last full regression: `tools/tests/gen/all46.out`, at commit `db59c18` (`An implication is supposed only with :conditional-sentence? ...; hypscen`): the same as `all45.out` plus `aggscen`, `colscen`, `hypscen`, except `notexists` 20 of 24 for 22, put right in the next commit (a `#$forAll` again holds when the KB denies what is supposed; checked with `notexists`, `forall`, `hypscen`, `synscen`). `all-last-clean.out` is still `all45.out`.
+- Scenario areas tried so far are listed in `planner.md` and `modules.md`; pick a new one for the next scenario.
 - Open, recorded and not chased: the recursive-rule depth table (`planner.md`), the unsteady join through collection-level facts (`zooscen`), a bounded existential in an antecedent (`synscen`), `(route . ?ARGS)` after a kill (`seqscen`).
