@@ -607,10 +607,11 @@ OpenCyc release (32 test methods written by Cycorp for an OpenCyc server:
 connections, leases, lookups, queries, asserts, the binary encoding of every
 kind of object, and a long test that scripts the image in SubL with `define`,
 `defmacro`, `clet`, `ccatch`, backquote and so on) and runs each method with
-a time limit. The server passes 32; Clyc passes 31. The one that fails,
-`testBinaryCycAccess3`, expects `#$Fox` among the "dependent specs" of
-`#$CanineAnimal`; the rule the server uses for `all-dependent-specs` is not
-yet understood.
+a time limit. The server passes 32. Clyc passed 31 until the server's rule
+for `all-dependent-specs` was worked out (it is a search whose answer depends
+on the order of the links, see `notes/tests.md`); the last one,
+`testBinaryCycAccess3`, asks for `#$Fox` among the dependent specs of
+`#$CanineAnimal`, which Clyc now gives.
 
 `tools/tests/java-unit2-test.sh` runs five more of the library's test classes
 (the object classes, the CycL parser, `NLFormat` and `CycLFormat`) with

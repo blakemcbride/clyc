@@ -118,25 +118,54 @@
                        (ignore-errors (specs spec nil tv))))
                (remove-if-not #'fort-p (all-specs col nil tv)))))
 
+;; [Clyc] RECONSTRUCTED from the 4.0 server's answers on freshly made
+;; collections (tools/tests/depspec-forms.txt, depspec2-forms.txt); the SBHL
+;; functions it used (SBHL-DEPENDENT-NODES, SBHL-CHECK-TARGET-MARKING-FOR-
+;; DEPENDENCE, *SBHL-DEPENDENTS-CUT-NODE*) have no bodies. The server does not
+;; compute what the documentation string says. It marks the proper genls of
+;; COL as targets and walks down from COL, depth first. Each spec, the first
+;; time it is reached, is checked by a search up from it that is cut at COL
+;; and stops at the first target it reaches; a spec whose search reaches one
+;; is independent, is left out, and is not walked below. All the upward
+;; searches share one marking and none goes through a node an earlier one
+;; visited, so only the first spec to use a way round COL is found
+;; independent, and the answer depends on the order of the links.
+;; The server follows the newest link first, which is the reverse of the order
+;; Clyc lists them in. For links loaded with the KB the two systems' orders
+;; are not always the same, so a few answers on old terms differ.
+(defparameter *clyc-dependent-specs-links-reversed?* t)
+
 (defun all-dependent-specs (col &optional mt tv)
   "[Cyc] Returns all specs s of COL s.t. every path connecting s to any genl of COL must pass through COL"
   (with-optional-mt-relevance (mt)
-    (let ((genls (remove col (all-genls col nil tv))))
-      (remove-if-not
-       (lambda (spec)
-         ;; every asserted genl of SPEC outside COL's own specs would be a way round COL
-         (and (fort-p spec)
-              (not (eq spec col))
-              (labels ((only-through-col? (node seen)
-                         (cond ((eq node col) t)
-                               ((member node genls) nil)
-                               ((member node seen) t)
-                               (t (let ((ups (remove-if-not #'fort-p (asserted-genls node))))
-                                    (and ups
-                                         (every (lambda (up) (only-through-col? up (cons node seen)))
-                                                ups)))))))
-                (only-through-col? spec nil))))
-       (all-specs col nil tv)))))
+    (let ((targets (make-hash-table :test #'eq))
+          (reached (make-hash-table :test #'eq))
+          (searched (make-hash-table :test #'eq))
+          (result nil))
+      (dolist (genl (all-genls col nil tv))
+        (unless (eq genl col) (setf (gethash genl targets) t)))
+      (labels ((ordered (nodes)
+                 (let ((nodes (remove-if-not #'fort-p nodes)))
+                   (if *clyc-dependent-specs-links-reversed?* (reverse nodes) nodes)))
+               (reaches-target? (node)
+                 ;; depth first, upward
+                 (cond ((eq node col) nil)
+                       ((gethash node searched) nil)
+                       (t (setf (gethash node searched) t)
+                          (or (gethash node targets)
+                              (some #'reaches-target? (ordered (asserted-genls node)))))))
+               (independent? (spec)
+                 (setf (gethash spec searched) t)
+                 (some #'reaches-target? (ordered (asserted-genls spec))))
+               (walk (node)
+                 (unless (gethash node reached)
+                   (setf (gethash node reached) t)
+                   (unless (and (not (eq node col)) (independent? node))
+                     (push node result)
+                     (dolist (spec (ordered (specs node nil tv)))
+                       (walk spec))))))
+        (walk col))
+      result)))
 
 (defun min-col (cols &optional mt tv)
   "[Cyc] Returns the single minimally-general (the most specific) among reified collections COLS. Ties are broken by comparing the number of all-genls."
