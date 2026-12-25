@@ -158,6 +158,53 @@ the depth signature (clyc-residual-conjunction-mtds).")
                        (push above queue)))))))
     nil))
 
+;; [Clyc] NEW
+(defun clyc-residual-nesting-reaches-depth-limit? (problem)
+  "Was PROBLEM reached only through as many residual links, one under
+another, as the question allows rule steps? Then it gets no further one. Each
+residual link is a rule step on some literal of a conjunction, and depth is
+counted for each literal, so with rules that conclude one another and long
+antecedents (#$relationAllExistsCount, Max and Min) the literals still short
+of the limit were rewritten in turn without end (steps-test.sh macscen; the
+server ends with 691 problems at depth 2). Two steps under one another are
+needed at depth 2: (samebuy ?X ?Y) from two (bought ...) literals, each from
+a rule (steps-test.sh shopscen).
+The nesting is the least number of residual links on a way up from PROBLEM
+to a single literal or the question; a sub-conjunction left by a join or made
+by a restriction or split is as deep as the conjunction it came from."
+  (let ((limit nil))
+    (do-id-index (id inference (problem-store-inference-id-index (problem-store problem)))
+      (let ((l (inference-max-transformation-depth inference)))
+        (when (integerp l)
+          (setf limit (if limit (max limit l) l)))))
+    (unless limit
+      (return-from clyc-residual-nesting-reaches-depth-limit? nil))
+    ;; search upwards, least nesting first; only ways with fewer than LIMIT
+    ;; residual links are followed
+    (let ((seen (make-hash-table :test #'eq))
+          (levels (make-array (max limit 1) :initial-element nil))
+          (steps 0))
+      (when (< 0 limit)
+        (push problem (aref levels 0)))
+      (dotimes (level limit)
+        (loop while (aref levels level)
+              do (let ((current (pop (aref levels level))))
+                   (unless (gethash current seen)
+                     (setf (gethash current seen) t)
+                     (when (or (> (incf steps) 3000)
+                               (single-literal-problem-p current)
+                               (clyc-problem-is-a-question? current))
+                       (return-from clyc-residual-nesting-reaches-depth-limit?
+                         (> steps 3000)))
+                     (do-set (link (problem-dependent-links current))
+                       (let ((above (ignore-errors (problem-link-supported-problem link))))
+                         (when (and above (problem-p above) (not (gethash above seen)))
+                           (if (clyc-residual-link-motivating-transformation-link link)
+                               (when (< (1+ level) limit)
+                                 (push above (aref levels (1+ level))))
+                               (push above (aref levels level))))))))))
+      t)))
+
 (defun possibly-add-residual-transformation-link (join-ordered-link transformation-link)
   (let* ((problem (problem-link-supported-problem join-ordered-link))
          (store (problem-store problem))
@@ -171,6 +218,7 @@ the depth signature (clyc-residual-conjunction-mtds).")
                    (problem-link-supported-problem transformation-link))
                (singleton? (problem-query problem))
                (singleton? (problem-query (mapped-problem-problem antecedent-mapped-problem)))
+               (not (clyc-residual-nesting-reaches-depth-limit? problem))
                ;; once for each pair
                (not (do-set (link (problem-argument-links problem))
                       (let ((motivation (gethash link *clyc-residual-link-motivations*)))

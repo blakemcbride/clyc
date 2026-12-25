@@ -44,7 +44,7 @@ step('rules',*[A(r_) for r_ in RS])
 ALL=['(fuel ?X ?F)','(fuel c1 ?F)','(fuel ?X petrol)','(fuel s1 petrol)','(likes d1 ?X)','(likes ?D c1)','(likes ?D ?X)','(haspart c1 ?X)','(haspart ?V ?X)','(#$thereExists ?E (#$and (haspart c1 ?E) (#$isa ?E engine)))','(#$thereExists ?E (#$and (haspart k1 ?E) (#$isa ?E engine)))','(#$thereExists ?E (#$and (haspart k2 ?E) (#$isa ?E wheel)))','(#$thereExists ?E (haspart s1 ?E))','(roadworthy ?X)','(roadworthy s1)','(roadworthy k1)','(owns ?D c1)','(#$thereExists ?D (owns ?D c1))','(#$thereExists ?D (owns ?D k1))','(owns ?D ?V)','(fast ?X)','(pollutes ?X)','(fan ?D ?X)','(#$relationAllExists haspart car ?W)','(#$relationAllExists haspart ?C engine)','(#$relationAllExists haspart sportscar ?W)','(#$relationAllInstance fuel ?C ?F)','(#$relationAllInstance fuel sportscar ?F)','(#$relationInstanceAll likes ?D ?C)','(#$relationAllExistsCount haspart ?C ?W ?N)','(#$relationAllExistsCount haspart sportscar wheel ?N)','(#$relationAll ?P car)','(#$relationAll ?P sportscar)','(#$and (#$isa ?X car) (fuel ?X ?F))','(#$and (#$isa ?X vehicle) (#$unknownSentence (roadworthy ?X)))','(#$not (fuel c1 diesel))','(#$relationInstanceExists haspart ?V ?C)','(#$relationExistsInstance owns ?C ?V)','(#$relationExistsAll owns ?C ?V)']
 def allq(mt='m',ds=(D0,D1,D2)):
     fs=[]
-    for q in ALL: fs+=[Q(q,mt,d) for d in ds if not (('ExistsCount' in q or 'relationExistsAll owns ?C' in q) and d==D2)]
+    for q in ALL: fs+=[Q(q,mt,d) for d in ds]
     return fs
 h=len(ALL)//2
 step('all1',*allq()[:h*3])

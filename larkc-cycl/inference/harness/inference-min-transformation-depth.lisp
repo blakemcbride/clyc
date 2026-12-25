@@ -100,6 +100,15 @@ and permission notice:
              (missing-larkc 35423))
             ((split-link-p link)
              (propagate-mtds-via-split-link parent-mtds link inference))
+            ;; [Clyc] NEW. The original has no case for a join link, so the
+            ;; two problems under one got no depth, nor did anything made
+            ;; from them: a rule applied there, and every residual
+            ;; conjunction below, escaped :max-transformation-depth (part of
+            ;; the depth-2 runaway on the rule macros, steps-test.sh macscen).
+            ;; Each side takes the depths of its literals, as under a split.
+            ((join-link-p link)
+             (when (consp parent-mtds)
+               (propagate-mtds-via-split-link parent-mtds link inference)))
             ((restriction-link-p link)
              (propagate-mtds-via-restriction-link parent-mtds link inference))
             ((union-link-p link)
@@ -192,6 +201,20 @@ and permission notice:
 (defun propagate-mtds-via-join-ordered-link (parent-mtds jo-link inference)
   (let* ((focal-problem (join-ordered-link-focal-problem jo-link))
          (focal-mtds (join-ordered-link-focal-mtds jo-link parent-mtds)))
+    ;; [Clyc] Until the link's other side is connected it has no focal
+    ;; spec, and the focal problem got no depth; if the other side never
+    ;; came, it never did. The focal literal's depth is then found by
+    ;; matching the literal, as under a split.
+    (when (and (null focal-mtds) (consp parent-mtds))
+      (let ((mtds (ignore-errors
+                   (intern-problem-query-depth-signature
+                    (split-problem-conjunct-mtds
+                     (problem-link-supported-problem jo-link)
+                     (join-ordered-link-focal-mapped-problem jo-link)
+                     parent-mtds)))))
+        (when (or (integerp mtds)
+                  (and (consp mtds) (not (tree-find :uninitialized mtds))))
+          (propagate-min-transformation-depth-signature focal-problem mtds inference))))
     (when focal-mtds
       (propagate-min-transformation-depth-signature focal-problem focal-mtds inference)
       (when (join-ordered-link-has-non-focal-mapped-problem? jo-link)

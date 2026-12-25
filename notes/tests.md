@@ -149,6 +149,7 @@
 - argscen 18 of 18
 - listscen 28 of 28
 - macscen 23 of 24
+- retscen 44 of 48
 - orgscen 8 of 13
 - paraphrase 29 of 29
 - macros 29 of 29
@@ -166,5 +167,5 @@
 ## Where the work stood on 2026-12-24 (evening)
 
 - Last clean regression: `tools/tests/gen/all43.out` (copy: `all-last-clean.out`), at commit `A closed question keeps trying rules ...; excscen`. Since then, checked by parts only: the `listscen` fix (`hierfam`, `badasserts`, `listscen`, and the self-checks `forward-sweep`, `assert-sweep`, `roundtrip`, all as in `all43.out`).
-- `strscen`, `datescen` and `argscen` were added after the last regression (no source change). Scenario areas not yet tried: lists and sets in rules, `#$relationAllExists` and the other rule macros amid changes, queries with `:return` templates over rule answers.
+- `strscen`, `datescen`, `argscen`, `listscen`, `macscen` and `retscen` were added after the last regression. `macscen` asks its count questions at depth 2 again since the runaway was fixed (`planner.md`). Scenario areas tried so far are listed in `planner.md`; pick a new one for the next scenario.
 - Open, recorded and not chased: the recursive-rule depth table (`planner.md`), the unsteady join through collection-level facts (`zooscen`), a bounded existential in an antecedent (`synscen`), `(route . ?ARGS)` after a kill (`seqscen`).
