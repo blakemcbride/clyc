@@ -164,6 +164,13 @@ returns and that unify with the literal."
           :documentation "(#$not (#$memberOfList <item> (#$TheList ...)))"
           :example "(#$not (#$memberOfList 3 (#$TheList 1 2)))")))
 
+;; [Clyc] The server answers #$subsetOf by its own modules alone: an asserted
+;; (#$subsetOf A B), #$genls beneath it and (#$subsetOf A A) all get no answer
+;; there, and the false (#$subsetOf (#$TheSet 1 2 3 4 5 6) (#$TheSet 1 2 3 4 5))
+;; that a test microtheory of the KB asserts is not found (answers test sampnat).
+(toplevel
+  (register-solely-specific-removal-module-predicate #$subsetOf))
+
 (define-tuple-removal-module :removal-subset-of-sets #$subsetOf (:fully-bound :fully-bound)
   "(#$subsetOf (#$TheSet ...) (#$TheSet ...))"
   "(#$subsetOf (#$TheSet 1 2) (#$TheSet 1 2 3))"

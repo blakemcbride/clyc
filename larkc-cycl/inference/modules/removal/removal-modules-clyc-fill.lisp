@@ -861,9 +861,9 @@ disjoint with the type the predicate requires at its place"
 ;; generic module above, and the server affirms the negation of a sentence
 ;; that is not admitted for them too: (#$not (#$genls #$PlanetMars #$Dog)),
 ;; (#$not (#$isa #$Dog #$PlanetMars)), (#$not (#$genlMt #$Dog #$BaseKB)),
-;; (#$not (#$genlPreds #$isa #$between)).  One module each, for the six asked.
+;; (#$not (#$genlPreds #$isa #$between)).  One module each, for the seven asked.
 (toplevel
-  (dolist (pred (list #$isa #$genls #$genlMt #$genlPreds #$elementOf #$termOfUnit))
+  (dolist (pred (list #$isa #$genls #$genlMt #$genlPreds #$elementOf #$termOfUnit #$subsetOf))
     (inference-removal-module
      (intern (format nil "REMOVAL-NOT-ADMITTED-NEG-~:@(~a~)" (constant-name pred)) :keyword)
      (list :sense :neg
