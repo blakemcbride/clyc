@@ -167,10 +167,17 @@ numeric argument is 1 and the second otherwise."
   (let ((name (constant-name constant)))
     (and (stringp name) (plusp (length name)) (lower-case-p (char name 0)))))
 
+(declaim (special *clyc-precise-paraphrase?*))
+
 (defun paraphrase-term (term)
   "English for TERM, which may be a sentence."
-  (let ((term (if (nart-p term) (nart-el-formula term) term)))
+  (let* ((nart (cond ((nart-p term) term)
+                     ((and (consp term) (fort-p (first term))) (ignore-errors (find-nart term)))))
+         (term (if (nart-p term) (nart-el-formula term) term)))
     (cond ((stringp term) term)
+          ;; a function term the KB gives a string of its own: "apple" for
+          ;; (#$FruitFn #$AppleTree), as on the server
+          ((and nart *clyc-precise-paraphrase?* (paraphrase-kb-string nart)))
           ((numberp term) (let ((*read-default-float-format* 'double-float)) (princ-to-string term)))
           ;; A predicate named as a term keeps its own name: the KB's strings
           ;; for predicates are nouns ("site" for #$objectFoundInLocation).
@@ -258,8 +265,15 @@ numeric argument is 1 and the second otherwise."
   (list #$MtSpace #$AllEnglishValidatedLexicalMicrotheoryPSC #$AnytimePSC)
   "The microtheory words are looked up in; the server's value.")
 
-(defmacro with-precise-paraphrase-on (&body body) `(progn ,@body))
-(defmacro with-precise-paraphrase-off (&body body) `(progn ,@body))
+;; With precise paraphrase on (the Java client asks for it), the server gives
+;; a function term the KB's own string: "apple" for (#$FruitFn #$AppleTree),
+;; "horse flesh" for (#$MeatFn #$Horse), "France" for (#$TerritoryFn #$France).
+;; With it off it fills the function's template, as Clyc does.
+(defvar *clyc-precise-paraphrase?* nil)
+(defmacro with-precise-paraphrase-on (&body body)
+  `(let ((*clyc-precise-paraphrase?* t)) ,@body))
+(defmacro with-precise-paraphrase-off (&body body)
+  `(let ((*clyc-precise-paraphrase?* nil)) ,@body))
 (defmacro omitting-hyperlinks-in-pph-html-mode (&body body) `(progn ,@body))
 
 (defun get-language-for-code (code)

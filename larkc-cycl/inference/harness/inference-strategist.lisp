@@ -904,8 +904,12 @@ nil indicates it's not time to suspend yet (still more work to do)"
         ;; a variable is bound to a skolem term
         (some (lambda (binding)
                 (let ((value (cdr binding)))
+                  ;; and when it is bound to any other indeterminate term:
+                  ;; the server leaves #$ThePrototypicalDog out of the
+                  ;; instances of #$Dog (the Java client's APIExamples)
                   (or (ignore-errors (fast-skolem-nat? value))
-                      (ignore-errors (fast-non-skolem-indeterminate-term? value)))))
+                      (ignore-errors (fast-non-skolem-indeterminate-term? value))
+                      (ignore-errors (inference-indeterminate-term? value)))))
               answer-bindings)
       (return-from inference-disallows-answer-from-bindings? t)))
   nil)

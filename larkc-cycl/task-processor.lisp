@@ -889,6 +889,11 @@ result. Outside a task processor it is returned in a list instead."
       (list :inference-start
             (problem-store-suid (inference-problem-store inference))
             (inference-suid inference))))
+   ;; the server reports :READY and then :RUNNING before the first answer
+   ;; (seen by the client's inference listeners)
+   (when started?
+     (clyc-post-partial-result (list :inference-status :ready nil)))
+   (clyc-post-partial-result (list :inference-status :running nil))
    (when answers
      (clyc-post-partial-result (list :inference-answer answers)))
    (clyc-post-partial-result (list :inference-status :suspended halt-reason))))

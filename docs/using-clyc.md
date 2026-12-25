@@ -623,6 +623,14 @@ as the server does (the one failure is inside the client). These use
 argument-type and arity violations), `generate-disambiguation-phrases` and
 `find-cycl-object-by-compact-hl-external-id-string`.
 
+`tools/tests/java-examples-test.sh` runs the library's own example program
+(`APIExamples`: constants, function terms, asserting, synchronous and
+asynchronous queries, inference parameters) against Clyc and compares what it
+prints with the server's: all 59 lines agree. A query asked with
+`:allow-indeterminate-results? nil` leaves out answers such as
+`#$ThePrototypicalDog`, and `(with-precise-paraphrase-on ...)` gives a
+function term the KB's own string ("apple" for `(#$FruitFn #$AppleTree)`).
+
 Requests are read in package `CLYC`. Besides Lisp, the SubL forms `clet`,
 `csetq`, `cdolist`, `pif`, `pwhen`, `cand`, `cor` and a few more are defined.
 Only the functions the client library calls at connection time and those in

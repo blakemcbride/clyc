@@ -199,9 +199,17 @@ TRUTH indicates the truth of asent, either :TRUE or :FALSE.
 
 (defun removal-ask-add-node (v-bindings supports)
   (when (and *removal-ask-disallows-indeterminate-terms?*
-             ;; missing-larkc 35566 likely checks if bindings contain indeterminate terms
-             ;; (variables that couldn't be fully resolved), returning T if so
-             (missing-larkc 35566))
+             ;; [Clyc] RECONSTRUCTED (stripped 35566): a binding to a skolem
+             ;; or other indeterminate term, as in
+             ;; INFERENCE-DISALLOWS-ANSWER-FROM-BINDINGS?. Left as it was, any
+             ;; simple question asked with :allow-indeterminate-results? nil
+             ;; got no answer at all.
+             (some (lambda (binding)
+                     (let ((value (if (consp binding) (cdr binding) binding)))
+                       (or (ignore-errors (fast-skolem-nat? value))
+                           (ignore-errors (fast-non-skolem-indeterminate-term? value))
+                           (ignore-errors (inference-indeterminate-term? value)))))
+                   v-bindings))
     (return-from removal-ask-add-node nil))
   (when (dictionary-contents-empty-p *removal-ask-answers*)
     (when *removal-ask-start-internal-real-time*
