@@ -174,6 +174,6 @@
 
 ## Where the work stood on 2026-12-24 (evening)
 
-- Last clean regression: `tools/tests/gen/all47.out` (copy: `all-last-clean.out`), at commit `49ce8a3` (`A forAll asks its consequent without rules ...`): the same as `all45.out` plus `aggscen`, `colscen`, `hypscen` (39 of 47), `eqscen`, `typscen`, `funscen`.
+- Last clean regression: `tools/tests/gen/all48.out` (copy: `all-last-clean.out`), at commit `9cdec77` (`An open time comparison waits in a conjunction ...`): the same as `all47.out` plus `unitscen` and `timescen` (`commkinds` 13 of 13 this time; it varies).
 - Scenario areas tried so far are listed in `planner.md` and `modules.md`; pick a new one for the next scenario.
 - Open, recorded and not chased: the recursive-rule depth table (`planner.md`), the unsteady join through collection-level facts (`zooscen`), a bounded existential in an antecedent (`synscen`), `(route . ?ARGS)` after a kill (`seqscen`).

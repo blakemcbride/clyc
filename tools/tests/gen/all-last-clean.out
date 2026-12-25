@@ -80,7 +80,7 @@ badasserts SAME 43 of 46
 transkinds SAME 14 of 14
 fwdkinds   SAME 16 of 16
 relfam     SAME 16 of 19
-commkinds  SAME 10 of 13
+commkinds  SAME 13 of 13
 metafam    SAME 9 of 9
 negfam     SAME 10 of 10
 posfam     SAME 9 of 9
@@ -150,6 +150,8 @@ hypscen    SAME 39 of 47
 eqscen     SAME 33 of 39
 typscen    SAME 13 of 16
 funscen    SAME 24 of 35
+unitscen   SAME 20 of 20
+timescen   SAME 20 of 23
 paraphrase SAME 29 of 29
 macros     SAME 29 of 29
 browser    28 of 28 checks ok
@@ -221,7 +223,7 @@ JOURNAL replayed 341 failed 0
 JOURNAL replayed constants 188199 narts 48239 assertions 1890130 new 208
 JOURNAL only-in-first 0 only-in-replay 0
 ;;; world started: 188,172 constants, 48,238 NARTs, 1,890,025 assertions
-;;; journal /tmp/clyc-journal.JCI0fp/j.lisp: 171 changes applied
+;;; journal /tmp/clyc-journal.teJJEV/j.lisp: 171 changes applied
 JOURNAL from-world constants 188199 narts 48239 assertions 1890130 new 208
 JOURNAL world: only-in-first 0 only-from-world 0
 exit 0
