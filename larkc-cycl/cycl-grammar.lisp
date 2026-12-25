@@ -88,12 +88,16 @@ and permission notice:
  <user-defined logical operator sentence>
  <variable-arity sentence>
  <quantified sentence>"
-  (let ((wff? (or (cycl-formulaic-sentence-p object)
-                  (cycl-truth-value-p object))))
+  (let* ((noted-before (wff-violations))
+         (wff? (or (cycl-formulaic-sentence-p object)
+                   (cycl-truth-value-p object))))
     ;; The original macroexpansion did a number of redundant tests in a non-optimal order.
     ;; Reshuffled this to be faster and simpler, though it won't use the wff-violation macro.
+    ;; [Clyc] Nothing is added when the checks above already said what is
+    ;; wrong (a wrong arity): the server reports that violation alone.
     (when (and (note-wff-violation?)
-               (not wff?))
+               (not wff?)
+               (eq noted-before (wff-violations)))
       (if (el-formula-p object)
           (note-wff-violation (list :not-a-truth-function (cycl-formula-predicate object)))
           ;; [Clyc] was (missing-larkc 8025), the report for an object that
