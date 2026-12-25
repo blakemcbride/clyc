@@ -1020,3 +1020,20 @@ limit."
 (defun ke-merge (kill-fort keep-fort)
   "[Cyc] Move what is said of KILL-FORT to KEEP-FORT and kill KILL-FORT."
   (cyc-merge kill-fort keep-fort))
+
+;;; [Clyc] NEW: kernel names with no body here that the 4.0 server defines
+;;; (asked with fboundp, then for their argument counts).
+
+(defun closed-query-success-token ()
+  "[Cyc] What a closed query that succeeds returns: (NIL)."
+  *closed-query-success-token*)
+
+(defun sentence-assertions (sentence mt)
+  "[Cyc] The assertions of SENTENCE in MT."
+  (ignore-errors (find-kb-assertions sentence mt)))
+
+(defun ke-unassert-assertion-now (assertion)
+  "[Cyc] Unassert ASSERTION now."
+  (and (assertion-p assertion)
+       (valid-assertion? assertion)
+       (cyc-unassert assertion (assertion-mt assertion))))
