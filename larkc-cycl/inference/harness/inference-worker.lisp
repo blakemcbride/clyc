@@ -1931,9 +1931,16 @@ and permission notice:
   (when (eq :tactical strategic-context)
     (do-problem-relevant-inferences (inference problem)
       (maybe-make-problem-irrelevant-to-inference inference problem)))
-  (when (tactically-good-problem-p problem)
-    (do-problem-proofs (proof problem :proof-status :proven)
-      (missing-larkc 35342)))
+  ;; [Clyc] was, for each proven proof of a tactically good PROBLEM,
+  ;; (missing-larkc 35342): by its neighbours 35340 to 35345 a reject-proof
+  ;; call, reason unknown. ASSUMPTION: a problem that has proofs is left as
+  ;; it is and keeps them. The stripped call ended the whole inference with
+  ;; an error (halt reason :uninitialized, steps-test.sh propscen, a join
+  ;; asked with :result-uniqueness :bindings after other questions).
+  (when (and (tactically-good-problem-p problem)
+             (do-problem-proofs (proof problem :proof-status :proven)
+               (return t)))
+    (return-from make-problem-no-good nil))
   (unless (no-good-problem-p problem strategic-context)
     (let* ((old-status (problem-raw-tactical-or-strategic-status problem strategic-context))
            (new-status (no-good-version-of-problem-status old-status)))
