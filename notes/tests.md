@@ -159,6 +159,7 @@
 - unitscen 20 of 20
 - timescen 20 of 23
 - negscen 22 of 22
+- propscen 26 of 34
 - orgscen 8 of 13
 - paraphrase 29 of 29
 - macros 29 of 29

@@ -50,14 +50,31 @@ and permission notice:
           (cerror "continue anyway" "~s says it's done, but its R-box is nonempty" strategy))))
     (eq :done result)))
 
+;; [Clyc] NEW, after balanced-strategy-reconsider-set-asides.
+(defun removal-strategy-reconsider-set-asides (strategy)
+  "Forget what was set aside and look again at each problem that was."
+  (clrhash (removal-strategy-problem-strategems-set-aside strategy))
+  (let ((reactivated-count 0)
+        (*reconsidering-set-asides?* t))
+    (clear-strategy-should-reconsider-set-asides strategy)
+    (let ((set-aside-problems (strategy-all-valid-set-aside-problems strategy)))
+      (strategy-clear-set-asides strategy)
+      (dolist (problem (sort set-aside-problems #'< :key #'problem-suid))
+        (when (removal-strategy-possibly-activate-problem strategy problem)
+          (incf reactivated-count))))
+    reactivated-count))
+
 (defun removal-strategy-do-one-step-int (strategy)
   "[Cyc] @return one of (:done :interesting, :uninteresting)"
   (let ((result nil))
     (cond
       ((strategy-should-reconsider-set-asides? strategy)
-       ;; Likely reconsiders set-aside strategems -- evidence: called when
-       ;; strategy-should-reconsider-set-asides? is true, before checking done
-       (missing-larkc 35464)
+       ;; [Clyc] was (missing-larkc 35464): every question asked with
+       ;; :transformation-allowed? nil or :inference-mode :minimal that came
+       ;; here stopped with the halt reason :UNINITIALIZED and no answers
+       ;; (steps-test.sh propscen). RECONSTRUCTED after
+       ;; balanced-strategy-reconsider-set-asides.
+       (removal-strategy-reconsider-set-asides strategy)
        (setf result :uninteresting))
       ((strategy-done? strategy)
        (setf result :done))
