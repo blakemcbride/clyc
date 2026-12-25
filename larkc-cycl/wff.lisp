@@ -962,9 +962,14 @@ of the non-atomic sentence NASENT are semantically well-formed."
                  (when (and (fort-p (first x)) (ignore-errors (function? (first x))))
                    (dolist (violation (why-not-wft x mt))
                      (pushnew violation result :test #'equal)))
-                 (dolist (arg (rest x)) (walk arg)))))
+                 ;; the tail may be a sequence variable: (P . ?ARGS)
+                 (loop for tail = (rest x) then (cdr tail)
+                       while (consp tail)
+                       do (walk (car tail))))))
       (when (consp sentence)
-        (dolist (arg (rest sentence)) (walk arg))))
+        (loop for tail = (rest sentence) then (cdr tail)
+              while (consp tail)
+              do (walk (car tail)))))
     (nreverse result)))
 
 ;; commented declareFunction, but body present in Java — ported for reference

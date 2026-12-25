@@ -308,7 +308,9 @@ into the EL variables its binding lists name."
 (defun clyc-relation-variable-constraints (var relation mt accessor)
   (when (and (consp relation) (fort-p (first relation)))
     (let ((result nil))
-      (loop for arg in (rest relation)
+      (loop for tail = (rest relation) then (cdr tail)
+            while (consp tail)
+            for arg = (car tail)
             for argnum from 1
             when (eq arg var)
               do (dolist (col (funcall accessor (first relation) argnum mt))
@@ -346,7 +348,9 @@ order it is first met. Negated parts of FORMULA are not looked at."
                      (setf (cdr entry) (append (cdr entry) (list col)))))))
              (walk (x)
                (when (and (consp x) (not (eq (first x) #$not)))
-                 (loop for arg in (rest x)
+                 (loop for tail = (rest x) then (cdr tail)
+                       while (consp tail)
+                       for arg = (car tail)
                        for argnum from 1
                        do (cond ((and (funcall var? arg) (fort-p (first x)))
                                  (unless (member arg vars)
