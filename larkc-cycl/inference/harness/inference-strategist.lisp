@@ -721,13 +721,13 @@ with no number or time cutoffs.")
 (defun determine-best-strategy-type-for-inference (inference)
   (when (balancing-tactician-enabled?)
     (return-from determine-best-strategy-type-for-inference
-      (if (abductive-inference-p inference)
-          *abductive-strategy-type*
-          :balancing)))
+      ;; [Clyc] the :abductive strategy type has no constructor left
+      ;; (abductive-strategy-initialize was stripped; by its comment it is
+      ;; the balanced tactician with other transformation heuristics), so an
+      ;; abductive inference runs under the ordinary one.
+      :balancing))
   (cond ((forward-inference-p inference)
          *forward-strategy-type*)
-        ((abductive-inference-p inference)
-         *abductive-strategy-type*)
         ((and (not (inference-permits-transformation? inference))
               (not (inference-max-number inference))
               (not (inference-max-time inference))

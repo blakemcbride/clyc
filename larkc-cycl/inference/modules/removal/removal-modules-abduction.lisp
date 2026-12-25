@@ -49,7 +49,6 @@ and permission notice:
 ;; (defun abductive-removal-modules () ...) -- active declareFunction, no body
 ;; (defun abductive-removal-module? (module) ...) -- active declareFunction, no body
 ;; (defun abductive-modules-not-allowed-spec () ...) -- active declareFunction, no body
-;; (defun problem-store-next-abduced-term-id (problem-store) ...) -- active declareFunction, no body
 ;; (defun abducing-completely-enumerable-instances? (asent mt) ...) -- active declareFunction, no body
 ;; (defun candidate-abductive-binding-sets (asent sense mt) ...) -- active declareFunction, no body
 ;; (defun abduced-collection-for-constraints (constraints problem-store mt) ...) -- active declareFunction, no body
@@ -64,27 +63,151 @@ and permission notice:
 (defun removal-abduction-allowed? (asent &optional (sense :pos))
   (let ((problem-store (currently-active-problem-store))
         (mt *mt*))
-    (declare (ignore asent mt))
+    (declare (ignore mt))
     (and problem-store
          (problem-store-abduction-allowed? problem-store)
-         ;; Likely checks whether abduction is allowed for the given asent/sense/mt combination
-         (missing-larkc 33026))))
+         ;; [Clyc] was (missing-larkc 33026). RECONSTRUCTED from the name
+         ;; abduction-allowed-on-asent? declared in
+         ;; inference-abduction-utilities.lisp.
+         (abduction-allowed-on-asent? asent sense *mt*))))
 
 (deflexical *default-abduction-cost* 0)
 
 ;; (defun removal-abduction-check-sentence (asent sense mt) ...) -- active declareFunction, no body
-;; (defun make-abduction-support (sentence &optional mt tv) ...) -- active declareFunction, no body
 
 (defun removal-abduction-pos-required (asent &optional sense)
   (removal-abduction-required asent sense))
 
-;; (defun removal-abduction-pos-check-expand (asent &optional sense) ...) -- active declareFunction, no body
+;;; [Clyc] NEW from here to the module declarations: the bodies were stripped.
+;;; Written from the server's answers (steps-test.sh abdscen). With
+;;; :abduction-allowed? t a literal that is not known may be assumed: a
+;;; closed one is supported by (:abduction SENTENCE MT :TRUE-DEF), and an
+;;; open one gets, for each variable,
+;;; (#$AbducedTermFn (#$CycProblemStoreFn ID) TYPE N), TYPE being the
+;;; argument's constraint. Not assumed: a literal of a
+;;; #$NonAbduciblePredicate or an evaluatable predicate, one known false
+;;; (true, for a negated one), one whose argument is of a collection disjoint
+;;; with the argument's constraint; a variable in an argument with
+;;; #$notAbducibleForArg, or whose type is a #$NonAbducibleCollection or a
+;;; collection of collections.
+
+(defun abduction-arg-types (predicate argnum asent mt)
+  "The collections an abduced term in argument ARGNUM of ASENT belongs to."
+  (if (and (eq predicate #$isa) (= argnum 1))
+      (let ((collection (formula-arg asent 2)))
+        (and (fort-p collection) (list collection)))
+      (or (ignore-errors (min-argn-isa predicate argnum mt))
+          (list #$Thing))))
+
+(defun abduction-term-fits-arg? (v-term predicate argnum asent mt)
+  "NIL when V-TERM is known not to belong in argument ARGNUM of ASENT."
+  (let ((types (if (and (eq predicate #$isa) (= argnum 1))
+                   (let ((collection (formula-arg asent 2)))
+                     (and (fort-p collection) (list collection)))
+                   (ignore-errors (min-argn-isa predicate argnum mt)))))
+    (cond ((null types) t)
+          ((fort-p v-term)
+           (let ((isas (ignore-errors (min-isa v-term mt))))
+             (notany (lambda (type)
+                       (some (lambda (isa) (ignore-errors (collections-disjoint? isa type mt)))
+                             isas))
+                     types)))
+          ((atom v-term)
+           (every (lambda (type) (ignore-errors (quiet-has-type? v-term type mt))) types))
+          (t t))))
+
+(defun abduction-variable-type (variable asent mt)
+  "The type of the term to abduce for VARIABLE in ASENT, or NIL when none may be."
+  (let ((predicate (atomic-sentence-predicate asent))
+        (result nil))
+    (loop for arg in (formula-args asent)
+          for argnum from 1
+          when (eq arg variable)
+            do (when (or (and (eq predicate #$isa) (= argnum 2))
+                         ;; asked as a question of its own: one asked
+                         ;; inside this inference would itself be abduced
+                         (ignore-errors
+                          (new-cyc-query (list #$notAbducibleForArg predicate argnum)
+                                         mt '(:max-transformation-depth 0))))
+                 (return-from abduction-variable-type nil))
+               (let ((type (first (abduction-arg-types predicate argnum asent mt))))
+                 (when (or (null type)
+                           (ignore-errors (isa? type #$NonAbducibleCollection mt))
+                           (ignore-errors (genl? type #$SetOrCollection mt)))
+                   (return-from abduction-variable-type nil))
+                 (unless result (setf result type))))
+    result))
+
+(defun abduction-allowed-on-asent? (asent &optional (sense :pos) (mt *mt*))
+  (let ((predicate (atomic-sentence-predicate asent)))
+    (and (fort-p predicate)
+         (not (ignore-errors (isa? predicate #$NonAbduciblePredicate mt)))
+         (not (ignore-errors (inference-evaluatable-predicate? predicate)))
+         (loop for arg in (formula-args asent)
+               for argnum from 1
+               always (or (variable-p arg)
+                          (abduction-term-fits-arg? arg predicate argnum asent mt)))
+         (or (not (fully-bound-p asent))
+             (tree-find #$AbducedTermFn asent)
+             (let ((*removal-recursive-ask-depth* (1+ *removal-recursive-ask-depth*)))
+               (and (< *removal-recursive-ask-depth* 4)
+                    (null (ignore-errors
+                           (new-cyc-query (if (eq sense :pos) (list #$not asent) asent)
+                                          mt '(:max-transformation-depth 0))))))))))
+
+(defun make-abduction-support (sentence &optional (mt *mt*) (tv :true-def))
+  (make-hl-support :abduction sentence mt tv))
+
+(defun problem-store-next-abduced-term-id (problem-store)
+  (declare (ignore problem-store))
+  ;; [Clyc] the stepping function of the generator was stripped; the
+  ;; server's ids start at 1 and run on from one problem store to the next
+  (let ((isg *abduction-term-isg*))
+    (bt:with-recursive-lock-held ((isg-lock isg))
+      (incf (isg-current isg) (isg-delta isg)))))
+
+(defun removal-abduction-pos-check-expand (asent &optional sense)
+  (declare (ignore sense))
+  (removal-add-node (make-abduction-support asent))
+  nil)
+
+(defun removal-abduction-pos-unify-expand (asent &optional sense)
+  (declare (ignore sense))
+  (let* ((store (currently-active-problem-store))
+         (variables (remove-duplicates (tree-gather asent #'variable-p)))
+         (types (mapcar (lambda (variable) (abduction-variable-type variable asent *mt*))
+                        variables)))
+    (when (and variables (every #'identity types))
+      (let ((v-bindings
+              (loop for variable in variables
+                    for type in types
+                    collect (cons variable
+                                  (list #$AbducedTermFn
+                                        (list #$CycProblemStoreFn (problem-store-suid store))
+                                        type
+                                        (problem-store-next-abduced-term-id store))))))
+        (removal-add-node (make-abduction-support (subst-bindings v-bindings asent))
+                          v-bindings))))
+  nil)
+
+(defun removal-abduction-exclusive? (asent &optional sense)
+  (removal-abduction-allowed? asent (or sense :pos)))
+
+(defun removal-exclusive-abduction-pos-expand (asent &optional sense)
+  (if (fully-bound-p asent)
+      (removal-abduction-pos-check-expand asent sense)
+      (removal-abduction-pos-unify-expand asent sense)))
+
+(defun removal-abduction-neg-required (asent &optional sense)
+  (declare (ignore sense))
+  (removal-abduction-allowed? asent :neg))
+
+(defun removal-abduction-neg-check-expand (asent &optional sense)
+  (declare (ignore sense))
+  (removal-add-node (make-abduction-support (list #$not asent)))
+  nil)
+
 ;; (defun removal-abduction-unify-sentence (asent sense bindings mt) ...) -- active declareFunction, no body
-;; (defun removal-abduction-pos-unify-expand (asent &optional sense) ...) -- active declareFunction, no body
-;; (defun removal-abduction-exclusive? (asent &optional sense) ...) -- active declareFunction, no body
-;; (defun removal-exclusive-abduction-pos-expand (asent &optional sense) ...) -- active declareFunction, no body
-;; (defun removal-abduction-neg-required (asent &optional sense) ...) -- active declareFunction, no body
-;; (defun removal-abduction-neg-check-expand (asent &optional sense) ...) -- active declareFunction, no body
 
 (toplevel
   (declare-defglobal '*abduction-term-isg*))

@@ -39,15 +39,24 @@ and permission notice:
 
 
 (defun reject-proof-due-to-non-abducible-rule? (link supported-problem subproofs)
+  ;; [Clyc] The two tests were (missing-larkc 6923) and (missing-larkc 33038).
+  ;; RECONSTRUCTED from the function's name and the declared
+  ;; some-abductive-subproof?: a rule marked #$nonAbducibleRule takes no
+  ;; proof that rests on an abduced literal.
   (and (problem-store-abduction-allowed? (problem-store supported-problem))
        (transformation-link-p link)
-       ;; TODO - missing-larkc 6923: likely checks a property on LINK (transformation link)
-       ;;   such as whether its rule is non-abducible; immediately follows transformation-link-p.
-       (missing-larkc 6923)
-       ;; TODO - missing-larkc 33038: likely iterates SUBPROOFS and checks abducibility there.
-       (missing-larkc 33038)))
+       (let ((rule (ignore-errors (transformation-link-rule-assertion link))))
+         (and rule
+              (ignore-errors (gather-gaf-arg-index rule 1 #$nonAbducibleRule))))
+       (some-abductive-subproof? subproofs)))
 
-;; (defun some-abductive-subproof? (subproofs) ...) -- active declareFunction, no body
+(defun some-abductive-subproof? (subproofs)
+  (some (lambda (subproof)
+          (some (lambda (support)
+                  (and (consp support) (eq :abduction (first support))))
+                (ignore-errors (proof-supports subproof))))
+        subproofs))
+
 ;; (defun abduction-allowed-on-asent? (asent &optional sense mt) ...) -- active declareFunction, no body
 ;; (defun non-abducible-sentence? (asent mt) ...) -- active declareFunction, no body
 ;; (defun non-abducible-relation? (asent &optional mt) ...) -- active declareFunction, no body
