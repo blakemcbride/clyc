@@ -427,7 +427,15 @@ and permission notice:
   (clear-quoted-isa-dependent-caches source assertion)
   nil)
 
-;; (defun quoted-instanceof-after-removing (source assertion) ...) -- commented declareFunction (2 0)
+;; [Clyc] The #$afterRemoving hook of #$quotedIsa had no body: a removed fact
+;; left its link, and QUOTED-ISA? stayed true. The mirror of
+;; QUOTED-INSTANCEOF-AFTER-ADDING.
+(defun quoted-instanceof-after-removing (source assertion)
+  (sbhl-after-removing source assertion (get-sbhl-module #$quotedIsa))
+  (sbhl-cache-removal-maintainence assertion)
+  (clear-quoted-isa-dependent-caches source assertion)
+  nil)
+
 ;; (defun all-instances-via-indexing (col &optional mt) ...) -- commented declareFunction (1 1)
 ;; (defun instances-via-indexing (col &optional mt) ...) -- commented declareFunction (1 1)
 
