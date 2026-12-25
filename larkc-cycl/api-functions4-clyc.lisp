@@ -563,9 +563,13 @@ the KB; the assertion goes with its last argument."
 
 (defun cyc-tms-reconsider-sentence (sentence &optional mt)
   "[Cyc] Reconsider all arguments for SENTENCE within MT. Return T if the operation succeeded, NIL if there was an error."
-  (let ((assertions (find-kb-assertions sentence (or mt *mt*))))
-    (and assertions
-         (every #'tms-reconsider-assertion-arguments assertions))))
+  ;; [Clyc] T for any sentence, in the KB or not, as on the server; NIL for
+  ;; what is not a sentence
+  (and (consp sentence)
+       (let ((assertions (find-kb-assertions sentence (or mt *mt*))))
+         (dolist (assertion assertions)
+           (tms-reconsider-assertion-arguments assertion))
+         t)))
 
 (defun fi-tms-reconsider-formula (formula mt)
   "[Cyc] Reconsider all arguments for FORMULA within MT. Return T if the operation succeeded, NIL if there was an error."

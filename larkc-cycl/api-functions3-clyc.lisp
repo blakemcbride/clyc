@@ -777,10 +777,22 @@ letter the capital before the small one."
 
 (defun cyc-edit (old-sentence new-sentence &optional old-mt (new-mt old-mt) properties)
   "[Cyc] Unassert OLD-SENTENCE in OLD-MT, and assert NEW-SENTENCE in the specified NEW-MT."
-  ;; The OpenCyc 4.0 server's own cyc-edit returns NIL and changes nothing,
-  ;; whatever it is given; this one does what the docstring says.
-  (and (cyc-unassert old-sentence old-mt)
-       (cyc-assert new-sentence new-mt properties)))
+  ;; The OpenCyc 4.0 server's cyc-edit acts only when PROPERTIES gives both
+  ;; :strength and :direction (without them it returns NIL and changes
+  ;; nothing); this one acts either way. As on the server, when the new
+  ;; sentence cannot be asserted the old one stays (edfam2).
+  (let* ((old-assertions (ignore-errors (find-kb-assertions old-sentence (or old-mt *mt*))))
+         (old-properties (let ((assertion (first old-assertions)))
+                           (and assertion
+                                (ignore-errors
+                                 (list :strength (assertion-strength assertion)
+                                       :direction (assertion-direction assertion)))))))
+    (and (cyc-unassert old-sentence old-mt)
+         (or (cyc-assert new-sentence new-mt properties)
+             (progn
+               (when old-assertions
+                 (ignore-errors (cyc-assert old-sentence old-mt old-properties)))
+               nil)))))
 
 (defun fi-edit (old-formula new-formula &optional old-mt (new-mt old-mt) (strength :default) direction)
   "[Cyc] Unassert the assertions canonicalized from OLD-FORMULA in the microtheory OLD-MT, and assert NEW-FORMULA in NEW-MT."
@@ -988,3 +1000,23 @@ limit."
 (defun gtm-compose-pred-all-inferiors (node pred &optional (index 1) (gather 2) mt)
   (declare (ignore mt))
   (gt-compose-pred-all-inferiors *gt-pred* node pred index gather))
+
+;;; [Clyc] NEW: four KE functions the 4.0 server defines and Clyc did not.
+;;; On the server the forms without -now put the operation on the local queue;
+;;; Clyc has no such queue and does it at once.
+
+(defun ke-create (name &optional external-id)
+  "[Cyc] Create a new constant named NAME."
+  (ke-create-now name external-id))
+
+(defun ke-kill (fort)
+  "[Cyc] Kill FORT."
+  (ke-kill-now fort))
+
+(defun ke-unassert (formula mt)
+  "[Cyc] Unassert FORMULA in MT."
+  (ke-unassert-now formula mt))
+
+(defun ke-merge (kill-fort keep-fort)
+  "[Cyc] Move what is said of KILL-FORT to KEEP-FORT and kill KILL-FORT."
+  (cyc-merge kill-fort keep-fort))

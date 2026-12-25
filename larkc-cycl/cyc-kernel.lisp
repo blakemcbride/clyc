@@ -97,7 +97,10 @@ and permission notice:
 (defun cyc-kill (fort)
   "[Cyc] Kill FORT and all its uses from the KB.  If FORT is a microtheory, all assertions
    in that microtheory are removed."
-  (declare (type (satisfies fort-p) fort))
+  ;; [Clyc] nothing to kill (a name that FIND-CONSTANT did not find) is NIL
+  ;; on the server, not an error
+  (when (null fort) (return-from cyc-kill nil))
+  (check-type fort (satisfies fort-p))
   (let ((journal-term (ignore-errors (kb-journal-term fort))))
     (with-kb-journal-entry (result (list :kill journal-term))
       (let ((dependents (terms-depending-on fort)))
