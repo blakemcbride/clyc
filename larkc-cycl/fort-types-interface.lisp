@@ -308,8 +308,10 @@ Note Currently (2/00) we assume that microtheories must be defined as such in th
   "[Cyc] Is TERM a variable arity relation?"
   (if (fort-p term)
       (variable-arity-relation-p term)
-      (or (isa? term #$VariableArityRelation mt)
-          (missing-larkc 5414))))
+      ;; [Clyc] a second test followed, (missing-larkc 5414), reached for
+      ;; any term that is no fort and not known to be of variable arity; it
+      ;; ended the inference (skipped.sh). Such a term is taken as not one.
+      (and (isa? term #$VariableArityRelation mt) t)))
 
 (defun bounded-existential-quantifier-p (object)
   (with-all-mts

@@ -1,0 +1,6 @@
+(:CREATE "ClycFiM" "ClycFiA" "ClycFiA" "ClycFiB" (T NIL) "ClycFiC" "ClycFiD" "clycFiP" "clycFiQ")
+(:SETUP T T T T T T T T T T T T)
+(:FACTS T T T T T T NIL NIL NIL)
+(:EDIT T 2 1 T T 1 1 T T 4 2 T T)
+(:RENAME T "ClycFiB2" "ClycFiB2" NIL "ClycFiB2" (T T NIL NIL) (NIL NIL) 3 "ClycFiB")
+(:KILL T NIL 2 1 NIL T 1 NIL T T T T T T NIL)

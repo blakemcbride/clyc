@@ -108,8 +108,8 @@ it is used, otherwise a unique identifier is generated.
         ;; missing-larkc 11146 likely returns the fi-error-type, and
         ;; missing-larkc 11147 likely returns the fi-error format args
         ;; (the error-type . format-args pattern for fi error reporting)
-        (values nil (list (first (missing-larkc 11146))
-                          (apply #'format nil (rest (missing-larkc 11147)))))))
+        (values nil (list (first (fi-get-error-int))
+                          (ignore-errors (apply #'format nil (rest (fi-get-error-int))))))))
     (values nil '(:unknown-error "An unknown error has occurred"))))
 
 (defun ke-find-or-create-now (name &optional external-id)
@@ -132,6 +132,12 @@ it is used, otherwise a unique identifier is generated.
 ;; (defun ke-merge-now (arg1 arg2) ...) -- no body, commented declareFunction
 ;; (defun ke-kill (fort) ...) -- no body, commented declareFunction
 
+;; [Clyc] In this file sixteen calls that read the FI error record were
+;; stripped, (missing-larkc 11138) to (missing-larkc 11153), always as the
+;; type (first ...) and the message arguments (rest ...) of one value.
+;; RECONSTRUCTED as (fi-get-error-int), the record itself. Until then a
+;; refused operation raised an error in functions whose salient property is
+;; that they never do (steps-test.sh fifam).
 (defun ke-kill-now (fort)
   "[Cyc] Kill FORT now and add operation to transcript.
 @return 0 boolean ;; t if success, o/w nil
@@ -143,6 +149,11 @@ it is used, otherwise a unique identifier is generated.
         (transcript-op nil)
         (error-message nil))
     (setf fort (eval fort))
+    ;; [Clyc] a term that is already dead cannot be written to the
+    ;; transcript; the server gives NIL for it
+    (unless (valid-fort? fort)
+      (return-from ke-kill-now
+        (values nil (list :fatal-error "not a valid term"))))
     (setf transcript-op (tl-encapsulate (list 'fi-kill (list 'quote fort))))
     (handler-case
         (setf result (fi-kill-int fort))
@@ -158,8 +169,8 @@ it is used, otherwise a unique identifier is generated.
       (return-from ke-kill-now
         ;; missing-larkc 11148 likely returns the fi-error-type, and
         ;; missing-larkc 11149 likely returns the fi-error format args
-        (values nil (list (first (missing-larkc 11148))
-                          (apply #'format nil (rest (missing-larkc 11149)))))))
+        (values nil (list (first (fi-get-error-int))
+                          (ignore-errors (apply #'format nil (rest (fi-get-error-int))))))))
     (values nil '(:unknown-error "An unknown error has occurred"))))
 
 ;; (defun ke-recreate (fort) ...) -- no body, commented declareFunction
@@ -212,8 +223,8 @@ it is used, otherwise a unique identifier is generated.
       (return-from ke-rename-now
         ;; missing-larkc 11150 likely returns the fi-error-type, and
         ;; missing-larkc 11151 likely returns the fi-error format args
-        (values nil (list (first (missing-larkc 11150))
-                          (apply #'format nil (rest (missing-larkc 11151)))))))
+        (values nil (list (first (fi-get-error-int))
+                          (ignore-errors (apply #'format nil (rest (fi-get-error-int))))))))
     (values nil '(:unknown-error "An unknown error has occurred"))))
 
 ;; commented declareFunction, but body present in Java -- ported for reference
@@ -319,8 +330,8 @@ FORMULA is assumed to be WFF.
       (return-from ke-assert-now-int
         ;; missing-larkc 11152 likely returns the fi-error-type, and
         ;; missing-larkc 11153 likely returns the fi-error format args
-        (values nil (list (first (missing-larkc 11152))
-                          (apply #'format nil (rest (missing-larkc 11153)))))))
+        (values nil (list (first (fi-get-error-int))
+                          (ignore-errors (apply #'format nil (rest (fi-get-error-int))))))))
     (values nil '(:unknown-error "An unknown error has occurred"))))
 
 ;; (defun ke-assert-with-implicature (formula mt &optional strength direction) ...) -- no body, commented declareFunction
