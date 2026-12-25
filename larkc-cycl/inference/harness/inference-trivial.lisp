@@ -121,7 +121,7 @@ and permission notice:
                             (setf error-message
                                   (catch :inference-error
                                     (handler-bind ((error (lambda (c)
-                                                           (declare (ignore c))
+                                                           (clyc-note-swallowed-inference-error c)
                                                            (inference-error-handler))))
                                       (let ((abort-max-time max-time)
                                             (timed-out nil))

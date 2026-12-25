@@ -1292,7 +1292,12 @@ and permission notice:
                      flags (encode-uninterestingness-cache-status :recompute))))
     (set-tactic-strategic-flags tactic strategy new-flags)))
 
-;; (defun set-tactic-set-aside (tactic strategy) ...) -- active declareFunction, no body
+;; [Clyc] Stripped in LarKC; written after set-tactic-not-set-aside below.
+(defun set-tactic-set-aside (tactic strategy)
+  (let* ((flags (tactic-strategic-flags tactic strategy))
+         (new-flags (set-uninterestingness-cache-set-aside-code
+                     flags (encode-uninterestingness-cache-status t))))
+    (set-tactic-strategic-flags tactic strategy new-flags)))
 
 (defun set-tactic-not-set-aside (tactic strategy)
   (let* ((flags (tactic-strategic-flags tactic strategy))

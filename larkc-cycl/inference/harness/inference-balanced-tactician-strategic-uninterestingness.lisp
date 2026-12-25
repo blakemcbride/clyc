@@ -129,6 +129,18 @@ When non-nil, the set-aside policy for split tactics is weakened to be more cons
 
 ;;;; Functions
 
+(defun clyc-preferred-backchain-required-join-ordered-tactic (problem)
+  "[Clyc] NEW. The join-ordered tactic of PROBLEM whose focal problem is
+#$backchainRequired, the oldest when there are several; NIL when none."
+  (let ((best nil))
+    (dolist (candidate (problem-tactics problem))
+      (when (and (join-ordered-tactic-p candidate)
+                 (let ((lookahead (ignore-errors (logical-tactic-lookahead-problem candidate))))
+                   (and lookahead (problem-backchain-required? lookahead)))
+                 (or (null best) (< (tactic-suid candidate) (tactic-suid best))))
+        (setf best candidate)))
+    best))
+
 (defun balanced-strategy-last-uninterestingness-explanation ()
   (or *balanced-strategy-uninterestingness-explanation*
       *the-unknown-balanced-strategy-uninterestingness-explanation*))
@@ -397,9 +409,17 @@ The comments before each clause in the pcond indicate the conditions when the ca
      t)
     ((and (join-ordered-tactic-p tactic)
           (problem-backchain-required? (tactic-problem tactic))
-          (not (eq tactic
-                   ;; Likely calls balanced-strategy-preferred-backchain-required-join-ordered-tactic
-                   (missing-larkc 35628))))
+          ;; [Clyc] was (not (eq tactic (missing-larkc 35628))), the declared
+          ;; and bodiless
+          ;; balanced-strategy-preferred-backchain-required-join-ordered-tactic.
+          ;; RECONSTRUCTED: of the join orders of a conjunction that has a
+          ;; #$backchainRequired literal, the one that takes that literal
+          ;; first is kept and the others are thrown away. When no order
+          ;; starts with such a literal none is thrown away. The stripped
+          ;; call ended the inference (swallowed.sh crsscen).
+          (let ((preferred (clyc-preferred-backchain-required-join-ordered-tactic
+                            (tactic-problem tactic))))
+            (and preferred (not (eq tactic preferred)))))
      (when *balanced-strategy-gathering-uninterestingness-explanations?*
        ;; Likely notes :tactic-thrown-away-because-sibling-backchain-required explanation
        (missing-larkc 35606))

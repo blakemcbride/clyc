@@ -315,8 +315,11 @@ might be set aside wrt removal.  If T, the analysis will not be redone.
                     (when *strategy-gathering-uninterestingness-explanations?*
                       ;; Likely records uninterestingness explanation for tactic set-aside
                       (missing-larkc 35525))
-                    ;; Likely calls set-tactic-set-aside
-                    (missing-larkc 36465))
+                    ;; [Clyc] was (missing-larkc 36465), the setter that
+                    ;; pairs with set-tactic-not-set-aside below; it ended
+                    ;; the inference with an error (tools/tests/swallowed.sh
+                    ;; funscen).
+                    (set-tactic-set-aside tactic strategy))
                   (set-tactic-not-set-aside tactic strategy))
               set-aside?)))))
 

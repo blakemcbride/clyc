@@ -114,7 +114,13 @@ SUPPORT, or #$Thing if the arg-type code yields no type constraints."
     (dolist (literal (append (neg-lits support-cnf) (pos-lits support-cnf)))
       (let ((pred (and (consp literal) (first literal))))
         (when (fort-p pred)
-          (loop for arg in (rest literal)
+          ;; [Clyc] a literal may end in a sequence variable,
+          ;; (route s5 . ?ARGS): only its proper arguments are looked at
+          ;; (the loop took the tail for a list and ended the inference,
+          ;; swallowed.sh seqscen)
+          (loop for rest = (rest literal) then (cdr rest)
+                while (consp rest)
+                for arg = (car rest)
                 for argnum from 1
                 when (equal arg variable)
                   do (dolist (col (ignore-errors (argn-isa pred argnum)))

@@ -80,6 +80,18 @@ and permission notice:
 ;; Verified against expansion in inference_run (inference_strategist.java):
 ;; If debug: body directly. Else: bind error-handler, catch :inference-error.
 ;; When error-message non-nil, set suspend-status via new-inference-error-suspend-status.
+;; [Clyc] NEW: a count of the errors an inference swallowed, by message, so
+;; that a test run can show them (tools/tests/swallowed.sh). An error inside
+;; an inference ends it with the halt reason :uninitialized and is not shown
+;; unless *inference-debug?* is on.
+(defglobal *clyc-swallowed-inference-errors* (make-hash-table :test #'equal))
+
+(defun clyc-note-swallowed-inference-error (condition)
+  (let* ((text (remove #\Newline (or (ignore-errors (princ-to-string condition)) "?")))
+         (key (subseq text 0 (min 160 (length text)))))
+    (incf (gethash key *clyc-swallowed-inference-errors* 0)))
+  nil)
+
 (defmacro with-inference-error-handling (suspend-status-var &body body)
   (with-temp-vars (error-message)
     `(let ((,error-message nil))
@@ -87,7 +99,7 @@ and permission notice:
            (progn ,@body)
            (catch-inference-error ,error-message
              (handler-bind ((error (lambda (c)
-                                     (declare (ignore c))
+                                     (clyc-note-swallowed-inference-error c)
                                      (inference-error-handler))))
                ,@body)))
        (when ,error-message

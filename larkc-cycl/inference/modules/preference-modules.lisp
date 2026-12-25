@@ -145,9 +145,11 @@ and permission notice:
                     (member-eq? (preference-module-name candidate-module) supplanted-module-names))
           (when (preference-module-exclusive? candidate-module)
             (let ((supplants-spec
-                    ;; Likely returns the supplants spec for the module, determining
-                    ;; which other modules this exclusive module replaces.
-                    (missing-larkc 32940)))
+                    ;; [Clyc] was (missing-larkc 32940). RECONSTRUCTED: the
+                    ;; :supplants property, kept in the table that
+                    ;; note-preference-module-supplants fills. It ended the
+                    ;; inference with an error (swallowed.sh crsscen).
+                    (gethash candidate-module *preference-module-supplants*)))
               (if (eq :all supplants-spec)
                   (progn
                     (setf supplanted-module-names :all)

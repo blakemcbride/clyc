@@ -230,7 +230,15 @@ and permission notice:
 ;; (defun removal-not-elementof-check-expand (asent &optional sense) ...) -- active declareFunction, no body
 ;; (defun removal-elementof-collection-check-expand (asent &optional sense) ...) -- active declareFunction, no body
 ;; (defun removal-elementof-collection-defn-check-expand (asent &optional sense) ...) -- active declareFunction, no body
-;; (defun removal-elementof-set-check-iterator (asent) ...) -- active declareFunction, no body
+;; [Clyc] NEW; both iterators were declared without a body, so the modules
+;; for a set that is a term of its own (not a collection, not a #$TheSet)
+;; were skipped (swallowed.sh seqscen). They give the stored #$elementOf
+;; facts in view that match.
+(defun removal-elementof-set-check-iterator (asent)
+  (new-list-iterator (asserted-gafs-matching asent)))
+
+(defun removal-elementof-set-unify-iterator (asent)
+  (new-list-iterator (asserted-gafs-matching asent)))
 ;; (defun removal-not-elementof-collection-check-cost (asent &optional sense) ...) -- active declareFunction, no body
 ;; (defun removal-not-elementof-collection-check-expand (asent &optional sense) ...) -- active declareFunction, no body
 ;; (defun removal-not-elementof-collection-defn-check-expand (asent &optional sense) ...) -- active declareFunction, no body
@@ -264,7 +272,6 @@ and permission notice:
 ;; (defun removal-elementof-collection-unify-completeness (asent) ...) -- active declareFunction, no body
 ;; (defun removal-elementof-collection-unify-iterator (asent) ...) -- active declareFunction, no body
 ;; (defun removal-elementof-set-unify-cost (asent &optional sense) ...) -- active declareFunction, no body
-;; (defun removal-elementof-set-unify-iterator (asent) ...) -- active declareFunction, no body
 ;; (defun removal-elementof-thesetof-unify-cost (asent &optional sense) ...) -- active declareFunction, no body
 ;; (defun removal-elementof-thesetof-unify-cost-smart (asent v-bindings) ...) -- active declareFunction, no body
 ;; (defun removal-elementof-thesetof-unify-expand (asent &optional sense) ...) -- active declareFunction, no body
