@@ -172,6 +172,6 @@
 
 ## Where the work stood on 2026-12-24 (evening)
 
-- Last full regression: `tools/tests/gen/all46.out`, at commit `db59c18` (`An implication is supposed only with :conditional-sentence? ...; hypscen`): the same as `all45.out` plus `aggscen`, `colscen`, `hypscen`, except `notexists` 20 of 24 for 22, put right in the next commit (a `#$forAll` again holds when the KB denies what is supposed; checked with `notexists`, `forall`, `hypscen`, `synscen`). `all-last-clean.out` is still `all45.out`.
+- Last clean regression: `tools/tests/gen/all47.out` (copy: `all-last-clean.out`), at commit `49ce8a3` (`A forAll asks its consequent without rules ...`): the same as `all45.out` plus `aggscen`, `colscen`, `hypscen` (39 of 47), `eqscen`, `typscen`, `funscen`.
 - Scenario areas tried so far are listed in `planner.md` and `modules.md`; pick a new one for the next scenario.
 - Open, recorded and not chased: the recursive-rule depth table (`planner.md`), the unsteady join through collection-level facts (`zooscen`), a bounded existential in an antecedent (`synscen`), `(route . ?ARGS)` after a kill (`seqscen`).
