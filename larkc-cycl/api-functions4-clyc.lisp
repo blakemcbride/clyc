@@ -1249,6 +1249,70 @@ its ordinary phrase."
                       (clyc-pretty-atom-string object nil))))
           objects))
 
+(defun el-expand-all (relation mt)
+  "[Cyc] RELATION with every use of a relation that has an #$expansion replaced
+by it, at any depth: (#$lessThan 1 2) becomes (#$greaterThan 2 1). Nothing is
+evaluated."
+  (declare (ignorable mt))
+  (labels ((expand (x depth)
+             (cond ((not (consp x)) x)
+                   ((> depth 20) x)
+                   ;; any relation with an #$expansion, #$implies and
+                   ;; #$disjointWith too, not only the #$ELRelation ones
+                   (t (let ((expansion (and (el-formula-p x)
+                                            (el-relation-expansion (formula-arg0 x)))))
+                        (if expansion
+                            (expand (el-expand-relation-expression x expansion) (1+ depth))
+                            (let ((result nil) (rest x))
+                              (loop while (consp rest)
+                                    do (push (expand (pop rest) depth) result))
+                              (nreconc result rest))))))))
+    (expand relation 0)))
+
+(defun opencyc-explanation-of-why-not-wff (sentence &optional (mt *mt*))
+  "[Cyc] A string that says why SENTENCE is not well formed in MT, or NIL."
+  (let ((explanation (explanation-of-why-not-wff-int sentence mt :nl nil :default nil)))
+    (and (stringp explanation) (plusp (length explanation)) explanation)))
+
+(defun pph-optimized-names-for-variables (sentence)
+  "[Cyc] A list with one entry for each variable of SENTENCE, the variable
+first. The 4.0 server gives no name after it, and neither does this."
+  (let ((variables nil))
+    (labels ((walk (x)
+               (cond ((el-var? x) (pushnew x variables))
+                     ((consp x) (walk (car x)) (walk (cdr x))))))
+      (walk sentence))
+    (mapcar #'list (nreverse variables))))
+
+(defun generate-disambiguation-phrases-and-types (objects)
+  "[Cyc] For each of OBJECTS a list of the object, a phrase for it, the kind of
+thing it is and a phrase for the kind, the last after a dot."
+  (mapcar (lambda (object)
+            (let ((type (cond ((numberp object) #$Number-General)
+                              ((stringp object) #$CharacterString)
+                              ((not (fort-p object)) nil)
+                              ((ignore-errors (predicate? object)) #$Predicate)
+                              ((ignore-errors (mt? object)) #$Microtheory)
+                              ((ignore-errors (collection? object)) #$Collection))))
+              (list* object
+                     (cdr (first (generate-disambiguation-phrases (list object))))
+                     type
+                     (cond ((null type) "NIL")
+                           ((eq type #$Collection) "type of thing")
+                           ((eq type #$Microtheory) "context")
+                           ((eq type #$CharacterString) "character sequence")
+                           (t (or (ignore-errors (generate-phrase type)) "NIL"))))))
+          objects))
+
+(defun image-requires-authentication? ()
+  "[Cyc] Whether a cyclist must give a password. Never, here."
+  nil)
+
+(defun the-cyclist-is-guest? ()
+  "[Cyc] Whether no cyclist, or #$Guest, is the current one."
+  (let ((cyclist (ignore-errors (the-cyclist))))
+    (and (or (null cyclist) (eq cyclist (find-constant "Guest"))) t)))
+
 (defun url-safe-base64-bytes (string)
   "The bytes that URL-SAFE-BASE64 wrote as STRING."
   (let ((alphabet "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_")
@@ -1268,17 +1332,19 @@ its ordinary phrase."
 (defun find-cycl-object-by-compact-hl-external-id-string (string)
   "[Cyc] The object whose COMPACT-HL-EXTERNAL-ID-STRING is STRING, or NIL."
   (ignore-errors
-   (let ((object (flexi-streams:with-input-from-sequence (stream (url-safe-base64-bytes string))
-                   (cfasl-input stream))))
-     (if (and (consp object) (fort-p (first object)))
-         (or (find-nart object) object)
-         object))))
+   ;; a function term comes back as its formula, as on the server
+   (flexi-streams:with-input-from-sequence (stream (url-safe-base64-bytes string))
+     (cfasl-input stream))))
 
 (toplevel
   (register-cyc-api-function 'all-relation-constraint-sentences '(relation &optional mt)
                              "The sentences that state RELATION's arity and argument types."
                              nil '((list listp)))
   (dolist (name '(cyclify-string get-pretty-formatted-string opencyc-explanation-of-why-not-wff-assert
-                  generate-disambiguation-phrases find-cycl-object-by-compact-hl-external-id-string))
+                  generate-disambiguation-phrases find-cycl-object-by-compact-hl-external-id-string
+                  el-expand-all opencyc-explanation-of-why-not-wff pph-optimized-names-for-variables
+                  generate-disambiguation-phrases-and-types image-requires-authentication?
+                  the-cyclist-is-guest? find-or-create-problem-store-by-name
+                  destroy-problem-store-by-name find-problem-store-by-name))
     (register-api-predefined-function name))
   (register-cyc-api-function 'pph-precision-p '(object) "Whether OBJECT is a paraphrase precision." nil '(booleanp)))

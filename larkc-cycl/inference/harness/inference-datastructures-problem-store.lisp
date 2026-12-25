@@ -1069,8 +1069,21 @@ and permission notice:
   (when name
     (let ((id (gethash name *problem-store-name-to-id-table*)))
       (when id
-        ;; Likely calls find-problem-store-by-id
-        (missing-larkc 33112)))))
+        ;; [Clyc] RECONSTRUCTED (stripped 33112)
+        (find-problem-store-by-id id)))))
+
+;; [Clyc] RECONSTRUCTED: declared with no body; the Java client's
+;; initializeNamedInferenceProblemStore and destroyInferenceProblemStoreByName
+;; call them. On the server the second call with a name gives the same store
+;; and both destroy calls give NIL.
+(defun find-or-create-problem-store-by-name (name &optional properties)
+  (or (find-problem-store-by-name name)
+      (new-problem-store (putf (copy-list properties) :problem-store-name name))))
+
+(defun destroy-problem-store-by-name (name)
+  (let ((store (find-problem-store-by-name name)))
+    (when store (destroy-problem-store store))
+    nil))
 
 ;; (defun find-or-create-problem-store-by-name (name &optional properties) ...) -- active declareFunction, no body
 ;; (defun destroy-problem-store-by-name (name) ...) -- active declareFunction, no body
