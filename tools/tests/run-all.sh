@@ -31,4 +31,5 @@ if want misc; then
   printf '%-10s %s\n' paraphrase "$("$T/../run-forms.sh" "$T/paraphrase-clyc.lisp" 300 300 | grep '^SAME')"
   printf '%-10s %s\n' macros "$("$T/../run-forms.sh" "$T/macros-clyc.lisp" 300 300 | grep '^SAME')"
   printf '%-10s %s of 28 checks ok\n' browser "$("$T/browser-test.sh" | grep -c '^ok')"
+  printf '%-10s %s\n' javaquery "$("$T/java-query-test.sh" | tail -1)"
 fi

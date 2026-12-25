@@ -76,7 +76,12 @@ and permission notice:
 ;; (defun cyc-hpkb-feature () ...) -- active declareFunction, no body
 ;; (defun cyc-qa-feature () ...) -- active declareFunction, no body
 ;; (defun cyc-kbi-feature () ...) -- active declareFunction, no body
-(defun cyc-opencyc-feature () nil)
+;; [Clyc] was NIL, as in the LarKC image. Clyc runs the OpenCyc KB and answers
+;; for the OpenCyc server, and the OpenCyc Java client asks this first: with
+;; NIL it wants the inference parameters described by
+;; get-inference-parameter-information and refuses every query property
+;; ("No parameter found by name :MAX-NUMBER"); with T it uses its own list.
+(defun cyc-opencyc-feature () t)
 ;; (defun cyc-researchcyc-feature () ...) -- active declareFunction, no body
 ;; (defun cyc-sksi-feature () ...) -- active declareFunction, no body
 

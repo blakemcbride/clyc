@@ -209,8 +209,33 @@ The indicators are the heuristics, e.g. :occams-razor, and the values are intege
 
 (deflexical *strategic-heuristic-backtracking-table-default* -100)
 
-;; (defun strategic-heuristic-backtracking (strategy content-tactic) ...) -- active declareFunction, no body
-;; (defun executed-connected-conjunction-tactics-that-matter-count (problem strategy) ...) -- active declareFunction, no body
+;; [Clyc] Both functions were declared and had no body, so the heuristic
+;; :backtracking-considered-harmful scored zero. RECONSTRUCTED from its
+;; comment below ("If we've already executed some non-trivial connected
+;; conjunction tactics on this problem, then disprefer executing any more
+;; connected conjunction tactics on it. A connected conjunction tactic is
+;; deemed trivial if it's expected to generate 4 or fewer subproblems"), the
+;; table above and the name of the counting function. The threshold of four
+;; subproblems is a productivity of 400.
+(defun executed-connected-conjunction-tactics-that-matter-count (problem strategy)
+  (let ((count 0)
+        (threshold (productivity-for-number-of-children 4)))
+    (dolist (tactic (problem-tactics problem))
+      (when (and (connected-conjunction-tactic-p tactic)
+                 (tactic-executed? tactic)
+                 (let ((productivity (ignore-errors (tactic-strategic-productivity tactic strategy))))
+                   (and productivity (productivity-> productivity threshold))))
+        (incf count)))
+    count))
+
+(defun strategic-heuristic-backtracking (strategy content-tactic)
+  (if (and *backtracking-considered-harmful?*
+           (connected-conjunction-tactic-p content-tactic))
+      (numeric-table-lookup (executed-connected-conjunction-tactics-that-matter-count
+                             (tactic-problem content-tactic) strategy)
+                            *strategic-heuristic-backtracking-table*
+                            *strategic-heuristic-backtracking-table-default*)
+      0))
 
 (defvar *early-removal-productivity-threshold* 400)
 

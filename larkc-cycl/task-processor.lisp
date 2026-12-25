@@ -850,3 +850,96 @@ request originated."
   ;; dispatch-console-task-processor-response is a no-body stub, register symbol
   (setf (gethash :console *task-processor-response-dispatch-fn-dict*)
         'dispatch-console-task-processor-response))
+
+;;;; [Clyc] NEW: partial results, and the two functions through which the
+;;;; OpenCyc Java client asks its queries (CycAccess.executeQuery,
+;;;; DefaultInferenceWorker). The server has open-cyc-start-continuable-query
+;;;; and open-cyc-continue-query; LarKC has neither, and
+;;;; post-task-info-processor-partial-results was declared without a body.
+;;;; What the client expects was read from its own source and checked against
+;;;; the server (tools/tests/java-query-test.sh): while the request runs, the
+;;;; responses (:inference-start STORE-ID INFERENCE-ID),
+;;;; (:inference-answer ANSWERS) and (:inference-status STATUS SUSPEND-REASON)
+;;;; with the finished flag NIL, then NIL with the flag T. ANSWERS are binding
+;;;; lists, ((?X . value) ...), and NIL for a closed question that is true.
+
+(defun post-task-info-processor-partial-results (task-info)
+  (dispatch-task-processor-response task-info nil)
+  nil)
+
+(defun clyc-post-partial-result (result)
+  "Send RESULT to the client of the request being worked on as a partial
+result. Outside a task processor it is returned in a list instead."
+  (let ((task-info *current-task-processor-info*))
+    (cond (task-info
+           (setf (ti-response task-info) result)
+           (post-task-info-processor-partial-results task-info)
+           (setf (ti-response task-info) nil)
+           nil)
+          (t (list result)))))
+
+(defun clyc-open-cyc-post-run (inference answers halt-reason started?)
+  (append
+   (when started?
+     (clyc-post-partial-result
+      (list :inference-start
+            (problem-store-suid (inference-problem-store inference))
+            (inference-suid inference))))
+   (when answers
+     (clyc-post-partial-result (list :inference-answer answers)))
+   (clyc-post-partial-result (list :inference-status :suspended halt-reason))))
+
+(defun open-cyc-start-continuable-query (sentence mt &optional properties nl-generation-properties
+                                                    inference-answer-process-function
+                                                    (incremental-results? t)
+                                                    (optimize-query-sentence-variables? t))
+  (declare (ignore nl-generation-properties incremental-results?
+                   optimize-query-sentence-variables?))
+  (let ((properties (copy-list properties)))
+    (setf (getf properties :continuable?) t)
+    (multiple-value-bind (answers halt-reason inference)
+        (new-cyc-query sentence mt properties)
+      (when (and inference-answer-process-function
+                 (fboundp inference-answer-process-function))
+        (setf answers (funcall inference-answer-process-function answers)))
+      (if (inference-p inference)
+          (clyc-open-cyc-post-run inference answers halt-reason t)
+          ;; no inference was made (an ill-formed question): the status alone
+          (clyc-post-partial-result (list :inference-status :suspended halt-reason))))))
+
+(defun open-cyc-continue-query (problem-store-id inference-id properties
+                                &optional nl-generation-properties
+                                  inference-answer-process-function
+                                  (incremental-results? t))
+  (declare (ignore nl-generation-properties incremental-results?))
+  (let ((inference (find-inference-by-ids problem-store-id inference-id)))
+    (when (inference-p inference)
+      (let ((properties (copy-list properties)))
+        (setf (getf properties :continuable?) t)
+        (multiple-value-bind (answers halt-reason)
+            (continue-inference inference properties)
+          (when (and inference-answer-process-function
+                     (fboundp inference-answer-process-function))
+            (setf answers (funcall inference-answer-process-function answers)))
+          (clyc-open-cyc-post-run inference answers halt-reason nil))))))
+
+(defun open-cyc-release-inference-resources-for-client ()
+  "Nothing is kept for a client beyond the problem stores it can destroy."
+  nil)
+
+(toplevel
+  (register-cyc-api-function 'open-cyc-start-continuable-query
+                             '(sentence mt &optional properties nl-generation-properties
+                               inference-answer-process-function incremental-results?
+                               optimize-query-sentence-variables?)
+                             "Ask SENTENCE in MT as a continuable query; the inference, its answers and its status go to the client as partial results."
+                             nil '(listp))
+  (register-cyc-api-function 'open-cyc-continue-query
+                             '(problem-store-id inference-id properties
+                               &optional nl-generation-properties
+                               inference-answer-process-function incremental-results?)
+                             "Run the inference with these ids further; the new answers and the status go to the client as partial results."
+                             nil '(listp))
+  (register-cyc-api-function 'open-cyc-release-inference-resources-for-client '()
+                             "Release what the server keeps for the client's inferences."
+                             nil '(null)))

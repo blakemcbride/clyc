@@ -358,14 +358,31 @@ and permission notice:
 
 
 (defmethod cfasl-output-object ((object float) stream)
-  ;; TODO - shouldn't be hard to implement
-  (missing-larkc 30985))
+  ;; [Clyc] was (missing-larkc 30985). RECONSTRUCTED as the inverse of
+  ;; cfasl-input-float-body: the opcode for the sign, then the significand
+  ;; and the power of two as integers.
+  (multiple-value-bind (significand exponent sign) (integer-decode-float object)
+    (cfasl-raw-write-byte (if (minusp sign) *cfasl-opcode-n-float* *cfasl-opcode-p-float*) stream)
+    (cfasl-output significand stream)
+    (cfasl-output exponent stream))
+  object)
 
 (defmethod cfasl-output-object ((object symbol) stream)
   (cond
     ((null object) (cfasl-output-nil stream))
-    ((cfasl-common-symbol-p object) (missing-larkc 30983))
-    ((keywordp object) (missing-larkc 30988))
+    ;; [Clyc] the next two were (missing-larkc 30983) and (missing-larkc
+    ;; 30988), so no result with a keyword or a float in it could be sent to
+    ;; an API client. RECONSTRUCTED as the inverses of
+    ;; cfasl-input-common-symbol (the opcode, then the symbol's index) and
+    ;; cfasl-input-keyword (the opcode, then the name as a string).
+    ((cfasl-common-symbol-p object)
+     (cfasl-raw-write-byte *cfasl-opcode-common-symbol* stream)
+     (cfasl-output (cfasl-common-symbol-p object) stream)
+     object)
+    ((keywordp object)
+     (cfasl-raw-write-byte *cfasl-opcode-keyword* stream)
+     (cfasl-output-string (symbol-name object) stream)
+     object)
     (t (cfasl-output-other-symbol object stream))))
 
 (declare-cfasl-opcode *cfasl-opcode-keyword* 10 'cfasl-input-keyword)

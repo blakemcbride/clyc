@@ -26,3 +26,5 @@ Code that is new or rewritten more simply than the original, not ported (all mar
 Reconstructions that are guesses, marked RECONSTRUCTED or ASSUMPTION in the source: the CFASL layout of `hl-start`/`hl-end`, `el-relation-expression?`, `determine-resource-limit`, and the `subLIdentifier` mapping functions.
 
 `cfasl-sexpr.lisp` is not in the `.asd`. Load it by hand after the system, then call `(cfasl-kb-to-sexpr "/kb/dir/" "out.lisp")` to turn a CFASL KB directory into `ke-assert` forms. `bootstrap-tiny.lisp` (8899 assertions) is that output for cyc-tiny. Nothing loads it automatically.
+
+- The OpenCyc Java client's query worker works against Clyc since 2026-12-25 (`executeQuery`, inference workers with partial results); see `tests.md`, `java-query-test.sh`. `inference-interrupt` and `inference-abort` exist; nothing interrupts a running query from another request, because requests are evaluated one at a time.

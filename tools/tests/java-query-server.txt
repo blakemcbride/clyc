@@ -1,0 +1,8 @@
+Q1 5 [((?X . PlanetJupiter)), ((?X . PlanetNeptune)), ((?X . PlanetSaturn)), ((?X . PlanetTauBooB)), ((?X . PlanetUranus))] :SUSPENDED Exhausted
+Q2 1 [NIL] :SUSPENDED Exhausted
+Q3 0 [] :SUSPENDED Exhausted
+Q4 2 [((?X . PlanetEarth)), ((?X . PlanetTauBooB))] :SUSPENDED Max results reached
+Q5 15 [((?X . PlanetJupiter) (?C . GasGiant)), ((?X . PlanetJupiter) (?C . Planet)), ((?X . PlanetJupiter) (?C LargeFn Planet)), ((?X . PlanetNeptune) (?C . GasGiant)), ((?X . PlanetNeptune) (?C . Planet)), ((?X . PlanetNeptune) (?C LargeFn Planet)), ((?X . PlanetSaturn) (?C . GasGiant)), ((?X . PlanetSaturn) (?C . Planet)), ((?X . PlanetSaturn) (?C LargeFn Planet)), ((?X . PlanetTauBooB) (?C . GasGiant)), ((?X . PlanetTauBooB) (?C . Planet)), ((?X . PlanetTauBooB) (?C LargeFn Planet)), ((?X . PlanetUranus) (?C . GasGiant)), ((?X . PlanetUranus) (?C . Planet)), ((?X . PlanetUranus) (?C LargeFn Planet))] :SUSPENDED Exhausted
+Q6 [PlanetJupiter, PlanetNeptune, PlanetSaturn, PlanetTauBooB, PlanetUranus]
+Q7 true
+Q8 3

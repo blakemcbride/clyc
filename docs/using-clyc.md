@@ -579,6 +579,15 @@ sends them. Strings and characters beyond 7-bit ASCII travel as UTF-8 in both
 directions, on both servers and in the browser, and the journal file is UTF-8
 whatever the locale.
 
+The client's own query method works too: `cyc.executeQuery("(#$isa ?X #$GasGiant)",
+"UniverseDataMt", null, 30000)` and `DefaultInferenceWorkerSynch`, with
+inference parameters, status and suspend reason. They ask through
+`open-cyc-start-continuable-query` and get the inference's identifiers, its
+answers and its status as partial results while the request runs;
+`open-cyc-continue-query` runs such an inference further.
+`tools/tests/java-query-test.sh` compares eight such calls with the server's
+results (8 of 8). A result may hold keywords and floating-point numbers.
+
 Requests are read in package `CLYC`. Besides Lisp, the SubL forms `clet`,
 `csetq`, `cdolist`, `pif`, `pwhen`, `cand`, `cor` and a few more are defined.
 Only the functions the client library calls at connection time and those in
