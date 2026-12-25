@@ -250,6 +250,10 @@ Note Currently (2/00) we assume that microtheories must be defined as such in th
 
 (defun partially-commutative-predicate-p (fort)
   "[Cyc] Is FORT a partially commutative predicate?"
+  ;; [Clyc] Kept as it is: a predicate declared only a
+  ;; #$PartiallyCommutativeRelation gets no lookup in other argument orders
+  ;; on the server either; an open question finds the one stored order
+  ;; (commscen).
   (isa? fort #$PartiallyCommutativePredicate *anect-mt*))
 
 (defun quantifier-p (fort)

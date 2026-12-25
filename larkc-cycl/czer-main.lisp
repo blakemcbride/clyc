@@ -770,16 +770,20 @@ Also finds the nart version of a non-atomic mt before returning it, if one exist
 
 ;; [Clyc] Stripped in LarKC. RECONSTRUCTED after
 ;; canonicalize-literal-commutative-terms: canonicalize the arguments, and sort
-;; them when the functor is commutative. Sequence variables and partially
-;; commutative functors are left alone.
+;; them when the functor is commutative. Sequence variables are left alone.
+;; A partially commutative functor has its exchangeable arguments ordered as
+;; a predicate's are: on the server (F a c b) and (F a b c) are one term
+;; when (#$commutativeInArgs F 2 3) holds (commscen).
 (defun canonicalize-nat-commutative-terms (nat)
   (if (sequence-var nat)
       nat
       (let ((functor (nat-functor nat))
             (args (mapcar #'canonicalize-term-commutative-terms (nat-args nat))))
-        (if (commutative-relation-p functor)
-            (make-el-formula functor (order-commutative-terms args))
-            (make-el-formula functor args)))))
+        (cond ((commutative-relation-p functor)
+               (make-el-formula functor (order-commutative-terms args)))
+              ((and (fort-p functor) (partially-commutative-relation-p functor))
+               (make-el-formula functor (order-partially-commutative-terms functor args)))
+              (t (make-el-formula functor args))))))
 
 (defun canonicalize-term-commutative-terms (term)
   "[Cyc] Basically just calls @xref canonicalize-relation-commutative-terms,
