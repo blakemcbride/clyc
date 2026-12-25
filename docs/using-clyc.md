@@ -601,6 +601,17 @@ calls (the less common lookups and the other create and assert helpers): 86
 are the same; in the other five the server refuses or does nothing and Clyc
 acts (`assertHLGaf`, `unassertMtContentsWithoutTranscript`).
 
+The client library's own unit tests run against Clyc as well:
+`tools/tests/java-unit-test.sh` compiles `org.opencyc.api.UnitTest` from the
+OpenCyc release (32 test methods written by Cycorp for an OpenCyc server:
+connections, leases, lookups, queries, asserts, the binary encoding of every
+kind of object, and a long test that scripts the image in SubL with `define`,
+`defmacro`, `clet`, `ccatch`, backquote and so on) and runs each method with
+a time limit. The server passes 32; Clyc passes 31. The one that fails,
+`testBinaryCycAccess3`, expects `#$Fox` among the "dependent specs" of
+`#$CanineAnimal`; the rule the server uses for `all-dependent-specs` is not
+yet understood.
+
 Requests are read in package `CLYC`. Besides Lisp, the SubL forms `clet`,
 `csetq`, `cdolist`, `pif`, `pwhen`, `cand`, `cor` and a few more are defined.
 Only the functions the client library calls at connection time and those in

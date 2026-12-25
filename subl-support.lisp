@@ -282,8 +282,9 @@ return DEFAULT instead of signalling."
 (defmacro pwhen (test &body body)
   `(when ,test ,@body))
 
+;; SubL's CAND and COR give T or NIL: (cand t #$Dog) is T on the server.
 (defmacro cand (&rest forms)
-  `(and ,@forms))
+  `(if (and ,@forms) t nil))
 
 (defmacro ret (form)
   "SubL's return statement. Only valid as the last form of a function body."
@@ -725,7 +726,7 @@ Same condition-variable wakeup mechanism as process-wait."
 (defmacro clet (bindings &body body) `(let* ,bindings ,@body))
 (defmacro csetq (&rest pairs) `(setq ,@pairs))
 (defmacro cmultiple-value-bind (vars form &body body) `(multiple-value-bind ,vars ,form ,@body))
-(defmacro cor (&rest forms) `(or ,@forms))
+(defmacro cor (&rest forms) `(if (or ,@forms) t nil))
 (defmacro cnot (form) `(not ,form))
 (defmacro cdotimes ((var count &optional result) &body body) `(dotimes (,var ,count ,result) ,@body))
 (defmacro punless (test &body body) `(unless ,test ,@body))
@@ -733,7 +734,10 @@ Same condition-variable wakeup mechanism as process-wait."
 (defmacro cinc (place &optional (delta 1)) `(incf ,place ,delta))
 (defmacro cdec (place &optional (delta 1)) `(decf ,place ,delta))
 (defmacro cpush (item place) `(push ,item ,place))
-(defmacro cpop (place) `(pop ,place))
+;; SubL's CPOP gives the list that is left, not the item taken off: on the
+;; server (clet (a b) (csetq a '(1 2 3)) (csetq b (cpop a)) (list a b)) is
+;; ((2 3) (2 3)) (the Java client's unit test).
+(defmacro cpop (place) `(setf ,place (cdr ,place)))
 
 ;; [Clyc] SubL's IGNORE is a function that takes any arguments and returns NIL.
 ;; In CL the symbol names a declaration only, so the port's 'IGNORE handlers
@@ -741,6 +745,34 @@ Same condition-variable wakeup mechanism as process-wait."
 (defun subl-ignore (&rest args)
   (declare (ignore args))
   nil)
+
+;; [Clyc] NEW: more of SubL's own operators, for forms that API clients send
+;; (the OpenCyc Java client's unit tests script the image with them).
+;; (ccatch TAG VAR FORM...) runs the forms; a value thrown to TAG is stored in
+;; VAR.
+(defmacro ccatch (tag var &body body)
+  (let ((finished (gensym "FINISHED")) (value (gensym "VALUE")))
+    `(let* ((,finished nil)
+            (,value (catch ,tag ,@body (setq ,finished t) nil)))
+       (unless ,finished (setq ,var ,value))
+       nil)))
+(defmacro cunwind-protect (protected &body cleanup) `(unwind-protect ,protected ,@cleanup))
+(defmacro cdo (vars end &body body) `(do ,vars ,end ,@body))
+(defmacro csetf (&rest pairs) `(setf ,@pairs))
+(defmacro pcase (key &body clauses) `(case ,key ,@clauses))
+(defmacro cprogv (symbols values &body body) `(progv ,symbols ,values ,@body))
+(defmacro fwhen (test &body body) `(when ,test ,@body))
+(defmacro funless (test &body body) `(unless ,test ,@body))
+
+;; IGNORE called as a function, as SubL has it: (ignore a b) in a function a
+;; client defines. The symbol is Common Lisp's, which names only a
+;; declaration; giving it a function as well changes nothing else.
+(eval-when (:load-toplevel :execute)
+  (unless (fboundp 'cl:ignore)
+    (sb-ext:unlock-package :common-lisp)
+    (unwind-protect
+         (setf (fdefinition 'cl:ignore) #'subl-ignore)
+      (sb-ext:lock-package :common-lisp))))
 
 (deftype problem-link-to-goal-p () '(satisfies problem-link-to-goal-p))
 
