@@ -24,6 +24,7 @@
 - negs 146 of 146
 - wrules 89 of 89
 - prules 74 of 78
+- modinc 35 of 37
 - setfns 43 of 44
 - timepreds 175 of 175
 - timepreds2 33 of 33

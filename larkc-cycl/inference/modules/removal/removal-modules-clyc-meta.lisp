@@ -349,13 +349,27 @@ returns and that unify with the literal."
                           (member term (rest (gaf-formula assertion)))))
                    (gather-index-in-any-mt term t))))
 
+(defun stored-gafs-on-term (term)
+  "The stored GAFs in view that have TERM as an argument, deduced ones and
+false ones (steps-test.sh metafam) too: what #$assertedPredicateArg counts on the server (answers-test.sh modinc:
+(#$decontextualizedCollection #$Predicate), which the dump gives only a
+deduction)."
+  (let ((in-view? (assertion-in-view-test))
+        (*mt* #$EverythingPSC)
+        (*relevant-mt-function* #'relevant-mt-is-everything))
+    (remove-if-not (lambda (assertion)
+                     (and (gaf-assertion? assertion)
+                          (funcall in-view? assertion)
+                          (member term (rest (gaf-formula assertion)))))
+                   (gather-index-in-any-mt term t))))
+
 (define-tuple-removal-module :removal-asserted-predicate-arg #$assertedPredicateArg
   (:fort :anything :anything)
   "(#$assertedPredicateArg <term> <position> <predicate>)"
   "(#$assertedPredicateArg #$PlanetTauBooB 1 ?P)"
   (asent)
   (let ((term (formula-arg asent 1)))
-    (loop for assertion in (asserted-gafs-on-term term)
+    (loop for assertion in (stored-gafs-on-term term)
           for formula = (gaf-formula assertion)
           append (loop for arg in (rest formula)
                        for position from 1
@@ -380,7 +394,7 @@ returns and that unify with the literal."
                                     (*relevant-mt-function* #'relevant-mt-is-everything))
                                 (gather-predicate-extent-index pred))
              for formula = (gaf-formula assertion)
-             when (and (asserted-assertion? assertion)
+             when (and (gaf-assertion? assertion)
                        (funcall in-view? assertion)
                        (assertion-has-truth assertion :true)
                        (< position (length formula)))
