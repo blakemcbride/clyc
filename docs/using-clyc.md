@@ -612,6 +612,16 @@ a time limit. The server passes 32; Clyc passes 31. The one that fails,
 `#$CanineAnimal`; the rule the server uses for `all-dependent-specs` is not
 yet understood.
 
+`tools/tests/java-unit2-test.sh` runs five more of the library's test classes
+(the object classes, the CycL parser, `NLFormat` and `CycLFormat`) with
+JUnit. They connect to base port 3600 only, so the script starts Clyc there
+and will not run while something else has port 3614. Clyc passes 57 of 58,
+as the server does (the one failure is inside the client). These use
+`cyclify-string`, `get-pretty-formatted-string`,
+`opencyc-explanation-of-why-not-wff-assert` (the server's wording for
+argument-type and arity violations), `generate-disambiguation-phrases` and
+`find-cycl-object-by-compact-hl-external-id-string`.
+
 Requests are read in package `CLYC`. Besides Lisp, the SubL forms `clet`,
 `csetq`, `cdolist`, `pif`, `pwhen`, `cand`, `cor` and a few more are defined.
 Only the functions the client library calls at connection time and those in

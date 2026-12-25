@@ -756,8 +756,12 @@ request originated."
                                                (remove #\Newline (princ-to-string e))))
                                  (flexi-streams:with-output-to-sequence (buffer)
                                    (send-cfasl-result buffer task-processor-response nil))))))
-                (write-sequence encoded socket)
-                (force-output socket))))
+                ;; [Clyc] The client may have gone away; a failed write
+                ;; drops the response instead of ending the image.
+                (handler-case
+                    (progn (write-sequence encoded socket)
+                           (force-output socket))
+                  (error () nil)))))
           (when (> (get-task-processor-verbosity) 0)
             (push-tpool-background-msg
              (format nil "Dropping api response ~S, socket ~S~% identified by ~A is not available~%"

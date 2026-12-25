@@ -108,8 +108,11 @@
   "Read one form from STRING, or NIL if it cannot be read. Read-time
 evaluation is off."
   (declare (ignore eof-error-p))
+  ;; The second value is where reading stopped, as the server gives it (the
+  ;; Java client's CycLFormat reads it), or :error.
   (let ((*read-eval* nil))
-    (values (ignore-errors (read-from-string string nil eof-value :start start :end end)))))
+    (handler-case (read-from-string string nil eof-value :start start :end end)
+      (error () (values nil :error)))))
 
 (defun string-substitute (new old string &optional (test #'char=))
   "STRING with each occurrence of the string OLD replaced by NEW."
@@ -1167,8 +1170,115 @@ is not a relation."
   (declare (ignore message))
   `(dotimes (,var ,count) ,@body))
 
+;;; [Clyc] NEW: what the OpenCyc Java client's CycLFormat, NLFormat,
+;;; CycFormulaSentence and DefaultCycObject classes call. Behaviour taken from
+;;; the 4.0 server's answers (notes/tests.md, java-unit2-test.sh).
+
+(defun cyclify-string (string)
+  "[Cyc] STRING with #$ put before each word that names a constant. Words
+inside a quoted string, variables, keywords and words that already have #$
+are left as they are."
+  (with-output-to-string (out)
+    (let ((n (length string)) (i 0))
+      (loop while (< i n)
+            do (let ((char (char string i)))
+                 (cond ((char= char #\")
+                        ;; a quoted string is copied whole
+                        (let ((end (loop for j from (1+ i) below n
+                                         do (cond ((char= (char string j) #\\) (incf j))
+                                                  ((char= (char string j) #\") (return (1+ j))))
+                                         finally (return n))))
+                          (write-string string out :start i :end (min end n))
+                          (setf i (min end n))))
+                       ((or (valid-constant-name-char-p char) (find char "#$?:"))
+                        (let* ((end (or (position-if-not (lambda (c) (or (valid-constant-name-char-p c)
+                                                                         (find c "#$?:")))
+                                                         string :start i)
+                                        n))
+                               (word (subseq string i end)))
+                          (when (and (not (find (char word 0) "#$?:"))
+                                     (every #'valid-constant-name-char-p word)
+                                     (find-constant word))
+                            (write-string "#$" out))
+                          (write-string word out)
+                          (setf i end)))
+                       (t (write-char char out) (incf i))))))))
+
+(defun clyc-pretty-atom-string (object show-hash-dollar?)
+  (let ((string (let ((*print-pretty* nil)) (prin1-to-string object))))
+    (if (or show-hash-dollar? (stringp object))
+        string
+        (string-substitute "" "#$" string))))
+
+(defun clyc-pretty-format (object show-hash-dollar? newlines? depth out)
+  (when (nart-p object) (setf object (nart-el-formula object)))
+  (if (and (consp object) (listp (cdr object)) (null (cdr (last object))))
+      (progn
+        (write-char #\( out)
+        (clyc-pretty-format (first object) show-hash-dollar? newlines? (1+ depth) out)
+        (dolist (element (rest object))
+          (when (nart-p element) (setf element (nart-el-formula element)))
+          (if (and newlines? (consp element))
+              (format out " ~%~v@{ ~}" (* 2 (1+ depth)) nil)
+              (write-char #\Space out))
+          (clyc-pretty-format element show-hash-dollar? newlines? (1+ depth) out))
+        (write-char #\) out))
+      (write-string (clyc-pretty-atom-string object show-hash-dollar?) out)))
+
+(defun get-pretty-formatted-string (object &optional (show-hash-dollar? t) newlines?)
+  "[Cyc] OBJECT printed as CycL: with or without #$ before constants, and,
+with NEWLINES?, each nested list on a line of its own, two spaces deeper."
+  (with-output-to-string (out)
+    (clyc-pretty-format object show-hash-dollar? newlines? 0 out)))
+
+(defun opencyc-explanation-of-why-not-wff-assert (sentence &optional (mt *mt*))
+  "[Cyc] A string that says why SENTENCE may not be asserted in MT, or NIL
+when it may."
+  (let ((explanation (explanation-of-why-not-wff-assert sentence mt)))
+    (and (stringp explanation) (plusp (length explanation)) explanation)))
+
+(defun generate-disambiguation-phrases (objects &optional (force :default) nl-preds
+                                                  language-mt domain-mt mode)
+  "[Cyc] A list of (OBJECT . PHRASE), one for each of OBJECTS. On the server
+objects whose phrases would be the same get different ones; here each gets
+its ordinary phrase."
+  (mapcar (lambda (object)
+            (cons object
+                  (or (ignore-errors (generate-text-w/sentential-force object force nl-preds
+                                                                       language-mt domain-mt mode))
+                      (clyc-pretty-atom-string object nil))))
+          objects))
+
+(defun url-safe-base64-bytes (string)
+  "The bytes that URL-SAFE-BASE64 wrote as STRING."
+  (let ((alphabet "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_")
+        (bytes (make-array (floor (* 3 (length string)) 4) :element-type '(unsigned-byte 8)))
+        (accumulator 0) (bits 0) (count 0))
+    (loop for char across string
+          do (setf accumulator (logior (ash accumulator 6)
+                                       (or (position char alphabet)
+                                           (error "~s is not a compact external id" string))))
+             (incf bits 6)
+             (when (>= bits 8)
+               (decf bits 8)
+               (setf (aref bytes count) (ldb (byte 8 bits) accumulator))
+               (incf count)))
+    (subseq bytes 0 count)))
+
+(defun find-cycl-object-by-compact-hl-external-id-string (string)
+  "[Cyc] The object whose COMPACT-HL-EXTERNAL-ID-STRING is STRING, or NIL."
+  (ignore-errors
+   (let ((object (flexi-streams:with-input-from-sequence (stream (url-safe-base64-bytes string))
+                   (cfasl-input stream))))
+     (if (and (consp object) (fort-p (first object)))
+         (or (find-nart object) object)
+         object))))
+
 (toplevel
   (register-cyc-api-function 'all-relation-constraint-sentences '(relation &optional mt)
                              "The sentences that state RELATION's arity and argument types."
                              nil '((list listp)))
+  (dolist (name '(cyclify-string get-pretty-formatted-string opencyc-explanation-of-why-not-wff-assert
+                  generate-disambiguation-phrases find-cycl-object-by-compact-hl-external-id-string))
+    (register-api-predefined-function name))
   (register-cyc-api-function 'pph-precision-p '(object) "Whether OBJECT is a paraphrase precision." nil '(booleanp)))

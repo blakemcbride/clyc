@@ -690,7 +690,20 @@ and permission notice:
           (cfasl-raw-write-byte (aref byte-vector i) stream))
         guid)))
 
-  ;; TODO - cfasl-input-guid is missing?
+;; [Clyc] RECONSTRUCTED: the reader for the terse form written above (16 raw
+;; bytes), which compact external ids use.
+(defun cfasl-input-guid (stream)
+  (let ((bytes (make-array 16 :element-type '(unsigned-byte 8))))
+    (dotimes (i 16)
+      (setf (aref bytes i) (cfasl-raw-read-byte stream)))
+    (string-to-guid
+     (string-downcase
+      (format nil "~{~2,'0x~}-~{~2,'0x~}-~{~2,'0x~}-~{~2,'0x~}-~{~2,'0x~}"
+              (coerce (subseq bytes 0 4) 'list) (coerce (subseq bytes 4 6) 'list)
+              (coerce (subseq bytes 6 8) 'list) (coerce (subseq bytes 8 10) 'list)
+              (coerce (subseq bytes 10 16) 'list))))))
+
+(declare-cfasl-opcode *cfasl-opcode-guid* 43 'cfasl-input-guid)
 
 
 (declare-cfasl-opcode *cfasl-opcode-legacy-guid* 25 'cfasl-input-legacy-guid)

@@ -35,4 +35,5 @@ if want misc; then
   printf '%-10s %s\n' javaaccess "$("$T/java-access-test.sh" | tail -1)"
   printf '%-10s %s\n' javaaccess2 "$("$T/java-access2-test.sh" | tail -1)"
   printf '%-10s %s\n' javaunit "$("$T/java-unit-test.sh" clyc 60 | tail -1)"
+  printf '%-10s %s\n' javaunit2 "$("$T/java-unit2-test.sh" | tail -1)"
 fi

@@ -989,6 +989,14 @@ the type of violation, and the rest provide additional information about the vio
           (:ask (setf violations (why-not-wff-ask sentence mt)))
           (:assert (setf violations (why-not-wff-assert sentence mt)))
           (otherwise (setf violations (why-not-wff sentence mt)))))
+      ;; [Clyc] The checker also records each #$defnIff it tried and a
+      ;; :not-a-truth-function note; the server shows neither beside a real
+      ;; violation, so they are shown only when nothing else was found.
+      (let ((main (remove-if (lambda (why-not)
+                               (member (violation-type why-not)
+                                       '(:iff-defn-rejects :not-a-truth-function)))
+                             violations)))
+        (when main (setf violations main)))
       (dolist (why-not violations)
         (push (explain-wff-violation why-not io-mode) answer))
       (when (and (wff-suggestions)
@@ -1014,7 +1022,46 @@ the type of violation, and the rest provide additional information about the vio
     (let ((explanation-function (wff-violation-explanation-function (violation-type why-not))))
       (if explanation-function
           (funcall explanation-function why-not io-mode)
-          (format nil "~%No explanation template exists for wff error~%~s." why-not)))))
+          (or (clyc-explain-wff-violation why-not)
+              (format nil "~%No explanation template exists for wff error~%~s." why-not))))))
+
+;; [Clyc] NEW. The release declares no wff violation modules, so no violation
+;; had an explanation function. These give the 4.0 server's wording for the
+;; commonest kinds.
+(defun clyc-wff-term-string (object)
+  (let ((*print-pretty* nil))
+    (if (nart-p object)
+        (format nil "#<~s>" (nart-el-formula object))
+        (prin1-to-string object))))
+
+(defun clyc-explain-wff-violation (why-not)
+  (let ((via (second (find-if (lambda (item)
+                                (and (consp item)
+                                     (member (first item) '(:via-genl-pred :via-genl-inverse))))
+                              why-not))))
+    (flet ((arg-violation (wording)
+             (destructuring-bind (v-term relation argnum collection mt &rest ignore) (rest why-not)
+               (declare (ignore ignore))
+               (format nil "Term ~a ~a ~a~%applicable to argument ~a of relation ~a~%~@[(via ~a)~%~]in mt ~a.~%"
+                       (clyc-wff-term-string v-term) wording (clyc-wff-term-string collection)
+                       argnum (clyc-wff-term-string relation)
+                       (and via (clyc-wff-term-string via))
+                       (clyc-wff-term-string mt)))))
+      (ignore-errors
+       (case (violation-type why-not)
+         (:mal-arg-wrt-arg-isa (arg-violation "violates arg-isa"))
+         (:mal-arg-wrt-arg-genl (arg-violation "violates arg-genl"))
+         (:mal-arg-wrt-arg-not-isa-disjoint (arg-violation "is isa-disjoint with arg-isa"))
+         (:mal-arg-wrt-arg-not-genl-disjoint (arg-violation "is genl-disjoint with arg-genl"))
+         (:violated-arity
+          (format nil "The ~a of ~a is ~a.~%" (clyc-wff-term-string (second why-not))
+                  (clyc-wff-term-string (third why-not)) (fourth why-not)))
+         (:iff-defn-rejects
+          (format nil "Term ~a~%violates #$defnIff ~s~%of collection ~a.~%"
+                  (clyc-wff-term-string (second why-not)) (string (fourth why-not))
+                  (clyc-wff-term-string (third why-not))))
+         (:not-a-truth-function
+          (format nil "~a is not a truth function here.~%" (clyc-wff-term-string (second why-not)))))))))
 
 ;; (defun coherence-violations () ...) -- commented declaration, no body
 ;; (defun why-not-coherent (formula &optional mt) ...) -- commented declaration, no body
