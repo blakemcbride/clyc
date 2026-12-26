@@ -72,3 +72,7 @@ Findings about the strategist, tactician and worker: stripped planner code, join
 - A join. `(#$and (#$isa ?X #$KEClarifyingCollectionType) (#$coExtensional ?X ?Y))` gave nothing; the server gives 2 through the second literal. Both literals looked over the limit. The extra tactics are now counted only when no tactic the strategy will run expects an answer (productivity above 0). The case the addition was made for, `(#$and (#$isa ?X #$Planet) (#$comment ?X ?C))`, still gives its 11 answers.
 
 With this, a join whose second literal is `(#$argIsa ?X N ?Y)` or `(#$prettyString ?X ?Y)` after a small first literal agrees with the server more often, sometimes by giving nothing as it does.
+
+## Chained bindings on a residual transformation link (2026-12-25)
+
+When one variable of the question is matched to two variables of a rule, the transformation link's bindings are a chain: `(#$multiplicationUnits ?X ?X N)` against the conclusion `(#$multiplicationUnits ?A ?B ?C)` gives `(?X . ?A) (?A . ?B)`, and the antecedent problem is written with `?B`. `possibly-add-residual-transformation-link` (reconstructed code) applied the bindings once to the other literal of the join, which then held `?A`: the residual problem was the antecedent and a literal no longer joined to it, and every binding of the second literal became an answer. The bindings are now applied until nothing changes.
