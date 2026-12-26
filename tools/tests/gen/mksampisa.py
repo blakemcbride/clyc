@@ -10,11 +10,12 @@ import re,sys,random
 T='/home/blake/Backup/Cyc/clyc/tools/tests/'
 seed=int(sys.argv[1]) if len(sys.argv)>1 else 1
 name=sys.argv[2] if len(sys.argv)>2 else 'sampisa'
-PRED='#$genls' if len(sys.argv)>3 and sys.argv[3]=='genls' else '#$isa'   # third argument 'genls': a fresh spec of the collection
-pat=re.compile(r"^\(ke-assert '\(#\$genls (#\$[A-Za-z0-9_-]+) #\$[A-Za-z0-9_-]+\) ")
+PRED={'genls':'#$genls','genlMt':'#$genlMt','genlPreds':'#$genlPreds'}.get(sys.argv[3] if len(sys.argv)>3 else '','#$isa')   # third argument genls, genlMt or genlPreds: a fresh spec of a stored collection, microtheory or predicate
+POOL=PRED if PRED!='#$isa' else '#$genls'
+pat=re.compile(r"^\(ke-assert '\(%s (#\$[A-Za-z0-9_-]+) #\$[A-Za-z0-9_-]+\) "%re.escape(POOL))
 cols=set()
 for line in open('/home/blake/Backup/Cyc/opencyc-4.0-kb.lisp',encoding='latin-1'):
-    if line.startswith("(ke-assert '(#$genls #$"):
+    if line.startswith("(ke-assert '(%s #$"%POOL):
         m=pat.match(line)
         if m: cols.add(m.group(1))
 cols=sorted(cols); r=random.Random(seed); r.shuffle(cols)
