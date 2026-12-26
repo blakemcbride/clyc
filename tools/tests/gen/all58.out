@@ -224,3 +224,74 @@ javaunit   UNIT 32 of 32
 javaunit2  UNIT2 57 of 58
 javaexamples EXAMPLES SAME 59 of 59
 == sweep
+SWEEP preds 126 gafs 525 asked 1102 missed 29 errors 0
+CLOSED preds 133 asked 713 not-true 1 errors 0
+== roundtrip
+ROUND preds 102 tried 221 ok 205 drift 22
+CONCLUSIONS 497 drawn-again 497
+== refind
+REFIND tried 19483 (gafs 19471 rules 12) found 19476 missed-gafs 7 missed-rules 0 errors 0
+== rules-sweep
+RULES in-kb 917 tried 188 no-case 109 open-consequent 1 proved 68 not-proved 10 errors 0
+== clone
+CLONE terms 63 facts 809 accepted 809 rejected 0 errors 0 kill-failed 0 left-behind 0
+DERIVED facts 96 also-hold-of-the-copy 86
+UNDERIVED ((3 . #$prettyString) (3 . #$isa) (1 . #$afterAdding) (1 . #$afterRemoving))
+== joins-sweep
+JOINS asked 155 ok 152 missed 3 errors 0
+== logic-sweep
+LOGIC facts 300 asked 3900 wrong 2 errors 0
+KIND NOT 1
+KIND OR-NOT 1
+== api-sweep
+API terms 901 calls 48756 errors 0 kinds 0
+== forward-sweep
+FORWARD rules 63 cases 95 drawn-again 61 never-left 26 lost 8 errors 0 drift -366
+LOST ((#$implies (#$argIsa ?RELN 1 ?COL) (#$arg1Isa ?RELN ?COL)) #$UniversalVocabularyMt (#$argIsa #$argAndRestIsa 1 #$Relation) #$LogicalTruthMt (#$arg1Isa #$argAndRestIsa #$Relation) #$UniversalVoca
+LOST ((#$implies (#$genlInverse ?SPEC-INVERSE #$genls) (#$afterAdding ?SPEC-INVERSE (#$SubLQuoteFn PROPAGATE-INVERSE-TO-GENLS))) #$BaseKB (#$genlPreds #$leftSideType #$leftOrRightSideType) #$Universal
+LOST ((#$implies (#$argQuotedIsa ?RELN 1 ?COL) (#$arg1QuotedIsa ?RELN ?COL)) #$UniversalVocabularyMt (#$argQuotedIsa #$thereExists 1 #$CycLVariable) #$LogicalTruthMt (#$arg1QuotedIsa #$thereExists #$C
+LOST ((#$implies (#$argQuotedIsa ?RELN 1 ?COL) (#$arg1QuotedIsa ?RELN ?COL)) #$UniversalVocabularyMt (#$argQuotedIsa #$forAll 1 #$CycLVariable) #$LogicalTruthMt (#$arg1QuotedIsa #$forAll #$CycLVariabl
+LOST ((#$implies (#$and (?PRED . ?ARGS) (#$isa ?INDEP-INS ?INDEP-COL) (#$argN ?DEP-INS ?DEP-ARGNUM (?PRED . ?ARGS)) (#$argN ?INDEP-INS ?INDEP-ARGNUM (?PRED . ?ARGS)) (#$interArgIsa ?PRED ?INDEP-ARGNUM
+LOST ((#$implies (#$and (?PRED . ?ARGS) (#$isa ?INDEP-INS ?INDEP-COL) (#$argN ?DEP-INS ?DEP-ARGNUM (?PRED . ?ARGS)) (#$argN ?INDEP-INS ?INDEP-ARGNUM (?PRED . ?ARGS)) (#$interArgIsa ?PRED ?INDEP-ARGNUM
+LOST ((#$implies (#$and (?PRED . ?ARGS) (#$argGenl ?PRED ?N ?COL) (#$argN ?ARGN ?N (?PRED . ?ARGS))) (#$genls ?ARGN ?COL)) #$BaseKB (#$typeGenls #$CodeDeficiencyFacetingType #$ComputerCodeTypeByDefici
+LOST ((#$implies (#$and (?PRED . ?ARGS) (#$argGenl ?PRED ?N ?COL) (#$argN ?ARGN ?N (?PRED . ?ARGS))) (#$genls ?ARGN ?COL)) #$BaseKB (#$requiredActorSlots #$GradientAcrossBiologicalMembrane #$gradientA
+== module-sweep
+ASKED 5225 ERRKINDS 0
+== eval-sweep
+ASKED 7938 ANSWERED 608 ERRKINDS 0
+FUNCTIONS 249
+== assert-sweep
+ASSERT preds 98 tried 4424 accepted 277 removed 277 errkinds 0 left-behind -3
+LOST 1 by (#$isa #$Collection #$Collection)
+== api-ill-sweep
+API terms 24 calls 4029 errors 81 kinds 81
+== logic2-sweep
+LOGIC facts 261 asked 6786 wrong 18 errors 0
+KIND ELEMENT-OF 7
+KIND EQUIV-FALSE 2
+KIND XOR-BOTH 2
+KIND NOT-OR 2
+KIND IST-NOT 2
+KIND EXISTS-EXACTLY 1
+KIND UNKNOWN-OPEN 1
+KIND AND-THREE 1
+== ruleassert-sweep
+RULEASSERT preds 70 tried 2208 accepted 651 asked 651 answered 580 removed 651 errkinds 0 left-behind 4 constants 0
+  => 1 :EXHAUST-TOTAL (((?W #$JuvenileFn #$Poodle)))
+  => 1 :EXHAUST-TOTAL (NIL)
+  => 0 :EXHAUST-TOTAL NIL
+  => 8 :EXHAUST-TOTAL (((?C #$ToySizedVarietyFn #$Poodle)
+  => 1 :EXHAUST-TOTAL (((?W #$AdultFn #$Dog)))
+  => 1 :EXHAUST-TOTAL (((?W #$AdultFn #$Poodle)))
+(:NARTS 48239) 
+== journal-test
+JOURNAL made     constants 188199 narts 48239 assertions 1890130 new 208
+JOURNAL entries 341
+JOURNAL replayed 341 failed 0
+JOURNAL replayed constants 188199 narts 48239 assertions 1890130 new 208
+JOURNAL only-in-first 0 only-in-replay 0
+;;; world started: 188,172 constants, 48,238 NARTs, 1,890,025 assertions
+;;; journal /tmp/clyc-journal.HO4eJF/j.lisp: 171 changes applied
+JOURNAL from-world constants 188199 narts 48239 assertions 1890130 new 208
+JOURNAL world: only-in-first 0 only-from-world 0
+END
