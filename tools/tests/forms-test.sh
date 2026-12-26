@@ -21,7 +21,7 @@ fi
   cat <<'L'
 (defun ft-write (x out)
   (cond ((nart-p x) (write-string "#<" out) (ft-write (nart-hl-formula x) out) (write-string ">" out))
-        ((assertion-p x) (write-string "#<AS:" out) (ft-write (assertion-el-formula x) out) (write-string ":" out) (ft-write (assertion-mt x) out) (write-string ">" out))
+        ((assertion-p x) (write-string "#<AS:" out) (ft-write (if (gaf-assertion? x) (gaf-formula x) (assertion-el-formula x)) out) (write-string ":" out) (ft-write (assertion-mt x) out) (write-string ">" out))
         ((and (consp x) (eq (car x) 'quote) (consp (cdr x)) (null (cddr x))) (write-string "'" out) (ft-write (cadr x) out))
         ((consp x) (write-string "(" out)
          (loop for rest on x for first = t then nil
@@ -34,6 +34,6 @@ L
   i=0; while IFS= read -r q; do i=$((i+1))
     printf '(handler-case (ft-line %d %s) (error (e) (format t "~%%(:A %d :ERROR ~a)~%%" (remove #\\Newline (princ-to-string e)))))\n' "$i" "$q" "$i"
   done < $T/$n-forms.txt; } > $W/ask.lisp
-$C/clyc/tools/run-forms.sh $W/ask.lisp 600 1000000 | grep '^(:A' > $W/clyc.txt
+$C/clyc/tools/run-forms.sh $W/ask.lisp 600 100000000 | grep '^(:A' > $W/clyc.txt
 paste -d'\n' <($T/sort-answers.py < $T/$n-server.txt) <($T/sort-answers.py < $W/clyc.txt) | awk -v forms=$T/$n-forms.txt 'BEGIN{while ((getline line < forms) > 0) f[++k]=line} NR%2==1{s=$0;next}{ c=$0; if (s ~ /^\(:A [0-9]+ :ERROR\)$/) sub(/ :ERROR.*/, " :ERROR)", c); if (s==c) m++; else {print "F " f[NR/2]; print "S " s; print "C " $0} } END{print "SAME " m+0 " of " NR/2}'
 rm -f "${W:?}"/ask.subl "${W:?}"/ask.lisp "${W:?}"/clyc.txt; rmdir "${W:?}"

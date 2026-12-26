@@ -30,6 +30,11 @@
 (defun removal-add-tuples (asent tuples &optional (support-module :opaque))
   "Add one answer for each of TUPLES, lists of arguments, that unifies with the
 arguments of ASENT."
+  ;; [Clyc] #$quotedIsa answers carry an :isa support on the server (forms
+  ;; test sampsup).
+  (when (and (eq support-module :opaque)
+             (eq (formula-arg0 asent) #$quotedIsa))
+    (setf support-module :isa))
   (let ((args (formula-args asent))
         (seen nil))
     (dolist (tuple tuples)
@@ -882,14 +887,26 @@ deduction)."
                  ;; #$CollectionDenotingFunction, steps test sampnart).
                  (let ((v-bindings (term-unify (list arg1 arg2) (list arg1 value) t t)))
                    (when v-bindings
+                     ;; the rule before the :isa support, as the server
+                     ;; lists them (forms test sampsup)
                      (removal-add-node
                       assertion v-bindings
-                      (list (make-hl-support :isa (list #$isa arg1 col))
-                            (make-hl-support :code *relation-all-instance-rule*
-                                             #$BaseKB :true-mon))))))
+                      (list (make-hl-support :code *relation-all-instance-rule*
+                                             #$BaseKB :true-mon)
+                            (make-hl-support :isa (list #$isa arg1 col)))))))
                 (bound-1? (when (instance? arg1 col) (push (list arg1 value) tuples)))
                 ((term-unify arg2 value t t)
-                 (dolist (instance (instances col)) (push (list instance value) tuples))))))
+                 ;; [Clyc] the first argument open: every instance, with the
+                 ;; same three supports (they were one :opaque support)
+                 (dolist (instance (instances col))
+                   (let ((v-bindings (term-unify (list arg1 arg2) (list instance value) t t)))
+                     (if (and v-bindings (fort-p instance) (fort-p col))
+                         (removal-add-node
+                          assertion v-bindings
+                          (list (make-hl-support :code *relation-all-instance-rule*
+                                                 #$BaseKB :true-mon)
+                                (make-hl-support :isa (list #$isa instance col))))
+                         (push (list instance value) tuples))))))))
       (dolist (assertion (relation-type-gafs pred #$relationInstanceAll))
         (destructuring-bind (value col) (cddr (gaf-formula assertion))
           (cond (bound-2? (when (instance? arg2 col) (push (list value arg2) tuples)))

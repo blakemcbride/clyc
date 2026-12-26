@@ -172,13 +172,15 @@ Left: `(genl? (#$StockInFn #$BerkshireHathaway-Corporation) #$Individual)` is T 
 
 ## Supports of answers compared (2026-12-26)
 
-Forms test `sampsup` (158 of 179; 157 at the first run): 179 of the `samp` questions asked with `(:return :bindings-and-supports)`, so that the supports of every answer are compared as well as the bindings. The `#$negationPreds` and `#$negationInverse` modules now give a `:negationpreds` support, as the server does, in place of `:opaque`. Open, one line each unless said:
+Forms test `sampsup` (165 of 179; 157 at the first run): 179 of the `samp` questions asked with `(:return :bindings-and-supports)`, so that the supports of every answer are compared as well as the bindings. Changed for it: the `#$negationPreds` and `#$negationInverse` modules give a `:negationpreds` support and `#$quotedIsa` answers an `:isa` support, in place of `:opaque`; an answer through `#$relationAllInstance` has the fact, the `:code` rule and then the `:isa` support, in that order, also when the first argument is open (those answers had one `:opaque` support). Two faults of the test itself, fixed in `forms-test.sh`: a line of more than a million characters was cut (three questions seemed to have fewer answers in Clyc), and a function term in a fact was printed written out where the server prints the stored term.
 
-- a closed `#$genlInverse` fact: the server gives only the `:genlpreds` support, Clyc the assertion (two lines);
+Open, one line each unless said:
+
+- a closed `#$genlInverse` fact: the server gives only the `:genlpreds` support, Clyc the assertion as well (two lines);
 - a commuted `#$commutativeInArgs` or `#$interArgDifferent` fact: the server's supports also have `(#$commutativeInArgsAndRest #$commutativeInArgs 2)` (two lines);
-- an answer through `#$relationAllInstance`: Clyc's supports have the `:isa` support of the instance, the server's line is to be read in full (two lines);
-- `#$quotedIsa`: the server's support is `:isa`, Clyc's `:opaque` (two lines);
-- `#$negationInverse` and `#$disjointWith`: the sentence of the support has its arguments in the other order (four lines);
+- `#$negationInverse` and `#$disjointWith`: the sentence of the support has its arguments in the other order (the order of commutative arguments, `notes/kb-editing.md`), and the server names `:sibling-disjoint` where that is the ground (three lines);
 - `(#$coExtensional #$List #$List)`: `:equal` on the server, `:reflexive` and others in Clyc;
 - `(#$prettyString TERM "...")` answered twice by the server; `(#$covering ...)` answered a second time by Clyc through `:tva`;
-- six open questions (`#$opaqueArgument`, `#$definingMt`, `#$conceptuallyRelated`, `#$arity`, `#$quotedArgument`, `#$arg3Isa`) not yet read.
+- `(#$conceptuallyRelated A ?X)`: the server's support is `:conceptually-related`, Clyc's the assertion;
+- `(#$arity ?X 2)`: Clyc gives three proofs for each predicate (the fact, an `:opaque` one from its arity module, one through `(#$relationAllInstance #$arity #$BinaryRelation 2)`), the server one; `(#$definingMt ?X #$BaseKB)`: through `#$relationAllInstance` the server lists only the asserted instances of the collection (2,271 proofs), Clyc all of them (8,093), which is also why the plain question has more answers in Clyc (recorded, not copied);
+- `(#$quotedIsa ?X COL)`: three function terms more in Clyc.
