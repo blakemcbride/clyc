@@ -59,6 +59,21 @@ and permission notice:
 (defparameter *rewrite-of-unpropagated-predicates*
   (list #$termOfUnit #$rewriteOf #$comment))
 
+;; [Clyc] From the server (2026-12-25, sampassert 1 to 3): when a GAF carried
+;; over is refused, as (#$isa #$CityOfPittsfieldMA #$UnitOfMeasure) from
+;; (#$rewriteOf #$CityOfPittsfieldMA (#$Mega #$Dollar-UnitedStates)), its
+;; CYC-ASSERT returns NIL and the fact stays. The server seems to stop at the
+;; first refusal (2 new assertions where Clyc has 9); Clyc carries over all
+;; that are admitted and only reports the failure, through this variable,
+;; which FI-ASSERT-INT binds and reads. Only the hook of a new #$rewriteOf
+;; fact notes refusals (*REWRITE-OF-NOTE-REFUSALS?*): for a later fact about
+;; the source term the server returns T where Clyc refuses the carried-over
+;; sentence on an argument format ((#$multiplicationUnits #$SecondsDuration
+;; (#$PerFn #$Unity #$SecondsDuration) #$Unity)), though NIL for
+;; (#$arityMax (#$PerFn #$CubicMeter #$HoursDuration) 0).
+(defvar *rewrite-of-refused-conclusion?* nil)
+(defvar *rewrite-of-note-refusals?* nil)
+
 (defun propagate-assertion-via-rewrite-of (source-term target-term assertion rewrite-of-assertion)
   (when (and (valid-assertion assertion)
              (gaf-assertion? assertion)
@@ -75,10 +90,14 @@ and permission notice:
             (handler-case
                 ;; as a forward conclusion is added: canonicalized, checked
                 ;; and filed through the assertibles queue
-                (let ((*forward-inference-assertibles-queue* (create-queue)))
+                (let ((*forward-inference-assertibles-queue* (create-queue))
+                      (refused-before (symbol-value '*forward-non-wff-conclusions*)))
                   ;; the variable is defined in a later file
                   (declare (special *forward-inference-assertibles-queue*))
                   (handle-forward-deduction-in-mt-as-assertible new-formula :true mt supports)
+                  (unless (or (not *rewrite-of-note-refusals?*)
+                              (eq refused-before (symbol-value '*forward-non-wff-conclusions*)))
+                    (setf *rewrite-of-refused-conclusion?* t))
                   (dolist (hl-assertible (do-queue-elements-queue-elements
                                           *forward-inference-assertibles-queue*))
                     (unless (tree-find-if #'invalid-assertion? (hl-assertible-argument-spec hl-assertible))
@@ -122,7 +141,8 @@ carried over to the target."
         (dolist (gaf (let ((*mt* #$EverythingPSC)
                            (*relevant-mt-function* #'relevant-mt-is-everything))
                        (gather-index source-term t)))
-          (propagate-assertion-via-rewrite-of source-term target-term gaf assertion)))))
+          (let ((*rewrite-of-note-refusals?* t))
+            (propagate-assertion-via-rewrite-of source-term target-term gaf assertion))))))
   nil)
 
 (defun fort-with-some-source-rewrite-of-assertions (fort)
