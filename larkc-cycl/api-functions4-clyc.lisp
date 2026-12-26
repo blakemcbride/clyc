@@ -1340,6 +1340,43 @@ thing it is and a phrase for the kind, the last after a dot."
    (flexi-streams:with-input-from-sequence (stream (url-safe-base64-bytes string))
      (cfasl-input stream))))
 
+;; [Clyc] NEW (the server has them; forms test sampid). The same bytes as the
+;; compact string, written in hexadecimal.
+(defun hl-external-id-string (object)
+  "[Cyc] The externalized CFASL encoding of OBJECT as a string of hexadecimal digits."
+  (let ((bytes (flexi-streams:with-output-to-sequence (stream)
+                 (let ((*terse-guid-serialization-enabled?* t))
+                   (cfasl-output-externalized object stream)))))
+    (with-output-to-string (out)
+      (map nil (lambda (byte) (format out "~:@(~2,'0x~)" byte)) bytes))))
+
+(defun find-object-by-hl-external-id-string (string)
+  "[Cyc] The object whose HL-EXTERNAL-ID-STRING is STRING, or NIL."
+  (ignore-errors
+   (when (and (stringp string) (evenp (length string)))
+     (let* ((bytes (make-array (floor (length string) 2) :element-type '(unsigned-byte 8)))
+            (object (progn
+                      (dotimes (i (length bytes))
+                        (setf (aref bytes i) (parse-integer string :start (* 2 i) :end (+ 2 (* 2 i)) :radix 16)))
+                      (flexi-streams:with-input-from-sequence (stream bytes)
+                        (cfasl-input stream)))))
+       ;; a stored function term comes back as the term, as on the server
+       (if (consp object)
+           (or (ignore-errors (find-nart object)) object)
+           object)))))
+
+(defun skolem-nart? (object)
+  "[Cyc] Return T iff OBJECT is a NART whose function is a skolem function."
+  (and (nart-p object)
+       (skolem-function-p (nat-functor object))
+       t))
+
+(defun hl-to-el (object)
+  "[Cyc] OBJECT with every stored function term in it written out as its EL formula."
+  (cond ((nart-p object) (nart-el-formula object))
+        ((consp object) (cons (hl-to-el (car object)) (hl-to-el (cdr object))))
+        (t object)))
+
 (toplevel
   (register-cyc-api-function 'all-relation-constraint-sentences '(relation &optional mt)
                              "The sentences that state RELATION's arity and argument types."

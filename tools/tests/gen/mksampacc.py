@@ -5,7 +5,9 @@
 # A third argument 'more' gives a second set of functions (closures, the
 # -among functions, index keys, values of a predicate); 'nart' calls the
 # hierarchy functions on function terms found in the KB text, each both as
-# a list and as the stored term.
+# a list and as the stored term; 'ids' calls the identity functions (ids,
+# guids, external id strings, name completion) on constants and stored
+# function terms.
 import re,sys,random
 T='/home/blake/Backup/Cyc/clyc/tools/tests/'
 seed=int(sys.argv[1]) if len(sys.argv)>1 else 1
@@ -55,6 +57,44 @@ if len(sys.argv)>3 and sys.argv[3]=='nart':
             f('(isa %s %s)'%(t,m)); f('(genls %s %s)'%(t,m))
             f('(length (instances %s %s))'%(t,m)); f('(max-specs %s %s)'%(t,m))
         f('(list (num-index %s) (num-gaf-arg-index %s 1) (num-gaf-arg-index %s 2))'%(k,k,k))
+    open(T+name+'-forms.txt','w').write('\n'.join(out)+'\n')
+    print(len(out),'forms'); sys.exit()
+if len(sys.argv)>3 and sys.argv[3]=='ids':
+    for c in pick(cols|preds|fns|mts|inds,150):
+        nm=c[2:]
+        f('(list 1 (constant-internal-id %s) (constant-suid %s))'%(c,c))
+        f('(list 1 (guid-to-string (constant-external-id %s)) (guid-to-string (constant-guid %s)))'%(c,c))
+        f('(list 1 (eq %s (find-constant-by-internal-id (constant-internal-id %s))) (eq %s (find-constant-by-guid (constant-guid %s))) (eq %s (find-constant-by-external-id (constant-external-id %s))) (eq %s (find-constant "%s")))'%(c,c,c,c,c,c,c,nm))
+        f('(compact-hl-external-id-string %s)'%c)
+        f('(eq %s (find-cycl-object-by-compact-hl-external-id-string (compact-hl-external-id-string %s)))'%(c,c))
+        f('(hl-external-id-string %s)'%c)
+        f('(eq %s (find-object-by-hl-external-id-string (hl-external-id-string %s)))'%(c,c))
+        f('(constant-complete "%s")'%nm[:max(4,len(nm)-2)])
+        f('(constant-complete-exact "%s")'%nm)
+        f('(list 1 (valid-constant? %s) (valid-constant-name-p "%s") (fort-p %s) (el-fort-p %s) (constant-p %s) (nart-p %s))'%(c,nm,c,c,c,c))
+        f('(clet ((u (uniquify-constant-name "%s"))) (list 1 (stringp u) (null (find-constant u))))'%nm)   # the number is random
+        f('(list 1 (hl-to-el %s) (el-to-hl %s) (canonicalize-term %s))'%(c,c,c))
+    nat=re.compile(r'\((#\$[A-Z][A-Za-z0-9_-]*Fn)((?: #\$[A-Za-z][A-Za-z0-9_-]*){1,3})\)')
+    seen=set()
+    for l in open('/home/blake/Backup/Cyc/opencyc-4.0-kb.lisp',errors='replace'):
+        if '"' in l: continue
+        for m_ in nat.finditer(l): seen.add((m_.group(1),m_.group(2).strip()))
+    known=cols|preds|fns|mts|inds
+    pool=sorted(x for x in seen if all(a in known for a in x[1].split()))
+    for fn,args in r.sample(pool,120):
+        n='(list %s %s)'%(fn,args); k='(find-nart %s)'%n
+        f('(clet ((k %s)) (list 1 (cnot (null k)) (fif k (nart-id k) nil) (fif k (eq k (find-nart-by-id (nart-id k))) nil)))'%k)
+        f('(list 1 (nart-hl-formula %s))'%k); f('(list 1 (nart-el-formula %s))'%k); f('(list 1 (fort-el-formula %s))'%k)
+        f('(compact-hl-external-id-string %s)'%k)
+        f('(clet ((k %s)) (eq k (find-cycl-object-by-compact-hl-external-id-string (compact-hl-external-id-string k))))'%k)
+        f('(hl-external-id-string %s)'%k)
+        f('(clet ((k %s)) (eq k (find-object-by-hl-external-id-string (hl-external-id-string k))))'%k)
+        f('(clet ((k %s)) (list 1 (eq k (el-to-hl %s)) (eq k (naut-to-nart %s)) (eq k (canonicalize-term %s)) (equal (hl-to-el k) %s)))'%(k,n,n,n,n))
+        f('(list 1 (hl-to-el %s))'%k)
+        f('(clet ((k %s)) (list 1 (nat-functor k) (skolem-nart? k) (fort-p k) (el-fort-p k) (nart-p k) (el-fort-p %s) (fort-p %s) (reifiable-functor? %s)))'%(k,n,n,fn))
+        f('(compact-hl-external-id-string %s)'%n)
+        f('(hl-external-id-string %s)'%n)
+    f('(list 1 (constant-count) (nart-count) (kb-loaded))')
     open(T+name+'-forms.txt','w').write('\n'.join(out)+'\n')
     print(len(out),'forms'); sys.exit()
 MORE=len(sys.argv)>3 and sys.argv[3]=='more'
