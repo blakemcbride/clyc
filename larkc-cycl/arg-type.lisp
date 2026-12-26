@@ -1144,7 +1144,11 @@ an instance of every applicable arg-type."
                 ;; (It refuses (#$arityMax <such a term> 0), but for another
                 ;; reason: the KB's #$constraint rule that #$arityMax is not
                 ;; below #$arityMin, which Clyc does not enforce.)
-                (and (member (formula-arg0 literal) (list #$arity #$arityMin #$arityMax))
+                ;; Only when asserting: asked, the server still denies a
+                ;; second value, (#$not (#$arity <such a term> 2)) for a
+                ;; term of arity 4 (answers tests d1neg2, sampneg2).
+                (and *within-assert*
+                     (member (formula-arg0 literal) (list #$arity #$arityMin #$arityMax))
                      (let ((arg1 (formula-arg1 literal)))
                        (or (consp arg1) (nart-p arg1))))
                 (let ((pred (formula-arg0 literal)))

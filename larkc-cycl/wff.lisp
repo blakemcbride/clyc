@@ -622,7 +622,12 @@ a skolem as a functor."
               ;; [Clyc] was a stripped test (31087 or 31088), rebuilt on
               ;; OK-WRT-PARTIAL-COMMUTATIVITY-P, which the documentation of
               ;; *INHIBIT-CYCLIC-COMMUTATIVE-IN-ARGS?* names
+              ;; Only when asserting: asked, the server does not affirm
+              ;; (#$not (#$commutativeInArgs #$multiplicationUnits 2 3))
+              ;; (answers test sampneg2), which would follow if the
+              ;; sentence counted as not admitted.
               ((and (member pred (list #$commutativeInArgs #$commutativeInArgsAndRest))
+                    *within-assert*
                     *inhibit-cyclic-commutative-in-args?*
                     (not (el-negation-p literal))
                     (not (within-negation?)))
