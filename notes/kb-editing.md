@@ -291,3 +291,13 @@ Found by the forms test `sampas` (stored rules looked up by their KB text): thre
 - `find-assertion-cycl` with the bare sentence of a false fact finds the false assertion on the server; Clyc now tries the negation when nothing else matches.
 - `assertion-el-formula` of a rule puts a function term back in place of the variable and `#$termOfUnit` literal the canonicalizer made of it (`clyc-el-unreify-term-of-unit`), as the server shows it.
 - The KB text converter (`cfasl-sexpr.lisp`) wrote a false fact as the bare fact, so `opencyc-4.0-kb.lisp` asserted the opposite of it; it now writes `(#$not ...)`.
+
+## The canonicalizers compared directly (2026-12-26)
+
+The server defines `canonicalize-cycl`, so the two canonicalizers can be compared on the same sentence. Forms test `sampczer`: the EL formula of every stored rule (854; the 63 that name an assertion are left out), each canonicalized in its microtheory. 837 gave the same clauses and variable lists at the first run, 840 now.
+
+- An `#$ist` literal was left as it was (stripped 10685). RECONSTRUCTED from the server's results: `(#$ist M1 (#$ist M2 S))` is `(#$ist M2 S)`, and `(#$ist M (#$and A B))` is the two literals `(#$ist M A)` and `(#$ist M B)`. `mts` 176 of 179, `istopen` 18, `mtfam` 10, `metamt` 6 unchanged.
+- Left, ten `#$Lambda` rules: the server keeps the variables a `#$Lambda` in the function place binds under their own names (Clyc numbers them), and it expands a sequence variable after such a term into as many variables as the `#$Lambda` has (`. ?ARGS` becomes `?ARGS-1 ?ARGS-2`). Open.
+- Left, three rules with a function term inside a function term (`(#$UnitProductFn (#$PerFn ?U1 ?U2) ?U2)`): the server keeps the inner term written out inside the outer `#$termOfUnit` literal and adds a `#$termOfUnit` literal for it whose variable nothing uses; in one rule it keeps the outer term written out in the conclusion. Clyc replaces each by its variable throughout. Recorded, not copied.
+- Left, one rule where only the names given to the two `#$termOfUnit` variables are the other way round (`?LISTOFTYPEFN`, `?LISTOFTYPEFN-1`).
+- The stored KB is not what the present canonicalizer makes of it: 46 stored rules are not found by the server from its own EL formula (`notes/self-checks.md`, `rulefind`). `(#$implies (#$equals ?X ?Y) (#$equals ?Y ?X))` canonicalizes to `#$True` on both systems.

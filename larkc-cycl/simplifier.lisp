@@ -298,7 +298,21 @@ Assumes that the EL variable namespace is bound."
      literal)
     (t
      (when (ist-sentence-p literal)
-       (let ((result literal)) ; [Clyc] NOT RECONSTRUCTED (10685): an #$ist literal is left as it is
+       ;; [Clyc] was stripped (10685). RECONSTRUCTED from what the server's
+       ;; canonicalizer gives (forms test sampczer): an #$ist around an
+       ;; #$ist is the inner one, and an #$ist of a conjunction is the
+       ;; conjunction of the #$ists. Any other is left as it is.
+       (let ((result (let ((mt (sentence-arg1 literal))
+                           (sub (and (proper-list-p literal) (= 3 (length literal))
+                                     (sentence-arg2 literal))))
+                       (cond ((and (consp sub) (eq (first sub) #$ist)
+                                   (proper-list-p sub) (= 3 (length sub)))
+                              sub)
+                             ((and (consp sub) (eq (first sub) #$and)
+                                   (proper-list-p sub) (rest sub))
+                              (cons #$and (mapcar (lambda (conjunct) (list #$ist mt conjunct))
+                                                  (rest sub))))
+                             (t literal)))))
          (unless (equal result literal)
            (return-from simplify-cycl-literal (simplify-cycl-sentence result)))))
      (when (not *simplify-literal?*)
