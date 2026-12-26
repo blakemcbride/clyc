@@ -681,8 +681,17 @@ allow-escape-quote-when-quote-predicate + with-sbhl-resourced-marking-spaces dan
   ;; Not #$equals and what is beneath it (#$rewriteOf): the KB declares both
   ;; places of #$equals single-entry, and the server accepts (#$equals a c)
   ;; beside (#$equals a b) all the same (steps test eqscen).
+  ;; Not #$collectionIntersection: the server takes any number of collections
+  ;; for one set, (#$collectionIntersection #$Line (#$TheSet #$RingFinger
+  ;; #$LeftObject)) beside a stored one and two new ones after it, and so a
+  ;; stored fact can be asserted again after its removal (sampassert2,
+  ;; sampassert3, sampcount). Why is not found: it holds
+  ;; #$collectionIntersection2 and a new predicate with the same declarations
+  ;; (a set format or an open format in the other place, the same types, the
+  ;; same genl-pred) to one entry (probed 2026-12-25).
   (when (and (fort-p reln)
              (not (eq reln #$equals))
+             (not (eq reln #$collectionIntersection))
              (not (ignore-errors (genl-predicate? reln #$equals #$EverythingPSC)))
              ;; (the constant #$openEntryFormatInArgs given as a format by a
              ;; genl-pred does not lift it: #$functionCorrespondingPredicate
