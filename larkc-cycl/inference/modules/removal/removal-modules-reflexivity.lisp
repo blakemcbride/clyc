@@ -46,8 +46,17 @@ and permission notice:
   (declare (ignore sense))
   (let ((arg1 (atomic-sentence-arg1 asent))
         (arg2 (atomic-sentence-arg2 asent)))
-    (when (equal arg1 arg2)
-      (removal-add-node (make-hl-support :reflexive asent)))))
+    (cond ((equal arg1 arg2)
+           (removal-add-node (make-hl-support :reflexive asent)))
+          ;; [Clyc] or the two are the same thing by a #$rewriteOf fact: the
+          ;; server gives (#$coExtensional #$List (#$ListOfTypeFn #$Thing)),
+          ;; after that fact is removed, with a :reflexive and an :equality
+          ;; support (steps test sampedit).
+          ((ignore-errors (rewrite-equal? arg1 arg2))
+           (removal-add-node (make-hl-support :reflexive asent)
+                             nil
+                             (list (make-hl-support :equality
+                                                    (list #$equals arg1 arg2))))))))
 
 (defun removal-reflexive-one-arg-expand (asent &optional sense)
   (declare (ignore sense))

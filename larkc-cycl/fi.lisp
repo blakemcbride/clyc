@@ -495,6 +495,18 @@ NIL means that the current second is to be used.")
 ;; (defun fi-rededuce-deduction-assertion (deduction assertion) ...) -- no body, commented declareFunction
 ;; (defun fi-unassert (sentence mt) ...) -- no body, commented declareFunction
 
+(defun clyc-swapped-commutative-gaf-cnf (cnf)
+  "CNF with its two arguments exchanged, when it is one positive literal of a
+commutative binary predicate; else NIL."
+  (when (and (pos-atomic-cnf-p cnf))
+    (let ((literal (gaf-cnf-literal cnf)))
+      (when (and (consp literal)
+                 (= 3 (length literal))
+                 (fort-p (first literal))
+                 (ignore-errors (commutative-relation-p (first literal)))
+                 (not (equal (second literal) (third literal))))
+        (make-gaf-cnf (list (first literal) (third literal) (second literal)))))))
+
 (defun fi-unassert-int (sentence mt)
   (reset-fi-error-state)
   (unless (el-formula-p sentence)
@@ -533,6 +545,19 @@ NIL means that the current second is to be used.")
                          (destructuring-bind (cnf &optional variable-map query-free-vars)
                              canon-version
                            (declare (ignore variable-map query-free-vars))
+                           ;; [Clyc] NEW. The KB's facts of a symmetric
+                           ;; predicate are not all stored in the
+                           ;; canonicalizer's argument order (a fifth of its
+                           ;; #$disjointWith and #$negationPreds facts are
+                           ;; not): such a fact was not found and stayed,
+                           ;; with the unassert reported done (steps test
+                           ;; sampedit2). When only the other order is
+                           ;; stored, that one is removed.
+                           (let ((swapped (clyc-swapped-commutative-gaf-cnf cnf)))
+                             (when (and swapped
+                                        (not (ignore-errors (find-assertion cnf mt)))
+                                        (ignore-errors (find-assertion swapped mt)))
+                               (setf cnf swapped)))
                            (unless (hl-unassert cnf mt)
                              (signal-fi-warning (list :assertion-not-present "Sentence ~S in mt ~S is not in the KB" sentence mt)))))))))))))
           (setf ans (not (fi-error-signaled?))))
