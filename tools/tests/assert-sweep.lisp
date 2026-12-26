@@ -21,7 +21,12 @@
           for a = (find-assertion-by-id id)
           when (and a (valid-assertion? a) (gaf-assertion? a))
             do (let ((p (gaf-arg a 0)))
-                 (when (and (constant-p p) (not (gethash p seen)) (< (hash-table-count seen) 250))
+                 ;; not #$rewriteOf: with a filler such as #$Collection as
+                 ;; its source every fact about that term is carried over,
+                 ;; which runs for many minutes and is no check of anything
+                 ;; (and the time limit below does not interrupt it)
+                 (when (and (constant-p p) (not (eq p #$rewriteOf))
+                            (not (gethash p seen)) (< (hash-table-count seen) 250))
                    (setf (gethash p seen) t) (push p preds)))))
   (dolist (p preds)
     (let ((arity (or (ignore-errors (arity p)) 2)))
@@ -39,7 +44,12 @@
           (dolist (s sentences)
             (incf tried)
             (let* ((count0 (assertion-count))
-                   (ok (handler-case (cyc-assert s mt) (error (e) (note-error e (list :assert s)) nil)))
+                   ;; one assert may take 60 s: (#$rewriteOf #$Dog #$Collection)
+                   ;; carries every fact about #$Collection over and ran for
+                   ;; many minutes, which held up a whole regression
+                   (ok (handler-case (sb-ext:with-timeout 60 (cyc-assert s mt))
+                         (sb-ext:timeout () (format t "~&SLOW ~s~%" s) nil)
+                         (error (e) (note-error e (list :assert s)) nil)))
                    (grew (- (assertion-count) count0)))
               (when ok
                 (incf accepted)

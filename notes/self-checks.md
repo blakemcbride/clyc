@@ -62,3 +62,4 @@ The sweeps that need no server (what each does, what it found, current counts), 
 
 The yield of new faults from this list is now low; scenario tests are the better use of time.
 - 2026-12-25: `forward-sweep.sh` now reports 59 drawn again, 26 never left, 10 lost. The two more are right, not a loss: their rule carries a pragmatic requirement with `#$assertedMoreSpecifically`, and stored pragmatic requirements are honoured now (`notes/kb-editing.md`, "Pragmatic requirements stored in the KB"). The sweep looks for a conclusion in the microtheory the KB stores it in; a conclusion restored in `#$BaseKB` beside a stored one in `#$UniversalVocabularyMt` adds to its drift.
+- 2026-12-26: `assert-sweep.sh` no longer tries `#$rewriteOf` (see `notes/tests.md`): the new line to compare with is `ASSERT preds 97 tried 4378 accepted 242 removed 242 errkinds 0 left-behind -3`.

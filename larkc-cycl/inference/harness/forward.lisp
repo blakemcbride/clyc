@@ -569,11 +569,13 @@ and a rule-assertion? as its arg2 (the forward rule being used).")
           ;; (its arguments must provably have the required types), first in
           ;; its own microtheory and then with every microtheory in view.
           (if (or checked-cnfs
-                  (not (clyc-forward-conclusion-unjudged-in-mt? gaf-formula mt))
                   (not (ignore-errors
                         (let ((*within-assert* nil)
                               (*wff-mode* :strict))
-                          (el-wff? gaf-formula #$InferencePSC)))))
+                          (el-wff? gaf-formula #$InferencePSC))))
+                  ;; (after the check above, which most refused conclusions
+                  ;; fail: this one costs as much again)
+                  (not (clyc-forward-conclusion-unjudged-in-mt? gaf-formula mt)))
               (setf canon-cnfs checked-cnfs
                     mt checked-mt)
               (multiple-value-setq (canon-cnfs mt)

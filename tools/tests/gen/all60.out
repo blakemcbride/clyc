@@ -271,3 +271,8 @@ ASKED 5225 ERRKINDS 0
 ASKED 7938 ANSWERED 608 ERRKINDS 0
 FUNCTIONS 249
 == assert-sweep
+ASSERT preds 98 tried 4424 accepted 275 removed 275 errkinds 0 left-behind 11926
+LOST 1 by (#$isa #$Collection #$Collection)
+== api-ill-sweep
+API terms 24 calls 4029 errors 81 kinds 81
+== logic2-sweep
