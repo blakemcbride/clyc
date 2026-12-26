@@ -42,6 +42,12 @@ and permission notice:
 
 ;; Functions in declareFunction order:
 
+(defun clyc-predicate-has-no-facts? (pred)
+  (and (fort-p pred)
+       (every (lambda (p) (and (fort-p p) (zerop (num-predicate-extent-index p))))
+              (cons pred (append (ignore-errors (all-spec-predicates pred))
+                                 (ignore-errors (all-spec-inverses pred)))))))
+
 (defun tva-pos-preference (asent bindable-vars strategic-context)
   (let* ((inference (strategic-context-inference strategic-context))
          (allow-all? (null inference))
@@ -64,6 +70,15 @@ and permission notice:
            nil
            :preferred))
       ((fully-bound-p asent)
+       :preferred)
+      ;; [Clyc] 2026-12-26: a predicate with no fact at all, under itself or
+      ;; a spec predicate, has nothing for the tva modules to find, so the
+      ;; open literal is the best place to start a join. The forward rule
+      ;; with (#$identityPreservedUnder ?C ?F) and
+      ;; (#$functionCorrespondingPredicate ?F ?P ?N) joined 2,451 functions
+      ;; for every new collection before finding that out: restoring the
+      ;; rule that gives function terms their #$resultIsa types took hours.
+      ((clyc-predicate-has-no-facts? (atomic-sentence-predicate asent))
        :preferred)
       ((and (tva-cache-enabled-p)
             (formula-matches-pattern asent '(:fully-bound :anything :fully-bound))
@@ -194,7 +209,15 @@ by anything below it."
               do (let ((next nil))
                    (dolist (current frontier)
                      (when (indexed-term-p current)
-                       (dolist (pred preds)
+                       ;; [Clyc] 2026-12-26: only the predicates CURRENT
+                       ;; has facts with in that place. #$subsetOf has
+                       ;; many spec predicates, and asking the index for
+                       ;; each at every node made one walk take seconds.
+                       (dolist (pred (let ((here (ignore-errors
+                                                  (key-gaf-arg-index current (if (eq direction :up) 1 2)))))
+                                       (if (< (length here) (length preds))
+                                           (remove-if-not (lambda (p) (member p preds)) here)
+                                           (remove-if-not (lambda (p) (member p here)) preds))))
                          (dolist (value (ignore-errors
                                          (if (eq direction :up)
                                              (pred-values current pred 1 2)
@@ -205,8 +228,14 @@ by anything below it."
                    (setf frontier next)))
         (setf entry (cons key seen))
         (push entry *tva-closure-walk-cache*)
-        (when (> (length *tva-closure-walk-cache*) 16)
-          (setf *tva-closure-walk-cache* (subseq *tva-closure-walk-cache* 0 16)))))
+        (when (> (length *tva-closure-walk-cache*) 64)
+          (setf *tva-closure-walk-cache* (subseq *tva-closure-walk-cache* 0 64)))))
+    ;; [Clyc] 2026-12-26: an entry that is used moves to the front. The
+    ;; walk above one collection was pushed out by the walks for sixteen
+    ;; functions and made again, 150 times in one forward question.
+    (unless (eq entry (first *tva-closure-walk-cache*))
+      (setf *tva-closure-walk-cache*
+            (cons entry (delete entry *tva-closure-walk-cache* :test #'eq))))
     (copy-list (cdr entry))))
 
 (defun tva-closure (trans node direction)
