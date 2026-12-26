@@ -107,3 +107,12 @@ One stored fact of each predicate is asked, removed with `cyc-unassert`, asked a
 - For a reflexive predicate the server also accepts two terms that a `#$rewriteOf` fact makes equal: `(#$coExtensional #$List (#$ListOfTypeFn #$Thing))` stays true after its assertion is removed, with a `:reflexive` and an `:equality` support. `removal-reflexive-both-expand` does the same now.
 
 Left: the server's `cyc-assert` returns NIL when `(#$coExtensional ...)` is put back (twice; the fact is there afterwards on both systems), and its blank for `(#$resultIsaArg #$RelationExistsInstanceFn 2)`.
+
+## Asserting sentences mixed from stored facts (2026-12-25, steps test `sampassert`, 155 of 159)
+
+For each predicate two stored facts are drawn and up to four new sentences made (the last argument of the second fact in the first; the first two arguments exchanged; a string, and 0, as the last argument); each is asserted in a new microtheory below `#$BaseKB`, asked and removed (`gen/mksampassert.py SEED NAME`; about 600 attempts; the server needs about 6 minutes). The two type checkers agreed on all but nine attempts at the first run. Found and fixed:
+
+- Asserting `(#$superTaxons #$HaemophiliusDucreyi #$FloweringPlant)` signalled an error: the cycle test of a transitive predicate (`gtm ... :completes-cycle?` in `arg-type.lisp`) ended in two stripped calls (5082, 7155). The violation is now noted and the sentence handled like any other.
+- An arity fact about a function term: the server admits `(#$arityMin (#$PerFn #$Pascal-UnitOfPressure #$Meter) 2)` beside the stored 1 and `(#$arity (#$ResourceWithURIFn "...") 0)` beside 2, although it holds `#$arity` to one value for a constant, and a new single-entry predicate to one value for a function term too (probed). It refuses `(#$arityMax (#$PerFn #$CubicMeter #$HoursDuration) 0)`, whose stored 2 is `:monotonic` where the other two are `:default`. `sef-violations` has that exemption, with the strength as the condition (ASSUMPTION from these three cases).
+
+Left: the server's `cyc-assert` returns NIL for `#$coExtensional` sentences that are already true, for a `#$rewriteOf` between a constant and an unrelated function term (which it then answers as true), and for the `#$superTaxons` sentence above, which is already derivable on both systems; and it answers `(#$arityMax (#$PerFn #$CubicMeter #$HoursDuration) 0)` as true after refusing it.

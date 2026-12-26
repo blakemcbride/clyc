@@ -883,11 +883,16 @@ an instance of every applicable arg-type."
                     (gtm pred :why-completes-cycle? arg1 arg2))
               (when *at-predicate-violations*
                 (setf *at-predicate-violations*
-                      (nconc (missing-larkc 5082) ;; likely creates hl-support for the violation
-                             *at-predicate-violations*))))
+                      ;; [Clyc] was (nconc (missing-larkc 5082) ...), likely a
+                      ;; support for the violation put in front; left out
+                      *at-predicate-violations*)))
             (let ((*at-pred* #$isa))
               (when *at-pred*
-                (missing-larkc 7155)))))) ;; likely reports at-violation
+                ;; [Clyc] was (missing-larkc 7155), the report of the
+                ;; violation: asserting (#$superTaxons #$HaemophiliusDucreyi
+                ;; #$FloweringPlant) signalled an error where the server
+                ;; refuses the sentence (steps test sampassert)
+                (note-at-violation (list :completes-cycle-violation (formula-arg0 gaf) arg1 arg2)))))))
     ok?)))
 
 ;; [Clyc] was declared with no body. RECONSTRUCTED from the meaning of
@@ -1129,6 +1134,28 @@ an instance of every applicable arg-type."
                 ;; (#$definingMt X M) and (#$rewriteOf X Y) are admitted
                 ;; beside a stored fact with another value; #$arity,
                 ;; #$elInverse, #$independentArg and new predicates are not.
+                ;; [Clyc] Nor an arity fact about a function term: the server
+                ;; admits (#$arityMin (#$PerFn #$Pascal-UnitOfPressure
+                ;; #$Meter) 2) beside the stored 1, and (#$arity
+                ;; (#$ResourceWithURIFn "...") 0) beside 2 (steps test
+                ;; sampassert). For a constant, and for a new single-entry
+                ;; predicate with a function term in that place, it does
+                ;; not (probed).
+                ;; Unless a stored value is monotonic: (#$arityMax (#$PerFn
+                ;; #$CubicMeter #$HoursDuration) 0) is refused, and that
+                ;; term's 2 is stored :monotonic, the other two :default.
+                (and (member (formula-arg0 literal) (list #$arity #$arityMin #$arityMax))
+                     (let* ((arg1 (formula-arg1 literal))
+                            (nart (cond ((nart-p arg1) arg1)
+                                        ((consp arg1) (ignore-errors (find-nart arg1))))))
+                       (and (or (consp arg1) (nart-p arg1))
+                            (notany (lambda (assertion)
+                                      (eq :monotonic (assertion-strength assertion)))
+                                    (and nart
+                                         (ignore-errors
+                                          (let ((*mt* #$EverythingPSC)
+                                                (*relevant-mt-function* 'relevant-mt-is-everything))
+                                            (gather-gaf-arg-index nart 1 (formula-arg0 literal)))))))))
                 (let ((pred (formula-arg0 literal)))
                   (and (fort-p pred)
                        (loop for n from 1 to (length (formula-args literal))
