@@ -515,6 +515,30 @@ and a rule-assertion? as its arg2 (the forward rule being used).")
 (defvar *forward-non-wff-conclusions* nil
   "[Clyc] (SENTENCE MT) pairs for forward conclusions that were not well formed.")
 
+;; [Clyc] 2026-12-25, narrowing the assumption in the function below. The
+;; server does not draw (#$cityWithNameInGeoEntity (#$CityNamedFn "Athens"
+;; #$Ohio-State) "Athens" #$Ohio-State) in #$BaseKB (the KB has 5,365 such
+;; terms and no such fact; steps test samprule), where #$Ohio-State has types
+;; in view and none is the required one, but it does file (#$territoryOf c
+;; (#$TerritoryFn c)) there for a new c whose only type is asserted in a lower
+;; microtheory (steps test nart). So the second, wider check is for a
+;; conclusion that cannot be judged in its microtheory: every argument that
+;; fails the strict check there is a term with no #$isa in view at all.
+(defun clyc-forward-conclusion-unjudged-in-mt? (gaf-formula mt)
+  (let ((atom (if (el-negation-p gaf-formula) (second gaf-formula) gaf-formula)))
+    (and (consp atom)
+         (fort-p (first atom))
+         (loop for arg in (rest atom)
+               for argnum from 1
+               always (or (ignore-errors
+                           (let ((*within-assert* nil)
+                                 (*wff-mode* :strict))
+                             (relation-arg-ok? (first atom) arg argnum mt)))
+                          (and (fort-p arg)
+                               (null (ignore-errors
+                                      (with-inference-mt-relevance mt
+                                        (pred-values-in-relevant-mts arg #$isa nil 1 2))))))))))
+
 (defun handle-forward-deduction-in-mt-as-assertible (asent truth mt supports)
   (let* ((gaf-formula (possibly-negate asent truth))
          (canon-cnfs nil))
@@ -545,6 +569,7 @@ and a rule-assertion? as its arg2 (the forward rule being used).")
           ;; (its arguments must provably have the required types), first in
           ;; its own microtheory and then with every microtheory in view.
           (if (or checked-cnfs
+                  (not (clyc-forward-conclusion-unjudged-in-mt? gaf-formula mt))
                   (not (ignore-errors
                         (let ((*within-assert* nil)
                               (*wff-mode* :strict))
