@@ -407,7 +407,31 @@ and permission notice:
 ;; (defun hl-verify-genlpreds (support) ...) -- present in original Cyc, not in LarKC
 (defun hl-justify-genlpreds (support) ; [Clyc] not in LarKC
   (hl-justify-sbhl support))
-;; (defun hl-forward-mt-combos-genlpreds (support) ...) -- present in original Cyc, not in LarKC
+;; [Clyc] Not in LarKC. Written after HL-FORWARD-MT-COMBOS-GENLS. Without it a
+;; :genlpreds support of a forward conclusion kept #$InferencePSC as its
+;; microtheory; the KB stores none there (373 of its 427 are in
+;; #$UniversalVocabularyMt), so a stored support was never found again and each
+;; fact asserted again made a new one (steps test sampcount).
+(defun hl-forward-mt-combos-genlpreds (support)
+  (destructuring-bind (hl-module literal mt tv) support
+    (let ((mts nil)
+          (ans nil))
+      (if (and (not (negated? literal))
+               (member (literal-predicate literal) (list #$genlPreds #$genlInverse))
+               (fort-p (literal-arg1 literal))
+               (fort-p (literal-arg2 literal)))
+          (setf mts (ignore-errors
+                     (maximize-mts-wrt-core
+                      (sbhl-max-floor-mts-of-paths
+                       (minimize-mt-sets-wrt-core
+                        (sbhl-min-mts-of-predicate-paths
+                         (get-sbhl-module (literal-predicate literal))
+                         (literal-arg1 literal) (literal-arg2 literal)))))))
+          (setf mts (list mt)))
+      (unless mts (setf mts (list mt)))
+      (dolist (combo-mt mts)
+        (push (make-hl-support hl-module literal combo-mt tv) ans))
+      (nreverse ans))))
 ;; (defun hl-verify-negationpreds (support) ...) -- present in original Cyc, not in LarKC
 ;; (defun hl-justify-negationpreds (support) ...) -- present in original Cyc, not in LarKC
 ;; (defun hl-forward-mt-combos-negationpreds (support) ...) -- present in original Cyc, not in LarKC
