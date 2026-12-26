@@ -6,10 +6,13 @@
 # change in assertions, deductions and function terms, the numbers of #$isa
 # and #$genls answers for the term, and the same changes after the comment is
 # removed again. Only constants and plain function names reach the server.
+# With a third argument 'wild' the replaced argument is any constant that
+# occurs in some stored term, so most of the new terms are ill-typed.
 import re,sys,random,collections
 T='/home/blake/Backup/Cyc/clyc/tools/tests/'
 seed=int(sys.argv[1]) if len(sys.argv)>1 else 1
 name=sys.argv[2] if len(sys.argv)>2 else 'sampnart'
+WILD=len(sys.argv)>3 and sys.argv[3]=='wild'   # the replaced argument comes from a term of any function
 pat=re.compile(r"^\(ke-assert '\(#\$termOfUnit \((#\$[A-Za-z0-9_-]+)((?: #\$[A-Za-z0-9_-]+)+)\) \(")
 byfn=collections.defaultdict(list)
 for line in open('/home/blake/Backup/Cyc/opencyc-4.0-kb.lisp',encoding='latin-1'):
@@ -17,6 +20,7 @@ for line in open('/home/blake/Backup/Cyc/opencyc-4.0-kb.lisp',encoding='latin-1'
     m=pat.match(line)
     if m: byfn[m.group(1)].append(tuple(m.group(2).split()))
 r=random.Random(seed)
+pool=sorted({a for l in byfn.values() for t in l for a in t})
 fns=sorted(f for f,l in byfn.items() if len(l)>=2); r.shuffle(fns)
 steps=['(csetq *a0* 0)','(csetq *d0* 0)','(csetq *n0* 0)']
 made=0
@@ -26,7 +30,7 @@ for f in fns:
     for _ in range(30):
         a,b=r.sample(byfn[f],2)
         if len(a)!=len(b): continue
-        i=r.randrange(len(a)); c=list(a); c[i]=b[i]; c=tuple(c)
+        i=r.randrange(len(a)); c=list(a); c[i]=r.choice(pool) if WILD else b[i]; c=tuple(c)
         if c not in have: new=c; break
     if not new: continue
     made+=1

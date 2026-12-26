@@ -362,7 +362,19 @@ acceptable itself and have the type from its own function's result types."
                                   (remove-if-not #'fort-p
                                                  (ignore-errors (argn-isa functor argnum mt)))))
                     (inner-nart (and (consp arg) (ignore-errors (find-nart arg)))))
-                (cond ((and (not (wff-lenient?))
+                (cond ;; [Clyc] 2026-12-26: a collection disjoint with one the
+                      ;; place wants a spec of (#$argGenl) is refused: the
+                      ;; server takes no sentence with
+                      ;; (#$LitterFn #$CycLRuleQuerySpecification), where a
+                      ;; kind of #$Animal is wanted (steps test sampnartw).
+                      ((and (or (fort-p arg) inner-nart)
+                            (some (lambda (col)
+                                    (and (fort-p col)
+                                         (not (eq col #$Thing))
+                                         (ignore-errors (disjoint-with? (or inner-nart arg) col mt))))
+                                  (ignore-errors (argn-genl functor argnum mt))))
+                       nil)
+                      ((and (not (wff-lenient?))
                             (or (fort-p arg) inner-nart))
                        ;; strict (#$admittedArgument): known to have the type
                        (every (lambda (col) (ignore-errors (isa? (or inner-nart arg) col mt))) cols))
