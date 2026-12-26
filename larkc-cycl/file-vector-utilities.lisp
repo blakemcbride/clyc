@@ -159,10 +159,17 @@ Returns :MUTATED if the entry was a file-vector reference, NIL otherwise."
     (if (and support-undo-p is-file-vector-reference)
         (missing-larkc 6214)
         (map-remove map key))
-    (if (and is-file-vector-reference
-             (missing-larkc 31228))
-        (bt:with-recursive-lock-held (*file-vector-backed-map-read-lock*)
-          (missing-larkc 31248)))
+    ;; [Clyc] was (if (and is-file-vector-reference (missing-larkc 31228))
+    ;; (... (missing-larkc 31248))): for an entry still held as a reference
+    ;; into the file vector, most likely a test whether it is swapped out and
+    ;; then a mark on the reference that it is deleted, for a later write of
+    ;; the file. Clyc does not write the file vectors back (a world is saved
+    ;; as an image), so removing the entry from the map is all there is to
+    ;; do. Before, killing a term whose hierarchy entry had not been read in
+    ;; yet signalled an error and the kill failed (#$NonemptyCollection,
+    ;; #$MilitaryMajorTerrainType; steps test sampkill).
+    (when is-file-vector-reference
+      (setf deleted-p t))
     deleted-p))
 
 (defun fvector-ref-valid-index-p (index)
