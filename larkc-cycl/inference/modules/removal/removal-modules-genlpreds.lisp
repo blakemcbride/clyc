@@ -93,13 +93,19 @@ and permission notice:
   (let ((spec (atomic-sentence-arg1 asent))
         (genl (atomic-sentence-arg2 asent)))
     (when (and (not (equal spec genl))
-               (genl-predicate? genl spec)
+               (fort-p spec) (fort-p genl)
                (not (genl-predicate? spec genl))
                ;; [Clyc] and something below SPEC excludes GENL, as for
                ;; #$genls: of 60 sampled pairs with only the link the
-               ;; server affirms 12 (answers-test.sh notgenlpreds)
-               (not-genlpreds-evidence? spec genl))
-      (removal-add-node (make-hl-support :genlpreds (list #$genlPreds genl spec))))
+               ;; server affirms 12 (answers-test.sh notgenlpreds).
+               ;; GENL need not lie below SPEC: of the 264 predicates with
+               ;; (#$openEntryFormatInArgs P 2) the server affirms
+               ;; (#$not (#$genlPreds P #$subEvents)) for exactly those with
+               ;; this evidence or a different arity (answers test sampandn).
+               (ignore-errors (not-genlpreds-evidence? spec genl)))
+      (removal-add-node (if (genl-predicate? genl spec)
+                            (make-hl-support :genlpreds (list #$genlPreds genl spec))
+                            (make-hl-support :genlpreds (make-negation asent)))))
     ;; [Clyc] or the two exclude each other: GENL is a negation predicate of
     ;; SPEC or of something above it (steps-test.sh negfam)
     (when (and (fort-p spec) (fort-p genl)

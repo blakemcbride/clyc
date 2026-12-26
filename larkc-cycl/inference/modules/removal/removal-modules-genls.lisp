@@ -165,6 +165,51 @@ and permission notice:
 ;; ((#$genls #$Animal #$Dog)); it is not true merely because no path is
 ;; known ((#$genls #$Dog #$BrownColor)). The server also says it of
 ;; (#$genls #$Dog #$Dog), which is true; that is not copied.
+;; [Clyc] NEW. A question such as (#$and (P ?X) (#$not (#$genls ?X C))) tests
+;; thousands of collections against one C. ALL-DISJOINT-COLLECTIONS of C (the
+;; topmost collections disjoint with it) takes from half a second to several,
+;; so it is kept for the last few C, with a table of everything below those
+;; collections, while the KB does not change and the microtheories in view
+;; are the same. The test on a collection is then a walk over its specs.
+(defglobal *clyc-disjoint-cache* nil
+  "A list of (KEY ROOTS-TABLE BELOW-TABLE), newest first.")
+
+(defun clyc-disjoint-tables (genl)
+  "Two tables for GENL: the topmost collections disjoint with it, and those
+and everything below them."
+  (let* ((key (list genl *mt* *relevant-mt-function* *relevant-mts*
+                    (assertion-count) (id-index-next-id *assertion-from-id*)))
+         (entry (assoc key *clyc-disjoint-cache* :test #'equal)))
+    (unless entry
+      (let ((roots (make-hash-table :test #'eq))
+            (below (make-hash-table :test #'eq)))
+        (dolist (root (ignore-errors (all-disjoint-collections genl)))
+          (when (fort-p root)
+            (setf (gethash root roots) t)
+            (unless (gethash root below)
+              (setf (gethash root below) t)
+              (dolist (spec (ignore-errors (all-specs root)))
+                (setf (gethash spec below) t)))))
+        (setf entry (list key roots below))
+        (push entry *clyc-disjoint-cache*)
+        (when (> (length *clyc-disjoint-cache*) 8)
+          (setf *clyc-disjoint-cache* (subseq *clyc-disjoint-cache* 0 8)))))
+    (values (second entry) (third entry))))
+
+(defun clyc-some-spec-outside? (spec genl)
+  "Whether something below SPEC is known to be outside GENL: a topmost
+collection disjoint with GENL lies below SPEC, or, when SPEC has at most
+20,000 specs by the KB's estimate, any spec of SPEC is disjoint with GENL."
+  (multiple-value-bind (roots below) (clyc-disjoint-tables genl)
+    (and (plusp (hash-table-count roots))
+         (let ((table (if (<= (or (ignore-errors (spec-cardinality spec)) 0) 20000) below roots)))
+           ;; a hit in the table is confirmed by DISJOINT-WITH?, which
+           ;; is stricter (three of the sixty pairs of answers test
+           ;; notgenls have a spec in the table that it rejects)
+           (some (lambda (lower) (and (not (eq lower genl)) (not (eq lower spec)) (gethash lower table)
+                                      (ignore-errors (disjoint-with? lower genl))))
+                 (ignore-errors (all-specs spec)))))))
+
 (defun removal-not-superset-expand (asent &optional sense)
   (declare (ignore sense))
   (let ((spec (atomic-sentence-arg1 asent))
@@ -173,21 +218,18 @@ and permission notice:
                (collection? spec) (collection? genl)
                (not (equal spec genl))
                (not (genl? spec genl)))
-      (cond ((and (genl? genl spec)
+      (cond ((and ;; (GENL need not lie below SPEC: fitted on the 7,132
+                  ;; terms of a sampled question against
+                  ;; #$SuturingProcedure, answers test sampandn)
                   ;; [Clyc] and something below SPEC is known to be outside
                   ;; GENL: with only (#$genls B A) for two new collections
                   ;; the server does not say (#$not (#$genls A B)); it does
                   ;; once A has another spec that is disjoint with B
                   ;; (steps-test.sh negfam)
-                  (or (some (lambda (outside) (and (fort-p outside) (genl? outside spec)))
-                            (ignore-errors (all-disjoint-collections genl)))
-                      ;; (fitted: answers-test.sh notgenls, 60 pairs)
-                      (and (<= (or (ignore-errors (spec-cardinality spec)) 0) 20000)
-                           (some (lambda (below)
-                                   (and (not (eq below genl))
-                                        (ignore-errors (disjoint-with? below genl))))
-                                 (ignore-errors (all-specs spec))))))
-             (removal-add-node (make-hl-support :genls (list #$genls genl spec))))
+                  (clyc-some-spec-outside? spec genl))
+             (removal-add-node (if (genl? genl spec)
+                                   (make-hl-support :genls (list #$genls genl spec))
+                                   (make-hl-support :genls (make-negation asent)))))
             ((ignore-errors (disjoint-with? spec genl))
              (removal-add-node (make-hl-support :disjointwith (list #$disjointWith spec genl))))
             ;; [Clyc] or it is asserted so (steps-test.sh commkinds)

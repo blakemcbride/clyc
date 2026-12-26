@@ -180,13 +180,34 @@ among them."
     ((and (unique-names-assumption-applicable-to-term? obj1)
           (unique-names-assumption-applicable-to-term? obj2))
      t)
-    ;; missing-larkc 29996 — likely asserted-different? checking for
-    ;; explicit #$different assertions between obj1 and obj2
-    ((missing-larkc 29996) t)
-    ;; missing-larkc 29998 — likely different-by-disjointness? checking
-    ;; whether obj1 and obj2 belong to disjoint collections
-    ((missing-larkc 29998) t)
+    ;; missing-larkc 29996 (likely asserted-different?): not reconstructed.
+    ;; [Clyc] was missing-larkc 29998: see DIFFERENT-BY-DISJOINTNESS?.
+    ((different-by-disjointness? obj1 obj2) t)
     (t unknown-value)))
+
+;; [Clyc] RECONSTRUCTED (no body in LarKC) from the server's answers for terms
+;; exempt from the unique names assumption: (#$different
+;; #$ThePrototypicalUnitOfFlowRate #$Centime-France), (#$different #$TheUser
+;; #$ThisInference) and (#$different #$ThePrototypicalNonNumericQuantitySlot 5)
+;; are true, (#$different #$TheContactLocationType #$ICareCard) and
+;; (#$different #$ThePrototypicalEventQualifyingFunction
+;; #$ManagerTypeOfOrganizationTypeFn) are not. The first three pairs are
+;; instances of disjoint collections (answers test sampandn).
+(defun different-by-disjointness? (obj1 obj2)
+  (flet ((collections (obj)
+           (cond ((fort-p obj)
+                  (and (fboundp 'minimal-collections)
+                       (ignore-errors (funcall 'minimal-collections (asserted-isa obj)))))
+                 ((integerp obj) (list #$Integer))
+                 ((numberp obj) (list #$RealNumber))
+                 ((stringp obj) (list #$CharacterString)))))
+    (let ((isas-1 (collections obj1))
+          (isas-2 (collections obj2)))
+      (and (or (fort-p obj1) (fort-p obj2))
+           (some (lambda (col-1)
+                   (some (lambda (col-2) (ignore-errors (disjoint-with? col-1 col-2))) isas-2))
+                 isas-1)
+           t))))
 
 ;; (defun asserted-different? (obj1 obj2) ...) -- active declareFunction, no body
 ;; (defun find-different-assertion (obj1 obj2) ...) -- active declareFunction, no body
@@ -222,14 +243,16 @@ among them."
           (unique-names-assumption-applicable-to-term? obj2))
      (let ((support (make-hl-support :opaque (make-binary-formula #$different obj1 obj2))))
        (list support)))
-    ;; missing-larkc 29997 — likely asserted-different? check
-    ((missing-larkc 29997)
-     ;; missing-larkc 30003 — likely why-asserted-different
-     (missing-larkc 30003))
-    ;; missing-larkc 29999 — likely different-by-disjointness? check
-    ((missing-larkc 29999)
-     ;; missing-larkc 30004 — likely why-different-by-disjointness
-     (missing-larkc 30004))
+    ;; missing-larkc 29997 (likely asserted-different?) and 30003 (likely
+    ;; why-asserted-different): not reconstructed.
+    ;; [Clyc] was missing-larkc 29999 and 30004 (different-by-disjointness?
+    ;; and its justification). RECONSTRUCTED from the server's answers for
+    ;; terms exempt from the unique names assumption: (#$different
+    ;; #$ThePrototypicalUnitOfFlowRate #$Centime-France) is true and
+    ;; (#$different #$TheContactLocationType #$ICareCard) is not; the first
+    ;; pair are instances of disjoint collections (answers test sampandn).
+    ((different-by-disjointness? obj1 obj2)
+     (list (make-hl-support :opaque (make-binary-formula #$different obj1 obj2))))
     (t nil)))
 
 ;; (defun why-asserted-different (obj1 obj2) ...) -- active declareFunction, no body
@@ -242,8 +265,13 @@ among them."
       ;; missing-larkc 7013 — likely isa? check whether v-term is an instance
       ;; of #$TermExemptFromUniqueNamesAssumption; UNA applies if NOT exempt
       ;; [Clyc] RECONSTRUCTED as the comment above describes.
+      ;; The KB's exempt terms are quoted instances (#$TheContactLocationType,
+      ;; the #$ThePrototypical... constants): the server does not say
+      ;; (#$different #$TheContactLocationType #$ICareCard) (answers test
+      ;; sampandn).
       (not (and (fort-p v-term)
-                (isa? v-term #$TermExemptFromUniqueNamesAssumption)))
+                (or (isa? v-term #$TermExemptFromUniqueNamesAssumption)
+                    (ignore-errors (quoted-isa? v-term #$TermExemptFromUniqueNamesAssumption)))))
       (not (inference-indeterminate-term? v-term))))
 
 (defun unique-names-assumption-applicable-to-all-args? (formula)
