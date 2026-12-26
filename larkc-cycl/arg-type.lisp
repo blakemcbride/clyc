@@ -1141,21 +1141,12 @@ an instance of every applicable arg-type."
                 ;; sampassert). For a constant, and for a new single-entry
                 ;; predicate with a function term in that place, it does
                 ;; not (probed).
-                ;; Unless a stored value is monotonic: (#$arityMax (#$PerFn
-                ;; #$CubicMeter #$HoursDuration) 0) is refused, and that
-                ;; term's 2 is stored :monotonic, the other two :default.
+                ;; (It refuses (#$arityMax <such a term> 0), but for another
+                ;; reason: the KB's #$constraint rule that #$arityMax is not
+                ;; below #$arityMin, which Clyc does not enforce.)
                 (and (member (formula-arg0 literal) (list #$arity #$arityMin #$arityMax))
-                     (let* ((arg1 (formula-arg1 literal))
-                            (nart (cond ((nart-p arg1) arg1)
-                                        ((consp arg1) (ignore-errors (find-nart arg1))))))
-                       (and (or (consp arg1) (nart-p arg1))
-                            (notany (lambda (assertion)
-                                      (eq :monotonic (assertion-strength assertion)))
-                                    (and nart
-                                         (ignore-errors
-                                          (let ((*mt* #$EverythingPSC)
-                                                (*relevant-mt-function* 'relevant-mt-is-everything))
-                                            (gather-gaf-arg-index nart 1 (formula-arg0 literal)))))))))
+                     (let ((arg1 (formula-arg1 literal)))
+                       (or (consp arg1) (nart-p arg1))))
                 (let ((pred (formula-arg0 literal)))
                   (and (fort-p pred)
                        (loop for n from 1 to (length (formula-args literal))
