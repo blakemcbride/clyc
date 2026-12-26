@@ -145,7 +145,11 @@ Return T if the supported assertion was removed, or it was invalid, else NIL."
                  (if kb-hl-support
                      ;; missing-larkc 11075 (also 11076 in non-deduction branch of Java expansion):
                      ;; likely tms-remove-kb-hl-support, propagates removal of kb-hl-support
-                     (setf assertion-removed? (missing-larkc 11075))
+                     ;; [Clyc] was (missing-larkc 11075). A stored support
+                     ;; that is still there after its justifying deduction
+                     ;; went has been queued for another justification
+                     ;; (see KB-REMOVE-DEDUCTION): not removed, or not yet.
+                     (setf assertion-removed? nil)
                      (setf assertion-removed? t))))))
       assertion-removed?)))
 

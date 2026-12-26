@@ -279,7 +279,22 @@ and permission notice:
 ;; (defun hl-justify-contextual-transitivity (support) ...) -- present in original Cyc, not in LarKC
 ;; (defun max-floor-mts-of-transitivity-paths (predicate arg1 arg2 &optional mt) ...) -- present in original Cyc, not in LarKC
 ;; (defun hl-verify-tva (support) ...) -- present in original Cyc, not in LarKC
-;; (defun hl-justify-tva (support) ...) -- present in original Cyc, not in LarKC
+;; [Clyc] Not in LarKC. NEW, and simpler than the original must have been:
+;; the sentence is asked again and the other supports of its first proof are
+;; the justification (the stored fact the transitive-via-argument module
+;; started from; the #$transitiveViaArg assertion and the link are not named).
+;; Needed to justify a stored :tva support anew when the fact that justified
+;; it is removed and the sentence still holds by another route
+;; (TMS-REJUSTIFY-KB-HL-SUPPORT; steps test sampcount2).
+(defun hl-justify-tva (support)
+  (destructuring-bind (hl-module sentence mt tv) support
+    (declare (ignore hl-module tv))
+    (let ((answer (first (ignore-errors (removal-recursive-ask sentence mt)))))
+      (remove-if (lambda (other)
+                   (or (and (hl-support-p other)
+                            (equal (hl-support-sentence other) sentence))
+                       (and (assertion-p other) (not (valid-assertion other)))))
+                 (second answer)))))
 ;; (defun hl-forward-mt-combos-tva (support) ...) -- present in original Cyc, not in LarKC
 ;; (defun hl-verify-rtv (support) ...) -- present in original Cyc, not in LarKC
 ;; (defun hl-justify-rtv (support) ...) -- present in original Cyc, not in LarKC

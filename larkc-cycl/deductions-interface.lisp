@@ -67,7 +67,17 @@ Hook up the indexing for the new deduction."
          (when (and kb-hl-support (kb-hl-support-id kb-hl-support))
            (let ((content (kb-hl-support-content kb-hl-support)))
              (when (and content (eq deduction (kb-hl-support-content-get-argument content)))
-               (remove-unjustified-kb-hl-support kb-hl-support)))))))
+               ;; [Clyc] 2026-12-25. Inside WITH-KB-HL-SUPPORT-REJUSTIFICATION
+               ;; the support is not given up at once: it keeps its
+               ;; sentence (the content then holds the bare HL support, a
+               ;; case KB-HL-SUPPORT-HL-SUPPORT provides for) and is queued,
+               ;; and PROCESS-TMS-KB-HL-SUPPORT-QUEUE looks for another
+               ;; justification once the removal is done.
+               (if (enqueueing-kb-hl-supports-for-tms?)
+                   (progn
+                     (kb-hl-support-content-set-argument content deduction-assertion)
+                     (enqueue kb-hl-support *tms-kb-hl-support-queue*))
+                   (remove-unjustified-kb-hl-support kb-hl-support))))))))
     (kb-remove-deduction-internal deduction)))
 
 ;; Reusing helper macro from assertions-interface

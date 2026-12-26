@@ -469,11 +469,35 @@ and permission notice:
 (defun* enqueueing-kb-hl-supports-for-tms? () (:inline t)
   (queue-p *tms-kb-hl-support-queue*))
 
+;; [Clyc] The call in the loop was stripped (11060). RECONSTRUCTED from the
+;; name of the macro that runs this (WITH-KB-HL-SUPPORT-REJUSTIFICATION) and
+;; from the server: removing (#$genlFunctions #$ThePartition #$TheCovering)
+;; withdraws nothing that rests on the stored :tva support for
+;; (#$resultIsa #$ThePartition #$SetOrCollectionType), which still holds by
+;; another route, where Clyc withdrew 81 facts and did not derive them again
+;; (steps tests sampcount2, sampcount3). A queued support whose justifying
+;; deduction is gone is justified anew when its HL module still can; if not
+;; it is removed with what rests on it.
+(defun tms-rejustify-kb-hl-support (kb-hl-support)
+  (let* ((content (kb-hl-support-content kb-hl-support))
+         (hl-support (and content (kb-hl-support-content-get-argument content))))
+    (when (hl-support-p hl-support)
+      (let ((justification (ignore-errors (hl-justify-for-kb-hl-support hl-support))))
+        (if (and (non-empty-hl-justification-p justification)
+                 (every (lambda (support)
+                          (or (not (assertion-p support)) (valid-assertion support)))
+                        justification))
+            (let ((deduction (create-deduction-for-hl-support
+                              hl-support (canonicalize-supports justification t))))
+              (kb-hl-support-content-set-argument content deduction))
+            (remove-unjustified-kb-hl-support kb-hl-support)))))
+  nil)
+
 (defun process-tms-kb-hl-support-queue ()
   (until (queue-empty-p *tms-kb-hl-support-queue*)
     (let ((kb-hl-support (dequeue *tms-kb-hl-support-queue*)))
       (when (kb-hl-support-id kb-hl-support)
-        (missing-larkc 11060)))))
+        (tms-rejustify-kb-hl-support kb-hl-support)))))
 
 ;; [Clyc] The body of the loop was stripped (12446). RECONSTRUCTED: a stored
 ;; support that is going away takes with it every deduction that rests on it,
