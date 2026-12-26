@@ -388,8 +388,26 @@ predicate is not a trigger for other modules."
                                ;; (#$resultIsa and the like); the
                                ;; #$termOfUnit hook does that, and leaves an
                                ;; ill-typed term untyped as the server does.
-                               (eq functor (atomic-sentence-arg2 lit)))))))
+                               ;; [Clyc] 2026-12-26: but the rules for the
+                               ;; types that depend on an argument
+                               ;; (#$resultIsaArg, #$resultGenlArg) are run
+                               ;; as rules: the server's conclusion stands
+                               ;; in the microtheory the rule gives
+                               ;; (#$BaseKB, not that of the #$resultIsaArg
+                               ;; fact) and goes when the rule is removed
+                               ;; (steps test fwdnat).
+                               (or (eq functor (atomic-sentence-arg2 lit))
+                                   (and (cyc-var? (atomic-sentence-arg2 lit))
+                                        (clyc-rule-has-nat-argument-literal? rule)
+                                        (consp formula)
+                                        (naut-args-well-typed-anywhere? formula))))))))
     (if boolean? (sublisp-boolean examine-lits) examine-lits)))
+
+(defun clyc-rule-has-nat-argument-literal? (rule)
+  (sublisp-boolean
+   (forward-rule-literals
+    rule :neg
+    (lambda (lit) (eq #$natArgument (atomic-sentence-predicate lit))))))
 
 (defun forward-nat-function-rule-select (asent)
   (remove-if-not (lambda (rule) (forward-nat-function-expand-int asent rule t))

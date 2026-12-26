@@ -104,9 +104,13 @@ and permission notice:
      ;; missing-larkc 30480 likely extracts the designated mt from the literal
      (find-kb-assertions (missing-larkc 30500) (missing-larkc 30480)))
     (t
-     (or (find-assertions-cycl sentence mt)
-         ;; [Clyc] see below
-         (find-gaf-assertions-robustly sentence mt)))))
+     ;; [Clyc] 2026-12-26: a lookup makes no function term (steps test
+     ;; fwdnat: (find-assertion-cycl '(#$isa (F "abc" C) C) mt) reified
+     ;; the term, and its result types were then drawn).
+     (let ((*clyc-czer-create-narts?* nil))
+       (or (find-assertions-cycl sentence mt)
+           ;; [Clyc] see below
+           (find-gaf-assertions-robustly sentence mt))))))
 
 ;;; [Clyc] NEW. The lookup above canonicalizes the sentence and compares the
 ;;; result with what is stored. A check over 19,000 stored assertions showed

@@ -302,8 +302,14 @@ but each of their args must be ok."
                       (eq constraint #$Thing)
                       (member constraint types)
                       (ignore-errors (defns-admit? constraint arg))
+                      ;; [Clyc] 2026-12-26: also when the check is strict.
+                      ;; The server admits (#$Unity 0 23) as the second
+                      ;; argument of #$integerRange (#$IntegerExtent, which
+                      ;; the term is not known to be and is not disjoint
+                      ;; from) in #$admittedArgument and in a forward
+                      ;; conclusion, and refuses (#$Meter 3) there (steps
+                      ;; test samprule). This was for the lenient check only.
                       (and types
-                           (wff-lenient?)
                            (not (ignore-errors (iff-defn constraint nil)))
                            (notany (lambda (type)
                                      (and (fort-p type)
