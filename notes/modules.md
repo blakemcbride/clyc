@@ -120,3 +120,10 @@ Findings from the answer sets and step tests about particular predicates, their 
 ## `#$conceptuallyRelated` (2026-12-25, answers test `conrel`, 26 of 26)
 
 The server answers it with a module of its own whose file is not in LarKC. Fitted from 26 probes: besides the 28 stored facts, a term has what is stored for a collection it is an instance of or a spec of. `(#$conceptuallyRelated #$MonotonicallyFalse ?X)` gives `#$False` (stored) and `#$TruthValue` (stored for `#$CycHLTruthValue`); `#$AsymmetricBinaryPredicate` and the predicate `#$conceptuallyRelated` itself have `#$interArgDifferent` from `#$IrreflexiveBinaryPredicate`. Nothing is inherited at the second argument; the facts are not read backwards and not chained, although the KB calls the predicate symmetric and transitive; with the first argument open only the stored facts answer. New module `:removal-conceptually-related-inherited` (`removal-modules-clyc-meta.lisp`).
+
+## `#$ist-Asserted` with an open sentence (2026-12-25)
+
+Found while probing the count sample. `(#$ist-Asserted ?MT (#$multiplicationUnits ?X ?Y ?Z))` gave nothing on Clyc and 15 answers on the server. The eight stored `#$multiplicationUnits` facts stand by deductions alone, and Clyc's module counted a fact as asserted only with an asserted argument (or for a hierarchy predicate). The server answers `#$ist-Asserted`, `#$assertedSentence` and `#$assertedPredicateArg` for such a fact, and the ported `#$assertedSentence` module takes any stored GAF: asserted means stored as an assertion (`counts-as-asserted?`). The server also gives each stored fact in every exchange of its commutative argument places (15 answers for 8 facts, one of them with two equal arguments; both `(1 2)` and `(2 1)` for `(#$commutativeInArgs #$multiplicationUnits 1 2)`), and so does `removal-ist-asserted-expand` now (`clyc-commutative-forms`). Seven probe forms agree (all places open, the microtheory given, one argument given, a predicate variable).
+
+Open: `(#$and (#$natFunction ?N #$GaseousFn) (#$ist-Asserted ?MT (#$genls ?N ?X)))` gives 271 answers on the server and none on Clyc, though each literal alone agrees.
+

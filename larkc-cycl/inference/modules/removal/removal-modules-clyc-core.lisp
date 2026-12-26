@@ -743,10 +743,16 @@ left out of the result."
 ;; other SBHL ones) the server counts a stored link as asserted whatever
 ;; it rests on: (#$genls #$Dog #$CanisGenus) has only a deduction in the
 ;; dump and is an answer of #$ist-Asserted and #$assertedPredicateArg.
+;; [Clyc] 2026-12-25: not only for those. The server answers
+;; (#$ist-Asserted #$BaseKB (#$multiplicationUnits #$MonthsDuration (#$PerFn
+;; #$Unity #$MonthsDuration) #$Unity)), a fact that stands by deductions
+;; alone, and so does the ported #$assertedSentence module, which takes any
+;; stored GAF: asserted here means stored as an assertion. Before, the open
+;; question (#$ist-Asserted ?MT (#$multiplicationUnits ?X ?Y ?Z)) gave nothing
+;; where the server gives 15 answers.
 (defun counts-as-asserted? (assertion)
   (or (asserted-assertion? assertion)
       (and (gaf-assertion? assertion)
-           (ignore-errors (sbhl-predicate-p (gaf-predicate assertion)))
            (assertion-has-truth assertion :true))))
 
 (defun asserted-gafs-matching (sentence &optional any-mt? strictly?)
@@ -771,17 +777,42 @@ hierarchy link counts too."
                           (term-unify sentence (gaf-formula assertion) t t)))
                    candidates)))
 
+;; [Clyc] The forms of a stored GAF with the arguments at exchangeable places
+;; exchanged: the server gives (#$ist-Asserted ?MT (#$commutativeInArgs ?P ?N
+;; ?M)) both (1 2) and (2 1) for the one stored fact, and 15 answers for the 8
+;; stored #$multiplicationUnits facts.
+(defun clyc-commutative-forms (formula)
+  (let ((forms (list formula)))
+    (dolist (group (ignore-errors (commutative-argnums formula)))
+      (when (<= 2 (length group) 4)
+        (let ((next nil))
+          (dolist (form forms)
+            (dolist (perm (permute-list (mapcar (lambda (n) (nth n form)) group)))
+              (let ((new (copy-list form)))
+                (loop for n in group for term in perm do (setf (nth n new) term))
+                (pushnew new next :test #'equal))))
+          (setf forms (nreverse next)))))
+    forms))
+
 (defun removal-ist-asserted-expand (asent &optional sense)
   (declare (ignore sense))
   (let ((mt-arg (atomic-sentence-arg1 asent))
-        (sentence (atomic-sentence-arg2 asent)))
+        (sentence (atomic-sentence-arg2 asent))
+        (seen nil))
     (when (el-formula-p sentence)
-      (dolist (assertion (asserted-gafs-matching sentence t))
-        (let ((v-bindings (term-unify (list mt-arg sentence)
-                                      (list (assertion-mt assertion) (gaf-formula assertion))
-                                      t t)))
-          (when v-bindings
-            (removal-add-node assertion (remove-if (lambda (b) (eq (car b) t)) v-bindings)))))))
+      (dolist (permuted (clyc-commutative-forms sentence))
+        (dolist (assertion (asserted-gafs-matching permuted t))
+          (let ((v-bindings (term-unify (list mt-arg permuted)
+                                        (list (assertion-mt assertion) (gaf-formula assertion))
+                                        t t)))
+            (when v-bindings
+              (setf v-bindings (remove-if (lambda (b) (eq (car b) t)) v-bindings))
+              (unless (member (cons assertion v-bindings) seen
+                              :test (lambda (a b)
+                                      (and (eq (car a) (car b))
+                                           (null (set-exclusive-or (cdr a) (cdr b) :test #'equal)))))
+                (push (cons assertion v-bindings) seen)
+                (removal-add-node assertion v-bindings))))))))
   nil)
 
 (toplevel
