@@ -1,4 +1,4 @@
-# mksampkill.py [SEED [NAME]]: kill stored constants one after another and print
+# mksampkill.py [SEED [NAME [LO HI [any]]]]: kill stored constants one after another and print
 # the change in the numbers of assertions, deductions, function terms and
 # constants after each (steps test NAME, default sampkill). It compares what a
 # kill takes with it on the two systems without naming any of it. The terms
@@ -6,13 +6,16 @@
 import re,sys,random,collections
 T='/home/blake/Backup/Cyc/clyc/tools/tests/'
 seed=int(sys.argv[1]) if len(sys.argv)>1 else 1
+LO=int(sys.argv[3]) if len(sys.argv)>3 else 5
+HI=int(sys.argv[4]) if len(sys.argv)>4 else 80
 name=sys.argv[2] if len(sys.argv)>2 else 'sampkill'
 count=collections.Counter()
 tok=re.compile(r'#\$[A-Za-z0-9_-]+')
 strings=re.compile(r'"(?:[^"\\]|\\.)*"')
 for line in open('/home/blake/Backup/Cyc/opencyc-4.0-kb.lisp',encoding='latin-1'):
     for t in tok.findall(strings.sub('""',line)): count[t]+=1
-cands=sorted(t for t,n in count.items() if 5<=n<=80 and re.match(r'#\$[A-Z]',t) and not t.endswith('Mt') and not t.endswith('Fn'))
+KIND=sys.argv[5] if len(sys.argv)>5 else 'plain'   # 'any': predicates, functions and microtheories too
+cands=sorted(t for t,n in count.items() if LO<=n<=HI and (KIND=='any' or (re.match(r'#\$[A-Z]',t) and not t.endswith('Mt') and not t.endswith('Fn'))))
 r=random.Random(seed); r.shuffle(cands)
 steps=['(csetq *a0* 0)','(csetq *d0* 0)','(csetq *n0* 0)','(csetq *c0* 0)']
 for k,t in enumerate(cands[:120],1):
