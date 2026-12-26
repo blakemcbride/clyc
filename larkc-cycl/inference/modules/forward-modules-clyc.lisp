@@ -406,7 +406,12 @@ those that depend on an argument.")
                                         (or *clyc-result-types-by-rule?*
                                             (clyc-rule-has-nat-argument-literal? rule))
                                         (consp formula)
-                                        (naut-args-well-typed-anywhere? formula))))))))
+                                        ;; (an ill-typed term too: its
+                                        ;; conclusions are refused when
+                                        ;; they are drawn, but for the
+                                        ;; decontextualized ones)
+                                        (or *clyc-result-types-by-rule?*
+                                            (naut-args-well-typed-anywhere? formula)))))))))
     (if boolean? (sublisp-boolean examine-lits) examine-lits)))
 
 (defun clyc-rule-has-nat-argument-literal? (rule)

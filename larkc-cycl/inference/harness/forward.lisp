@@ -598,11 +598,14 @@ and a rule-assertion? as its arg2 (the forward rule being used).")
           ;; A check with every microtheory in view is not what the server
           ;; does: it draws a conclusion that a #$disjointWith fact in an
           ;; unseen microtheory would forbid (fwdgenls, :J6).
+          ;; (steps test fwdtyp: for a term whose argument is not known
+          ;; to be of the required type the server draws
+          ;; (#$isa <term> #$Collection) and (#$isa <term> #$Individual),
+          ;; which are decontextualized, and not (#$isa <term> R) for the
+          ;; function's own #$resultIsa R)
           (when (and checked-cnfs
                      (not *clyc-forward-conclusions-strict?*)
-                     ;; a conclusion that passes the strict check in its
-                     ;; microtheory needs no second look (forward-sweep)
-                     (not clyc-strict-ok?)
+                     (not (ignore-errors (decontextualized-literal? asent)))
                      (clyc-forward-supports-have-ill-typed-nart? supports))
             (setf checked-cnfs nil))
           (if (or checked-cnfs

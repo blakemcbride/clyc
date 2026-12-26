@@ -1,0 +1,8 @@
+(:SETUP T T T T T T T T T T T T T T T T T T T T T T T T T)
+(:NARTS-G T T NIL T)
+(:TYPES-G ("((?MT . #$BaseKB) (?X . #$ClycFuRes1))") NIL NIL NIL)
+(:NARTS-G2 T T NIL T)
+(:TYPES-G2 ("((?MT . #$UniversalVocabularyMt) (?X . #$Collection))") ("((?MT . #$UniversalVocabularyMt) (?X . #$Collection))") ("((?MT . #$UniversalVocabularyMt) (?X . #$Collection))") ("((?MT . #$UniversalVocabularyMt) (?X . #$Collection))"))
+(:NARTS-G3 T T NIL T)
+(:TYPES-G3 ("((?MT . #$BaseKB) (?X . #$ClycFuRes1))") NIL NIL NIL)
+(:KILL T T T T T T T T T T T T)
