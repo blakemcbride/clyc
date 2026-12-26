@@ -1,4 +1,4 @@
-FROZEN image built at commit a6bb99a
+FROZEN image built at commit ff6baa4
 basic      SAME 93 of 95
 ruleq      SAME 5 of 6
 forall     SAME 23 of 28
@@ -116,7 +116,7 @@ badasserts SAME 43 of 46
 transkinds SAME 14 of 14
 fwdkinds   SAME 16 of 16
 relfam     SAME 16 of 19
-commkinds  SAME 11 of 13
+commkinds  SAME 13 of 13
 metafam    SAME 9 of 9
 negfam     SAME 10 of 10
 posfam     SAME 9 of 9
@@ -226,7 +226,24 @@ sampassert4 SAME 157 of 159
 sampkill   SAME 120 of 120
 sampkill2  SAME 120 of 120
 sampkill3  SAME 120 of 120
-samprule   SAME 59 of 70
+samprule   SAME 62 of 70
+sampcount6 SAME 164 of 164
+fwdgenl    SAME 16 of 16
+fwdnat     SAME 19 of 19
+fwdgenls   SAME 21 of 21
+sampnart   SAME 63 of 64
+fwdtyp     SAME 8 of 8
+sampnart2  SAME 63 of 64
+sampnartw  SAME 95 of 100
+sampnartw2 SAME 97 of 100
+sampisa    SAME 100 of 100
+sampgenls  SAME 100 of 100
+sampgenlmt SAME 100 of 100
+sampgenlpreds SAME 100 of 100
+sampmerge  SAME 75 of 80
+sampmerge2 SAME 74 of 80
+sampkillnart SAME 100 of 100
+sampnartfact SAME 98 of 100
 paraphrase SAME 29 of 29
 cyclops    CYCLOPS OK left-behind few
 macros     SAME 29 of 29
@@ -241,10 +258,10 @@ javaexamples EXAMPLES SAME 59 of 59
 SWEEP preds 126 gafs 525 asked 1102 missed 29 errors 0
 CLOSED preds 133 asked 713 not-true 1 errors 0
 == roundtrip
-ROUND preds 102 tried 221 ok 206 drift 19
+ROUND preds 102 tried 221 ok 206 drift 20
 CONCLUSIONS 497 drawn-again 497
 == refind
-REFIND tried 19483 (gafs 19471 rules 12) found 19476 missed-gafs 7 missed-rules 0 errors 0
+REFIND tried 19483 (gafs 19471 rules 12) found 19479 missed-gafs 4 missed-rules 0 errors 0
 == rules-sweep
 RULES in-kb 917 tried 188 no-case 108 open-consequent 1 proved 69 not-proved 10 errors 0
 == clone
@@ -260,7 +277,7 @@ KIND OR-NOT 1
 == api-sweep
 API terms 901 calls 48756 errors 0 kinds 0
 == forward-sweep
-FORWARD rules 63 cases 95 drawn-again 59 never-left 26 lost 10 errors 0 drift -707
+FORWARD rules 63 cases 95 drawn-again 59 never-left 26 lost 10 errors 0 drift -709
 LOST ((#$implies (#$and (#$natFunction ?NAT ?FUNCTION) (#$resultGenl ?FUNCTION ?COL)) (#$genls ?NAT ?COL)) #$CoreCycLMt (#$resultGenl #$AdviceFn #$PropositionalInformationThing) #$UniversalVocabularyM
 LOST ((#$implies (#$and (#$natFunction ?NAT ?FUNCTION) (#$resultGenl ?FUNCTION ?COL)) (#$genls ?NAT ?COL)) #$CoreCycLMt (#$resultGenl #$CollectionIntersectionFn #$Thing) #$UniversalVocabularyMt (#$gen
 LOST ((#$implies (#$argIsa ?RELN 1 ?COL) (#$arg1Isa ?RELN ?COL)) #$UniversalVocabularyMt (#$argIsa #$argAndRestIsa 1 #$Relation) #$LogicalTruthMt (#$arg1Isa #$argAndRestIsa #$Relation) #$UniversalVoca
@@ -302,12 +319,11 @@ RULEASSERT preds 70 tried 2208 accepted 651 asked 651 answered 580 removed 651 e
 (:NARTS 48239) 
 == journal-test
 JOURNAL made     constants 188199 narts 48239 assertions 1890130 new 208
-JOURNAL entries 341
-JOURNAL replayed 341 failed 0
+JOURNAL entries 340
+JOURNAL replayed 340 failed 0
 JOURNAL replayed constants 188199 narts 48239 assertions 1890130 new 208
 JOURNAL only-in-first 0 only-in-replay 0
 ;;; world started: 188,172 constants, 48,238 NARTs, 1,890,025 assertions
-;;; journal /tmp/clyc-journal.NXTAWM/j.lisp: 171 changes applied
+;;; journal /tmp/clyc-journal.XeUJVU/j.lisp: 170 changes applied
 JOURNAL from-world constants 188199 narts 48239 assertions 1890130 new 208
 JOURNAL world: only-in-first 0 only-from-world 0
-END
