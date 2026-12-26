@@ -526,6 +526,17 @@ and a rule-assertion? as its arg2 (the forward rule being used).")
 ;; fails the strict check there is a term with no #$isa in view at all.
 (defvar *clyc-forward-conclusions-strict?* nil)
 
+(defun clyc-forward-supports-have-ill-typed-nart? (supports)
+  (some (lambda (support)
+          (and (assertion-p support)
+               (valid-assertion support)
+               (term-of-unit-assertion-p support)
+               (let ((formula (gaf-arg2 support)))
+                 (and (consp formula)
+                      (fort-p (car formula))
+                      (not (naut-args-well-typed-anywhere? formula))))))
+        supports))
+
 (defun clyc-forward-conclusion-unjudged-in-mt? (gaf-formula mt)
   (let ((atom (if (el-negation-p gaf-formula) (second gaf-formula) gaf-formula)))
     (and (consp atom)
@@ -581,17 +592,18 @@ and a rule-assertion? as its arg2 (the forward rule being used).")
           ;; not the strict one (steps test fwdgenls: the server draws a
           ;; conclusion whose argument is not known to be of the required
           ;; type, or a spec of the required collection, when nothing says
-          ;; it is not). It is made in the conclusion's microtheory and
-          ;; again with every microtheory in view, which is what refuses
-          ;; (#$territoryOf #$PlanetMars ...) in #$BaseKB (steps test nart).
+          ;; it is not). A conclusion drawn from the #$termOfUnit fact of a
+          ;; function term whose arguments are of the wrong type anywhere
+          ;; is refused: (#$territoryOf #$PlanetMars ...) (steps test nart).
+          ;; A check with every microtheory in view is not what the server
+          ;; does: it draws a conclusion that a #$disjointWith fact in an
+          ;; unseen microtheory would forbid (fwdgenls, :J6).
           (when (and checked-cnfs
                      (not *clyc-forward-conclusions-strict?*)
                      ;; a conclusion that passes the strict check in its
                      ;; microtheory needs no second look (forward-sweep)
                      (not clyc-strict-ok?)
-                     (not (ignore-errors
-                           (let ((*within-assert* nil))
-                             (el-wff? gaf-formula #$InferencePSC)))))
+                     (clyc-forward-supports-have-ill-typed-nart? supports))
             (setf checked-cnfs nil))
           (if (or checked-cnfs
                   (not *clyc-forward-conclusions-strict?*)
