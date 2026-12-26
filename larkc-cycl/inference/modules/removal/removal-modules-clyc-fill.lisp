@@ -542,7 +542,14 @@ term in it."
 (defun removal-partially-commutative-lookup-neg-iterator (asent)
   (commutative-lookup-iterator asent :neg))
 (defun removal-partially-commutative-supports (assertion)
-  (list assertion (additional-isa-support (gaf-predicate assertion) #$PartiallyCommutativePredicate)))
+  ;; [Clyc] and the facts that say which arguments commute, as the server
+  ;; lists them (forms tests sampsup, sampsup2)
+  (let ((predicate (gaf-predicate assertion)))
+    (append (list assertion (additional-isa-support predicate #$PartiallyCommutativePredicate))
+            (let ((*relevant-mt-function* #'relevant-mt-is-everything)
+                  (*mt* #$EverythingPSC))
+              (append (ignore-errors (gather-gaf-arg-index predicate 1 #$commutativeInArgs))
+                      (ignore-errors (gather-gaf-arg-index predicate 1 #$commutativeInArgsAndRest)))))))
 
 ;;; A commutative predicate that is not a #$SymmetricBinaryPredicate, used
 ;;; with two arguments (one of variable arity, say): the commutative modules
