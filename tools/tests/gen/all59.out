@@ -266,3 +266,35 @@ ASKED 5225 ERRKINDS 0
 ASKED 7938 ANSWERED 608 ERRKINDS 0
 FUNCTIONS 249
 == assert-sweep
+== api-ill-sweep
+API terms 24 calls 4029 errors 81 kinds 81
+== logic2-sweep
+LOGIC facts 261 asked 6786 wrong 18 errors 0
+KIND ELEMENT-OF 7
+KIND EQUIV-FALSE 2
+KIND XOR-BOTH 2
+KIND NOT-OR 2
+KIND IST-NOT 2
+KIND EXISTS-EXACTLY 1
+KIND UNKNOWN-OPEN 1
+KIND AND-THREE 1
+== ruleassert-sweep
+RULEASSERT preds 70 tried 2208 accepted 651 asked 651 answered 580 removed 651 errkinds 0 left-behind 10 constants 0
+  => 1 :EXHAUST-TOTAL (((?W #$JuvenileFn #$Poodle)))
+  => 1 :EXHAUST-TOTAL (NIL)
+  => 0 :EXHAUST-TOTAL NIL
+  => 8 :EXHAUST-TOTAL (((?C #$ToySizedVarietyFn #$Poodle)
+  => 1 :EXHAUST-TOTAL (((?W #$AdultFn #$Dog)))
+  => 1 :EXHAUST-TOTAL (((?W #$AdultFn #$Poodle)))
+(:NARTS 48239) 
+== journal-test
+JOURNAL made     constants 188199 narts 48239 assertions 1890130 new 208
+JOURNAL entries 341
+JOURNAL replayed 341 failed 0
+JOURNAL replayed constants 188199 narts 48239 assertions 1890130 new 208
+JOURNAL only-in-first 0 only-in-replay 0
+;;; world started: 188,172 constants, 48,238 NARTs, 1,890,025 assertions
+;;; journal /tmp/clyc-journal.jDYx2B/j.lisp: 171 changes applied
+JOURNAL from-world constants 188199 narts 48239 assertions 1890130 new 208
+JOURNAL world: only-in-first 0 only-from-world 0
+END
