@@ -56,8 +56,14 @@ and permission notice:
 ;; any argument place, and the GAF may itself have been deduced. No
 ;; #$termOfUnit, #$rewriteOf or #$comment is carried over (the KB has none),
 ;; nor a GAF that would relate A to itself.
+;; [Clyc] 2026-12-25: nor #$quotedIsa, which is about the term and not about
+;; what it denotes. Of the 8,091 deductions of the KB with a fact and a
+;; #$rewriteOf assertion as their two supports none concludes #$quotedIsa
+;; (3,776 conclude #$isa), and the server does not derive
+;; (#$quotedIsa #$FemaleChild ...) when (#$rewriteOf #$FemaleChild
+;; (#$FemaleFn #$HumanChild)) is asserted again (steps test sampcount3).
 (defparameter *rewrite-of-unpropagated-predicates*
-  (list #$termOfUnit #$rewriteOf #$comment))
+  (list #$termOfUnit #$rewriteOf #$comment #$quotedIsa))
 
 (defun propagate-assertion-via-rewrite-of (source-term target-term assertion rewrite-of-assertion)
   (when (and (valid-assertion assertion)
