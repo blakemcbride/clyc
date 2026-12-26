@@ -109,7 +109,31 @@ and permission notice:
 (defun guid< (guid1 guid2)
   "Return T if GUID1 is less than GUID2."
   (declare (type guid guid1 guid2))
-  (string-lessp (guid-string guid1) (guid-string guid2)))
+  ;; [Clyc] The order the OpenCyc 4.0 server sorts constants in, which decides
+  ;; the canonical order of commutative arguments. It is not the order of the
+  ;; strings: read off 275 pairs of constants (canonicalize-ask of
+  ;; (#$disjointWith A B), 2026-12-26; every pair fits). A time-based guid
+  ;; (version 1, as bd58daa0-9c29-11b1-9dad-c379636f7270) comes before a
+  ;; random one (version 4). Two time-based ones go by the clock sequence
+  ;; (the fourth field), then by the time, high field first, then by the
+  ;; node. Any others go by their strings.
+  (let ((string1 (guid-string guid1))
+        (string2 (guid-string guid2)))
+    (if (and (= 36 (length string1)) (= 36 (length string2)))
+        (let ((version1 (char string1 14))
+              (version2 (char string2 14)))
+          (cond ((char/= version1 version2) (char-lessp version1 version2))
+                ((char= version1 #\1)
+                 (loop for (start end) in '((19 23) (14 18) (9 13) (0 8) (24 36))
+                       do (cond ((string-lessp string1 string2 :start1 start :end1 end
+                                                              :start2 start :end2 end)
+                                 (return t))
+                                ((string-greaterp string1 string2 :start1 start :end1 end
+                                                                 :start2 start :end2 end)
+                                 (return nil)))
+                       finally (return nil)))
+                (t (and (string-lessp string1 string2) t))))
+        (and (string-lessp string1 string2) t))))
 
 (defun guid<= (guid1 guid2)
   "Return T if GUID1 is less than or equal to GUID2."
