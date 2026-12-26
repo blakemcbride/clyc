@@ -256,6 +256,34 @@ and permission notice:
     (#$termOfUnit 1 ?WHAT)
     (#$termOfUnit (#$IdentityFn #$Dog) (#$JuvenileFn ?WHAT))")))
 
+;; [Clyc] NEW. (#$termOfUnit ?NAT <reified term>): a function term given in a
+;; question is reified when it has a NART, and no module took the NART in the
+;; second place: (#$and (#$elementOf ?B (#$TheSet (#$JuvenileFn #$Cougar)
+;; #$Dog)) (#$termOfUnit ?NAT ?B)) gave nothing (answers test modjoin). The
+;; answer is the term itself.
+(defun removal-nat-of-nart-expand (asent &optional sense)
+  (declare (ignore sense))
+  (let* ((nart (atomic-sentence-arg2 asent))
+         (v-bindings (term-unify (atomic-sentence-arg1 asent) nart t t)))
+    (when v-bindings
+      (let ((tou-assertion (let ((*mt* #$EverythingPSC)
+                                 (*relevant-mt-function* #'relevant-mt-is-everything))
+                             (first (ignore-errors (gather-gaf-arg-index nart 1 #$termOfUnit))))))
+        (when tou-assertion
+          (removal-add-node tou-assertion v-bindings)))))
+  nil)
+
+(toplevel
+  (inference-removal-module :removal-nat-of-nart
+    (list :sense :pos
+          :predicate #$termOfUnit
+          :required-pattern (list #$termOfUnit :not-fully-bound :nart)
+          :cost-expression 1
+          :completeness :complete
+          :expand 'removal-nat-of-nart-expand
+          :documentation "(#$termOfUnit <variable> <reified NAT>)"
+          :example "(#$termOfUnit ?NAT (#$JuvenileFn #$Dog))")))
+
 (toplevel
   (inference-removal-module :removal-skolemize-create
     (list :sense :pos

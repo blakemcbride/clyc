@@ -40,6 +40,9 @@ arguments of ASENT."
                             v-bindings)))))
   nil)
 
+(defvar *clyc-tuple-module-predicates* nil
+  "The predicates that have a module made by DEFINE-TUPLE-REMOVAL-MODULE.")
+
 (defmacro define-tuple-removal-module (name predicate pattern documentation example
                                        (asent-var) &body body)
   "A removal module for PREDICATE whose answers are the argument tuples that BODY
@@ -50,9 +53,18 @@ returns and that unify with the literal."
          (declare (ignore sense))
          (removal-add-tuples ,asent-var (progn ,@body)))
        (toplevel
+         (pushnew ,predicate *clyc-tuple-module-predicates*)
          (inference-removal-module ,name
            (list :sense :pos :predicate ,predicate
-                 :required-pattern (list ,predicate ,@pattern)
+                 ;; [Clyc] (:or PATTERN PATTERN ...) gives alternatives, for
+                 ;; a module that needs one argument or another bound: with
+                 ;; none bound it must not apply, or it answers nothing,
+                 ;; counts as complete and a conjunction is given up
+                 ;; (answers test modjoin).
+                 :required-pattern ,(if (eq (first pattern) :or)
+                                        `(list :or ,@(mapcar (lambda (alt) `(list ,predicate ,@alt))
+                                                             (rest pattern)))
+                                        `(list ,predicate ,@pattern))
                  :cost-expression '*clyc-core-module-cost*
                  :expand ',expand
                  :documentation ,documentation
@@ -68,6 +80,7 @@ returns and that unify with the literal."
          ;; #$argN and others) hierfam lost a point and the forward and
          ;; assert self-checks gave no result.
          ,@(when (and pattern
+                      (not (eq (first pattern) :or))
                       (or (every (lambda (p) (eq p :fully-bound)) pattern)
                           (and (member :fully-bound pattern)
                                (member predicate
@@ -311,7 +324,8 @@ returns and that unify with the literal."
 
 ;;; Constants
 
-(define-tuple-removal-module :removal-constant-name #$constantName (:anything :anything)
+(define-tuple-removal-module :removal-constant-name #$constantName
+  (:or (:fully-bound :anything) (:anything :fully-bound))
   "(#$constantName <constant> <name>), with either one given"
   "(#$constantName #$Dog ?X)"
   (asent)
@@ -438,8 +452,15 @@ deduction)."
 ;; [Clyc] (#$assertedPredicateArg ?TERM N P): the terms at place N of the
 ;; true asserted facts of P (steps-test.sh metafam). Not for a predicate with
 ;; a large extent: the server gives nothing for #$isa.
+(defun clyc-small-extent-predicate? (pred)
+  (and (fort-p pred)
+       (<= (or (ignore-errors (num-predicate-extent-index pred)) 0) 2000)))
+
+;; [Clyc] The size test is in the pattern too, so that for a large predicate
+;; the module does not apply and the literal waits for its term to be bound
+;; (answers test modjoin); answering nothing it counted as complete.
 (define-tuple-removal-module :removal-asserted-predicate-arg-terms #$assertedPredicateArg
-  (:not-fully-bound :fully-bound :fort)
+  (:not-fully-bound :fully-bound '(:and :fort (:test clyc-small-extent-predicate?)))
   "(#$assertedPredicateArg <variable> <position> <predicate>)"
   "(#$assertedPredicateArg ?T 2 #$definingTimeUnit)"
   (asent)
@@ -1272,7 +1293,8 @@ sentences a deduction rests on"
             when sentence collect (list (formula-arg asent 1) sentence)))))
 
 ;; (#$denotes (#$Quote X) X): a quoted term denotes the term.
-(define-tuple-removal-module :removal-denotes #$denotes (:anything :anything)
+(define-tuple-removal-module :removal-denotes #$denotes
+  (:or (:fully-bound :anything) (:anything :fully-bound))
   "(#$denotes (#$Quote <term>) <term>), either way round"
   "(#$denotes ?X #$PlanetMars)"
   (asent)
@@ -2184,3 +2206,50 @@ fact of it: of binary predicates, or with ANY-ARITY? of all."
                                         (< (length subset) (length other))))
                                  consistent))
                          consistent)))))
+
+;;; [Clyc] Predicates answered by computation alone. The original declares such
+;;; a predicate "solely specific" where its modules are defined (#$isa,
+;;; #$elementOf, #$natFunction, #$assertedSentence and twenty more in the
+;;; ported files); for the modules whose files LarKC did not ship those
+;;; declarations are lost with them. Without one the generic lookup of stored
+;;; facts applies to the open literal, finds nothing and counts as a complete
+;;; answer, and a conjunction is given up before the other literal has bound
+;;; the variable: (#$and (#$isa ?B #$Planet) (#$nearestIsa ?B ?X)) gave nothing
+;;; (answers test modjoin, 38 such questions). These are the predicates with a
+;;; module written here and no stored fact in the OpenCyc 4.0 KB. They are
+;;; kept apart from the original's set (CLYC-COMPUTED-ONLY-PREDICATE?) and
+;;; only the generic modules for a positive literal are withheld: declared
+;;; solely specific, (#$not (#$equalSymbols a b)) lost the generic module
+;;; that answers it (steps test metafam).
+(toplevel
+  (dolist (predicate
+           (list
+          #$admittedArgument #$admittedSentence #$argN
+          #$assertedArg1BinaryPreds #$assertedArg1BinaryPreds-Count
+          #$assertedArg1BinaryPreds-CountMin #$assertedMoreSpecifically
+          #$assertionArguments #$assertionAssertDate #$assertionAssertTime
+          #$assertionDeductions #$assertionDirection #$assertionMt
+          #$assertionSentence #$assertionTruth #$concatenateStrings
+          #$consistent #$constantGUID #$constantID #$constantName
+          #$cycLForSubL #$deductionSupports #$equalSymbols #$extentCardinality
+          #$formulaArity #$instancesOfDisjointCollections #$ist #$ist-Asserted
+          #$kbSentence #$knownSentence #$maximalConsistentSubsets
+          #$memberOfList #$mtMonad #$mtTimeIndex #$mtTimeParameter #$mtVisible
+          #$myCreationDate #$nearestArgIsa #$nearestCommonGenlMt
+          #$nearestCommonGenls #$nearestCommonGenlsOfSet #$nearestCommonIsa
+          #$nearestCommonSpecs #$nearestDifferentGenls #$nearestDifferentIsa
+          #$nearestGenlMt #$nearestGenlPreds #$nearestGenls
+          #$nearestGenlsOfType #$nearestIsa #$nearestIsaOfType
+          #$nthLargestElement #$nthSmallestElement #$operatorFormulas
+          #$regexStringMatch #$regexSubstringMatch
+          #$setOfListWithSameMemberInPos #$strongestAssertedSentence
+          #$temporallySubsumedBy-InsType #$temporallySubsumes-InsType
+          #$termChosen #$termExternalIDString #$unknownSentence))
+    (clyc-note-computed-only-predicate predicate))
+  ;; and every predicate of a module made by DEFINE-TUPLE-REMOVAL-MODULE,
+  ;; but the ones that have stored facts as well
+  (dolist (predicate *clyc-tuple-module-predicates*)
+    (unless (member predicate (list #$conceptuallyRelated #$definingTimeUnit
+                                    #$genlInverse #$genlMt #$genls #$isa #$negationInverse
+                                    #$negationPreds #$quotedIsa #$subsetOf))
+      (clyc-note-computed-only-predicate predicate))))

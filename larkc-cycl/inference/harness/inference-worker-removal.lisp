@@ -626,7 +626,10 @@ REMOVAL-LINK's unique supporting problem."
   (let* ((predicate-specific-removal-modules (removal-modules-specific-for-sense predicate sense))
          (universal-removal-modules (removal-modules-universal-for-predicate-and-sense predicate sense))
          (v-modules nil))
-    (if (solely-specific-removal-module-predicate? predicate)
+    (if (or (solely-specific-removal-module-predicate? predicate)
+            ;; [Clyc] a predicate answered by computation alone: no generic
+            ;; module for the positive literal
+            (and (eq sense :pos) (clyc-computed-only-predicate? predicate)))
         (setf v-modules (nconc predicate-specific-removal-modules universal-removal-modules))
         (setf v-modules (nconc predicate-specific-removal-modules
                                (generic-removal-modules-for-sense sense)

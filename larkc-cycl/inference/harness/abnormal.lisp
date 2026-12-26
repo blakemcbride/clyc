@@ -76,6 +76,16 @@ in problem-store STORE under the assumptions of TRANSFORMATION-MT."
 ;; answer in the microtheory.  The original merged COND into the transformed
 ;; problem (36427, stripped); this check after the proof gives the same
 ;; answers for a closed condition.
+;; [Clyc] 2026-12-25: the requirements of the OpenCyc 4.0 KB (53 rules) are
+;; not all of that shape, and those that are not were passed over, so their
+;; rules fired unchecked: the forward rule that gives (#$isa a C) from (P a b)
+;; and (#$argIsa P 1 C) has the requirement
+;;   (#$implies (#$and (#$assertiveWFFEnabled) ...)
+;;              (#$or (#$assertedMoreSpecifically (#$isa ?X ?C)) ...
+;;                    (#$meetsPragmaticRequirement (#$TheList ...) RULE)))
+;; and the server, where (#$assertiveWFFEnabled) is false, does not fire it
+;; (steps test hierfam). A requirement is read as a clause: it is met when
+;; every antecedent literal holds and no other literal of the consequent does.
 (defun pragmatic-requirement-unmet? (rule bound-values mt)
   (let ((*abnormality-checking-enabled* nil))
     (dolist (requirement (let ((*mt* #$EverythingPSC)
@@ -83,20 +93,33 @@ in problem-store STORE under the assumptions of TRANSFORMATION-MT."
                            (ignore-errors (gather-pragma-rule-index rule)))
                          nil)
       (let* ((formula (ignore-errors (assertion-el-formula requirement)))
-             (condition (and (consp formula) (eq (first formula) #$implies) (second formula)))
-             (conclusion (and condition (third formula)))
-             (variables (and (consp conclusion) (rest (second conclusion)))))
-        (when (and condition
+             (implies? (and (consp formula) (eq (first formula) #$implies)))
+             (condition (and implies? (second formula)))
+             (consequent (if implies? (third formula) formula))
+             (disjuncts (if (and (consp consequent) (eq (first consequent) #$or))
+                            (rest consequent)
+                            (list consequent)))
+             (marker (find-if (lambda (lit)
+                                (and (consp lit) (eq (first lit) #$meetsPragmaticRequirement)))
+                              disjuncts))
+             (others (remove marker disjuncts))
+             (variables (and (consp marker) (consp (second marker)) (rest (second marker)))))
+        (when (and marker
                    (= (length variables) (length bound-values))
                    ;; in view from MT (the caller's own relevance may be
                    ;; that of a forward propagation)
                    (ignore-errors
                     (with-inference-mt-relevance mt
                       (relevant-mt? (assertion-mt requirement)))))
-          (let ((instance (pragmatic-condition-to-ask
-                           (sublis (mapcar #'cons variables bound-values) condition))))
-            (unless (or (null instance)
-                        (ignore-errors (new-cyc-query instance mt (list :max-number 1))))
+          (let* ((substitution (mapcar #'cons variables bound-values))
+                 (instance (and condition
+                                (pragmatic-condition-to-ask (sublis substitution condition)))))
+            (when (or (and instance
+                           (not (ignore-errors (new-cyc-query instance mt (list :max-number 1)))))
+                      (some (lambda (other)
+                              (ignore-errors
+                               (new-cyc-query (sublis substitution other) mt (list :max-number 1))))
+                            others))
               (return t))))))))
 
 (defun pragmatic-condition-to-ask (condition)

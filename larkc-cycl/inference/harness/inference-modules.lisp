@@ -761,6 +761,15 @@ generic removal modules, then register this property."
 (defun solely-specific-removal-module-predicate? (predicate)
   (set-member? predicate *solely-specific-removal-module-predicate-store*))
 
+;; [Clyc] NEW: see the end of removal-modules-clyc-meta.lisp.
+(defglobal *clyc-computed-only-predicates* (make-hash-table :test #'eq))
+
+(defun clyc-note-computed-only-predicate (predicate)
+  (setf (gethash predicate *clyc-computed-only-predicates*) t))
+
+(defun clyc-computed-only-predicate? (predicate)
+  (values (gethash predicate *clyc-computed-only-predicates*)))
+
 (defun inference-removal-module (name plist)
   "[Cyc] Declare an inference removal module named NAME with properties in PLIST."
   (let* ((strengthened-plist (strengthen-removal-module-properties name plist))
