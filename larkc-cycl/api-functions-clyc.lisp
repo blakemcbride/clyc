@@ -72,12 +72,20 @@ are scanned; with 188,000 constants that takes a few hundredths of a second."
 (defun isa (v-term &optional mt tv)
   "The collections V-TERM is asserted to be an instance of."
   (declare (ignore tv))
-  (asserted-isa v-term mt))
+  ;; [Clyc] MT is bound as the relevance, so that #$EverythingPSC and
+  ;; #$InferencePSC mean every microtheory, as on the server.
+  (if mt
+      (with-optional-mt-relevance (mt) (asserted-isa v-term))
+      (asserted-isa v-term)))
 
 (defun min-isa (v-term &optional mt tv)
   "The most specific collections V-TERM is an instance of."
+  ;; [Clyc] The server takes the most specific of the asserted collections
+  ;; (function terms among them); of two collections that are genls of each
+  ;; other it so gives the asserted one. A term with none asserted gets the
+  ;; most specific of all of them.
   (with-optional-mt-relevance (mt)
-    (minimal-collections (all-isa v-term nil tv))))
+    (minimal-collections (or (asserted-isa v-term) (all-isa v-term nil tv)))))
 
 (defun max-not-isa (v-term &optional mt tv)
   "The most general collections V-TERM is asserted not to be an instance of."
@@ -88,8 +96,9 @@ are scanned; with 188,000 constants that takes a few hundredths of a second."
 (defun instances (col &optional mt tv)
   "The terms asserted to be instances of COL."
   (declare (ignore tv))
+  ;; [Clyc] Stored terms only, as on the server.
   (with-optional-mt-relevance (mt)
-    (pred-values col #$isa 2 1)))
+    (remove-if-not #'fort-p (pred-values col #$isa 2 1))))
 
 ;; ASSUMPTION: with no order among individuals, the same as INSTANCES.
 (defun max-instances (col &optional mt tv)
@@ -118,7 +127,11 @@ are scanned; with 188,000 constants that takes a few hundredths of a second."
 (defun genls (col &optional mt tv)
   "The collections COL is asserted to be a spec of."
   (declare (ignore tv))
-  (asserted-genls col mt))
+  ;; [Clyc] Not COL itself where the KB asserts (#$genls COL COL): the server
+  ;; leaves it out.
+  (remove col (if mt
+                  (with-optional-mt-relevance (mt) (asserted-genls col))
+                  (asserted-genls col))))
 
 (defun min-genls (col &optional mt tv)
   "The most specific of the asserted genls of COL."
@@ -128,8 +141,9 @@ are scanned; with 188,000 constants that takes a few hundredths of a second."
 (defun specs (col &optional mt tv)
   "The collections asserted to be specs of COL."
   (declare (ignore tv))
+  ;; [Clyc] Stored terms only, as on the server.
   (with-optional-mt-relevance (mt)
-    (pred-values col #$genls 2 1)))
+    (remove col (remove-if-not #'fort-p (pred-values col #$genls 2 1)))))
 
 (defun max-specs (col &optional mt tv)
   "The most general of the asserted specs of COL."
@@ -266,8 +280,9 @@ more than one link, the support for the transitivity of #$genls."
 (defun genl-predicates (pred &optional mt tv)
   "The predicates PRED is asserted to be a spec-pred of."
   (declare (ignore tv))
+  ;; [Clyc] Only predicates: the server leaves out a #$Kappa term.
   (with-optional-mt-relevance (mt)
-    (pred-values pred #$genlPreds 1 2)))
+    (remove-if-not #'fort-p (pred-values pred #$genlPreds 1 2))))
 
 (defun min-genl-predicates (pred &optional mt tv)
   (with-optional-mt-relevance (mt)
@@ -288,7 +303,7 @@ more than one link, the support for the transitivity of #$genls."
   "The predicates PRED is asserted to be a spec-inverse of."
   (declare (ignore tv))
   (with-optional-mt-relevance (mt)
-    (pred-values pred #$genlInverse 1 2)))
+    (remove-if-not #'fort-p (pred-values pred #$genlInverse 1 2))))
 
 (defun genl-inverse? (spec genl &optional mt tv)
   (and (member genl (all-genl-inverses spec mt tv)) t))
@@ -311,9 +326,23 @@ more than one link, the support for the transitivity of #$genls."
 (defun arg2-isa (relation &optional mt)
   (argn-isa relation 2 mt))
 
+;; [Clyc] A format is stated two ways in the KB: (#$arg2Format P FORMAT) and
+;; (#$singleEntryFormatInArgs P 2), with any instance of
+;; #$SpecificEntryFormatPredicate. The server gives both.
+(defun clyc-argn-format (relation argnum)
+  (let ((result (copy-list (pred-values relation (argn-format-pred argnum) 1 2))))
+    (when (fort-p relation)
+      (dolist (assertion (gather-gaf-arg-index relation 1))
+        (let ((pred (gaf-arg0 assertion)))
+          (when (and (eql (gaf-arg2 assertion) argnum)
+                     (fort-p pred)
+                     (isa-in-any-mt? pred #$SpecificEntryFormatPredicate))
+            (pushnew pred result)))))
+    result))
+
 (defun arg1-format (relation &optional mt)
   (with-optional-mt-relevance (mt)
-    (pred-values relation #$arg1Format 1 2)))
+    (clyc-argn-format relation 1)))
 
 (defun result-genl (functor &optional mt)
   "The collections that every result of FUNCTOR is a spec of."

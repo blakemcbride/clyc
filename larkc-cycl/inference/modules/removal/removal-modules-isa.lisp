@@ -115,7 +115,8 @@ and permission notice:
   (let ((object (atomic-sentence-arg1 asent))
         (collection (atomic-sentence-arg2 asent)))
     (unless (>= (term-functional-complexity object) 30)
-      (if (not-isa? object collection)
+      (if (and (not (isa? object collection))   ; NOT-ISA? alone is true also of an instance
+               (not-isa? object collection))
           (removal-add-node (make-hl-support :isa (make-negation asent)))
           ;; [Clyc] or it is asserted so (steps-test.sh negfam)
           (let ((stored (first (gaf-lookup-unify asent :neg))))

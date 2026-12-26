@@ -71,6 +71,17 @@ and permission notice:
       (setf result (fast-delete-duplicates
                     ;; [Clyc] stripped (1792): see NAUT-ALL-ISA.
                     (nconc (naut-all-isa v-term mt tv) result))))
+    ;; [Clyc] The server lists also the collections V-TERM is asserted to be
+    ;; in that are function terms not stored (they are not in the graph).
+    (when (fort-p v-term)
+      (dolist (col (if mt
+                       (let* ((*mt* (update-inference-mt-relevance-mt mt))
+                              (*relevant-mt-function* (update-inference-mt-relevance-function mt))
+                              (*relevant-mts* (update-inference-mt-relevance-mt-list mt)))
+                         (asserted-isa v-term))
+                       (asserted-isa v-term)))
+        (when (consp col)
+          (setf result (append result (list col))))))
     result))
 
 ;; [Clyc] RECONSTRUCTED from the commented declaration NAT-ALL-ISA: a function
@@ -246,9 +257,10 @@ and permission notice:
 ;; (defun any-isa-any? (terms collections &optional mt tv) ...) -- commented declareFunction (2 2)
 ;; [Clyc] Stripped in LarKC. RECONSTRUCTED: V-TERM is known not to be an
 ;; instance of COLLECTION when it is an instance of something disjoint with it.
+;; The server gives T here also when V-TERM is an instance of COLLECTION as
+;; well (a KB that is inconsistent across microtheories), so that is not tested.
 (defun not-isa? (v-term collection &optional mt tv)
-  (and (not (isa? v-term collection mt tv))
-       (dolist (type (all-isa v-term mt tv) nil)
+  (and (dolist (type (all-isa v-term mt tv) nil)
          (when (disjoint-with? type collection mt)
            (return t)))))
 ;; (defun not-isa-some? (v-term collection &optional mt tv) ...) -- commented declareFunction (2 2)

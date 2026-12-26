@@ -338,7 +338,14 @@
 (defun not-genl? (col not-genl &optional mt tv)
   "[Cyc] Return whether collection NOT-GENL is not a genl of COL."
   (declare (ignore tv))
-  (and (member not-genl (asserted-false-values col #$genls 1 2 mt)) t))
+  ;; [Clyc] As the server answers (sampled): also when the two are disjoint,
+  ;; and when NOT-GENL is a proper spec of COL.
+  (and (or (member not-genl (asserted-false-values col #$genls 1 2 mt))
+           (and (fort-p col) (fort-p not-genl)
+                (not (genl? col not-genl mt))
+                (or (disjoint-with? col not-genl mt)
+                    (genl? not-genl col mt))))
+       t))
 
 (defun any-not-genl? (col not-genls &optional mt tv)
   "[Cyc] Returns whether any collection in NOT-GENLS is not a genl of COL."
@@ -396,13 +403,13 @@
   "[Cyc] Returns the specPreds of PRED"
   (declare (ignore tv))
   (with-optional-mt-relevance (mt)
-    (pred-values pred #$genlPreds 2 1)))
+    (remove-if-not #'fort-p (pred-values pred #$genlPreds 2 1))))
 
 (defun spec-inverses (pred &optional mt tv)
   "[Cyc] Returns the specInverses of PRED"
   (declare (ignore tv))
   (with-optional-mt-relevance (mt)
-    (pred-values pred #$genlInverse 2 1)))
+    (remove-if-not #'fort-p (pred-values pred #$genlInverse 2 1))))
 
 (defun spec-predicate? (genl spec &optional mt tv)
   "[Cyc] Is GENL a genlPred of SPEC?"
@@ -773,7 +780,7 @@ stored sentence that calls the two disjoint; NIL when there is none."
 
 (defun arg2-format (relation &optional mt)
   (with-optional-mt-relevance (mt)
-    (pred-values relation #$arg2Format 1 2)))
+    (clyc-argn-format relation 2)))
 
 (defun inter-arg-isa1-2 (relation &optional mt)
   "[Cyc] return a list of pairs of (<arg1-isa> <arg2-isa>) that are the #$interArgIsa1-2 constraints of RELATION"

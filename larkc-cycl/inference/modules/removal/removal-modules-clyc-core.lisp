@@ -77,7 +77,12 @@
 (defun all-quoted-isa (term &optional mt tv)
   "Every collection TERM is a quoted instance of: its asserted ones and their genls."
   (let ((result nil))
-    (dolist (col (sbhl-asserted-true-links (get-sbhl-module #$quotedIsa) term mt))
+    (dolist (col (if mt
+                     (let* ((*mt* (update-inference-mt-relevance-mt mt))
+                            (*relevant-mt-function* (update-inference-mt-relevance-function mt))
+                            (*relevant-mts* (update-inference-mt-relevance-mt-list mt)))
+                       (sbhl-asserted-true-links (get-sbhl-module #$quotedIsa) term nil))
+                     (sbhl-asserted-true-links (get-sbhl-module #$quotedIsa) term nil)))
       (dolist (genl (adjoin col (all-genls col mt tv)))
         (pushnew genl result)))
     (nreverse result)))

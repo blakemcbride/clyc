@@ -150,13 +150,18 @@ and permission notice:
   (relevant-mt-function-eq 'relevant-mt-is-eq))
 
 (defun possibly-in-mt-determine-function (mt)
-  (if (or (not mt)
-          (with-inference-any-mt-relevance? mt)
-          (with-inference-mt-relevance-all-mts? mt)
-          (genl-mts-of-listed-mts-are-relevant?)
-          (any-time-is-relevant?))
-      *relevant-mt-function*
-      'relevant-mt-is-genl-mt))
+  (cond
+    ((not mt) *relevant-mt-function*)
+    ;; [Clyc] The port kept the function in force for these two as well, so
+    ;; that (arg1-isa PRED #$EverythingPSC), called where the genl-mt function
+    ;; is in force, saw only what is visible from every microtheory. The
+    ;; server gives the constraints of all microtheories.
+    ((with-inference-any-mt-relevance? mt) 'relevant-mt-is-any-mt)
+    ((with-inference-mt-relevance-all-mts? mt) 'relevant-mt-is-everything)
+    ((or (genl-mts-of-listed-mts-are-relevant?)
+         (any-time-is-relevant?))
+     *relevant-mt-function*)
+    (t 'relevant-mt-is-genl-mt)))
 
 (defun* possibly-in-mt-determine-mt (mt) (:inline t)
   (or mt *mt*))

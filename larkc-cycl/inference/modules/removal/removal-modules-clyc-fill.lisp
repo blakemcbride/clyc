@@ -742,7 +742,9 @@ ASENT's predicate requires at ARGNUM, or NIL."
             for argnum from 1
             do (when (fort-p arg)
                  (dolist (col (ignore-errors (argn-isa pred argnum)))
-                   (when (and (fort-p col) (ignore-errors (not-isa? arg col)))
+                   (when (and (fort-p col)
+                              ;; NOT-ISA? alone is true also of an instance
+                              (ignore-errors (and (not (isa? arg col)) (not-isa? arg col))))
                      (return-from removal-ill-typed-neg-argument (list argnum arg col)))))))))
 
 (defun removal-ill-typed-neg-required (asent &optional sense)

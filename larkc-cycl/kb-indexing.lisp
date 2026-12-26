@@ -327,10 +327,12 @@ CUTOFF: non-negative-integer-p; a number beyond which to stop counting relevant 
     (if (simple-indexed-term-p pred)
         (let ((keys-accum nil))
           (dolist (ass (do-simple-index-term-assertion-list pred))
-            (declare (ignore ass))
             ;; 30241 likely (setf keys-accum (simple-key-predicate-extent-index ass keys-accum pred))
-            (missing-larkc 30241))
-          (setf keys keys-accum))
+            ;; [Clyc] RECONSTRUCTED on that reading: the microtheories of
+            ;; the facts that have PRED as their predicate.
+            (when (and (gaf-assertion? ass) (eq (gaf-arg0 ass) pred))
+              (pushnew (assertion-mt ass) keys-accum :test #'equal)))
+          (setf keys (nreverse keys-accum)))
         (setf keys (let ((next-level-subindex (get-predicate-extent-subindex pred)))
                      (if (intermediate-index-p next-level-subindex)
                          (intermediate-index-keys next-level-subindex)
