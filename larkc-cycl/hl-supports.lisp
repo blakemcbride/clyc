@@ -295,7 +295,23 @@ and permission notice:
                             (equal (hl-support-sentence other) sentence))
                        (and (assertion-p other) (not (valid-assertion other)))))
                  (second answer)))))
-;; (defun hl-forward-mt-combos-tva (support) ...) -- present in original Cyc, not in LarKC
+;; [Clyc] Not in LarKC. NEW. As for :genlpreds (HL-FORWARD-MT-COMBOS-GENLPREDS):
+;; a :tva support of a forward conclusion kept #$InferencePSC, the stored one
+;; is in the microtheory of the fact it rests on, so it was not found again
+;; and a fact asserted again made a second stored support with its own
+;; deduction (steps tests sampcount2, 4 and 5, the #$interArgIsa2-1 lines).
+;; The microtheory is that of the stored fact HL-JUSTIFY-TVA finds, when
+;; there is just one.
+(defun hl-forward-mt-combos-tva (support)
+  (destructuring-bind (hl-module sentence mt tv) support
+    (declare (ignore mt))
+    (let ((mts (remove-duplicates
+                (mapcar #'assertion-mt
+                        (remove-if-not #'assertion-p (ignore-errors (hl-justify-tva support))))
+                :test #'equal)))
+      (if (and mts (null (rest mts)))
+          (list (make-hl-support hl-module sentence (first mts) tv))
+          (list support)))))
 ;; (defun hl-verify-rtv (support) ...) -- present in original Cyc, not in LarKC
 ;; (defun hl-justify-rtv (support) ...) -- present in original Cyc, not in LarKC
 ;; (defun hl-forward-mt-combos-rtv (support) ...) -- present in original Cyc, not in LarKC
