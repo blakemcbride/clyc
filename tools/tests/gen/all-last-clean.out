@@ -1,4 +1,4 @@
-FROZEN image built at commit 4239121
+FROZEN image built at commit a6bb99a
 basic      SAME 93 of 95
 ruleq      SAME 5 of 6
 forall     SAME 23 of 28
@@ -16,7 +16,7 @@ wide       SAME 358 of 358
 wide2      SAME 178 of 178
 collfns    SAME 27 of 30
 pairs      SAME 138 of 139
-pairs2     SAME 128 of 139
+pairs2     SAME 130 of 139
 tvap       SAME 63 of 63
 ternary    SAME 58 of 58
 negs       SAME 146 of 146
@@ -67,6 +67,18 @@ sampand    SAME 615 of 628
 sampand2   SAME 529 of 548
 sampandn   SAME 927 of 951
 sampandn2  SAME 939 of 951
+sampmtb    SAME 1007 of 1015
+sampmtc    SAME 1007 of 1015
+sampnegmtb SAME 797 of 800
+conrel     SAME 26 of 26
+sampri     SAME 104 of 108
+istopen    SAME 18 of 18
+modjoin    SAME 133 of 143
+modjoin2   SAME 45 of 45
+metajoin   SAME 16 of 18
+modjoin3   SAME 44 of 45
+modnegjoin SAME 42 of 44
+modjoind1  SAME 43 of 45
 api        SAME 91 of 92
 api2       SAME 140 of 140
 api3       SAME 80 of 80
@@ -200,6 +212,21 @@ sefneg     SAME 12 of 12
 admneg     SAME 8 of 8
 sefnat     SAME 7 of 7
 refltype   SAME 9 of 9
+sampedit   SAME 169 of 169
+sampedit2  SAME 163 of 164
+sampassert SAME 157 of 159
+sampassert2 SAME 157 of 159
+sampassert3 SAME 158 of 159
+sampcount  SAME 162 of 164
+sampcount2 SAME 161 of 164
+sampcount3 SAME 164 of 164
+sampcount4 SAME 163 of 164
+sampcount5 SAME 162 of 164
+sampassert4 SAME 157 of 159
+sampkill   SAME 120 of 120
+sampkill2  SAME 120 of 120
+sampkill3  SAME 120 of 120
+samprule   SAME 59 of 70
 paraphrase SAME 29 of 29
 cyclops    CYCLOPS OK left-behind few
 macros     SAME 29 of 29
@@ -214,12 +241,12 @@ javaexamples EXAMPLES SAME 59 of 59
 SWEEP preds 126 gafs 525 asked 1102 missed 29 errors 0
 CLOSED preds 133 asked 713 not-true 1 errors 0
 == roundtrip
-ROUND preds 102 tried 221 ok 204 drift 21
+ROUND preds 102 tried 221 ok 206 drift 19
 CONCLUSIONS 497 drawn-again 497
 == refind
 REFIND tried 19483 (gafs 19471 rules 12) found 19476 missed-gafs 7 missed-rules 0 errors 0
 == rules-sweep
-RULES in-kb 917 tried 188 no-case 109 open-consequent 1 proved 67 not-proved 11 errors 0
+RULES in-kb 917 tried 188 no-case 108 open-consequent 1 proved 69 not-proved 10 errors 0
 == clone
 CLONE terms 63 facts 809 accepted 809 rejected 0 errors 0 kill-failed 0 left-behind 0
 DERIVED facts 96 also-hold-of-the-copy 86
@@ -233,7 +260,9 @@ KIND OR-NOT 1
 == api-sweep
 API terms 901 calls 48756 errors 0 kinds 0
 == forward-sweep
-FORWARD rules 63 cases 95 drawn-again 61 never-left 26 lost 8 errors 0 drift -381
+FORWARD rules 63 cases 95 drawn-again 59 never-left 26 lost 10 errors 0 drift -707
+LOST ((#$implies (#$and (#$natFunction ?NAT ?FUNCTION) (#$resultGenl ?FUNCTION ?COL)) (#$genls ?NAT ?COL)) #$CoreCycLMt (#$resultGenl #$AdviceFn #$PropositionalInformationThing) #$UniversalVocabularyM
+LOST ((#$implies (#$and (#$natFunction ?NAT ?FUNCTION) (#$resultGenl ?FUNCTION ?COL)) (#$genls ?NAT ?COL)) #$CoreCycLMt (#$resultGenl #$CollectionIntersectionFn #$Thing) #$UniversalVocabularyMt (#$gen
 LOST ((#$implies (#$argIsa ?RELN 1 ?COL) (#$arg1Isa ?RELN ?COL)) #$UniversalVocabularyMt (#$argIsa #$argAndRestIsa 1 #$Relation) #$LogicalTruthMt (#$arg1Isa #$argAndRestIsa #$Relation) #$UniversalVoca
 LOST ((#$implies (#$genlInverse ?SPEC-INVERSE #$genls) (#$afterAdding ?SPEC-INVERSE (#$SubLQuoteFn PROPAGATE-INVERSE-TO-GENLS))) #$BaseKB (#$genlPreds #$leftSideType #$leftOrRightSideType) #$Universal
 LOST ((#$implies (#$argQuotedIsa ?RELN 1 ?COL) (#$arg1QuotedIsa ?RELN ?COL)) #$UniversalVocabularyMt (#$argQuotedIsa #$thereExists 1 #$CycLVariable) #$LogicalTruthMt (#$arg1QuotedIsa #$thereExists #$C
@@ -243,12 +272,12 @@ LOST ((#$implies (#$and (?PRED . ?ARGS) (#$isa ?INDEP-INS ?INDEP-COL) (#$argN ?D
 LOST ((#$implies (#$and (?PRED . ?ARGS) (#$argGenl ?PRED ?N ?COL) (#$argN ?ARGN ?N (?PRED . ?ARGS))) (#$genls ?ARGN ?COL)) #$BaseKB (#$typeGenls #$CodeDeficiencyFacetingType #$ComputerCodeTypeByDefici
 LOST ((#$implies (#$and (?PRED . ?ARGS) (#$argGenl ?PRED ?N ?COL) (#$argN ?ARGN ?N (?PRED . ?ARGS))) (#$genls ?ARGN ?COL)) #$BaseKB (#$requiredActorSlots #$GradientAcrossBiologicalMembrane #$gradientA
 == module-sweep
-ASKED 5184 ERRKINDS 0
+ASKED 5225 ERRKINDS 0
 == eval-sweep
 ASKED 7938 ANSWERED 608 ERRKINDS 0
 FUNCTIONS 249
 == assert-sweep
-ASSERT preds 98 tried 4424 accepted 278 removed 278 errkinds 0 left-behind -3
+ASSERT preds 97 tried 4378 accepted 242 removed 242 errkinds 0 left-behind -3
 LOST 1 by (#$isa #$Collection #$Collection)
 == api-ill-sweep
 API terms 24 calls 4029 errors 81 kinds 81
@@ -278,6 +307,7 @@ JOURNAL replayed 341 failed 0
 JOURNAL replayed constants 188199 narts 48239 assertions 1890130 new 208
 JOURNAL only-in-first 0 only-in-replay 0
 ;;; world started: 188,172 constants, 48,238 NARTs, 1,890,025 assertions
-;;; journal /tmp/clyc-journal.uDovCd/j.lisp: 171 changes applied
+;;; journal /tmp/clyc-journal.NXTAWM/j.lisp: 171 changes applied
 JOURNAL from-world constants 188199 narts 48239 assertions 1890130 new 208
 JOURNAL world: only-in-first 0 only-from-world 0
+END
