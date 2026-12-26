@@ -444,6 +444,16 @@ Q inherits the predicate has too: the server answers
           (push (list (cons q (atomic-sentence-args asent)) specs) cases))))
     (nreverse cases)))
 
+;; [Clyc] 2026-12-26: what the lookup module passes over, the tva modules
+;; give: a :code fact always, and a :backward fact inside forward inference.
+;; On the server a new (#$TerritoryFn X) term gets (#$isa ... #$GeographicalRegion)
+;; from the forward rule for #$resultIsa with the support
+;; (:TVA (#$resultIsa #$TerritoryFn #$GeographicalRegion)), the #$resultIsa
+;; fact being stored :backward.
+(defun clyc-lookup-takes-assertion? (assertion)
+  (and (not (eq :code (assertion-direction assertion)))
+       (direction-is-relevant assertion)))
+
 (defun removal-tva-unify-iterator (asent)
   "A list of bindings for ASENT, one for each answer that transitiveViaArg
 reasoning gives and a plain lookup does not. An open argument takes the
@@ -467,7 +477,7 @@ transitive closure mode asks for it, and whose code was stripped."
                    ;; over: the server gives (#$resultIsa #$DBEntryFn #$Thing),
                    ;; a :code fact, with a :tva support (answers test sampand).
                    (unless (and (equal tuple asserted)
-                                (not (eq :code (assertion-direction assertion))))
+                                (clyc-lookup-takes-assertion? assertion))
                      (let ((v-bindings (term-unify args tuple t t)))
                        (when (and v-bindings (not (gethash v-bindings results)))
                          (setf (gethash v-bindings results) t)
@@ -490,7 +500,7 @@ predicate, as the original's docstring says."
   (and (consp asent)
        (fully-bound-p asent)
        ;; (a :code assertion is not found by lookup)
-       (some (lambda (assertion) (not (eq :code (assertion-direction assertion))))
+       (some (lambda (assertion) (clyc-lookup-takes-assertion? assertion))
              (ignore-errors (asserted-gafs-matching asent)))
        t))
 
@@ -500,7 +510,7 @@ predicate, as the original's docstring says."
         do (let ((assertion (first (tva-candidate-assertions case-asent specs))))
              (when (and assertion
                         (or (not (equal (gaf-formula assertion) asent))
-                            (eq :code (assertion-direction assertion))))
+                            (not (clyc-lookup-takes-assertion? assertion))))
                (removal-add-node (make-hl-support :tva asent) nil (list assertion))
                (return))))
   nil)

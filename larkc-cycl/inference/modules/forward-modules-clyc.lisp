@@ -374,6 +374,11 @@ predicate is not a trigger for other modules."
 ;;; A new function term (#$termOfUnit N (F ...)) triggers a rule with
 ;;; (#$natFunction ?N F) in its antecedent.
 
+(defvar *clyc-result-types-by-rule?* t
+  "[Clyc] T: a new function term gets all its result types from the KB's
+forward rules, as on the server; NIL: from the #$termOfUnit hook, except
+those that depend on an argument.")
+
 (defun forward-nat-function-expand-int (asent rule &optional boolean?)
   (let* ((formula (atomic-sentence-arg2 asent))
          (functor (and (consp formula) (first formula)))
@@ -398,7 +403,8 @@ predicate is not a trigger for other modules."
                                ;; (steps test fwdnat).
                                (or (eq functor (atomic-sentence-arg2 lit))
                                    (and (cyc-var? (atomic-sentence-arg2 lit))
-                                        (clyc-rule-has-nat-argument-literal? rule)
+                                        (or *clyc-result-types-by-rule?*
+                                            (clyc-rule-has-nat-argument-literal? rule))
                                         (consp formula)
                                         (naut-args-well-typed-anywhere? formula))))))))
     (if boolean? (sublisp-boolean examine-lits) examine-lits)))

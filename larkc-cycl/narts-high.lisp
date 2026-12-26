@@ -499,6 +499,8 @@ Returns OBJECT itself if no substitutions can be made."
       (when (and (nart-p nart)
                  (consp formula)
                  (fort-p (car formula))
+                 (not (and (boundp '*clyc-result-types-by-rule?*)
+                           (symbol-value '*clyc-result-types-by-rule?*)))
                  (naut-args-well-typed-anywhere? formula))
         (let ((functor (car formula))
               (*relevant-mt-function* #'relevant-mt-is-everything)
