@@ -619,6 +619,20 @@ a skolem as a functor."
                  (or (not (or (numberp arg1) (stringp arg1)))
                      (not (fort-p arg2))
                      (not (clyc-non-fort-isa-excluded? arg1 arg2 mt)))))
+              ;; [Clyc] was a stripped test (31087 or 31088), rebuilt on
+              ;; OK-WRT-PARTIAL-COMMUTATIVITY-P, which the documentation of
+              ;; *INHIBIT-CYCLIC-COMMUTATIVE-IN-ARGS?* names
+              ((and (member pred (list #$commutativeInArgs #$commutativeInArgsAndRest))
+                    *inhibit-cyclic-commutative-in-args?*
+                    (not (el-negation-p literal))
+                    (not (within-negation?)))
+               (or (ok-wrt-partial-commutativity-p
+                    (formula-arg literal 1) (rest (formula-args literal)) mt
+                    (eq pred #$commutativeInArgsAndRest))
+                   (progn (note-wff-violation
+                           (list :cyclic-commutative-in-args (formula-arg literal 1)
+                                 (rest (formula-args literal))))
+                          nil)))
               ((member pred (list #$exceptFor #$commutativeInArgs
                                   #$commutativeInArgsAndRest))
                t)

@@ -826,7 +826,37 @@ Also finds the nart version of a non-atomic mt before returning it, if one exist
       ;; [Clyc] The value of the COND was thrown away and NIL always returned.
       (t nil))))
 
-;; (defun ok-wrt-partial-commutativity-p (relation argnums mt) ...) -- active declareFunction, no body
+;; [Clyc] was declared with no body. RECONSTRUCTED from the server's behaviour
+;; (2026-12-25): with (#$commutativeInArgs P 1 2) stored it accepts
+;; (#$commutativeInArgs P 3 4) and refuses (#$commutativeInArgs P 1 3) and
+;; (#$commutativeInArgs P 1 2 3): a new group of exchangeable argument places
+;; may not share a place with a group the relation already has. ASSUMPTION:
+;; the same holds for #$commutativeInArgsAndRest (REST? true), whose group
+;; runs on from its last number.
+(defun ok-wrt-partial-commutativity-p (relation argnums mt &optional rest?)
+  "T unless ARGNUMS share an argument place with a different group of exchangeable places stored for RELATION and visible from MT."
+  (let ((nums (remove-duplicates (remove-if-not #'integerp argnums)))
+        (ok? t))
+    (when (and (fort-p relation) nums)
+      (let* ((*mt* (update-inference-mt-relevance-mt mt))
+             (*relevant-mt-function* (update-inference-mt-relevance-function mt))
+             (*relevant-mts* (update-inference-mt-relevance-mt-list mt)))
+        (flet ((check (pred other-rest?)
+                 (dolist (assertion (ignore-errors (gather-gaf-arg-index relation 1 pred)))
+                   (let ((other (remove-duplicates
+                                 (remove-if-not #'integerp (cddr (gaf-formula assertion))))))
+                     (when (and other
+                                (assertion-has-truth? assertion :true)
+                                (not (and (eq rest? other-rest?)
+                                          (null (set-exclusive-or nums other))))
+                                (or (intersection nums other)
+                                    (and rest? (some (lambda (n) (> n (reduce #'max nums))) other))
+                                    (and other-rest? (some (lambda (n) (> n (reduce #'max other))) nums))
+                                    (and rest? other-rest?)))
+                       (setf ok? nil))))))
+          (check #$commutativeInArgs nil)
+          (check #$commutativeInArgsAndRest t))))
+    ok?))
 ;; (defun partially-commutative-argnums (relation mt) ...) -- active declareFunction, no body
 ;; (defun partially-commutative-argnums-int (relation mt &optional cia-formula) ...) -- active declareFunction, no body
 ;; (defun cia-formulas (relation &optional mt) ...) -- active declareFunction, no body
