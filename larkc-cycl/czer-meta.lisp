@@ -115,7 +115,43 @@ and permission notice:
            ;; (forms test sampas).
            (and (consp sentence)
                 (not (eq (first sentence) #$not))
-                (find-gaf-assertions-robustly (list #$not sentence) mt)))))))
+                (find-gaf-assertions-robustly (list #$not sentence) mt))
+           ;; [Clyc] see FIND-RULE-ASSERTIONS-ROBUSTLY
+           (find-rule-assertions-robustly sentence mt))))))
+
+;;; [Clyc] NEW. The stored KB has rules that the canonicalizer no longer
+;;; makes of their own formulas (46 that the server cannot find either:
+;;; commutative arguments stored unsorted, a function term stored in place
+;;; where an #$evaluate literal is made now, an #$ist around an #$ist). Such
+;;; a rule is found by its formula as it reads: the rules filed under a term
+;;; of the sentence are gone through and their EL formulas compared with it,
+;;; the names of the variables apart. Only when everything else found nothing.
+(defun find-rule-assertions-robustly (sentence mt)
+  (when (and (consp sentence)
+             (tree-find-if (lambda (x) (and (symbolp x) x (el-var? x))) sentence))
+    (let ((terms nil)
+          (sought (robust-comparison-form sentence))
+          (found nil))
+      (labels ((walk (x)
+                 (cond ((fort-p x) (pushnew x terms))
+                       ((nart-p x))
+                       ((consp x) (walk (car x)) (walk (cdr x))))))
+        (walk sentence))
+      (setf terms (sort (remove-if-not #'indexed-term-p terms) #'<
+                        :key (lambda (term) (or (ignore-errors (num-index term)) 0))))
+      (let ((*mt* #$EverythingPSC)
+            (*relevant-mt-function* #'relevant-mt-is-everything))
+        (dolist (term terms)
+          (do-term-index (assertion term :type :rule)
+            (when (and (valid-assertion? assertion)
+                       (not (gaf-assertion? assertion))
+                       (equal (assertion-mt assertion) mt)
+                       (not (member assertion found))
+                       (equal (robust-comparison-form (ignore-errors (assertion-el-formula assertion)))
+                              sought))
+              (push assertion found)))
+          (when found (return))))
+      found)))
 
 ;;; [Clyc] NEW. The lookup above canonicalizes the sentence and compares the
 ;;; result with what is stored. A check over 19,000 stored assertions showed

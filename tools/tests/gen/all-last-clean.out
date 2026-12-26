@@ -1,4 +1,4 @@
-FROZEN image built at commit ff6baa4
+FROZEN image built at commit 2d90775
 basic      SAME 93 of 95
 ruleq      SAME 5 of 6
 forall     SAME 23 of 28
@@ -100,6 +100,10 @@ evalfn     SAME 35 of 35
 eqcarry    SAME 14 of 14
 elpreds    SAME 31 of 31
 gap2       SAME 239 of 239
+sampacc    SAME 4548 of 4550
+sampacc2   SAME 4548 of 4550
+sampacc3   SAME 2179 of 2180
+sampacc4   SAME 2994 of 3000
 assert     SAME 21 of 21
 nart       SAME 10 of 10
 hooks      SAME 6 of 6
@@ -241,9 +245,11 @@ sampgenls  SAME 100 of 100
 sampgenlmt SAME 100 of 100
 sampgenlpreds SAME 100 of 100
 sampmerge  SAME 75 of 80
-sampmerge2 SAME 74 of 80
+sampmerge2 SAME 75 of 80
 sampkillnart SAME 100 of 100
 sampnartfact SAME 98 of 100
+sampmergep SAME 54 of 80
+qargfam    SAME 6 of 6
 paraphrase SAME 29 of 29
 cyclops    CYCLOPS OK left-behind few
 macros     SAME 29 of 29
@@ -291,13 +297,13 @@ LOST ((#$implies (#$and (?PRED . ?ARGS) (#$argGenl ?PRED ?N ?COL) (#$argN ?ARGN 
 == module-sweep
 ASKED 5225 ERRKINDS 0
 == eval-sweep
-ASKED 7938 ANSWERED 608 ERRKINDS 0
+ASKED 7938 ANSWERED 618 ERRKINDS 0
 FUNCTIONS 249
 == assert-sweep
 ASSERT preds 97 tried 4378 accepted 242 removed 242 errkinds 0 left-behind -3
 LOST 1 by (#$isa #$Collection #$Collection)
 == api-ill-sweep
-API terms 24 calls 4029 errors 81 kinds 81
+API terms 24 calls 4029 errors 63 kinds 63
 == logic2-sweep
 LOGIC facts 261 asked 6786 wrong 18 errors 0
 KIND ELEMENT-OF 7
@@ -324,6 +330,6 @@ JOURNAL replayed 340 failed 0
 JOURNAL replayed constants 188199 narts 48239 assertions 1890130 new 208
 JOURNAL only-in-first 0 only-in-replay 0
 ;;; world started: 188,172 constants, 48,238 NARTs, 1,890,025 assertions
-;;; journal /tmp/clyc-journal.XeUJVU/j.lisp: 170 changes applied
+;;; journal /tmp/clyc-journal.WEgKND/j.lisp: 170 changes applied
 JOURNAL from-world constants 188199 narts 48239 assertions 1890130 new 208
 JOURNAL world: only-in-first 0 only-from-world 0
