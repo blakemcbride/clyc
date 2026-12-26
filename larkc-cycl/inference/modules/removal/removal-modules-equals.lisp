@@ -56,7 +56,10 @@ and permission notice:
             (multiple-value-setq (v-bindings unify-justification)
               (term-unify e1 e2 t t)))))
       (when v-bindings
-        (removal-add-node (make-hl-support :equality (subst-bindings v-bindings asent))
+        ;; [Clyc] in #$BaseKB and monotonic, as the server gives it (forms
+        ;; test sampsup3)
+        (removal-add-node (make-hl-support :equality (subst-bindings v-bindings asent)
+                                           #$BaseKB :true-mon)
                           v-bindings
                           unify-justification)))
     ;; terms a #$rewriteOf assertion makes equal to the closed side

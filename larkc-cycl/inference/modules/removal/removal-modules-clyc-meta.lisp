@@ -27,22 +27,54 @@
 ;;; -subset-of and others). What each predicate answers was found by asking the
 ;;; OpenCyc 4.0 server; tools/tests/answers-test.sh modules compares the two.
 
+;; [Clyc] The support the server gives for an answer of a computed predicate:
+;; its module, microtheory and strength, and a rule beside it for two of
+;; them (forms tests sampsup and sampsup3, where each was read off). A
+;; predicate not listed has an :opaque support in the microtheory asked in.
+(defun clyc-tuple-support-shape (predicate)
+  "A list (MODULE MT TV RULE MT TV) for PREDICATE, or NIL."
+  (cond ((member predicate (list #$constantName #$constantGUID #$constantID))
+         (list :opaque #$BaseKB :true-mon))
+        ((eq predicate #$argN)
+         (list :opaque #$BaseKB :true-mon
+               '(#$argN (#$FormulaArgFn ?N ?FORMULA) ?N ?FORMULA) nil :true-def))
+        ((eq predicate #$operatorFormulas)
+         (list :opaque #$BaseKB :true-mon
+               '(#$implies (#$equals ?FORMULA (?RELATION . ??ARGS))
+                 (#$operatorFormulas ?RELATION ?FORMULA))
+               #$BaseKB :true-mon))
+        ((eq predicate #$termExternalIDString) (list :opaque #$UniversalVocabularyMt :true-mon))
+        ((eq predicate #$subsetOf) (list :subsetof #$BaseKB :true-mon))
+        ((eq predicate #$formulaArity) (list :code #$BaseKB :true-mon))
+        ((eq predicate #$termChosen) (list :code #$UniversalVocabularyMt :true-mon))
+        ((eq predicate #$admittedSentence) (list :admit nil :true-def))
+        ((eq predicate #$consistent) (list :consistent nil :true-def))
+        ((eq predicate #$quotedIsa) (list :isa nil :true-def))
+        (t nil)))
+
 (defun removal-add-tuples (asent tuples &optional (support-module :opaque))
   "Add one answer for each of TUPLES, lists of arguments, that unifies with the
 arguments of ASENT."
-  ;; [Clyc] #$quotedIsa answers carry an :isa support on the server (forms
-  ;; test sampsup).
-  (when (and (eq support-module :opaque)
-             (eq (formula-arg0 asent) #$quotedIsa))
-    (setf support-module :isa))
   (let ((args (formula-args asent))
+        (shape (cond ((eq support-module :opaque)
+                      (clyc-tuple-support-shape (formula-arg0 asent)))
+                     ;; a bookkeeping fact is in #$BookkeepingMt, monotonic
+                     ((eq support-module :bookkeeping)
+                      (list :bookkeeping #$BookkeepingMt :true-mon))))
         (seen nil))
     (dolist (tuple tuples)
       (let ((v-bindings (term-unify args tuple t t)))
         (when (and v-bindings (not (member v-bindings seen :test #'equal)))
           (push v-bindings seen)
-          (removal-add-node (make-hl-support support-module (subst-bindings v-bindings asent))
-                            v-bindings)))))
+          (let ((sentence (subst-bindings v-bindings asent)))
+            (if shape
+                (destructuring-bind (module mt tv &optional rule rule-mt rule-tv) shape
+                  (removal-add-node (make-hl-support module sentence (or mt *mt*) tv)
+                                    v-bindings
+                                    (and rule
+                                         (list (make-hl-support :code rule (or rule-mt *mt*) rule-tv)))))
+                (removal-add-node (make-hl-support support-module sentence)
+                                  v-bindings)))))))
   nil)
 
 (defvar *clyc-tuple-module-predicates* nil
