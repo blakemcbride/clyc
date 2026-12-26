@@ -1,1 +1,273 @@
 FROZEN image built at commit 16a3e23 plus uncommitted changes
+basic      SAME 93 of 95
+ruleq      SAME 5 of 6
+forall     SAME 23 of 28
+quoted     SAME 22 of 22
+fcp        SAME 49 of 49
+notadm     SAME 36 of 38
+typing     SAME 24 of 24
+fnvar      SAME 32 of 36
+equals     SAME 33 of 34
+negisa     SAME 30 of 30
+sentarg    SAME 42 of 44
+reflexive  SAME 32 of 36
+disjoint   SAME 24 of 24
+wide       SAME 358 of 358
+wide2      SAME 178 of 178
+collfns    SAME 27 of 30
+pairs      SAME 138 of 139
+pairs2     SAME 130 of 139
+tvap       SAME 63 of 63
+ternary    SAME 58 of 58
+negs       SAME 146 of 146
+wrules     SAME 89 of 89
+prules     SAME 74 of 78
+setfns     SAME 44 of 44
+timepreds  SAME 175 of 175
+timepreds2 SAME 33 of 33
+evaluate   SAME 246 of 250
+evaluate2  SAME 123 of 123
+evaluate3  SAME 43 of 43
+evaluate4  SAME 21 of 21
+defns      SAME 35 of 52
+modules    SAME 159 of 160
+lookup     SAME 181 of 181
+rules1     SAME 181 of 181
+rules2     SAME 180 of 181
+joins      SAME 99 of 181
+triples    SAME 111 of 130
+mtrules    SAME 99 of 102
+negjoins   SAME 118 of 120
+exjoins    SAME 116 of 120
+metapreds  SAME 196 of 198
+evalpreds  SAME 45 of 46
+istopen    SAME 18 of 18
+modex      SAME 137 of 138
+modex2     SAME 54 of 56
+tvaopen    SAME 101 of 101
+fortdefn   SAME 33 of 33
+negeval    SAME 45 of 45
+notgenls   SAME 60 of 60
+notgenlpreds SAME 59 of 60
+notexists  SAME 22 of 24
+nearrev    SAME 19 of 20
+modinc     SAME 35 of 37
+rmsp       SAME 51 of 51
+rmsp2      SAME 52 of 52
+rmsp3      SAME 24 of 24
+samp       SAME 1012 of 1015
+sampnat    SAME 469 of 471
+sampneg    SAME 797 of 800
+sampneg2   SAME 1780 of 1780
+d1neg      SAME 17 of 18
+d1neg2     SAME 8 of 8
+sampnegnat SAME 804 of 806
+sampr      SAME 3386 of 3386
+sampand    SAME 615 of 628
+sampand2   SAME 529 of 548
+sampandn   SAME 927 of 951
+sampandn2  SAME 939 of 951
+sampmtb    SAME 1007 of 1015
+sampmtc    SAME 1007 of 1015
+sampnegmtb SAME 797 of 800
+conrel     SAME 26 of 26
+sampri     SAME 104 of 108
+istopen    SAME 18 of 18
+modjoin    SAME 133 of 143
+modjoin2   SAME 45 of 45
+metajoin   SAME 16 of 18
+modjoin3   SAME 44 of 45
+modnegjoin SAME 42 of 44
+api        SAME 91 of 92
+api2       SAME 140 of 140
+api3       SAME 80 of 80
+api4       SAME 39 of 39
+api5       SAME 25 of 25
+mts        SAME 176 of 179
+timemt     SAME 28 of 28
+mtunion    SAME 46 of 46
+qprops     SAME 62 of 65
+inbase     SAME 485 of 486
+inbase2    SAME 644 of 651
+inbio      SAME 485 of 486
+inbase3    SAME 181 of 181
+api6       SAME 44 of 53
+depspec    SAME 71 of 71
+depspec2   SAME 74 of 77
+client     SAME 32 of 33
+evalfn     SAME 35 of 35
+eqcarry    SAME 14 of 14
+elpreds    SAME 31 of 31
+gap2       SAME 239 of 239
+assert     SAME 21 of 21
+nart       SAME 10 of 10
+hooks      SAME 6 of 6
+preds      SAME 18 of 18
+terms      SAME 17 of 17
+forward    SAME 6 of 6
+forward2   SAME 14 of 14
+chains     SAME 14 of 14
+edit       SAME 8 of 8
+rulekinds  SAME 16 of 16
+skolems    SAME 16 of 16
+directives SAME 21 of 21
+badasserts SAME 43 of 46
+transkinds SAME 14 of 14
+fwdkinds   SAME 16 of 16
+relfam     SAME 16 of 19
+commkinds  SAME 12 of 13
+metafam    SAME 9 of 9
+negfam     SAME 10 of 10
+posfam     SAME 9 of 9
+mtfam      SAME 10 of 10
+fnfam      SAME 7 of 8
+tmsfam     SAME 10 of 10
+rulefam    SAME 7 of 8
+typefam    SAME 13 of 13
+typefam2   SAME 7 of 7
+typefam3   SAME 7 of 7
+colfam     SAME 9 of 10
+qfam       SAME 9 of 9
+apifam     SAME 8 of 8
+tvafam     SAME 7 of 8
+strfam     SAME 7 of 7
+killfam    SAME 9 of 9
+sdcfam     SAME 11 of 11
+quotfam    SAME 6 of 6
+kernfam    SAME 6 of 6
+timefam    SAME 8 of 8
+asrtfam    SAME 3 of 3
+metamt     SAME 6 of 6
+namefam    SAME 3 of 3
+storfam    SAME 8 of 8
+argfam     SAME 8 of 8
+setfam     SAME 7 of 7
+eqfam      SAME 7 of 7
+hierfam    SAME 8 of 8
+hookfam    SAME 9 of 9
+exfam      SAME 6 of 6
+ctlfam     SAME 7 of 7
+strenfam   SAME 6 of 6
+contrafam  SAME 7 of 7
+inhfam     SAME 7 of 7
+symfam     SAME 7 of 7
+fwdfam     SAME 7 of 7
+rwfam      SAME 13 of 13
+fwdnegfam  SAME 15 of 15
+fifam      SAME 6 of 6
+edfam2     SAME 16 of 16
+hookfam3   SAME 8 of 8
+famscen    SAME 9 of 9
+geoscen    SAME 7 of 8
+defscen    SAME 8 of 8
+bigscen    SAME 10 of 10
+taxscen    SAME 16 of 16
+orgscen    SAME 11 of 13
+shopscen   SAME 13 of 13
+calscen    SAME 11 of 11
+viewscen   SAME 13 of 13
+partscen   SAME 10 of 10
+accscen    SAME 10 of 11
+zooscen    SAME 9 of 11
+fwdscen    SAME 11 of 11
+tripscen   SAME 8 of 10
+crsscen    SAME 9 of 10
+synscen    SAME 40 of 41
+seqscen    SAME 23 of 24
+edscen     SAME 18 of 18
+numscen    SAME 24 of 24
+liftscen   SAME 29 of 29
+excscen    SAME 14 of 14
+strscen    SAME 28 of 29
+datescen   SAME 28 of 28
+argscen    SAME 18 of 18
+listscen   SAME 28 of 28
+macscen    SAME 23 of 24
+retscen    SAME 48 of 48
+aggscen    SAME 39 of 39
+colscen    SAME 31 of 31
+hypscen    SAME 39 of 47
+eqscen     SAME 33 of 39
+typscen    SAME 13 of 16
+funscen    SAME 32 of 35
+unitscen   SAME 20 of 20
+timescen   SAME 20 of 23
+negscen    SAME 22 of 22
+propscen   SAME 27 of 34
+abdscen    SAME 32 of 41
+ctlscen    SAME 47 of 47
+declscen   SAME 28 of 31
+hookscen   SAME 10 of 12
+iargscen   SAME 18 of 18
+relqscen   SAME 25 of 25
+metascen   SAME 9 of 9
+nargscen   SAME 18 of 18
+qdefscen   SAME 18 of 19
+compscen   SAME 16 of 16
+frulescen  SAME 8 of 8
+commscen   SAME 8 of 9
+rmacscen   SAME 10 of 10
+sefneg     SAME 12 of 12
+admneg     SAME 8 of 8
+sefnat     SAME 7 of 7
+refltype   SAME 9 of 9
+sampedit   SAME 169 of 169
+sampedit2  SAME 163 of 164
+sampassert SAME 157 of 159
+sampassert2 SAME 157 of 159
+sampassert3 SAME 158 of 159
+sampcount  SAME 162 of 164
+sampcount2 SAME 160 of 164
+sampcount3 SAME 164 of 164
+sampcount4 SAME 163 of 164
+sampcount5 SAME 162 of 164
+paraphrase SAME 29 of 29
+cyclops    CYCLOPS OK left-behind few
+macros     SAME 29 of 29
+browser    28 of 28 checks ok
+javaquery  SAME 12 of 12
+javaaccess SAME 180 of 185
+javaaccess2 SAME 86 of 91
+javaunit   UNIT 32 of 32
+javaunit2  UNIT2 57 of 58
+javaexamples EXAMPLES SAME 59 of 59
+== sweep
+SWEEP preds 126 gafs 525 asked 1102 missed 29 errors 0
+CLOSED preds 133 asked 713 not-true 1 errors 0
+== roundtrip
+ROUND preds 102 tried 221 ok 206 drift 19
+CONCLUSIONS 497 drawn-again 497
+== refind
+REFIND tried 19483 (gafs 19471 rules 12) found 19476 missed-gafs 7 missed-rules 0 errors 0
+== rules-sweep
+RULES in-kb 917 tried 188 no-case 108 open-consequent 1 proved 69 not-proved 10 errors 0
+== clone
+CLONE terms 63 facts 809 accepted 809 rejected 0 errors 0 kill-failed 0 left-behind 0
+DERIVED facts 96 also-hold-of-the-copy 86
+UNDERIVED ((3 . #$prettyString) (3 . #$isa) (1 . #$afterAdding) (1 . #$afterRemoving))
+== joins-sweep
+JOINS asked 155 ok 152 missed 3 errors 0
+== logic-sweep
+LOGIC facts 300 asked 3900 wrong 2 errors 0
+KIND NOT 1
+KIND OR-NOT 1
+== api-sweep
+API terms 901 calls 48756 errors 0 kinds 0
+== forward-sweep
+FORWARD rules 63 cases 95 drawn-again 59 never-left 26 lost 10 errors 0 drift 454
+LOST ((#$implies (#$and (#$natFunction ?NAT ?FUNCTION) (#$resultGenl ?FUNCTION ?COL)) (#$genls ?NAT ?COL)) #$CoreCycLMt (#$resultGenl #$AdviceFn #$PropositionalInformationThing) #$UniversalVocabularyM
+LOST ((#$implies (#$and (#$natFunction ?NAT ?FUNCTION) (#$resultGenl ?FUNCTION ?COL)) (#$genls ?NAT ?COL)) #$CoreCycLMt (#$resultGenl #$CollectionIntersectionFn #$Thing) #$UniversalVocabularyMt (#$gen
+LOST ((#$implies (#$argIsa ?RELN 1 ?COL) (#$arg1Isa ?RELN ?COL)) #$UniversalVocabularyMt (#$argIsa #$argAndRestIsa 1 #$Relation) #$LogicalTruthMt (#$arg1Isa #$argAndRestIsa #$Relation) #$UniversalVoca
+LOST ((#$implies (#$genlInverse ?SPEC-INVERSE #$genls) (#$afterAdding ?SPEC-INVERSE (#$SubLQuoteFn PROPAGATE-INVERSE-TO-GENLS))) #$BaseKB (#$genlPreds #$leftSideType #$leftOrRightSideType) #$Universal
+LOST ((#$implies (#$argQuotedIsa ?RELN 1 ?COL) (#$arg1QuotedIsa ?RELN ?COL)) #$UniversalVocabularyMt (#$argQuotedIsa #$thereExists 1 #$CycLVariable) #$LogicalTruthMt (#$arg1QuotedIsa #$thereExists #$C
+LOST ((#$implies (#$argQuotedIsa ?RELN 1 ?COL) (#$arg1QuotedIsa ?RELN ?COL)) #$UniversalVocabularyMt (#$argQuotedIsa #$forAll 1 #$CycLVariable) #$LogicalTruthMt (#$arg1QuotedIsa #$forAll #$CycLVariabl
+LOST ((#$implies (#$and (?PRED . ?ARGS) (#$isa ?INDEP-INS ?INDEP-COL) (#$argN ?DEP-INS ?DEP-ARGNUM (?PRED . ?ARGS)) (#$argN ?INDEP-INS ?INDEP-ARGNUM (?PRED . ?ARGS)) (#$interArgIsa ?PRED ?INDEP-ARGNUM
+LOST ((#$implies (#$and (?PRED . ?ARGS) (#$isa ?INDEP-INS ?INDEP-COL) (#$argN ?DEP-INS ?DEP-ARGNUM (?PRED . ?ARGS)) (#$argN ?INDEP-INS ?INDEP-ARGNUM (?PRED . ?ARGS)) (#$interArgIsa ?PRED ?INDEP-ARGNUM
+LOST ((#$implies (#$and (?PRED . ?ARGS) (#$argGenl ?PRED ?N ?COL) (#$argN ?ARGN ?N (?PRED . ?ARGS))) (#$genls ?ARGN ?COL)) #$BaseKB (#$typeGenls #$CodeDeficiencyFacetingType #$ComputerCodeTypeByDefici
+LOST ((#$implies (#$and (?PRED . ?ARGS) (#$argGenl ?PRED ?N ?COL) (#$argN ?ARGN ?N (?PRED . ?ARGS))) (#$genls ?ARGN ?COL)) #$BaseKB (#$requiredActorSlots #$GradientAcrossBiologicalMembrane #$gradientA
+== module-sweep
+ASKED 5225 ERRKINDS 0
+== eval-sweep
+ASKED 7938 ANSWERED 608 ERRKINDS 0
+FUNCTIONS 249
+== assert-sweep
