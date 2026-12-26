@@ -135,6 +135,35 @@ returns and that unify with the literal."
           for position from 0
           collect (list (formula-arg asent 1) position arg))))
 
+;; [Clyc] The two modules above, with the supports of the stored KB (see
+;; REMOVAL-ADD-NAT-NODE) when the term is reified.
+(defun removal-add-nat-tuples (asent tuples code-rule)
+  (let ((args (formula-args asent))
+        (nart (formula-arg asent 1))
+        (seen nil))
+    (dolist (tuple tuples)
+      (let ((v-bindings (term-unify args tuple t t)))
+        (when (and v-bindings (not (member v-bindings seen :test #'equal)))
+          (push v-bindings seen)
+          (removal-add-nat-node asent nart v-bindings code-rule)))))
+  nil)
+
+(defun removal-nat-function-expand (asent &optional sense)
+  (declare (ignore sense))
+  (let ((formula (and (nart-p (formula-arg asent 1)) (removal-formula-arg asent 1))))
+    (when formula
+      (removal-add-nat-tuples asent (list (list (formula-arg asent 1) (first formula)))
+                              *nat-function-code-rule*))))
+
+(defun removal-nat-argument-expand (asent &optional sense)
+  (declare (ignore sense))
+  (let ((formula (removal-formula-arg asent 1)))
+    (removal-add-nat-tuples asent
+                            (loop for arg in formula
+                                  for position from 0
+                                  collect (list (formula-arg asent 1) position arg))
+                            *nat-argument-code-rule*)))
+
 ;;; Lists, sets and strings
 
 (define-tuple-removal-module :removal-member-of-list #$memberOfList (:anything :fully-bound)

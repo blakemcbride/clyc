@@ -155,11 +155,47 @@
         (length (narts-with-functor functor))
         0)))
 
+;; [Clyc] The supports the stored KB gives a #$natFunction or #$natArgument
+;; literal in its forward conclusions: the #$termOfUnit assertion of the term
+;; and a :code support for the rule, in #$BaseKB. With an :opaque support in
+;; the microtheory of the inference instead, a conclusion derived again went
+;; to another microtheory than the server's ((#$genls (#$GaseousFn
+;; #$Mercury) #$Mercury) to #$UniversalVocabularyMt, not #$BaseKB; steps test
+;; sampcount2), and its deduction was not the stored one.
+(defparameter *nat-function-code-rule*
+  '(#$implies (#$termOfUnit ?NAT (?FUNCTION . ?ARGS))
+              (#$natFunction ?NAT ?FUNCTION)))
+
+(defparameter *nat-argument-code-rule*
+  '(#$implies (#$and (#$termOfUnit ?NAT ?FORMULA)
+                     (#$evaluate ?TERM (#$FormulaArgFn ?ARG ?FORMULA)))
+              (#$natArgument ?NAT ?ARG ?TERM)))
+
+(defun clyc-nart-tou-assertion (nart)
+  (and (nart-p nart)
+       (let ((*mt* #$EverythingPSC)
+             (*relevant-mt-function* #'relevant-mt-is-everything))
+         (find-if (lambda (a) (and (valid-assertion a) (eq :true (assertion-truth a))))
+                  (ignore-errors (gather-gaf-arg-index nart 1 #$termOfUnit))))))
+
+(defun removal-add-nat-node (asent nart v-bindings code-rule)
+  "Add an answer to a literal about the function term NART, supported as the KB supports it."
+  (let ((tou-assertion (clyc-nart-tou-assertion nart)))
+    (if tou-assertion
+        (removal-add-node tou-assertion v-bindings
+                          (list (make-hl-support :code code-rule #$BaseKB :true-mon)))
+        (removal-add-node (make-hl-support :opaque (subst-bindings v-bindings asent))
+                          v-bindings))))
+
 (defun removal-nat-function-lookup-expand (asent &optional sense)
   (declare (ignore sense))
-  (let ((functor (atomic-sentence-arg2 asent)))
+  (let ((functor (atomic-sentence-arg2 asent))
+        (arg (formula-arg asent 1)))
     (when (fort-p functor)
-      (removal-unify-and-add asent (narts-with-functor functor) 1 :opaque)))
+      (dolist (nart (narts-with-functor functor))
+        (let ((v-bindings (term-unify arg nart t t)))
+          (when v-bindings
+            (removal-add-nat-node asent nart v-bindings *nat-function-code-rule*))))))
   nil)
 
 ;;; #$admittedArgument
