@@ -274,4 +274,4 @@ To read a step test's differences item by item: `./steps-test.sh NAME > out.txt;
   - `(#$equals ?X #$List)` also gives `(#$ListOfTypeFn #$Thing)` on the server;
   - `(#$not (#$genls X #$SuturingProcedure))` for four specs or instances of `#$SuturingProcedure` and `#$CausalSequence`; `(#$not (#$genlPreds #$genls #$performerInSpec))`; `(#$not (#$isa #$arg2Format #$MacroRelation))`;
   - the first literal's own enumeration differs by a few function terms or symbols (`#$definingMt`, `#$quotedIsa`, `#$disjointWith`), and the server's blank after `(#$negationInverse ?X ?X)`.
-  The four tests `sampand`, `sampand2`, `sampandn`, `sampandn2` are to be added to the `answers` list of `run-all.sh`.
+  The four tests `sampand`, `sampand2`, `sampandn`, `sampandn2` are in the `answers` list of `run-all.sh`.
