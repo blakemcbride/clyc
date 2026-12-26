@@ -381,6 +381,16 @@ Also assumes that implications and other weird logical operators have been remov
            (setf standardized (make-ternary-formula quantifier bound new-var
                                                     (expression-nsubst-free-vars replace-new-var replace-old-var standardized-subform))))
          standardized)))
+    ;; [Clyc] A term that binds variables ((#$TheCollectionOf ?A (#$thereExists
+    ;; ?C ...)), #$TheSetOf, #$Kappa, #$Lambda) is left as it is written,
+    ;; quantifiers inside it too: the KB stores such terms with their own
+    ;; names, and a rule that has the same term twice had the inner variable
+    ;; renamed ?C-1 and ?C-2, so the stored term was not found (self-check
+    ;; rulefind: twelve rules the server finds).
+    ((and (czer-scoping-formula? sentence)
+          (fort-p (formula-arg0 sentence))
+          (ignore-errors (isa-in-any-mt? (formula-arg0 sentence) #$Function-Denotational)))
+     sentence)
     ((czer-scoping-formula? sentence)
      (let* ((scoped-vars (czer-scoped-vars sentence)) ; [Clyc] was (missing-larkc 30890)
             (unique-vars (mapcar #'el-uniquify-standardize scoped-vars))

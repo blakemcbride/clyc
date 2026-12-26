@@ -204,7 +204,12 @@
   "Convert CNF (neg-lits pos-lits) to EL.
 Variable names are resolved via *variable-names* binding at print time."
   (let ((ante (wrap-conjunction neg-lits))
-        (cons (wrap-conjunction pos-lits)))
+        ;; [Clyc] The positive literals of a clause are alternatives. They
+        ;; were written as an #$and, which says more than the clause does
+        ;; (found 2026-12-26 with the rule lookups; 4.0 has a few such rules).
+        (cons (cond ((null pos-lits) nil)
+                    ((null (cdr pos-lits)) (car pos-lits))
+                    (t (cons #$or pos-lits)))))
     (cond
       ((and ante cons) (list #$implies ante cons))
       (ante (list #$not ante))

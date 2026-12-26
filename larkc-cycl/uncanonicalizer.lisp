@@ -125,7 +125,38 @@ and permission notice:
               (unless tou (return))
               (setf changed? t
                     literals (subst (third tou) (second tou) (remove tou literals))
-                    consequent (subst (third tou) (second tou) consequent)))))
+                    consequent (subst (third tou) (second tou) consequent))))
+          ;; The same for (#$evaluate ?V TERM), which the canonicalizer makes
+          ;; of an evaluatable function term: the server puts the term back
+          ;; when ?V is used by another condition that is not itself such a
+          ;; literal, and not when it is used only by the conclusion
+          ;; ((#$argIsa ?P ?PLUSFN ?C) (#$evaluate ?PLUSFN (#$PlusFn ?N 1))
+          ;; reads (#$argIsa ?P (#$PlusFn ?N 1) ?C); forms test sampas2).
+          (flet ((defining? (literal)
+                   (and (consp literal)
+                        (member (first literal) (list #$evaluate #$termOfUnit))
+                        (proper-list-p literal) (= 3 (length literal)))))
+            (dolist (ev (remove-if-not (lambda (literal)
+                                         (and (consp literal) (eq (first literal) #$evaluate)
+                                              (proper-list-p literal) (= 3 (length literal))
+                                              (var? (second literal))
+                                              (consp (third literal))
+                                              (not (var? (first (third literal))))
+                                              (not (tree-find (second literal) (third literal)))
+                                              (not (tree-find (second literal) consequent))
+                                              (some (lambda (other)
+                                                      (and (not (eq other literal))
+                                                           (not (defining? other))
+                                                           (tree-find (second literal) other)))
+                                                    literals)))
+                                       literals))
+              (let ((now (find (second ev) literals
+                               :test (lambda (var literal)
+                                       (and (consp literal) (eq (first literal) #$evaluate)
+                                            (eq (second literal) var))))))
+                (when now
+                  (setf changed? t
+                        literals (subst (third now) (second now) (remove now literals))))))))
         (cond ((not changed?) formula)
               ((null literals) consequent)
               ((null (rest literals)) (list #$implies (first literals) consequent))

@@ -22,6 +22,7 @@ fi
 (defun ft-write (x out)
   (cond ((nart-p x) (write-string "#<" out) (ft-write (nart-hl-formula x) out) (write-string ">" out))
         ((assertion-p x) (write-string "#<AS:" out) (ft-write (assertion-el-formula x) out) (write-string ":" out) (ft-write (assertion-mt x) out) (write-string ">" out))
+        ((and (consp x) (eq (car x) 'quote) (consp (cdr x)) (null (cddr x))) (write-string "'" out) (ft-write (cadr x) out))
         ((consp x) (write-string "(" out)
          (loop for rest on x for first = t then nil
                do (unless first (write-string " " out)) (ft-write (car rest) out)

@@ -1474,6 +1474,12 @@ Return 1: Whether quiescence terminated early due to running out of keys."
         (push (new-predicate-rule-final-index-spec-iterator term) iterators))
       (when (do-isa-rule-index-key-validator term nil nil)
         (push (new-isa-rule-final-index-spec-iterator term) iterators))
+      ;; [Clyc] The quotedIsa rule index was not in this list, so a rule
+      ;; filed only there ((#$implies (#$quotedIsa ?X A) (#$quotedIsa ?X B)))
+      ;; was in no walk over a term's index and could not be found by its
+      ;; formula (self-check rulefind; the server finds it).
+      (when (do-quoted-isa-rule-index-key-validator term nil nil)
+        (push (new-quoted-isa-rule-final-index-spec-iterator term) iterators))
       (when (do-genls-rule-index-key-validator term nil nil)
         (push (new-genls-rule-final-index-spec-iterator term) iterators))
       (when (do-genl-mt-rule-index-key-validator term nil nil)

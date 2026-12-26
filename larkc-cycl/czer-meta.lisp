@@ -270,7 +270,8 @@ This could happen for example when SENTENCE is a conjunction.
          (all-assertions nil)
          (canon-cnf-tvs nil)
          (blists nil)
-         (missing? nil))
+         (missing? nil)
+         (given-mt mt))
     (multiple-value-setq (canon-cnf-tvs blists mt)
       (canon-cnfs-sentence new-var-sentence t mt))
     (unless (cycl-truth-value-p blists)
@@ -278,7 +279,17 @@ This could happen for example when SENTENCE is a conjunction.
             for blist in blists
             do (destructuring-bind (cnf . hl-tv) cnf-tv
                  (declare (ignore hl-tv))
-                 (let ((assertions-for-cnf (find-assertions-from-cnf cnf blist mt include-genl-mts?)))
+                 (let ((assertions-for-cnf
+                         (or (find-assertions-from-cnf cnf blist mt include-genl-mts?)
+                             ;; [Clyc] The canonicalizer may move the sentence
+                             ;; to another microtheory than the one the stored
+                             ;; assertion is in ((#$implies (#$ist-Asserted ?MT
+                             ;; ?F) (#$ist ?MT (#$assertedSentence ?F))) is in
+                             ;; #$BaseKB); the server finds it where it was
+                             ;; asked for (self-check rulefind).
+                             (and (not (equal mt given-mt))
+                                  (hlmt-p given-mt)
+                                  (find-assertions-from-cnf cnf blist given-mt include-genl-mts?)))))
                    (when (null assertions-for-cnf)
                      (setf missing? t))
                    (setf all-assertions (nconc all-assertions assertions-for-cnf))))))
@@ -291,7 +302,10 @@ This could happen for example when SENTENCE is a conjunction.
   "The assertions whose clause is CNF, in every microtheory when ANY-MT? and
 otherwise in the relevant ones."
   (flet ((find-them ()
-           (if (pos-atomic-cnf-p cnf)
+           ;; [Clyc] A fact with a variable ((#$isa ?X #$Thing)) is stored
+           ;; as a rule, so it is looked up as one (self-check rulefind).
+           (if (and (pos-atomic-cnf-p cnf)
+                    (not (tree-find-if #'variable-p (atomic-cnf-asent cnf))))
                (let* ((asent (atomic-cnf-asent cnf))
                       (pred (atomic-sentence-predicate asent))
                       (argnum (position-if #'indexed-term-p (atomic-sentence-args asent)))
