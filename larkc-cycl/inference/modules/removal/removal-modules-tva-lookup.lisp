@@ -174,6 +174,41 @@ by anything below it."
                             :test #'equal)))))
     specs))
 
+;; [Clyc] The walk is kept for the last few (TRANS NODE DIRECTION) while the
+;; KB and the microtheories in view stay the same. A forward rule checked
+;; (#$identityPreservedUnder #$Dog F) for each of 2,393 functions F, and the
+;; walk above #$Dog by #$subsetOf (which #$genls specializes) was made anew
+;; for every one: asserting (#$isa #$Dog #$Collection) took 15 seconds.
+(defglobal *tva-closure-walk-cache* nil
+  "A list of (KEY . NODES), newest first.")
+
+(defun tva-closure-by-walk (trans node direction)
+  (let* ((key (list trans node direction *mt* *relevant-mt-function* *relevant-mts*
+                    (assertion-count) (id-index-next-id *assertion-from-id*)))
+         (entry (assoc key *tva-closure-walk-cache* :test #'equal)))
+    (unless entry
+      (let ((preds (adjoin trans (ignore-errors (all-spec-predicates trans))))
+            (seen (list node))
+            (frontier (list node)))
+        (loop while (and frontier (<= (length seen) *tva-closure-limit*))
+              do (let ((next nil))
+                   (dolist (current frontier)
+                     (when (indexed-term-p current)
+                       (dolist (pred preds)
+                         (dolist (value (ignore-errors
+                                         (if (eq direction :up)
+                                             (pred-values current pred 1 2)
+                                             (pred-values current pred 2 1))))
+                           (unless (member value seen :test #'equal)
+                             (push value seen)
+                             (push value next))))))
+                   (setf frontier next)))
+        (setf entry (cons key seen))
+        (push entry *tva-closure-walk-cache*)
+        (when (> (length *tva-closure-walk-cache*) 16)
+          (setf *tva-closure-walk-cache* (subseq *tva-closure-walk-cache* 0 16)))))
+    (copy-list (cdr entry))))
+
 (defun tva-closure (trans node direction)
   "The terms above NODE (DIRECTION :UP) or below it (:DOWN) by the transitive
 predicate TRANS, without NODE; or :TOO-MANY."
@@ -218,24 +253,7 @@ predicate TRANS, without NODE; or :TOO-MANY."
                 ;; Any other transitive predicate: walk its assertions and
                 ;; those of its more specific predicates (#$genlFuncs under
                 ;; #$genlFunctions, #$genls under #$subsetOf).
-                (t
-                 (let ((preds (adjoin trans (ignore-errors (all-spec-predicates trans))))
-                       (seen (list node))
-                       (frontier (list node)))
-                   (loop while (and frontier (<= (length seen) *tva-closure-limit*))
-                         do (let ((next nil))
-                              (dolist (current frontier)
-                                (when (indexed-term-p current)
-                                  (dolist (pred preds)
-                                    (dolist (value (ignore-errors
-                                                    (if (eq direction :up)
-                                                        (pred-values current pred 1 2)
-                                                        (pred-values current pred 2 1))))
-                                      (unless (member value seen :test #'equal)
-                                        (push value seen)
-                                        (push value next))))))
-                              (setf frontier next)))
-                   seen)))))
+                (t (tva-closure-by-walk trans node direction)))))
     (if (> (length nodes) *tva-closure-limit*)
         :too-many
         (remove node nodes))))
