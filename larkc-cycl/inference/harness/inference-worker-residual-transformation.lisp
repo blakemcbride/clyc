@@ -246,8 +246,20 @@ by a restriction or split is as deep as the conjunction it came from."
                                 (mapped-problem-variable-map antecedent-mapped-problem)
                                 (copy-tree (problem-sole-clause
                                             (mapped-problem-problem antecedent-mapped-problem))))))
-             (restricted-non-focal-clause (apply-bindings transformation-bindings
-                                                          (copy-tree non-focal-clause)))
+             ;; The bindings can be a chain: with one variable of the
+             ;; question matched to two of the rule,
+             ;; (#$multiplicationUnits ?X ?X N) against
+             ;; (#$multiplicationUnits ?A ?B ?C), they are (?X . ?A)
+             ;; (?A . ?B), and the antecedent is written with ?B. Followed
+             ;; one step only, the other literal kept ?A and was no longer
+             ;; joined to the antecedent: every time unit was an answer
+             ;; (answers test sampandd1). They are followed to the end.
+             (restricted-non-focal-clause
+               (let ((clause (copy-tree non-focal-clause)))
+                 (dotimes (i 8 clause)
+                   (let ((next (apply-bindings transformation-bindings (copy-tree clause))))
+                     (when (equal next clause) (return clause))
+                     (setf clause next)))))
              (residual-clause (make-clause (append (neg-lits antecedent-clause)
                                                    (neg-lits restricted-non-focal-clause))
                                            (append (pos-lits antecedent-clause)
