@@ -87,7 +87,9 @@ in problem-store STORE under the assumptions of TRANSFORMATION-MT."
 ;; (steps test hierfam). A requirement is read as a clause: it is met when
 ;; every antecedent literal holds and no other literal of the consequent does.
 (defun pragmatic-requirement-unmet? (rule bound-values mt)
-  (let ((*abnormality-checking-enabled* nil))
+  (let ((*abnormality-checking-enabled* nil)
+        (*clyc-czer-create-narts?* nil))
+    (declare (special *clyc-czer-create-narts?*))
     (dolist (requirement (let ((*mt* #$EverythingPSC)
                                (*relevant-mt-function* #'relevant-mt-is-everything))
                            (ignore-errors (gather-pragma-rule-index rule)))
@@ -149,7 +151,9 @@ requirements have them); NIL when nothing is left."
 
 (defun abnormality-check-internal (store rule bound-values-to-check transformation-mt)
   (declare (ignore store))
-  (let ((*abnormality-checking-enabled* nil))
+  (let ((*abnormality-checking-enabled* nil)
+        (*clyc-czer-create-narts?* nil))
+    (declare (special *clyc-czer-create-narts?*))
     (and (ignore-errors
           (new-cyc-query (abnormality-check-sentence rule bound-values-to-check)
                          transformation-mt

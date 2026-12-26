@@ -1079,8 +1079,17 @@ Also finds the nart version of a non-atomic mt before returning it, if one exist
 ;; first, so that a term is found before its subterms change.
 ;; The OpenCyc 4.0 server makes the NART in a query as well as in an assert:
 ;; asking (#$isa (#$TerritoryFn #$PlanetMars) ?X) raises its NART count.
+;; [Clyc] Not in a question that Clyc asks itself while checking something
+;; (the exception and pragmatic-requirement checks of a rule, the new
+;; justification of a stored support): such a check must not change the KB.
+;; With the values of a forward conclusion in the question, the check made
+;; (#$ProtectingFn (#$Lambda ...)) a term, and forward rules then gave it
+;; facts (steps test sampcount2 line 104; six assertions left behind in
+;; ruleassert-sweep). The server makes no term there.
+(defvar *clyc-czer-create-narts?* t)
+
 (defun czer-create-narts-p ()
-  t)
+  *clyc-czer-create-narts?*)
 
 ;; [Clyc] A NART made while a question is canonicalized gets its forward
 ;; inference at once, as one made by an assert does. On the server, asking

@@ -289,7 +289,9 @@ and permission notice:
 (defun hl-justify-tva (support)
   (destructuring-bind (hl-module sentence mt tv) support
     (declare (ignore hl-module tv))
-    (let ((answer (first (ignore-errors (removal-recursive-ask sentence mt)))))
+    (let ((answer (let ((*clyc-czer-create-narts?* nil))
+                    (declare (special *clyc-czer-create-narts?*))
+                    (first (ignore-errors (removal-recursive-ask sentence mt))))))
       (remove-if (lambda (other)
                    (or (and (hl-support-p other)
                             (equal (hl-support-sentence other) sentence))
