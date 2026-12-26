@@ -524,6 +524,8 @@ and a rule-assertion? as its arg2 (the forward rule being used).")
 ;; microtheory (steps test nart). So the second, wider check is for a
 ;; conclusion that cannot be judged in its microtheory: every argument that
 ;; fails the strict check there is a term with no #$isa in view at all.
+(defvar *clyc-forward-conclusions-strict?* nil)
+
 (defun clyc-forward-conclusion-unjudged-in-mt? (gaf-formula mt)
   (let ((atom (if (el-negation-p gaf-formula) (second gaf-formula) gaf-formula)))
     (and (consp atom)
@@ -541,7 +543,8 @@ and a rule-assertion? as its arg2 (the forward rule being used).")
 
 (defun handle-forward-deduction-in-mt-as-assertible (asent truth mt supports)
   (let* ((gaf-formula (possibly-negate asent truth))
-         (canon-cnfs nil))
+         (canon-cnfs nil)
+         (clyc-strict-ok? nil))
     ;; [Clyc] A forward rule does not store a fact of a #$notAssertible
     ;; predicate or collection: on the server, with (#$notAssertible P) in
     ;; force, a forward rule that concludes (P b c) adds nothing (metascen).
@@ -558,7 +561,13 @@ and a rule-assertion? as its arg2 (the forward rule being used).")
         (multiple-value-setq (canon-cnfs mt)
           (canonicalize-wf-assert-sentence gaf-formula mt)) ; [Clyc] was stripped (31067)
         (multiple-value-bind (checked-cnfs checked-mt)
-            (let ((*wff-mode* :strict))
+            (let ((*wff-mode* (if *clyc-forward-conclusions-strict?* :strict *wff-mode*)))
+              (setf clyc-strict-ok?
+                    (and (not *clyc-forward-conclusions-strict?*)
+                         (ignore-errors
+                          (let ((*wff-mode* :strict))
+                            (car (multiple-value-list (canonicalize-gaf gaf-formula mt)))))
+                         t))
               (canonicalize-gaf gaf-formula mt))
           ;; [Clyc] ASSUMPTION, from the server's behaviour. For a new
           ;; #$TerritoryFn term the server files (#$territoryOf <city> <term>)
@@ -568,7 +577,24 @@ and a rule-assertion? as its arg2 (the forward rule being used).")
           ;; here gives both results: a forward conclusion is checked strictly
           ;; (its arguments must provably have the required types), first in
           ;; its own microtheory and then with every microtheory in view.
+          ;; [Clyc] 2026-12-26: the check is the lenient one of an assert,
+          ;; not the strict one (steps test fwdgenls: the server draws a
+          ;; conclusion whose argument is not known to be of the required
+          ;; type, or a spec of the required collection, when nothing says
+          ;; it is not). It is made in the conclusion's microtheory and
+          ;; again with every microtheory in view, which is what refuses
+          ;; (#$territoryOf #$PlanetMars ...) in #$BaseKB (steps test nart).
+          (when (and checked-cnfs
+                     (not *clyc-forward-conclusions-strict?*)
+                     ;; a conclusion that passes the strict check in its
+                     ;; microtheory needs no second look (forward-sweep)
+                     (not clyc-strict-ok?)
+                     (not (ignore-errors
+                           (let ((*within-assert* nil))
+                             (el-wff? gaf-formula #$InferencePSC)))))
+            (setf checked-cnfs nil))
           (if (or checked-cnfs
+                  (not *clyc-forward-conclusions-strict?*)
                   (not (ignore-errors
                         (let ((*within-assert* nil)
                               (*wff-mode* :strict))
