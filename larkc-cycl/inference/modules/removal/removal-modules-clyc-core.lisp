@@ -205,6 +205,9 @@
   (destructuring-bind (term argnum relation) (formula-args asent)
     (when (and (integerp argnum)
                (fort-p relation)
+               ;; [Clyc] and a relation: the server admits nothing as an
+               ;; argument of #$Cat or #$BaseKB (answers test modjoin2)
+               (ignore-errors (relation? relation))
                ;; [Clyc] no place beyond the relation's #$arityMax (argfam;
                ;; for a fixed #$arity this is an ASSUMPTION)
                (let ((most (or (ignore-errors (arity relation))
