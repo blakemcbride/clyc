@@ -171,3 +171,16 @@ A fifth draw (`sampcount5`, 162 of 164; first run 161) and the cause of the one 
 
 `gen/mksampkill.py SEED NAME` kills 120 stored constants (5 to 80 mentions in the KB text) one after another and prints the change in the numbers of assertions, deductions, function terms and constants after each. The counts agreed on 118 kills at the first run; the other two signalled an error on Clyc: `file-vector-backed-map-w/-cache-remove` reached stripped code (31228) when the term's entry in a hierarchy graph was still a reference into the file vector, never read in (`#$NonemptyCollection`, `#$MilitaryMajorTerrainType`). The stripped part marked the reference as deleted for a later write of the file, which Clyc does not do; the entry is just removed.
 
+## Rule sample (2026-12-25, steps test `samprule`, 59 of 70 at the first run)
+
+`gen/mksamprule.py SEED NAME` removes 70 stored forward rules and asserts each again, with the change in the counts of assertions and deductions. What goes with a rule agrees nearly everywhere, also for the large ones (7,149 assertions; two lines are off by one deduction). The differences are in what is drawn again:
+
+- `#$functionCorrespondingPredicate-Canonical` with `#$termOfUnit` (line 15): the server draws 1,169 new conclusions, Clyc 9,617.
+- The rules `#$natFunction`, `#$resultIsaArg` (or `#$resultGenlArg`), `#$natArgument` (lines 53, 54): the server restores 1,658 of 2,526 and 6,623 of 7,149 conclusions, Clyc more than there were (3,049 and 7,365). The rule's pragmatic requirement is a meta-assertion and goes with the rule, so after it Clyc draws everything; why the server draws fewer is not known.
+- `(#$different ?A ?B)`, `(#$termOfUnit ?N (#$IntegerFromToFn ?A ?B))` give `(#$integerRange ?N (#$Unity ?A ?B))` (line 57): the server draws 31, Clyc none: it finds the 28 cases and refuses each conclusion, because a forward conclusion is checked strictly and `(#$isa (#$Unity 0 23) #$IntegerExtent)` cannot be shown (on neither system). The server admits it: `(#$admittedArgument (#$Unity 0 23) 2 #$integerRange)` is true there, also for `(#$Unity 1.5 2.5)`, and false for `(#$Meter 3)`, `#$Dog` and `(#$JuvenileFn #$Dog)`. So for such a term the server's test is not "known to be an instance"; the rule is not found yet.
+- Six lines with a few deductions or assertions more or fewer.
+
+Fixed on the way: `#$admittedArgument` applied the entry format of the place (`relation-arg-ok?` with one argument alone refuses any value for a single-entry place), so `(#$admittedArgument 5 2 #$integerRange)` was false; the format is left out there now.
+
+Trap: the first version of the generator wrote the function name inside a `#$SubLQuoteFn` term as a variable; the server looped on the unbound variable and wrote 47 GB of output in ten minutes. The generator now accepts only constants, variables and numbers, and a new server script is run with its output capped (`| head -c 100000000`).
+

@@ -216,7 +216,14 @@
                ;; [Clyc] strict, as on the server: the term must be known
                ;; to have the type. An assert is checked leniently, so a
                ;; sentence can be asserted whose arguments are not admitted.
-               (ignore-errors (let ((*wff-mode* :strict))
+               ;; [Clyc] The entry format of the place is not part of
+               ;; the question: it is about a whole sentence beside the
+               ;; stored ones, and with one argument alone the check
+               ;; refused any value for a single-entry place. The server
+               ;; admits 5 as the second argument of #$integerRange
+               ;; (probed for steps test samprule).
+               (ignore-errors (let ((*wff-mode* :strict)
+                                    (*at-check-arg-format?* nil))
                                 (relation-arg-ok? relation term argnum *mt*))))
       (removal-add-node (make-hl-support :opaque asent))))
   nil)
