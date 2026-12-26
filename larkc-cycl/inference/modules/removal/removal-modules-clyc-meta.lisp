@@ -65,7 +65,11 @@ returns and that unify with the literal."
                                         `(list :or ,@(mapcar (lambda (alt) `(list ,predicate ,@alt))
                                                              (rest pattern)))
                                         `(list ,predicate ,@pattern))
-                 :cost-expression '*clyc-core-module-cost*
+                 ;; [Clyc] #$assertedSentence reads an index: its cost
+                 ;; is the size of that (see REMOVAL-SENTENCE-ARG1-COST)
+                 ,@(if (eq predicate #$assertedSentence)
+                       `(:cost 'removal-sentence-arg1-cost)
+                       `(:cost-expression '*clyc-core-module-cost*))
                  :expand ',expand
                  :documentation ,documentation
                  :example ,example))
@@ -546,7 +550,7 @@ deduction)."
   (inference-removal-module :removal-kb-sentence
     (list :sense :pos :predicate #$kbSentence
           :required-pattern (list #$kbSentence :anything)
-          :cost-expression '*clyc-core-module-cost*
+          :cost 'removal-sentence-arg1-cost
           :expand 'removal-known-sentence-expand
           :documentation "(#$kbSentence <atomic sentence>)"
           :example "(#$kbSentence (#$isa #$PlanetMars #$Planet))")))

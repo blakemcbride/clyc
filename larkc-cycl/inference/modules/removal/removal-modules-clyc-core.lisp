@@ -798,19 +798,35 @@ hierarchy link counts too."
 ;; flat cost of the other modules here the planner ran an open
 ;; (#$ist-Asserted ?MT (#$genls ?N ?X)) over all 202,719 #$genls facts before
 ;; the literal that binds ?N, and the conjunction gave nothing.
+(defun clyc-sentence-lookup-cost (sentence)
+  "The size of the index a lookup of the atomic SENTENCE would read."
+  (if (or (not (el-formula-p sentence)) (fully-bound-p sentence))
+      *clyc-core-module-cost*
+      (let* ((pred (formula-arg0 sentence))
+             (argnum (position-if #'indexed-term-p (formula-args sentence))))
+        (or (ignore-errors
+             (cond (argnum
+                    (num-gaf-arg-index (formula-arg sentence (1+ argnum)) (1+ argnum)
+                                       (and (fort-p pred) pred)))
+                   ((fort-p pred) (num-predicate-extent-index pred))))
+            *clyc-core-module-cost*))))
+
 (defun removal-ist-asserted-cost (asent &optional sense)
   (declare (ignore sense))
-  (let ((sentence (atomic-sentence-arg2 asent)))
-    (if (not (el-formula-p sentence))
-        0
-        (let* ((pred (formula-arg0 sentence))
-               (argnum (position-if #'indexed-term-p (formula-args sentence))))
-          (or (ignore-errors
-               (cond (argnum
-                      (num-gaf-arg-index (formula-arg sentence (1+ argnum)) (1+ argnum)
-                                         (and (fort-p pred) pred)))
-                     ((fort-p pred) (num-predicate-extent-index pred))))
-              *clyc-core-module-cost*)))))
+  (clyc-sentence-lookup-cost (atomic-sentence-arg2 asent)))
+
+;; [Clyc] The same for the other modules here that take a sentence and answer
+;; it by a lookup or a question of their own: with the flat cost,
+;; (#$and (#$resultGenlArg ?F 1) (#$knownSentence (#$arity ?F ?N))) ran the
+;; second literal first over every #$arity fact and ran out of time (answers
+;; test metajoin).
+(defun removal-sentence-arg1-cost (asent &optional sense)
+  (declare (ignore sense))
+  (clyc-sentence-lookup-cost (atomic-sentence-arg1 asent)))
+
+(defun removal-sentence-arg2-cost (asent &optional sense)
+  (declare (ignore sense))
+  (clyc-sentence-lookup-cost (atomic-sentence-arg2 asent)))
 
 (defun removal-ist-asserted-expand (asent &optional sense)
   (declare (ignore sense))
@@ -874,7 +890,7 @@ hierarchy link counts too."
   (inference-removal-module :removal-known-sentence
     (list :sense :pos :predicate #$knownSentence
           :required-pattern (list #$knownSentence :anything)
-          :cost-expression '*clyc-core-module-cost*
+          :cost 'removal-sentence-arg1-cost
           :expand 'removal-known-sentence-expand
           :documentation "(#$knownSentence <atomic sentence>)"
           :example "(#$knownSentence (#$isa #$PlanetMars #$Planet))"))
@@ -888,7 +904,7 @@ hierarchy link counts too."
   (inference-removal-module :removal-ist
     (list :sense :pos :predicate #$ist
           :required-pattern (list #$ist :anything :anything)
-          :cost-expression '*clyc-core-module-cost*
+          :cost 'removal-sentence-arg2-cost
           :expand 'removal-ist-expand
           :documentation "(#$ist <mt or variable> <atomic sentence>)"
           :example "(#$ist ?MT (#$isa #$PlanetMars #$Planet))")))
