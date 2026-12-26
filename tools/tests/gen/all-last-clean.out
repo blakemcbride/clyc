@@ -1,4 +1,4 @@
-FROZEN image built at commit a2bdd32
+FROZEN image built at commit 4239121
 basic      SAME 93 of 95
 ruleq      SAME 5 of 6
 forall     SAME 23 of 28
@@ -16,7 +16,7 @@ wide       SAME 358 of 358
 wide2      SAME 178 of 178
 collfns    SAME 27 of 30
 pairs      SAME 138 of 139
-pairs2     SAME 122 of 139
+pairs2     SAME 128 of 139
 tvap       SAME 63 of 63
 ternary    SAME 58 of 58
 negs       SAME 146 of 146
@@ -38,7 +38,7 @@ joins      SAME 99 of 181
 triples    SAME 111 of 130
 mtrules    SAME 99 of 102
 negjoins   SAME 118 of 120
-exjoins    SAME 115 of 120
+exjoins    SAME 116 of 120
 metapreds  SAME 196 of 198
 evalpreds  SAME 45 of 46
 istopen    SAME 18 of 18
@@ -46,7 +46,7 @@ modex      SAME 137 of 138
 modex2     SAME 54 of 56
 tvaopen    SAME 101 of 101
 fortdefn   SAME 33 of 33
-negeval    SAME 44 of 45
+negeval    SAME 45 of 45
 notgenls   SAME 60 of 60
 notgenlpreds SAME 59 of 60
 notexists  SAME 22 of 24
@@ -58,11 +58,15 @@ rmsp3      SAME 24 of 24
 samp       SAME 1012 of 1015
 sampnat    SAME 469 of 471
 sampneg    SAME 797 of 800
-sampneg2   SAME 1778 of 1780
+sampneg2   SAME 1780 of 1780
 d1neg      SAME 17 of 18
 d1neg2     SAME 8 of 8
 sampnegnat SAME 804 of 806
 sampr      SAME 3386 of 3386
+sampand    SAME 615 of 628
+sampand2   SAME 529 of 548
+sampandn   SAME 927 of 951
+sampandn2  SAME 939 of 951
 api        SAME 91 of 92
 api2       SAME 140 of 140
 api3       SAME 80 of 80
@@ -100,7 +104,7 @@ badasserts SAME 43 of 46
 transkinds SAME 14 of 14
 fwdkinds   SAME 16 of 16
 relfam     SAME 16 of 19
-commkinds  SAME 10 of 13
+commkinds  SAME 11 of 13
 metafam    SAME 9 of 9
 negfam     SAME 10 of 10
 posfam     SAME 9 of 9
@@ -215,7 +219,7 @@ CONCLUSIONS 497 drawn-again 497
 == refind
 REFIND tried 19483 (gafs 19471 rules 12) found 19476 missed-gafs 7 missed-rules 0 errors 0
 == rules-sweep
-RULES in-kb 917 tried 188 no-case 107 open-consequent 1 proved 68 not-proved 12 errors 0
+RULES in-kb 917 tried 188 no-case 109 open-consequent 1 proved 67 not-proved 11 errors 0
 == clone
 CLONE terms 63 facts 809 accepted 809 rejected 0 errors 0 kill-failed 0 left-behind 0
 DERIVED facts 96 also-hold-of-the-copy 86
@@ -249,15 +253,15 @@ LOST 1 by (#$isa #$Collection #$Collection)
 == api-ill-sweep
 API terms 24 calls 4029 errors 81 kinds 81
 == logic2-sweep
-LOGIC facts 261 asked 6786 wrong 22 errors 0
+LOGIC facts 261 asked 6786 wrong 18 errors 0
 KIND ELEMENT-OF 7
 KIND EQUIV-FALSE 2
 KIND XOR-BOTH 2
 KIND NOT-OR 2
 KIND IST-NOT 2
-KIND EXISTS-EXACTLY 3
+KIND EXISTS-EXACTLY 1
 KIND UNKNOWN-OPEN 1
-KIND AND-THREE 3
+KIND AND-THREE 1
 == ruleassert-sweep
 RULEASSERT preds 70 tried 2208 accepted 651 asked 651 answered 580 removed 651 errkinds 0 left-behind 4 constants 0
   => 1 :EXHAUST-TOTAL (((?W #$JuvenileFn #$Poodle)))
@@ -274,6 +278,6 @@ JOURNAL replayed 341 failed 0
 JOURNAL replayed constants 188199 narts 48239 assertions 1890130 new 208
 JOURNAL only-in-first 0 only-in-replay 0
 ;;; world started: 188,172 constants, 48,238 NARTs, 1,890,025 assertions
-;;; journal /tmp/clyc-journal.1LbFvH/j.lisp: 171 changes applied
+;;; journal /tmp/clyc-journal.uDovCd/j.lisp: 171 changes applied
 JOURNAL from-world constants 188199 narts 48239 assertions 1890130 new 208
 JOURNAL world: only-in-first 0 only-from-world 0
