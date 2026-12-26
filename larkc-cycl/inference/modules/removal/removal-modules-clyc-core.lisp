@@ -794,6 +794,24 @@ hierarchy link counts too."
           (setf forms (nreverse next)))))
     forms))
 
+;; [Clyc] The cost is the size of the index the lookup will read. With the
+;; flat cost of the other modules here the planner ran an open
+;; (#$ist-Asserted ?MT (#$genls ?N ?X)) over all 202,719 #$genls facts before
+;; the literal that binds ?N, and the conjunction gave nothing.
+(defun removal-ist-asserted-cost (asent &optional sense)
+  (declare (ignore sense))
+  (let ((sentence (atomic-sentence-arg2 asent)))
+    (if (not (el-formula-p sentence))
+        0
+        (let* ((pred (formula-arg0 sentence))
+               (argnum (position-if #'indexed-term-p (formula-args sentence))))
+          (or (ignore-errors
+               (cond (argnum
+                      (num-gaf-arg-index (formula-arg sentence (1+ argnum)) (1+ argnum)
+                                         (and (fort-p pred) pred)))
+                     ((fort-p pred) (num-predicate-extent-index pred))))
+              *clyc-core-module-cost*)))))
+
 (defun removal-ist-asserted-expand (asent &optional sense)
   (declare (ignore sense))
   (let ((mt-arg (atomic-sentence-arg1 asent))
@@ -894,7 +912,7 @@ hierarchy link counts too."
   (inference-removal-module :removal-ist-asserted
     (list :sense :pos :predicate #$ist-Asserted
           :required-pattern (list #$ist-Asserted :anything :anything)
-          :cost-expression '*clyc-core-module-cost*
+          :cost 'removal-ist-asserted-cost
           :expand 'removal-ist-asserted-expand
           :documentation "(#$ist-Asserted <mt or variable> <atomic sentence>)"
           :example "(#$ist-Asserted ?MT (#$isa #$PlanetMars #$Planet))")))
