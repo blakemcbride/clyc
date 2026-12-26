@@ -222,7 +222,15 @@ and permission notice:
         ;; Not so for the exchanged direction (INVERSE?): with
         ;; (#$coExtensional #$CycLExpression #$List) the server derives the
         ;; one #$genls, drops the refused other and returns T.
-        (if (ignore-errors (canonicalize-assert-sentence sentence mt))
+        ;; [Clyc] The check must not change the KB: CANONICALIZE-ASSERT-SENTENCE
+        ;; reifies a function term in the sentence, and for a stored fact
+        ;; about (#$ProtectingFn (#$Lambda ...)) that made a new term, which
+        ;; a forward rule then gave more facts (steps test sampcount2 line
+        ;; 104 and six assertions left behind in ruleassert-sweep). So the
+        ;; sentence is tested for well-formedness only, as within an assert
+        ;; (that mode has the refusals this check is for).
+        (if (ignore-errors (let ((*within-assert* t))
+                             (el-wff? sentence mt)))
             (hl-add-argument (create-deduction-spec (list assertion link))
                              (make-gaf-cnf sentence)
                              mt
