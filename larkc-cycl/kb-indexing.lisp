@@ -1393,7 +1393,27 @@ First look for mt-insensitive counts, then, if not all mts are relevant, try to 
 (defun find-rule-cnf (cnf)
   "[Cyc] Use the rule indexing to find any assertion whose hl-cnf is CNF."
   (multiple-value-bind (index term) (decent-rule-index cnf)
-    (find-rule-cnf-via-index-int cnf index term)))
+    (or (find-rule-cnf-via-index-int cnf index term)
+        ;; [Clyc] The index picked is not always one the rule is filed under
+        ;; in the loaded KB: (#$implies (#$hypotheticalTerm ?X) (#$quotedIsa
+        ;; ?X #$IndeterminateTerm)) is not in the quoted-isa rule index of
+        ;; #$IndeterminateTerm, so it was not found, and CYC-UNASSERT of it
+        ;; returned T and removed nothing (steps test samprule2). When the
+        ;; first index gives nothing the rule indexes of the other terms of
+        ;; the clause are tried.
+        ;; (Every such map reads the whole rule index of its term, so each
+        ;; term the clause mentions is tried: four rules with #$ist literals
+        ;; and one with #$quotedIsa on both sides were not found by the
+        ;; predicates of their literals either.)
+        (let ((terms nil))
+          (labels ((walk (x)
+                     (cond ((fort-p x) (pushnew x terms))
+                           ((consp x) (walk (car x)) (walk (cdr x))))))
+            (walk cnf))
+          (dolist (term (nreverse terms) nil)
+            ;; (:func stands for "the whole rule index of the term")
+            (let ((found (find-rule-cnf-via-index-int cnf :func term)))
+              (when found (return found))))))))
 
 (defun find-rule-cnf-via-index-int (cnf index term)
   (when (indexed-term-p term)
