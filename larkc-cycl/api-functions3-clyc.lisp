@@ -815,15 +815,52 @@ letter the capital before the small one."
   "[Cyc] Change name of CONSTANT to NAME. Return the constant if no error, otherwise return NIL."
   (cyc-rename constant name))
 
+(defvar *clyc-merging?* nil "T while CYC-MERGE moves the facts of a term.")
+
+;; [Clyc] 2026-12-26: in a merge the facts about the function terms that
+;; mention the source are moved too, to the same terms with the target in
+;; its place (the original has MERGE-DEPENDENT-NARTS, stripped; on the
+;; server the union term (#$CollectionUnionFn (#$TheSet ... A)) is made anew
+;; with B and keeps its facts; steps test sampmerge).
+(defun clyc-rewrite-source-assertions (source-fort)
+  (let ((assertions (with-every-mt-relevant (gather-index source-fort t))))
+    (when *clyc-merging?*
+      (let ((seen (list source-fort))
+            (frontier (list source-fort)))
+        (loop while frontier
+              do (let ((next nil))
+                   (dolist (fort frontier)
+                     (dolist (nart (ignore-errors (dependent-narts fort)))
+                       (unless (member nart seen)
+                         (push nart seen)
+                         (push nart next)
+                         (setf assertions
+                               (append assertions
+                                       (with-every-mt-relevant (gather-index nart t)))))))
+                   (setf frontier next)))))
+    (remove-duplicates assertions)))
+
 (defun cyc-rewrite (source-fort target-fort)
   "[Cyc] 'moves' all asserted arguments from SOURCE-FORT to TARGET-FORT @return fort-p; TARGET-FORT"
-  (dolist (assertion (with-every-mt-relevant (gather-index source-fort t)))
-    (when (and (valid-assertion? assertion) (asserted-assertion? assertion))
+  (dolist (assertion (clyc-rewrite-source-assertions source-fort))
+    (when (and (valid-assertion? assertion) (asserted-assertion? assertion)
+               ;; (a function term that mentions the source gets its own
+               ;; #$termOfUnit fact when it is made anew)
+               (not (and *clyc-merging?* (term-of-unit-assertion-p assertion))))
       (let ((formula (assertion-el-formula assertion))
             (mt (assertion-mt assertion))
             (strength (assertion-strength assertion))
             (direction (assertion-direction assertion)))
-        (when (and formula (not (eq mt source-fort)))
+        (when (and formula (not (eq mt source-fort))
+                   ;; [Clyc] 2026-12-26: a merge leaves the comments of the
+                   ;; term that goes behind, whether or not the kept term
+                   ;; has one (server, fresh terms and steps test sampmerge)
+                   (not (and *clyc-merging?*
+                             (consp formula)
+                             ;; (and its #$quotedIsa facts: they are
+                             ;; about the term, not about what it denotes)
+                             (member (car formula) (list #$comment #$quotedIsa))
+                             (eq source-fort (second formula)))))
           (let ((new-formula (subst target-fort source-fort formula :test #'equal)))
             (unless (equal new-formula formula)
               ;; The server moves a fact without checking it against what
@@ -843,7 +880,8 @@ letter the capital before the small one."
 
 (defun cyc-merge (kill-fort keep-fort)
   "[Cyc] Move asserted assertions on KILL-TERM onto KEEP-TERM before killing KILL-TERM. @return fort-p; KEEP-FORT"
-  (cyc-rewrite kill-fort keep-fort)
+  (let ((*clyc-merging?* t))
+    (cyc-rewrite kill-fort keep-fort))
   (cyc-kill kill-fort)
   keep-fort)
 
