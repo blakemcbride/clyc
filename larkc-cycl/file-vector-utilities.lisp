@@ -131,7 +131,11 @@ Returns the value retrieved under the KEY or NOT-FOUDN if not present."
        (not (fvector-ref-payload-in-memory-p ref))))
 
 (defun file-vector-backed-map-read-value (data-stream)
-  (cfasl-input data-stream))
+  ;; [Clyc] 2026-12-26: the dump files hold handles, also when the read
+  ;; happens inside the decoding of an externalized object (see
+  ;; SWAP-IN-KB-OBJECT-CONTENT).
+  (let ((*within-cfasl-externalization* nil))
+    (cfasl-input data-stream)))
 
 (defun file-vector-reference-deleted? (ref)
   "[Cyc] The file vector reference refers to a deleted object."

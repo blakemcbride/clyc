@@ -228,7 +228,14 @@ and permission notice:
   id)
 
 (defun swap-in-kb-object-content (kbom id)
-  (let ((*cfasl-constant-handle-lookup-func* nil)
+  ;; [Clyc] 2026-12-26: *WITHIN-CFASL-EXTERNALIZATION* is bound off. Looking
+  ;; up the function term of an external id
+  ;; (FIND-CYCL-OBJECT-BY-COMPACT-HL-EXTERNAL-ID-STRING, used by the Java
+  ;; client) can need content not yet read from the dump files, and with
+  ;; externalization on their constant handles were read as external ids
+  ;; (stripped call 31625; the lookup then answered NIL).
+  (let ((*within-cfasl-externalization* nil)
+        (*cfasl-constant-handle-lookup-func* nil)
         (*cfasl-nart-handle-lookup-func* nil)
         (*cfasl-assertion-handle-lookup-func* nil)
         (*cfasl-deduction-handle-lookup-func* nil)
