@@ -143,11 +143,11 @@
                                (append (pred-values genl #$negationPreds 1 2)
                                        (pred-values genl #$negationPreds 2 1))))
                        (adjoin arg1 (all-genl-predicates arg1)))
-             (removal-add-node (make-hl-support :opaque asent))))
+             (removal-add-node (make-hl-support :negationpreds asent))))
           ((fort-p arg1)
-           (removal-unify-and-add asent (inherited-negation-preds arg1) 2 :opaque))
+           (removal-unify-and-add asent (inherited-negation-preds arg1) 2 :negationpreds))
           ((fort-p arg2)
-           (removal-unify-and-add asent (inherited-negation-preds arg2) 1 :opaque))))
+           (removal-unify-and-add asent (inherited-negation-preds arg2) 1 :negationpreds))))
   nil)
 
 ;;; #$natFunction with the function given. The module is declared in

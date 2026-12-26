@@ -1011,11 +1011,11 @@ stated of every instance of a collection the term belongs to"
     (cond ((and (fort-p arg1) (fort-p arg2))
            (when (some (lambda (value) (genl-predicate? arg2 value))
                        (inherited-negation-inverses arg1))
-             (removal-add-node (make-hl-support :opaque asent))))
+             (removal-add-node (make-hl-support :negationpreds asent))))
           ((fort-p arg1)
-           (removal-unify-and-add asent (inherited-negation-inverses arg1) 2 :opaque))
+           (removal-unify-and-add asent (inherited-negation-inverses arg1) 2 :negationpreds))
           ((fort-p arg2)
-           (removal-unify-and-add asent (inherited-negation-inverses arg2) 1 :opaque))))
+           (removal-unify-and-add asent (inherited-negation-inverses arg2) 1 :negationpreds))))
   nil)
 
 (toplevel
@@ -1061,11 +1061,11 @@ stated of every instance of a collection the term belongs to"
     (cond ((and (fort-p arg1) (fort-p arg2))
            (when (some (lambda (value) (and (fort-p value) (genl-predicate? arg2 value)))
                        (inherited-negation-preds arg1))
-             (removal-add-node (make-hl-support :opaque asent))))
+             (removal-add-node (make-hl-support :negationpreds asent))))
           ((fort-p arg1)
-           (removal-unify-and-add asent (inherited-negation-preds arg1) 2 :opaque))
+           (removal-unify-and-add asent (inherited-negation-preds arg1) 2 :negationpreds))
           ((fort-p arg2)
-           (removal-unify-and-add asent (inherited-negation-preds arg2) 1 :opaque))))
+           (removal-unify-and-add asent (inherited-negation-preds arg2) 1 :negationpreds))))
   nil)
 
 (toplevel

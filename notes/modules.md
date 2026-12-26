@@ -169,3 +169,16 @@ Left: `(genl? (#$StockInFn #$BerkshireHathaway-Corporation) #$Individual)` is T 
 ## Assertion accessors on stored assertions (2026-12-26)
 
 `gen/mksampas.py SEED NAME` draws 150 facts with constant arguments, 80 with function terms and 80 rules from the KB text, finds each with `find-assertion-cycl` and calls the assertion accessors on it (direction, truth, strength, id, who and when, the formula in its several forms, the clause, variable names, `find-gaf`, `find-assertion-any-mt`, `el-wff?`, `assertion-mentions-term?`). 5,162 of 5,270 at the first run. Ids, dates and all the flags agreed from the start. What differed: three rules and one false fact not found (`notes/kb-editing.md`, last section); `assertion-mentions-term?` looked inside stored function terms, the server does not; `assertion-el-formula` of rules with a `#$termOfUnit` literal. Left: `sentence-free-variables` gives the variables in another order (not copied; the generator asks for it alone, so that order does not count); for a rule that mentions `#$trueSentence` the server's EL formula is an `#$or` of negations, and it puts one `#$evaluate` literal of three back into the literal that uses its variable.
+
+## Supports of answers compared (2026-12-26)
+
+Forms test `sampsup` (158 of 179; 157 at the first run): 179 of the `samp` questions asked with `(:return :bindings-and-supports)`, so that the supports of every answer are compared as well as the bindings. The `#$negationPreds` and `#$negationInverse` modules now give a `:negationpreds` support, as the server does, in place of `:opaque`. Open, one line each unless said:
+
+- a closed `#$genlInverse` fact: the server gives only the `:genlpreds` support, Clyc the assertion (two lines);
+- a commuted `#$commutativeInArgs` or `#$interArgDifferent` fact: the server's supports also have `(#$commutativeInArgsAndRest #$commutativeInArgs 2)` (two lines);
+- an answer through `#$relationAllInstance`: Clyc's supports have the `:isa` support of the instance, the server's line is to be read in full (two lines);
+- `#$quotedIsa`: the server's support is `:isa`, Clyc's `:opaque` (two lines);
+- `#$negationInverse` and `#$disjointWith`: the sentence of the support has its arguments in the other order (four lines);
+- `(#$coExtensional #$List #$List)`: `:equal` on the server, `:reflexive` and others in Clyc;
+- `(#$prettyString TERM "...")` answered twice by the server; `(#$covering ...)` answered a second time by Clyc through `:tva`;
+- six open questions (`#$opaqueArgument`, `#$definingMt`, `#$conceptuallyRelated`, `#$arity`, `#$quotedArgument`, `#$arg3Isa`) not yet read.
