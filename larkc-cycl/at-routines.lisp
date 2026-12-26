@@ -454,6 +454,21 @@ allow-escape-quote-when-quote-predicate + with-sbhl-resourced-marking-spaces dan
                                     ;; missing-larkc 5369 likely checks if the arg is a valid reifiable NAT
                                     ;; [Clyc] was (missing-larkc 5369)
                                     (reifiable-nat? arg)))
+                              ;; [Clyc] The same for a reified term in any
+                              ;; place typed so: its formula is a reifiable
+                              ;; function term. Without this
+                              ;; (#$natFunction <NART> F) was judged ill
+                              ;; formed, the collections of a NART being
+                              ;; disjoint from the type (probe for answers
+                              ;; test modnegjoin).
+                              ;; (and so is an instance of every genl of
+                              ;; that type: the place is also held to
+                              ;; #$CycLFormula)
+                              ((and (nart-p arg)
+                                    (or (eq arg-quoted-isa #$CycLReifiableNonAtomicTerm)
+                                        (ignore-errors
+                                         (genl? #$CycLReifiableNonAtomicTerm arg-quoted-isa
+                                                #$EverythingPSC)))))
                               ((any-disjoint-with? quoted-isa-collections arg-quoted-isa)
                                (when *noting-at-violations?*
                                  ;; missing-larkc 11281 likely notes arg-not-quoted-isa-disjoint violations

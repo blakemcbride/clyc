@@ -898,6 +898,26 @@ negated literal."
           :documentation "(#$not (<predicate> . <fully bound>)) when the sentence is not admitted"
           :example "(#$not (#$arity #$isa 3))")))
 
+;; [Clyc] The module above is generic and so does not reach a predicate that
+;; is declared solely specific. The server uses it for #$natFunction and
+;; #$natArgument: (#$not (#$natFunction #$Dog #$JuvenileFn)) is true, #$Dog
+;; being no function term, while (#$not (#$natFunction (#$JuvenileFn #$Dog)
+;; #$AdultFn)) is not answered (probed 2026-12-25; answers test modnegjoin).
+;; Registered for those two only; what the server does for the other solely
+;; specific predicates is not probed.
+(toplevel
+  (dolist (pred (list #$natFunction #$natArgument))
+    (inference-removal-module
+        (intern (format nil "REMOVAL-NOT-ADMITTED-NEG-~a" (string-upcase (constant-name pred))) :keyword)
+      (list :sense :neg :predicate pred
+            :required-pattern (cons pred :fully-bound)
+            :required 'removal-not-admitted-neg-required
+            :cost-expression '*typical-hl-module-check-cost*
+            :completeness :incomplete
+            :expand 'removal-not-admitted-neg-expand
+            :documentation "(#$not (<predicate> . <fully bound>)) when the sentence is not admitted"
+            :example "(#$not (#$natFunction #$Dog #$JuvenileFn))"))))
+
 ;; [Clyc] The predicates that take only their own modules do not get the
 ;; generic module above, and the server affirms the negation of a sentence
 ;; that is not admitted for them too: (#$not (#$genls #$PlanetMars #$Dog)),
