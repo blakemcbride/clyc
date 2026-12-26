@@ -33,8 +33,11 @@
     (dolist (assertion (ignore-errors (gather-gaf-arg-index pred 1 #$relationAll)))
       (let ((col (third (gaf-formula assertion))))
         (when (and (fort-p col) (isa? term col))
+          ;; the rule and then the :isa support, as the server lists them
+          ;; (forms test sampsup2)
           (removal-add-node assertion nil
-                            (list (make-hl-support :isa (list #$isa term col))))
+                            (list (make-hl-support :code *relation-all-rule* #$BaseKB :true-mon)
+                                  (make-hl-support :isa (list #$isa term col))))
           (return)))))
   nil)
 
