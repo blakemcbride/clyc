@@ -859,7 +859,11 @@ letter the capital before the small one."
                              (consp formula)
                              ;; (and its #$quotedIsa facts: they are
                              ;; about the term, not about what it denotes)
-                             (member (car formula) (list #$comment #$quotedIsa))
+                             ;; (and its #$rewriteOf fact: the server does
+                             ;; not make the kept term the rewrite of the
+                             ;; function term, which would carry all that
+                             ;; term's facts over to it)
+                             (member (car formula) (list #$comment #$quotedIsa #$rewriteOf))
                              (eq source-fort (second formula)))))
           (let ((new-formula (subst target-fort source-fort formula :test #'equal)))
             (unless (equal new-formula formula)
@@ -867,7 +871,9 @@ letter the capital before the small one."
               ;; the target already is: an essay merged into a novel leaves
               ;; a term of both, disjoint, types (steps-test.sh edscen).
               ;; The checks are off as they are in fi-kill-int.
-              (let ((*check-arg-types?* nil)
+(let ((clyc-there-before? (and *clyc-merging?*
+                                              (ignore-errors (find-assertion-cycl new-formula mt)))))
+                            (let ((*check-arg-types?* nil)
                     (*at-check-arg-types?* nil)
                     (*check-wff-semantics?* nil)
                     (*check-wff-coherence?* nil)
@@ -875,8 +881,60 @@ letter the capital before the small one."
                     (*at-check-relator-constraints?* nil)
                     (*at-check-arg-format?* nil)
                     (*suspend-sbhl-type-checking?* t))
-                (cyc-assert new-formula mt (list :strength strength :direction direction)))))))))
+                (cyc-assert new-formula mt (list :strength strength :direction direction)))
+              (when (and *clyc-merging?* (not clyc-there-before?))
+                (ignore-errors
+                 (clyc-move-dependents assertion formula new-formula mt source-fort target-fort))))))))))
   target-fort)
+
+;; [Clyc] 2026-12-26: in a merge the conclusions that rest on a moved fact
+;; are kept: each gets the same deduction with the new fact in the old one's
+;; place and the kept term for the term that goes. Fitted to the server
+;; (steps test sampmerge, :M62): merging a collection that has three
+;; asserted specs, each moved (#$genls <spec> <it>) has nine dependents
+;; after the merge where it had twelve, made anew: the six for
+;; (#$isa <spec> #$Collection) and three of the six for
+;; (#$isa <it> #$Collection). The three that go have an HL support that
+;; names the term outside the moved sentence ((#$argN <it> 2 (#$genls
+;; <spec> <it>))). A plain assert of the moved fact draws none of these,
+;; on either system, so it is not ordinary forward inference.
+(defun clyc-move-dependents (old-assertion old-formula new-formula mt source-fort target-fort)
+  (let ((new-assertion (find-assertion-cycl new-formula mt)))
+    (when (and new-assertion (not (eq new-assertion old-assertion)))
+      (dolist (deduction (copy-list (assertion-dependents old-assertion)))
+        (let ((concluded (deduction-assertion deduction)))
+          (when (and (assertion-p concluded)
+                     (valid-assertion concluded)
+                     ;; (not a conclusion about a function term that
+                     ;; mentions the term)
+                     (not (expression-find source-fort
+                                           (subst target-fort source-fort
+                                                  (assertion-formula concluded))
+                                           t)))
+            (let* ((keep? t)
+                   (supports
+                     (mapcar (lambda (support)
+                               (cond ((eq support old-assertion) new-assertion)
+                                     ((assertion-p support)
+                                      (when (expression-find source-fort (assertion-formula support) t)
+                                        (setf keep? nil))
+                                      support)
+                                     (t
+                                      (let ((hl (if (kb-hl-support-p support)
+                                                    (kb-hl-support-hl-support support)
+                                                    support)))
+                                        (when (expression-find
+                                               source-fort
+                                               (subst :moved old-formula hl :test #'equal)
+                                               t)
+                                          (setf keep? nil))
+                                        (subst target-fort source-fort hl :test #'equal)))))
+                             (deduction-supports deduction))))
+              (when keep?
+                (hl-add-argument (create-deduction-spec supports)
+                                 (subst target-fort source-fort (assertion-cnf concluded))
+                                 (assertion-mt concluded)
+                                 (assertion-direction concluded))))))))))
 
 (defun cyc-merge (kill-fort keep-fort)
   "[Cyc] Move asserted assertions on KILL-TERM onto KEEP-TERM before killing KILL-TERM. @return fort-p; KEEP-FORT"
