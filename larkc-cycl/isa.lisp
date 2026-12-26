@@ -63,6 +63,11 @@ and permission notice:
 (defun all-isa (v-term &optional mt tv)
   "[Cyc] Returns all collections that include TERM (inexpensive)"
   (declare (type hl-term-p v-term))
+  ;; [Clyc] A function term given as a list stands for its stored term when
+  ;; it has one, as on the server.
+  (when (consp v-term)
+    (let ((nart (ignore-errors (find-nart v-term))))
+      (when nart (setf v-term nart))))
   (let ((result (sbhl-all-forward-true-nodes (get-sbhl-module #$isa) v-term mt tv)))
     ;; For non-forts, merge in additional isa types. missing-larkc 1792 likely
     ;; returns non-fort isa collections (e.g. from nat-isa or non-fort-isa),

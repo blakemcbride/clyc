@@ -63,10 +63,25 @@ and permission notice:
 (defun all-genls (col &optional mt tv)
   "[Cyc] Returns all genls of collection COL
    (ascending transitive closure; inexpensive)"
-  (declare (type el-fort-p col))
-  (when (or (not (fort-p col))
-            (collection? col))
-    (sbhl-all-forward-true-nodes (get-sbhl-module #$genls) col mt tv)))
+  (cond
+    ((null col) nil)
+    ((fort-p col)
+     (when (collection? col)
+       (sbhl-all-forward-true-nodes (get-sbhl-module #$genls) col mt tv)))
+    ;; [Clyc] A function term given as a list (stripped NAT-ALL-GENLS,
+    ;; RECONSTRUCTED from the server's answers): its stored term when it has
+    ;; one; otherwise, when it denotes a collection, itself and every genl of
+    ;; its result collections; otherwise nothing.
+    ((consp col)
+     (let ((nart (ignore-errors (find-nart col))))
+       (cond (nart (all-genls nart mt tv))
+             ((not (ignore-errors (isa? col #$Collection mt))) nil)
+             (mt (let* ((*mt* (update-inference-mt-relevance-mt mt))
+                        (*relevant-mt-function* (update-inference-mt-relevance-function mt))
+                        (*relevant-mts* (update-inference-mt-relevance-mt-list mt)))
+                   (naut-all-genls col)))
+             (t (naut-all-genls col)))))
+    (t (sbhl-all-forward-true-nodes (get-sbhl-module #$genls) col mt tv))))
 
 ;; (defun all-genls-in-any-mt (col) ...) -- commented declareFunction (1 0)
 ;; (defun all-genls-in-mt (col &optional mt) ...) -- commented declareFunction (1 1)

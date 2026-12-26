@@ -156,3 +156,12 @@ Further join samples (2026-12-25): `modjoin2` (the last constant argument replac
 - `key-predicate-extent-index` reached stripped code (30241) for a predicate with a simple index. RECONSTRUCTED: the microtheories of its own facts.
 
 Recorded, not copied: `comment`, `arg1-format`, `arg2-format` and `result-isa` read a PSC microtheory as an ordinary one on the server and so miss what is asserted in a special microtheory; Clyc gives it (the generator passes those functions `#$BaseKB` in place of a PSC). `(isa #$Adderall MT)` has `#$Collection` on the server with no assertion behind it. `all-not-genls` signals an error on the server for every collection, and `all-genl-mts` is not defined there.
+
+Function terms (`gen/mksampacc.py 4 sampacc4 nart`: 150 function terms from the KB text, each given both as a list and as its stored term; 2,525 of 3,000 at the first run, 2,994 after):
+
+- A function term given as a list stands for its stored term when it has one, in `isa`, `genls`, `min-isa`, `min-genls`, `instances`, `specs`, `max-specs`, `all-isa` and `all-genls` (`clyc-stored-term`). Clyc gave NIL for the list in most of them, and in `min-isa` added the `#$resultIsa` collections that the stored term does not have in that microtheory.
+- For a term that is not stored, `isa` gives the `#$resultIsa` collections of its function and `genls` the `#$resultGenl` ones.
+- `all-genls` of a list (stripped `nat-all-genls`, RECONSTRUCTED): the stored term's when there is one; for a term that denotes a collection, itself and the genls of its result collections; for any other, and for NIL, nothing (Clyc gave a list of the term itself).
+- `min-genls` of a collection with no asserted genls is `(#$Thing)`.
+
+Left: `(genl? (#$StockInFn #$BerkshireHathaway-Corporation) #$Individual)` is T in Clyc through `#$resultGenl` and NIL on the server, whose stored term has no genls link (recorded, not copied); `(isa (#$GenericSynthesisFn #$ProteinStuff) MT)` lacks a collection that is asserted of the unstored term itself (open: such facts are not looked up); `all-genls` of one list has the term twice on the server, as list and as stored term.

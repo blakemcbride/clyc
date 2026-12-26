@@ -69,14 +69,27 @@ are scanned; with 188,000 constants that takes a few hundredths of a second."
 
 ;;; #$isa
 
+;; [Clyc] The server takes a function term given as a list for its stored
+;; term when it has one (sampled, gen/mksampacc.py nart).
+(defun clyc-stored-term (term)
+  (if (consp term)
+      (or (ignore-errors (find-nart term)) term)
+      term))
+
 (defun isa (v-term &optional mt tv)
   "The collections V-TERM is asserted to be an instance of."
   (declare (ignore tv))
-  ;; [Clyc] MT is bound as the relevance, so that #$EverythingPSC and
-  ;; #$InferencePSC mean every microtheory, as on the server.
-  (if mt
-      (with-optional-mt-relevance (mt) (asserted-isa v-term))
-      (asserted-isa v-term)))
+  (let ((v-term (clyc-stored-term v-term)))
+    (cond
+      ;; a function term that is not stored: the #$resultIsa of its function
+      ((consp v-term)
+       (and (fort-p (car v-term))
+            (with-optional-mt-relevance (mt)
+              (remove-if-not #'fort-p (pred-values (car v-term) #$resultIsa 1 2)))))
+      ;; [Clyc] MT is bound as the relevance, so that #$EverythingPSC and
+      ;; #$InferencePSC mean every microtheory, as on the server.
+      (mt (with-optional-mt-relevance (mt) (asserted-isa v-term)))
+      (t (asserted-isa v-term)))))
 
 (defun min-isa (v-term &optional mt tv)
   "The most specific collections V-TERM is an instance of."
@@ -84,8 +97,10 @@ are scanned; with 188,000 constants that takes a few hundredths of a second."
   ;; (function terms among them); of two collections that are genls of each
   ;; other it so gives the asserted one. A term with none asserted gets the
   ;; most specific of all of them.
-  (with-optional-mt-relevance (mt)
-    (minimal-collections (or (asserted-isa v-term) (all-isa v-term nil tv)))))
+  (let ((v-term (clyc-stored-term v-term)))
+    (with-optional-mt-relevance (mt)
+      (minimal-collections (or (and (fort-p v-term) (asserted-isa v-term))
+                               (all-isa v-term nil tv))))))
 
 (defun max-not-isa (v-term &optional mt tv)
   "The most general collections V-TERM is asserted not to be an instance of."
@@ -97,8 +112,10 @@ are scanned; with 188,000 constants that takes a few hundredths of a second."
   "The terms asserted to be instances of COL."
   (declare (ignore tv))
   ;; [Clyc] Stored terms only, as on the server.
-  (with-optional-mt-relevance (mt)
-    (remove-if-not #'fort-p (pred-values col #$isa 2 1))))
+  (let ((col (clyc-stored-term col)))
+    (and (fort-p col)
+         (with-optional-mt-relevance (mt)
+           (remove-if-not #'fort-p (pred-values col #$isa 2 1))))))
 
 ;; ASSUMPTION: with no order among individuals, the same as INSTANCES.
 (defun max-instances (col &optional mt tv)
@@ -129,26 +146,41 @@ are scanned; with 188,000 constants that takes a few hundredths of a second."
   (declare (ignore tv))
   ;; [Clyc] Not COL itself where the KB asserts (#$genls COL COL): the server
   ;; leaves it out.
-  (remove col (if mt
-                  (with-optional-mt-relevance (mt) (asserted-genls col))
-                  (asserted-genls col))))
+  (let ((col (clyc-stored-term col)))
+    (cond
+      ;; a function term that is not stored: the #$resultGenl of its function
+      ((consp col)
+       (and (fort-p (car col))
+            (with-optional-mt-relevance (mt)
+              (remove-if-not #'fort-p (pred-values (car col) #$resultGenl 1 2)))))
+      (t (remove col (if mt
+                         (with-optional-mt-relevance (mt) (asserted-genls col))
+                         (asserted-genls col)))))))
 
 (defun min-genls (col &optional mt tv)
   "The most specific of the asserted genls of COL."
-  (with-optional-mt-relevance (mt)
-    (minimal-collections (remove col (genls col nil tv)))))
+  ;; [Clyc] A collection with no genls asserted has #$Thing on the server.
+  (let ((col (clyc-stored-term col)))
+    (with-optional-mt-relevance (mt)
+      (or (minimal-collections (remove col (genls col nil tv)))
+          (and (not (eq col #$Thing))
+               (ignore-errors (isa? col #$Collection))
+               (list #$Thing))))))
 
 (defun specs (col &optional mt tv)
   "The collections asserted to be specs of COL."
   (declare (ignore tv))
   ;; [Clyc] Stored terms only, as on the server.
-  (with-optional-mt-relevance (mt)
-    (remove col (remove-if-not #'fort-p (pred-values col #$genls 2 1)))))
+  (let ((col (clyc-stored-term col)))
+    (and (fort-p col)
+         (with-optional-mt-relevance (mt)
+           (remove col (remove-if-not #'fort-p (pred-values col #$genls 2 1)))))))
 
 (defun max-specs (col &optional mt tv)
   "The most general of the asserted specs of COL."
-  (with-optional-mt-relevance (mt)
-    (maximal-collections (remove col (remove-if-not #'fort-p (specs col nil tv))))))
+  (let ((col (clyc-stored-term col)))
+    (with-optional-mt-relevance (mt)
+      (maximal-collections (remove col (remove-if-not #'fort-p (specs col nil tv)))))))
 
 (defun count-all-specs (collection &optional mt tv)
   (length (all-specs collection mt tv)))
