@@ -153,10 +153,21 @@ Assumes that the EL variable namespace is bound."
   (setf sentence (simplify-cycl-sentence sentence var?))
   sentence)
 
+;; [Clyc] How deep in SIMPLIFY-CYCL-SENTENCE calls we are, so that
+;; SIMPLIFY-CYCL-LITERAL can tell a whole sentence from a part of one.
+(defvar *clyc-simplify-depth* 0)
+
 (defun simplify-cycl-sentence (sentence &optional (var? #'cyc-var?))
   "[Cyc]"
   (setf sentence (simplify-special-cases sentence))
-  (setf sentence (simplify-cycl-sentence-int sentence var?))
+  ;; [Clyc] (#$trueSentence S) as the whole sentence is S (see
+  ;; SIMPLIFY-CYCL-LITERAL).
+  (when (zerop *clyc-simplify-depth*)
+    (loop while (and (consp sentence) (true-sentence? sentence)
+                     (consp (sentence-arg1 sentence)))
+          do (setf sentence (sentence-arg1 sentence))))
+  (setf sentence (let ((*clyc-simplify-depth* (1+ *clyc-simplify-depth*)))
+                   (simplify-cycl-sentence-int sentence var?)))
   (when (simplify-transitive-redundancies?)
     (setf sentence (missing-larkc 10691))) ;; likely simplify-transitive-redundancies
   sentence)
@@ -275,8 +286,14 @@ Assumes that the EL variable namespace is bound."
     ((fast-cycl-quoted-term-p literal)
      literal)
     ((true-sentence? literal)
-     ;; [Clyc] was stripped (10695): (#$trueSentence S) simplifies to S
-     (simplify-cycl-sentence-int (sentence-arg1 literal) var-func))
+     ;; [Clyc] was stripped (10695): (#$trueSentence S) simplifies to S.
+     ;; Only when it is the whole sentence: the server keeps it as a literal
+     ;; inside a rule, with its argument untouched (probe 2026-12-26; the
+     ;; KB's rules with (#$trueSentence (#$thereExistAtMost ...)) could not
+     ;; be found or asserted while it was opened everywhere).
+     (if (zerop *clyc-simplify-depth*)
+         (simplify-cycl-sentence-int (sentence-arg1 literal) var-func)
+         literal))
     (*recanonicalizing?*
      literal)
     (t

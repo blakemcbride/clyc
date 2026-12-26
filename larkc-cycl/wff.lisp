@@ -401,7 +401,13 @@ Returning NIL does not mean that SENTENCE is ill-formed."
                   *within-function?*
                   *within-predicate?*
                   (not (closed? literal)))
-        (if (not-assertible-predicate? (literal-predicate literal) mt)
+        (if (and (not-assertible-predicate? (literal-predicate literal) mt)
+                 ;; [Clyc] (#$trueSentence S) as a whole sentence is
+                 ;; asserted as S (the simplifier opens it; the server
+                 ;; takes (#$trueSentence (#$thereExistAtMost 2 ?Y (P A ?Y))),
+                 ;; steps test bexfam).
+                 (not (and (eq (literal-predicate literal) #$trueSentence)
+                           (consp (literal-arg1 literal)))))
             (progn
               (setf unassertible? t)
               ;; [Clyc] was stripped (8085); the note's shape is an assumption

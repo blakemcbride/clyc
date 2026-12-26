@@ -835,7 +835,7 @@ N, (#$IntervalMinFn N) or (#$IntervalMaxFn N), as the server shows them."
           (t bound))))
 
 (defun skolem-free-variables (sentence)
-  "The variables of SENTENCE that no quantifier binds, in order of appearance."
+  "The variables of SENTENCE that no quantifier binds, in the order of their names."
   (let ((bound nil)
         (seen nil))
     (labels ((note-bound (s)
@@ -853,13 +853,23 @@ N, (#$IntervalMinFn N) or (#$IntervalMaxFn N), as the server shows them."
                       (gather (cdr s))))))
       (note-bound sentence)
       (gather sentence))
-    (remove-if (lambda (v) (member v bound)) (nreverse seen))))
+    ;; [Clyc] In the order of their names: the server's skolem term for
+    ;; (implies (and (isa ?X C) (q ?Z ?N)) (thereExists ?Y ...)) is
+    ;; (SKF ?N ?X ?Z) (steps test bexfam). They were in order of appearance,
+    ;; which is the same for the usual ?X ?Y ?Z.
+    (stable-sort (remove-if (lambda (v) (member v bound)) (nreverse seen))
+                 #'string< :key #'symbol-name)))
 
 (defun skolemize-el-sentence (sentence)
   "SENTENCE with each existential variable in a positive place replaced by a
 placeholder term (MARKER . UNIVERSAL-VARIABLES), and the list of
 (MARKER VARIABLE UNIVERSAL-VARIABLES) made; or :UNSUPPORTED as second value
 for a quantifier under #$equiv or #$xor."
+  ;; [Clyc] (#$trueSentence S) as the whole sentence is S (steps test bexfam).
+  (loop while (and (consp sentence) (eq (car sentence) #$trueSentence)
+                   (proper-list-p sentence) (= 2 (length sentence))
+                   (consp (second sentence)))
+        do (setf sentence (second sentence)))
   (let ((skolems nil))
     (labels ((skolemize (variable body positive? scope &optional (number-term nil numbered?))
                (let* ((marker (make-symbol "SKOLEM"))

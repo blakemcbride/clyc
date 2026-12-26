@@ -90,6 +90,48 @@ and permission notice:
 ;; assertion's formula with its EL variable names put back and every NART
 ;; written out as its formula. A rule comes back in clausal shape, not as the
 ;; #$implies it was asserted as.
+;; [Clyc] NEW. The canonicalizer turns a function term with a variable into
+;; a variable and a (#$termOfUnit ?V TERM) literal. The server's EL formula
+;; has the term back in place: (#$implies (#$termOfUnit ?F (#$StringOfLengthFn
+;; ?N)) (#$defnIff ?F ...)) reads (#$defnIff (#$StringOfLengthFn ?N) ...)
+;; (forms test sampas).
+(defun clyc-el-unreify-term-of-unit (formula)
+  (if (and (consp formula) (eq (first formula) #$implies)
+           (proper-list-p formula) (= 3 (length formula)))
+      (let* ((antecedent (second formula))
+             (literals (if (and (consp antecedent) (eq (first antecedent) #$and)
+                                (proper-list-p antecedent))
+                           (copy-list (rest antecedent))
+                           (list antecedent)))
+             (consequent (third formula))
+             (changed? nil))
+        (flet ((var? (object) (or (variable-p object) (and (symbolp object) object (el-var? object)))))
+          (loop
+            (let ((tou (find-if (lambda (literal)
+                                  (and (consp literal) (eq (first literal) #$termOfUnit)
+                                       (proper-list-p literal) (= 3 (length literal))
+                                       (var? (second literal))
+                                       (consp (third literal))
+                                       ;; not (?FUNC ?X): the server leaves
+                                       ;; a term with a variable function
+                                       (not (var? (first (third literal))))
+                                       (not (tree-find (second literal) (third literal)))
+                                       (or (tree-find (second literal) consequent)
+                                           (some (lambda (other)
+                                                   (and (not (eq other literal))
+                                                        (tree-find (second literal) other)))
+                                                 literals))))
+                                literals)))
+              (unless tou (return))
+              (setf changed? t
+                    literals (subst (third tou) (second tou) (remove tou literals))
+                    consequent (subst (third tou) (second tou) consequent)))))
+        (cond ((not changed?) formula)
+              ((null literals) consequent)
+              ((null (rest literals)) (list #$implies (first literals) consequent))
+              (t (list #$implies (cons #$and literals) consequent))))
+      formula))
+
 (defun assertion-el-formula (assertion)
   (let ((formula (copy-tree (assertion-formula assertion)))
         (names (assertion-el-variables assertion)))
@@ -98,7 +140,7 @@ and permission notice:
             (transform formula #'variable-p
                        (lambda (var)
                          (or (nth (variable-id var) names) var)))))
-    (nart-expand formula)))
+    (clyc-el-unreify-term-of-unit (nart-expand formula))))
 ;; (defun assertion-elmt (assertion) ...) -- no body, commented declareFunction
 ;; (defun assertion-el-ist-formula (assertion) ...) -- no body, commented declareFunction
 ;; (defun interesting-uncanonicalizations? (assertion) ...) -- no body, commented declareFunction

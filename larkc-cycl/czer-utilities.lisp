@@ -309,7 +309,10 @@ definition of variable the canonicalizer is using at the time."
     (or (el-negation-p (formula-arg1 formula))
         ;; missing-larkc 30528 likely tests for some other negation-like form
         ;; of formula-arg1, perhaps el-holds-p or a similar syntactic check
-        (missing-larkc 30528))))
+        ;; [Clyc] ASSUMPTION: nothing else counts. The stripped test was
+        ;; reached by every (#$trueSentence S) literal with S not a
+        ;; negation, and the server stores such a literal as it is.
+        nil)))
 
 ;; (defun true-var-formula? (formula &optional var?) ...) -- no body, active decl commented in Java (1 1)
 
@@ -353,8 +356,14 @@ definition of variable the canonicalizer is using at the time."
                         ;; stripped test is not reached there:
                         ;; (#$or (#$not (P a)) (#$thereExists ?X (Q a ?X)))
                         ;; stopped with an error (steps-test.sh hypscen).
-                        (and (not (within-ask?))
-                             (missing-larkc 30530))))))
+                        ;; [Clyc] was (and (not (within-ask?))
+                        ;; (missing-larkc 30530)). The server skolemizes an
+                        ;; existential, bounded or not, that an assert has
+                        ;; outside a negation (probe 2026-12-26:
+                        ;; (#$thereExistAtMost 2 ?Y (P ?X ?Y)) in a rule's
+                        ;; conclusion becomes (SKF ?X (#$IntervalMaxFn 2))),
+                        ;; so it is not intensional there.
+                        nil))))
       (and (within-ask?)
            (or (and (within-negation?)
                     (or (el-existential-p formula)

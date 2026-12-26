@@ -410,7 +410,8 @@
   (labels ((mentions? (object)
              (cond ((equal object term) t)
                    ((assertion-p object) (assertion-mentions-term? object term))
-                   ((nart-p object) (mentions? (nart-hl-formula object)))
+                   ;; [Clyc] A stored function term is one term: the server
+                   ;; does not look inside it (sampled, forms test sampas).
                    ((consp object) (or (mentions? (car object)) (mentions? (cdr object))))
                    (t nil))))
     (or (mentions? (assertion-mt assertion))

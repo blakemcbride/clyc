@@ -413,6 +413,13 @@ Constants print as #$Name via the constant print-object method."
          (gaf? (oddp flags)))
     (multiple-value-bind (strength direction) (decode-assertion-flags flags)
       (let ((formula (cond
+                       ;; [Clyc] A false fact is written with #$not. It was
+                       ;; written as the bare fact, so the text asserted
+                       ;; the opposite (found 2026-12-26 by the forms test
+                       ;; sampas; 4.0 has such facts).
+                       ((and gaf? (not (cnf-p formula-data))
+                             (member (ldb (byte 3 3) flags) '(3 4)))
+                        (list #$not formula-data))
                        ((and gaf? (not (cnf-p formula-data)))
                         formula-data)
                        ((cnf-p formula-data)

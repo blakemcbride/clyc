@@ -110,7 +110,12 @@ and permission notice:
      (let ((*clyc-czer-create-narts?* nil))
        (or (find-assertions-cycl sentence mt)
            ;; [Clyc] see below
-           (find-gaf-assertions-robustly sentence mt))))))
+           (find-gaf-assertions-robustly sentence mt)
+           ;; [Clyc] The server finds a false fact by the bare sentence too
+           ;; (forms test sampas).
+           (and (consp sentence)
+                (not (eq (first sentence) #$not))
+                (find-gaf-assertions-robustly (list #$not sentence) mt)))))))
 
 ;;; [Clyc] NEW. The lookup above canonicalizes the sentence and compares the
 ;;; result with what is stored. A check over 19,000 stored assertions showed
