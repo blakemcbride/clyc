@@ -371,7 +371,12 @@ acceptable itself and have the type from its own function's result types."
                             (some (lambda (col)
                                     (and (fort-p col)
                                          (not (eq col #$Thing))
-                                         (ignore-errors (disjoint-with? (or inner-nart arg) col mt))))
+                                         ;; (not by sibling disjointness: the
+                                         ;; server takes (#$JuvenileFn C) for a
+                                         ;; new species C that is not yet under
+                                         ;; #$Animal; clone sweep)
+                                         (let ((*ignoring-sdc?* t))
+                                           (ignore-errors (disjoint-with? (or inner-nart arg) col mt)))))
                                   (ignore-errors (argn-genl functor argnum mt))))
                        nil)
                       ((and (not (wff-lenient?))
