@@ -10,7 +10,8 @@ seed=int(sys.argv[1]) if len(sys.argv)>1 else 1
 name=sys.argv[2] if len(sys.argv)>2 else 'sampmerge'
 count=collections.Counter(); inst=collections.defaultdict(list)
 tok=re.compile(r'#\$[A-Za-z0-9_-]+'); strings=re.compile(r'"(?:[^"\\]|\\.)*"')
-pat=re.compile(r"^\(ke-assert '\(#\$isa (#\$[A-Z][A-Za-z0-9_-]*) (#\$[A-Z][A-Za-z0-9_-]*)\) ")
+PREDS=len(sys.argv)>3 and sys.argv[3]=='preds'   # third argument 'preds': pairs of predicates
+pat=re.compile(r"^\(ke-assert '\(#\$isa (#\$[%s][A-Za-z0-9_-]*) (#\$[A-Z][A-Za-z0-9_-]*)\) "%('a-z' if PREDS else 'A-Z'))
 for line in open('/home/blake/Backup/Cyc/opencyc-4.0-kb.lisp',encoding='latin-1'):
     for t in tok.findall(strings.sub('""',line)): count[t]+=1
     m=pat.match(line)

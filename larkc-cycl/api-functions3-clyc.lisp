@@ -816,6 +816,10 @@ letter the capital before the small one."
   (cyc-rename constant name))
 
 (defvar *clyc-merging?* nil "T while CYC-MERGE moves the facts of a term.")
+(defvar *clyc-merge-moves-dependents-of-old-facts?* t
+  "[Clyc] T: the conclusions that rest on a moved fact are kept also when the
+kept term had the same fact already (the server gives (#$arity B 1) a new
+deduction from B's own (#$isa B #$UnaryPredicate) when A had that fact too).")
 
 ;; [Clyc] 2026-12-26: in a merge the facts about the function terms that
 ;; mention the source are moved too, to the same terms with the target in
@@ -882,7 +886,7 @@ letter the capital before the small one."
                     (*at-check-arg-format?* nil)
                     (*suspend-sbhl-type-checking?* t))
                 (cyc-assert new-formula mt (list :strength strength :direction direction)))
-              (when (and *clyc-merging?* (not clyc-there-before?))
+              (when (and *clyc-merging?* (or *clyc-merge-moves-dependents-of-old-facts?* (not clyc-there-before?)))
                 (ignore-errors
                  (clyc-move-dependents assertion formula new-formula mt source-fort target-fort))))))))))
   target-fort)
