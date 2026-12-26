@@ -890,7 +890,12 @@ hierarchy link counts too."
     (list :sense :pos :predicate #$genlInverse
           :required-pattern (list :or
                                   (list #$genlInverse :fort :not-fully-bound)
-                                  (list #$genlInverse :not-fully-bound :fort))
+                                  (list #$genlInverse :not-fully-bound :fort)
+                                  (list #$genlInverse :fort :fort))
+          ;; [Clyc] alone, as on the server, which gives one :genlpreds
+          ;; proof and not the assertion as well (forms test sampsup)
+          :exclusive 'removal-always-exclusive
+          :supplants :all
           :cost-expression '*clyc-core-module-cost*
           :expand 'removal-genl-inverse-expand
           :documentation "(#$genlInverse <fort> <not fully bound>) or the reverse"
