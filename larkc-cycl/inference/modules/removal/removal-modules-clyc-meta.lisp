@@ -875,7 +875,19 @@ deduction)."
       ;; every instance has the value
       (dolist (assertion (relation-type-gafs pred #$relationAllInstance))
         (destructuring-bind (col value) (cddr (gaf-formula assertion))
-          (cond (bound-1? (when (instance? arg1 col) (push (list arg1 value) tuples)))
+          (cond ((and bound-1? (fort-p arg1) (fort-p col) (instance? arg1 col))
+                 ;; [Clyc] 2026-12-26: supported as on the server: the
+                 ;; #$relationAllInstance fact, an :isa support and the
+                 ;; :code rule ((#$resultIsa F #$Collection) for a
+                 ;; #$CollectionDenotingFunction, steps test sampnart).
+                 (let ((v-bindings (term-unify (list arg1 arg2) (list arg1 value) t t)))
+                   (when v-bindings
+                     (removal-add-node
+                      assertion v-bindings
+                      (list (make-hl-support :isa (list #$isa arg1 col))
+                            (make-hl-support :code *relation-all-instance-rule*
+                                             #$BaseKB :true-mon))))))
+                (bound-1? (when (instance? arg1 col) (push (list arg1 value) tuples)))
                 ((term-unify arg2 value t t)
                  (dolist (instance (instances col)) (push (list instance value) tuples))))))
       (dolist (assertion (relation-type-gafs pred #$relationInstanceAll))

@@ -322,4 +322,5 @@ To read a step test's differences item by item: `./steps-test.sh NAME > out.txt;
 - 2026-12-26, speed: removing and restoring the forward rule with 69,260 conclusions takes 217 s (873 s before), `notes/kb-editing.md`, last section. Checked with the `answers` and `scen` groups.
 - 2026-12-26, new steps test `fwdgenls` (21 of 21; 9 of 16 at first): forward conclusions against `#$arg1Genl` and `#$arg1Isa` that cannot be proved. The forward check is the lenient one now (`notes/kb-editing.md`, last section); `samprule` 62 of 70 (59). In the `steps` list.
 - 2026-12-26, new steps test `sampnart` (59 of 64; 27 at the first run), from `gen/mksampnart.py`: new function terms and what comes with them. New terms now get their result types from the KB's forward rules (`notes/kb-editing.md`, last section).
-- 2026-12-26, new steps test `fwdtyp` (8 of 8; 7 at first): result types of well-typed and ill-typed fresh function terms. `sampnart` 60 of 64.
+- 2026-12-26, new steps test `fwdtyp` (8 of 8; 7 at first): result types of well-typed and ill-typed fresh function terms. `sampnart` 63 of 64 after the supports were made the server's.
+- 2026-12-26, steps test `sampnart2` (second draw): 63 of 64 at the first run, the one line being `#$VersusFn` again. `fwdtyp` and `sampnart2` are to be added to the `steps` list of `run-all.sh` when no run is going.

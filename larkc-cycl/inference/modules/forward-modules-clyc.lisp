@@ -433,5 +433,8 @@ those that depend on an argument.")
          (trigger (list #$natFunction nart (and (consp formula) (first formula)))))
     (dolist (examine-lit (forward-nat-function-expand-int asent rule))
       (forward-module-callback trigger :pos examine-lit :neg rule
-                               (list (make-hl-support :opaque trigger)))))
+                               ;; [Clyc] 2026-12-26: the server's support
+                               ;; (was an :opaque one)
+                               (list (make-hl-support :code *nat-function-code-rule*
+                                                      #$BaseKB :true-mon)))))
   nil)
