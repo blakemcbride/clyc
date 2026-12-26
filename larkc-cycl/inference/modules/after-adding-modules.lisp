@@ -213,10 +213,22 @@ and permission notice:
                                   (list (if inverse? #$genlInverse #$genlPreds) pred target-pred)
                                   mt)))
       (unless (eq pred target-pred)
-        (hl-add-argument (create-deduction-spec (list assertion link))
-                         (make-gaf-cnf sentence)
-                         mt
-                         :forward))))
+        ;; [Clyc] From the server (2026-12-25, sampassert2 and 3): when the
+        ;; derived sentence is one it refuses if asserted directly, such as
+        ;; (#$genls #$Anaeroplasmataceae-Family #$Plant) from a #$superTaxons
+        ;; fact, the fact stays, nothing is derived, no forward rule runs
+        ;; and CYC-ASSERT returns NIL. So the derived sentence is checked as
+        ;; an asserted one is and a failure is an error of the operation.
+        ;; Not so for the exchanged direction (INVERSE?): with
+        ;; (#$coExtensional #$CycLExpression #$List) the server derives the
+        ;; one #$genls, drops the refused other and returns T.
+        (if (ignore-errors (canonicalize-assert-sentence sentence mt))
+            (hl-add-argument (create-deduction-spec (list assertion link))
+                             (make-gaf-cnf sentence)
+                             mt
+                             :forward)
+            (unless inverse?
+              (signal-fi-error (fi-not-wff-assert-error sentence mt)))))))
   nil)
 
 (defun propagate-to-isa (argument assertion)
