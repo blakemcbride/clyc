@@ -346,8 +346,11 @@ definition of variable the canonicalizer is using at the time."
   (or (and (within-disjunction?)
            (not (within-negated-disjunction?))
            (or (and (el-universal-p formula)
-                    (or (not (missing-larkc 30529))
-                        (not (within-negation?))))
+                    ;; [Clyc] was (or (not (missing-larkc 30529)) (not
+                    ;; (within-negation?))). The server treats a universal
+                    ;; under a negation as intensional too (forms test
+                    ;; czerfam), so the stripped test is taken as false.
+                    t)
                (and (or (el-existential-p formula)
                         (el-bounded-existential-p formula))
                     (or (within-negation?)

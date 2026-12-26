@@ -184,8 +184,15 @@ Any sentence not meeting any of the above criteria is negated by simply wrapping
     ((eq sentence #$True) #$False)
     ((eq sentence #$False) #$True)
     ((encapsulate-formula? sentence)
-     ;; [Clyc] was (missing-larkc 30311): likely negates an encapsulated formula
-     (make-negation sentence))
+     ;; [Clyc] was (missing-larkc 30311): negates an encapsulated formula.
+     ;; Outside a question the formula is wrapped in #$trueSentence, as the
+     ;; server's canonicalizer shows it: (#$implies (#$forAll ?Y (P ?X ?Y))
+     ;; (Q ?X)) has the condition (#$trueSentence (#$forAll ?Y (P ?X ?Y)))
+     ;; (forms test czerfam). In a question it is left bare, as before.
+     (if (or (within-ask?)
+             (true-sentence? sentence))
+         (make-negation sentence)
+         (make-negation (list #$trueSentence sentence))))
     ((el-conjunction-p sentence)
      (negate-conjunction sentence))
     ((el-disjunction-p sentence)

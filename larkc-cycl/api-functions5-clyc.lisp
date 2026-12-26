@@ -248,7 +248,14 @@ microtheory when MT is not given."
 
 (defun canonicalize-cycl (sentence &optional (mt *mt*))
   "[Cyc] Converts the EL sentence SENTENCE to its canonical HL representation."
-  (canonicalize-cycl-sentence sentence mt))
+  ;; [Clyc] As on the server, this makes no function term (an unstored one
+  ;; stays a list), and a quantifier that only says what a free variable says
+  ;; ((#$implies (#$thereExists ?Y (P ?X ?Y)) (Q ?X)), a leading #$forAll) is
+  ;; taken off first, as the assert does (forms test czerfam).
+  (let ((*clyc-czer-create-narts?* nil))
+    (canonicalize-cycl-sentence (or (ignore-errors (sentence-without-universal-quantifiers sentence))
+                                    sentence)
+                                mt)))
 
 (defun canonicalize-wf-cycl (sentence &optional (mt *mt*))
   "[Cyc] Canonicalize sentence, skipping wff check (assumes well-formed)."

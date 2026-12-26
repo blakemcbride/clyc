@@ -979,20 +979,78 @@ Also finds the nart version of a non-atomic mt before returning it, if one exist
             ;; clause already has such a literal for it. The variable is named
             ;; after the function. CANONICALIZE-CLAUSE-TOU-TERMS then puts the
             ;; variable where the term stood.
-            (dolist (fn-term (sort (copy-list quantified-fn-terms) #'> :key #'tree-count-atoms))
-              (let ((functor (nat-functor fn-term)))
-                (cond
-                  ((not (fort-p functor)))
-                  ((isa-reifiable-function? functor nil)
-                   (unless (czer-existing-nat-lit? #$termOfUnit fn-term target-lits)
-                     (setf target-lits
-                           (nadd-to-end (list #$termOfUnit (czer-new-fn-term-var functor) fn-term)
-                                        target-lits))))
-                  ((evaluatable-function-term? fn-term)
-                   (unless (czer-existing-nat-lit? #$evaluate fn-term target-lits)
-                     (setf target-lits
-                           (nadd-to-end (list #$evaluate (czer-new-fn-term-var functor) fn-term)
-                                        target-lits)))))))
+            (let* ((ordered (sort (copy-list quantified-fn-terms) #'> :key #'tree-count-atoms))
+                   ;; The names of the variables. Of several terms of one
+                   ;; function the server gives the last one in the clause
+                   ;; (conditions first, left to right, a term inside
+                   ;; another before it) the plain name
+                   ;; (?PERFN) and the ones before it ?PERFN-1, ?PERFN-2,
+                   ;; going backwards (forms tests sampczer, czerfam).
+                   (names (let ((needing nil) (alist nil))
+                            (dolist (fn-term ordered)
+                              (let ((functor (nat-functor fn-term)))
+                                (when (and (fort-p functor)
+                                           (or (and (isa-reifiable-function? functor nil)
+                                                    (not (czer-existing-nat-lit? #$termOfUnit fn-term target-lits)))
+                                               (and (not (isa-reifiable-function? functor nil))
+                                                    (evaluatable-function-term? fn-term)
+                                                    (not (czer-existing-nat-lit? #$evaluate fn-term target-lits)))))
+                                  (push fn-term needing))))
+                            (let ((in-text nil))
+                              ;; inner terms before the term they are in
+                              (labels ((walk (x)
+                                         (when (consp x)
+                                           (loop for rest on x while (consp rest)
+                                                 do (walk (car rest)))
+                                           (let ((mine (find x needing :test #'equal)))
+                                             (when (and mine (not (member mine in-text :test #'eq)))
+                                               (push mine in-text))))))
+                                (walk neg-lits)
+                                (walk pos-lits))
+                              (setf in-text (nreverse in-text))
+                              (dolist (fn-term needing)
+                                (unless (member fn-term in-text :test #'eq)
+                                  (setf in-text (append in-text (list fn-term)))))
+                              (let ((functors (remove-duplicates (mapcar #'nat-functor in-text))))
+                                (dolist (functor functors alist)
+                                  (let* ((group (remove functor in-text :key #'nat-functor :test-not #'eq))
+                                         (base (concatenate 'string "?"
+                                                            (remove-if #'invalid-variable-name-char
+                                                                       (string-upcase (if (constant-p functor)
+                                                                                          (constant-name functor)
+                                                                                          "FN")))))
+                                         (n 0))
+                                    (flet ((take (name)
+                                             (push name *clause-el-var-names*)
+                                             (make-el-var name))
+                                           (free? (name)
+                                             (not (member name *clause-el-var-names* :test #'string=))))
+                                      ;; from the last one backwards
+                                      (dolist (fn-term (reverse group))
+                                        (if (and (zerop n) (free? base))
+                                            (progn (push (cons fn-term (take base)) alist)
+                                                   (setf n 0))
+                                            (progn
+                                              (loop do (incf n)
+                                                    until (free? (format nil "~a-~d" base n)))
+                                              (push (cons fn-term (take (format nil "~a-~d" base n))) alist))))))))))))
+              (flet ((var-for (fn-term functor)
+                       (or (cdr (assoc fn-term names :test #'eq))
+                           (czer-new-fn-term-var functor))))
+                (dolist (fn-term ordered)
+                  (let ((functor (nat-functor fn-term)))
+                    (cond
+                      ((not (fort-p functor)))
+                      ((isa-reifiable-function? functor nil)
+                       (unless (czer-existing-nat-lit? #$termOfUnit fn-term target-lits)
+                         (setf target-lits
+                               (nadd-to-end (list #$termOfUnit (var-for fn-term functor) fn-term)
+                                            target-lits))))
+                      ((evaluatable-function-term? fn-term)
+                       (unless (czer-existing-nat-lit? #$evaluate fn-term target-lits)
+                         (setf target-lits
+                               (nadd-to-end (list #$evaluate (var-for fn-term functor) fn-term)
+                                            target-lits)))))))))
             (if (within-query?)
                 (setf pos-lits target-lits)
                 (setf neg-lits target-lits)))

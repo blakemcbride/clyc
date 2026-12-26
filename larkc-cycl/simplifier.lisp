@@ -713,11 +713,64 @@ Assumes that the EL variable namespace is bound."
         (setf result formula)
         (if (formula-find-if #'formula-with-sequence-term? formula nil)
             ;; [Clyc] The test (missing-larkc 30666) and the simplification
-            ;; (missing-larkc 10689) were both stripped. A formula with a
-            ;; sequence variable, as in (?PRED . ?ARGS), is left as it is.
-            (setf result formula)
+            ;; (missing-larkc 10689) were both stripped. RECONSTRUCTED from
+            ;; the server's results (forms tests czerfam, sampczer; the names
+            ;; of the stripped functions say the same: ignore, regularize,
+            ;; split): see CLYC-SIMPLIFY-SEQUENCE-VARIABLES.
+            (setf result (let ((*simplifying-sequence-variables?* t))
+                           (clyc-simplify-sequence-variables formula)))
             (setf result formula)))
     result))
+
+;; [Clyc] NEW. A sequence variable that ends the arguments of a relation of
+;; fixed arity stands for the arguments that are missing: none (it is
+;; dropped), one (it becomes an ordinary variable) or several (?ARGS becomes
+;; ?ARGS-1 ?ARGS-2 ...). A #$Lambda term in the function place has the arity
+;; of its variable list. The same replacement is made wherever the variable
+;; ends a formula, also one whose relation is a variable. A sequence variable
+;; no fixed arity decides is left as it is.
+(defun clyc-sequence-split (formula)
+  "The elements of FORMULA before its dotted tail, and the tail."
+  (let ((elements nil))
+    (loop while (consp formula)
+          do (push (car formula) elements) (setf formula (cdr formula)))
+    (values (nreverse elements) formula)))
+
+(defun clyc-simplify-sequence-variables (formula)
+  (let ((decisions nil))
+    (labels ((arity-of (operator)
+               (cond ((fort-p operator)
+                      (let ((arity (ignore-errors (arity operator))))
+                        (and (integerp arity) arity)))
+                     ((and (consp operator) (eq (car operator) #$Lambda)
+                           (consp (cdr operator)) (listp (second operator)))
+                      (length (second operator)))
+                     (t nil)))
+             (scan (x)
+               (when (consp x)
+                 (multiple-value-bind (elements tail) (clyc-sequence-split x)
+                   (when (and tail (symbolp tail) (el-var? tail) elements
+                              (not (assoc tail decisions)))
+                     (let ((arity (arity-of (first elements))))
+                       (when (and arity (>= arity (length (rest elements))))
+                         (push (cons tail (- arity (length (rest elements)))) decisions))))
+                   (mapc #'scan elements))))
+             (replacement (variable count)
+               (cond ((zerop count) nil)
+                     ((= count 1) (list variable))
+                     (t (loop for i from 1 to count
+                              collect (intern (format nil "~a-~d" (symbol-name variable) i)
+                                              (symbol-package variable))))))
+             (rewrite (x)
+               (if (consp x)
+                   (multiple-value-bind (elements tail) (clyc-sequence-split x)
+                     (let ((decision (and tail (symbolp tail) (assoc tail decisions))))
+                       (if decision
+                           (append (mapcar #'rewrite elements) (replacement tail (cdr decision)))
+                           (append (mapcar #'rewrite elements) tail))))
+                   x)))
+      (scan formula)
+      (if decisions (rewrite formula) formula))))
 
 ;; (defun simplify-sequence-variables-int (formula var? seqvar) ...) -- no body, commented declareFunction
 ;; (defun possible-sequence-var-simplification (formula var?) ...) -- no body, commented declareFunction
