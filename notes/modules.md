@@ -186,15 +186,16 @@ Open, one line each unless said:
 
 Second draw, `sampsup2` (168 of 178; 163 at the first run): an answer through `#$relationAll` now has the fact, the `:code` rule and the `:isa` support; a fact found with its arguments commuted has, after the `:isa` support, the `#$commutativeInArgs` and `#$commutativeInArgsAndRest` facts of its predicate (`sampsup` 167 of 179 with that). Its open lines are of the kinds above, and: `(#$singleEntryFormatInArgs P 2)` and `(#$requiredActorSlots A B)` answered once more by Clyc through `:tva`; `(#$lengthOfList #$TheEmptyList 0)`: one `:opaque` support in `#$BaseKB` with `:true-mon` on the server, the assertion and an `:opaque` support in Clyc; `(#$arityMax ?X 2)`: more proofs in Clyc through `#$relationAllInstance` (all instances, as above); `(#$genlMt PSC ?X)`: the server returns 100 proofs where the plain question has 771 answers (not followed).
 
-Third draw, `sampsup3` (144 of 164; 128 at the first run): questions with function terms (`sampnat`) and the module examples (`modules`), so mostly predicates that are computed. Most of Clyc's NEW modules gave `(:opaque SENTENCE <the microtheory asked in> :true-def)`. The server's supports, now given by `clyc-tuple-support-shape` (the modules made by `define-tuple-removal-module` go through one function):
+Third draw, `sampsup3` (147 of 164; 128 at the first run): questions with function terms (`sampnat`) and the module examples (`modules`), so mostly predicates that are computed. Most of Clyc's NEW modules gave `(:opaque SENTENCE <the microtheory asked in> :true-def)`. The server's supports, now given by `clyc-tuple-support-shape` (the modules made by `define-tuple-removal-module` go through one function):
 
 - microtheory and strength: `:opaque` in `#$BaseKB` with `:true-mon` for `#$constantName`, `#$constantGUID`, `#$constantID`, `#$argN`, `#$operatorFormulas`; in `#$UniversalVocabularyMt` for `#$termExternalIDString`; `:bookkeeping` in `#$BookkeepingMt` with `:true-mon` for the bookkeeping predicates; `:equality` in `#$BaseKB` with `:true-mon` for `#$equals` of two terms that unify;
 - another support module: `:subsetof` for `#$subsetOf`, `:admit` for `#$admittedSentence`, `:consistent` for `#$consistent`, `:code` for `#$formulaArity` and `#$termChosen`;
-- a second support with the rule: `#$argN` has `(:code (#$argN (#$FormulaArgFn ?N ?FORMULA) ?N ?FORMULA))`, `#$operatorFormulas` its `#$equals` rule.
+- a second support with the rule: `#$argN` has `(:code (#$argN (#$FormulaArgFn ?N ?FORMULA) ?N ?FORMULA))`, `#$operatorFormulas` its `#$equals` rule;
+- `#$elementOf` of a collection has one `:isa` support with the sentence as asked, and `#$kbSentence` the supports of its sentence, with no `:opaque` support before them.
 
-Open (20 lines):
+Open (17 lines):
 
-- `:isa` alone for `#$elementOf` of a collection and for `#$kbSentence` of an `#$isa` (Clyc gives an `:opaque` support and the `:isa` one); `#$lengthOfList`;
+- `#$lengthOfList`;
 - the facts themselves as supports: `#$assertedTermSentences` (each answer supported by its assertion), `#$assertedMoreSpecifically` (seven proofs, each the more specific fact and a `:genls` support; Clyc one `:opaque`), `#$nearestCommonGenls` (a `:code` support with the `#$unknownSentence` test and the two `:genls` supports);
 - one proof too many in Clyc: `#$assertedSentence` (an `:opaque` proof beside the assertions), a `#$disjointWith` fact with a function term (three proofs for one), `#$termStrings` (twelve for the server's one);
 - the order of commutative arguments in `:negationpreds` and `:disjointwith` supports (about ten lines), and the `#$relationAllInstance` proofs for all instances (`#$arityMin`, `#$arityMax`).

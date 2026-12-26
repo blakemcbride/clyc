@@ -582,13 +582,25 @@ deduction)."
 (defun removal-sentence-true? (sentence)
   (and (removal-recursive-ask sentence *mt*) t))
 
+;; [Clyc] The supports are those of the sentence itself, as on the server
+;; (forms test sampsup3); #$knownSentence keeps its :opaque support first.
+(defun removal-kb-sentence-expand (asent &optional sense)
+  (declare (ignore sense))
+  (dolist (result (removal-recursive-ask (atomic-sentence-arg1 asent) *mt*))
+    (destructuring-bind (v-bindings supports) result
+      (if supports
+          (removal-add-node (first supports) v-bindings (rest supports))
+          (removal-add-node (make-hl-support :opaque (subst-bindings v-bindings asent))
+                            v-bindings))))
+  nil)
+
 (toplevel
   ;; #$kbSentence answers as #$knownSentence does.
   (inference-removal-module :removal-kb-sentence
     (list :sense :pos :predicate #$kbSentence
           :required-pattern (list #$kbSentence :anything)
           :cost 'removal-sentence-arg1-cost
-          :expand 'removal-known-sentence-expand
+          :expand 'removal-kb-sentence-expand
           :documentation "(#$kbSentence <atomic sentence>)"
           :example "(#$kbSentence (#$isa #$PlanetMars #$Planet))")))
 
@@ -1015,8 +1027,12 @@ stated of every instance of a collection the term belongs to"
     (when (and (fort-p col) (collection? col))
       (dolist (result (removal-recursive-ask (list #$isa (formula-arg asent 1) col) *mt*))
         (destructuring-bind (v-bindings supports) result
-          (removal-add-node (make-hl-support :opaque (subst-bindings v-bindings asent))
-                            v-bindings supports)))))
+          ;; [Clyc] one :isa support with the sentence as asked, as the
+          ;; server gives it (forms test sampsup3); it was an :opaque
+          ;; support with the supports of the #$isa beside it
+          (progn supports
+                 (removal-add-node (make-hl-support :isa (subst-bindings v-bindings asent))
+                                   v-bindings))))))
   nil)
 
 (toplevel
