@@ -1892,6 +1892,32 @@ until K returns true."
                  isas-a)
            (list (list a b))))))
 
+;; (#$conceptuallyRelated A B): the server's module for it
+;; (removal-modules-conceptually-related) is not in LarKC. From 26 probes:
+;; besides the stored facts, a term has what is stored for a collection it
+;; is an instance of or a spec of ((#$conceptuallyRelated #$MonotonicallyFalse
+;; ?X) gives #$TruthValue, stored for #$CycHLTruthValue;
+;; #$AsymmetricBinaryPredicate has #$interArgDifferent from
+;; #$IrreflexiveBinaryPredicate). Nothing is inherited at the second
+;; argument, the facts are not read backwards, and with the first argument
+;; open only the stored facts answer.
+(define-tuple-removal-module :removal-conceptually-related-inherited #$conceptuallyRelated
+  (:fort :anything)
+  "(#$conceptuallyRelated <fort> <anything>), from what is stored for a
+collection the term is an instance or a spec of"
+  "(#$conceptuallyRelated #$MonotonicallyFalse ?X)"
+  (asent)
+  (let* ((a (atomic-sentence-arg1 asent))
+         (uppers (remove a (union (ignore-errors (all-isa a))
+                                  (and (ignore-errors (collection? a))
+                                       (ignore-errors (all-genls a))))))
+         (tuples nil))
+    (dolist (upper uppers)
+      (when (fort-p upper)
+        (dolist (value (ignore-errors (pred-values upper #$conceptuallyRelated 1 2)))
+          (pushnew (list a value) tuples :test #'equal))))
+    (nreverse tuples)))
+
 ;; A date and a kind of calendar interval. ASSUMPTION from two answers of the
 ;; server: (#$temporallySubsumes-InsType (#$YearFn 2012) #$CalendarMonth) and
 ;; (#$temporallySubsumedBy-InsType (#$MonthFn #$March (#$YearFn 2012))
