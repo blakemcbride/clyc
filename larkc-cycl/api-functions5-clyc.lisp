@@ -1316,3 +1316,21 @@ so spacing, letter case and string quotes make no difference."
                  (error () object))
                object)))
     (and (string-equal (princ-to-string (form form-1)) (princ-to-string (form form-2))) t)))
+
+;;; Seventh batch (steps test skfn): skolem functions.
+
+(defun skolem-function? (object)
+  "Is OBJECT a skolem function: a constant that is an instance of #$SkolemFunction?"
+  (and (fort-p object) (ignore-errors (skolem-function-p object)) t))
+
+(defun reified-skolem-fn? (object)
+  "Is OBJECT a skolem function of the KB?"
+  (skolem-function? object))
+
+;; The server gives no assertion for the skolem function of a rule it has
+;; just made, nor for anything else tried. ASSUMPTION: the function reads the
+;; #$skolem facts of older KBs, of which OpenCyc 4.0 has none.
+(defun skolem-defn-assertions (object)
+  "The assertions that define OBJECT, a skolem function; none in this KB."
+  (declare (ignore object))
+  nil)

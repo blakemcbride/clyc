@@ -117,7 +117,15 @@ and permission notice:
                 (not (eq (first sentence) #$not))
                 (find-gaf-assertions-robustly (list #$not sentence) mt))
            ;; [Clyc] see FIND-RULE-ASSERTIONS-ROBUSTLY
-           (find-rule-assertions-robustly sentence mt))))))
+           (find-rule-assertions-robustly sentence mt)
+           ;; [Clyc] 2026-12-27: a sentence with an existential is stored
+           ;; with a skolem function in its place and is found by the
+           ;; sentence as it was asserted, as on the server (steps test
+           ;; skfn). Only for what this image skolemized itself.
+           (and (fboundp 'skolem-assert-entry)
+                (consp sentence)
+                (let ((entry (ignore-errors (funcall 'skolem-assert-entry sentence mt))))
+                  (and entry (copy-list (third entry))))))))))
 
 ;;; [Clyc] NEW. The stored KB has rules that the canonicalizer no longer
 ;;; makes of their own formulas (46 that the server cannot find either:

@@ -336,3 +336,7 @@ The order of commutative arguments (2026-12-26): for two constants the server's 
 - Done: `query-template` and `ask-template` give one result for each answer, so the same result twice when two answers differ only in a variable the template leaves out; `query-variable` and `ask-variable` give each value once. Clyc removed the duplicates in all four.
 - Not copied: asked for a variable the sentence does not have, the server's `ask-variable` returns a variable with a new number each time (`?X2`, `?X3`).
 - `ke-assert-wff-now` stores an ill-typed fact without a check on both systems (`(p a 7)` with `p` typed).
+
+## A skolemized rule found by its own sentence (`skfn`, 2026-12-27)
+
+`steps-test.sh skfn` (9 of 9; 4 at first): a rule with `#$thereExists` in its conclusion, the skolem function it makes, and the functions that tell about it. Found: `(find-assertion-cycl SENTENCE MT)` with the sentence as it was asserted gave NIL in Clyc and the rule on the server. The rule is stored with the skolem function in place of the existential; `find-kb-assertions` now looks, last of all, in the table of what `skolem-assert` made (the same table `cyc-unassert` uses), so it finds what this image skolemized itself, by the same sentence, variable names included. New: `skolem-function?`, `reified-skolem-fn?`, `skolem-defn-assertions` (no assertion on the server for anything tried). The function stays a valid constant after its rule is unasserted, on both systems. Not written: `skolem-rule-hosed?` (T for any term with a microtheory, an error otherwise).

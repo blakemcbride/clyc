@@ -1152,7 +1152,6 @@ regex-version
 register-handler-for-all-inference-events
 register-handler-for-inference-event
 register-low-memory-callback
-reified-skolem-fn?
 related-denots-of-sense
 relational-noun-possessed-argnums
 relation-variable-inter-arg-genl-constraints
@@ -1299,8 +1298,6 @@ silently
 simple-boolean-query-cycl
 simple-boolean-query-external-id
 skolem-after-removing
-skolem-defn-assertions
-skolem-function?
 skolem-rule-hosed?
 smart-csomevector
 sme-lexify-term-with-id
