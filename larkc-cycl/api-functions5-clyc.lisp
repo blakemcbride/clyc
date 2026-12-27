@@ -1112,3 +1112,62 @@ anything else."
 (defun compact-hl-external-id-string= (string-1 string-2)
   "Are the two the same compact HL external id string?"
   (and (stringp string-1) (stringp string-2) (string= string-1 string-2)))
+
+;;; Fourth batch from the server's list (forms test gap6).
+
+(defun deduction-supported-object (deduction)
+  "The assertion DEDUCTION is an argument for."
+  (unless (deduction-p deduction)
+    (error "~s is not a deduction" deduction))
+  (deduction-assertion deduction))
+
+(defun kb-deduction-supported-object (deduction)
+  "The assertion DEDUCTION is an argument for."
+  (deduction-supported-object deduction))
+
+(defun kb-rule-assertion? (object)
+  "Is OBJECT an assertion that is a rule? NIL for a constant or function term,
+an error for anything else, as on the server."
+  (unless (or (assertion-p object) (fort-p object))
+    (error "~s is not an assertion" object))
+  (and (assertion-p object) (rule-assertion? object) t))
+
+(defun all-constants ()
+  "A list of every constant."
+  (let ((constants nil))
+    (do-constants (constant)
+      (push constant constants))
+    (nreverse constants)))
+
+(defun kb-number-string ()
+  "The number of the loaded KB, as a string."
+  (and (kb-loaded) (princ-to-string (kb-loaded))))
+
+(defun kb-loaded-string ()
+  "The number of the loaded KB, as a string."
+  (kb-number-string))
+
+(defun default-el-var? (object)
+  "Is OBJECT a variable with one of the names the system gives (?VAR0, ?VAR12)?"
+  (and (symbolp object)
+       (let ((name (symbol-name object)))
+         (and (> (length name) 4)
+              (string-equal "?VAR" name :end2 4)
+              (every #'digit-char-p (subseq name 4))))))
+
+(defun gather-predicate-rule-index-in-all-mts (predicate sense)
+  "The rules with a literal of PREDICATE in their conclusion (SENSE :POS) or
+condition (:NEG), whatever their microtheory."
+  (and (fort-p predicate)
+       (with-every-mt-relevant
+         (case sense
+           ((:pos :neg) (gather-predicate-rule-index predicate sense))
+           ;; no sense: both, each rule once
+           ((nil) (union (gather-predicate-rule-index predicate :pos)
+                         (gather-predicate-rule-index predicate :neg)))))))
+
+;; RULES-MENTIONING is not written: the server's count for a term lies between
+;; the rules of all the term's rule indexes with and without duplicates (82
+;; for #$genls, where Clyc's indexes hold 79 different rules in 86 entries),
+;; and below both for #$different (65 for 67). What it leaves out is not
+;; known.
