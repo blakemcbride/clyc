@@ -860,9 +860,33 @@ Return 2: A list of terms to be indexed via 'other' indexing."
 
 (defun rule-index-count (term keys)
   (if (simple-indexed-term-p term)
-      (length (do-simple-index-term-assertion-list term))
+      ;; [Clyc] 2026-12-26: was the length of the whole list, so that a term
+      ;; with a simple index had every assertion on it counted under every
+      ;; rule key. A rule whose one meta-assertion is a #$salientAssertions
+      ;; fact had one exception rule and one pragmatic requirement by that
+      ;; count, RULE-HAS-EXCEPTIONS? held of it, and proofs through it were
+      ;; not merged with other proofs of the same answer (forms test rulesup).
+      (let ((matcher (rule-index-simple-matcher term keys)))
+        (if matcher
+            (count-if matcher (do-simple-index-term-assertion-list term))
+            (length (do-simple-index-term-assertion-list term))))
       (let ((subindex (get-subindex term keys)))
         (if subindex (subindex-leaf-count subindex) 0))))
+
+(defun rule-index-simple-matcher (term keys)
+  "A test of an assertion in the simple index of TERM for the rule index that
+KEYS name, or NIL when KEYS name no rule index known here."
+  (destructuring-bind (type &optional a b c) keys
+    (case type
+      (:isa-rule (lambda (assertion) (matches-isa-rule-index assertion term a b c)))
+      (:genl-mt-rule (lambda (assertion) (matches-genl-mt-rule-index assertion term a b c)))
+      (:decontextualized-ist-predicate-rule
+       (lambda (assertion)
+         (matches-decontextualized-ist-predicate-rule-index assertion term a b)))
+      (:function-rule (lambda (assertion) (matches-function-rule-index assertion term a b)))
+      (:exception-rule (lambda (assertion) (matches-exception-rule-index assertion term a b)))
+      (:pragma-rule (lambda (assertion) (matches-pragma-rule-index assertion term a b)))
+      (otherwise nil))))
 
 (defun num-isa-rule-index (col &optional sense mt direction)
   (rule-index-count col (list :isa-rule sense mt direction)))

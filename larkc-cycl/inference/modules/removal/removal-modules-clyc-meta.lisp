@@ -1034,10 +1034,33 @@ deduction)."
               (push (list (list #$RelationExistsAllFn arg2 pred col-1 col-2) arg2) tuples))))))
     (removal-add-tuples asent (nreverse tuples))))
 
-;; A term is always given (see the required function), so the cost is small.
+;; A term is always given (see the required function), so the cost is small
+;; when the term is the instance. [Clyc] 2026-12-26: with the instance place
+;; open every instance of the collection is an answer, and the cost is their
+;; number: the server keeps the proof by a stored fact where an answer has
+;; that and this one (forms test rulesup2, #$collectionConventionMt), so its
+;; lookup runs first; at a constant small cost this module ran first.
 (defun removal-relation-type-cost (asent &optional sense)
-  (declare (ignore asent sense))
-  *clyc-core-module-cost*)
+  (declare (ignore sense))
+  (let* ((pred (atomic-sentence-predicate asent))
+         (arg1 (atomic-sentence-arg1 asent))
+         (arg2 (atomic-sentence-arg2 asent))
+         (cost 0))
+    (flet ((instances-of (col)
+             (if (fort-p col)
+                 (or (ignore-errors (instance-cardinality col)) 0)
+                 0)))
+      (unless (fully-bound-p arg1)
+        (dolist (assertion (relation-type-gafs pred #$relationAllInstance))
+          (destructuring-bind (col value) (cddr (gaf-formula assertion))
+            (when (term-unify arg2 value t t)
+              (incf cost (instances-of col))))))
+      (unless (fully-bound-p arg2)
+        (dolist (assertion (relation-type-gafs pred #$relationInstanceAll))
+          (destructuring-bind (value col) (cddr (gaf-formula assertion))
+            (when (term-unify arg1 value t t)
+              (incf cost (instances-of col)))))))
+    (max cost *clyc-core-module-cost*)))
 
 (toplevel
   (inference-removal-module :removal-relation-type
@@ -1723,7 +1746,11 @@ sentences that have every one of the terms as an argument"
 (defun function-for-value-predicate (asent)
   (let ((pred (atomic-sentence-predicate asent))
         (arity (length (atomic-sentence-args asent))))
-    (when (fort-p pred)
+    ;; [Clyc] not for a predicate the engine answers itself: #$equals is
+    ;; paired with an evaluatable function too, and this module, exclusive
+    ;; since 2026-12-26, took (#$equals ?X #$GasGiant) from the equality
+    ;; module (sampsup3)
+    (when (and (fort-p pred) (not (hl-predicate-p pred)))
       (let ((*mt* #$EverythingPSC)
             (*relevant-mt-function* #'relevant-mt-is-everything))
         (dolist (assertion (ignore-errors

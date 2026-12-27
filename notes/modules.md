@@ -234,3 +234,11 @@ Scores after it: `sampsup` 174 of 179, `sampsup2` 174 of 178, `sampsup3` 160 of 
 - `#$definingTimeUnit`: the support is the assertion (was `:opaque`). Done.
 - `supfam` has eight more questions (36 of 36): the symmetric cases without rules, where both systems agree.
 
+Later the same day, `rulesup2` (the other 120 questions of `rules1`; 119 of 120, 117 at the first run) and three fixes:
+
+- `rule-index-count` (`kb-indexing.lisp`) returned, for a term with a simple index, the number of all assertions on it whatever rule index was asked for. So a rule whose one meta-assertion is a `#$salientAssertions` fact counted one exception rule and one pragmatic requirement, `rule-has-exceptions?` held of it, and `find-proof` did not take a proof through it for an existing proof of the same answer: `(#$coExtensional #$CycLExpression ?X)` had three proofs for one answer. It now counts with the `matches-...-rule-index` tests of `simple-indexing.lisp`. `rules1` 181 of 181 and `excscen` 14 of 14 unchanged.
+- `:removal-relation-type` cost a constant; with the instance place open its cost is now the number of instances of the collection. Where an answer has a stored fact and a `#$relationAllInstance` proof the server keeps the fact, so its lookup runs first (`#$collectionConventionMt`, `#$arityMax`, `#$definingMt`).
+- `:removal-function-value`, exclusive since this morning, took `(#$equals ?X #$GasGiant)` from the equality module (`#$equals` is paired with an evaluatable function too): not for a predicate in `*hl-predicates*`.
+
+Scores: `rulesup` 57 of 61, `rulesup2` 119 of 120, `sampsup` 175 of 179, `sampsup3` 160 of 164. Open in `rulesup2`: `(#$arg1Format ?X #$SetTheFormat)`, where a fact asserted in two microtheories is kept from `#$BiologyMt` by the server and from `#$BiologicalSocialMt` by Clyc.
+
