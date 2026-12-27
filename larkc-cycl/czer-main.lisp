@@ -2096,13 +2096,40 @@ Also finds the nart version of a non-atomic mt before returning it, if one exist
       (first literals)
       (new-alphabetically-minimal-literal-int literals candidates var-p)))
 
+;; [Clyc] 2026-12-26: the string by which two literals are compared when
+;; nothing else tells them apart. It was (str (formula-non-var-symbols ...)),
+;; in which Clyc prints a NART as #S(NART :ID n), so that two literals that
+;; differ in a function term came in the order of the NART ids. On the server
+;; a NART prints as #<(F ARG ...)> and the order is that of the names (forms
+;; test askczer: the literal with #$PirbuterolAcetate before the one with
+;; #$Venlafaxine, #$Meiosis before #$ProphaseI).
+(defun clyc-literal-sort-string (literal var-p)
+  (with-output-to-string (out)
+    (labels ((write-term (x)
+               (cond ((nart-p x)
+                      (write-string "#<" out)
+                      (write-term (nart-hl-formula x))
+                      (write-string ">" out))
+                     ((consp x)
+                      (write-string "(" out)
+                      (loop for rest on x
+                            for first? = t then nil
+                            do (unless first? (write-string " " out))
+                               (write-term (car rest))
+                               (when (and (cdr rest) (atom (cdr rest)))
+                                 (write-string " . " out)
+                                 (write-term (cdr rest))))
+                      (write-string ")" out))
+                     (t (format out "~a" x)))))
+      (write-term (formula-non-var-symbols literal var-p)))))
+
 (defun new-alphabetically-minimal-literal-int (literals &optional (candidates literals)
                                                                    (var-p *var?*))
   "[Cyc] Internal version of alphabetically-minimal-literal."
   (let* ((ans (list (first literals)))
-         (ans-string (str (formula-non-var-symbols (first ans) var-p))))
+         (ans-string (clyc-literal-sort-string (first ans) var-p)))
     (dolist (literal (rest literals))
-      (let ((lit-string (str (formula-non-var-symbols literal var-p))))
+      (let ((lit-string (clyc-literal-sort-string literal var-p)))
         (cond
           ((string< lit-string ans-string)
            (setf ans-string lit-string)
@@ -2167,8 +2194,16 @@ Also finds the nart version of a non-atomic mt before returning it, if one exist
     ((constant-p atom2) nil)
     ((nart-p atom1)
      (if (nart-p atom2)
-         ;; [Clyc] were (missing-larkc 30867) and (missing-larkc 30868)
-         (< (nart-id atom1) (nart-id atom2))
+         ;; [Clyc] were (missing-larkc 30867) and (missing-larkc 30868),
+         ;; first taken for the two ids. 2026-12-26: they are the two
+         ;; formulas: the server puts the literal with (#$TotalityOf...Fn
+         ;; #$Meiosis ...) before the one with (... #$ProphaseI ...), whose
+         ;; NART has the lower id (forms test askczer).
+         (let ((formula1 (nart-hl-formula atom1))
+               (formula2 (nart-hl-formula atom2)))
+           (if (and (consp formula1) (consp formula2))
+               (old-commutative-terms-in-order-p formula1 formula2)
+               (< (nart-id atom1) (nart-id atom2))))
          t))
     ((nart-p atom2) nil)
     ((el-var? atom1)
