@@ -150,6 +150,7 @@
 - argscen 18 of 18
 - listscen 28 of 28
 - macscen 23 of 24
+- prunescen 26 of 28
 - retscen 48 of 48
 - aggscen 39 of 39
 - colscen 31 of 31
