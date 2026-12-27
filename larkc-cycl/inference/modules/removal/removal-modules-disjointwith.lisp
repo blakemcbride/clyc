@@ -120,10 +120,6 @@ and permission notice:
     (list :sense :neg
           :predicate #$disjointWith
           :required-pattern (list #$disjointWith :fort :fort)
-          ;; [Clyc] the server gives no lookup or :tva proof beside this
-          ;; one (sampsup3, a pair with an asserted fact)
-          :exclusive 'removal-always-exclusive
-          :supplants :all
           :cost-expression '*default-disjointwith-check-cost*
           :expand 'removal-not-disjointwith-check-expand
           :documentation "(#$not (#$disjointWith <fort> <fort>)), when one is a genl of the other"
