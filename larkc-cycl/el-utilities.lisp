@@ -1521,6 +1521,16 @@ Returns NIL if LITERAL is negative or is not an EL formula."
     ((and (el-formula-p sentence)
           (funcall var-func (sentence-arg0 sentence)))
      (literal-free-variables sentence bound-vars var-func include-sequence-vars?))
+
+    ;; [Clyc] 2026-12-26: a term whose function place holds a term, as
+    ;; ((#$Lambda (?V) (?FUNC ?V)) ?ARG). Its variables are those of a
+    ;; relation expression, so that what the #$Lambda binds is not free;
+    ;; they were all gathered, and the canonicalizer numbered ?V with the
+    ;; free variables where the server leaves it as written (ten stored
+    ;; rules, forms test sampczer).
+    ((and (el-formula-p sentence)
+          (consp (sentence-arg0 sentence)))
+     (relation-free-variables sentence bound-vars var-func include-sequence-vars?))
     
     (t (let ((result nil))
          (dolist (var (formula-gather sentence var-func nil))
