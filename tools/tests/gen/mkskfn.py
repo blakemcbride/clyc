@@ -30,6 +30,13 @@ step('sk2',"(callf (quote arity) (list *sk*))","(callf (quote isa?) (list *sk* #
      "(clet ((r (callf (quote new-cyc-query) (list (list #$argIsa *sk* '?N '?C) *m* (quote (:return (:template (?N ?C)))))))) (fif (listp r) (sort (mapcar (function prin1-to-string) r) (function string<)) r))",
      "(clet ((r %s)) (fif (listp r) (length r) r))"%C('skolem-defn-assertions','*sk*'),
      "(clet ((r %s)) (fif (cand (listp r) r) (list (callf (quote assertion-p) (list (first r))) (equal (first r) *rule*)) r))"%C('skolem-defn-assertions','*sk*'))
+RULEB="(list #$implies (list *p* '?A '?B) (list #$thereExists '?C (list *q* '?A '?C)))"
+RULEC="(list #$implies (list *p* '?X '?W) (list *q* '?X (list *sk* '?W '?X)))"
+RULED="(list #$implies (list *p* '?X '?W) (list #$thereExists '?Y (list *q* '?Y '?X)))"
+def FA(r,mt='*m*'): return "(callf (quote find-assertion-cycl) (list %s %s))"%(r,mt)
+step('find',FA(RULE),FA(RULEB),FA(RULEC),FA(RULED),FA(RULE,'#$BaseKB'),"(callf (quote find-assertions-cycl) (list %s *m*))"%RULEB,
+     "(clet ((a %s)) (fif (eq a :object) (callf (quote assertion-el-formula) (list (find-assertion-cycl %s *m*))) a))"%(FA(RULE),RULE),
+     C('cyc-unassert',RULEB,'*m*'),FA(RULE),A(RULE),FA(RULE),FA(RULEB))
 step('rule2',A(RULE2),"(length %s)"%(SKL%'*m*'))
 step('gone',C('cyc-unassert',RULE,'*m*'),"(length %s)"%(SKL%'*m*'),C('valid-constant?','*sk*'),*fns('*sk*'))
 step('kill',*[C('cyc-kill','(find-constant "%s")'%n) for n in ['clycSkQ','clycSkP','ClycSkB','ClycSkA','ClycSkM']],"(length %s)"%(SKL%'#$EverythingPSC'))

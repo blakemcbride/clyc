@@ -163,7 +163,27 @@ and permission notice:
               (t (list #$implies (cons #$and literals) consequent))))
       formula))
 
+;; [Clyc] NEW, 2026-12-27. The server gives a rule it stored with a skolem
+;; function back with the existential it was asserted with (steps test skfn).
+;; Done for a sentence that became one assertion in this image, from the table
+;; SKOLEM-ASSERT keeps; a sentence that became several keeps its skolem terms.
+(defun clyc-assertion-sentence-before-skolemizing (assertion)
+  (when (and (boundp '*skolem-assert-table*)
+             (hash-table-p (symbol-value '*skolem-assert-table*))
+             (plusp (hash-table-count (symbol-value '*skolem-assert-table*))))
+    (maphash (lambda (key entry)
+               (when (and (null (rest (third entry)))
+                          (eq assertion (first (third entry)))
+                          (eq (first key) (assertion-mt assertion)))
+                 (return-from clyc-assertion-sentence-before-skolemizing
+                   (copy-tree (second key)))))
+             (symbol-value '*skolem-assert-table*))
+    nil))
+
 (defun assertion-el-formula (assertion)
+  (let ((original (clyc-assertion-sentence-before-skolemizing assertion)))
+    (when original
+      (return-from assertion-el-formula original)))
   (let ((formula (copy-tree (assertion-formula assertion)))
         (names (assertion-el-variables assertion)))
     (when names

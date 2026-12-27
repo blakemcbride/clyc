@@ -155,6 +155,11 @@ and permission notice:
                        (not (gaf-assertion? assertion))
                        (equal (assertion-mt assertion) mt)
                        (not (member assertion found))
+                       ;; a skolemized rule is found by the very sentence it
+                       ;; was asserted with and not with other variable
+                       ;; names (the server; steps test skfn)
+                       (not (and (fboundp 'clyc-assertion-sentence-before-skolemizing)
+                                 (funcall 'clyc-assertion-sentence-before-skolemizing assertion)))
                        (equal (robust-comparison-form (ignore-errors (assertion-el-formula assertion)))
                               sought))
               (push assertion found)))
