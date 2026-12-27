@@ -344,10 +344,17 @@ Or perhaps because they're really cheap to recompute."
     ((and (eq motivation :removal)
           (not siblings-already-considered?)
           (split-tactic-p tactic)
-          ;; [Clyc] stripped (35580): a test that prunes a split tactic because
-          ;; of its sibling tactics. NOT RECONSTRUCTED; never prunes, which is
-          ;; safe but may do extra work.
-          nil)
+          ;; [Clyc] was stripped (35580). RECONSTRUCTED from the name of the
+          ;; bodiless function and the explanation
+          ;; :split-tactic-thrown-away-because-sibling-tactic-thrown-away.
+          (balanced-strategy-chooses-to-throw-away-split-tactic-wrt-removal? strategy tactic))
+     t)
+    ;; [Clyc] NEW: the same for rule steps, when the sibling part can be
+    ;; proved neither by lookup nor by a rule.
+    ((and (eq motivation :transformation)
+          (not siblings-already-considered?)
+          (split-tactic-p tactic)
+          (clyc-split-tactic-has-hopeless-sibling? strategy tactic))
      t)
     ((and (eq motivation :transformation)
           (balanced-strategy-transformation-tactic-generated-enough? strategy tactic))
@@ -633,9 +640,12 @@ Or perhaps because they're really cheap to recompute."
     ((and (eq motivation :removal)
           (not siblings-already-considered?)
           (split-tactic-p tactic)
-          ;; [Clyc] stripped (35577): a test that sets a split tactic aside
-          ;; because of its siblings. NOT RECONSTRUCTED; never does.
-          nil)
+          ;; [Clyc] was stripped (35577). RECONSTRUCTED from the name of the
+          ;; bodiless function and the explanations
+          ;; :split-tactic-set-aside-because-sibling-tactic-thrown-away and
+          ;; -set-aside.
+          (balanced-strategy-chooses-to-set-aside-split-tactic-wrt-removal?
+           strategy tactic thrown-away-already-considered?))
      t)
     (t nil)))
 
@@ -912,8 +922,56 @@ and/or residual transformation."
       (setf answer (balanced-strategy-chooses-to-throw-away-problem? strategy lookahead-problem motivation)))
     answer))
 
-;; (defun balanced-strategy-chooses-to-throw-away-split-tactic-wrt-removal? (strategy tactic) ...) -- active declareFunction, no body
-;; (defun balanced-strategy-chooses-to-throw-away-sibling-split-tactic-wrt-removal? (strategy tactic sibling-tactic) ...) -- active declareFunction, no body
+;; [Clyc] The two functions below were declared without bodies. RECONSTRUCTED
+;; from their names and from the explanation text ":tactic has a sibling split
+;; tactic that is thrown away because ...". A split is a conjunction whose
+;; parts share no variable; when one part cannot be proved, proving the others
+;; is of no use. The server shows it: for
+;;   (#$and (#$isa P #$TransitiveBinaryPredicate) (R P ?A ?B) (R P ?B ?C))
+;; with the first literal false, its store has three problems and the second
+;; part is never examined; Clyc went on applying rules to the second part
+;; without end (the rule macros at depth 2, steps-test.sh macscen).
+(defun balanced-strategy-chooses-to-throw-away-split-tactic-wrt-removal? (strategy tactic)
+  (dolist (sibling-tactic (problem-tactics (tactic-problem tactic)) nil)
+    (when (and (not (eq sibling-tactic tactic))
+               (split-tactic-p sibling-tactic)
+               (balanced-strategy-chooses-to-throw-away-sibling-split-tactic-wrt-removal?
+                strategy tactic sibling-tactic))
+      (return t))))
+
+;; [Clyc] NEW
+(defun clyc-split-tactic-has-hopeless-sibling? (strategy tactic)
+  "Has the split that TACTIC belongs to another part that has been looked at,
+has no proof, and is thrown away by STRATEGY both wrt removal and wrt
+transformation (a closed literal whose complete check failed, as a rule)?
+Then no proof of TACTIC's own part can be used. The second part of
+  (#$and (#$isa P #$TransitiveBinaryPredicate) (R P ?A ?B) (R P ?B ?C))
+was given to the rules although the first part is false; the server leaves it
+unexamined."
+  (dolist (sibling-tactic (problem-tactics (tactic-problem tactic)) nil)
+    (when (and (not (eq sibling-tactic tactic))
+               (split-tactic-p sibling-tactic))
+      (when (balanced-strategy-chooses-to-throw-away-sibling-split-tactic-wrt-removal?
+             strategy tactic sibling-tactic)
+        (return t)))))
+
+(defun balanced-strategy-chooses-to-throw-away-sibling-split-tactic-wrt-removal? (strategy tactic sibling-tactic)
+  ;; [Clyc] The sibling's part must be beyond proof by a rule as well (see
+  ;; clyc-split-tactic-has-hopeless-sibling?). With "thrown away wrt removal"
+  ;; alone a part that only a rule proves switched its siblings off, and
+  ;; nothing switches them on again: the functions that reconsider a split
+  ;; set aside were stripped too. (That reading also made
+  ;; (#$relationAllExistsCount P C W ?N) at depth 2 run on, steps-test.sh
+  ;; macscen.)
+  (declare (ignore tactic))
+  (let* ((mapped-problem (find-split-tactic-supporting-mapped-problem sibling-tactic))
+         (lookahead-problem (and mapped-problem (mapped-problem-problem mapped-problem))))
+    (and lookahead-problem
+         (not (tactically-unexamined-problem-p lookahead-problem))
+         (zerop (problem-proof-count lookahead-problem))
+         (not (strategically-good-problem-p lookahead-problem strategy))
+         (balanced-strategy-chooses-to-throw-away-problem? strategy lookahead-problem :removal)
+         (balanced-strategy-chooses-to-throw-away-problem? strategy lookahead-problem :transformation))))
 
 (defun balanced-strategy-link-has-sibling-early-removal-link? (strategy link)
   (when (not (balanced-strategy-early-removal-link? strategy link))
@@ -958,7 +1016,20 @@ and/or residual transformation."
            (return-from balanced-strategy-chooses-to-set-aside-tactic-lookahead-problem? t)))))
   nil)
 
-;; (defun balanced-strategy-chooses-to-set-aside-split-tactic-wrt-removal? (strategy tactic) ...) -- active declareFunction, no body
+;; [Clyc] Declared without a body (with two arguments; the third is ours).
+;; RECONSTRUCTED: a sibling that is thrown away, or one that is set aside wrt
+;; both removal and transformation.
+(defun balanced-strategy-chooses-to-set-aside-split-tactic-wrt-removal? (strategy tactic &optional thrown-away-already-considered?)
+  (dolist (sibling-tactic (problem-tactics (tactic-problem tactic)) nil)
+    (when (and (not (eq sibling-tactic tactic))
+               (split-tactic-p sibling-tactic)
+               ;; [Clyc] only the first of the two reasons the explanations
+               ;; name; "set aside wrt both" would need the stripped
+               ;; reconsidering of split set-asides.
+               (not thrown-away-already-considered?)
+               (balanced-strategy-chooses-to-throw-away-sibling-split-tactic-wrt-removal?
+                strategy tactic sibling-tactic))
+      (return t))))
 
 (defun balanced-strategy-chooses-to-throw-away-meta-removal-tactic-wrt-removal? (strategy meta-removal-tactic)
   "[Cyc] STRATEGY should throw away META-REMOVAL-TACTIC if it has a sibling tactic that is tactically possible but disallowed by STRATEGY,

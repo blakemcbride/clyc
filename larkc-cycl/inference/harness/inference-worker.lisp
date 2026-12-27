@@ -125,7 +125,48 @@ and permission notice:
       (determine-new-connected-conjunction-tactics problem dnf-clause)
       (if (meta-split-tactics-enabled?)
           (determine-new-meta-split-tactics problem dnf-clause)
-          (missing-larkc 36478))))
+          (missing-larkc 36478)))
+  (when (clyc-clause-has-hopeless-literal? dnf-clause)
+    (discard-all-possible-tactics problem)))
+
+;; [Clyc] NEW. The server marks such a conjunction :pending-no-good at once;
+;; what decides it there (join-ordered-link-no-good? by its name) was
+;; stripped. The tactics are discarded, and the problem is not made no-good:
+;; that goes up to every conjunction resting on this one, and there the
+;; variable can be bound by another literal.
+(defun clyc-clause-has-hopeless-literal? (dnf-clause)
+  "Has DNF-CLAUSE a literal that nothing can prove, however the rest of the
+clause is answered? That is a literal of an evaluated predicate with a variable
+that no other literal has, such as (#$numericallyEquals ?M ?N) beside
+(P ?N), when no removal module takes it with only that variable open. A rule
+with such an antecedent, applied to its own antecedent, gave ever longer chains
+(steps-test.sh macscen). Rules that conclude the predicate do not change it on
+the server: four conclude #$numericallyEquals."
+  (let ((lits (append (neg-lits dnf-clause) (pos-lits dnf-clause))))
+    (dolist (lit (pos-lits dnf-clause) nil)
+      (destructuring-bind (mt asent) lit
+        (let ((pred (atomic-sentence-predicate asent)))
+          (when (and (fort-p pred)
+                     (inference-evaluatable-predicate? pred))
+            (let* ((others (remove lit lits :test #'eq))
+                   (vars (remove-duplicates (tree-gather asent #'hl-var?)))
+                   (shared (remove-if-not (lambda (var) (tree-find var others)) vars)))
+              (when (and (< (length shared) (length vars))
+                         (not (tree-gather mt #'hl-var?))
+                         (not (clyc-literal-answerable-once-bound? asent mt shared)))
+                (return t)))))))))
+
+(defun clyc-literal-answerable-once-bound? (asent mt shared-vars)
+  "Does a removal module take ASENT when SHARED-VARS have values and its other
+variables are open? Asked with a number, a constant and a string as the
+value; an error counts as yes."
+  (handler-case
+      (with-inference-mt-relevance mt
+        (dolist (value (list 1 #$Thing "a") nil)
+          (let ((bound (sublis (mapcar (lambda (var) (cons var value)) shared-vars) asent)))
+            (when (literal-removal-options bound :pos)
+              (return t)))))
+    (error () t)))
 
 (defun determine-new-connected-conjunction-tactics (problem dnf-clause)
   (determine-new-join-ordered-tactics problem dnf-clause)

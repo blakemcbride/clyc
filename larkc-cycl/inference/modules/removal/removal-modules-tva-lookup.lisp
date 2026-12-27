@@ -700,11 +700,34 @@ what it is attempting to unify."
 ;; default limit on a tactic's cost, so the module was never run and 519
 ;; answers the server gives were missing. The estimate in use is the number
 ;; of assertions the module will look at.
+(defparameter *clyc-tva-unify-estimate-cap* 200
+  "[Clyc] The most the ported estimate adds to the cost of :removal-tva-unify.")
+
+(defparameter *clyc-tva-unify-estimate-limit* 20000
+  "[Clyc] A ported estimate above this is taken to mean that the closure is
+too large to walk, as the server decides at 20,000 specs.")
+
 (defun removal-tva-unify-cost (asent &optional sense)
   (declare (ignore sense))
   ;; a closure over the limit gives no assertions: nothing will be enumerated
-  (loop for (case-asent specs) in (tva-cases asent)
-        sum (length (tva-candidate-assertions case-asent specs))))
+  (let ((count (loop for (case-asent specs) in (tva-cases asent)
+                     sum (length (tva-candidate-assertions case-asent specs))))
+        ;; [Clyc] The larger of the count and the ported estimate. The count
+        ;; alone is 0 for (#$relationAllExistsMax P C ?W ?N) with nothing
+        ;; stored, where the estimate says 8: at 0 such a literal was the
+        ;; first choice of every join, and a second one with it (cheap
+        ;; backtracking, up to 200), which the server does not do; the
+        ;; rule macros at depth 2 then ran to the cap of 100,000 problems
+        ;; (steps-test.sh macscen; with it they end). The estimate alone
+        ;; lost lines (it is 0 where 96 assertions are looked at).
+        ;; An estimate over the closure limit is not used: nothing is
+        ;; enumerated then, and (#$arg9Isa ?X #$Thing), estimate 185,055,
+        ;; is the literal the server starts a join from (answers-test.sh
+        ;; sampand).
+        (estimate (or (ignore-errors (removal-tva-unify-cost-ported asent)) 0)))
+    (if (> estimate *clyc-tva-unify-estimate-limit*)
+        count
+        (max count (min estimate *clyc-tva-unify-estimate-cap*)))))
 
 (defun removal-tva-unify-cost-ported (asent &optional sense)
   (declare (ignore sense))

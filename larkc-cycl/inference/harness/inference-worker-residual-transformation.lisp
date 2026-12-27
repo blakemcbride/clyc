@@ -207,6 +207,28 @@ by a restriction or split is as deep as the conjunction it came from."
                                (push above (aref levels level))))))))))
       t)))
 
+;; [Clyc] NEW
+(defun clyc-focal-literal-at-depth-limit? (join-ordered-link)
+  "Is the focal literal of JOIN-ORDERED-LINK, in its conjunction, already as
+many rule steps deep as every inference on the store allows? The focal problem
+is shared, and can have rule links made for it where it was less deep; joined
+to this conjunction they would put literals beyond the limit. The depth of a
+conjunction is that of its least deep literal, so nothing later stops it
+(steps-test.sh macscen: chains of (#$numericallyEquals ?M ?N) without end)."
+  (let* ((problem (problem-link-supported-problem join-ordered-link))
+         (any? nil))
+    (do-id-index (id inference (problem-store-inference-id-index (problem-store problem)))
+      (let* ((limit (inference-max-transformation-depth inference))
+             (mtds (and (integerp limit)
+                        (problem-min-transformation-depth-signature problem inference)))
+             (focal-mtds (and (consp mtds)
+                              (join-ordered-link-focal-mtds join-ordered-link mtds)))
+             (depth (and focal-mtds (min-transformation-depth-from-signature focal-mtds))))
+        (unless (and (integerp depth) (>= depth limit))
+          (return-from clyc-focal-literal-at-depth-limit? nil))
+        (setf any? t)))
+    any?))
+
 (defun possibly-add-residual-transformation-link (join-ordered-link transformation-link)
   (let* ((problem (problem-link-supported-problem join-ordered-link))
          (store (problem-store problem))
@@ -220,6 +242,7 @@ by a restriction or split is as deep as the conjunction it came from."
                    (problem-link-supported-problem transformation-link))
                (singleton? (problem-query problem))
                (singleton? (problem-query (mapped-problem-problem antecedent-mapped-problem)))
+               (not (clyc-focal-literal-at-depth-limit? join-ordered-link))
                (or (not *clyc-residual-nesting-limit?*)
                    (not (clyc-residual-nesting-reaches-depth-limit? problem)))
                ;; once for each pair
