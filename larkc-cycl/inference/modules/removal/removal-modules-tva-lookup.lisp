@@ -517,13 +517,16 @@ predicate, as the original's docstring says."
              (when (and assertion
                         (or (not (equal (gaf-formula assertion) asent))
                             (not (clyc-lookup-takes-assertion? assertion))))
-               ;; [Clyc] 2026-12-26: the :tva support alone, as on the
-               ;; server (forms test andsup: #$resultIsa of #$EditionFn);
-               ;; the assertion under it was listed as a second support
-               ;; It stays in forward inference, where a conclusion must
-               ;; go when that assertion goes.
-               (removal-add-node (make-hl-support :tva asent) nil
-                                 (and (within-forward-inference?) (list assertion)))
+               ;; [Clyc] The assertion is listed as a second support. The
+               ;; server shows the :tva support alone (forms test andsup:
+               ;; #$resultIsa of #$EditionFn), and for a day Clyc did too,
+               ;; but conclusions are stored with these supports and need the
+               ;; assertion: without it, taking out (#$genlFunctions
+               ;; #$ThePartition #$TheCovering) removed 81 result types of
+               ;; function terms for good (steps test sampcount2). They are
+               ;; made by a hook, not by a forward rule, so no test for
+               ;; forward inference covers them.
+               (removal-add-node (make-hl-support :tva asent) nil (list assertion))
                (return))))
   nil)
 
