@@ -38,6 +38,8 @@ step('find',FA(RULE),FA(RULEB),FA(RULEC),FA(RULED),FA(RULE,'#$BaseKB'),"(callf (
      "(clet ((a %s)) (fif (eq a :object) (callf (quote assertion-el-formula) (list (find-assertion-cycl %s *m*))) a))"%(FA(RULE),RULE),
      C('cyc-unassert',RULEB,'*m*'),FA(RULE),A(RULE),FA(RULE),FA(RULEB))
 step('rule2',A(RULE2),"(length %s)"%(SKL%'*m*'))
+ELS="(clet ((r (callf (quote gather-predicate-rule-index-in-all-mts) (list *q* :neg)))) (fif (listp r) (sort (mapcar (function prin1-to-string) (mapcar (function assertion-el-formula) r)) (function string<)) r))"
+step('els',ELS,FA(RULE2),"(clet ((r (callf (quote find-assertions-cycl) (list %s *m*)))) (fif (listp r) (length r) r))"%RULE2)
 step('gone',C('cyc-unassert',RULE,'*m*'),"(length %s)"%(SKL%'*m*'),C('valid-constant?','*sk*'),*fns('*sk*'))
 step('kill',*[C('cyc-kill','(find-constant "%s")'%n) for n in ['clycSkQ','clycSkP','ClycSkB','ClycSkA','ClycSkM']],"(length %s)"%(SKL%'#$EverythingPSC'))
 open(T+name+'-steps.txt','w').write('\n'.join(body)+'\n')

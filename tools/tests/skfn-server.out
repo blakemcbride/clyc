@@ -6,5 +6,6 @@
 (:SK2 NIL T T NIL NIL 0 NIL)
 (:FIND :OBJECT NIL NIL NIL NIL NIL (#$implies (#$clycSkP ?X ?W) (#$thereExists ?Y (#$clycSkQ ?X ?Y))) T :OBJECT T :OBJECT NIL)
 (:RULE2 T 3)
+(:ELS ("(#$implies (#$clycSkQ ?X ?W) (#$thereExists ?Y (#$and (#$clycSkP ?X ?Y) (#$isa ?Y #$ClycSkB))))" "(#$implies (#$clycSkQ ?X ?W) (#$thereExists ?Y (#$and (#$clycSkP ?X ?Y) (#$isa ?Y #$ClycSkB))))") :OBJECT 2)
 (:GONE T 2 T T T T NIL 0)
 (:KILL T T T T T 1)
