@@ -80,7 +80,6 @@ answer-gui-question
 api-mutable-global-p
 assemble-fixnums-to-integer
 assert-abduction-support-for-proof-view
-assertion-find-if
 assertion-to-pickling-format
 assert-list-type
 assert-must
@@ -745,9 +744,7 @@ enumerate-additions-to-current-kb
 equal-wrt-svm
 exit
 expand-join-left
-expression-nsublis
 expression-ntransform
-expression-sublis
 externally-monitor-inference-term-working-set
 failing-it-form-identifier
 fcase-feature
@@ -1120,7 +1117,6 @@ prepare-kb-mini-dump
 print-assert
 print-create
 print-dictionary-contents
-printed-forms-equal?
 print-failing-form
 print-justify
 print-kill

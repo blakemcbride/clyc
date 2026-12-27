@@ -1271,3 +1271,48 @@ also answers for #$genlMt; that is not done.)"
                (when (rest narts) (push narts duplicates)))
              by-formula)
     duplicates))
+
+;;; Sixth batch from the server's list (forms test gap8).
+
+(defun expression-sublis (alist expression)
+  "EXPRESSION with each atom that is a key of ALIST (compared with EQL)
+replaced by its value."
+  (cond ((consp expression)
+         (cons (expression-sublis alist (car expression))
+               (if (null (cdr expression))
+                   nil
+                   (expression-sublis alist (cdr expression)))))
+        (t (let ((pair (assoc expression alist)))
+             (if pair (cdr pair) expression)))))
+
+(defun expression-nsublis (alist expression)
+  "As EXPRESSION-SUBLIS; the original may destroy EXPRESSION."
+  (expression-sublis alist expression))
+
+(defun assertion-find-if (test assertion)
+  "The first part of ASSERTION that satisfies TEST: of a fact's formula, of a
+rule's clause (conditions, then conclusions). NIL for what is no assertion."
+  (unless (assertion-p assertion)
+    (return-from assertion-find-if nil))
+  (labels ((walk (object)
+             (cond ((funcall test object) (return-from assertion-find-if object))
+                   ((consp object)
+                    (loop for rest on object
+                          do (walk (car rest))
+                             (when (and (cdr rest) (atom (cdr rest))) (walk (cdr rest))))))))
+    (walk (if (gaf-assertion? assertion)
+              (assertion-formula assertion)
+              (assertion-cnf assertion)))
+    nil))
+
+(defun printed-forms-equal? (form-1 form-2)
+  "Do the two print alike? A string counts as the form it would be read as,
+so spacing, letter case and string quotes make no difference."
+  (flet ((form (object)
+           (if (stringp object)
+               (handler-case (let ((*read-eval* nil))
+                               (multiple-value-bind (form end) (read-from-string object)
+                                 (if (= end (length object)) form object)))
+                 (error () object))
+               object)))
+    (and (string-equal (princ-to-string (form form-1)) (princ-to-string (form form-2))) t)))
