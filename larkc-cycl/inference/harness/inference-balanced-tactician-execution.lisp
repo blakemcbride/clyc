@@ -124,8 +124,15 @@ remove from boxes during selection if necessary. (quiescence)
           (return candidate-strategem))
         (cond
           ((eql reason :set-aside)
-           ;; Likely sets aside the strategem for later reconsideration
-           (missing-larkc 36523))
+           ;; [Clyc] was (missing-larkc 36523), reached by a continuable
+           ;; question with rules ((#$relationExistsAll P ?C ?V) at depth 2
+           ;; in the scenario macscen): the error was swallowed and the
+           ;; question ended with what it had and no halt reason. Written
+           ;; after the :throw-away line below and the transformation
+           ;; counterpart: the strategem is noted as set aside.
+           (balanced-strategy-note-strategem-set-aside-wrt-removal strategy candidate-strategem)
+           (when (tactic-p candidate-strategem)
+             (set-tactic-set-aside-wrt candidate-strategem strategy :removal)))
           ((eql reason :throw-away)
            (balanced-strategy-note-strategem-thrown-away-wrt-removal strategy candidate-strategem)))
         (balanced-strategy-pop-strategem-wrt-removal strategy)
