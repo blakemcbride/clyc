@@ -158,7 +158,16 @@ the depth signature (clyc-residual-conjunction-mtds).")
                        (push above queue)))))))
     nil))
 
-(defparameter *clyc-residual-nesting-limit?* nil)
+(defparameter *clyc-residual-nesting-limit?* t)
+(defparameter *clyc-residual-nesting-extra* 2
+  "[Clyc] How many more residual links, one under another, a conjunction may
+be reached through than the question allows rule steps. Fitted, not derived:
+with 0 a conjunction of two literals that each need a rule lost its answers
+at depth 1 (steps-test.sh aggscen, retscen, shopscen), with 1 one of three
+such literals did (crsscen), and with no limit the rule macros at depth 2 ran
+to the cap of 100,000 problems (macscen: (#$relationAllExistsCount P ?C ?W ?N)
+now ends with 1,242 problems; the server has 295, and no conjunction of more
+than 14 literals where Clyc had 25 and more).")
 
 ;; [Clyc] NEW
 (defun clyc-residual-nesting-reaches-depth-limit? (problem)
@@ -181,6 +190,7 @@ by a restriction or split is as deep as the conjunction it came from."
           (setf limit (if limit (max limit l) l)))))
     (unless limit
       (return-from clyc-residual-nesting-reaches-depth-limit? nil))
+    (incf limit *clyc-residual-nesting-extra*)
     ;; search upwards, least nesting first; only ways with fewer than LIMIT
     ;; residual links are followed
     (let ((seen (make-hash-table :test #'eq))
