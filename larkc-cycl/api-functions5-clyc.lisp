@@ -1171,3 +1171,103 @@ condition (:NEG), whatever their microtheory."
 ;; for #$genls, where Clyc's indexes hold 79 different rules in 86 entries),
 ;; and below both for #$different (65 for 67). What it leaves out is not
 ;; known.
+
+;;; Fifth batch from the server's list (forms test gap7).
+
+(defun clyc-quadratic-solution (a b c sign)
+  (unless (and (realp a) (realp b) (realp c) (not (zerop a)))
+    (error "~s, ~s and ~s are not the coefficients of a quadratic" a b c))
+  (let ((discriminant (- (* b b) (* 4 a c))))
+    (when (minusp discriminant)
+      (error "No real solution"))
+    (let ((root (if (rationalp discriminant)
+                    (let ((numerator-root (isqrt (numerator discriminant)))
+                          (denominator-root (isqrt (denominator discriminant))))
+                      (if (and (= (* numerator-root numerator-root) (numerator discriminant))
+                               (= (* denominator-root denominator-root) (denominator discriminant)))
+                          (/ numerator-root denominator-root)
+                          (sqrt (coerce discriminant 'double-float))))
+                    (sqrt discriminant))))
+      ;; the server has no fractions: 1/2 is 0.5 there, and 4/2 is 2
+      (let ((solution (/ (+ (- b) (* sign root)) (* 2 a))))
+        (if (and (rationalp solution) (not (integerp solution)))
+            (coerce solution 'double-float)
+            solution)))))
+
+(defun cyc-quadratic-solution-positive (a b c)
+  "The greater solution of a x^2 + b x + c = 0 for positive A: (-b + root) / 2a."
+  (clyc-quadratic-solution a b c 1))
+
+(defun cyc-quadratic-solution-negative (a b c)
+  "The other solution of a x^2 + b x + c = 0: (-b - root) / 2a."
+  (clyc-quadratic-solution a b c -1))
+
+(defun expression-subst (new old expression)
+  "EXPRESSION with NEW wherever OLD (an atom, compared with EQL) is."
+  (cond ((eql expression old) new)
+        ((consp expression)
+         ;; the NIL that ends a list is not an element of it
+         (cons (expression-subst new old (car expression))
+               (if (null (cdr expression))
+                   nil
+                   (expression-subst new old (cdr expression)))))
+        (t expression)))
+
+(defun expression-nsubst (new old expression)
+  "As EXPRESSION-SUBST; the original may destroy EXPRESSION."
+  (expression-subst new old expression))
+
+(defun make-existential-exact (variable-or-number number-or-variable sentence)
+  "A #$thereExistExactly sentence from the three arguments as given."
+  (list #$thereExistExactly variable-or-number number-or-variable sentence))
+
+(defun make-existential-max (variable-or-number number-or-variable sentence)
+  "A #$thereExistAtMost sentence from the three arguments as given."
+  (list #$thereExistAtMost variable-or-number number-or-variable sentence))
+
+(defun make-existential-min (variable-or-number number-or-variable sentence)
+  "A #$thereExistAtLeast sentence from the three arguments as given."
+  (list #$thereExistAtLeast variable-or-number number-or-variable sentence))
+
+(defun cyc-substitute-quoted-formula-arg (argnum new-arg formula)
+  "FORMULA with NEW-ARG as argument ARGNUM, inside #$Quote."
+  (unless (and (integerp argnum) (consp formula))
+    (error "~s is not an argument number of ~s" argnum formula))
+  ;; a function term that is stored goes in as the stored term, as on the server
+  (list #$Quote (replace-formula-arg argnum
+                                     (or (and (consp new-arg) (ignore-errors (find-nart new-arg)))
+                                         new-arg)
+                                     formula)))
+
+(defun gt-superior-in-what-mts (predicate inferior superior)
+  "The microtheories in which INFERIOR is below SUPERIOR by PREDICATE,
+#$genls, #$genlPreds or #$genlInverse; NIL for a term and itself. (The server
+also answers for #$genlMt; that is not done.)"
+  (and (fort-p predicate)
+       (not (equal inferior superior))
+       (remove-duplicates
+        (apply #'append
+               (remove-if-not
+                #'listp
+                (ignore-errors
+                 (cond ((eq predicate #$genls) (min-mts-of-genls-paths inferior superior))
+                       ((eq predicate #$genlPreds) (min-mts-of-genl-pred-paths inferior superior))
+                       ((eq predicate #$genlInverse) (min-mts-of-genl-inverse-paths inferior superior)))))))))
+
+(defparameter *term-classification-tree-mt* #$CurrentWorldDataCollectorMt-NonHomocentric
+  "The microtheory the term classification tree is read in (the server's value).")
+
+(defun term-classification-tree-mt ()
+  *term-classification-tree-mt*)
+
+(defun duplicate-nart-tuples ()
+  "Lists of stored function terms that have the same formula; NIL in a sound KB."
+  (let ((by-formula (make-hash-table :test #'equal))
+        (duplicates nil))
+    (do-narts (nart)
+      (push nart (gethash (nart-hl-formula nart) by-formula)))
+    (maphash (lambda (formula narts)
+               (declare (ignore formula))
+               (when (rest narts) (push narts duplicates)))
+             by-formula)
+    duplicates))

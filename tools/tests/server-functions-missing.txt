@@ -652,8 +652,6 @@ cyc-next-iterated-cyclic-interval
 cyc-ordering-result
 cyc-point-4-time
 cyc-point-matches-quad-3d
-cyc-quadratic-solution-negative
-cyc-quadratic-solution-positive
 cyc-quantity-conversion-absolute
 cyc-remove-known-antecedent-rule
 cyc-remove-reformulation-assertion
@@ -662,7 +660,6 @@ cyc-revision-string-s1p-format
 cyc-strings-of-word-sequence
 cyc-subl-kct-metric-identifier-p
 cyc-substitute-nlte
-cyc-substitute-quoted-formula-arg
 cyc-substitute-quoted-formula-arg-position
 cyc-term-from-sparql-uri
 cyc-term-uri-fn
@@ -738,7 +735,6 @@ do-vector-index
 dreamcatcher-justify
 dump-kb
 dump-standard-kb
-duplicate-nart-tuples
 easily-understood-by-humans
 el-contraction
 el-version
@@ -750,10 +746,8 @@ equal-wrt-svm
 exit
 expand-join-left
 expression-nsublis
-expression-nsubst
 expression-ntransform
 expression-sublis
-expression-subst
 externally-monitor-inference-term-working-set
 failing-it-form-identifier
 fcase-feature
@@ -840,7 +834,6 @@ get-thread-private-area
 get-tkb-image-root
 get-user-name
 get-working-area
-gt-superior-in-what-mts
 guest-warn
 handle-compose-input
 handle-lexification-wizard
@@ -944,9 +937,6 @@ low-assert-literal
 macro-operator-p
 main-menu
 make-date-relative-guid
-make-existential-exact
-make-existential-max
-make-existential-min
 make-hash-table-iterator
 make-private-broadcast-stream
 make-private-string-input-stream
@@ -1331,7 +1321,6 @@ string-token-value
 st-similarity-entrance
 subindex-leaves
 sxhash-rot
-term-classification-tree-mt
 test-error
 test-verify
 test-verify-new
