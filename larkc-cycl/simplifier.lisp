@@ -749,11 +749,16 @@ Assumes that the EL variable namespace is bound."
              (scan (x)
                (when (consp x)
                  (multiple-value-bind (elements tail) (clyc-sequence-split x)
-                   (when (and tail (symbolp tail) (el-var? tail) elements
-                              (not (assoc tail decisions)))
-                     (let ((arity (arity-of (first elements))))
-                       (when (and arity (>= arity (length (rest elements))))
-                         (push (cons tail (- arity (length (rest elements)))) decisions))))
+                   (when (and tail (symbolp tail) (el-var? tail) elements)
+                     (let* ((arity (arity-of (first elements)))
+                            (count (and arity (- arity (length (rest elements)))))
+                            (decision (assoc tail decisions)))
+                       (when (and count (>= count 0))
+                         (cond ((null decision) (push (cons tail count) decisions))
+                               ;; two relations that leave different numbers
+                               ;; of places: the variable stays as it is
+                               ((not (eql (cdr decision) count))
+                                (setf (cdr decision) :conflict))))))
                    (mapc #'scan elements))))
              (replacement (variable count)
                (cond ((zerop count) nil)
@@ -765,12 +770,19 @@ Assumes that the EL variable namespace is bound."
                (if (consp x)
                    (multiple-value-bind (elements tail) (clyc-sequence-split x)
                      (let ((decision (and tail (symbolp tail) (assoc tail decisions))))
-                       (if decision
+                       (if (and decision (integerp (cdr decision)))
                            (append (mapcar #'rewrite elements) (replacement tail (cdr decision)))
                            (append (mapcar #'rewrite elements) tail))))
                    x)))
       (scan formula)
-      (if decisions (rewrite formula) formula))))
+      (if (find-if #'integerp decisions :key #'cdr)
+          ;; the stripped functions end in -IF-WFF: the server keeps the
+          ;; sequence variable when the split sentence is ill-formed (probe
+          ;; of 2026-12-26: (#$transitiveViaArg ?P . ?ARGS) with
+          ;; (#$genlMt . ?ARGS) stays, the argument types conflict)
+          (let ((split (rewrite formula)))
+            (if (ignore-errors (el-wff? split *mt*)) split formula))
+          formula))))
 
 ;; (defun simplify-sequence-variables-int (formula var? seqvar) ...) -- no body, commented declareFunction
 ;; (defun possible-sequence-var-simplification (formula var?) ...) -- no body, commented declareFunction
