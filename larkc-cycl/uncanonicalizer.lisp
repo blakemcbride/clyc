@@ -155,8 +155,21 @@ and permission notice:
                                        (and (consp literal) (eq (first literal) #$evaluate)
                                             (eq (second literal) var))))))
                 (when now
-                  (setf changed? t
-                        literals (subst (third now) (second now) (remove now literals))))))))
+                  ;; the conditions that get the term take the place of the
+                  ;; #$evaluate literal, as the server has them: (Q ?X ?N)
+                  ;; (P ?X ?M) (#$evaluate ?N (#$PlusFn ?M 2)) reads (P ?X ?M)
+                  ;; (Q ?X (#$PlusFn ?M 2)) (probe 2026-12-27; forms test
+                  ;; sampas2, three rules)
+                  (let ((with-variable (remove-if-not (lambda (literal)
+                                                        (and (not (eq literal now))
+                                                             (tree-find (second now) literal)))
+                                                      literals)))
+                    (setf changed? t
+                          literals (loop for literal in literals
+                                         append (cond ((eq literal now)
+                                                       (subst (third now) (second now) with-variable))
+                                                      ((member literal with-variable :test #'eq) nil)
+                                                      (t (list literal)))))))))))
         (cond ((not changed?) formula)
               ((null literals) consequent)
               ((null (rest literals)) (list #$implies (first literals) consequent))
@@ -262,8 +275,12 @@ and permission notice:
 ;;;   X a conjunction: each member is taken by these same rules;
 ;;;   X = (#$not A): A is a conclusion;
 ;;;   X = (#$or A B): (#$and (#$not A) (#$not B)) is a conclusion;
-;;;   X = (#$thereExists ?V B): (#$forAll ?V (#$not B)) is a conclusion.
-;;; A conclusion (#$trueSentence X) is X. With conditions and conclusions the
+;;;   X = (#$thereExists ?V B): (#$forAll ?V (#$not B)) is a conclusion,
+;;;     and (#$forAll ?V B) gives (#$thereExists ?V (#$not B));
+;;;   X = (#$thereExistAtMost 3 ?V B): (#$thereExistAtLeast 4 ?V B) is a
+;;;     conclusion, and (#$thereExistAtLeast 3 ...) gives (#$thereExistAtMost 2 ...).
+;;; A conclusion (#$trueSentence X) is X; of (#$implies A B) A is a condition
+;;; and B a conclusion, and the members of an #$or are conclusions each. With conditions and conclusions the
 ;;; rule is an #$implies, with conclusions only an #$or of them, and with
 ;;; conditions only an #$or of their negations.
 (defun clyc-true-sentence-literal? (literal)
@@ -315,13 +332,34 @@ the #$trueSentence; NIL for any other assertion."
                          ((and (eq (car inner) #$thereExists) (proper-list-p inner) (= (length inner) 3))
                           (push (list #$forAll (second inner) (clyc-el-negation (third inner)))
                                 conclusions))
-                         (t (push inner conditions)))))
+                         ((and (eq (car inner) #$forAll) (proper-list-p inner) (= (length inner) 3))
+                          (push (list #$thereExists (second inner) (clyc-el-negation (third inner)))
+                                conclusions))
+                         ((and (eq (car inner) #$thereExistAtMost) (proper-list-p inner)
+                               (= (length inner) 4) (integerp (second inner)))
+                          (push (list #$thereExistAtLeast (1+ (second inner)) (third inner) (fourth inner))
+                                conclusions))
+                         ((and (eq (car inner) #$thereExistAtLeast) (proper-list-p inner)
+                               (= (length inner) 4) (integerp (second inner)) (plusp (second inner)))
+                          (push (list #$thereExistAtMost (1- (second inner)) (third inner) (fourth inner))
+                                conclusions))
+                         (t (push inner conditions))))
+                 (conclusion (inner)
+                   (cond ((and (consp inner) (eq (car inner) #$implies)
+                               (proper-list-p inner) (= (length inner) 3))
+                          (push (second inner) conditions)
+                          (push (third inner) conclusions))
+                         ((and (consp inner) (eq (car inner) #$or) (proper-list-p inner) (cdr inner))
+                          (dolist (member (cdr inner)) (push member conclusions)))
+                         (t (push inner conclusions)))))
           (dolist (literal (neg-lits cnf))
             (if (clyc-true-sentence-literal? literal)
                 (condition (open-up literal))
-                (push literal conditions))))
-        (dolist (literal (pos-lits cnf))
-          (push (open-up literal) conclusions)))
+                (push literal conditions)))
+          (dolist (literal (pos-lits cnf))
+            (if (clyc-true-sentence-literal? literal)
+                (conclusion (open-up literal))
+                (push literal conclusions)))))
       (setf conditions (nreverse conditions)
             conclusions (nreverse conclusions))
       (flet ((several (operator sentences)

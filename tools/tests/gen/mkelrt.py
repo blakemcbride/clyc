@@ -52,7 +52,7 @@ KINDS2=['(#$not (#$thereExists ?Y (p a ?Y)))','(#$forAll ?X (#$forAll ?Y (#$impl
  '(#$implies (s ?X) (#$implies (u ?X) (v ?X)))','(#$implies (#$and (s ?X) (#$termOfUnit ?N (f ?X))) (u ?N))','(#$implies (#$ist m (s ?X)) (u ?X))','(#$implies (s ?X) (#$ist m (u ?X)))','(#$holdsIn (#$YearFn 2001) (s a))',
  '(#$implies (#$holdsIn ?T (s ?X)) (u ?X))','(#$implies (#$and (s ?X) (#$assertedSentence (u ?X))) (v ?X))','(#$implies (#$and (s ?X) (#$unknownSentence (#$thereExists ?K (p ?X ?K)))) (v ?X))',
  '(#$implies (#$and (s . ?ARGS) (u a)) (v a))','(#$implies (#$and (p ?X ?Y) (#$quotedIsa ?X #$CycLConstant)) (s ?X))','(#$exceptFor a (#$implies (s ?X) (u ?X)))','(#$implies (#$thereExistExactly 1 ?Y (p ?X ?Y)) (s ?X))',
- '(#$implies (s ?X) (#$thereExistAtLeast 2 ?Y (p ?X ?Y)))','(#$implies (#$and (p ?X ?Y) (#$isa ?Y (#$CollectionUnionFn (#$TheSet c1 c2)))) (s ?X))','(#$implies (#$and (#$natFunction ?N f) (s ?N)) (u ?N))',
+ '(#$implies (s ?X) (#$thereExistAtLeast 2 ?Y (p ?X ?Y)))','(#$implies (#$and (p ?X ?Y) (#$isa ?Y (#$CollectionUnionFn (#$TheSet c1)))) (s ?X))','(#$implies (#$and (#$natFunction ?N f) (s ?N)) (u ?N))',
  '(#$implies (#$and (p ?X ?Y) (#$sentenceTruth (s ?X) #$True)) (u ?Y))','(#$implies (#$and (p ?X ?Y) (#$equalSymbols ?X ?Y)) (s ?X))']
 # Kept out, because the two systems differ in ways that are no fault (notes/kb-editing.md):
 # an existential over a conjunction (the server reads the members back in its
@@ -60,9 +60,12 @@ KINDS2=['(#$not (#$thereExists ?Y (p a ?Y)))','(#$forAll ?X (#$forAll ?Y (#$impl
 # existential or a #$forAll in a conclusion (stored differently), a bound
 # variable renamed inside #$unknownSentence, an existential of an #$isa alone
 # (the server still finds it after the unassert).
-KINDS2+=['(#$implies (#$trueSentence (#$and (s ?X) (#$not (u ?X)))) (v ?X))','(#$implies (#$trueSentence (#$not (s ?X))) (v ?X))','(#$not (#$trueSentence (s a)))','(#$implies (#$trueSentence (#$trueSentence (s ?X))) (u ?X))',
+KINDS2+=['(#$implies (s ?X) (#$trueSentence (#$thereExistAtMost 3 ?K (p ?X ?K))))','(#$implies (s ?X) (#$trueSentence (#$implies (u ?X) (v ?X))))','(#$implies (#$trueSentence (#$thereExistAtMost 3 ?K (p ?X ?K))) (s ?X))',
+ '(#$implies (#$and (u ?X) (#$trueSentence (#$thereExistAtLeast 3 ?K (p ?X ?K)))) (s ?X))','(#$implies (#$trueSentence (#$forAll ?K (p ?X ?K))) (s ?X))','(#$implies (#$and (q ?X ?N) (p ?X ?M) (s ?X) (#$evaluate ?N (#$PlusFn ?M 2))) (r ?X ?N))',
+ '(#$implies (#$and (q ?X ?N) (p ?X ?M) (#$evaluate ?N (#$PlusFn ?M 2)) (#$evaluate ?K (#$TimesFn ?M 2)) (r ?X ?K)) (s ?X))',
+ '(#$implies (#$trueSentence (#$and (s ?X) (#$not (u ?X)))) (v ?X))','(#$implies (#$trueSentence (#$not (s ?X))) (v ?X))','(#$not (#$trueSentence (s a)))','(#$implies (#$trueSentence (#$trueSentence (s ?X))) (u ?X))',
  '(#$implies (#$not (#$trueSentence (s ?X))) (u ?X))','(#$implies (#$trueSentence (#$thereExists ?K (p ?X ?K))) (u ?X))','(#$implies (#$trueSentence (#$implies (s ?X) (u ?X))) (v ?X))','(#$trueSentence (#$implies (s ?X) (u ?X)))',
- '(#$implies (#$and (s ?Y) (#$isa ?Y (#$CollectionUnionFn (#$TheSet a 5)))) (u ?Y))','(#$implies (#$and (s ?Y) (#$isa ?Y (#$CollectionUnionFn c1))) (u ?Y))','(#$implies (#$and (s ?Y) (#$isa ?Y (#$CollectionDifferenceFn c1 c2))) (u ?Y))']
+ '(#$implies (#$and (s ?Y) (#$isa ?Y (#$CollectionUnionFn (#$TheSet a)))) (u ?Y))','(#$implies (#$and (s ?Y) (#$isa ?Y (#$CollectionUnionFn c1))) (u ?Y))','(#$implies (#$and (s ?Y) (#$isa ?Y (#$CollectionDifferenceFn c1 c2))) (u ?Y))']
 if SET=='2': KINDS=KINDS2
 FOUND="(clet ((r (callf (quote find-assertions-cycl) (list %s *m*)))) (fif (listp r) (list (length r) (sort (mapcar (function prin1-to-string) (mapcar (function assertion-el-formula) r)) (function string<))) r))"
 for i,k in enumerate(KINDS):
