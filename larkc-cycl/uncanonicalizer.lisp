@@ -173,6 +173,30 @@ and permission notice:
 ;; (#$thereExists ?X (#$thereExists ?Y (Q ?Y ?X))). ASSUMPTION from that one
 ;; case of two: names go from the innermost quantifier outwards, and a row of
 ;; quantifiers at the top comes back in the opposite order.
+;; A rule keeps its names, and a row of existentials comes back in the
+;; opposite order there too: (#$thereExists ?Y (#$thereExists ?Z (R ?Y ?Z)))
+;; in a conclusion reads back as (#$thereExists ?Z (#$thereExists ?Y ...))
+;; (steps test elrt2).
+(defun clyc-reverse-existential-rows (sentence)
+  (cond ((atom sentence) sentence)
+        ((and (eq (car sentence) #$thereExists)
+              (proper-list-p sentence)
+              (= (length sentence) 3))
+         (let ((row nil)
+               (body sentence))
+           (loop while (and (consp body)
+                            (eq (car body) #$thereExists)
+                            (proper-list-p body)
+                            (= (length body) 3))
+                 do (push (second body) row)
+                    (setf body (third body)))
+           (setf body (clyc-reverse-existential-rows body))
+           (dolist (variable (reverse row))
+             (setf body (list #$thereExists variable body)))
+           body))
+        (t (cons (clyc-reverse-existential-rows (car sentence))
+                 (clyc-reverse-existential-rows (cdr sentence))))))
+
 (defun clyc-default-existential-names (sentence)
   (let ((variables nil))
     (labels ((walk (x)
@@ -212,7 +236,7 @@ and permission notice:
                  (return-from clyc-assertion-sentence-before-skolemizing
                    (if (gaf-assertion? assertion)
                        (clyc-default-existential-names (copy-tree (second key)))
-                       (copy-tree (second key))))))
+                       (clyc-reverse-existential-rows (copy-tree (second key)))))))
              (symbol-value '*skolem-assert-table*))
     nil))
 
@@ -227,7 +251,87 @@ and permission notice:
             (transform formula #'variable-p
                        (lambda (var)
                          (or (nth (variable-id var) names) var)))))
-    (clyc-el-unreify-term-of-unit (nart-expand formula))))
+    (or (clyc-el-formula-without-true-sentence assertion names)
+        (clyc-el-unreify-term-of-unit (nart-expand formula)))))
+
+;;; [Clyc] NEW, 2026-12-27 (the stripped REMOVE-TRUESENTENCE-REFS). A rule
+;;; keeps a #$trueSentence literal as it was asserted, and the server reads
+;;; the rule back without it. What it showed for a condition
+;;; (#$trueSentence X), fourteen rules asked (steps test elrt2):
+;;;   X a literal or an implication: X is a condition;
+;;;   X a conjunction: each member is taken by these same rules;
+;;;   X = (#$not A): A is a conclusion;
+;;;   X = (#$or A B): (#$and (#$not A) (#$not B)) is a conclusion;
+;;;   X = (#$thereExists ?V B): (#$forAll ?V (#$not B)) is a conclusion.
+;;; A conclusion (#$trueSentence X) is X. With conditions and conclusions the
+;;; rule is an #$implies, with conclusions only an #$or of them, and with
+;;; conditions only an #$or of their negations.
+(defun clyc-true-sentence-literal? (literal)
+  (and (consp literal)
+       (eq (car literal) #$trueSentence)
+       (consp (cdr literal))
+       (null (cddr literal))
+       (consp (second literal))))
+
+(defun clyc-el-negation (sentence)
+  (if (and (consp sentence) (eq (car sentence) #$not) (consp (cdr sentence)) (null (cddr sentence)))
+      (second sentence)
+      (list #$not sentence)))
+
+(defvar *clyc-el-formula-keeps-true-sentence?* nil
+  "Bound to T where a rule is looked up by its formula: a sentence without
+the #$trueSentence does not find the rule that has it (the server; steps test
+bexfam).")
+
+(defun clyc-el-formula-without-true-sentence (assertion names)
+  "The EL formula of ASSERTION, a rule with a #$trueSentence literal, without
+the #$trueSentence; NIL for any other assertion."
+  (when (and (not *clyc-el-formula-keeps-true-sentence?*)
+             (not (gaf-assertion? assertion))
+             (let ((cnf (assertion-cnf assertion)))
+               (and (some #'clyc-true-sentence-literal? (append (neg-lits cnf) (pos-lits cnf)))
+                    (notany (lambda (literal) (and (consp literal) (eq (car literal) #$termOfUnit)))
+                            (neg-lits cnf)))))
+    (let* ((cnf (copy-tree (assertion-cnf assertion)))
+           (cnf (if names
+                    (transform cnf #'variable-p
+                               (lambda (var) (or (nth (variable-id var) names) var)))
+                    cnf))
+           (cnf (nart-expand cnf))
+           (conditions nil)
+           (conclusions nil))
+      (flet ((open-up (literal)
+               (loop while (clyc-true-sentence-literal? literal)
+                     do (setf literal (second literal)))
+               literal))
+        (labels ((condition (inner)
+                   (cond ((atom inner) (push inner conditions))
+                         ((eq (car inner) #$and)
+                          (mapc #'condition (cdr inner)))
+                         ((and (eq (car inner) #$not) (consp (cdr inner)) (null (cddr inner)))
+                          (push (second inner) conclusions))
+                         ((eq (car inner) #$or)
+                          (push (cons #$and (mapcar #'clyc-el-negation (cdr inner))) conclusions))
+                         ((and (eq (car inner) #$thereExists) (proper-list-p inner) (= (length inner) 3))
+                          (push (list #$forAll (second inner) (clyc-el-negation (third inner)))
+                                conclusions))
+                         (t (push inner conditions)))))
+          (dolist (literal (neg-lits cnf))
+            (if (clyc-true-sentence-literal? literal)
+                (condition (open-up literal))
+                (push literal conditions))))
+        (dolist (literal (pos-lits cnf))
+          (push (open-up literal) conclusions)))
+      (setf conditions (nreverse conditions)
+            conclusions (nreverse conclusions))
+      (flet ((several (operator sentences)
+               (if (rest sentences) (cons operator sentences) (first sentences))))
+        (cond ((and conditions conclusions)
+               (list #$implies (several #$and conditions) (several #$or conclusions)))
+              (conditions
+               (several #$or (mapcar #'clyc-el-negation conditions)))
+              (t
+               (several #$or conclusions)))))))
 ;; (defun assertion-elmt (assertion) ...) -- no body, commented declareFunction
 ;; (defun assertion-el-ist-formula (assertion) ...) -- no body, commented declareFunction
 ;; (defun interesting-uncanonicalizations? (assertion) ...) -- no body, commented declareFunction

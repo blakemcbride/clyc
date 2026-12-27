@@ -165,7 +165,16 @@ Assumes that the EL variable namespace is bound."
   (when (zerop *clyc-simplify-depth*)
     (loop while (and (consp sentence) (true-sentence? sentence)
                      (consp (sentence-arg1 sentence)))
-          do (setf sentence (sentence-arg1 sentence))))
+          do (setf sentence (sentence-arg1 sentence)))
+    ;; [Clyc] 2026-12-27: and so is its negation: the server stores
+    ;; (#$not (#$trueSentence (S A))) as (#$not (S A)) (steps test elrt2).
+    (loop while (and (consp sentence)
+                     (el-negation-p sentence)
+                     (consp (sentence-arg1 sentence))
+                     (true-sentence? (sentence-arg1 sentence))
+                     (consp (sentence-arg1 (sentence-arg1 sentence))))
+          do (setf sentence (list (first sentence)
+                                  (sentence-arg1 (sentence-arg1 sentence))))))
   (setf sentence (let ((*clyc-simplify-depth* (1+ *clyc-simplify-depth*)))
                    (simplify-cycl-sentence-int sentence var?)))
   (when (simplify-transitive-redundancies?)
@@ -293,7 +302,15 @@ Assumes that the EL variable namespace is bound."
      ;; be found or asserted while it was opened everywhere).
      (if (zerop *clyc-simplify-depth*)
          (simplify-cycl-sentence-int (sentence-arg1 literal) var-func)
-         literal))
+         ;; [Clyc] 2026-12-27: one #$trueSentence around another is one
+         ;; (the server stores (#$trueSentence (#$trueSentence (S ?X))) in
+         ;; a rule as (#$trueSentence (S ?X)); steps test elrt2).
+         (progn
+           (loop while (and (consp (sentence-arg1 literal))
+                            (true-sentence? (sentence-arg1 literal))
+                            (consp (sentence-arg1 (sentence-arg1 literal))))
+                 do (setf literal (sentence-arg1 literal)))
+           literal)))
     (*recanonicalizing?*
      literal)
     (t

@@ -144,7 +144,14 @@ Does not simplify nested negations, disjunctions, or conjunctions."
        (setf result (missing-larkc 30307))) ;; likely handles negated variable case
       ((true-negated-formula? sentence-4)
        (if (within-disjunction?)
-           (setf result (missing-larkc 30308)) ;; likely handles negated formula within disjunction
+           ;; [Clyc] was (missing-larkc 30308). RECONSTRUCTED from what the
+           ;; server stores: (#$implies (S ?X) (#$trueSentence (#$not (U ?X))))
+           ;; has the two conditions (S ?X) and (#$trueSentence (U ?X)) and
+           ;; no conclusion, so the negation comes out of the #$trueSentence
+           ;; (probe 2026-12-27, steps test elrt2).
+           (setf result (make-negation
+                         (make-unary-formula (formula-operator sentence-4)
+                                             (formula-arg1 (formula-arg1 sentence-4)))))
            (let ((*encapsulate-var-formula?* nil)
                  (*encapsulate-intensional-formula?* nil))
              (setf result (make-unary-formula (formula-operator sentence-4)
@@ -235,7 +242,11 @@ Any sentence not meeting any of the above criteria is negated by simply wrapping
     ((true-negated-var? sentence)
      (missing-larkc 30309)) ;; likely handles negated variable
     ((true-negated-formula? sentence)
-     (missing-larkc 30321)) ;; likely handles negated formula
+     ;; [Clyc] was (missing-larkc 30321). RECONSTRUCTED: the server stores
+     ;; (#$implies (#$trueSentence (#$not (S ?X))) (V ?X)) with the condition
+     ;; (#$trueSentence (#$not (S ?X))) as it is, so the negation is a plain
+     ;; #$not around it (probe 2026-12-27, steps test elrt2).
+     (make-negation sentence))
     ((el-implication-p sentence)
      (make-conjunction (list (formula-arg1 sentence)          ; [Clyc] was stripped (4215)
                              (negate-formula (formula-arg2 sentence)))))

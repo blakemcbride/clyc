@@ -152,7 +152,10 @@ and permission notice:
                        (not (gaf-assertion? assertion))
                        (equal (assertion-mt assertion) mt)
                        (not (member assertion found))
-                       (equal (robust-comparison-form (ignore-errors (assertion-el-formula assertion)))
+                       (equal (robust-comparison-form
+                               (ignore-errors
+                                (progv '(*clyc-el-formula-keeps-true-sentence?*) '(t)
+                                  (assertion-el-formula assertion))))
                               sought))
               (push assertion found)))
           (when found (return))))
