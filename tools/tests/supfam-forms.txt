@@ -34,3 +34,7 @@
 (new-cyc-query (quote (#$siblingDisjointExceptions #$DietSoftDrink #$CocaCola)) #$EverythingPSC (quote (:return :bindings-and-supports)))
 (new-cyc-query (quote (#$definingTimeUnit #$CalendarMillennium ?X)) #$EverythingPSC (quote (:return :bindings-and-supports)))
 (new-cyc-query (quote (#$fanOutArg #$commonResidue ?X)) #$EverythingPSC (quote (:return :bindings-and-supports)))
+(new-cyc-query (quote (#$relationAll ?X #$CycLAssertion)) #$EverythingPSC (quote (:return :bindings-and-supports)))
+(new-cyc-query (quote (#$relationAll #$admittedSentence #$CycLAssertion)) #$EverythingPSC (quote (:return :bindings-and-supports)))
+(new-cyc-query (quote (#$relationAll #$admittedSentence ?X)) #$EverythingPSC (quote (:return :bindings-and-supports)))
+(new-cyc-query (quote (#$genlPreds #$scenarioSentence ?X)) #$EverythingPSC (quote (:return :bindings-and-supports)))
