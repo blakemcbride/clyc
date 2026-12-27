@@ -322,3 +322,17 @@ The order of commutative arguments (2026-12-26): for two constants the server's 
 - Left, twenty lines: a question that is a `#$forAll`. The server makes it one literal `(#$trueSentence (#$forAll ?X ...))` with no free variable; Clyc drops the quantifier and asks the body with `?X` free, which its own handling of such questions then answers (`answers-test.sh forall`, 23 of 28). The same difference as for a universal in the condition of a rule (`czerfam`), recorded and not copied.
 - Left, two lines: `(#$termOfUnit (#$TerritoryFn ?Y) ?Z)` and `(#$termOfUnit ?X (#$JuvenileFn (#$JuvenileFn ?Y)))`, where the server adds a `#$termOfUnit` literal for the function term inside the `#$termOfUnit` sentence itself.
 
+
+## The older interface on both systems (`fiscen`, 2026-12-27)
+
+`steps-test.sh fiscen` (12 of 12; 6 at the first run; `gen/mkfiscen.py`): `fi-create-int`, `fi-assert-int`, `fi-unassert-int`, `fi-reassert-int`, `fi-rename-int`, `fi-kill-int`, the `-now` functions of the KE layer and the template questions, on new terms with a forward and a backward rule.
+
+- At the server's prompt every plain `fi-` function (`fi-create`, `fi-find`, `fi-assert`, `fi-ask`, `fi-lookup`, `fi-justify`, `fi-complete`, `fi-get-error`) answers `:QUEUED` and leaves the work to its agenda; `fi-ask-status` signals an error. There is no reference for them. Clyc carries them out at once. The server has `-int` forms of create, kill, rename, assert, unassert, reassert and rename-variables only.
+- The server's `cyc-query` ignores its properties: a rule depth, `:max-number 1` and `:return` change nothing, and it returns two values. Clyc's uses them. Recorded, not copied.
+- Done: an assert into a term that is not a microtheory is refused (`fi-assert-int`, and so `cyc-assert` and `ke-assert-now`; the server answers NIL for a plain constant and for `#$Collection`; `*clyc-assert-mt-must-be-a-microtheory?*`). An unassert there is not refused, on either system. A number for the microtheory gives NIL, not a Lisp error.
+- Done: `fi-unassert-int` answers T for a sentence that is not in the KB, one of the wrong arity and a rule never asserted (the stripped description 11160 was taken for an error; it is a warning).
+- Done: `fi-rename-int` to a name another constant has renames to the name with a dash and a number and returns the constant (two stripped calls, 31586 and 31587).
+- Done, new: `fi-reassert-int`. All four arguments are required on the server (two or three give an error). For a fact that is in the KB it sets the direction and, on its asserted argument, the strength; a fact that is only deduced gets the direction; a sentence that is not there is not made; a rule keeps its direction; the answer is T whenever the arguments are of the right kinds, NIL for a bad strength, direction, sentence or microtheory.
+- Done: `query-template` and `ask-template` give one result for each answer, so the same result twice when two answers differ only in a variable the template leaves out; `query-variable` and `ask-variable` give each value once. Clyc removed the duplicates in all four.
+- Not copied: asked for a variable the sentence does not have, the server's `ask-variable` returns a variable with a new number each time (`?X2`, `?X3`).
+- `ke-assert-wff-now` stores an ill-typed fact without a check on both systems (`(p a 7)` with `p` typed).

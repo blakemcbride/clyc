@@ -981,14 +981,17 @@ limit."
 
 (defun query-template (template sentence &optional mt query-properties)
   "[Cyc] Ask SENTENCE in MT. Return results of substituting bindings into TEMPLATE."
-  (remove-duplicates
-   (mapcar (lambda (answer) (sublis answer template))
-           (new-cyc-query sentence mt query-properties))
-   :test #'equal))
+  ;; [Clyc] One result for each answer, the same one twice when two answers
+  ;; differ only in a variable the template leaves out: so the server, for
+  ;; this and for ask-template; query-variable and ask-variable give each
+  ;; value once (steps-test.sh fiscen).
+  (mapcar (lambda (answer) (sublis answer template))
+          (new-cyc-query sentence mt query-properties)))
 
 (defun query-variable (variable-token sentence &optional mt query-properties)
   "[Cyc] Ask SENTENCE in MT treating VARIABLE-TOKEN as an indicator of the one free variable for which a list of answers is desired."
-  (query-template variable-token sentence mt query-properties))
+  (remove-duplicates (query-template variable-token sentence mt query-properties)
+                     :test #'equal))
 
 (defun ask-template (template sentence &optional mt backchain number time depth)
   "[Cyc] Ask SENTENCE in MT. Return results of substituting bindings into TEMPLATE. Deprecated in favor of query-template."
@@ -996,7 +999,8 @@ limit."
 
 (defun ask-variable (variable-token sentence &optional mt backchain number time depth)
   "[Cyc] Ask SENTENCE in MT treating VARIABLE-TOKEN as an indicator of the one free variable for which a list of answers is desired."
-  (ask-template variable-token sentence mt backchain number time depth))
+  (remove-duplicates (ask-template variable-token sentence mt backchain number time depth)
+                     :test #'equal))
 
 (defun query-justified (sentence &optional mt query-properties)
   "[Cyc] Ask for bindings for free variables which will satisfy SENTENCE within MT. Returns bindings and HL supports."

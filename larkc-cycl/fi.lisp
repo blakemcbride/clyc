@@ -327,7 +327,8 @@ NIL means that the current second is to be used.")
       (when name-collisions
         ;; missing-larkc 31586 likely calls unique-name-wrt-case to generate
         ;; a new name that avoids the case-insensitive clash
-        (let ((new-name (missing-larkc 31586)))
+        ;; [Clyc] was (missing-larkc 31586)
+        (let ((new-name (clyc-unused-constant-name name)))
           (signal-fi-warning (list :name-clash "NAME clash for ~S ; renaming to ~S" name new-name))
           (setf name new-name)))))
   (let ((ans nil))
@@ -339,7 +340,9 @@ NIL means that the current second is to be used.")
                 (progn
                   ;; missing-larkc 31587 likely generates a unique name
                   ;; to avoid the clash with the existing constant
-                  (let ((new-name (missing-larkc 31587)))
+                  ;; [Clyc] was (missing-larkc 31587). The server renames
+                  ;; to NAME-n and returns the constant (fiscen).
+                  (let ((new-name (clyc-unused-constant-name name)))
                     (setf ans (rename-constant constant new-name))
                     (signal-fi-warning (list :name-clash "NAME clash for ~S ; renaming to ~S" name new-name))))
                 (progn
@@ -358,6 +361,19 @@ NIL means that the current second is to be used.")
 ;; (defun gaf-sentence-assertion (sentence mt) ...) -- no body, commented declareFunction
 ;; (defun fi-assert (formula mt &optional strength direction) ...) -- no body, commented declareFunction
 
+(defparameter *clyc-assert-mt-must-be-a-microtheory?* t
+  "[Clyc] See fi-assert-int.")
+
+;; [Clyc] NEW
+(defun clyc-unused-constant-name (name)
+  "NAME with a dash and a number picked at random until no constant has it,
+in any case of the letters: what the server makes of a name that is taken."
+  (loop for range = 10 then (* range 2)
+        for candidate = (format nil "~a-~d" name (1+ (random range)))
+        unless (or (find-constant candidate)
+                   (constant-name-case-collision candidate))
+          return candidate))
+
 (defun fi-assert-int (formula mt &optional (strength :default) direction)
   (reset-fi-error-state)
   (unless (el-formula-p formula)
@@ -367,6 +383,14 @@ NIL means that the current second is to be used.")
   (setf mt (transform-tl-terms-to-hl mt))
   (setf mt (fi-convert-to-assert-hlmt mt))
   (when (fi-error-signaled?)
+    (return-from fi-assert-int nil))
+  ;; [Clyc] NEW: the server refuses an assert into a term that is not a
+  ;; microtheory (fi-assert-int, cyc-assert and ke-assert-now all answer NIL
+  ;; for a plain constant and for #$Collection; steps-test.sh fiscen).
+  (when (and *clyc-assert-mt-must-be-a-microtheory?*
+             (fort-p mt)
+             (not (ignore-errors (mt? mt))))
+    (signal-fi-error (list :arg-error "Expected a microtheory, got ~S" mt))
     (return-from fi-assert-int nil))
   (unless (el-strength-p strength)
     (signal-fi-error (list :arg-error "Expected :default or :monotonic, got ~S" strength))
@@ -531,8 +555,12 @@ commutative binary predicate; else NIL."
                      ;; no-op: deduced argument with no canon versions
                      )
                     ((null canon-versions)
-                     ;; [Clyc] The error description was stripped (11160).
-                     (signal-fi-error (list :formula-not-in-kb
+                     ;; [Clyc] The description was stripped (11160). A warning,
+                     ;; not an error: the server's fi-unassert-int answers T
+                     ;; for a sentence that is not in the KB, one of the wrong
+                     ;; arity and a rule that was never asserted
+                     ;; (steps-test.sh fiscen).
+                     (signal-fi-warning (list :formula-not-in-kb
                                             "Sentence ~%  ~S ~%in ~S is not in the KB."
                                             sentence mt)))
                     ((eq canon-versions #$True)
@@ -778,7 +806,9 @@ commutative binary predicate; else NIL."
       (get-universal-second)))
 
 (defun fi-convert-to-assert-hlmt (el-term)
-  (let ((v-hlmt (canonicalize-assert-mt el-term)))
+  ;; [Clyc] ignore-errors: a number for the microtheory signalled a Lisp error
+  ;; here; the server answers NIL (steps-test.sh fiscen).
+  (let ((v-hlmt (ignore-errors (canonicalize-assert-mt el-term))))
     (unless (hlmt-p v-hlmt)
       (signal-fi-error (list :arg-error "Expected a microtheory, got ~S" el-term))
       (return-from fi-convert-to-assert-hlmt nil))

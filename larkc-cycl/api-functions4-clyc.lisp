@@ -621,6 +621,39 @@ the KB; the assertion goes with its last argument."
   (cyc-unassert formula mt)
   (fi-assert formula mt strength direction))
 
+;; [Clyc] RECONSTRUCTED from the server's answers (steps-test.sh fiscen; the
+;; original is declared without a body). All four arguments are required
+;; there. A fact that is in the KB gets the direction, and its own asserted
+;; argument the strength; nothing is made that was not there, a rule keeps
+;; its direction, and the answer is T whenever the arguments are of the right
+;; kinds.
+(defun fi-reassert-int (formula mt strength direction)
+  "Give the assertion of FORMULA in MT the STRENGTH and DIRECTION."
+  (reset-fi-error-state)
+  (unless (el-formula-p formula)
+    (signal-fi-error (list :arg-error "Expected a cons, got ~S" formula))
+    (return-from fi-reassert-int nil))
+  (setf mt (fi-convert-to-assert-hlmt mt))
+  (when (fi-error-signaled?)
+    (return-from fi-reassert-int nil))
+  (unless (el-strength-p strength)
+    (signal-fi-error (list :arg-error "Expected :default or :monotonic, got ~S" strength))
+    (return-from fi-reassert-int nil))
+  (unless (direction-p direction)
+    (signal-fi-error (list :arg-error "Expected a direction, got ~S" direction))
+    (return-from fi-reassert-int nil))
+  (let ((assertion (ignore-errors (find-assertion-cycl formula mt))))
+    (when (and (assertion-p assertion) (valid-assertion? assertion)
+               (gaf-assertion? assertion))
+      (let ((asserted (get-asserted-argument assertion))
+            (hl-tv (tv-from-truth-strength (assertion-truth assertion) strength)))
+        (when (and asserted (not (eq hl-tv (argument-tv asserted))))
+          (tms-change-asserted-argument-tv assertion asserted hl-tv)))
+      (unless (eq direction (assertion-direction assertion))
+        (tms-change-direction assertion direction)
+        (perform-forward-inference))))
+  t)
+
 (defun fi-lookup (formula mt)
   "[Cyc] Returns two values when looking up the EL FORMULA in the microtheory MT. The first value returned is a list of HL formulas resulting from the canonicalization of the EL FORMULA. The second is T iff every one of them is in the KB."
   (let* ((canonical (canonicalize-cycl-sentence formula mt))
