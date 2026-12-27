@@ -517,7 +517,13 @@ predicate, as the original's docstring says."
              (when (and assertion
                         (or (not (equal (gaf-formula assertion) asent))
                             (not (clyc-lookup-takes-assertion? assertion))))
-               (removal-add-node (make-hl-support :tva asent) nil (list assertion))
+               ;; [Clyc] 2026-12-26: the :tva support alone, as on the
+               ;; server (forms test andsup: #$resultIsa of #$EditionFn);
+               ;; the assertion under it was listed as a second support
+               ;; It stays in forward inference, where a conclusion must
+               ;; go when that assertion goes.
+               (removal-add-node (make-hl-support :tva asent) nil
+                                 (and (within-forward-inference?) (list assertion)))
                (return))))
   nil)
 

@@ -250,3 +250,12 @@ Which proof is kept (`supd1`, 9 of 10; 7 at the first run), still 2026-12-26. Wi
 
 Scores: `rulesup` 59 of 61, `rulesup2` 119 of 120, `supd1` 9 of 10.
 
+### Supports of conjunction answers (`andsup`, 2026-12-26)
+
+`forms-test.sh andsup` (72 of 79; 70 at the first run): every eighth question of `sampand` with its supports. A conjunction goes through the harness, so each answer has one proof.
+
+- A proof through `#$relationAllExists` rests on the fact, the `:code` rule `*relation-all-exists-rule*` (in `#$BaseKB`, monotonic) and the `:isa` link of the term; it was one `:opaque` support. Done in `removal-relation-type-expand`.
+- A `:tva` proof of a closed sentence is the `:tva` support alone; Clyc listed the assertion it came from as a second support. Now only in forward inference, where the conclusion must go when that assertion goes.
+- Open, four lines: a fact asserted in two microtheories, where each system keeps a different one (`#$strictlyFunctionalInArgs`, `#$arityMin`, `#$arg1Format`, `#$broaderTerm`); the order in which an index gives its microtheories.
+- Open: `(#$and (#$relationAll ?X #$CycLAssertion) (#$genlPreds #$scenarioSentence ?X))`, five answers on the server and one in Clyc (the others by `:tva` on `#$relationAll`); `(#$and (#$quotedIsa ?X ...) (#$arg5Isa #$brushesTeeth-SET ?X))`, eight in Clyc and one on the server (Clyc binds from `#$quotedIsa` and checks `#$arg5Isa` by `:tva`; the server binds from `#$arg5Isa`); `(#$coExtensional ?X ?X)`, the server's proof through `#$equals`.
+

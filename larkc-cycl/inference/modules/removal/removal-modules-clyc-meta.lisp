@@ -947,6 +947,8 @@ deduction)."
 ;;; The server answers a literal (P a ?X) from these; (#$arityMax
 ;;; #$Kroon-Estonia ?X) is 2 because every #$UnitOfMeasure has that.
 
+;; *RELATION-ALL-EXISTS-RULE* is the ported one
+;; (removal-modules-relation-all-exists.lisp), the same sentence the server names.
 (defun relation-type-gafs (pred meta-pred)
   (ignore-errors (gather-gaf-arg-index pred 1 meta-pred)))
 
@@ -1026,7 +1028,17 @@ deduction)."
         (dolist (assertion (relation-type-gafs pred #$relationAllExists))
           (destructuring-bind (col-1 col-2) (cddr (gaf-formula assertion))
             (when (instance? arg1 col-1)
-              (push (list arg1 (list #$RelationAllExistsFn arg1 pred col-1 col-2)) tuples)))))
+              (let* ((value (list #$RelationAllExistsFn arg1 pred col-1 col-2))
+                     (v-bindings (and (fort-p arg1) (fort-p col-1)
+                                      (term-unify (list arg1 arg2) (list arg1 value) t t))))
+                ;; [Clyc] 2026-12-26: supported as on the server (forms
+                ;; test andsup): the fact, the :code rule and the :isa link
+                (if v-bindings
+                    (removal-add-node
+                     assertion v-bindings
+                     (list (make-hl-support :code *relation-all-exists-rule* #$BaseKB :true-mon)
+                           (make-hl-support :isa (list #$isa arg1 col-1))))
+                    (push (list arg1 value) tuples)))))))
       (when (and bound-2? (not bound-1?))
         (dolist (assertion (relation-type-gafs pred #$relationExistsAll))
           (destructuring-bind (col-1 col-2) (cddr (gaf-formula assertion))
