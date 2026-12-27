@@ -222,3 +222,15 @@ Second round of `supfam` (28 of 28; ten more questions), same day:
 
 Scores after it: `sampsup` 174 of 179, `sampsup2` 174 of 178, `sampsup3` 160 of 164. Left: the same proof given twice by the server for three `#$prettyString` facts, `(#$coExtensional #$List #$List)` (proofs through `#$equals` and a NART), and the lines recorded before as true and fuller.
 
+### Supports with rules allowed (`rulesup`, 2026-12-26)
+
+`forms-test.sh rulesup` (56 of 61; 55 at the first run) asks every third question of the `rules1` set with `(:max-transformation-depth 1 :max-time 30 :return :bindings-and-supports)`. Where a rule gives the answer both systems name the same rule and the same facts under it in all but two lines.
+
+- With rules allowed the server gives one proof for each answer: no answer of the 61 has two. Without rules it gives every proof (`(#$siblingDisjointExceptions #$CocaCola ?X)`: four proofs at depth 0, two at depth 1 or 2, four again with `:result-uniqueness :proof`). Clyc does the same in the plain cases (`find-proof` takes a new proof with the bindings of an old one for the old one).
+- Open, which proof is kept. For a symmetric predicate the server keeps the proof of the symmetric lookup (the assertion and `(:isa (#$isa P #$SymmetricBinaryPredicate))`), Clyc the plain lookup's. Both tactics cost the same (200) in Clyc, so it is the order among equals; the ported sort (`balanced-strategy-categorize-removal-tactics-wrt-removal`) was read and not changed. Lines `#$coExtensional`, `#$siblingDisjointExceptions`.
+- Open: `(#$coExtensional #$CycLExpression ?X)` has several proofs for one answer in Clyc, through the rule from `#$genls` both ways, which the server does not show.
+- Open: `(#$fanOutArg ?X 2)`: for `#$commonResidue` the server rests on the fact of the nearest `#$genlPreds` (`#$numericallyEquals`), Clyc on one further up with two `:genlpreds` links.
+- `(#$predicateConventionMt ?X #$BaseKB)`: the server leaves out `#$ist-Asserted` here and has it in the saved answers of `rules1`. Unsteady on the server; not copied.
+- `#$definingTimeUnit`: the support is the assertion (was `:opaque`). Done.
+- `supfam` has eight more questions (36 of 36): the symmetric cases without rules, where both systems agree.
+

@@ -1060,7 +1060,9 @@ stated of every instance of a collection the term belongs to"
   ;; with both arguments open the server gives nothing
   (when (or (fully-bound-p (formula-arg asent 1))
             (fully-bound-p (formula-arg asent 2)))
-    (mapcar (lambda (assertion) (rest (gaf-formula assertion)))
+    ;; [Clyc] the support is the assertion, as on the server (rulesup)
+    (mapcar (lambda (assertion)
+              (clyc-assertion-proof (rest (gaf-formula assertion)) assertion))
             (gather-predicate-extent-index (atomic-sentence-predicate asent)))))
 
 ;; The server also denies a closed one that is not among them (the other
