@@ -35,9 +35,22 @@
     (dolist (value values)
       (let ((v-bindings (term-unify arg value t t)))
         (when v-bindings
-          (removal-add-node (make-hl-support support-module (subst-bindings v-bindings asent))
+          (removal-add-node (make-hl-support support-module
+                                             (clyc-support-sentence-in-order
+                                              support-module (subst-bindings v-bindings asent)))
                             v-bindings)))))
   nil)
+
+;; [Clyc] The server writes a :negationpreds or :disjointwith support found
+;; with one argument open with its two arguments in the order of terms
+;; (forms test sampsup3: 104 of 104 supports of #$disjointWith,
+;; #$negationPreds and #$negationInverse questions), whichever was asked,
+;; and with both given too (supfam).
+(defun clyc-support-sentence-in-order (support-module sentence)
+  (if (and (member support-module '(:negationpreds :disjointwith :sibling-disjoint))
+           (consp sentence) (= (length sentence) 3))
+      (cons (first sentence) (sort-terms (list (second sentence) (third sentence)) t t))
+      sentence))
 
 (defun minimal-collections (cols)
   "The members of COLS that have no proper spec in COLS."
@@ -143,7 +156,7 @@
                                (append (pred-values genl #$negationPreds 1 2)
                                        (pred-values genl #$negationPreds 2 1))))
                        (adjoin arg1 (all-genl-predicates arg1)))
-             (removal-add-node (make-hl-support :negationpreds asent))))
+             (removal-add-node (make-hl-support :negationpreds (clyc-support-sentence-in-order :negationpreds asent)))))
           ((fort-p arg1)
            (removal-unify-and-add asent (inherited-negation-preds arg1) 2 :negationpreds))
           ((fort-p arg2)

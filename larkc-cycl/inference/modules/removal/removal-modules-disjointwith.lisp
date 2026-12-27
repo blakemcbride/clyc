@@ -46,8 +46,16 @@ and permission notice:
 
 (defun removal-disjointwith-check-expand (asent &optional sense)
   (declare (ignore sense))
-  (when (disjoint-with? (atomic-sentence-arg1 asent) (atomic-sentence-arg2 asent))
-    (removal-add-node (make-hl-support :disjointwith asent)))
+  ;; [Clyc] The server gives a :sibling-disjoint proof as well when the two
+  ;; are sibling-disjoint, and writes the sentence in the order of terms
+  ;; (supfam: #$Cat and #$Dog either way round).
+  (let ((c1 (atomic-sentence-arg1 asent))
+        (c2 (atomic-sentence-arg2 asent)))
+    (when (disjoint-with? c1 c2)
+      (let ((sentence (clyc-support-sentence-in-order :disjointwith asent)))
+        (when (ignore-errors (sdc? c1 c2))
+          (removal-add-node (make-hl-support :sibling-disjoint sentence)))
+        (removal-add-node (make-hl-support :disjointwith sentence)))))
   nil)
 
 (toplevel
@@ -55,6 +63,10 @@ and permission notice:
     (list :sense :pos
           :predicate #$disjointWith
           :required-pattern (list #$disjointWith :fort :fort)
+          ;; [Clyc] the server gives no lookup or :tva proof beside this
+          ;; one (sampsup3, a pair with an asserted fact)
+          :exclusive 'removal-always-exclusive
+          :supplants :all
           :cost-expression '*default-disjointwith-check-cost*
           :expand 'removal-disjointwith-check-expand
           :documentation "(#$disjointWith <fort> <fort>)"
@@ -106,6 +118,10 @@ and permission notice:
     (list :sense :neg
           :predicate #$disjointWith
           :required-pattern (list #$disjointWith :fort :fort)
+          ;; [Clyc] the server gives no lookup or :tva proof beside this
+          ;; one (sampsup3, a pair with an asserted fact)
+          :exclusive 'removal-always-exclusive
+          :supplants :all
           :cost-expression '*default-disjointwith-check-cost*
           :expand 'removal-not-disjointwith-check-expand
           :documentation "(#$not (#$disjointWith <fort> <fort>)), when one is a genl of the other"
@@ -183,10 +199,15 @@ and permission notice:
   (declare (ignore sense))
   (let ((arg1 (atomic-sentence-arg1 asent))
         (arg2 (atomic-sentence-arg2 asent)))
-    (cond ((fort-p arg1)
-           (removal-unify-and-add asent (all-disjoint-collections arg1) 2 :disjointwith))
-          ((fort-p arg2)
-           (removal-unify-and-add asent (all-disjoint-collections arg2) 1 :disjointwith))))
+    ;; [Clyc] a sibling-disjoint collection has a :sibling-disjoint support
+    ;; (sampsup)
+    (flet ((add (col argnum)
+             (removal-unify-and-add asent (most-general-collections (asserted-disjoint-collections col))
+                                    argnum :disjointwith)
+             (removal-unify-and-add asent (most-general-collections (sibling-disjoint-collections col))
+                                    argnum :sibling-disjoint)))
+      (cond ((fort-p arg1) (add arg1 2))
+            ((fort-p arg2) (add arg2 1)))))
   nil)
 
 (toplevel

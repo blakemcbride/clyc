@@ -199,3 +199,18 @@ Open (17 lines):
 - the facts themselves as supports: `#$assertedTermSentences` (each answer supported by its assertion), `#$assertedMoreSpecifically` (seven proofs, each the more specific fact and a `:genls` support; Clyc one `:opaque`), `#$nearestCommonGenls` (a `:code` support with the `#$unknownSentence` test and the two `:genls` supports);
 - one proof too many in Clyc: `#$assertedSentence` (an `:opaque` proof beside the assertions), a `#$disjointWith` fact with a function term (three proofs for one), `#$termStrings` (twelve for the server's one);
 - the order of commutative arguments in `:negationpreds` and `:disjointwith` supports (about ten lines), and the `#$relationAllInstance` proofs for all instances (`#$arityMin`, `#$arityMax`).
+
+### Fourth pass: hand-written questions (`supfam`, 2026-12-26)
+
+`forms-test.sh supfam` (18 of 18; 4 at the first run) asks for the supports of eighteen hand-written questions. What it and the open lines of `sampsup3` showed, all now done:
+
+- A `:disjointwith`, `:sibling-disjoint` or `:negationpreds` support is written with its two arguments in the order of terms (the order of `sort-terms`, see "The order of commutative arguments" in `kb-editing.md`), whichever way the question was put, and for `#$negationInverse` too: 104 of 104 supports in `sampsup3` fit. `clyc-support-sentence-in-order`.
+- `(#$disjointWith #$Cat #$Dog)` has two proofs on the server, `:sibling-disjoint` and `:disjointwith`, and no proof from a stored fact or `:tva`. The check module is now exclusive and adds the `:sibling-disjoint` proof when `sdc?` holds; with one argument open the sibling-disjoint collections have `:sibling-disjoint` supports.
+- `#$assertedSentence` with the predicate given: the support is the assertion, one proof for each microtheory it is asserted in. The ported module gave those already and the tuple module added a second `:opaque` proof; it now leaves that case alone. With a variable for the predicate the server gives one `:opaque` proof for each stored fact (two identical proofs for a fact asserted in two microtheories), and so does Clyc.
+- `#$assertedTermSentences`: the support is the assertion, in all three forms of the question.
+- `#$assertedMoreSpecifically` of an `#$isa` or `#$genls` sentence: one proof for each asserted fact with a more specific second argument, made of the assertion and the `:genls` link from its collection to the one asked about. It holds of a sentence that is asserted itself (`(#$isa #$PlanetMars #$Planet)` through `#$TerrestrialPlanet`), which Clyc denied. The sentence itself asserted in a proper `#$genlMt` of the question's microtheory counts too, with a `:genlmt` support (`(#$isa #$PlanetMars #$Individual)` in `#$UniversalVocabularyMt` asked from `#$EverythingPSC`). Other predicates are answered as before (not asked of the server).
+- `#$nearestCommonGenls`: a `:code` support `(#$unknownSentence (#$thereExists ?COL (#$and (#$different ?COL X) (#$genls ?COL X) (#$genls A ?COL) (#$genls B ?COL))))` and the two `:genls` links. The other `nearest...` predicates have a plain `:opaque` support on both systems.
+- A tuple module can now give its own supports: a tuple written `(clyc-proof TUPLE SUPPORTS)` (`removal-add-tuples`).
+
+Scores after it: `sampsup` 172 of 179, `sampsup2` 170 of 178, `sampsup3` 160 of 164. Left in `sampsup3`: `#$arityMin` and `#$arityMax` (Clyc adds the `#$relationAllInstance` proofs, true and fuller), `#$termStrings` (the server gives nothing), and `#$multiplicationUnits` with a repeated argument (the server gives the same proof three times).
+

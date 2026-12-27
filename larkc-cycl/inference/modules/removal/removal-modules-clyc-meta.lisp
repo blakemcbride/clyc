@@ -63,8 +63,15 @@ arguments of ASENT."
                       (list :bookkeeping #$BookkeepingMt :true-mon))))
         (seen nil))
     (dolist (tuple tuples)
-      (let ((v-bindings (term-unify args tuple t t)))
-        (when (and v-bindings (not (member v-bindings seen :test #'equal)))
+      ;; [Clyc] A tuple written (CLYC-PROOF TUPLE SUPPORTS) is one proof with
+      ;; those supports; two such with the same bindings are two proofs.
+      (let* ((proof? (and (consp tuple) (eq (first tuple) 'clyc-proof)))
+             (supports (and proof? (third tuple)))
+             (tuple (if proof? (second tuple) tuple))
+             (v-bindings (term-unify args tuple t t)))
+        (when (and v-bindings proof?)
+          (removal-add-node (first supports) v-bindings (rest supports)))
+        (when (and v-bindings (not proof?) (not (member v-bindings seen :test #'equal)))
           (push v-bindings seen)
           (let ((sentence (subst-bindings v-bindings asent)))
             (if shape
@@ -537,44 +544,58 @@ deduction)."
             (and (el-formula-p sentence) (fully-bound-p sentence)))
         ;; with a variable for the predicate, or the whole sentence given,
         ;; the server takes every stored fact, deduced ones too
-        (loop for formula in (stored-gaf-formulas-matching sentence)
-              when (member term (rest formula))
-                collect (list term formula))
+        (loop for assertion in (stored-gafs-matching sentence)
+              when (member term (rest (gaf-formula assertion)))
+                collect (clyc-assertion-proof (list term (gaf-formula assertion)) assertion))
         (if (and (not (el-formula-p sentence)) (not (fully-bound-p sentence)))
             ;; [Clyc] a variable for the whole sentence: every true stored
             ;; fact indexed on the term, as predicate too and deduced ones
             ;; too (steps-test.sh metafam)
-            (remove-duplicates
-             (loop with in-view? = (assertion-in-view-test)
-                   for assertion in (let ((*mt* #$EverythingPSC)
-                                          (*relevant-mt-function* #'relevant-mt-is-everything))
-                                      (gather-index-in-any-mt term t))
-                   when (and (gaf-assertion? assertion)
-                             (funcall in-view? assertion)
-                             (assertion-has-truth assertion :true)
-                             (or (eq term (first (gaf-formula assertion)))
-                                 (formula-mentions-term? (gaf-formula assertion) term)))
-                     collect (list term (gaf-formula assertion)))
-             :test #'equal)
-            (mapcar (lambda (assertion) (list term (gaf-formula assertion)))
+            (loop with in-view? = (assertion-in-view-test)
+                  for assertion in (let ((*mt* #$EverythingPSC)
+                                         (*relevant-mt-function* #'relevant-mt-is-everything))
+                                     (gather-index-in-any-mt term t))
+                  when (and (gaf-assertion? assertion)
+                            (funcall in-view? assertion)
+                            (assertion-has-truth assertion :true)
+                            (or (eq term (first (gaf-formula assertion)))
+                                (formula-mentions-term? (gaf-formula assertion) term)))
+                    collect (clyc-assertion-proof (list term (gaf-formula assertion)) assertion))
+            (mapcar (lambda (assertion)
+                      (clyc-assertion-proof (list term (gaf-formula assertion)) assertion))
                     (asserted-gafs-on-term term))))))
 
 (define-tuple-removal-module :removal-asserted-sentence #$assertedSentence (:anything)
   "(#$assertedSentence <atomic sentence>): asserted in some microtheory"
   "(#$assertedSentence (#$isa #$PlanetMars ?X))"
   (asent)
-  (let ((sentence (formula-arg asent 1)))
+  (let ((sentence (formula-arg asent 1))
+        (rewritten? nil))
     ;; The canonicalizer reifies the second argument of a closed #$termOfUnit
     ;; sentence too; the stored fact has the formula there.
     (when (and (consp sentence) (eq (first sentence) #$termOfUnit)
                (nart-p (third sentence)))
+      (setf rewritten? t)
       (setf sentence (list (first sentence) (second sentence)
                            (nart-hl-formula (third sentence)))))
     (cond ((open-predicate-sentence? sentence)
-           ;; as for #$assertedTermSentences above
-           (mapcar #'list (stored-gaf-formulas-matching sentence)))
+           ;; as for #$assertedTermSentences above. [Clyc] One :opaque proof
+           ;; for each stored fact, as on the server (supfam).
+           (mapcar (lambda (assertion)
+                     (let ((formula (gaf-formula assertion)))
+                       (list 'clyc-proof (list formula)
+                             (list (make-hl-support :opaque (list #$assertedSentence formula))))))
+                   (stored-gafs-matching sentence)))
+          ;; [Clyc] :removal-asserted-sentence-lookup-pos answers a sentence
+          ;; with a predicate in the predicate place, and a second proof
+          ;; from here would be the same one again (sampsup3)
+          ((and (el-formula-p sentence) (not rewritten?)
+                (inference-predicate-p (formula-arg0 sentence)))
+           nil)
           ((el-formula-p sentence)
-           (mapcar (lambda (assertion) (list (gaf-formula assertion)))
+           ;; [Clyc] the support is the assertion (sampsup3)
+           (mapcar (lambda (assertion)
+                     (clyc-assertion-proof (list (gaf-formula assertion)) assertion))
                    (asserted-gafs-matching sentence))))))
 
 ;;; Sentences as arguments
@@ -638,10 +659,40 @@ deduction)."
   "(#$assertedMoreSpecifically (#$isa #$PlanetMars #$Thing))"
   (asent)
   (let ((sentence (formula-arg asent 1)))
-    (when (and (el-formula-p sentence)
-               (null (asserted-gafs-matching sentence))
-               (removal-sentence-true? sentence))
-      (list (list sentence)))))
+    (when (el-formula-p sentence)
+      (if (and (member (formula-arg0 sentence) (list #$isa #$genls))
+               (= (length sentence) 3))
+          (clyc-asserted-more-specifically-proofs sentence)
+          (when (and (null (asserted-gafs-matching sentence))
+                     (removal-sentence-true? sentence))
+            (list (list sentence)))))))
+
+;; [Clyc] For #$isa and #$genls the server gives one proof for each asserted
+;; fact with a more specific second argument: the assertion and the #$genls
+;; link from its collection to the one asked about. The sentence itself,
+;; asserted in a proper #$genlMt of the microtheory of the question, counts
+;; too, with that #$genlMt link (forms test supfam).
+(defun clyc-asserted-more-specifically-proofs (sentence)
+  (destructuring-bind (pred term general) sentence
+    (let ((query-mt *mt*)
+          (proofs nil))
+      (when (and (fort-p term) (fort-p general))
+        (dolist (assertion (asserted-gafs-matching (list pred term (get-variable 0))))
+          (let ((specific (gaf-arg assertion 2))
+                (mt (assertion-mt assertion)))
+            (cond ((equal specific general)
+                   (when (and (fort-p mt) (fort-p query-mt) (not (eq mt query-mt))
+                              (ignore-errors (genl-mt? query-mt mt)))
+                     (push (list 'clyc-proof (list sentence)
+                                 (list assertion
+                                       (make-hl-support :genlmt (list #$genlMt query-mt mt))))
+                           proofs)))
+                  ((and (fort-p specific) (ignore-errors (genl? specific general)))
+                   (push (list 'clyc-proof (list sentence)
+                               (list assertion
+                                     (make-hl-support :genls (list #$genls specific general))))
+                         proofs))))))
+      (nreverse proofs))))
 
 ;;; Nearest terms in the taxonomy
 
@@ -682,7 +733,21 @@ deduction)."
   (asent)
   (destructuring-bind (a b &rest ignore) (formula-args asent)
     (declare (ignore ignore))
-    (mapcar (lambda (col) (list a b col))
+    ;; [Clyc] supports as on the server (sampsup3, supfam): that no
+    ;; collection lies between, and the two #$genls links
+    (mapcar (lambda (col)
+              (list 'clyc-proof (list a b col)
+                    (list (make-hl-support
+                           :code
+                           (list #$unknownSentence
+                                 (list #$thereExists '?col
+                                       (list #$and
+                                             (list #$different '?col col)
+                                             (list #$genls '?col col)
+                                             (list #$genls a '?col)
+                                             (list #$genls b '?col)))))
+                          (make-hl-support :genls (list #$genls a col))
+                          (make-hl-support :genls (list #$genls b col)))))
             (minimal-collections (intersection (adjoin a (all-genls a)) (adjoin b (all-genls b)))))))
 
 (define-tuple-removal-module :removal-nearest-different-genls #$nearestDifferentGenls
@@ -1076,7 +1141,7 @@ stated of every instance of a collection the term belongs to"
     (cond ((and (fort-p arg1) (fort-p arg2))
            (when (some (lambda (value) (genl-predicate? arg2 value))
                        (inherited-negation-inverses arg1))
-             (removal-add-node (make-hl-support :negationpreds asent))))
+             (removal-add-node (make-hl-support :negationpreds (clyc-support-sentence-in-order :negationpreds asent)))))
           ((fort-p arg1)
            (removal-unify-and-add asent (inherited-negation-inverses arg1) 2 :negationpreds))
           ((fort-p arg2)
@@ -1126,7 +1191,7 @@ stated of every instance of a collection the term belongs to"
     (cond ((and (fort-p arg1) (fort-p arg2))
            (when (some (lambda (value) (and (fort-p value) (genl-predicate? arg2 value)))
                        (inherited-negation-preds arg1))
-             (removal-add-node (make-hl-support :negationpreds asent))))
+             (removal-add-node (make-hl-support :negationpreds (clyc-support-sentence-in-order :negationpreds asent)))))
           ((fort-p arg1)
            (removal-unify-and-add asent (inherited-negation-preds arg1) 2 :negationpreds))
           ((fort-p arg2)
@@ -1474,6 +1539,16 @@ sentences a deduction rests on"
 (defun stored-gaf-formulas-matching (sentence)
   "The formulas of the stored GAFs in view that unify with the
 atomic SENTENCE, which needs a fort among its arguments or as its predicate."
+  (remove-duplicates (mapcar #'gaf-formula (stored-gafs-matching sentence))
+                     :test #'equal))
+
+(defun clyc-assertion-proof (tuple assertion)
+  "A tuple for REMOVAL-ADD-TUPLES whose one support is ASSERTION."
+  (list 'clyc-proof tuple (list assertion)))
+
+(defun stored-gafs-matching (sentence)
+  "The stored GAFs in view that unify with the atomic SENTENCE, which needs a
+fort among its arguments or as its predicate."
   (when (el-formula-p sentence)
     (let* ((in-view? (assertion-in-view-test))
            (pred (formula-arg0 sentence))
@@ -1485,13 +1560,11 @@ atomic SENTENCE, which needs a fort among its arguments or as its predicate."
                                (gather-gaf-arg-index (formula-arg sentence (1+ argnum)) (1+ argnum)
                                                      (and (fort-p pred) pred))))
                              ((fort-p pred) (ignore-errors (gather-predicate-extent-index pred))))))
-      (remove-duplicates
-       (loop for assertion in candidates
-             when (and (gaf-assertion? assertion)
-                       (funcall in-view? assertion)
-                       (term-unify sentence (gaf-formula assertion) t t))
-               collect (gaf-formula assertion))
-       :test #'equal))))
+      (loop for assertion in candidates
+            when (and (gaf-assertion? assertion)
+                      (funcall in-view? assertion)
+                      (term-unify sentence (gaf-formula assertion) t t))
+              collect assertion))))
 
 ;; Both hold of a sentence that is stored as it stands, asserted or deduced
 ;; ((#$strongestAssertedSentence (#$genls #$Dog ?X)) includes #$CanisGenus,
