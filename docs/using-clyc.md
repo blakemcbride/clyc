@@ -1064,6 +1064,8 @@ nothing. A rename is written to the journal as `(:rename "Old" "New")`.
 | `transkinds` | rules that prove a literal indirectly: a rule about a more specific collection or microtheory (`#$isa`, `#$genls`, `#$genlMt`), symmetric and asymmetric predicates, negation predicates, a genl-pred under negation, irreflexive predicates, and a rule with a variable as its predicate (used only with `:allow-unbound-predicate-transformation? t`) | all 14 |
 | `qprops` | 65 uses of query properties (`:max-step`, `:max-problem-count`, `:allowed-modules`, `:allowed-rules`, `:forget-extra-results?`, `:answer-language`, `:new-terms-allowed?` and others): the number of answers and the halt reason | 62 |
 | `skolems` | what is made and removed for a sentence with an existential: the function, its argument and result types, the counts of constants and assertions | all 16 |
+| `supfam`, `rulesup`, `rulesup2`, `supd1`, `andsup`, `negsup`, `andnsup`, `and2sup` (forms) | what each answer rests on (`(:return :bindings-and-supports)`): hand-written questions, questions with one rule step, conjunctions and negated questions sampled from the answer sets | 45 of 46, 58 of 61, 118 of 120, 9 of 10, 71 of 79, 80 of 80, 77 of 79, 62 of 69 |
+| `askczer` (forms) | `canonicalize-ask` on 398 questions taken from the answer sets | 376 |
 
 `run-all.sh` also runs the 29 paraphrase examples, 29 checks of the API macros, the guardian and `cyc-rename-variables` (`macros-clyc.lisp`), and the 28 browser checks.
 When you write forms for the server, use only functions it has (ask it with
