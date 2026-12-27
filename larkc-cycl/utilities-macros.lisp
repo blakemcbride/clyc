@@ -404,15 +404,28 @@ and permission notice:
 (defvar *within-noting-percent-progress* nil)
 (defvar *percent-progress-start-time* nil)
 
+;; [Clyc] 2026-12-26: a note of NIL means no progress is shown at all.
+;; DO-ID-INDEX and the other iteration macros wrap every loop in this form,
+;; with NIL when the caller gave no message, and it printed "NIL", " [" and
+;; " DONE (0:00) ]" each time. The planner walks a small table that way for
+;; every problem whose status changes: one scenario test (macscen) wrote 56
+;; million such lines, and three of its questions took 33 to 91 seconds that
+;; take about a second without the printing.
+(defvar *clyc-progress-shown?* t
+  "NIL inside a NOTING-PERCENT-PROGRESS whose note is NIL.")
+
 (defmacro noting-percent-progress ((note) &body body)
   ;; from utilities_macros.java, list217
-  `(let* ((*last-percent-progress-index* 0)
-          (*last-percent-progress-prediction* nil)
-          (*within-noting-percent-progress* t)
-          (*percent-progress-start-time* (get-universal-time)))
-    (noting-percent-progress-preamble ,note)
-    ,@body
-    (noting-percent-progress-postamble)))
+  (alexandria:with-gensyms (note-var)
+    `(let* ((,note-var ,note)
+            (*clyc-progress-shown?* (and ,note-var t))
+            (*last-percent-progress-index* 0)
+            (*last-percent-progress-prediction* nil)
+            (*within-noting-percent-progress* (and ,note-var t))
+            (*percent-progress-start-time* (and ,note-var (get-universal-time))))
+       (when ,note-var (noting-percent-progress-preamble ,note-var))
+       ,@body
+       (when ,note-var (noting-percent-progress-postamble)))))
 
 (macro-helpers noting-percent-progress
   (defun noting-percent-progress-preamble (string)
