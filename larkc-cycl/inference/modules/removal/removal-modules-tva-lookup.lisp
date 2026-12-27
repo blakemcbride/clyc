@@ -238,9 +238,34 @@ by anything below it."
             (cons entry (delete entry *tva-closure-walk-cache* :test #'eq))))
     (copy-list (cdr entry))))
 
+;; [Clyc] NEW. The closures are asked for again and again in one question
+;; (the cost of a tactic, then the tactic itself, for every problem with the
+;; same collection): in (#$relationExistsAll P ?C ?V) at depth 2 three quarters
+;; of 36 seconds went into walking the same hierarchies (steps-test.sh
+;; macscen). An answer is kept while no assertion is made or removed, for
+;; the same microtheory relevance.
+(defglobal *tva-closure-cache* (make-hash-table :test #'equal))
+(defglobal *tva-closure-cache-stamp* nil)
+
 (defun tva-closure (trans node direction)
   "The terms above NODE (DIRECTION :UP) or below it (:DOWN) by the transitive
 predicate TRANS, without NODE; or :TOO-MANY."
+  (let ((stamp (cons (assertion-count) (id-index-next-id *assertion-from-id*)))
+        (key (list trans node direction *tva-closure-follows-inverses?* *tva-unify?*
+                   *mt* *relevant-mt-function* *relevant-mts*)))
+    (unless (and (equal stamp *tva-closure-cache-stamp*)
+                 (< (hash-table-count *tva-closure-cache*) 2000))
+      (clrhash *tva-closure-cache*)
+      (setf *tva-closure-cache-stamp* stamp))
+    (multiple-value-bind (cached found?) (gethash key *tva-closure-cache*)
+      (if found?
+          (if (listp cached) (copy-list cached) cached)
+          (let ((result (tva-closure-uncached trans node direction)))
+            (setf (gethash key *tva-closure-cache*)
+                  (if (listp result) (copy-list result) result))
+            result)))))
+
+(defun tva-closure-uncached (trans node direction)
   (let ((nodes
           (cond ((not (fort-p node)) nil)
                 ;; [Clyc] Going down #$genls the server decides by the KB's
@@ -249,7 +274,7 @@ predicate TRANS, without NODE; or :TOO-MANY."
                 ;; 19,758, 13,502 specs) and not (#$arg1Isa ?X #$Action)
                 ;; (20,180, 10,957 specs). answers-test.sh tvap, tvap2.
                 ((and (eq trans #$genls) (eq direction :down))
-                 (return-from tva-closure
+                 (return-from tva-closure-uncached
                    (if (> (or (ignore-errors (spec-cardinality node)) 0) 20000)
                        :too-many
                        (remove node (all-specs node)))))
@@ -292,7 +317,12 @@ predicate TRANS, without NODE; or :TOO-MANY."
 :LOOKUP for the asserted values that give VALUE, and :ANSWER for the values an
 asserted VALUE gives. :TOO-MANY when a closure is over the limit."
   (let ((values (list value))
+        ;; a table for the duplicates: with PUSHNEW a closure of thousands
+        ;; (it may have 20,000) was compared pair by pair on every call, 80%
+        ;; of a question that asked for it often (steps-test.sh macscen)
+        (seen (make-hash-table :test #'equal))
         (*tva-closure-follows-inverses?* (not (member pred (list #$genlInverse #$genlPreds)))))
+    (setf (gethash value seen) t)
     (loop for (spec-argnum trans direction) in specs
           do (when (= spec-argnum argnum)
                (let ((closure (tva-closure trans value
@@ -302,7 +332,9 @@ asserted VALUE gives. :TOO-MANY when a closure is over the limit."
                  (when (eq closure :too-many)
                    (return-from tva-related-values :too-many))
                  (dolist (node closure)
-                   (pushnew node values :test #'equal)))))
+                   (unless (gethash node seen)
+                     (setf (gethash node seen) t)
+                     (push node values))))))
     values))
 
 ;; [Clyc] NEW. The facts of a predicate with one term at one place can be very

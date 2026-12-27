@@ -307,18 +307,12 @@ transformation tactics."
         (t (error "generalized transformation link of unexpected type: ~s" link))))
 
 (defun generalized-transformation-link-unaffected-by-exceptions? (link)
-  ;; [Clyc] 2026-12-26: a rule with any meta-assertion counts as affected
-  ;; here, as it did in effect while RULE-INDEX-COUNT counted every
-  ;; assertion of a simple index under every rule key. With the count right,
-  ;; FIND-PROOF took proofs through such rules for existing proofs of the same
-  ;; answer, and the scenario macscen, whose questions use the KB's rules on
-  ;; #$relationExistsAll and the like at depth 2, went from 220 seconds to
-  ;; more than 400 (a store of 6,700 problems and 89,000 links, the time
-  ;; in POSSIBLY-ADD-RESIDUAL-TRANSFORMATION-LINK). Why merging those proofs
-  ;; makes the search grow is not known; see notes/planner.md.
-  (let ((rule (generalized-transformation-link-rule-assertion link)))
-    (not (or (rule-has-exceptions? rule)
-             (and (assertion-p rule) (assertion-has-meta-assertions? rule))))))
+  ;; [Clyc] From 2026-12-26 to 2026-12-27 a rule with any meta-assertion
+  ;; counted as affected here, because merging the proofs through such rules
+  ;; made the scenario macscen run more than 400 seconds. That was the search
+  ;; itself running away (notes/planner.md, 2026-12-27); with it bounded the
+  ;; original test stands.
+  (not (rule-has-exceptions? (generalized-transformation-link-rule-assertion link))))
 
 (defun generalized-transformation-proof-p (object)
   (and (proof-p object)
