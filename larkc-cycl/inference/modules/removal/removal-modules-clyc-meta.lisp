@@ -1746,21 +1746,43 @@ sentences that have every one of the terms as an argument"
        (function-for-value-predicate asent)
        t))
 
-(defun removal-function-value-expand (asent &optional sense)
-  (declare (ignore sense))
+(defun removal-function-value (asent)
+  "The value of the function for the arguments of ASENT, and whether there is one."
   (let ((function (function-for-value-predicate asent))
         (inputs (butlast (formula-args asent))))
-    (when function
-      (multiple-value-bind (value valid?) (ignore-errors (cyc-evaluate (cons function inputs)))
-        (when valid?
-          (removal-add-tuples asent (list (append inputs (list value))))))))
+    (if function
+        (multiple-value-bind (value valid?) (ignore-errors (cyc-evaluate (cons function inputs)))
+          (values value valid?))
+        (values nil nil))))
+
+;; [Clyc] The server's support is :opaque in #$BaseKB, monotonic, and it
+;; gives no proof from a stored fact beside it: (#$lengthOfList
+;; #$TheEmptyList 0) is asserted and has this one proof (sampsup2, supfam).
+;; So the module is exclusive where the function has a value.
+(defun removal-function-value-expand (asent &optional sense)
+  (declare (ignore sense))
+  (multiple-value-bind (value valid?) (removal-function-value asent)
+    (when valid?
+      (let* ((tuple (append (butlast (formula-args asent)) (list value)))
+             (v-bindings (term-unify (formula-args asent) tuple t t)))
+        (when v-bindings
+          (removal-add-node (make-hl-support :opaque (subst-bindings v-bindings asent)
+                                             #$BaseKB :true-mon)
+                            v-bindings)))))
   nil)
+
+(defun removal-function-value-exclusive (asent &optional sense)
+  (declare (ignore sense))
+  (and (removal-function-value-required asent)
+       (nth-value 1 (removal-function-value asent))))
 
 (toplevel
   (inference-removal-module :removal-function-value
     (list :sense :pos
           :required-pattern '(:fort . :anything)
           :required 'removal-function-value-required
+          :exclusive 'removal-function-value-exclusive
+          :supplants :all
           :cost-expression '*clyc-core-module-cost*
           :expand 'removal-function-value-expand
           :documentation "(<predicate> <argument> ... <value>), for a predicate declared to
@@ -2106,22 +2128,53 @@ until K returns true."
 ;; #$IrreflexiveBinaryPredicate). Nothing is inherited at the second
 ;; argument, the facts are not read backwards, and with the first argument
 ;; open only the stored facts answer.
-(define-tuple-removal-module :removal-conceptually-related-inherited #$conceptuallyRelated
-  (:fort :anything)
-  "(#$conceptuallyRelated <fort> <anything>), from what is stored for a
-collection the term is an instance or a spec of"
-  "(#$conceptuallyRelated #$MonotonicallyFalse ?X)"
-  (asent)
-  (let* ((a (atomic-sentence-arg1 asent))
-         (uppers (remove a (union (ignore-errors (all-isa a))
-                                  (and (ignore-errors (collection? a))
-                                       (ignore-errors (all-genls a))))))
-         (tuples nil))
-    (dolist (upper uppers)
+(defun clyc-conceptually-related-values (a)
+  "What A is conceptually related to: stored for it, or for a collection it is
+an instance or a spec of."
+  (let ((values nil))
+    (dolist (upper (cons a (remove a (union (ignore-errors (all-isa a))
+                                            (and (ignore-errors (collection? a))
+                                                 (ignore-errors (all-genls a)))))))
       (when (fort-p upper)
         (dolist (value (ignore-errors (pred-values upper #$conceptuallyRelated 1 2)))
-          (pushnew (list a value) tuples :test #'equal))))
-    (nreverse tuples)))
+          (pushnew value values :test #'equal))))
+    (nreverse values)))
+
+;; [Clyc] 2026-12-26: every answer of the server, stored or inherited, with
+;; either argument open or none, has the one support :conceptually-related
+;; and no proof from the stored fact (sampsup, sampsup2, supfam). So this
+;; module answers the stored facts too and is exclusive.
+(defun removal-conceptually-related-expand (asent &optional sense)
+  (declare (ignore sense))
+  (let ((a (atomic-sentence-arg1 asent))
+        (b (atomic-sentence-arg2 asent)))
+    (dolist (tuple (cond ((fort-p a)
+                          (mapcar (lambda (value) (list a value))
+                                  (clyc-conceptually-related-values a)))
+                         ((fort-p b)
+                          (mapcar (lambda (value) (list value b))
+                                  (ignore-errors (pred-values b #$conceptuallyRelated 2 1))))))
+      (let ((v-bindings (term-unify (formula-args asent) tuple t t)))
+        (when v-bindings
+          (removal-add-node (make-hl-support :conceptually-related
+                                             (subst-bindings v-bindings asent))
+                            v-bindings)))))
+  nil)
+
+(toplevel
+  (inference-removal-module :removal-conceptually-related-inherited
+    (list :sense :pos :predicate #$conceptuallyRelated
+          :required-pattern (list :or
+                                  (list #$conceptuallyRelated :fort :anything)
+                                  (list #$conceptuallyRelated :not-fully-bound :fort))
+          :exclusive 'removal-always-exclusive
+          :supplants :all
+          :cost-expression '*clyc-core-module-cost*
+          :expand 'removal-conceptually-related-expand
+          :documentation "(#$conceptuallyRelated <fort> <anything>), from what is stored for the
+term or for a collection it is an instance or a spec of; with the first
+argument open, the stored facts"
+          :example "(#$conceptuallyRelated #$MonotonicallyFalse ?X)")))
 
 ;; A date and a kind of calendar interval. ASSUMPTION from two answers of the
 ;; server: (#$temporallySubsumes-InsType (#$YearFn 2012) #$CalendarMonth) and

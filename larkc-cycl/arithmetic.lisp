@@ -389,9 +389,11 @@ an evaluatable function."
 ;;; Lists. An EL list is (#$TheList item ...); a set is (#$TheSet item ...).
 
 (defun arithmetic-el-list-items (object)
-  (if (and (consp object) (eq (car object) #$TheList))
-      (cdr object)
-      (throw-unevaluatable)))
+  ;; [Clyc] #$TheEmptyList is a list too: the server answers
+  ;; (#$lengthOfList #$TheEmptyList ?N) with 0 by evaluation (supfam)
+  (cond ((and (consp object) (eq (car object) #$TheList)) (cdr object))
+        ((eq object #$TheEmptyList) nil)
+        (t (throw-unevaluatable))))
 
 (defun cyc-list-length (&rest args)
   (length (arithmetic-el-list-items (first args))))

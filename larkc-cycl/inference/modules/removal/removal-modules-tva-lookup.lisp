@@ -506,6 +506,12 @@ predicate, as the original's docstring says."
 
 (defun removal-tva-check-expand (asent &optional sense)
   (declare (ignore sense))
+  ;; [Clyc] The server gives no :tva proof of a sentence that is asserted as
+  ;; it stands, also when another assertion would give one (sampsup, sampsup2:
+  ;; #$covering, #$requiredActorSlots, #$singleEntryFormatInArgs). The ported
+  ;; :removal-tva-unify verifies its answers with the same function.
+  (when (possible-tva-check-solved-by-other-hl-module asent)
+    (return-from removal-tva-check-expand nil))
   (loop for (case-asent specs) in (tva-cases asent)
         do (let ((assertion (first (tva-candidate-assertions case-asent specs))))
              (when (and assertion

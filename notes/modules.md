@@ -214,3 +214,11 @@ Open (17 lines):
 
 Scores after it: `sampsup` 172 of 179, `sampsup2` 170 of 178, `sampsup3` 160 of 164. Left in `sampsup3`: `#$arityMin` and `#$arityMax` (Clyc adds the `#$relationAllInstance` proofs, true and fuller), `#$termStrings` (the server gives nothing), and `#$multiplicationUnits` with a repeated argument (the server gives the same proof three times).
 
+Second round of `supfam` (28 of 28; ten more questions), same day:
+
+- No `:tva` proof of a sentence that is asserted as it stands, also when another assertion would give one through inheritance (`#$covering`, `#$requiredActorSlots`, `#$singleEntryFormatInArgs` in the samples). `removal-tva-check-expand` now asks `possible-tva-check-solved-by-other-hl-module` first, the function the ported `:removal-tva-unify` verifies its answers with. No closed question in the saved server answers has a `:tva` proof.
+- `#$conceptuallyRelated`: every answer of the server, stored or inherited, with either argument open or none, has the one support `:conceptually-related` and no proof from the stored fact. `:removal-conceptually-related-inherited` now answers the stored facts too, with that support, and is exclusive.
+- A predicate paired with an evaluatable function (`#$lengthOfList`): the support is `:opaque` in `#$BaseKB`, monotonic, and there is no proof from a stored fact beside it. `:removal-function-value` is exclusive where the function has a value. `#$TheEmptyList` counts as a list in the list functions (`arithmetic-el-list-items`): the server answers `(#$lengthOfList #$TheEmptyList ?N)` with 0 by evaluation.
+
+Scores after it: `sampsup` 174 of 179, `sampsup2` 174 of 178, `sampsup3` 160 of 164. Left: the same proof given twice by the server for three `#$prettyString` facts, `(#$coExtensional #$List #$List)` (proofs through `#$equals` and a NART), and the lines recorded before as true and fuller.
+
