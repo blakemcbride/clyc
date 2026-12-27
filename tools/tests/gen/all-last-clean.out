@@ -1,4 +1,4 @@
-FROZEN image built at commit 2d90775
+FROZEN image built at commit a23c98f
 basic      SAME 93 of 95
 ruleq      SAME 5 of 6
 forall     SAME 23 of 28
@@ -55,9 +55,9 @@ modinc     SAME 35 of 37
 rmsp       SAME 51 of 51
 rmsp2      SAME 52 of 52
 rmsp3      SAME 24 of 24
-samp       SAME 1012 of 1015
-sampnat    SAME 469 of 471
-sampneg    SAME 797 of 800
+samp       SAME 1013 of 1015
+sampnat    SAME 471 of 471
+sampneg    SAME 798 of 800
 sampneg2   SAME 1780 of 1780
 d1neg      SAME 17 of 18
 d1neg2     SAME 8 of 8
@@ -65,11 +65,11 @@ sampnegnat SAME 804 of 806
 sampr      SAME 3386 of 3386
 sampand    SAME 615 of 628
 sampand2   SAME 529 of 548
-sampandn   SAME 927 of 951
+sampandn   SAME 931 of 951
 sampandn2  SAME 939 of 951
-sampmtb    SAME 1007 of 1015
-sampmtc    SAME 1007 of 1015
-sampnegmtb SAME 797 of 800
+sampmtb    SAME 1008 of 1015
+sampmtc    SAME 1008 of 1015
+sampnegmtb SAME 798 of 800
 conrel     SAME 26 of 26
 sampri     SAME 104 of 108
 istopen    SAME 18 of 18
@@ -92,7 +92,7 @@ inbase     SAME 485 of 486
 inbase2    SAME 644 of 651
 inbio      SAME 485 of 486
 inbase3    SAME 181 of 181
-api6       SAME 44 of 53
+api6       SAME 46 of 53
 depspec    SAME 71 of 71
 depspec2   SAME 74 of 77
 client     SAME 32 of 33
@@ -103,7 +103,24 @@ gap2       SAME 239 of 239
 sampacc    SAME 4548 of 4550
 sampacc2   SAME 4548 of 4550
 sampacc3   SAME 2179 of 2180
-sampacc4   SAME 2994 of 3000
+sampacc4   SAME 2999 of 3000
+sampas     SAME 5559 of 5580
+sampas2    SAME 5542 of 5580
+sampid     SAME 3356 of 3361
+sampczer   SAME 851 of 854
+czerfam    SAME 281 of 293
+sampsup    SAME 175 of 179
+sampsup2   SAME 174 of 178
+sampsup3   SAME 160 of 164
+supfam     SAME 46 of 46
+rulesup    SAME 58 of 61
+rulesup2   SAME 118 of 120
+supd1      SAME 9 of 10
+andsup     SAME 72 of 79
+negsup     SAME 80 of 80
+andnsup    SAME 77 of 79
+and2sup    SAME 62 of 69
+askczer    SAME 376 of 398
 assert     SAME 21 of 21
 nart       SAME 10 of 10
 hooks      SAME 6 of 6
@@ -120,7 +137,7 @@ badasserts SAME 43 of 46
 transkinds SAME 14 of 14
 fwdkinds   SAME 16 of 16
 relfam     SAME 16 of 19
-commkinds  SAME 13 of 13
+commkinds  SAME 11 of 13
 metafam    SAME 9 of 9
 negfam     SAME 10 of 10
 posfam     SAME 9 of 9
@@ -177,7 +194,7 @@ zooscen    SAME 9 of 11
 fwdscen    SAME 11 of 11
 tripscen   SAME 8 of 10
 crsscen    SAME 9 of 10
-synscen    SAME 40 of 41
+synscen    SAME 41 of 41
 seqscen    SAME 23 of 24
 edscen     SAME 18 of 18
 numscen    SAME 24 of 24
@@ -222,7 +239,7 @@ sampassert SAME 157 of 159
 sampassert2 SAME 157 of 159
 sampassert3 SAME 158 of 159
 sampcount  SAME 162 of 164
-sampcount2 SAME 161 of 164
+sampcount2 SAME 160 of 164
 sampcount3 SAME 164 of 164
 sampcount4 SAME 163 of 164
 sampcount5 SAME 162 of 164
@@ -250,6 +267,7 @@ sampkillnart SAME 100 of 100
 sampnartfact SAME 98 of 100
 sampmergep SAME 54 of 80
 qargfam    SAME 6 of 6
+bexfam     SAME 26 of 26
 paraphrase SAME 29 of 29
 cyclops    CYCLOPS OK left-behind few
 macros     SAME 29 of 29
@@ -261,15 +279,17 @@ javaunit   UNIT 32 of 32
 javaunit2  UNIT2 57 of 58
 javaexamples EXAMPLES SAME 59 of 59
 == sweep
-SWEEP preds 126 gafs 525 asked 1102 missed 29 errors 0
+SWEEP preds 126 gafs 525 asked 1102 missed 25 errors 0
 CLOSED preds 133 asked 713 not-true 1 errors 0
 == roundtrip
 ROUND preds 102 tried 221 ok 206 drift 20
 CONCLUSIONS 497 drawn-again 497
 == refind
 REFIND tried 19483 (gafs 19471 rules 12) found 19479 missed-gafs 4 missed-rules 0 errors 0
+== rulefind
+RULEFIND tried 917 found 915 missed 2 errors 0
 == rules-sweep
-RULES in-kb 917 tried 188 no-case 108 open-consequent 1 proved 69 not-proved 10 errors 0
+RULES in-kb 917 tried 185 no-case 105 open-consequent 1 proved 71 not-proved 8 errors 0
 == clone
 CLONE terms 63 facts 809 accepted 809 rejected 0 errors 0 kill-failed 0 left-behind 0
 DERIVED facts 96 also-hold-of-the-copy 86
@@ -283,9 +303,7 @@ KIND OR-NOT 1
 == api-sweep
 API terms 901 calls 48756 errors 0 kinds 0
 == forward-sweep
-FORWARD rules 63 cases 95 drawn-again 59 never-left 26 lost 10 errors 0 drift -709
-LOST ((#$implies (#$and (#$natFunction ?NAT ?FUNCTION) (#$resultGenl ?FUNCTION ?COL)) (#$genls ?NAT ?COL)) #$CoreCycLMt (#$resultGenl #$AdviceFn #$PropositionalInformationThing) #$UniversalVocabularyM
-LOST ((#$implies (#$and (#$natFunction ?NAT ?FUNCTION) (#$resultGenl ?FUNCTION ?COL)) (#$genls ?NAT ?COL)) #$CoreCycLMt (#$resultGenl #$CollectionIntersectionFn #$Thing) #$UniversalVocabularyMt (#$gen
+FORWARD rules 63 cases 95 drawn-again 61 never-left 26 lost 8 errors 0 drift -703
 LOST ((#$implies (#$argIsa ?RELN 1 ?COL) (#$arg1Isa ?RELN ?COL)) #$UniversalVocabularyMt (#$argIsa #$argAndRestIsa 1 #$Relation) #$LogicalTruthMt (#$arg1Isa #$argAndRestIsa #$Relation) #$UniversalVoca
 LOST ((#$implies (#$genlInverse ?SPEC-INVERSE #$genls) (#$afterAdding ?SPEC-INVERSE (#$SubLQuoteFn PROPAGATE-INVERSE-TO-GENLS))) #$BaseKB (#$genlPreds #$leftSideType #$leftOrRightSideType) #$Universal
 LOST ((#$implies (#$argQuotedIsa ?RELN 1 ?COL) (#$arg1QuotedIsa ?RELN ?COL)) #$UniversalVocabularyMt (#$argQuotedIsa #$thereExists 1 #$CycLVariable) #$LogicalTruthMt (#$arg1QuotedIsa #$thereExists #$C
@@ -305,17 +323,14 @@ LOST 1 by (#$isa #$Collection #$Collection)
 == api-ill-sweep
 API terms 24 calls 4029 errors 63 kinds 63
 == logic2-sweep
-LOGIC facts 261 asked 6786 wrong 18 errors 0
-KIND ELEMENT-OF 7
+LOGIC facts 261 asked 6786 wrong 14 errors 0
+KIND ELEMENT-OF 6
 KIND EQUIV-FALSE 2
 KIND XOR-BOTH 2
 KIND NOT-OR 2
 KIND IST-NOT 2
-KIND EXISTS-EXACTLY 1
-KIND UNKNOWN-OPEN 1
-KIND AND-THREE 1
 == ruleassert-sweep
-RULEASSERT preds 70 tried 2208 accepted 651 asked 651 answered 580 removed 651 errkinds 0 left-behind 4 constants 0
+RULEASSERT preds 70 tried 2208 accepted 637 asked 637 answered 572 removed 637 errkinds 0 left-behind 4 constants 0
   => 1 :EXHAUST-TOTAL (((?W #$JuvenileFn #$Poodle)))
   => 1 :EXHAUST-TOTAL (NIL)
   => 0 :EXHAUST-TOTAL NIL
@@ -330,6 +345,6 @@ JOURNAL replayed 340 failed 0
 JOURNAL replayed constants 188199 narts 48239 assertions 1890130 new 208
 JOURNAL only-in-first 0 only-in-replay 0
 ;;; world started: 188,172 constants, 48,238 NARTs, 1,890,025 assertions
-;;; journal /tmp/clyc-journal.WEgKND/j.lisp: 170 changes applied
+;;; journal /tmp/clyc-journal.SiFEdI/j.lisp: 170 changes applied
 JOURNAL from-world constants 188199 narts 48239 assertions 1890130 new 208
 JOURNAL world: only-in-first 0 only-from-world 0
