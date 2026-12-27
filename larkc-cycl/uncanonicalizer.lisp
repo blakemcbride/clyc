@@ -155,21 +155,24 @@ and permission notice:
                                        (and (consp literal) (eq (first literal) #$evaluate)
                                             (eq (second literal) var))))))
                 (when now
-                  ;; the conditions that get the term take the place of the
-                  ;; #$evaluate literal, as the server has them: (Q ?X ?N)
-                  ;; (P ?X ?M) (#$evaluate ?N (#$PlusFn ?M 2)) reads (P ?X ?M)
-                  ;; (Q ?X (#$PlusFn ?M 2)) (probe 2026-12-27; forms test
-                  ;; sampas2, three rules)
-                  (let ((with-variable (remove-if-not (lambda (literal)
-                                                        (and (not (eq literal now))
-                                                             (tree-find (second now) literal)))
-                                                      literals)))
-                    (setf changed? t
-                          literals (loop for literal in literals
-                                         append (cond ((eq literal now)
-                                                       (subst (third now) (second now) with-variable))
-                                                      ((member literal with-variable :test #'eq) nil)
-                                                      (t (list literal)))))))))))
+                  ;; The conditions that get the term come after the others,
+                  ;; and the #$evaluate literals that stay come last, as
+                  ;; the server has them: (Q ?X ?N) (P ?X ?M) (#$evaluate ?N
+                  ;; (#$PlusFn ?M 2)) reads (P ?X ?M) (Q ?X (#$PlusFn ?M 2))
+                  ;; (probes 2026-12-27, eleven rules; forms test sampas2).
+                  (let* ((others (remove now literals))
+                         (with-variable (remove-if-not (lambda (literal)
+                                                         (tree-find (second now) literal))
+                                                       others))
+                         (without-variable (remove-if (lambda (literal)
+                                                        (tree-find (second now) literal))
+                                                      others)))
+                    (flet ((evaluate? (literal)
+                             (and (consp literal) (eq (first literal) #$evaluate))))
+                      (setf changed? t
+                            literals (append (remove-if #'evaluate? without-variable)
+                                             (subst (third now) (second now) with-variable)
+                                             (remove-if-not #'evaluate? without-variable))))))))))
         (cond ((not changed?) formula)
               ((null literals) consequent)
               ((null (rest literals)) (list #$implies (first literals) consequent))
@@ -330,7 +333,9 @@ the #$trueSentence; NIL for any other assertion."
   (when (and (not *clyc-el-formula-keeps-true-sentence?*)
              (not (gaf-assertion? assertion))
              (let ((cnf (assertion-cnf assertion)))
-               (and (some #'clyc-true-sentence-literal? (append (neg-lits cnf) (pos-lits cnf)))
+               (and (some (lambda (literal)
+                            (and (consp literal) (eq (car literal) #$trueSentence)))
+                          (append (neg-lits cnf) (pos-lits cnf)))
                     (notany (lambda (literal) (and (consp literal) (eq (car literal) #$termOfUnit)))
                             (neg-lits cnf)))))
     (let* ((cnf (copy-tree (assertion-cnf assertion)))
@@ -340,7 +345,27 @@ the #$trueSentence; NIL for any other assertion."
                     cnf))
            (cnf (nart-expand cnf))
            (conditions nil)
-           (conclusions nil))
+           (conclusions nil)
+           ;; With a condition (#$trueSentence ?F), or (#$isa ?X ?COL) with
+           ;; the collection a variable, the server gives no #$implies but
+           ;; the #$or of the negated conditions and the conclusions, as
+           ;; the stored rules of #$relationAllExistsMax and
+           ;; #$interArgDifferent read (forms tests sampas, sampas2; nine
+           ;; rules asked to find which part does it).
+           (as-disjunction?
+             (flet ((var? (object)
+                      (or (variable-p object)
+                          (and (symbolp object) object (el-var? object)))))
+               (some (lambda (literal)
+                       (and (consp literal)
+                            (proper-list-p literal)
+                            (or (and (eq (car literal) #$trueSentence)
+                                     (= (length literal) 2)
+                                     (var? (second literal)))
+                                (and (eq (car literal) #$isa)
+                                     (= (length literal) 3)
+                                     (var? (third literal))))))
+                     (neg-lits cnf)))))
       (flet ((open-up (literal)
                (loop while (clyc-true-sentence-literal? literal)
                      do (setf literal (second literal)))
@@ -388,7 +413,27 @@ the #$trueSentence; NIL for any other assertion."
             conclusions (nreverse conclusions))
       (flet ((several (operator sentences)
                (if (rest sentences) (cons operator sentences) (first sentences))))
-        (cond ((and conditions conclusions)
+        ;; an #$evaluate condition goes back into the conditions that use
+        ;; its variable, as in any other rule
+        (when (and conditions conclusions)
+          (let ((implication (clyc-el-unreify-term-of-unit
+                              (list #$implies
+                                    (several #$and conditions)
+                                    (several #$or conclusions)))))
+            (when (and (consp implication) (eq (car implication) #$implies)
+                       (proper-list-p implication) (= (length implication) 3))
+              (setf conditions (if (rest conditions)
+                                   (let ((antecedent (second implication)))
+                                     (if (and (consp antecedent) (eq (car antecedent) #$and))
+                                         (cdr antecedent)
+                                         (list antecedent)))
+                                   (list (second implication)))
+                    conclusions (if (rest conclusions)
+                                    (cdr (third implication))
+                                    (list (third implication)))))))
+        (cond (as-disjunction?
+               (several #$or (append (mapcar #'clyc-el-negation conditions) conclusions)))
+              ((and conditions conclusions)
                (list #$implies (several #$and conditions) (several #$or conclusions)))
               (conditions
                (several #$or (mapcar #'clyc-el-negation conditions)))

@@ -60,7 +60,9 @@ KINDS2=['(#$not (#$thereExists ?Y (p a ?Y)))','(#$forAll ?X (#$forAll ?Y (#$impl
 # existential or a #$forAll in a conclusion (stored differently), a bound
 # variable renamed inside #$unknownSentence, an existential of an #$isa alone
 # (the server still finds it after the unassert).
-KINDS2+=['(#$implies (s ?X) (#$trueSentence (#$thereExistAtMost 3 ?K (p ?X ?K))))','(#$implies (s ?X) (#$trueSentence (#$implies (u ?X) (v ?X))))','(#$implies (#$trueSentence (#$thereExistAtMost 3 ?K (p ?X ?K))) (s ?X))',
+KINDS2+=['(#$implies (#$and (#$trueSentence ?F) (#$argN ?F 1 ?X)) (s ?X))','(#$implies (#$and (#$isa ?A ?U) (q ?U ?E)) (#$trueSentence (#$thereExistAtMost 3 ?ARG (p ?A ?ARG))))',
+ '(#$implies (#$and (#$isa ?A c1) (s ?A)) (#$trueSentence (#$thereExistAtMost 3 ?ARG (p ?A ?ARG))))','(#$implies (#$and (#$trueSentence ?F) (q ?P ?F) (#$evaluate ?P (#$FormulaArgFn 0 ?F)) (#$evaluate ?T (#$FormulaArgFn 1 ?F))) (s ?T))',
+ '(#$implies (s ?X) (#$trueSentence (#$thereExistAtMost 3 ?K (p ?X ?K))))','(#$implies (s ?X) (#$trueSentence (#$implies (u ?X) (v ?X))))','(#$implies (#$trueSentence (#$thereExistAtMost 3 ?K (p ?X ?K))) (s ?X))',
  '(#$implies (#$and (u ?X) (#$trueSentence (#$thereExistAtLeast 3 ?K (p ?X ?K)))) (s ?X))','(#$implies (#$trueSentence (#$forAll ?K (p ?X ?K))) (s ?X))','(#$implies (#$and (q ?X ?N) (p ?X ?M) (s ?X) (#$evaluate ?N (#$PlusFn ?M 2))) (r ?X ?N))',
  '(#$implies (#$and (q ?X ?N) (p ?X ?M) (#$evaluate ?N (#$PlusFn ?M 2)) (#$evaluate ?K (#$TimesFn ?M 2)) (r ?X ?K)) (s ?X))',
  '(#$implies (#$trueSentence (#$and (s ?X) (#$not (u ?X)))) (v ?X))','(#$implies (#$trueSentence (#$not (s ?X))) (v ?X))','(#$not (#$trueSentence (s a)))','(#$implies (#$trueSentence (#$trueSentence (s ?X))) (u ?X))',
