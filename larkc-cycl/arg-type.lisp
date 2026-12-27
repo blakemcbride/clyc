@@ -399,7 +399,14 @@ acceptable itself and have the type from its own function's result types."
                             (ignore-errors (isa? (car arg) #$Function-Denotational #$EverythingPSC)))
                        (and (naut-args-acceptable? arg mt)
                             (let ((types (ignore-errors (naut-all-isa arg mt))))
-                              (every (lambda (col) (member col types)) cols))))
+                              ;; [Clyc] 2026-12-27: a type that is itself a
+                              ;; function term, as the (#$SetOfTypeFn
+                              ;; #$Collection) of #$CollectionUnionFn, is in
+                              ;; no function's result types; the server takes
+                              ;; (#$CollectionUnionFn (#$TheSet C1 C2)), and
+                              ;; with sets of individuals, numbers and sets
+                              ;; too (steps test elrt2, thirteen asked).
+                              (every (lambda (col) (or (nart-p col) (member col types))) cols))))
                       (t t)))))))
 ;; (defun at-nat-ok? (naut &optional mt) ...) -- no body, active declareFunction
 ;; (defun nat-functor-ok? (naut &optional mt) ...) -- no body, active declareFunction
