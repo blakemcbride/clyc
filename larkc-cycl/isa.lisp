@@ -93,9 +93,37 @@ and permission notice:
 ;; term that is not reified is an instance of the #$resultIsa collections of
 ;; its function and of all their genls. The server's answers to
 ;; (#$isa (#$TheSet 1 2) ?X) are those.
+;; [Clyc] 2026-12-26: a fact (#$isa <function term> COL) can be stored for a
+;; term that has no NART (an #$UnreifiableFunction: (#$isa (#$GenericSynthesisFn
+;; #$ProteinStuff) #$ExampleScriptedEventTypeForDomain) in #$NaivePhysicsMt),
+;; and the server's ISA, MIN-ISA and ALL-ISA of the term include it (forms
+;; test sampacc4). Such a fact is filed under the terms inside the function
+;; term, in their "other" index.
+(defun clyc-naut-asserted-isa (naut)
+  "The collections NAUT is asserted to be an instance of, in the microtheories in view."
+  (let ((result nil))
+    (when (and (consp naut) (fort-p (car naut)))
+      (dolist (assertion (ignore-errors (gather-other-index (car naut))))
+        (when (and (gaf-assertion? assertion)
+                   (eq (gaf-arg assertion 0) #$isa)
+                   (equal (gaf-arg assertion 1) naut)
+                   (assertion-has-truth assertion :true)
+                   (fort-p (gaf-arg assertion 2))
+                   (ignore-errors (relevant-mt? (assertion-mt assertion))))
+          (pushnew (gaf-arg assertion 2) result))))
+    (nreverse result)))
+
 (defun naut-all-isa (naut &optional mt tv)
   (let ((result nil))
     (when (and (consp naut) (fort-p (car naut)))
+      (dolist (col (if mt
+                       (let* ((*mt* (update-inference-mt-relevance-mt mt))
+                              (*relevant-mt-function* (update-inference-mt-relevance-function mt))
+                              (*relevant-mts* (update-inference-mt-relevance-mt-list mt)))
+                         (clyc-naut-asserted-isa naut))
+                       (clyc-naut-asserted-isa naut)))
+        (dolist (genl (adjoin col (all-genls col mt tv)))
+          (pushnew genl result)))
       (dolist (col (pred-values (car naut) #$resultIsa 1 2))
         (when (fort-p col)
           (dolist (genl (adjoin col (all-genls col mt tv)))

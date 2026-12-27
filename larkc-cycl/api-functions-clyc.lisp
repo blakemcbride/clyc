@@ -85,7 +85,9 @@ are scanned; with 188,000 constants that takes a few hundredths of a second."
       ((consp v-term)
        (and (fort-p (car v-term))
             (with-optional-mt-relevance (mt)
-              (remove-if-not #'fort-p (pred-values (car v-term) #$resultIsa 1 2)))))
+              ;; [Clyc] and what is asserted of the term itself
+              (union (remove-if-not #'fort-p (pred-values (car v-term) #$resultIsa 1 2))
+                     (clyc-naut-asserted-isa v-term)))))
       ;; [Clyc] MT is bound as the relevance, so that #$EverythingPSC and
       ;; #$InferencePSC mean every microtheory, as on the server.
       (mt (with-optional-mt-relevance (mt) (asserted-isa v-term)))
