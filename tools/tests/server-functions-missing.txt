@@ -117,7 +117,6 @@ bff-most-general-10
 bff-most-general-20
 bff-most-general-5
 bignump
-bind-all-free-vars
 binding-verify
 blue-fetch-event
 blue-fetch-uia-blue-event
@@ -511,12 +510,9 @@ clear-wff-constraint-dependent-caches
 cmultiple-value-setq
 columnize-by-categories
 columnize-by-links
-comment-if-fort
 compact-hl-external-id-string=
 compact-hl-external-id-string?
 compact-hl-external-id-string-p
-compact-hl-internal-id-string
-compact-hl-internal-id-string-p
 compare-pickled-kb-to-current-kb
 compile-cb-browser-dependencies
 compile-regular-expression-impl
@@ -634,7 +630,6 @@ cyc-except-added
 cyc-find-constant
 cyc-format
 cyc-get-from-http-source
-cyc-hour-of-date
 cyc-html-division
 cyc-html-feature
 cyc-html-table
@@ -655,7 +650,6 @@ cycl-term-to-nl-string
 cycl-term-to-search-query
 cycl-to-utf8-string
 cyc-make-quoted-formula
-cyc-minute-of-date
 cycml-serialize-object-to-string
 cyc-nav-clear-el-formulas-cache
 cyc-navigator
@@ -670,7 +664,6 @@ cyc-remove-known-antecedent-rule
 cyc-remove-reformulation-assertion
 cyc-researchcyc-feature
 cyc-revision-string-s1p-format
-cyc-squared
 cyc-strings-of-word-sequence
 cyc-string-to-nth-code-point
 cyc-subl-kct-metric-identifier-p
@@ -774,13 +767,6 @@ expression-ntransform
 expression-sublis
 expression-subst
 externally-monitor-inference-term-working-set
-extract-date-day
-extract-date-hour
-extract-date-millisecond
-extract-date-minute
-extract-date-month-number
-extract-date-second
-extract-date-year
 failing-it-form-identifier
 fcase-feature
 feature-expression-match
@@ -796,8 +782,6 @@ fimplies
 fimplies-feature
 find-all-matches-for-regular-expression
 find-object-by-compact-hl-external-id-string
-find-object-by-compact-hl-internal-id-string
-find-object-by-hl-internal-id-string
 find-possible-scheduled-query-daemon-images
 find-previous-inference-problem-by-el-asent
 find-reformulator-rule-for-rule-assertion
@@ -894,8 +878,6 @@ hb-print-nodes
 hb-select-node
 hb-start
 herald-start
-hl-internal-id-string
-hl-internal-id-string-p
 hl-prototypical-instance-after-removing
 hl-wff?
 hostname
@@ -940,7 +922,6 @@ kb-kb-hl-support-set-dependents
 kb-loaded-string
 kb-lookup-kb-hl-support
 kb-lookup-kb-hl-supports-mentioning-term
-kb-lookup-nart
 kb-nart-hl-formula
 kb-number-string
 kbq-query-properties
@@ -1001,9 +982,6 @@ map-hlmt-index
 match-regular-expression-pattern-offsets-impl
 max-floor-mts-of-nat
 maximizing-pph-links
-maybe-find-object-by-compact-hl-external-id-string
-maybe-find-object-by-compact-hl-internal-id-string
-maybe-find-object-by-hl-internal-id-string
 maybe-use-english
 may-use-dynamic-memory-for-nl-trie
 mdw-after-adding
@@ -1012,10 +990,8 @@ menu
 mosaic-main-menu
 must-use-static-memory-for-nl-trie
 m-verify
-nat-function
 nav-malformed-link
 negation-predicate-after-adding
-negative-scalar-interval?
 new-add-iff-defn
 new-add-iff-quoted-defn
 new-add-suf-defn
@@ -1101,7 +1077,6 @@ nl-trie-semtrans-templates-of-string
 nl-trie-sentence-tokenize
 nodes-for-concept-filter-after-adding
 nodes-for-concept-filter-after-removing
-non-empty-string?
 note-el-partition-branch-assertion-delete
 note-el-partition-branch-constant-delete
 note-el-partition-tip-assertion-create
@@ -1156,7 +1131,6 @@ pos-of-string&word
 possibly-ignore-errors
 possibly-lexify-terrorist-attack
 possibly-warn-on-errors
-powerset
 pph-identify-type
 pph-inference-answer-justification-for-java
 pph-output-map-get-arg-position
@@ -1312,7 +1286,6 @@ semaphore-signal
 semaphore-wait
 semaphore-wait-with-timeout
 sem-trans-template-defn
-sentence-variables
 sentencify-string
 serialize-external-xml-tag-for-cycl-term
 server-summary
@@ -1397,7 +1370,6 @@ temporally-finished-by?
 temporally-started-by?
 temporally-subsumes?
 term-classification-tree-mt
-term-of-unit
 test-error
 test-verify
 test-verify-new
@@ -1422,7 +1394,6 @@ user-confirm
 valid-sbhl-links-p
 variable-information
 varmap-unique-el-var-wrt-vars
-var-names-in-string
 verify-in-api
 verify-not
 visit-defstruct

@@ -786,3 +786,196 @@ that stay."
                         canon)))
           (if (rest formulas) (cons #$and formulas) (first formulas)))
         canon)))
+
+;;; [Clyc] NEW, 2026-12-27: functions the OpenCyc 4.0 server has under a
+;;; readable name and Clyc lacked (tools/tests/server-functions-missing.txt).
+;;; None of them is in the LarKC source; each is written from the server's
+;;; answers on a fixed set of sample objects (forms test gap3).
+
+(defun non-empty-string? (object)
+  "Is OBJECT a string with at least one character?"
+  (and (stringp object) (plusp (length object))))
+
+;; BOOLEAN (T unless its argument is NIL) is left out: the name is a type of
+;; COMMON-LISP and may not be defined as a function there.
+
+(defun cyc-squared (number)
+  "NUMBER times itself."
+  (check-type number 'numberp)
+  (* number number))
+
+(defun clyc-date-fields-or-error (date)
+  "The fields of DATE, a date term, most significant first; an error for
+anything else."
+  (let ((fields (catch :unevaluatable
+                  (let ((*parse-indexical-dates?* nil))
+                    (parse-date date)))))
+    (unless (and (consp fields) (every #'integerp fields))
+      (error "~s is not a date" date))
+    fields))
+
+(macrolet ((define-date-extractor (name index)
+             `(defun ,name (date)
+                ,(format nil "Field ~d of DATE (the year is field 0), or NIL when DATE is not that exact." index)
+                (nth ,index (clyc-date-fields-or-error date)))))
+  (define-date-extractor extract-date-year 0)
+  (define-date-extractor extract-date-month-number 1)
+  (define-date-extractor extract-date-day 2)
+  (define-date-extractor extract-date-hour 3)
+  (define-date-extractor extract-date-minute 4)
+  (define-date-extractor extract-date-second 5))
+
+(defun extract-date-millisecond (date)
+  "The millisecond of DATE; NIL for a date to the second or coarser."
+  (clyc-date-fields-or-error date)
+  nil)
+
+(defun clyc-date-truncated-to (date count)
+  (let ((fields (clyc-date-fields-or-error date)))
+    (when (< (length fields) count)
+      (error "~s is not exact enough" date))
+    (date-term (subseq fields 0 count))))
+
+(defun cyc-hour-of-date (date)
+  "The hour DATE is in, as a date term."
+  (clyc-date-truncated-to date 4))
+
+(defun cyc-minute-of-date (date)
+  "The minute DATE is in, as a date term."
+  (clyc-date-truncated-to date 5))
+
+(defun comment-if-fort (object)
+  "The comment of OBJECT when it is a constant or a stored function term."
+  (and (fort-p object) (comment object)))
+
+(defun sentence-variables (sentence)
+  "The variables in SENTENCE, bound or free, each once."
+  (let ((variables nil))
+    (labels ((walk (object)
+               (cond ((el-var? object) (pushnew object variables))
+                     ((consp object) (walk (car object)) (walk (cdr object))))))
+      (walk sentence))
+    variables))
+
+(defun bind-all-free-vars (sentence)
+  "SENTENCE with a #$thereExists around it for each of its free variables."
+  (let ((free (cond ((el-var? sentence) (list sentence))
+                    ((consp sentence) (ignore-errors (sentence-free-variables sentence))))))
+    (when (and (rest free) (consp sentence))
+      ;; in the order the variables first appear
+      (let ((order (reverse (sentence-variables sentence))))
+        (setf free (sort (copy-list free) #'< :key (lambda (v) (or (position v order) 0))))))
+    ;; the first variable of the sentence is bound innermost, as on the server
+    (dolist (variable free sentence)
+      (setf sentence (list #$thereExists variable sentence)))))
+
+(defun nat-function (nat)
+  "The function of NAT, a function term stored or not."
+  (cond ((nart-p nat) (first (nart-hl-formula nat)))
+        ((consp nat) (first nat))))
+
+(defun kb-lookup-nart (formula)
+  "The stored function term with FORMULA, or NIL."
+  (and (consp formula) (ignore-errors (find-nart formula))))
+
+(defun term-of-unit (nart)
+  "The formula of NART, a stored function term; NIL for anything else."
+  (and (nart-p nart) (nart-hl-formula nart)))
+
+(defun powerset (list)
+  "Every sublist of LIST that keeps its order."
+  (check-type list 'listp)
+  (if (null list)
+      (list nil)
+      (let ((rest (powerset (rest list))))
+        (append rest (mapcar (lambda (subset) (cons (first list) subset)) rest)))))
+
+(defun var-names-in-string (string)
+  "The names of the variables written in STRING (?X and the like), last first."
+  (check-type string 'stringp)
+  (let ((names nil) (index 0) (length (length string)))
+    (loop while (< index length)
+          do (if (char= (char string index) #\?)
+                 (let ((end (or (position-if-not (lambda (char) (or (alphanumericp char) (find char "-_?")))
+                                                 string :start (1+ index))
+                                length)))
+                   (when (> end (1+ index))
+                     (pushnew (subseq string index end) names :test #'string=))
+                   (setf index (max end (1+ index))))
+                 (incf index)))
+    names))
+
+(defun negative-scalar-interval? (object)
+  "Is OBJECT a number below zero, or a quantity of one?"
+  (cond ((realp object) (minusp object))
+        ((and (consp object) (fort-p (first object)) (realp (second object))
+              (null (cddr object)))
+         (minusp (second object)))))
+
+;; TIME-HAS-ARRIVED? is left out: the server answers T for every number (5,
+;; -2.5, 0 and one of thirty digits), so what it compares is not known.
+
+;; The internal id strings: the CFASL encoding of an object with the ids of
+;; this image (a constant by its internal id, not its GUID), as hexadecimal
+;; digits or in the URL-safe base 64 of the compact external strings.
+(defun clyc-internal-cfasl-bytes (object)
+  (flexi-streams:with-output-to-sequence (stream)
+    (cfasl-output object stream)))
+
+(defun hl-internal-id-string (object)
+  "The CFASL encoding of OBJECT in this image's ids, as hexadecimal digits."
+  (with-output-to-string (out)
+    (map nil (lambda (byte) (format out "~:@(~2,'0x~)" byte))
+         (clyc-internal-cfasl-bytes object))))
+
+(defun compact-hl-internal-id-string (object)
+  "The CFASL encoding of OBJECT in this image's ids, as a short string."
+  (url-safe-base64 (clyc-internal-cfasl-bytes object)))
+
+(defun hl-internal-id-string-p (object)
+  "Could OBJECT be an HL-INTERNAL-ID-STRING: an even number of hexadecimal digits?"
+  (and (stringp object) (evenp (length object))
+       (every (lambda (char) (digit-char-p char 16)) object)))
+
+(defun compact-hl-internal-id-string-p (object)
+  "Could OBJECT be a COMPACT-HL-INTERNAL-ID-STRING?"
+  (and (stringp object)
+       (every (lambda (char) (or (alphanumericp char) (find char "-_"))) object)))
+
+(defun clyc-object-from-cfasl-bytes (bytes)
+  (let ((object (flexi-streams:with-input-from-sequence (stream bytes)
+                  (cfasl-input stream))))
+    (if (consp object)
+        (or (ignore-errors (find-nart object)) object)
+        object)))
+
+(defun find-object-by-hl-internal-id-string (string)
+  "The object whose HL-INTERNAL-ID-STRING is STRING."
+  (check-type string 'stringp)
+  (when (plusp (length string))
+    (let ((bytes (make-array (floor (length string) 2) :element-type '(unsigned-byte 8))))
+      (dotimes (i (length bytes))
+        (setf (aref bytes i) (parse-integer string :start (* 2 i) :end (+ 2 (* 2 i)) :radix 16)))
+      (clyc-object-from-cfasl-bytes bytes))))
+
+(defun find-object-by-compact-hl-internal-id-string (string)
+  "The object whose COMPACT-HL-INTERNAL-ID-STRING is STRING."
+  (unless (or (null string) (compact-hl-internal-id-string-p string))
+    (error "~s is not a compact HL internal id string" string))
+  (when (plusp (length string))
+    ;; a string of the right characters that is no encoding gives NIL on the
+    ;; server, not an error
+    (ignore-errors (clyc-object-from-cfasl-bytes (url-safe-base64-bytes string)))))
+
+(defun maybe-find-object-by-hl-internal-id-string (string)
+  "As FIND-OBJECT-BY-HL-INTERNAL-ID-STRING, with NIL where that signals an error."
+  (and (hl-internal-id-string-p string)
+       (ignore-errors (find-object-by-hl-internal-id-string string))))
+
+(defun maybe-find-object-by-compact-hl-internal-id-string (string)
+  "As FIND-OBJECT-BY-COMPACT-HL-INTERNAL-ID-STRING, with NIL where that signals an error."
+  (ignore-errors (find-object-by-compact-hl-internal-id-string string)))
+
+(defun maybe-find-object-by-compact-hl-external-id-string (string)
+  "As FIND-OBJECT-BY-COMPACT-HL-EXTERNAL-ID-STRING, with NIL where that signals an error."
+  (ignore-errors (find-object-by-compact-hl-external-id-string string)))
