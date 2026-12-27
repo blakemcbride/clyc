@@ -1060,16 +1060,24 @@ anything else."
 
 ;;; Small utilities from the same list.
 
+;; From the server's answers: 46341 times 46341 gives 4633 and 100000 times
+;; 100000 gives 779264, the product modulo 2^24; a factor of 10^9 is an error
+;; (and BIGNUMP is true of 2^29 - 1). ASSUMPTION: a fixnum there is an integer
+;; below 2^24 in size.
 (defun fixnum* (number-1 number-2)
-  "The product of two small integers."
-  (unless (and (typep number-1 'fixnum) (typep number-2 'fixnum))
-    (error "FIXNUM* takes two fixnums, not ~s and ~s" number-1 number-2))
-  (let ((product (* number-1 number-2)))
-    ;; ASSUMPTION: the server signals an error for 10^9 times 10^9; the
-    ;; limit is taken to be that of a 32-bit integer.
-    (unless (typep product '(signed-byte 32))
-      (error "The product of ~s and ~s is not a fixnum" number-1 number-2))
-    product))
+  "The product of two small integers, cut to 24 bits."
+  (flet ((small? (n) (and (integerp n) (< (abs n) (expt 2 24)))))
+    (unless (and (small? number-1) (small? number-2))
+      (error "FIXNUM* takes two fixnums, not ~s and ~s" number-1 number-2))
+    (rem (* number-1 number-2) (expt 2 24))))
+
+(defun el-zero-arity-formula-p (object)
+  "Is OBJECT a formula with an operator and no argument?"
+  (and (consp object) (null (cdr object))))
+
+(defun atomic-sentence-arg4 (sentence)
+  "The fourth argument of SENTENCE, or NIL."
+  (and (consp sentence) (ignore-errors (nth 4 sentence))))
 
 (defun intersect? (list-1 list-2)
   "Do the two lists have an element in common?"

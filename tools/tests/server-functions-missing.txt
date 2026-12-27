@@ -91,7 +91,6 @@ assert-return-uncanon
 assert-type
 assert-type-if-present
 atomic-feature-match
-atomic-sentence-arg4
 augment-complete-graph-for-script-instance
 augment-file-set
 authenticate-the-cyclist
@@ -746,7 +745,6 @@ duplicate-nart-tuples
 easily-understood-by-humans
 el-contraction
 el-version
-el-zero-arity-formula-p
 enforce-must
 ensure-private-stream
 ensure-task-processors-killed
