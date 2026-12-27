@@ -979,3 +979,128 @@ anything else."
 (defun maybe-find-object-by-compact-hl-external-id-string (string)
   "As FIND-OBJECT-BY-COMPACT-HL-EXTERNAL-ID-STRING, with NIL where that signals an error."
   (ignore-errors (find-object-by-compact-hl-external-id-string string)))
+
+;;; The relations between two stretches of time, as functions. Written from
+;;; the server's answers for 13 date terms and intervals against each other
+;;; and 20 other pairs (forms test gap4). A date, an interval made of dates or
+;;; #$Always-TimeInterval has bounds; a number is a moment; of anything else
+;;; only this is known, that a thing is at the same time as itself. The
+;;; server also follows the time relations asserted between terms of the KB;
+;;; that is not done here.
+
+(defun clyc-temporal-bounds (object)
+  "The first and the last second of OBJECT, or NIL."
+  ;; an integer is a moment; a float is not (5 against 5.5 gives NIL for
+  ;; every relation on the server)
+  (cond ((integerp object) (values object object))
+        ((realp object) nil)
+        (t (multiple-value-bind (start end)
+               (ignore-errors (time-interval-bounds object))
+             (when (and (realp start) (realp end))
+               (values start (1- end)))))))
+
+(defmacro define-temporal-relation (name reflexive? (s1 e1 s2 e2) documentation test)
+  `(defun ,name (earlier-arg later-arg)
+     ,documentation
+     (multiple-value-bind (,s1 ,e1) (clyc-temporal-bounds earlier-arg)
+       (multiple-value-bind (,s2 ,e2) (clyc-temporal-bounds later-arg)
+         (declare (ignorable ,s1 ,e1 ,s2 ,e2))
+         (if (and ,s1 ,s2)
+             (if ,test t nil)
+             ,(if reflexive?
+                  '(and (equal earlier-arg later-arg) t)
+                  nil))))))
+
+(define-temporal-relation starts-after-ending-of? nil (s1 e1 s2 e2)
+  "Does the first begin after the second is over?" (> s1 e2))
+(define-temporal-relation starts-after-starting-of? nil (s1 e1 s2 e2)
+  "Does the first begin after the second begins?" (> s1 s2))
+(define-temporal-relation ends-after-ending-of? nil (s1 e1 s2 e2)
+  "Does the first end after the second ends?" (> e1 e2))
+(define-temporal-relation ends-after-starting-of? nil (s1 e1 s2 e2)
+  "Is the first not over before the second begins?" (>= e1 s2))
+(define-temporal-relation not-starts-after-ending-of? t (s1 e1 s2 e2)
+  "Does the first begin no later than the second ends?" (<= s1 e2))
+(define-temporal-relation not-starts-after-starting-of? t (s1 e1 s2 e2)
+  "Does the first begin no later than the second begins?" (<= s1 s2))
+(define-temporal-relation not-ends-after-ending-of? t (s1 e1 s2 e2)
+  "Does the first end no later than the second ends?" (<= e1 e2))
+(define-temporal-relation not-ends-after-starting-of? nil (s1 e1 s2 e2)
+  "Is the first over before the second begins?" (< e1 s2))
+(define-temporal-relation contiguous-after? nil (s1 e1 s2 e2)
+  "Does the first begin at the moment the second is over?" (= s1 (1+ e2)))
+(define-temporal-relation cotemporal? t (s1 e1 s2 e2)
+  "Do the two begin and end together?" (and (= s1 s2) (= e1 e2)))
+(define-temporal-relation temporal-bounds-identical? t (s1 e1 s2 e2)
+  "Do the two begin and end together?" (and (= s1 s2) (= e1 e2)))
+(define-temporal-relation temporally-cooriginating? t (s1 e1 s2 e2)
+  "Do the two begin together?" (= s1 s2))
+(define-temporal-relation temporally-coterminal? t (s1 e1 s2 e2)
+  "Do the two end together?" (= e1 e2))
+(define-temporal-relation starts-during? nil (s1 e1 s2 e2)
+  "Does the first begin after the second begins and before it is over?"
+  (and (< s2 s1) (<= s1 e2)))
+(define-temporal-relation ends-during? nil (s1 e1 s2 e2)
+  "Does the first end after the second begins and before it ends?"
+  (and (< s2 e1) (< e1 e2)))
+(define-temporal-relation overlaps-start? nil (s1 e1 s2 e2)
+  "Does the first begin before the second and end inside it?"
+  (and (< s1 s2) (<= s2 e1) (< e1 e2)))
+(define-temporal-relation temporal-bounds-contain? nil (s1 e1 s2 e2)
+  "Does the first begin before the second and end after it?"
+  (and (< s1 s2) (< e2 e1)))
+(define-temporal-relation temporal-bounds-intersect? t (s1 e1 s2 e2)
+  "Do the two have a moment in common?" (and (<= s1 e2) (<= s2 e1)))
+(define-temporal-relation temporally-subsumes? t (s1 e1 s2 e2)
+  "Is the second inside the first, or the same?" (and (<= s1 s2) (<= e2 e1)))
+(define-temporal-relation temporally-started-by? nil (s1 e1 s2 e2)
+  "Is the second the first part of the first, and shorter?" (and (= s1 s2) (< e2 e1)))
+(define-temporal-relation temporally-finished-by? nil (s1 e1 s2 e2)
+  "Is the second the last part of the first, and shorter?" (and (= e1 e2) (< s1 s2)))
+
+;;; Small utilities from the same list.
+
+(defun fixnum* (number-1 number-2)
+  "The product of two small integers."
+  (unless (and (typep number-1 'fixnum) (typep number-2 'fixnum))
+    (error "FIXNUM* takes two fixnums, not ~s and ~s" number-1 number-2))
+  (let ((product (* number-1 number-2)))
+    ;; ASSUMPTION: the server signals an error for 10^9 times 10^9; the
+    ;; limit is taken to be that of a 32-bit integer.
+    (unless (typep product '(signed-byte 32))
+      (error "The product of ~s and ~s is not a fixnum" number-1 number-2))
+    product))
+
+(defun intersect? (list-1 list-2)
+  "Do the two lists have an element in common?"
+  (unless (and (listp list-1) (listp list-2))
+    (error "INTERSECT? takes two lists, not ~s and ~s" list-1 list-2))
+  (and (some (lambda (element) (member element list-2)) list-1) t))
+
+(defun supersetp (list-1 list-2)
+  "Is every element of LIST-2 in LIST-1?"
+  (unless (and (listp list-1) (listp list-2))
+    (error "SUPERSETP takes two lists, not ~s and ~s" list-1 list-2))
+  (and (subsetp list-2 list-1) t))
+
+(defun sets-equal-equal? (list-1 list-2)
+  "Have the two lists the same elements, compared with EQUAL?"
+  (unless (and (listp list-1) (listp list-2))
+    (error "SETS-EQUAL-EQUAL? takes two lists, not ~s and ~s" list-1 list-2))
+  (and (subsetp list-1 list-2 :test #'equal)
+       (subsetp list-2 list-1 :test #'equal)
+       t))
+
+(defun cyc-string-to-nth-code-point (string n)
+  "The code of character N of STRING, counted from 0."
+  (unless (and (stringp string) (integerp n))
+    (error "~s and ~s are not a string and an index" string n))
+  (char-code (char string n)))
+
+(defun make-existential (variable sentence)
+  "SENTENCE with VARIABLE bound by #$thereExists."
+  (list #$thereExists variable sentence))
+
+(defun compact-hl-external-id-string= (string-1 string-2)
+  "Are the two the same compact HL external id string?"
+  (and (stringp string-1) (stringp string-2) (string= string-1 string-2)))
