@@ -264,8 +264,32 @@ and permission notice:
             (transform formula #'variable-p
                        (lambda (var)
                          (or (nth (variable-id var) names) var)))))
-    (or (clyc-el-formula-without-true-sentence assertion names)
-        (clyc-el-unreify-term-of-unit (nart-expand formula)))))
+    (let ((result (or (clyc-el-formula-without-true-sentence assertion names)
+                      (clyc-el-unreify-term-of-unit (nart-expand formula)))))
+      (if names
+          (clyc-el-order-commutative-arguments result)
+          result))))
+
+;;; [Clyc] NEW, 2026-12-27. With the names of its variables put in, the server
+;;; sorts the arguments of a commutative literal again: the stored
+;;; (#$different ?var0 ?var1) of a rule whose variables are ?LOW and ?HIGH
+;;; reads (#$different ?HIGH ?LOW), and (#$multiplicationUnits (#$PerFn ?UOM1
+;;; ?UOM2) ?UOM2 ?UOM1) reads with ?UOM2 first (forms test sampas2).
+(defun clyc-el-order-commutative-arguments (formula)
+  (cond ((atom formula) formula)
+        ((not (proper-list-p formula)) formula)
+        ((member (car formula) (list #$and #$or #$not #$implies #$equiv #$xor))
+         (cons (car formula) (mapcar #'clyc-el-order-commutative-arguments (cdr formula))))
+        ((and (member (car formula) (list #$forAll #$thereExists)) (= (length formula) 3))
+         (list (first formula) (second formula)
+               (clyc-el-order-commutative-arguments (third formula))))
+        ((and (fort-p (car formula))
+              (expression-find-if #'el-var? formula)
+              (or (ignore-errors (commutative-relation-p (car formula)))
+                  (ignore-errors (partially-commutative-relation-p (car formula)))))
+         (or (ignore-errors (canonicalize-literal-commutative-args formula))
+             formula))
+        (t formula)))
 
 ;;; [Clyc] NEW, 2026-12-27 (the stripped REMOVE-TRUESENTENCE-REFS). A rule
 ;;; keeps a #$trueSentence literal as it was asserted, and the server reads
