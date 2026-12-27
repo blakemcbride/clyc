@@ -1,4 +1,4 @@
-FROZEN image built at commit a23c98f
+FROZEN image built at commit edea5dd
 basic      SAME 93 of 95
 ruleq      SAME 5 of 6
 forall     SAME 23 of 28
@@ -35,7 +35,7 @@ lookup     SAME 181 of 181
 rules1     SAME 181 of 181
 rules2     SAME 180 of 181
 joins      SAME 99 of 181
-triples    SAME 111 of 130
+triples    SAME 113 of 130
 mtrules    SAME 99 of 102
 negjoins   SAME 118 of 120
 exjoins    SAME 116 of 120
@@ -63,8 +63,8 @@ d1neg      SAME 17 of 18
 d1neg2     SAME 8 of 8
 sampnegnat SAME 804 of 806
 sampr      SAME 3386 of 3386
-sampand    SAME 615 of 628
-sampand2   SAME 529 of 548
+sampand    SAME 617 of 628
+sampand2   SAME 530 of 548
 sampandn   SAME 931 of 951
 sampandn2  SAME 939 of 951
 sampmtb    SAME 1008 of 1015
@@ -87,7 +87,7 @@ api5       SAME 25 of 25
 mts        SAME 176 of 179
 timemt     SAME 28 of 28
 mtunion    SAME 46 of 46
-qprops     SAME 62 of 65
+qprops     SAME 61 of 65
 inbase     SAME 485 of 486
 inbase2    SAME 644 of 651
 inbio      SAME 485 of 486
@@ -112,14 +112,14 @@ czerfam    SAME 281 of 293
 sampsup    SAME 175 of 179
 sampsup2   SAME 174 of 178
 sampsup3   SAME 160 of 164
-supfam     SAME 46 of 46
+supfam     SAME 45 of 46
 rulesup    SAME 58 of 61
 rulesup2   SAME 118 of 120
 supd1      SAME 9 of 10
-andsup     SAME 72 of 79
+andsup     SAME 71 of 79
 negsup     SAME 80 of 80
 andnsup    SAME 77 of 79
-and2sup    SAME 62 of 69
+and2sup    SAME 61 of 69
 askczer    SAME 376 of 398
 assert     SAME 21 of 21
 nart       SAME 10 of 10
@@ -137,7 +137,7 @@ badasserts SAME 43 of 46
 transkinds SAME 14 of 14
 fwdkinds   SAME 16 of 16
 relfam     SAME 16 of 19
-commkinds  SAME 11 of 13
+commkinds  SAME 12 of 13
 metafam    SAME 9 of 9
 negfam     SAME 10 of 10
 posfam     SAME 9 of 9
@@ -239,7 +239,7 @@ sampassert SAME 157 of 159
 sampassert2 SAME 157 of 159
 sampassert3 SAME 158 of 159
 sampcount  SAME 162 of 164
-sampcount2 SAME 160 of 164
+sampcount2 SAME 161 of 164
 sampcount3 SAME 164 of 164
 sampcount4 SAME 163 of 164
 sampcount5 SAME 162 of 164
@@ -315,7 +315,7 @@ LOST ((#$implies (#$and (?PRED . ?ARGS) (#$argGenl ?PRED ?N ?COL) (#$argN ?ARGN 
 == module-sweep
 ASKED 5225 ERRKINDS 0
 == eval-sweep
-ASKED 7938 ANSWERED 618 ERRKINDS 0
+ASKED 7938 ANSWERED 617 ERRKINDS 0
 FUNCTIONS 249
 == assert-sweep
 ASSERT preds 97 tried 4378 accepted 242 removed 242 errkinds 0 left-behind -3
@@ -345,6 +345,6 @@ JOURNAL replayed 340 failed 0
 JOURNAL replayed constants 188199 narts 48239 assertions 1890130 new 208
 JOURNAL only-in-first 0 only-in-replay 0
 ;;; world started: 188,172 constants, 48,238 NARTs, 1,890,025 assertions
-;;; journal /tmp/clyc-journal.SiFEdI/j.lisp: 170 changes applied
+;;; journal /tmp/clyc-journal.vaed9w/j.lisp: 170 changes applied
 JOURNAL from-world constants 188199 narts 48239 assertions 1890130 new 208
 JOURNAL world: only-in-first 0 only-from-world 0
