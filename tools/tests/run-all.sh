@@ -15,9 +15,16 @@ T=$(cd "$(dirname "$0")" && pwd)
 . "$T/freeze.sh"
 want() { [ -z "$groups" ] || case " $groups " in *" $1 "*) return 0;; *) return 1;; esac; }
 groups="$*"
-ans() { for n in "$@"; do printf '%-10s %s\n' "$n" "$("$T/answers-test.sh" $n | tail -1)"; done; }
-frm() { for n in "$@"; do printf '%-10s %s\n' "$n" "$("$T/forms-test.sh" $n | tail -1)"; done; }
-stp() { for n in "$@"; do printf '%-10s %s\n' "$n" "$("$T/steps-test.sh" $n | tail -1)"; done; }
+# The lines of each test that differ (S server, C Clyc, cut to 2,000
+# characters) are kept in $CLYC_DIFF_DIR/NAME.diff, default
+# /tmp/clyc-diffs.$USER, from the latest run of that test: the output of a run
+# has only the counts, and without the lines it could not be told later which
+# line of a test had changed (2026-12-26).
+D=${CLYC_DIFF_DIR:-/tmp/clyc-diffs.$USER}; mkdir -p "$D"
+one() { out=$("$T/$1" $2); printf '%s\n' "$out" | cut -c1-2000 > "$D/$2.diff"; printf '%-10s %s\n' "$2" "$(printf '%s\n' "$out" | tail -1)"; }
+ans() { for n in "$@"; do one answers-test.sh $n; done; }
+frm() { for n in "$@"; do one forms-test.sh $n; done; }
+stp() { for n in "$@"; do one steps-test.sh $n; done; }
 if [ -n "$groups" ] && want quick; then
   ans basic rules1 joins modules evaluate
   frm api mts
