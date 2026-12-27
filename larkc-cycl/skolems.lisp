@@ -974,6 +974,36 @@ its assertions are still in the KB."
                (every #'valid-assertion? (third entry)))
       entry)))
 
+;; [Clyc] NEW, 2026-12-27. A skolemized sentence is found whatever its
+;; variables are called. The server does so for one stored as facts and for a
+;; rule whose existential variable has another name; with the other variables
+;; renamed it finds the rule only while their alphabetical order stays the
+;; same (the arguments of the skolem function are sorted by name). Clyc finds
+;; it either way: the same rule, the fuller answer (steps tests skfn, elrt).
+(defun skolem-assert-entry-for-lookup (sentence mt)
+  "The table entry for SENTENCE in MT, the names of the variables apart."
+  (or (skolem-assert-entry sentence mt)
+      (flet ((shape (form)
+               (let ((names nil))
+                 (labels ((walk (x)
+                            (cond ((consp x) (cons (walk (car x)) (walk (cdr x))))
+                                  ((and x (symbolp x) (el-var? x))
+                                   (or (position x names)
+                                       (progn (setf names (append names (list x)))
+                                              (1- (length names)))))
+                                  (t x))))
+                   (walk form)))))
+        (let ((sought (shape sentence)))
+          (maphash (lambda (key entry)
+                     (when (and (equal (first key) mt)
+                                (third entry)
+                                (every #'valid-assertion? (third entry))
+                                (every #'valid-constant? (first entry))
+                                (equal (shape (second key)) sought))
+                       (return-from skolem-assert-entry-for-lookup entry)))
+                   *skolem-assert-table*)
+          nil))))
+
 (defun skolem-assert (sentence mt strength direction)
   "Assert SENTENCE, which has an existential to skolemize, in MT."
   (let ((entry (skolem-assert-entry sentence mt)))

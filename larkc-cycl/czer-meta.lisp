@@ -100,9 +100,14 @@ and permission notice:
     ((kb-assertion? sentence)
      (list sentence))
     ((mt-designating-literal? sentence)
-     ;; missing-larkc 30500 likely extracts the designated sentence from the literal
-     ;; missing-larkc 30480 likely extracts the designated mt from the literal
-     (find-kb-assertions (missing-larkc 30500) (missing-larkc 30480)))
+     ;; [Clyc] RECONSTRUCTED 2026-12-27: the stripped calls 30500 and 30480
+     ;; took the designated sentence and microtheory out of the literal; the
+     ;; server finds (#$ist M (R A B)) as (R A B) in M (steps test elrt).
+     (let ((designated-sentence (designated-sentence sentence))
+           (designated-mt (designated-mt sentence)))
+       (and designated-sentence
+            designated-mt
+            (find-kb-assertions designated-sentence designated-mt))))
     (t
      ;; [Clyc] 2026-12-26: a lookup makes no function term (steps test
      ;; fwdnat: (find-assertion-cycl '(#$isa (F "abc" C) C) mt) reified
@@ -147,11 +152,6 @@ and permission notice:
                        (not (gaf-assertion? assertion))
                        (equal (assertion-mt assertion) mt)
                        (not (member assertion found))
-                       ;; a skolemized rule is found by the very sentence it
-                       ;; was asserted with and not with other variable
-                       ;; names (the server; steps test skfn)
-                       (not (and (fboundp 'clyc-assertion-sentence-before-skolemizing)
-                                 (funcall 'clyc-assertion-sentence-before-skolemizing assertion)))
                        (equal (robust-comparison-form (ignore-errors (assertion-el-formula assertion)))
                               sought))
               (push assertion found)))
@@ -304,10 +304,21 @@ This could happen for example when SENTENCE is a conjunction.
     ;; skolem function in its place, as one assertion or several, and is
     ;; found by the sentence as it was asserted, as on the server (steps
     ;; test skfn). Only for what this image skolemized itself.
+    ;; [Clyc] 2026-12-27: an assert takes #$forAll and an existential in an
+    ;; antecedent off before it canonicalizes (cyc-kernel.lisp); the lookup
+    ;; does the same, so that such a rule is found by its own sentence, as
+    ;; on the server (steps test elrt).
     (when (and (null result)
                (consp sentence)
-               (fboundp 'skolem-assert-entry))
-      (let ((entry (ignore-errors (funcall 'skolem-assert-entry sentence mt))))
+               (fboundp 'sentence-without-universal-quantifiers))
+      (let ((plain (ignore-errors (funcall 'sentence-without-universal-quantifiers sentence))))
+        (when plain
+          (multiple-value-setq (result missing?)
+            (find-assertions-cycl-int-2 plain mt include-genl-mts?)))))
+    (when (and (null result)
+               (consp sentence)
+               (fboundp 'skolem-assert-entry-for-lookup))
+      (let ((entry (ignore-errors (funcall 'skolem-assert-entry-for-lookup sentence mt))))
         (when entry
           (setf result (copy-list (third entry))))))
     (values result missing?)))

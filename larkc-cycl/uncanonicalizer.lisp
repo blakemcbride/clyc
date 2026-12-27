@@ -166,6 +166,41 @@ and permission notice:
 ;; [Clyc] NEW, 2026-12-27. The server gives a rule it stored with a skolem
 ;; function back with the existential it was asserted with (steps test skfn).
 ;; Each assertion a sentence became gives the whole sentence, there and here.
+;; A rule keeps the name of its existential variable. A fact has no variable
+;; names stored, and the server names the variables of its existentials anew:
+;; (#$thereExists ?Z (Q A ?Z)) reads back with ?X, and
+;; (#$thereExists ?V (#$thereExists ?W (Q ?V ?W))) as
+;; (#$thereExists ?X (#$thereExists ?Y (Q ?Y ?X))). ASSUMPTION from that one
+;; case of two: names go from the innermost quantifier outwards, and a row of
+;; quantifiers at the top comes back in the opposite order.
+(defun clyc-default-existential-names (sentence)
+  (let ((variables nil))
+    (labels ((walk (x)
+               (when (consp x)
+                 (when (and (eq (car x) #$thereExists)
+                            (consp (cdr x))
+                            (symbolp (second x)))
+                   (pushnew (second x) variables))
+                 (loop for rest on x
+                       while (consp rest)
+                       do (walk (car rest))))))
+      (walk sentence))
+    (let ((renamed (sublis (loop for variable in variables
+                                 for i from 0
+                                 collect (cons variable
+                                               (or (nth i '(?X ?Y ?Z ?W ?V ?U))
+                                                   (intern (format nil "?VAR~d" i) :clyc))))
+                           sentence))
+          (prefix nil))
+      (loop while (and (consp renamed)
+                       (eq (car renamed) #$thereExists)
+                       (= (length renamed) 3))
+            do (push (second renamed) prefix)
+               (setf renamed (third renamed)))
+      (dolist (variable (reverse prefix))
+        (setf renamed (list #$thereExists variable renamed)))
+      renamed)))
+
 ;; Done for what this image skolemized, from the table SKOLEM-ASSERT keeps.
 (defun clyc-assertion-sentence-before-skolemizing (assertion)
   (when (and (boundp '*skolem-assert-table*)
@@ -175,7 +210,9 @@ and permission notice:
                (when (and (member assertion (third entry) :test #'eq)
                           (eq (first key) (assertion-mt assertion)))
                  (return-from clyc-assertion-sentence-before-skolemizing
-                   (copy-tree (second key)))))
+                   (if (gaf-assertion? assertion)
+                       (clyc-default-existential-names (copy-tree (second key)))
+                       (copy-tree (second key))))))
              (symbol-value '*skolem-assert-table*))
     nil))
 
