@@ -157,6 +157,15 @@ and permission notice:
    (ascending transitive search; inexpensive)"
   (declare (type el-fort-p spec)
            (type el-fort-p genl))
+  ;; [Clyc] 2026-12-26: a function term that has a NART is that NART, and a
+  ;; NART has the links stored for it and no others: the server denies
+  ;; (genl? (#$StockInFn #$BerkshireHathaway-Corporation) #$Individual) in
+  ;; #$UniversalVocabularyMt, where the term's one #$genls fact is not in
+  ;; view, given as a NART or as a list (forms test sampacc4). The
+  ;; #$resultGenl reading below is for a term with no NART.
+  (when (consp spec)
+    (let ((nart (ignore-errors (find-nart spec))))
+      (when nart (setf spec nart))))
   (when (or (not (fort-p spec))
             (collection? spec))
     (or (sbhl-non-justifying-predicate-relation-p
@@ -165,8 +174,8 @@ and permission notice:
         ;; from #$resultGenl: the term is a spec of what its function's
         ;; results are specs of. The argument-dependent result predicates
         ;; are not handled.
-        (when (cycl-nat-p spec)
-          (let ((functor (nat-functor (if (nart-p spec) (nart-hl-formula spec) spec))))
+        (when (and (cycl-nat-p spec) (not (nart-p spec)))
+          (let ((functor (nat-functor spec)))
             (and (fort-p functor)
                  (some (lambda (col)
                          (and (fort-p col)

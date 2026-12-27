@@ -672,6 +672,12 @@ deduction)."
 ;; link from its collection to the one asked about. The sentence itself,
 ;; asserted in a proper #$genlMt of the microtheory of the question, counts
 ;; too, with that #$genlMt link (forms test supfam).
+(defun clyc-in-forward-rule? ()
+  "Whether a forward rule is being propagated (its requirement is checked
+with *WITHIN-FORWARD-INFERENCE?* off)."
+  (declare (special *forward-inference-rule*))
+  (and (boundp '*forward-inference-rule*) *forward-inference-rule* t))
+
 (defun clyc-asserted-more-specifically-proofs (sentence)
   (destructuring-bind (pred term general) sentence
     (let ((query-mt *mt*)
@@ -681,8 +687,22 @@ deduction)."
           (let ((specific (gaf-arg assertion 2))
                 (mt (assertion-mt assertion)))
             (cond ((equal specific general)
+                   ;; strictly above: the core microtheories see each
+                   ;; other, and between them the fact itself must not
+                   ;; count. The forward rule that gives a function term
+                   ;; the type of its argument (#$resultIsaArg) has the
+                   ;; requirement "unless #$assertedMoreSpecifically", and
+                   ;; it stopped firing for a term whose type was already
+                   ;; asserted in #$UniversalVocabularyMt (steps test
+                   ;; fwdnat 18 of 19, 2026-12-26).
+                   ;; Not in forward inference either: there the
+                   ;; requirement is asked in #$InferencePSC, where the
+                   ;; server's query does count the fact (probe), yet its
+                   ;; rule fires; in which microtheory it asks is not known.
                    (when (and (fort-p mt) (fort-p query-mt) (not (eq mt query-mt))
-                              (ignore-errors (genl-mt? query-mt mt)))
+                              (not (clyc-in-forward-rule?))
+                              (ignore-errors (genl-mt? query-mt mt))
+                              (not (ignore-errors (genl-mt? mt query-mt))))
                      (push (list 'clyc-proof (list sentence)
                                  (list assertion
                                        (make-hl-support :genlmt (list #$genlMt query-mt mt))))
