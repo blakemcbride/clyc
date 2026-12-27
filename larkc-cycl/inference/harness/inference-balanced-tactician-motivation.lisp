@@ -915,6 +915,16 @@ enabled, prevents the motivation from flowing.")
          (balanced-strategy-categorize-connected-conjunction-tactics-wrt-removal strategy problem problem-set-aside-wrt-removal? problem-thrown-away-wrt-removal?))))
     (values possible-motivation-strategems set-aside-motivation-strategems thrown-away-motivation-strategems)))
 
+(defun clyc-tactic-strategic-productivity-< (tactic1 tactic2 strategy)
+  "TACTIC-STRATEGIC-PRODUCTIVITY-<, with a symmetric lookup before a plain
+lookup of the same productivity."
+  (let ((productivity1 (tactic-strategic-productivity tactic1 strategy))
+        (productivity2 (tactic-strategic-productivity tactic2 strategy)))
+    (or (productivity-< productivity1 productivity2)
+        (and (not (productivity-< productivity2 productivity1))
+             (eq (hl-module-name (tactic-hl-module tactic1)) :removal-symmetric-lookup-pos)
+             (eq (hl-module-name (tactic-hl-module tactic2)) :removal-lookup-pos)))))
+
 (defun balanced-strategy-categorize-removal-tactics-wrt-removal (strategy problem problem-set-aside-wrt-removal? problem-thrown-away-wrt-removal?)
   "[Cyc] Possible non-complete removal tactics should be in the reverse intended activation order"
   (let ((best-complete-removal-tactic nil)
@@ -946,8 +956,16 @@ enabled, prevents the motivation from flowing.")
                      (when (or (not best-complete-removal-tactic)
                                (meta-removal-tactic-p best-complete-removal-tactic))
                        (push removal-tactic possible-non-complete-removal-tactics)))))))))
+      ;; [Clyc] 2026-12-26: among tactics of equal productivity the server
+      ;; runs the symmetric lookup before the plain one: for a symmetric
+      ;; predicate whose facts are all stored the way the question has them
+      ;; the two cost the same, and the proof the server keeps is the
+      ;; symmetric one (forms tests rulesup, supd1). The other ties seen,
+      ;; plain lookup and #$genlPreds lookup, go in order of creation, as
+      ;; the stable sort leaves them (reversing all ties lost five lines).
       (setf possible-non-complete-removal-tactics
-            (strategy-sort strategy possible-non-complete-removal-tactics #'tactic-strategic-productivity-<)))
+            (strategy-sort strategy possible-non-complete-removal-tactics
+                           #'clyc-tactic-strategic-productivity-<)))
     (let ((thrown-away-removal-tactics nil))
       (dolist (removal-tactic (problem-tactics problem))
         (when (and (do-problem-tactics-type-match removal-tactic :generalized-removal-or-rewrite)

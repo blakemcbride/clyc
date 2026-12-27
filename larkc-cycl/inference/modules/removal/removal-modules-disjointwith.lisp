@@ -53,9 +53,11 @@ and permission notice:
         (c2 (atomic-sentence-arg2 asent)))
     (when (disjoint-with? c1 c2)
       (let ((sentence (clyc-support-sentence-in-order :disjointwith asent)))
+        ;; the :disjointwith proof first: it is the one the server keeps
+        ;; where it keeps one proof for an answer (supd1)
+        (removal-add-node (make-hl-support :disjointwith sentence))
         (when (ignore-errors (sdc? c1 c2))
-          (removal-add-node (make-hl-support :sibling-disjoint sentence)))
-        (removal-add-node (make-hl-support :disjointwith sentence)))))
+          (removal-add-node (make-hl-support :sibling-disjoint sentence))))))
   nil)
 
 (toplevel

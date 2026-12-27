@@ -242,3 +242,11 @@ Later the same day, `rulesup2` (the other 120 questions of `rules1`; 119 of 120,
 
 Scores: `rulesup` 57 of 61, `rulesup2` 119 of 120, `sampsup` 175 of 179, `sampsup3` 160 of 164. Open in `rulesup2`: `(#$arg1Format ?X #$SetTheFormat)`, where a fact asserted in two microtheories is kept from `#$BiologyMt` by the server and from `#$BiologicalSocialMt` by Clyc.
 
+Which proof is kept (`supd1`, 9 of 10; 7 at the first run), still 2026-12-26. With rules allowed each answer has one proof, the first found, so the order of the tactics shows. Without rules the server lists the proofs of an answer last found first, which gives its order for every pair of modules in the saved samples; Clyc's order was the same in 5,759 of 6,182 pairs, and the rest are facts of one module in another order (several microtheories) and these:
+
+- On a tie of cost the server runs the symmetric lookup before the plain lookup (a symmetric predicate whose facts are all stored the way the question has them: `#$siblingDisjointExceptions #$CocaCola ?X`). Plain lookup and `#$genlPreds` lookup of equal cost go in order of creation. `clyc-tactic-strategic-productivity-<` in `inference-balanced-tactician-motivation.lisp`; reversing every tie lost five lines.
+- `(#$disjointWith #$Cat #$Dog)`: the server keeps the `:disjointwith` proof, so the check adds it before the `:sibling-disjoint` one.
+- Open: `(#$coExtensional #$List #$List)`, where the server keeps a proof through `(#$equals #$List (#$ListOfTypeFn #$Thing))`.
+
+Scores: `rulesup` 59 of 61, `rulesup2` 119 of 120, `supd1` 9 of 10.
+
