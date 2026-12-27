@@ -69,12 +69,26 @@ and permission notice:
              (dolist (equal-term (union (rewrite-equal-terms closed)
                                         (asserted-equal-terms closed)
                                         :test #'equal))
-               (multiple-value-bind (v-bindings unify-justification)
-                   (term-unify other equal-term t t)
-                 (when v-bindings
-                   (removal-add-node (make-hl-support :equality (subst-bindings v-bindings asent))
-                                     v-bindings
-                                     unify-justification))))))
+               ;; [Clyc] 2026-12-26: a variable is bound to the NART, not to
+               ;; its formula, and the support is (#$equals A B) with the two
+               ;; in the order of terms, in #$BaseKB (forms tests and2sup,
+               ;; supfam: (#$equals ?X #$LinearAccelerationVectorOfObjectFn)).
+               (let ((value (if (and (consp equal-term) (not (consp other)))
+                                (or (ignore-errors (find-nart equal-term)) equal-term)
+                                equal-term)))
+                 (multiple-value-bind (v-bindings unify-justification)
+                     (term-unify other value t t)
+                   (when v-bindings
+                     (let ((sentence (subst-bindings v-bindings asent)))
+                       (removal-add-node
+                        (make-hl-support :equality
+                                         (if (and (= (length sentence) 3) (fully-bound-p sentence))
+                                             (cons (first sentence)
+                                                   (sort-terms (list (second sentence) (third sentence)) t t))
+                                             sentence)
+                                         #$BaseKB :true-def)
+                        v-bindings
+                        unify-justification))))))))
       (cond ((fully-bound-p arg1) (try arg1 arg2))
             ((fully-bound-p arg2) (try arg2 arg1)))))
   nil)

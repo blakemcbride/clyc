@@ -261,3 +261,14 @@ Scores: `rulesup` 59 of 61, `rulesup2` 119 of 120, `supd1` 9 of 10.
 - Tried and withdrawn (2026-12-26): walking each index level in the reverse of its stored order, on the idea that the original keeps a small level as a list that reverses on load. `andsup` fell from 72 to 60 of 79, so the stored order, which Clyc follows, is the server's in nearly all cases. In the 125 answers that differ the fact the server keeps has the higher assertion id in 109; no rule by microtheory fits (both orders of one pair of microtheories occur).
 - Tried and withdrawn (2026-12-26): the ported cost estimate of `:removal-tva-unify` (`removal-tva-unify-cost-ported`), capped under the productivity limit, in place of the count of assertions looked at. For `(#$relationAll ?X #$CycLAssertion)` it gives 73 where the count is 2, which would make the planner bind `?X` from `#$genlPreds` first as the server does. But `sampand` fell from 615 to 608 of 628 and `sampand2` from 529 to 526, so the estimate as Clyc computes it is not the server's figure (it gives 0 for `(#$covering #$Student ?X)`, which has 96 candidate assertions). The `#$relationAll` line of `andsup` stays open: the parts agree on both systems (`supfam`, 40 of 40), only the order of the join differs.
 
+### Three more samples of supports (2026-12-26)
+
+- `negsup` (80 of 80 at the first run): every tenth question of `sampneg`. Nothing to do.
+- `andnsup` (77 of 79; 76 at the first run): every twelfth of `sampandn`. `and2sup` (62 of 69): every eighth of `sampand2`.
+- Done: `(#$equals ?X F)` where a `#$rewriteOf` fact makes F equal to a reified function term binds `?X` to the NART (it was the formula), and the support is `(#$equals A B)` with the two in the order of terms, in `#$BaseKB` (`removal-equals-unify-expand`).
+- Open, order of supports: in a conjunction of two `#$disjointWith` literals on one variable the two `:disjointwith` supports come in the other order (95 proofs of one line).
+- Open, order of the join: `(#$and (#$lengthOfList ?X 0) (#$genFormat ?Y "~a ~a" ?X))` (the server checks `#$lengthOfList` last, by evaluation; Clyc binds from its stored fact; alone `(#$lengthOfList ?X 0)` gives the fact on both, `supfam`), `(#$and (#$opaqueArgument ?X ?Y) ...)` with one answer more in Clyc.
+- Open, which proof is kept: a closed `(#$backchainForbidden P)` that is asserted and also follows from a spec predicate; the server keeps the `#$genlPreds` proof (Clyc costs the plain check 50 and the `#$genlPreds` lookup 100). Facts in two microtheories, as before.
+- `(#$and (#$negationInverse ?X ?X) (#$isa ?X ?Y))`: nothing on the server, 42,002 answers in Clyc. Not copied.
+- `supfam` now has 46 questions, 46 of 46.
+
