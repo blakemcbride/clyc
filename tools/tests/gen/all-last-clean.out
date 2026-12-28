@@ -1,4 +1,64 @@
-FROZEN image built at commit 013a603
+timerel    SAME 2299 of 2299
+basic      SAME 93 of 95
+ruleq      SAME 5 of 6
+forall     SAME 23 of 28
+quoted     SAME 22 of 22
+fcp        SAME 49 of 49
+notadm     SAME 36 of 38
+typing     SAME 24 of 24
+fnvar      SAME 32 of 36
+equals     SAME 33 of 34
+negisa     SAME 30 of 30
+sentarg    SAME 42 of 44
+reflexive  SAME 32 of 36
+disjoint   SAME 24 of 24
+wide       SAME 358 of 358
+wide2      SAME 178 of 178
+collfns    SAME 27 of 30
+pairs      SAME 138 of 139
+pairs2     SAME 130 of 139
+tvap       SAME 63 of 63
+ternary    SAME 58 of 58
+negs       SAME 146 of 146
+wrules     SAME 89 of 89
+prules     SAME 74 of 78
+setfns     SAME 44 of 44
+timepreds  SAME 175 of 175
+timepreds2 SAME 33 of 33
+evaluate   SAME 246 of 250
+evaluate2  SAME 123 of 123
+evaluate3  SAME 43 of 43
+evaluate4  SAME 21 of 21
+defns      SAME 35 of 52
+modules    SAME 159 of 160
+lookup     SAME 181 of 181
+rules1     SAME 181 of 181
+rules2     SAME 180 of 181
+joins      SAME 99 of 181
+triples    SAME 113 of 130
+mtrules    SAME 99 of 102
+negjoins   SAME 118 of 120
+exjoins    SAME 116 of 120
+metapreds  SAME 196 of 198
+evalpreds  SAME 46 of 46
+istopen    SAME 18 of 18
+modex      SAME 137 of 138
+modex2     SAME 54 of 56
+tvaopen    SAME 101 of 101
+fortdefn   SAME 33 of 33
+negeval    SAME 45 of 45
+notgenls   SAME 60 of 60
+notgenlpreds SAME 59 of 60
+notexists  SAME 23 of 24
+nearrev    SAME 19 of 20
+modinc     SAME 35 of 37
+rmsp       SAME 51 of 51
+rmsp2      SAME 52 of 52
+rmsp3      SAME 24 of 24
+samp       SAME 1013 of 1015
+sampnat    SAME 471 of 471
+sampneg    SAME 798 of 800
+sampneg2   SAME 1780 of 1780
 d1neg      SAME 17 of 18
 d1neg2     SAME 8 of 8
 sampnegnat SAME 804 of 806
@@ -15,7 +75,7 @@ sampri     SAME 104 of 108
 istopen    SAME 18 of 18
 modjoin    SAME 133 of 143
 modjoin2   SAME 45 of 45
-metajoin   SAME 16 of 18
+metajoin   SAME 17 of 18
 modjoin3   SAME 44 of 45
 modnegjoin SAME 42 of 44
 modjoind1  SAME 43 of 45
@@ -87,14 +147,14 @@ badasserts SAME 43 of 46
 transkinds SAME 14 of 14
 fwdkinds   SAME 16 of 16
 relfam     SAME 16 of 19
-commkinds  SAME 13 of 13
+commkinds  SAME 9 of 13
 metafam    SAME 9 of 9
 negfam     SAME 10 of 10
 posfam     SAME 9 of 9
 mtfam      SAME 10 of 10
 fnfam      SAME 7 of 8
 tmsfam     SAME 10 of 10
-rulefam    SAME 7 of 8
+rulefam    SAME 8 of 8
 typefam    SAME 13 of 13
 typefam2   SAME 7 of 7
 typefam3   SAME 7 of 7
@@ -130,7 +190,7 @@ fifam      SAME 6 of 6
 edfam2     SAME 16 of 16
 hookfam3   SAME 8 of 8
 famscen    SAME 9 of 9
-geoscen    SAME 7 of 8
+geoscen    SAME 8 of 8
 defscen    SAME 8 of 8
 bigscen    SAME 10 of 10
 taxscen    SAME 16 of 16
@@ -140,7 +200,7 @@ calscen    SAME 11 of 11
 viewscen   SAME 13 of 13
 partscen   SAME 10 of 10
 accscen    SAME 10 of 11
-zooscen    SAME 9 of 11
+zooscen    SAME 10 of 11
 fwdscen    SAME 11 of 11
 tripscen   SAME 8 of 10
 crsscen    SAME 9 of 10
@@ -177,7 +237,7 @@ nargscen   SAME 18 of 18
 qdefscen   SAME 18 of 19
 compscen   SAME 16 of 16
 frulescen  SAME 8 of 8
-commscen   SAME 8 of 9
+commscen   SAME 7 of 9
 rmacscen   SAME 10 of 10
 prunescen  SAME 26 of 28
 fiscen     SAME 12 of 12
@@ -249,7 +309,117 @@ tmq4       SAME 26 of 28
 tmq5       SAME 16 of 28
 tmq6       SAME 28 of 28
 tmq7       SAME 28 of 28
-tmq8       SAME 21 of 28
+tmq8       SAME 23 of 28
+tmy1       SAME 28 of 28
+tmy2       SAME 28 of 28
+tmy3       SAME 28 of 28
+tmy4       SAME 28 of 28
+tmy5       SAME 28 of 28
+tmy6       SAME 28 of 28
+tmy7       SAME 28 of 28
+tmy8       SAME 28 of 28
+tmm1       SAME 28 of 28
+tmm2       SAME 28 of 28
+tmm3       SAME 28 of 28
+tmm4       SAME 28 of 28
+tmm5       SAME 28 of 28
+tmm6       SAME 28 of 28
+tmm7       SAME 28 of 28
+tmm8       SAME 28 of 28
+tmt1       SAME 34 of 34
+tmt2       SAME 34 of 34
+tmt3       SAME 34 of 34
+tmt4       SAME 34 of 34
+tmt5       SAME 33 of 34
+tmt6       SAME 33 of 34
+tmt7       SAME 28 of 28
+tmt8       SAME 28 of 28
+tmz1       SAME 17 of 24
+tmz2       SAME 23 of 24
+tmz4       SAME 24 of 24
+tmz5       SAME 24 of 24
+tmz6       SAME 18 of 24
+tmz8       SAME 23 of 24
+tmk1       SAME 28 of 28
+tmk2       SAME 28 of 28
+tmk3       SAME 18 of 28
+tmk4       SAME 28 of 28
+tmk5       SAME 28 of 28
+tmk6       SAME 28 of 28
+tmk7       SAME 27 of 28
+tmk8       SAME 27 of 28
+tmg1       SAME 34 of 34
+tmg2       SAME 34 of 34
+tmg3       SAME 34 of 34
+tmg4       SAME 34 of 34
+tmg5       SAME 28 of 28
+tmg6       SAME 28 of 28
+tmg7       SAME 28 of 28
+tmg8       SAME 24 of 28
+tmp1       SAME 34 of 34
+tmp2       SAME 34 of 34
+tmp3       SAME 34 of 34
+tmp4       SAME 34 of 34
+tmp5       SAME 28 of 28
+tmp6       SAME 15 of 28
+tmp7       SAME 28 of 28
+tmp8       SAME 23 of 28
+tma1       SAME 34 of 34
+tma2       SAME 34 of 34
+tma3       SAME 34 of 34
+tma4       SAME 34 of 34
+tma5       SAME 28 of 28
+tma6       SAME 28 of 28
+tma7       SAME 8 of 28
+tma8       SAME 28 of 28
+tmf1       SAME 34 of 34
+tmf2       SAME 34 of 34
+tmf3       SAME 34 of 34
+tmf4       SAME 34 of 34
+tmf5       SAME 28 of 28
+tmf6       SAME 28 of 28
+tmf7       SAME 28 of 28
+tmf8       SAME 28 of 28
+tmv1       SAME 34 of 34
+tmv2       SAME 34 of 34
+tmv3       SAME 34 of 34
+tmv4       SAME 34 of 34
+tmv5       SAME 28 of 28
+tmv6       SAME 28 of 28
+tmv7       SAME 23 of 28
+tmv8       SAME 28 of 28
+tmn1       SAME 34 of 34
+tmn2       SAME 34 of 34
+tmn3       SAME 34 of 34
+tmn4       SAME 34 of 34
+tmn5       SAME 28 of 28
+tmn6       SAME 28 of 28
+tmn7       SAME 28 of 28
+tmn8       SAME 28 of 28
+tml1       SAME 34 of 34
+tml2       SAME 34 of 34
+tml3       SAME 34 of 34
+tml4       SAME 34 of 34
+tml5       SAME 28 of 28
+tml6       SAME 28 of 28
+tml7       SAME 34 of 34
+tml8       SAME 34 of 34
+tmu1       SAME 28 of 28
+tmu2       SAME 28 of 28
+tmu3       SAME 28 of 28
+tmu4       SAME 28 of 28
+tmu5       SAME 28 of 28
+tmu6       SAME 28 of 28
+tmu7       SAME 28 of 28
+tmu8       SAME 28 of 28
+tmh1       SAME 34 of 34
+tmh2       SAME 34 of 34
+tmh3       SAME 34 of 34
+tmh4       SAME 33 of 34
+tmh5       SAME 27 of 28
+tmh6       SAME 23 of 28
+tmh7       SAME 27 of 28
+tmh8       SAME 27 of 28
 sefneg     SAME 12 of 12
 admneg     SAME 8 of 8
 sefnat     SAME 7 of 7
@@ -336,12 +506,7 @@ LOST ((#$implies (#$and (?PRED . ?ARGS) (#$argGenl ?PRED ?N ?COL) (#$argN ?ARGN 
 == module-sweep
 ASKED 5253 ERRKINDS 0
 == eval-sweep
-ASKED 7938 ANSWERED 628 ERRKINDS 5
-ERR 1 | The value  #$Dogis not of type  SEQUENCE | ((#$evaluate ?X (#$CycTermFromSparqlURIFn #$Dog)))
-ERR 1 | The value  #$isais not of type  SEQUENCE | ((#$evaluate ?X (#$CycTermFromSparqlURIFn #$isa)))
-ERR 1 | The value  0is not of type  SEQUENCE | ((#$evaluate ?X (#$CycTermFromSparqlURIFn 0)))
-ERR 1 | The value  -2.5is not of type  SEQUENCE | ((#$evaluate ?X (#$CycTermFromSparqlURIFn -2.5)))
-ERR 1 | The value  5is not of type  SEQUENCE | ((#$evaluate ?X (#$CycTermFromSparqlURIFn 5)))
+ASKED 7938 ANSWERED 620 ERRKINDS 0
 FUNCTIONS 249
 == assert-sweep
 ASSERT preds 97 tried 4378 accepted 242 removed 242 errkinds 0 left-behind -3
@@ -371,6 +536,6 @@ JOURNAL replayed 340 failed 0
 JOURNAL replayed constants 188199 narts 48239 assertions 1890130 new 208
 JOURNAL only-in-first 0 only-in-replay 0
 ;;; world started: 188,172 constants, 48,238 NARTs, 1,890,025 assertions
-;;; journal /tmp/clyc-journal.4QZdwl/j.lisp: 170 changes applied
+;;; journal /tmp/clyc-journal.TCjddL/j.lisp: 170 changes applied
 JOURNAL from-world constants 188199 narts 48239 assertions 1890130 new 208
 JOURNAL world: only-in-first 0 only-from-world 0
