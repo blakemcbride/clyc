@@ -264,8 +264,9 @@ value; an error counts as yes."
         ((rewrite-tactic-p tactic)
          (missing-larkc 32956))
         ((conjunctive-removal-tactic-p tactic)
-         ;; Likely computes strategic properties of conjunctive removal tactic
-         (missing-larkc 0))
+         ;; [Clyc] was (missing-larkc 0); as for a removal tactic, which has
+         ;; nothing to compute
+         (compute-strategic-properties-of-removal-tactic tactic strategy))
         (t (error "unexpected tactic ~S" tactic)))
   tactic)
 
@@ -369,8 +370,8 @@ value; an error counts as yes."
         ((meta-structural-tactic-p tactic)
          (execute-meta-structural-multiple-literal-tactic tactic))
         ((conjunctive-removal-tactic-p tactic)
-         ;; Likely executes conjunctive removal tactic
-         (missing-larkc 36225))
+         ;; [Clyc] was (missing-larkc 36225)
+         (execute-conjunctive-removal-tactic tactic))
         (t (error "Unexpected multiple literal tactic module ~a"
                   (tactic-hl-module tactic))))
   nil)

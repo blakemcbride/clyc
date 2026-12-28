@@ -167,10 +167,52 @@ REMOVAL-LINK's unique supporting problem."
 (defun conjunctive-removal-link-p (link)
   (and (removal-link-p link)
        (conjunctive-removal-module-p
-        ;; Likely retrieves hl-module from removal-link — evidence: removal-link-hl-module accessor
-        (missing-larkc 36238))))
+        ;; [Clyc] was (missing-larkc 36238)
+        (removal-link-hl-module link))))
 
 ;; (defun conjunctive-removal-proof-p (proof) ...) -- active declareFunction, no body
+
+;; [Clyc] NEW 2026-12-28: the tactics of conjunction modules, rebuilt in
+;; part. A tactic is made and run for the modules named here; what a module
+;; finds is not yet turned into links (the functions around
+;; HANDLE-ONE-CONJUNCTIVE-REMOVAL-TACTIC-RESULT were stripped as well), so
+;; only modules that find nothing in practice are named.
+(defparameter *clyc-conjunctive-removal-modules-enabled*
+  '(:removal-relation-instance-exists-expansion))
+
+(defun clyc-conjunctive-removal-module-cost (hl-module dnf-clause)
+  (let ((cost-func (hl-module-cost-func hl-module))
+        (expand-func (hl-module-expand-func hl-module)))
+    (when (and (symbolp cost-func) cost-func (fboundp cost-func)
+               (symbolp expand-func) expand-func (fboundp expand-func))
+      (let ((cost (ignore-errors (funcall cost-func dnf-clause))))
+        (and (realp cost) cost)))))
+
+;; [Clyc] RECONSTRUCTED after NEW-REMOVAL-TACTIC.
+(defun new-conjunctive-removal-tactic (problem hl-module productivity completeness)
+  (let ((tactic (new-tactic problem hl-module)))
+    (set-tactic-productivity tactic productivity)
+    (set-tactic-completeness tactic completeness)
+    (do-problem-relevant-strategies (strategy problem)
+      (strategy-note-new-tactic strategy tactic))
+    tactic))
+
+;; [Clyc] RECONSTRUCTED, the part that runs the module. Its results are
+;; counted in *CLYC-CONJUNCTIVE-REMOVAL-RESULTS-DROPPED* and not used.
+(defglobal *clyc-conjunctive-removal-results-dropped* 0)
+
+(defun execute-conjunctive-removal-tactic (tactic)
+  (let* ((problem (tactic-problem tactic))
+         (hl-module (tactic-hl-module tactic))
+         (expand-func (hl-module-expand-func hl-module))
+         (dnf-clause (problem-sole-clause problem))
+         (common-mt (contextualized-dnf-clause-common-mt dnf-clause)))
+    (when (and (symbolp expand-func) expand-func (fboundp expand-func))
+      (let ((results (with-inference-mt-relevance common-mt
+                       (ignore-errors (funcall expand-func dnf-clause)))))
+        (when results
+          (incf *clyc-conjunctive-removal-results-dropped*)))))
+  tactic)
 
 (defun determine-new-conjunctive-removal-tactics (problem dnf-clause)
   "[Cyc] Determines tactics which can solve all of the conjunctive problem PROBLEM at once."
@@ -191,21 +233,23 @@ REMOVAL-LINK's unique supporting problem."
                                (funcall exclusive-func dnf-clause)))
                   ;; [Clyc] The code that costs a module for a whole
                   ;; conjunction and makes its tactic was stripped (36243,
-                  ;; 36414, 36413 and NEW-CONJUNCTIVE-REMOVAL-TACTIC), so no
-                  ;; such tactic is made and the conjunction is solved one
-                  ;; literal at a time. As it stood, a conjunction for which
-                  ;; one of these modules applied could not be asked at all.
-                  (let ((cost nil))
+                  ;; 36414, 36413 and NEW-CONJUNCTIVE-REMOVAL-TACTIC). Until
+                  ;; 2026-12-28 no such tactic was made. RECONSTRUCTED now for
+                  ;; the modules named in
+                  ;; *CLYC-CONJUNCTIVE-REMOVAL-MODULES-ENABLED*: the cost
+                  ;; function is called with the clause, the completeness is
+                  ;; the module's own.
+                  (let ((cost (and (member (hl-module-name hl-module)
+                                           *clyc-conjunctive-removal-modules-enabled*)
+                                   (clyc-conjunctive-removal-module-cost hl-module dnf-clause))))
                     (when cost
                       (let* ((productivity (productivity-for-number-of-children cost))
-                             (completeness ;; Likely computes conjunctive removal module completeness
-                                           (missing-larkc 36413))
+                             (completeness (hl-module-completeness hl-module nil))
                              (tactic-spec (list hl-module productivity completeness)))
                         (push tactic-spec tactic-specs))))))))
-          (dolist (tactic-spec tactic-specs)
+          (dolist (tactic-spec (reverse tactic-specs))
             (destructuring-bind (hl-module productivity completeness) tactic-spec
-              ;; Likely creates a new conjunctive removal tactic
-              (missing-larkc 36233)))))
+              (new-conjunctive-removal-tactic problem hl-module productivity completeness)))))
       tactic-specs)))
 
 (defun sort-applicable-conjunctive-removal-modules-by-priority (hl-modules)
@@ -247,13 +291,14 @@ REMOVAL-LINK's unique supporting problem."
                 (push hl-module applicable-modules)))))))
     applicable-modules))
 
-;; [Clyc] Trial switch, off. With it on, a three-literal conjunction gets a
-;; join order whose focal problem is the pair (isa ?X C) (P a ?X), which is
-;; what the server's stores show (its REMOVAL-RELATION-INSTANCE-EXISTS-EXPANSION
-;; is on such pairs, tacs-sweep.sh tqj). But the tactic that makes the pair
-;; worth singling out cannot be made here (the conjunction-module code was
-;; stripped), and the join order alone loses answers: tnc4 12 of 34 (27),
-;; triples 105 of 130 (118), macscen 23 of 24 (2026-12-28).
+;; [Clyc] Trial switch, off. With it on, a longer conjunction gets a join
+;; order whose focal problem is the pair (isa ?X C) (P a ?X), as the original
+;; code gives it for a pair that a conjunction module takes (only for the
+;; modules whose tactic can be made, see above). With the module's tactic in
+;; place the answers without rules stay (triples 118 of 130, sampand 621),
+;; but answers that need a rule on a literal of the pair are lost: macscen
+;; 18 of 24, tnc4 12 of 34 (2026-12-28). What passes the wish for rules down
+;; through such a link is still missing.
 (defparameter *clyc-motivated-subclauses?* nil)
 
 (defun motivated-multi-literal-subclause-specs (contextualized-dnf-clause)
@@ -275,6 +320,9 @@ REMOVAL-LINK's unique supporting problem."
                 ;; conjunction module takes becomes the focal problem of a
                 ;; join order of its own, as the original did.
                 (unless (or (not *clyc-motivated-subclauses?*)
+                            ;; only for a module whose tactic can be made
+                            (not (member (hl-module-name hl-module)
+                                         *clyc-conjunctive-removal-modules-enabled*))
                             (= (subclause-spec-literal-count subclause-spec)
                                (+ (length (neg-lits contextualized-dnf-clause))
                                   (length (pos-lits contextualized-dnf-clause)))))
