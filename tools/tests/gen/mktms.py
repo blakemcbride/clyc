@@ -42,6 +42,8 @@ RV=os.environ.get('TMS_RV')=='y'   # repeated variables: rules from and to (r ?X
 PV=os.environ.get('TMS_PV')=='y'   # a variable in the predicate place: rules over the predicates that are instances of a collection k or that a binary predicate lk links; (#$isa r k) and (lk r r') among the changes; (?P a ?X) asked too
 F2=os.environ.get('TMS_F2') in ('y','u')   # a two-place function h (reifiable with y, unreifiable with u): facts about (h a b), rules with (h ?X ?Y) in the condition, a repeated variable in it, and with forward rules in the conclusion too
 F2U=os.environ.get('TMS_F2')=='u'
+ST=os.environ.get('TMS_ST')=='y'   # strings as second arguments ("red", "Red", "blue", "red "): rules with a string in the condition and in the conclusion, a join on a string variable, #$different and #$equals with a string; (r0 ?X "red") asked too
+STR=['"red"','"Red"','"blue"','"redx"']
 ME=os.environ.get('TMS_ME')=='y'   # sentence predicates in rule antecedents: #$unknownSentence, #$knownSentence, #$assertedSentence, #$trueSentence, #$ist, #$elementOf with #$TheSet
 FN=os.environ.get('TMS_FN') in ('y','c')   # a reifiable unary function f: facts about (f a), rules with (f ?X) in the antecedent; with c and b or xb in the conclusion too (slow: both systems take the 20 seconds on many questions)
 FNC=os.environ.get('TMS_FN')=='c'
@@ -134,6 +136,15 @@ def rule():
         if k==4: return '(#$implies (#$and (%s (h ?X %s)) (%s ?X)) (%s ?X))'%(p(),R.choice(inds),p(),p())
         if k==5: return '(#$implies (%s ?X ?Y) (%s (h ?X ?Y)))'%(r(),p())
         return '(#$implies (#$and (%s ?X) (%s ?Y)) (%s ?X (h ?Y ?X)))'%(p(),p(),r())
+    if ST and R.random()<0.5:
+        k=R.randrange(7)
+        if k==0: return '(#$implies (%s ?X %s) (%s ?X))'%(r(),R.choice(STR),p())
+        if k==1: return '(#$implies (%s ?X) (%s ?X %s))'%(p(),r(),R.choice(STR))
+        if k==2: return '(#$implies (#$and (r0 ?X ?S) (r1 ?Y ?S) (#$different ?X ?Y)) (%s ?X))'%p()
+        if k==3: return '(#$implies (#$and (%s ?X ?S) (#$different ?S %s)) (%s ?X))'%(r(),R.choice(STR),p())
+        if k==4: return '(#$implies (#$and (r0 ?X ?S) (r0 ?Y ?S)) (r1 ?X ?Y))'
+        if k==5: return '(#$implies (#$and (%s ?X ?S) (#$equals ?S %s)) (%s ?X))'%(r(),R.choice(STR),p())
+        return '(#$implies (#$and (%s ?X) (r0 ?X ?S)) (r1 ?X ?S))'%p()
     if ME and R.random()<0.5:
         k=R.randrange(9)
         if k==0: return '(#$implies (#$and (%s ?X) (#$unknownSentence (%s ?X))) (%s ?X))'%(p(),p(),p())
@@ -248,6 +259,7 @@ def fact():
         if k==1: return '(%s %s %s)'%(R.choice(bi),R.choice(inds),hh())
         if k==2: return '(%s %s %s)'%(R.choice(bi),hh(),R.choice(inds))
         return '(%s (h %s %s))'%(R.choice(un),R.choice(inds),R.choice(inds))
+    if ST and R.random()<0.4: return '(%s %s %s)'%(R.choice(bi),R.choice(inds),R.choice(STR))
     if PV and R.random()<0.25: return R.choice(['(#$isa r0 k)','(#$isa r1 k)','(lk r0 r1)','(lk r1 r0)'])
     if T3 and R.random()<0.3: return '(t0 %s %s %s)'%(R.choice(inds),R.choice(inds),R.choice(inds))
     ind=(lambda: ('(f %s)'%R.choice(inds) if R.random()<0.3 else R.choice(inds))) if FN else (lambda: R.choice(inds))
@@ -287,6 +299,7 @@ def snap():
     qs=['(%s ?X)'%p for p in un]+['(%s ?X ?Y)'%p for p in bi]
     if RV: qs+=['(r0 ?X ?X)','(r1 ?X ?X)','(r0 ?X %s)'%inds[0],'(r1 %s ?X)'%inds[1]]
     if F2: qs+=['(%s (h ?X ?Y))'%un[0],'(%s (h ?X ?X))'%un[1],'(r0 ?X (h %s ?Y))'%inds[0],'(#$isa (h ?X ?Y) t)']
+    if ST: qs+=['(r0 ?X "red")','(r1 ?X "Red")','(r0 %s ?S)'%inds[0]]
     if PV: qs+=['(?P %s ?X)'%inds[0],'(#$isa ?P k)','(lk ?P ?Q)']
     if T3: qs+=['(t0 ?X ?Y ?Z)','(t0 ?X %s ?Y)'%inds[1],'(t0 ?X ?X ?Y)']
     if X: qs+=['(#$isa ?X %s)'%c for c in cols]+['(#$not (%s ?X))'%p for p in un]
