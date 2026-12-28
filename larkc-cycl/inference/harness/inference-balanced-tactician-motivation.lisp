@@ -201,6 +201,8 @@ principled fix.")
               (incf count)))
           count))))
 
+(defvar *clyc-root-guard?* t)
+
 (defun balanced-strategy-chooses-to-make-d-a-new-root? (strategy t-link)
   "[Cyc] @return booleanp; whether STRATEGY chooses that 'D', rather than '(^ A D), should
 be a new root.  'D' is the supporting transformed problem of T-LINK, and '(^ A D) is
@@ -454,9 +456,21 @@ enabled, prevents the motivation from flowing.")
                      ;; Likely checks if the transformation link should propagate motivation -- evidence: guards new root creation
                      ;; [Clyc] was (missing-larkc 35698). RECONSTRUCTED: a link
                      ;; that already has transformation motivation.
+                     ;; 2026-12-28: and only where the antecedent, not a
+                     ;; residual conjunction, is what the strategy works on
+                     ;; (BALANCED-STRATEGY-CHOOSES-TO-MAKE-D-A-NEW-ROOT?), as
+                     ;; when the link is made. Without that test the
+                     ;; antecedent (isa ?X c1) of a rule on (p1 ?X) was
+                     ;; listed as soon as (p1 ?X) was looked up for some
+                     ;; other reason, and its instances went up to every
+                     ;; place that shares (p1 ?X); the server's store has
+                     ;; it examined and never looked up (steps test tma7).
                      (when (and (problem-link-with-supporting-problem-p transformation-link)
                                 (balanced-strategy-link-head-motivated-wrt-transformation?
-                                 strategy transformation-link))
+                                 strategy transformation-link)
+                                (or (not *clyc-root-guard?*)
+                                    (balanced-strategy-chooses-to-make-d-a-new-root?
+                                     strategy transformation-link)))
                        (let ((supporting-transformed-problem (transformation-link-supporting-problem transformation-link)))
                          (balanced-strategy-possibly-make-new-root strategy supporting-transformed-problem))))))
                (setf state (do-set-contents-update-state state)))))

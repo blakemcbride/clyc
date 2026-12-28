@@ -171,3 +171,11 @@ Group runs of 476: without the reactivation `tmp6` 28 of 28 (was 15), `tmq5` 28 
 
 What is left of the kind, for the next look: the order in which the transformation tactics are run. In `tmq5` (before this change) the server's problem numbers show a rule on a new problem at depth 1 run before the remaining rules of the question; Clyc ran the question's rules first.
 
+## The antecedent of an old rule link is a new root only where it would be when the link is made (2026-12-28)
+
+In `balanced-strategy-propagate-removal-motivation-to-problem` the stripped test (35698) on each transformation link of the problem was reconstructed as "the link has the transformation motivation"; the antecedent was then made a new root. Now `balanced-strategy-chooses-to-make-d-a-new-root?` is asked as well, as at the making of the link: where a residual conjunction stands for the antecedent, the conjunction is the root and the antecedent alone is not listed. Seen in `tma7`: the server's store has `(isa ?X c1)`, the antecedent of the rule for `(p1 ?X)`, examined and never looked up; Clyc listed the instances and they went up to every place sharing `(p1 ?X)`. `*clyc-root-guard?*` NIL gives the old behaviour for a trial.
+
+Group run of 476 (02:35): `tma7` 16 of 28 (14), `tmk1` 28 of 28 (27), `tmr` 6 of 7 (7). The `tmr` line is one answer fewer than the server, and is a matter of order, not of this test: asked alone (rule statistics cleared) both stores are the same 20 problems and Clyc has the answer. After the earlier questions of the test Clyc runs the rule on `(p4 ?X)` before the join from `(p1 ?X)` has given a proof, so the residual conjunction exists when the root is chosen, and its join then starts from `(p1 ?X)`, which costs 0 once its lookups have run. The server's store is the same with and without the earlier questions.
+
+Checked on the way: the rule statistics agree. `(transformation-rule-success-count RULE)` is defined on the server and gave the same six counts as Clyc after the same questions (6 2 4 2 2 0). The considered counts cannot be read there. The server has no `clear-all-transformation-rule-statistics` at the console (only the browser handlers `cb-clear-all-transformation-rule-statistics` and `cb-disable-strategic-heuristic-rule-historical-utility`, not tried).
+
