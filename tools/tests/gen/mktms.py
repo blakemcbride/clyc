@@ -135,7 +135,14 @@ GP=os.environ.get('TMS_GP')=='y'   # #$genlPreds, #$genlInverse and #$negationPr
 PP=os.environ.get('TMS_PP')=='y'   # kinds of the binary predicates (symmetric, transitive, asymmetric, irreflexive, reflexive, antisymmetric) among the changes
 AT=os.environ.get('TMS_AT')=='y'   # with x or xb: argument types of the predicates and #$disjointWith between the collections among the changes
 BC=os.environ.get('TMS_BC')=='y'   # the predicates that steer the search among the changes: #$backchainRequired, #$backchainForbidden, #$backchainForbiddenWhenUnboundInArg, #$completeExtentAsserted, -Enumerable, -Decidable, and with x or xb #$completelyAssertedCollection, #$completelyEnumerableCollection
+RM=os.environ.get('TMS_RM')=='y'   # with x or xb: rule macro facts among the changes: #$relationAllInstance, #$relationInstanceAll, #$relationAllExists, #$relationExistsAll on the binary predicates and the collections
 def fact():
+    if RM and X and R.random()<0.22:
+        k=R.randrange(4)
+        if k==0: return '(#$relationAllInstance %s %s %s)'%(R.choice(bi),R.choice(cols),R.choice(inds))
+        if k==1: return '(#$relationInstanceAll %s %s %s)'%(R.choice(bi),R.choice(inds),R.choice(cols))
+        if k==2: return '(#$relationAllExists %s %s %s)'%(R.choice(bi),R.choice(cols),R.choice(cols))
+        return '(#$relationExistsAll %s %s %s)'%(R.choice(bi),R.choice(cols),R.choice(cols))
     if BC and R.random()<0.2:
         k=R.randrange(8 if X else 6)
         if k==0: return '(#$backchainRequired %s)'%R.choice(un)

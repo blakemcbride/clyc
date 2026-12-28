@@ -1019,6 +1019,11 @@ with *WITHIN-FORWARD-INFERENCE?* off)."
              (relation-type-gafs pred #$relationExistsAll))
          t)))
 
+(defun clyc-unnamed-things-allowed? ()
+  "May a rule macro module answer with a function term for an unnamed thing?"
+  (and (not (within-forward-inference?))
+       (current-query-allows-new-terms?)))
+
 (defun removal-relation-type-expand (asent &optional sense)
   (declare (ignore sense))
   (let* ((pred (atomic-sentence-predicate asent))
@@ -1070,7 +1075,15 @@ with *WITHIN-FORWARD-INFERENCE?* off)."
                 ((term-unify arg1 value t t)
                  (dolist (instance (instances col)) (push (list value instance) tuples))))))
       ;; some unnamed thing has the value
-      (when (and bound-1? (not bound-2?))
+      ;; [Clyc] 2026-12-28: only where the question allows new terms, as the
+      ;; original's unify modules require (REMOVAL-RELATION-ALL-EXISTS-REQUIRED
+      ;; with REQUIRE-NEW-TERMS-ALLOWED?). Forward inference does not: with
+      ;; (relationAllExists r0 c0 c0) and a forward rule from (r0 ?X ?Y) the
+      ;; server concludes nothing about the unnamed thing, Clyc did (steps
+      ;; test tna2).
+      ;; (The forward problem store is made without the property, so the
+      ;; store says yes; forward inference is asked about directly.)
+      (when (and bound-1? (not bound-2?) (clyc-unnamed-things-allowed?))
         (dolist (assertion (relation-type-gafs pred #$relationAllExists))
           (destructuring-bind (col-1 col-2) (cddr (gaf-formula assertion))
             (when (instance? arg1 col-1)
@@ -1085,7 +1098,7 @@ with *WITHIN-FORWARD-INFERENCE?* off)."
                      (list (make-hl-support :code *relation-all-exists-rule* #$BaseKB :true-mon)
                            (make-hl-support :isa (list #$isa arg1 col-1))))
                     (push (list arg1 value) tuples)))))))
-      (when (and bound-2? (not bound-1?))
+      (when (and bound-2? (not bound-1?) (clyc-unnamed-things-allowed?))
         (dolist (assertion (relation-type-gafs pred #$relationExistsAll))
           (destructuring-bind (col-1 col-2) (cddr (gaf-formula assertion))
             (when (instance? arg2 col-2)
@@ -1130,6 +1143,31 @@ with *WITHIN-FORWARD-INFERENCE?* off)."
           :documentation "(<predicate> <term> <variable>), either way round, from what is
 stated of every instance of a collection the term belongs to"
           :example "(#$arityMax #$Kroon-Estonia ?X)")))
+
+;; [Clyc] NEW 2026-12-28. A predicate that has #$relationInstanceAll or
+;; #$relationAllInstance facts is not listed in full with both arguments
+;; open (neither system gives the pairs those facts imply then: with
+;; (relationInstanceAll r1 d c0), (r1 ?X ?Y) has the stored pairs only and
+;; (r1 d ?Y) the instances of c0 as well). So an order that starts from the
+;; open literal loses answers, and the server starts elsewhere: in
+;; (and (isa ?X c0) (p3 ?Y) (r1 ?X ?Y)) its store has the instances of c0
+;; listed and (r1 d ?Y) asked for each (probe tn5s). The original has the
+;; same preference for #$relationAllExists (RELATION-ALL-EXISTS-POS-PREFERENCE:
+;; both open, :dispreferred).
+(defun clyc-relation-type-pos-preference (asent bindable-vars strategic-context)
+  (declare (ignore bindable-vars strategic-context))
+  (let ((pred (atomic-sentence-predicate asent)))
+    (when (and (fort-p pred)
+               (formula-matches-pattern asent '(:fully-bound :not-fully-bound :not-fully-bound))
+               (or (relation-type-gafs pred #$relationInstanceAll)
+                   (relation-type-gafs pred #$relationAllInstance)))
+      :dispreferred)))
+
+(toplevel
+  (inference-preference-module :relation-type-pos
+    (list :sense :pos
+          :required-pattern '(:fully-bound :anything :anything)
+          :preference 'clyc-relation-type-pos-preference)))
 
 ;;; #$definingTimeUnit. Its eleven assertions have direction :CODE, which
 ;;; lookups pass over, yet the server answers from them; so does this.
