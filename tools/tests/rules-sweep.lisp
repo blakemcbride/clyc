@@ -20,7 +20,10 @@
     (handler-case
         (let ((formula (assertion-el-formula a)) (mt (assertion-mt a)))
           (when (and (consp formula) (eq (first formula) #$implies) (= 3 (length formula))
-                     (not (tree-find-if #'assertion-p formula)))
+                     (not (tree-find-if #'assertion-p formula))
+                     ;; (2026-12-27: an assertion among the arguments is read back as
+                     ;; an #$ist sentence, so the stored clause is looked at as well)
+                     (not (tree-find-if #'assertion-p (assertion-cnf a))))
             (incf tried)
             (let* ((antecedent (second formula)) (consequent (third formula))
                    (bindings (first (let ((*inference-debug?* nil)) (new-cyc-query antecedent mt '(:max-number 1 :max-time 8))))))
