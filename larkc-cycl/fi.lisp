@@ -374,6 +374,34 @@ in any case of the letters: what the server makes of a name that is taken."
                    (constant-name-case-collision candidate))
           return candidate))
 
+;; [Clyc] NEW 2026-12-27, for two things the server does with a counting
+;; quantifier that an assert would turn into a function (one in a positive
+;; place: not under a #$not or in the condition of an #$implies):
+;; - an unassert of such a sentence that is not in the KB answers NIL, where
+;;   for any other sentence that is not there it answers T;
+;; - an assert of (#$thereExistAtMost 0 ?Y S) is refused.
+;; (probe of 2026-12-27 on thirteen sentences; steps test elist)
+(defun clyc-positive-counting-quantifier (sentence test &optional (positive? t))
+  "The first counting-quantifier sentence in a positive place of SENTENCE that
+satisfies TEST, or NIL."
+  (when (and (consp sentence) (proper-list-p sentence))
+    (let ((op (first sentence)))
+      (cond ((and (member op (list #$thereExistAtLeast #$thereExistAtMost #$thereExistExactly))
+                  (= 4 (length sentence)))
+             (or (and positive? (funcall test sentence) sentence)
+                 (clyc-positive-counting-quantifier (fourth sentence) test positive?)))
+            ((and (eq op #$not) (= 2 (length sentence)))
+             (clyc-positive-counting-quantifier (second sentence) test (not positive?)))
+            ((and (eq op #$implies) (= 3 (length sentence)))
+             (or (clyc-positive-counting-quantifier (second sentence) test (not positive?))
+                 (clyc-positive-counting-quantifier (third sentence) test positive?)))
+            ((member op (list #$and #$or))
+             (some (lambda (part) (clyc-positive-counting-quantifier part test positive?))
+                   (rest sentence)))
+            ((and (member op (list #$forAll #$thereExists)) (= 3 (length sentence)))
+             (clyc-positive-counting-quantifier (third sentence) test positive?))
+            (t nil)))))
+
 (defun fi-assert-int (formula mt &optional (strength :default) direction)
   (reset-fi-error-state)
   (unless (el-formula-p formula)
@@ -383,6 +411,11 @@ in any case of the letters: what the server makes of a name that is taken."
   (setf mt (transform-tl-terms-to-hl mt))
   (setf mt (fi-convert-to-assert-hlmt mt))
   (when (fi-error-signaled?)
+    (return-from fi-assert-int nil))
+  (when (clyc-positive-counting-quantifier
+         formula (lambda (part) (and (eq (first part) #$thereExistAtMost)
+                                     (eql (second part) 0))))
+    (signal-fi-error (list :arg-error "#$thereExistAtMost 0 in ~S" formula))
     (return-from fi-assert-int nil))
   ;; [Clyc] NEW: the server refuses an assert into a term that is not a
   ;; microtheory (fi-assert-int, cyc-assert and ke-assert-now all answer NIL
@@ -651,11 +684,17 @@ commutative binary predicate; else NIL."
                 (if (expression-find-if (lambda (x) (member x (list #$thereExists #$forAll)))
                                         el-sentence)
                     (values nil mt)
+                    (if (clyc-positive-counting-quantifier el-sentence #'identity)
+                        (progn
+                          (signal-fi-error (list :formula-not-in-kb
+                                                 "Sentence ~S in ~S is not in the KB."
+                                                 el-sentence mt))
+                          (values nil mt))
                     (let ((result (multiple-value-list
                                    (ignore-errors (canonicalize-assert-sentence el-sentence mt)))))
                       (if (and (consp (first result)) (second result))
                           (values (first result) (second result))
-                          (values nil mt))))
+                          (values nil mt)))))
               (setf canon-versions new-canon-versions)
               (setf mt new-mt))))
       (values canon-versions mt deduced-argument?)))))

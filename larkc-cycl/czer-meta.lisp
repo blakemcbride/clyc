@@ -274,7 +274,12 @@ This could happen for example when SENTENCE is a conjunction.
              ;; missing-larkc 9602 likely calls a variant of find-assertions-cycl-int
              ;; that uses the czer memoization state for caching within the canonicalizer
              (missing-larkc 9602)
-             (find-assertions-cycl-int sentence fort-mt nil)))))
+             ;; [Clyc] 2026-12-27: a lookup makes no function term, here
+             ;; as in FIND-ASSERTION-CYCL: a sentence with
+             ;; (#$CollectionUnionFn C) in it that was never stored left
+             ;; the term and its three facts behind (steps test elist).
+             (let ((*clyc-czer-create-narts?* nil))
+               (find-assertions-cycl-int sentence fort-mt nil))))))
     ((kb-assertion? sentence)
      (list sentence))
     (t nil)))

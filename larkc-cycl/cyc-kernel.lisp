@@ -288,6 +288,13 @@ stands for; NIL for any other sentence or when its rule is not in MT."
         (let ((exception (exception-sentence-translation right-sentence right-mt)))
           (setf result (cond ((cyc-assert-special? right-sentence)
                               (cyc-assert-special right-sentence right-mt properties))
+                             ;; [Clyc] 2026-12-27: refused, as on the
+                             ;; server (see CLYC-POSITIVE-COUNTING-QUANTIFIER)
+                             ((clyc-positive-counting-quantifier
+                               right-sentence
+                               (lambda (part) (and (eq (first part) #$thereExistAtMost)
+                                                   (eql (second part) 0))))
+                              nil)
                              (exception
                               (fi-assert-int exception right-mt strength direction))
                              ((sentence-to-skolemize? right-sentence)
@@ -323,9 +330,14 @@ stands for; NIL for any other sentence or when its rule is not in MT."
       (unwrap-if-ist sentence mt)
     (when (term-of-unit-gaf-sentence? right-sentence)
       (return-from cyc-unassert nil))
+    (let ((counting-and-absent? nil))
     (with-kb-journal-entry (result (list :unassert
                                          (kb-journal-term right-sentence)
                                          (kb-journal-term right-mt)))
+      (setf counting-and-absent?
+            (and (consp right-sentence)
+                 (clyc-positive-counting-quantifier right-sentence #'identity)
+                 (null (ignore-errors (find-assertions-cycl right-sentence right-mt)))))
       (setf result (let ((exception (exception-sentence-translation right-sentence right-mt)))
                      (cond
                        ((except-sentence? right-sentence)
@@ -341,8 +353,10 @@ stands for; NIL for any other sentence or when its rule is not in MT."
       ;; [Clyc] The server returns T whatever the sentence: one that is not
       ;; in the KB, one that could not be asserted, one with the wrong
       ;; number of arguments (nine kinds asked). So T here as well.
-      (setf result t)
-      (skolem-table-sweep))))
+      ;; 2026-12-27, the one exception found: NIL for a sentence that is not
+      ;; in the KB and has a counting quantifier in a positive place.
+      (setf result (not counting-and-absent?))
+      (skolem-table-sweep)))))
 
 ;; (defun cyc-edit (old-sentence new-sentence &optional old-mt new-mt properties) ...) -- active declareFunction, no body
 ;; (defun cyc-add-argument (sentence cycl-supports &optional mt properties verify-supports) ...) -- active declareFunction, no body

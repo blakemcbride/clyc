@@ -387,3 +387,9 @@ Differences that are no fault and are kept out of the test:
 The line left, on both `rkq2` and `rkqf2`: the rule `(#$implies (#$and (#$isa ?A C1) (S ?A)) (#$trueSentence (#$thereExistAtMost 3 ?ARG (P ?A ?ARG))))`. Backward the server concludes `(#$not (S ?X))` for every instance of C1; forward it adds thirteen assertions and leaves ten after the unassert. Recorded, not copied.
 Seen and not done: the server refuses `(#$thereExistAtMost 0 ?K (R B ?K))` as an assert, Clyc takes it; the server's `all-term-assertions` of a skolem function includes the rule, Clyc's does not.
 
+## Sentences asserted under `#$ist` (`elist`, `elist2`, 2026-12-27)
+
+`steps-test.sh elist` (111 of 111; 109 at first; `gen/mkelist.py`): each of 109 sentence kinds asserted as `(#$ist M2 K)` in M, M2 a microtheory below M; where the assertion is then found (K in M2, K in M, the `#$ist` sentence in M and in `#$BaseKB`), what it reads back as, how many assertions were added, the unassert by the `#$ist` sentence, a second unassert by K in M2, and the counts left. `elist2` (111 of 111 at once) asserts K in M2 and unasserts by the `#$ist` sentence. The `#$ist` path itself had no fault. What the two lines were:
+- `find-assertions-cycl` of a sentence that was never stored, with `(#$CollectionUnionFn C1)` in it, reified the term and left it and its three facts (`find-assertion-cycl` already made no term; now neither does).
+- An unassert of a sentence that is not in the KB answers T on the server, except one with a counting quantifier (`#$thereExistAtLeast`, `#$thereExistAtMost`, `#$thereExistExactly`) in a positive place, for which `cyc-unassert` and `fi-unassert-int` answer NIL (thirteen sentences asked; in the condition of a rule it is T again). And an assert of `(#$thereExistAtMost 0 ?Y S)`, alone or as the conclusion of a rule, is refused. Both done (`clyc-positive-counting-quantifier` in `fi.lisp`).
+
