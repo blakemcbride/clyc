@@ -28,7 +28,8 @@ bi=['r0','r1']
 cols=['c0','c1','c2'] if X else []
 MTS=os.environ.get('TMS_MTS')=='y'   # three mts in a chain (mb sees ma sees m); each fact and rule in one of them, every question in each
 mts=['m','ma','mb'] if MTS else ['m']
-def mt_of(s): return '*%s*'%mts[sum(map(ord,s))%len(mts)]
+GM=os.environ.get('TMS_GM')=='y'   # with TMS_MTS: the #$genlMt links between the three mts come and go too
+def mt_of(s): return '#$UniversalVocabularyMt' if s.startswith('(#$genlMt') else '*%s*'%mts[sum(map(ord,s))%len(mts)]
 NUM=os.environ.get('TMS_NUM')=='y'   # numbers as second arguments, rules with #$greaterThan, #$lessThan, #$evaluate and #$different
 EX=os.environ.get('TMS_EX')=='y'   # rules with #$exceptWhen and #$exceptFor
 FN=os.environ.get('TMS_FN') in ('y','c')   # a reifiable unary function f: facts about (f a), rules with (f ?X) in the antecedent; with c and b or xb in the conclusion too (slow: both systems take the 20 seconds on many questions)
@@ -117,6 +118,7 @@ GP=os.environ.get('TMS_GP')=='y'   # #$genlPreds, #$genlInverse and #$negationPr
 PP=os.environ.get('TMS_PP')=='y'   # kinds of the binary predicates (symmetric, transitive, asymmetric, irreflexive, reflexive, antisymmetric) among the changes
 AT=os.environ.get('TMS_AT')=='y'   # with x or xb: argument types of the predicates and #$disjointWith between the collections among the changes
 def fact():
+    if GM and MTS and R.random()<0.15: return R.choice(['(#$genlMt ma m)','(#$genlMt mb ma)','(#$genlMt mb m)','(#$genlMt ma mb)'])
     if AT and X and R.random()<0.2:
         k=R.randrange(4)
         if k==0: return '(#$arg1Isa %s %s)'%(R.choice(un),R.choice(cols))
@@ -179,7 +181,7 @@ def snap():
     if B: return [N(q,D1) for q in qs]+[N(q,D2) for q in qs]
     return [N(q) for q in qs]+[N('(#$assertedSentence (%s ?X))'%p) for p in un]+["(- (assertion-count) *n0*)"]
 body.append("(csetq *n0* (assertion-count))")
-facts_in=[]; rules_in=[]; states=[]   # states: what is asserted after each change (TMS_STATE=FILE writes it, for checking answers by hand)
+facts_in=(['(#$genlMt ma m)','(#$genlMt mb ma)'] if (GM and MTS) else []); rules_in=[]; states=[]   # states: what is asserted after each change (TMS_STATE=FILE writes it, for checking answers by hand)
 # start: half the rules, six facts
 first=[]
 for x in rules[:NR//2]: first.append(AF(x)); rules_in.append(x)

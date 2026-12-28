@@ -505,13 +505,35 @@ All unmarked nodes are returned, as they are the extremal ones."
         (when (sbhl-search-path-termination-p node)
           (let ((*sbhl-link-direction* (get-sbhl-opposite-link-direction)))
             ;; [Clyc] The stripped call (1496, SBHL-UNMARK-CYCLIC-CLOSURE)
-            ;; unmarked every node on NODE's cycle. This unmarks NODE alone,
-            ;; so one member of an extremal cycle is returned, not all.
-            (remhash node *sbhl-space*)))))
+            ;; unmarked every node on NODE's cycle. RECONSTRUCTED 2026-12-28:
+            ;; NODE and the other members of NODES on its cycle are unmarked
+            ;; (only members of NODES are returned, so the rest of the cycle
+            ;; does not matter). Until then NODE alone was unmarked and one
+            ;; member of an extremal cycle came back; the server places a
+            ;; forward conclusion in both of two microtheories that are each
+            ;; a #$genlMt of the other (steps tests tmh1 to tmh8).
+            (remhash node *sbhl-space*)
+            (dolist (other (clyc-sbhl-cycle-mates node unique-nodes))
+              (remhash other *sbhl-space*))))))
     (dolist (node unique-nodes)
       (unless (sbhl-search-path-termination-p node)
         (push node result)))
     result))
+
+;; [Clyc] NEW. The members of CANDIDATES, other than NODE, that are on a
+;; cycle with NODE: each reaches the other by true links of MODULE (the
+;; module of the search under way when none is given).
+(defun clyc-sbhl-cycle-mates (node candidates &optional module mt tv)
+  (let ((module (or module *sbhl-search-module* *sbhl-module*))
+        (others (remove node candidates))
+        (result nil))
+    (when others
+      (let ((up (sbhl-all-forward-true-nodes module node mt tv)))
+        (dolist (other others)
+          (when (and (member other up)
+                     (member node (sbhl-all-forward-true-nodes module other mt tv)))
+            (push other result)))))
+    (nreverse result)))
 
 (defun max-nodes-backward (module nodes &optional mt tv)
   "[Cyc] @return listp; the most superordinate among NODES."
@@ -802,6 +824,27 @@ just one arbitrary node from each cycle."
   "[Cyc] Does the pruning for sbhl-max-floors-pruning-cycles.
 @hack roll this into a different max-floors implementation."
   (declare (type (satisfies sbhl-module-p) module))
+  ;; [Clyc] RECONSTRUCTED 2026-12-28. For more than one node the body below
+  ;; reaches stripped code (1489, 1501, 1479). What it did is in what is
+  ;; left: of each cycle among NODES the preferred members are kept, or one
+  ;; arbitrary node when it has none; a node on no cycle is kept.
+  (when (length> nodes 1)
+    (let ((result nil)
+          (seen nil))
+      (dolist (node nodes)
+        (unless (member node seen)
+          (let ((cycle (cons node (clyc-sbhl-cycle-mates node nodes module mt tv))))
+            (if (cdr cycle)
+                (let ((pushed? nil))
+                  (dolist (cycle-node cycle)
+                    (push cycle-node seen)
+                    (when (member? cycle-node cycle-preferred-members)
+                      (setf pushed? t)
+                      (push cycle-node result)))
+                  (unless pushed?
+                    (push node result)))
+                (push node result)))))
+      (return-from sbhl-prune-unwanted-extremal-cycles (nreverse result))))
   (if (not (length> nodes 1))
       nodes
       (let ((result nil)
