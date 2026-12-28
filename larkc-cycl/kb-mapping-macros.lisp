@@ -2056,8 +2056,16 @@ RULE-FINAL-INDEX-SPEC: a (SENSE ASENT-FUNC) pair."
 ;; Reconstructed from analogy with other -match-p functions
 (defun function-rule-index-asent-match-p (asent function)
   "[Cyc] Return T iff ASENT is a function-rule asent matching FUNCTION."
+  ;; [Clyc] 2026-12-27: the function is the functor of the term in the
+  ;; literal, (#$termOfUnit ?V (F ?X)), not the term: with the term compared,
+  ;; no rule of a function with a small index was ever found by it, and
+  ;; ALL-TERM-ASSERTIONS of such a function left its rules out (the server
+  ;; gives 8 assertions for a new function with two rules, Clyc gave 6).
   (and (function-rule-index-asent-p asent)
-       (eq function (atomic-sentence-arg2 asent))))
+       (let ((nat (atomic-sentence-arg2 asent)))
+         (cond ((consp nat) (eq function (first nat)))
+               ((nart-p nat) (eq function (ignore-errors (nat-functor nat))))
+               (t nil)))))
 
 ;; Reconstructed: exception-rule checks for #$abnormal.
 ;; Evidence: predicate-rule-index-asent-p dispatches #$abnormal → (missing-larkc 30396)
