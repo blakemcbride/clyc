@@ -94,13 +94,35 @@ def fact():
     return '(%s %s %s)'%(R.choice(bi),R.choice(inds),R.choice(inds))
 def N1(q,d,mt): return "(clet ((r (callf (quote new-cyc-query) (list %s *%s* (quote (:max-transformation-depth %d :max-time 20)))))) (fif (listp r) (length r) r))"%(E(q),mt,d)
 def N(q,d=0): return ' '.join(N1(q,d,mt) for mt in mts)
+QC=os.environ.get('TMS_Q')=='y'   # with b or xb: twelve compound questions, drawn once, in place of the single literals
+def compound():
+    p=lambda: R.choice(un); r=lambda: R.choice(bi)
+    k=R.randrange(12)
+    if k==0: return '(#$and (%s ?X) (%s ?X))'%(p(),p())
+    if k==1: return '(#$and (%s ?X) (%s ?X ?Y))'%(p(),r())
+    if k==2: return '(#$and (%s ?X ?Y) (%s ?Y ?Z))'%(r(),r())
+    if k==3: return '(#$and (%s ?X) (#$not (%s ?X)))'%(p(),p())
+    if k==4: return '(#$and (%s ?X) (#$unknownSentence (%s ?X)))'%(p(),p())
+    if k==5: return '(#$or (%s ?X) (%s ?X))'%(p(),p())
+    if k==6: return '(#$and (%s ?X) (#$thereExists ?Y (%s ?X ?Y)))'%(p(),r())
+    if k==7: return '(#$and (%s ?X ?Y) (#$different ?X ?Y))'%r()
+    if k==8: return '(#$and (%s ?X) (%s ?X ?Y) (%s ?Y))'%(p(),r(),p())
+    if k==9: return '(#$thereExists ?Y (#$and (%s ?X ?Y) (%s ?Y)))'%(r(),p())
+    if k==10: return '(#$and (%s ?X) (#$or (%s ?X) (%s ?X ?Y)))'%(p(),p(),r())
+    return '(#$and (%s ?X ?Y) (%s ?Y ?X))'%(r(),r())
+cq=[]
+if QC:
+    while len(cq)<12:
+        x=compound()
+        if x not in cq: cq.append(x)
 def snap():
+    if QC: return [N(q,D1) for q in cq]+[N(q,D2) for q in cq]
     qs=['(%s ?X)'%p for p in un]+['(%s ?X ?Y)'%p for p in bi]
     if X: qs+=['(#$isa ?X %s)'%c for c in cols]+['(#$not (%s ?X))'%p for p in un]
     if B: return [N(q,D1) for q in qs]+[N(q,D2) for q in qs]
     return [N(q) for q in qs]+[N('(#$assertedSentence (%s ?X))'%p) for p in un]+["(- (assertion-count) *n0*)"]
 body.append("(csetq *n0* (assertion-count))")
-facts_in=[]; rules_in=[]
+facts_in=[]; rules_in=[]; states=[]   # states: what is asserted after each change (TMS_STATE=FILE writes it, for checking answers by hand)
 # start: half the rules, six facts
 first=[]
 for x in rules[:NR//2]: first.append(AF(x)); rules_in.append(x)
@@ -129,6 +151,7 @@ for i in range(NC):
         if rules_in: x=R.choice(rules_in); rules_in.remove(x); op=U(x)
         else: x=R.choice(rules); rules_in.append(x); op=AF(x)
     step('c%02d'%i,op,*snap())
+    states.append(('c%02d'%i,list(rules_in),list(facts_in)))
 step('end',*[U(x) for x in list(rules_in)],*snap(),*[U(f) for f in list(facts_in)],*snap())
 step('kill',*[C('cyc-kill','*%s*'%v) for v,_ in reversed(terms)])
 open(T+name+'-steps.txt','w').write('\n'.join(body)+'\n')
@@ -142,5 +165,8 @@ open(T+name+'-clyc.lisp','w').write('\n'.join(hdr+body)+'\n')
 sub=["(csetq *n0* 0)","(define callf (f args) (clet ((msg nil) (v nil)) (pif (fboundp f) (progn (catch-error-message (msg) (csetq v (apply f args))) (ret (fif msg :error (fif (cor (constant-p v) (assertion-p v) (nart-p v)) :object v)))) (ret :undefined))))"]
 def srv(l): return l.replace('(pr ','(print ',1) if l.startswith('(pr ') else l
 open(T+name+'-server.subl','w').write('\n'.join(sub+[srv(l) for l in body])+'\n(halt-cyc-image)\n')
+if os.environ.get('TMS_STATE'):
+    import json; json.dump({'states':states,'questions':cq,'mts':mts},open(os.environ['TMS_STATE'],'w'))
 print(name,len(rules),NC)
 for x in rules: print('  ',x)
+for x in cq: print('   Q',x)

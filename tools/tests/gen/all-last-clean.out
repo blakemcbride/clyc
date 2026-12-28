@@ -1,65 +1,4 @@
-FROZEN image built at commit 7d42346 plus uncommitted changes
-timerel    SAME 2299 of 2299
-basic      SAME 93 of 95
-ruleq      SAME 5 of 6
-forall     SAME 23 of 28
-quoted     SAME 22 of 22
-fcp        SAME 49 of 49
-notadm     SAME 36 of 38
-typing     SAME 24 of 24
-fnvar      SAME 32 of 36
-equals     SAME 33 of 34
-negisa     SAME 30 of 30
-sentarg    SAME 42 of 44
-reflexive  SAME 32 of 36
-disjoint   SAME 24 of 24
-wide       SAME 358 of 358
-wide2      SAME 178 of 178
-collfns    SAME 27 of 30
-pairs      SAME 138 of 139
-pairs2     SAME 130 of 139
-tvap       SAME 63 of 63
-ternary    SAME 58 of 58
-negs       SAME 146 of 146
-wrules     SAME 89 of 89
-prules     SAME 74 of 78
-setfns     SAME 44 of 44
-timepreds  SAME 175 of 175
-timepreds2 SAME 33 of 33
-evaluate   SAME 246 of 250
-evaluate2  SAME 123 of 123
-evaluate3  SAME 43 of 43
-evaluate4  SAME 21 of 21
-defns      SAME 35 of 52
-modules    SAME 159 of 160
-lookup     SAME 181 of 181
-rules1     SAME 181 of 181
-rules2     SAME 180 of 181
-joins      SAME 99 of 181
-triples    SAME 113 of 130
-mtrules    SAME 99 of 102
-negjoins   SAME 118 of 120
-exjoins    SAME 116 of 120
-metapreds  SAME 196 of 198
-evalpreds  SAME 45 of 46
-istopen    SAME 18 of 18
-modex      SAME 137 of 138
-modex2     SAME 54 of 56
-tvaopen    SAME 101 of 101
-fortdefn   SAME 33 of 33
-negeval    SAME 45 of 45
-notgenls   SAME 60 of 60
-notgenlpreds SAME 59 of 60
-notexists  SAME 23 of 24
-nearrev    SAME 19 of 20
-modinc     SAME 35 of 37
-rmsp       SAME 51 of 51
-rmsp2      SAME 52 of 52
-rmsp3      SAME 24 of 24
-samp       SAME 1013 of 1015
-sampnat    SAME 471 of 471
-sampneg    SAME 798 of 800
-sampneg2   SAME 1780 of 1780
+FROZEN image built at commit 013a603
 d1neg      SAME 17 of 18
 d1neg2     SAME 8 of 8
 sampnegnat SAME 804 of 806
@@ -86,6 +25,10 @@ gap5       SAME 80 of 80
 gap6       SAME 82 of 82
 gap7       SAME 60 of 60
 gap8       SAME 38 of 38
+gap9       SAME 168 of 173
+genname    SAME 734 of 734
+denots     SAME 654 of 655
+denots2    SAME 936 of 937
 api        SAME 91 of 92
 api2       SAME 140 of 140
 api3       SAME 80 of 80
@@ -115,7 +58,7 @@ sampas     SAME 5565 of 5580
 sampas2    SAME 5550 of 5580
 sampid     SAME 3356 of 3361
 sampczer   SAME 851 of 854
-czerfam    SAME 281 of 293
+czerfam    SAME 283 of 293
 sampsup    SAME 175 of 179
 sampsup2   SAME 174 of 178
 sampsup3   SAME 160 of 164
@@ -144,7 +87,7 @@ badasserts SAME 43 of 46
 transkinds SAME 14 of 14
 fwdkinds   SAME 16 of 16
 relfam     SAME 16 of 19
-commkinds  SAME 12 of 13
+commkinds  SAME 13 of 13
 metafam    SAME 9 of 9
 negfam     SAME 10 of 10
 posfam     SAME 9 of 9
@@ -248,6 +191,65 @@ rkqf       SAME 33 of 33
 rkqf2      SAME 71 of 72
 idxcnt     SAME 80 of 80
 kq         SAME 118 of 121
+kq2        SAME 118 of 122
+elist      SAME 111 of 111
+elist2     SAME 111 of 111
+aq         SAME 109 of 114
+kk         SAME 111 of 111
+elrt4      SAME 34 of 34
+rkqt       SAME 33 of 33
+rkqt2      SAME 71 of 72
+elcnf      SAME 146 of 146
+cyclic     SAME 40 of 40
+tms1       SAME 54 of 54
+tms2       SAME 64 of 64
+tms3       SAME 64 of 64
+tms4       SAME 64 of 64
+tms5       SAME 64 of 64
+tms6       SAME 64 of 64
+tmx1       SAME 64 of 64
+tmx2       SAME 64 of 64
+tmx3       SAME 64 of 64
+tmx4       SAME 64 of 64
+tmx5       SAME 64 of 64
+tmx6       SAME 64 of 64
+tmd1       SAME 74 of 74
+tmd2       SAME 74 of 74
+tmd3       SAME 74 of 74
+tmd4       SAME 74 of 74
+tmd5       SAME 74 of 74
+tmd6       SAME 74 of 74
+tme1       SAME 84 of 84
+tme2       SAME 84 of 84
+tme3       SAME 84 of 84
+tme4       SAME 84 of 84
+tme5       SAME 84 of 84
+tme6       SAME 84 of 84
+tme7       SAME 84 of 84
+tme8       SAME 84 of 84
+tmc        SAME 9 of 9
+tmc2       SAME 7 of 7
+tmb1       SAME 34 of 34
+tmb2       SAME 34 of 34
+tmb3       SAME 34 of 34
+tmb4       SAME 34 of 34
+tmb5       SAME 34 of 34
+tmb6       SAME 34 of 34
+tmb7       SAME 34 of 34
+tmb8       SAME 34 of 34
+tmb9       SAME 34 of 34
+tmb10      SAME 34 of 34
+tmb11      SAME 34 of 34
+tmb12      SAME 34 of 34
+tmr        SAME 7 of 7
+tmq1       SAME 25 of 28
+tmq2       SAME 28 of 28
+tmq3       SAME 28 of 28
+tmq4       SAME 26 of 28
+tmq5       SAME 16 of 28
+tmq6       SAME 28 of 28
+tmq7       SAME 28 of 28
+tmq8       SAME 21 of 28
 sefneg     SAME 12 of 12
 admneg     SAME 8 of 8
 sefnat     SAME 7 of 7
@@ -306,9 +308,9 @@ CONCLUSIONS 497 drawn-again 497
 == refind
 REFIND tried 19483 (gafs 19471 rules 12) found 19479 missed-gafs 4 missed-rules 0 errors 0
 == rulefind
-RULEFIND tried 917 found 892 missed 25 errors 0
+RULEFIND tried 917 found 893 missed 24 errors 0
 == rules-sweep
-RULES in-kb 917 tried 195 no-case 109 open-consequent 2 proved 71 not-proved 13 errors 0
+RULES in-kb 917 tried 182 no-case 101 open-consequent 1 proved 72 not-proved 8 errors 0
 == clone
 CLONE terms 63 facts 809 accepted 809 rejected 0 errors 0 kill-failed 0 left-behind 0
 DERIVED facts 96 also-hold-of-the-copy 86
@@ -334,7 +336,12 @@ LOST ((#$implies (#$and (?PRED . ?ARGS) (#$argGenl ?PRED ?N ?COL) (#$argN ?ARGN 
 == module-sweep
 ASKED 5253 ERRKINDS 0
 == eval-sweep
-ASKED 7938 ANSWERED 618 ERRKINDS 0
+ASKED 7938 ANSWERED 628 ERRKINDS 5
+ERR 1 | The value  #$Dogis not of type  SEQUENCE | ((#$evaluate ?X (#$CycTermFromSparqlURIFn #$Dog)))
+ERR 1 | The value  #$isais not of type  SEQUENCE | ((#$evaluate ?X (#$CycTermFromSparqlURIFn #$isa)))
+ERR 1 | The value  0is not of type  SEQUENCE | ((#$evaluate ?X (#$CycTermFromSparqlURIFn 0)))
+ERR 1 | The value  -2.5is not of type  SEQUENCE | ((#$evaluate ?X (#$CycTermFromSparqlURIFn -2.5)))
+ERR 1 | The value  5is not of type  SEQUENCE | ((#$evaluate ?X (#$CycTermFromSparqlURIFn 5)))
 FUNCTIONS 249
 == assert-sweep
 ASSERT preds 97 tried 4378 accepted 242 removed 242 errkinds 0 left-behind -3
@@ -364,6 +371,6 @@ JOURNAL replayed 340 failed 0
 JOURNAL replayed constants 188199 narts 48239 assertions 1890130 new 208
 JOURNAL only-in-first 0 only-in-replay 0
 ;;; world started: 188,172 constants, 48,238 NARTs, 1,890,025 assertions
-;;; journal /tmp/clyc-journal.grc3DC/j.lisp: 170 changes applied
+;;; journal /tmp/clyc-journal.4QZdwl/j.lisp: 170 changes applied
 JOURNAL from-world constants 188199 narts 48239 assertions 1890130 new 208
 JOURNAL world: only-in-first 0 only-from-world 0

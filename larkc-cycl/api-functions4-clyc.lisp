@@ -1829,7 +1829,10 @@ English phrase (a string in quotation marks)."
   "The term a URI of the OpenCyc concept pages names, by the compact id after
 its last /concept/ (an error if that is not the id of anything); for any
 other URI the term (#$ResourceWithURIFn URI)."
-  (check-type uri string)
+  ;; not a string: no value (as #$evaluationDefn of #$CycTermFromSparqlURIFn
+  ;; it is called with whatever the sentence has)
+  (unless (stringp uri)
+    (throw-unevaluatable))
   (let* ((site "http://sw.opencyc.org/")
          (mark "/concept/")
          (at (and (> (length uri) (length site))

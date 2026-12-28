@@ -578,6 +578,30 @@ Assumes *inference-czer-fixed-vars-table* is bound."
     (:test equal)
   (inference-canonicalize-ask-int cycl-query mt disjunction-free-el-vars-policy))
 
+;; [Clyc] NEW 2026-12-27. The server gives no answer to a conjunction that
+;; asks for a literal and for the same literal under #$unknownSentence:
+;; (and (p ?X) (unknownSentence (p ?X))) is empty at every depth, also with
+;; other literals beside the two and with (not (p ?X)) for both, and a
+;; disjunction keeps its other clauses. Only the same literal counts:
+;; (unknownSentence (r ?Y ?X)) beside (r ?X ?Y) and a quantified or compound
+;; sentence inside are asked as usual. Clyc answered with the terms a rule
+;; proves p of, which #$unknownSentence, looking facts up only, lets through
+;; (steps test tmk8). Such a clause is given the literal (#$different 1 1),
+;; so that it ends as the server's does, with no answer and :exhaust-total.
+(defun clyc-clause-known-and-unknown? (clause)
+  (and (consp clause)
+       (dolist (lit (pos-lits clause) nil)
+         (when (and (consp lit)
+                    (eq #$unknownSentence (first lit))
+                    (consp (second lit))
+                    (null (cddr lit)))
+           (let ((inner (second lit)))
+             (when (or (member inner (pos-lits clause) :test #'equal)
+                       (and (eq #$not (first inner))
+                            (null (cddr inner))
+                            (member (second inner) (neg-lits clause) :test #'equal)))
+               (return t)))))))
+
 (defun inference-canonicalize-ask-int (cycl-query mt disjunction-free-el-vars-policy)
   "[Cyc] Computes the hl-query based on CYCL-QUERY and MT
 This is only used for the initial input to the inference
@@ -600,13 +624,26 @@ This is only used for the initial input to the inference
            (let ((contextualized-clauses nil))
              (multiple-value-bind (v-clauses blist free-el-vars)
                  (inference-standardize-canonicalize-ask-result czer-result disjunction-free-el-vars-policy cycl-query)
-               (if (eq :ill-formed v-clauses)
-                   (values :ill-formed nil nil)
+               ;; [Clyc] a clause that asks for a literal both known and
+               ;; unknown gets a literal that is never true
+               (unless (eq :ill-formed v-clauses)
+                 (setf v-clauses
+                       (mapcar (lambda (clause)
+                                 (if (clyc-clause-known-and-unknown? clause)
+                                     (make-clause (neg-lits clause)
+                                                  (append (pos-lits clause)
+                                                          (list (list #$different 1 1))))
+                                     clause))
+                               v-clauses)))
+               (cond
+                 ((eq :ill-formed v-clauses)
+                   (values :ill-formed nil nil))
+                 (t
                    (progn
                      (dolist (clause v-clauses)
                        (let ((contextualized-clause (contextualize-clause clause mt disjunction-free-el-vars-policy)))
                          (push contextualized-clause contextualized-clauses)))
-                     (values contextualized-clauses blist free-el-vars))))))
+                     (values contextualized-clauses blist free-el-vars)))))))
           (t (error "Got a czer-result of unexpected type: ~s" czer-result)))))
 
 ;; [Clyc] Stripped in LarKC (35649). RECONSTRUCTED from its caller: one HL
