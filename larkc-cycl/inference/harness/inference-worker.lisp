@@ -197,7 +197,11 @@ value; an error counts as yes."
 
 (defun determine-new-connected-conjunction-tactics (problem dnf-clause)
   (determine-new-join-ordered-tactics problem dnf-clause)
-  (determine-new-join-tactics problem dnf-clause)
+  ;; [Clyc] 2026-12-28: no join tactic either beside a complete conjunction
+  ;; module (the server's store of (and (genls Dog ?X) (genls ?X Animal)) has
+  ;; the one tactic REMOVAL-GENLS-BETWEEN; tacs-sweep.sh tqc)
+  (unless (problem-has-a-complete-conjunctive-removal-tactic? problem)
+    (determine-new-join-tactics problem dnf-clause))
   nil)
 
 (defun determine-new-tactics-for-literal (problem contextualized-asent sense)

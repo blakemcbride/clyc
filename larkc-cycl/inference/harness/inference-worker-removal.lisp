@@ -178,7 +178,7 @@ REMOVAL-LINK's unique supporting problem."
 ;; HANDLE-ONE-CONJUNCTIVE-REMOVAL-TACTIC-RESULT were stripped as well), so
 ;; only modules that find nothing in practice are named.
 (defparameter *clyc-conjunctive-removal-modules-enabled*
-  '(:removal-relation-instance-exists-expansion))
+  '(:removal-relation-instance-exists-expansion :removal-genls-between :removal-all-isa-of-type))
 
 (defun clyc-conjunctive-removal-module-cost (hl-module dnf-clause)
   (let ((cost-func (hl-module-cost-func hl-module))
@@ -197,21 +197,37 @@ REMOVAL-LINK's unique supporting problem."
       (strategy-note-new-tactic strategy tactic))
     tactic))
 
-;; [Clyc] RECONSTRUCTED, the part that runs the module. Its results are
-;; counted in *CLYC-CONJUNCTIVE-REMOVAL-RESULTS-DROPPED* and not used.
-(defglobal *clyc-conjunctive-removal-results-dropped* 0)
+;; [Clyc] RECONSTRUCTED 2026-12-28. The module's expand function is given the
+;; problem's clause and reports each answer through CONJUNCTIVE-REMOVAL-CALLBACK
+;; (declared without a body in the release) as bindings for the clause's
+;; variables and one list of supports for each literal. Each answer becomes a
+;; removal link of the whole problem, as an answer of a single literal does.
+;; The restriction and split links the original made between the problem and
+;; the answer (MAYBE-NEW-RESTRICTION-SPLIT-AND-REMOVAL-LINKS) are not made.
+(defvar *clyc-conjunctive-removal-results* :none)
+
+(defun conjunctive-removal-callback (removal-bindings justifications)
+  (unless (eq *clyc-conjunctive-removal-results* :none)
+    (push (list removal-bindings justifications) *clyc-conjunctive-removal-results*))
+  nil)
 
 (defun execute-conjunctive-removal-tactic (tactic)
   (let* ((problem (tactic-problem tactic))
          (hl-module (tactic-hl-module tactic))
          (expand-func (hl-module-expand-func hl-module))
          (dnf-clause (problem-sole-clause problem))
-         (common-mt (contextualized-dnf-clause-common-mt dnf-clause)))
+         (common-mt (contextualized-dnf-clause-common-mt dnf-clause))
+         (results nil))
     (when (and (symbolp expand-func) expand-func (fboundp expand-func))
-      (let ((results (with-inference-mt-relevance common-mt
-                       (ignore-errors (funcall expand-func dnf-clause)))))
-        (when results
-          (incf *clyc-conjunctive-removal-results-dropped*)))))
+      (let ((*clyc-conjunctive-removal-results* nil))
+        (with-inference-mt-relevance common-mt
+          (funcall expand-func dnf-clause))
+        (setf results (nreverse *clyc-conjunctive-removal-results*)))
+      (dolist (result results)
+        (destructuring-bind (removal-bindings justifications) result
+          (new-removal-link problem hl-module
+                            (inference-simplify-unification-bindings removal-bindings)
+                            (apply #'append justifications))))))
   tactic)
 
 (defun determine-new-conjunctive-removal-tactics (problem dnf-clause)

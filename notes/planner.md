@@ -267,3 +267,13 @@ With the switch on: `tna5` 33 of 34 (26: the difference followed since yesterday
 
 From the same store: **a literal about an unnamed thing with a predicate that is not the thing's own is pruned.** `(p2 (#$RelationAllExistsFn d r0 c1 c0))` has one tactic on the server, `REMOVAL-RELATION-ALL-EXISTS-PRUNE`, complete at cost 0, so no lookup and no rule is tried on it. The `:exclusive` functions of the four pruning modules were stripped; written as `clyc-unnamed-term-prune?` (the module takes the literal unless its predicate is an HL predicate or a more general predicate or inverse of the one in the term; the term may be a NART). `:removal-relation-type` is grossly incomplete for a literal with such a term, as there. The expansion tactic costs 1 while possible.
 
+
+## Conjunction modules give answers (2026-12-28, afternoon)
+
+The server makes a conjunction-module tactic on two more shapes (`tacs-sweep.sh tqc`, twelve questions): `REMOVAL-GENLS-BETWEEN` on `(and (genls A ?X) (genls ?X B))`, complete, and then the problem has no other tactic, no join and no join order; and `REMOVAL-ALL-ISA-OF-TYPE` on `(and (isa A ?T) (isa ?T TYPE))`, incomplete, beside one join order. Both are rebuilt:
+
+- `execute-conjunctive-removal-tactic` now makes the module's results into removal links of the whole problem: the expand function reports each answer through `conjunctive-removal-callback` (bindings and one list of supports for each literal), which was declared without a body. The restriction and split links the original put between the problem and the answer are not made.
+- `removal-genls-between-cost`, `-completeness`, `-expand` and `removal-all-isa-of-type-completeness`, `-cost`, `-expand` (shared: `clyc-sbhl-between-parts`, `clyc-sbhl-between-expand`). `*clyc-conjunctive-removal-modules-enabled*` names the three modules that have tactics.
+- `determine-new-connected-conjunction-tactics` makes no join tactic beside a complete conjunction module, as the original already did for join orders.
+
+The costs are not the server's: it has 20 for `#$Dog` and `#$Animal` in one store and 36 in another of the same session (36 is the difference of their numbers of genls plus one, which Clyc gives), and 23 and 17 for the two `isa` cases, which no count found explains. Answers test `conjmod` (20 of 20): the twelve questions and eight more (no answer, a third literal, two such pairs in one question). `tqc`: 5 of 30 problems differ (costs, and what was executed within three steps).

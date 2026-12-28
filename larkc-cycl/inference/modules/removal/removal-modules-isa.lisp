@@ -355,13 +355,27 @@ and permission notice:
 ;; (defun removal-isa-subcollection-unify-expand (asent &optional sense) ...) -- active declareFunction, no body
 ;; (defun removal-isa-subcollection-construct-query (functor-formula object) ...) -- active declareFunction, no body
 ;; (defun subcollection-functor-p (functor) ...) -- active declareFunction, no body
-;; (defun removal-all-isa-of-type-completeness (asent1 mt1 asent2 mt2) ...) -- active declareFunction, no body
+;; [Clyc] RECONSTRUCTED 2026-12-28 with the cost and expand functions below;
+;; the server's tactic for (and (isa A ?T) (isa ?T TYPE)) is incomplete.
+(defun removal-all-isa-of-type-completeness (asent1 mt1 asent2 mt2)
+  (declare (ignore asent1 mt1 asent2 mt2))
+  :incomplete)
 
 (defun removal-all-isa-of-type-applicability (contextualized-dnf-clause)
   (removal-sbhl-between-applicability contextualized-dnf-clause #$isa))
 
-;; (defun removal-all-isa-of-type-cost (contextualized-dnf-clause) ...) -- active declareFunction, no body
-;; (defun removal-all-isa-of-type-expand (contextualized-dnf-clause) ...) -- active declareFunction, no body
+;; [Clyc] The server's cost was seen as 23 for #$AbrahamLincoln with
+;; #$PersonTypeByOccupation and 17 for #$Dog with #$CollectionType; no count
+;; found gives both. ASSUMPTION: the number of collections the thing is
+;; directly an instance of, times the genls each has on average, is near
+;; enough: the number of genls of the type.
+(defun removal-all-isa-of-type-cost (contextualized-dnf-clause)
+  (multiple-value-bind (lower upper) (clyc-sbhl-between-parts contextualized-dnf-clause #$isa)
+    (declare (ignore lower))
+    (if upper (max 1 (genl-cardinality upper)) 1)))
+
+(defun removal-all-isa-of-type-expand (contextualized-dnf-clause)
+  (clyc-sbhl-between-expand contextualized-dnf-clause #$isa #'all-isa #'isa? :isa))
 ;; (defun removal-all-isa-of-type-categorize-asents (asent1 asent2) ...) -- active declareFunction, no body
 ;; (defun all-quoted-instances-pos-preference (asent bindable-vars strategic-context) ...) -- active declareFunction, no body
 ;; (defun removal-quoted-isa-collection-check-pos-cost (asent &optional sense) ...) -- active declareFunction, no body

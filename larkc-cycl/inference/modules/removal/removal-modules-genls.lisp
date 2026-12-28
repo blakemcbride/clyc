@@ -242,9 +242,56 @@ collection disjoint with GENL lies below SPEC, or, when SPEC has at most
 (defun removal-genls-between-applicability (contextualized-dnf-clause)
   (removal-sbhl-between-applicability contextualized-dnf-clause #$genls))
 
-;; (defun removal-genls-between-cost (subclause-spec) ...) -- active declareFunction, no body
-;; (defun removal-genls-between-completeness () ...) -- active declareFunction, no body
-;; (defun removal-genls-between-expand (subclause-spec) ...) -- active declareFunction, no body
+;; [Clyc] RECONSTRUCTED 2026-12-28; the three were declared without a body.
+;; The server makes this tactic for (and (genls A ?X) (genls ?X B)), complete,
+;; in place of a join (tacs-sweep.sh tqc). Its cost there is 20 for #$Dog and
+;; #$Animal in one store and 36 in another of the same session; 36 is the
+;; difference of the two collections' numbers of genls plus one, which is
+;; what is given here.
+(defun clyc-sbhl-between-parts (contextualized-dnf-clause predicate)
+  "[Clyc] Of a clause of two literals (PREDICATE A ?X) and (PREDICATE ?X B):
+A, B, the variable, and the two literals in the clause's order with their
+microtheories."
+  (let ((lower nil) (upper nil) (variable nil))
+    (dolist (contextualized-asent (pos-lits contextualized-dnf-clause))
+      (destructuring-bind (mt asent) contextualized-asent
+        (declare (ignore mt))
+        (when (atomic-sentence-with-pred-p asent predicate)
+          (let ((arg1 (atomic-sentence-arg1 asent))
+                (arg2 (atomic-sentence-arg2 asent)))
+            (cond ((and (fort-p arg1) (variable-p arg2))
+                   (setf lower arg1 variable arg2))
+                  ((and (variable-p arg1) (fort-p arg2))
+                   (setf upper arg2)))))))
+    (values lower upper variable)))
+
+(defun removal-genls-between-cost (contextualized-dnf-clause)
+  (multiple-value-bind (lower upper) (clyc-sbhl-between-parts contextualized-dnf-clause #$genls)
+    (if (and lower upper)
+        (max 1 (1+ (- (genl-cardinality lower) (genl-cardinality upper))))
+        1)))
+
+(defun removal-genls-between-completeness ()
+  :complete)
+
+(defun clyc-sbhl-between-expand (contextualized-dnf-clause predicate candidates-fn test-fn support-module)
+  (multiple-value-bind (lower upper variable)
+      (clyc-sbhl-between-parts contextualized-dnf-clause predicate)
+    (when (and lower upper variable)
+      (dolist (candidate (funcall candidates-fn lower))
+        (when (funcall test-fn candidate upper)
+          (conjunctive-removal-callback
+           (list (cons variable candidate))
+           (mapcar (lambda (contextualized-asent)
+                     (destructuring-bind (mt asent) contextualized-asent
+                       (list (make-hl-support support-module
+                                              (subst candidate variable asent)
+                                              mt))))
+                   (pos-lits contextualized-dnf-clause)))))))
+  nil)
+
+(defun removal-genls-between-expand (contextualized-dnf-clause)
+  (clyc-sbhl-between-expand contextualized-dnf-clause #$genls #'all-genls #'genl? :genls))
 
 (defun removal-sbhl-between-applicability (contextualized-dnf-clause predicate)
   (let ((subclause-specs nil))
