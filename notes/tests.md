@@ -388,3 +388,4 @@ To read a step test's differences item by item: `./steps-test.sh NAME > out.txt;
 - 2026-12-27, 19:11: steps test `kq` (118 of 121; 112 at first), in `scen`: a universal inside a question (`notes/modules.md`, last section). Group run of all 287 tests on that image: nothing lost, `askczer` 396 of 398, `notexists` 23 of 24. Full regression `all71` started 19:11.
 - 2026-12-27: steps test `kq2` (118 of 122), in `scen`: `kq` with rules (`notes/modules.md`, last section).
 - 2026-12-27: steps tests `elist` and `elist2` (111 of 111 each; 109 at first), in `scen`: sentences asserted under `#$ist` (`notes/kb-editing.md`, last section).
+- 2026-12-27: steps test `aq` (109 of 114 at the first run), in `scen`: what is asserted can be asked (`notes/modules.md`, last section; no fault, five recorded lines).

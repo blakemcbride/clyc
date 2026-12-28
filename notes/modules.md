@@ -306,3 +306,11 @@ Recorded, not copied (Clyc's answers are true and the server has fewer): `(#$imp
 
 `steps-test.sh kq2` (118 of 122) is `kq` with six rules in force, one for each predicate. Its lines are the three recorded above and one of another kind: `(#$and (Q ?X ?Y) (R ?X ?Y) (S ?X))` at depth 1 has two answers on the server and two or three on Clyc from one asking to the next in the same image (three when asked first, two straight after a depth-0 question). The third, `(c c)`, needs `(S c)` from `(Q c ?Y)`, which itself comes from a rule: two rule steps one under the other, reached at depth 1 because the problem `(Q c ?Y)` is already solved in the store. The server has the same dependence on the plan (`(#$and (Q c ?Y) (S c))` is yes at depth 1 on both). Not chased (see `notes/planner.md` on the planner's order).
 
+## What is asserted can be asked (`aq`, 2026-12-27)
+
+`steps-test.sh aq` (109 of 114 at the first run; `gen/mkaq.py`): each of 112 sentence kinds asserted on new terms, then asked: itself, its negation, under `#$knownSentence`, `#$trueSentence` and `#$unknownSentence`, and itself again after the unassert. No fault. Recorded, not copied:
+- `(#$knownSentence S)` with a variable in S: the server binds the variable only when S is an atomic sentence, `(#$knownSentence (S ?X))`; for a negation, a conjunction, a disjunction, an implication or an existential with a variable open it has no answer (twenty sentences asked each way, scratch probe p28). Clyc gives the answers S has without rules. Closed sentences agree. The test does not ask `#$knownSentence` of a sentence with a variable.
+- `(#$unknownSentence (#$forAll ?X S))`, three lines: no on the server, which also says no to `(#$knownSentence (#$forAll ...))` and to the sentence itself; yes on Clyc.
+- `(#$not (#$trueSentence (S a)))` asserted while `(S a)` is a fact: both then say yes to it, the server no under `#$knownSentence` and yes under `#$unknownSentence`, Clyc the other way round.
+- the fifth line is `(#$implies (#$trueSentence (#$and ...)) ...)` of the `kq` section above.
+
