@@ -1154,13 +1154,19 @@ stated of every instance of a collection the term belongs to"
 ;; listed and (r1 d ?Y) asked for each (probe tn5s). The original has the
 ;; same preference for #$relationAllExists (RELATION-ALL-EXISTS-POS-PREFERENCE:
 ;; both open, :dispreferred).
+;; [Clyc] 2026-12-28, later: only where the argument the fact speaks of in
+;; general can still get bound. The server's tactics (probes tn5A, tn5B, with
+;; (relationInstanceAll r1 d c0)): beside (p3 ?Y), (r1 ?X ?Y) is DISPREFERRED;
+;; beside (p3 ?X) it is PREFERRED.
 (defun clyc-relation-type-pos-preference (asent bindable-vars strategic-context)
-  (declare (ignore bindable-vars strategic-context))
+  (declare (ignore strategic-context))
   (let ((pred (atomic-sentence-predicate asent)))
     (when (and (fort-p pred)
                (formula-matches-pattern asent '(:fully-bound :not-fully-bound :not-fully-bound))
-               (or (relation-type-gafs pred #$relationInstanceAll)
-                   (relation-type-gafs pred #$relationAllInstance)))
+               (or (and (member (atomic-sentence-arg2 asent) bindable-vars)
+                        (relation-type-gafs pred #$relationInstanceAll))
+                   (and (member (atomic-sentence-arg1 asent) bindable-vars)
+                        (relation-type-gafs pred #$relationAllInstance))))
       :dispreferred)))
 
 (toplevel
