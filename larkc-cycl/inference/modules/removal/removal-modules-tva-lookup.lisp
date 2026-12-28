@@ -572,11 +572,17 @@ predicate, as the original's docstring says."
        ;; (GHL-PREDICATE-CARDINALITY). The server has no such tactic for
        ;; (#$functionalInArgs <predicate> ?X) where the predicate has no
        ;; #$genlPreds: there is nothing to go through.
-       (tva-unify-useful? asent)
-       (or (not *clyc-tva-useful-ported?*)
+       ;; [Clyc] later the same day: the ported test decides alone where it
+       ;; runs without an error. It was asked beside Clyc's own, which says
+       ;; no for (#$broaderTerm <term> ?X): the predicate has no transitivity
+       ;; fact of its own, only its spec-preds have, and the server makes the
+       ;; tactic there (cost 8; tacs-sweep.sh tqm, tqp, tqt).
+       (if *clyc-tva-useful-ported?*
            (let ((ported (multiple-value-list (ignore-errors (tva-unify-useful?-ported asent)))))
-             ;; an error in the ported expansion is no reason to drop the tactic
-             (or (first ported) (typep (second ported) 'condition))))))
+             (if (typep (second ported) 'condition)
+                 (tva-unify-useful? asent)
+                 (first ported)))
+           (tva-unify-useful? asent))))
 
 (defun-memoized removal-tva-unify-required-int (asent &optional (mt *mt*)) (:test equal)
   "[Cyc] Internal memoized helper for removal-tva-unify-required."
