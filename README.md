@@ -74,6 +74,7 @@ This is a very active repository. The fork began on 21 December 2026 and had abo
 
 ## Where to start
 
+- [docs/overview.md](docs/overview.md) and [docs/tutorial.md](docs/tutorial.md): what Cyc and Clyc are, for a newcomer, and a first session to type in.
 - [docs/using-clyc.md](docs/using-clyc.md): the user guide. Starting Clyc, loading the KB, queries, changing the KB, the servers and the browser, and the test scores.
 - [notes/status.md](notes/status.md): what works, what does not, and which code is new and not ported.
 - [notes/](notes/): the working notes, by topic (the planner, removal modules, KB editing, how the server is probed, the recurring kinds of port bug).

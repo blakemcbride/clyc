@@ -5,6 +5,8 @@ asking queries, changing the KB, and checking Clyc against the OpenCyc 4.0
 server. It describes the state of the `master` branch. For the design of each
 subsystem, see `docs/ai-docs/README.md`.
 
+New to Cyc or to Clyc? Read [overview.md](overview.md) and work through [tutorial.md](tutorial.md) first.
+
 Clyc began as a literal port of the LarKC release of the Cyc inference engine.
 That release had much of its code stripped. Where this guide says a function is
 new, it was written for Clyc and is not a port; such code is marked `[Clyc]` in
@@ -563,8 +565,8 @@ shortened. Two things follow:
 ## The API servers
 
 Every function and macro the API accepts is listed in
-[`api-reference.md`](api-reference.md): 631 with typed argument lists, return
-types and the original documentation, and 950 more by name. It is generated
+[`api-reference.md`](api-reference.md): 639 with typed argument lists, return
+types and the original documentation, and 1,097 more by name. It is generated
 from the running system with `(write-api-reference "docs/api-reference.md")`;
 a name marked *not defined* there has no code in Clyc.
 
@@ -772,8 +774,10 @@ English sentence into a CycL sentence.
 
 The OpenCyc 4.0 server is the reference. `tools/tests/` holds the tests, each
 with the server's results saved beside it, so that a test runs without the
-server. `tools/tests/run-all.sh` runs them all and prints a line for each; it
-takes about six minutes, because every test rebuilds Clyc and loads the KB.
+server. `tools/tests/run-all.sh` runs them all and prints a line for each. It
+builds Clyc once and runs every test on that saved image; one group
+(`run-all.sh quick`, `answers`, `forms`, `steps`, `scen`, `misc`) takes from a
+minute to about twenty, all of them about an hour.
 
 There are three kinds.
 
@@ -1216,8 +1220,8 @@ that were set aside as well and starts from the other literal.
 
 Which inference modules have their code is listed in
 [`hl-module-status.md`](hl-module-status.md), generated from the running
-system with `(write-hl-module-reference "docs/hl-module-status.md")`: 347 of
-the 459 registered modules name only functions that exist. The others are
+system with `(write-hl-module-reference "docs/hl-module-status.md")`: 362 of
+the 461 registered modules name only functions that exist. The others are
 passed over by the planner.
 
 - There is no writer for KB dumps in the OpenCyc binary format. State is
