@@ -42,6 +42,7 @@ RV=os.environ.get('TMS_RV')=='y'   # repeated variables: rules from and to (r ?X
 PV=os.environ.get('TMS_PV')=='y'   # a variable in the predicate place: rules over the predicates that are instances of a collection k or that a binary predicate lk links; (#$isa r k) and (lk r r') among the changes; (?P a ?X) asked too
 F2=os.environ.get('TMS_F2') in ('y','u')   # a two-place function h (reifiable with y, unreifiable with u): facts about (h a b), rules with (h ?X ?Y) in the condition, a repeated variable in it, and with forward rules in the conclusion too
 F2U=os.environ.get('TMS_F2')=='u'
+CM=os.environ.get('TMS_CM')=='y'   # with x or xb: what the conjunction modules take: a collection type ct ((#$isa c1 ct) among the facts), rules and questions with (#$genls ?C c0) (#$genls c2 ?C), with (#$isa ?X ?C) (#$isa ?C ct), and with (#$isa ?Y c) (r a ?Y)
 FU=os.environ.get('TMS_FU')=='y'   # functional predicates: r0 strictly functional in argument 2 (#$strictlyFunctionalInArgs), r1 functional in argument 1 (#$functionalInArgs, which the simplification module does not take); rules and questions with two literals of one of them (the simplification module), second values for a functional argument among the facts
 ST=os.environ.get('TMS_ST')=='y'   # strings as second arguments ("red", "Red", "blue", "red "): rules with a string in the condition and in the conclusion, a join on a string variable, #$different and #$equals with a string; (r0 ?X "red") asked too
 STR=['"red"','"Red"','"blue"','"redx"']
@@ -49,6 +50,7 @@ ME=os.environ.get('TMS_ME')=='y'   # sentence predicates in rule antecedents: #$
 FN=os.environ.get('TMS_FN') in ('y','c')   # a reifiable unary function f: facts about (f a), rules with (f ?X) in the antecedent; with c and b or xb in the conclusion too (slow: both systems take the 20 seconds on many questions)
 FNC=os.environ.get('TMS_FN')=='c'
 terms=[(x,tag+x.upper()) for x in mts]+[('t',tag+'T')]+([('f',tag+'FFn')] if FN else [])+[(x,tag+x.upper()) for x in inds]+[(p,tag[0].lower()+tag[1:]+p.upper()) for p in un+bi+tri]+[(c,tag+c.upper()) for c in cols]+([('k',tag+'K'),('lk',tag[0].lower()+tag[1:]+'LK')] if PV else [])+([('h',tag+'HFn')] if F2 else [])
+if os.environ.get('TMS_CM')=='y': terms+=[('ct',tag+'CT')]
 def E(s):
     out=s
     import re
@@ -81,6 +83,7 @@ setup=[A('(#$isa %s #$Microtheory)'%x,UV) for x in mts]+[A('(#$genlMt m #$BaseKB
 setup+=[A('(#$isa %s #$UnaryPredicate)'%p,UV) for p in un]+[A('(#$isa %s #$BinaryPredicate)'%p,UV) for p in bi]
 setup+=[A('(#$isa %s #$TernaryPredicate)'%p,UV) for p in tri]
 if F2: setup+=[A('(#$isa h #$BinaryFunction)',UV)]+([] if F2U else [A('(#$isa h #$ReifiableFunction)',UV)])+[A('(#$arg1Isa h #$Thing)',UV),A('(#$arg2Isa h #$Thing)',UV),A('(#$resultIsa h t)',UV)]
+if CM: setup+=[A('(#$isa ct #$Collection)',UV)]
 if FU: setup+=[A('(#$strictlyFunctionalInArgs r0 2)',UV),A('(#$functionalInArgs r1 1)',UV)]
 if PV: setup+=[A('(#$isa k #$Collection)',UV),A('(#$isa lk #$BinaryPredicate)',UV)]
 if FN: setup+=[A('(#$isa f #$UnaryFunction)',UV),A('(#$isa f #$ReifiableFunction)',UV),A('(#$arg1Isa f #$Thing)',UV),A('(#$resultIsa f t)',UV)]
@@ -138,6 +141,15 @@ def rule():
         if k==4: return '(#$implies (#$and (%s (h ?X %s)) (%s ?X)) (%s ?X))'%(p(),R.choice(inds),p(),p())
         if k==5: return '(#$implies (%s ?X ?Y) (%s (h ?X ?Y)))'%(r(),p())
         return '(#$implies (#$and (%s ?X) (%s ?Y)) (%s ?X (h ?Y ?X)))'%(p(),p(),r())
+    if CM and X and R.random()<0.5:
+        k=R.randrange(7)
+        if k==0: return '(#$implies (#$and (#$genls ?C c0) (#$genls c2 ?C) (#$isa ?X ?C)) (%s ?X))'%p()
+        if k==1: return '(#$implies (#$and (#$isa ?X ?C) (#$isa ?C ct)) (%s ?X))'%p()
+        if k==2: return '(#$implies (#$and (%s ?X) (#$isa ?X ?C) (#$isa ?C ct)) (%s ?X))'%(p(),p())
+        if k==3: return '(#$implies (#$and (%s ?X) (#$isa ?Y %s) (%s ?X ?Y)) (%s ?Y))'%(p(),R.choice(cols),r(),p())
+        if k==4: return '(#$implies (#$and (#$isa ?Y %s) (%s %s ?Y)) (%s ?Y))'%(R.choice(cols),r(),R.choice(inds),p())
+        if k==5: return '(#$implies (#$and (%s ?X) (#$isa ?X %s)) (#$isa ?X %s))'%(p(),R.choice(cols),R.choice(cols))
+        return '(#$implies (#$and (#$isa ?X ?C) (#$genls ?C %s) (%s ?X)) (%s ?X))'%(R.choice(cols),p(),p())
     if FU and R.random()<0.5:
         k=R.randrange(7)
         if k==0: return '(#$implies (#$and (r0 ?X ?A) (r0 ?X ?B) (%s ?A)) (%s ?B))'%(p(),p())
@@ -260,6 +272,7 @@ def fact():
         a,b=R.sample(un,2); return '(#$negationPreds %s %s)'%(a,b)
     if X:
         k=R.random()
+        if CM and k<0.08: return '(#$isa %s ct)'%R.choice(cols)
         if k<0.15: return '(#$isa %s %s)'%(R.choice(inds),R.choice(cols))
         if k<0.27: return R.choice(['(#$genls c1 c0)','(#$genls c2 c1)','(#$genls c2 c0)'])
         if k<0.40: return '(#$not (%s %s))'%(R.choice(un),R.choice(inds))
@@ -310,6 +323,7 @@ def snap():
     qs=['(%s ?X)'%p for p in un]+['(%s ?X ?Y)'%p for p in bi]
     if RV: qs+=['(r0 ?X ?X)','(r1 ?X ?X)','(r0 ?X %s)'%inds[0],'(r1 %s ?X)'%inds[1]]
     if F2: qs+=['(%s (h ?X ?Y))'%un[0],'(%s (h ?X ?X))'%un[1],'(r0 ?X (h %s ?Y))'%inds[0],'(#$isa (h ?X ?Y) t)']
+    if CM and X: qs+=['(#$and (#$genls ?C c0) (#$genls c2 ?C))','(#$and (#$isa %s ?C) (#$isa ?C ct))'%inds[0],'(#$and (#$isa ?X ?C) (#$isa ?C ct))','(#$and (#$isa ?Y c0) (r0 %s ?Y))'%inds[0],'(#$and (#$isa ?Y c1) (r1 ?X ?Y) (%s ?X))'%un[0],'(#$and (#$genls ?C c0) (#$isa ?X ?C))']
     if FU: qs+=['(#$and (r0 ?X ?A) (r0 ?X ?B))','(#$and (r1 ?A ?X) (r1 ?B ?X))','(#$and (r0 ?X ?A) (r0 ?X ?B) (%s ?A))'%un[0],'(#$and (r0 ?X ?A) (r0 ?X %s))'%inds[0],'(#$and (r0 ?X ?A) (r0 ?Y ?A))']
     if ST: qs+=['(r0 ?X "red")','(r1 ?X "Red")','(r0 %s ?S)'%inds[0]]
     if PV: qs+=['(?P %s ?X)'%inds[0],'(#$isa ?P k)','(lk ?P ?Q)']
