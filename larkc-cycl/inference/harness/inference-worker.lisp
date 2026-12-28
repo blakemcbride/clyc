@@ -258,7 +258,9 @@ value; an error counts as yes."
         ((removal-tactic-p tactic)
          (compute-strategic-properties-of-removal-tactic tactic strategy))
         ((meta-removal-tactic-p tactic)
-         (missing-larkc 36109))
+         ;; [Clyc] was (missing-larkc 36109); as for a removal tactic, which
+         ;; has nothing to compute
+         (compute-strategic-properties-of-removal-tactic tactic strategy))
         ((rewrite-tactic-p tactic)
          (missing-larkc 32956))
         ((conjunctive-removal-tactic-p tactic)
@@ -312,6 +314,29 @@ value; an error counts as yes."
       (literal-level-transformation-tactic-p tactic)
       (literal-level-rewrite-tactic-p tactic)))
 
+;; [Clyc] RECONSTRUCTED 2026-12-28 from the module's description ("via
+;; indirection, by execution of other tactics on the problem") and the
+;; server's stores, where a problem whose meta-removal tactic is executed has
+;; every other removal tactic executed too and is finished
+;; ((#$arg1Isa #$createdBy ?X), tacs-sweep.sh tq2).
+(defun execute-literal-level-meta-removal-tactic (tactic)
+  ;; in the order the tacticians run removal tactics: the cheapest first,
+  ;; and of two that cost the same the one made first
+  (dolist (sibling (stable-sort (reverse (problem-tactics (tactic-problem tactic)))
+                                #'<
+                                :key (lambda (sibling)
+                                       (let ((productivity (tactic-productivity sibling)))
+                                         (if (realp productivity) productivity most-positive-fixnum)))))
+    (when (and (not (eq sibling tactic))
+               (do-problem-tactics-type-match sibling :removal)
+               (tactic-possible? sibling))
+      (let ((count 0))
+        (loop
+          (execute-tactic sibling)
+          (unless (and (tactic-in-progress? sibling) (< (incf count) 100000))
+            (return))))))
+  tactic)
+
 (defun execute-literal-level-tactic (tactic)
   (let* ((problem (tactic-problem tactic))
          (query (problem-query problem)))
@@ -321,8 +346,8 @@ value; an error counts as yes."
         (cond ((literal-level-removal-tactic-p tactic)
                (execute-literal-level-removal-tactic tactic mt asent sense))
               ((literal-level-meta-removal-tactic-p tactic)
-               ;; Likely executes literal-level meta-removal tactic
-               (missing-larkc 36226))
+               ;; [Clyc] was (missing-larkc 36226)
+               (execute-literal-level-meta-removal-tactic tactic))
               ((literal-level-transformation-tactic-p tactic)
                (execute-literal-level-transformation-tactic tactic mt asent sense))
               ((literal-level-rewrite-tactic-p tactic)

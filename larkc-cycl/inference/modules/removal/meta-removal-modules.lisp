@@ -42,7 +42,25 @@ and permission notice:
       (and (problem-has-possible-removal-tactic? problem :tactical)
            (not (problem-has-complete-possible-removal-tactic? problem :tactical))))))
 
-;; (defun meta-removal-complete-pos-cost (asent &optional sense) ...) -- active declareFunction, no body
+;; [Clyc] RECONSTRUCTED 2026-12-28 (was a declaration with no body, so the two
+;; meta-removal modules never made a tactic). From the server's tactics
+;; (tacs-sweep.sh): the cost is the sum of the costs of the problem's possible
+;; removal tactics. (#$arg3Isa #$doIterateOverSet-Internal ?X) has there
+;; lookup 200, two #$genlPreds lookups 0, a relation-all-instance unify 200
+;; and META-REMOVAL-COMPLETELY-ENUMERABLE-POS 400, complete;
+;; (#$arg1Isa ?X #$Animal) has 9300 + 2027400 and the meta tactic 2036700.
+(defun meta-removal-complete-pos-cost (asent &optional sense)
+  (declare (ignore asent sense))
+  (let ((problem (currently-active-problem))
+        (total 0))
+    (when problem
+      (dolist (tactic (problem-tactics problem))
+        (when (and (do-problem-tactics-type-match tactic :removal)
+                   (do-problem-tactics-status-match tactic :possible))
+          (let ((productivity (tactic-productivity tactic)))
+            (when (realp productivity)
+              (incf total (cost-for-productivity productivity)))))))
+    total))
 
 (defun meta-removal-completely-enumerable-pos-required (asent &optional sense)
   (declare (ignore sense))

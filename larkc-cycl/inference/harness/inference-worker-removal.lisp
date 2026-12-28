@@ -464,6 +464,9 @@ REMOVAL-LINK's unique supporting problem."
   (let ((expand (hl-module-expand-func hl-module)))
     (and (null (hl-module-expand-pattern hl-module))
          (null (hl-module-output-generate-pattern hl-module))
+         ;; [Clyc] 2026-12-28: a meta-removal module has no expand function
+         ;; by design (it stands for the other tactics of its problem)
+         (not (meta-removal-module-p hl-module))
          (symbolp expand)
          expand
          (not (fboundp expand)))))

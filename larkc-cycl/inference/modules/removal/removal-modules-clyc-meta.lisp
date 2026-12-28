@@ -1017,7 +1017,39 @@ with *WITHIN-FORWARD-INFERENCE?* off)."
              (relation-type-gafs pred #$relationInstanceAll)
              (relation-type-gafs pred #$relationAllExists)
              (relation-type-gafs pred #$relationExistsAll))
+         ;; [Clyc] 2026-12-28: and one of those facts has to fit the argument
+         ;; that is given. (#$arg1Isa ?X #$Animal) has no such tactic on the
+         ;; server (no (#$relationAllInstance #$arg1Isa COL #$Animal));
+         ;; (#$collectionConventionMt ?X #$UniversalVocabularyMt) has one
+         ;; (tacs-sweep.sh tqp).
+         (removal-relation-type-some-fact-fits? pred (atomic-sentence-arg1 asent)
+                                                (atomic-sentence-arg2 asent))
          t)))
+
+(defun removal-relation-type-some-fact-fits? (pred arg1 arg2)
+  (let ((bound-1? (fully-bound-p arg1))
+        (bound-2? (fully-bound-p arg2)))
+    (flet ((unnamed? (term function)
+             (let ((formula (cond ((nart-p term) (nart-el-formula term))
+                                  ((consp term) term))))
+               (and formula (eq (first formula) function)))))
+      (or (and bound-1? bound-2?)
+          ;; (pred <instance> VALUE) from (relationAllInstance pred COL VALUE)
+          (some (lambda (assertion)
+                  (or bound-1?
+                      (term-unify arg2 (fourth (gaf-formula assertion)) t t)))
+                (relation-type-gafs pred #$relationAllInstance))
+          ;; (pred VALUE <instance>) from (relationInstanceAll pred VALUE COL)
+          (some (lambda (assertion)
+                  (or bound-2?
+                      (term-unify arg1 (third (gaf-formula assertion)) t t)))
+                (relation-type-gafs pred #$relationInstanceAll))
+          ;; (pred <instance> <unnamed thing>) from #$relationAllExists
+          (and (relation-type-gafs pred #$relationAllExists)
+               (or bound-1? (unnamed? arg2 #$RelationAllExistsFn)))
+          ;; (pred <unnamed thing> <instance>) from #$relationExistsAll
+          (and (relation-type-gafs pred #$relationExistsAll)
+               (or bound-2? (unnamed? arg1 #$RelationExistsAllFn)))))))
 
 (defun clyc-unnamed-things-allowed? ()
   "May a rule macro module answer with a function term for an unnamed thing?"
@@ -1265,6 +1297,26 @@ stated of every instance of a collection the term belongs to"
              :predicate pred
              :required-pattern pattern
              :preference-level :grossly-dispreferred)))))
+
+;; [Clyc] NEW 2026-12-28. With both arguments open these predicates have no
+;; removal tactic at all on the server (tacs-sweep.sh tqs: the single literal
+;; (#$disjointWith ?A ?B) has none there, and beside another literal its
+;; join-ordered tactic and the join are DISALLOWED), so a conjunction always
+;; starts from the other literal. Clyc keeps its lookup for the literal asked
+;; alone, where it answers with what is stored, and puts the literal off in
+;; a conjunction the same way.
+(toplevel
+  (dolist (pred (list #$conceptuallyRelated #$cotemporal #$disjointWith #$equals #$expresses
+                      #$genlInverse #$means #$negationInverse #$negationPreds
+                      #$sentenceEquiv #$sentenceImplies #$temporalBoundsIdentical
+                      #$temporalBoundsIntersect #$temporallyCooriginating
+                      #$temporallyCoterminal #$temporallyDisjoint #$temporallyIntersects))
+    (inference-preference-module
+     (intern (format nil "~a-BOTH-OPEN-DISALLOWED" (string-upcase (constant-name pred))) :keyword)
+     (list :sense :pos
+           :predicate pred
+           :required-pattern (list pred :not-fully-bound :not-fully-bound)
+           :preference-level :disallowed))))
 
 ;;; (#$negationInverse P ?X), either way round: as for #$negationPreds, what is
 ;;; asserted for P or a more general predicate, and the negation predicates of

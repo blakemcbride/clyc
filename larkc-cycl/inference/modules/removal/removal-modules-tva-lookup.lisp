@@ -739,6 +739,8 @@ what it is attempting to unify."
   "[Clyc] A ported estimate above this is taken to mean that the closure is
 too large to walk, as the server decides at 20,000 specs.")
 
+(defparameter *clyc-tva-unify-ported-cost?* t)
+
 (defun removal-tva-unify-cost (asent &optional sense)
   (declare (ignore sense))
   ;; a closure over the limit gives no assertions: nothing will be enumerated
@@ -757,9 +759,18 @@ too large to walk, as the server decides at 20,000 specs.")
         ;; is the literal the server starts a join from (answers-test.sh
         ;; sampand).
         (estimate (or (ignore-errors (removal-tva-unify-cost-ported asent)) 0)))
-    (if (> estimate *clyc-tva-unify-estimate-limit*)
-        count
-        (max count (min estimate *clyc-tva-unify-estimate-cap*)))))
+    (cond
+      ;; [Clyc] 2026-12-28: the ported estimate as it is, and 1 at least.
+      ;; The server's productivities for 26 literals (tacs-sweep.sh tqp) are
+      ;; a hundred times it to the digit wherever it is large (20,274 for
+      ;; (#$arg1Isa ?X #$Animal), 172,137 for (#$typeGenls ?X #$Individual))
+      ;; and 100 where it is 0. What made the estimate unusable before (the
+      ;; server starts a join from (#$arg9Isa ?X #$Thing), estimate 185,055)
+      ;; has another cause: such a literal has a complete meta-removal
+      ;; tactic there and is preferred for that, whatever it costs.
+      (*clyc-tva-unify-ported-cost?* (max 1 estimate))
+      ((> estimate *clyc-tva-unify-estimate-limit*) count)
+      (t (max count (min estimate *clyc-tva-unify-estimate-cap*))))))
 
 (defun removal-tva-unify-cost-ported (asent &optional sense)
   (declare (ignore sense))
@@ -816,7 +827,15 @@ too large to walk, as the server decides at 20,000 specs.")
                                              (*genl-inverse-mode-p* predicate-mode))
                                         (let ((inverse-mode? predicate-mode))
                                           (declare (ignore inverse-mode?))
-                                          (incf fast-total (num-gaf-arg-index v-term tva-term-argnum pred))
+                                          ;; [Clyc] 2026-12-28: only a FORT is counted here.
+                                          ;; For (#$argIsa ?X 1 COL) the 1 gave 25,786
+                                          ;; whatever COL was (the KB has that many #$argIsa
+                                          ;; facts for place 1); the server's cost follows
+                                          ;; the collection: 108 for #$EducationalOrganization,
+                                          ;; 2,144 for #$CharacterString at place 1 or 7,
+                                          ;; which is what the second pass below gives.
+                                          (when (fort-p v-term)
+                                            (incf fast-total (num-gaf-arg-index v-term tva-term-argnum pred)))
                                           ;; Iterate accessible modules
                                           (dolist (module-var (get-sbhl-accessible-modules (get-sbhl-module #$genlPreds)))
                                             (let* ((*sbhl-module* module-var)
