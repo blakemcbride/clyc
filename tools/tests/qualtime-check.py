@@ -7,6 +7,7 @@
 # when in none. An answer that is not forced is WRONG; a forced one with no
 # answer is MISSED (the method is sound but not complete, so some may be).
 import re, sys, os, itertools
+sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import importlib.util
 spec=importlib.util.spec_from_file_location('w', os.path.join(os.path.dirname(os.path.abspath(__file__)),'qualtime-world.py')); w=importlib.util.module_from_spec(spec); spec.loader.exec_module(w)
