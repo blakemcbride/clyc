@@ -1146,6 +1146,14 @@ with *WITHIN-FORWARD-INFERENCE?* off)."
 ;; number: the server keeps the proof by a stored fact where an answer has
 ;; that and this one (forms test rulesup2, #$collectionConventionMt), so its
 ;; lookup runs first; at a constant small cost this module ran first.
+(defun clyc-relation-type-completeness (asent)
+  (if (tree-find-if (lambda (x)
+                      (member x (list #$RelationAllExistsFn #$RelationExistsAllFn
+                                      #$RelationInstanceExistsFn #$RelationExistsInstanceFn)))
+                    asent)
+      :grossly-incomplete
+      :incomplete))
+
 (defun removal-relation-type-cost (asent &optional sense)
   (declare (ignore sense))
   (let* ((pred (atomic-sentence-predicate asent))
@@ -1190,6 +1198,9 @@ with *WITHIN-FORWARD-INFERENCE?* off)."
           :required-pattern '(:fort :anything :anything)
           :required 'removal-relation-type-required
           :cost 'removal-relation-type-cost
+          ;; [Clyc] 2026-12-28: grossly incomplete for a literal about an
+          ;; unnamed thing, as the server's tactics for it are
+          :completeness-pattern '(:call clyc-relation-type-completeness :input)
           :expand 'removal-relation-type-expand
           :documentation "(<predicate> <term> <variable>), either way round, from what is
 stated of every instance of a collection the term belongs to"

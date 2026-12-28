@@ -813,12 +813,28 @@ still rewrite (steps test orgscen lost an answer of a recursive rule so)."
 ;; (defun balanced-strategy-chooses-to-set-aside-all-conjunctive-removal-tactics? (strategy problem &optional problem-already-considered?) ...) -- active declareFunction, no body
 
 (defun balanced-strategy-chooses-to-set-aside-join-ordered-tactic-due-to-conjunctive-removal? (strategy jo-tactic &optional (problem-already-considered? nil))
-  (declare (ignore strategy problem-already-considered?))
+  (declare (ignore problem-already-considered?))
   (let ((lookahead-problem (join-ordered-tactic-lookahead-problem jo-tactic)))
     (and (not (single-literal-problem-p lookahead-problem))
          (problem-has-tactic-of-type? lookahead-problem :removal-conjunctive)
-         ;; Likely calls balanced-strategy-chooses-to-set-aside-all-conjunctive-removal-tactics?
-         (missing-larkc 35575))))
+         ;; [Clyc] was (missing-larkc 35575), the stripped
+         ;; BALANCED-STRATEGY-CHOOSES-TO-SET-ASIDE-ALL-CONJUNCTIVE-REMOVAL-TACTICS?.
+         ;; RECONSTRUCTED 2026-12-28 from its name.
+         (clyc-strategy-sets-aside-all-conjunctive-removal-tactics?
+          lookahead-problem
+          (lambda (tactic) (balanced-strategy-chooses-to-set-aside-tactic? strategy tactic :removal))))))
+
+(defun clyc-strategy-sets-aside-all-conjunctive-removal-tactics? (problem set-aside?)
+  "[Clyc] NEW. Whether PROBLEM has a possible conjunction-module tactic and
+SET-ASIDE? holds of every one."
+  (let ((some? nil))
+    (dolist (tactic (problem-tactics problem))
+      (when (and (conjunctive-removal-tactic-p tactic)
+                 (tactic-possible? tactic))
+        (setf some? t)
+        (unless (funcall set-aside? tactic)
+          (return-from clyc-strategy-sets-aside-all-conjunctive-removal-tactics? nil))))
+    some?))
 
 ;; (defun balanced-strategy-chooses-to-throw-away-disjunctive-link-wrt-removal? (strategy link) ...) -- active declareFunction, no body
 ;; (defun balanced-strategy-chooses-to-set-aside-disjunctive-link-wrt-removal? (strategy link) ...) -- active declareFunction, no body

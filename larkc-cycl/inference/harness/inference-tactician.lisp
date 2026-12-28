@@ -183,8 +183,14 @@ if STRATEGY is not a substrategy of some other strategy."
       (setf result (nreverse result)))
     result))
 
+(defun clyc-consider-subsumed-join-ordered-tactic? (join-ordered-tactic subsuming-tactic strategic-context)
+  (let ((own (ignore-errors (tactic-strategic-preference-level join-ordered-tactic strategic-context)))
+        (other (ignore-errors (tactic-strategic-preference-level subsuming-tactic strategic-context))))
+    (and own other
+         (preference-level-p own) (preference-level-p other)
+         (preference-level-> own other))))
+
 (defun some-subsuming-join-ordered-tactic? (join-ordered-tactic subsuming-join-ordered-tactics strategic-context)
-  (declare (ignore strategic-context))
   (let ((subsumed? nil))
     (when subsuming-join-ordered-tactics
       (when (join-ordered-tactic-p join-ordered-tactic)
@@ -195,10 +201,19 @@ if STRATEGY is not a substrategy of some other strategy."
             ;; Likely checks whether candidate-subsuming-tactic subsumes join-ordered-tactic
             ;; for a join-ordered relationship -- evidence: this is the subsuming filter
             ;; for do-problem-unsubsumed-tactics.
-            (when (missing-larkc 36368)
-              ;; Likely checks whether the tactic is strategically uninteresting after
-              ;; subsumption -- evidence: the double-filter pattern (subsumes + not-interesting).
-              (unless (missing-larkc 35446)
+            ;; [Clyc] was (missing-larkc 36368). RECONSTRUCTED 2026-12-28:
+            ;; the candidate's focal literals include this tactic's.
+            (when (join-ordered-tactic-subsumes? candidate-subsuming-tactic join-ordered-tactic)
+              ;; [Clyc] was (unless (missing-larkc 35446) ...), the stripped
+              ;; CONSIDER-SUBSUMED-JOIN-ORDERED-TACTIC?. RECONSTRUCTED from
+              ;; two stores of the server: a subsumed tactic is still
+              ;; considered when it is more preferred than the one that
+              ;; subsumes it (tnc4: the server leaves a grossly dispreferred
+              ;; order with a pair as focal problem alone beside a better
+              ;; order of one literal; tna5: it runs such an order where
+              ;; the others are no better).
+              (unless (clyc-consider-subsumed-join-ordered-tactic?
+                       join-ordered-tactic candidate-subsuming-tactic strategic-context)
                 (setf subsumed? t)))))))
     subsumed?))
 

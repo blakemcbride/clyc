@@ -437,8 +437,10 @@ The comments before each clause in the pcond indicate the conditions when the ca
   (let ((lookahead-problem (join-ordered-tactic-lookahead-problem jo-tactic)))
     (and (not (single-literal-problem-p lookahead-problem))
          (problem-has-tactic-of-type? lookahead-problem :removal-conjunctive)
-         ;; Likely checks if all conjunctive removal tactics are set aside
-         (missing-larkc 35689))))
+         ;; [Clyc] was (missing-larkc 35689); see the balanced strategy's
+         (clyc-strategy-sets-aside-all-conjunctive-removal-tactics?
+          lookahead-problem
+          (lambda (tactic) (removal-strategy-chooses-to-set-aside-tactic? strategy tactic))))))
 
 ;; (defun removal-strategy-chooses-to-throw-away-disjunctive-link? (strategy link) ...) -- active declareFunction, no body
 ;; (defun removal-strategy-chooses-to-set-aside-disjunctive-link? (strategy link) ...) -- active declareFunction, no body

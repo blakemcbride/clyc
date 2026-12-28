@@ -397,6 +397,52 @@ term in it."
   (max *expensive-hl-module-check-cost*
        (length (relation-instance-candidates asent meta-pred function mode))))
 
+;; [Clyc] NEW 2026-12-28. The :exclusive functions of the four pruning
+;; modules were stripped. On the server a literal about an unnamed thing with
+;; a predicate other than the thing's own is pruned: for
+;; (p2 (#$RelationAllExistsFn d r0 c1 c0)) its only tactic is
+;; REMOVAL-RELATION-ALL-EXISTS-PRUNE, complete at cost 0, so the literal has
+;; no answer and no rule is tried on it, while (r0 <that term> ?Y) and
+;; (#$isa <that term> c0) are worked as usual (store of the tnc4 question
+;; (and (p2 ?X) (r0 ?X ?Y)), notes/planner.md). RECONSTRUCTED: the module
+;; takes the literal over unless its predicate is an HL predicate or a more
+;; general predicate or inverse of the predicate the term is made with.
+(defparameter *clyc-unnamed-term-prune?* t)
+
+(defun clyc-unnamed-term-prune? (asent function pred-argnum)
+  (let ((pred (atomic-sentence-predicate asent)))
+    (and *clyc-unnamed-term-prune?*
+         (fort-p pred)
+         (not (hl-predicate-p pred))
+         (let ((nauts nil))
+           ;; (the term may be a NART)
+           (labels ((walk (x)
+                      (cond ((nart-p x) (walk (ignore-errors (nart-el-formula x))))
+                            ((consp x)
+                             (when (and (eq (car x) function)
+                                        (ignore-errors (nth pred-argnum x)))
+                               (push x nauts))
+                             (loop for y on x
+                                   do (walk (car y))
+                                      (when (and (cdr y) (atom (cdr y))) (return)))))))
+             (walk (atomic-sentence-args asent)))
+           (and nauts
+                (notany (lambda (naut)
+                          (let ((own (nth pred-argnum naut)))
+                            (and (fort-p own)
+                                 (or (eq own pred)
+                                     (ignore-errors (genl-predicate? own pred))
+                                     (ignore-errors (genl-inverse? own pred))))))
+                        nauts))))))
+
+(defun removal-relation-all-exists-prune (asent &optional sense)
+  (declare (ignore sense))
+  (clyc-unnamed-term-prune? asent #$RelationAllExistsFn 2))
+
+(defun removal-relation-exists-all-prune (asent &optional sense)
+  (declare (ignore sense))
+  (clyc-unnamed-term-prune? asent #$RelationExistsAllFn 2))
+
 (defmacro define-relation-instance-functions (prefix meta-pred function arg1-mode arg2-mode
                                               unbound-arg1-mode unbound-arg2-mode)
   (flet ((name (control &rest args) (intern (apply #'format nil control prefix args) :clyc)))
@@ -423,10 +469,10 @@ term in it."
            (when candidate
              (removal-add-node (second candidate))))
          nil)
-       ;; a sentence with such a term in it is left to the modules above
+       ;; [Clyc] 2026-12-28: see CLYC-UNNAMED-TERM-PRUNE? (it was: never)
        (defun ,(name "~a-PRUNE") (asent &optional sense)
-         (declare (ignore asent sense))
-         nil))))
+         (declare (ignore sense))
+         (clyc-unnamed-term-prune? asent ,function 1)))))
 
 (defun relation-instance-check (asent meta-pred function mode)
   (find asent (relation-instance-candidates asent meta-pred function mode)

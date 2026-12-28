@@ -291,15 +291,15 @@ REMOVAL-LINK's unique supporting problem."
                 (push hl-module applicable-modules)))))))
     applicable-modules))
 
-;; [Clyc] Trial switch, off. With it on, a longer conjunction gets a join
-;; order whose focal problem is the pair (isa ?X C) (P a ?X), as the original
-;; code gives it for a pair that a conjunction module takes (only for the
-;; modules whose tactic can be made, see above). With the module's tactic in
-;; place the answers without rules stay (triples 118 of 130, sampand 621),
-;; but answers that need a rule on a literal of the pair are lost: macscen
-;; 18 of 24, tnc4 12 of 34 (2026-12-28). What passes the wish for rules down
-;; through such a link is still missing.
-(defparameter *clyc-motivated-subclauses?* nil)
+;; [Clyc] On since 2026-12-28. A longer conjunction gets a join order whose
+;; focal problem is the pair (isa ?X C) (P a ?X), as the original code gives
+;; it for a pair that a conjunction module takes (only for the modules whose
+;; tactic can be made, see above). It needs the module's tactic and the two
+;; strategy branches rebuilt the same day (the set-aside test for such a join
+;; order and SOME-SUBSUMING-JOIN-ORDERED-TACTIC?); without them every answer
+;; through a rule was lost to a swallowed error. tna5 33 of 34 with it (26),
+;; tnc4 20 of 34 (27, Clyc with a true answer more); notes/planner.md.
+(defparameter *clyc-motivated-subclauses?* t)
 
 (defun motivated-multi-literal-subclause-specs (contextualized-dnf-clause)
   (let ((subclause-specs nil))

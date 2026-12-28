@@ -301,7 +301,8 @@ and permission notice:
 ;; join runs (RELATION-INSTANCE-UNIFY-EXPAND).
 (defun removal-relation-instance-exists-expansion-cost (contextualized-dnf-clause)
   (declare (ignore contextualized-dnf-clause))
-  0)
+  ;; (productivity 100 on the server while the tactic is still possible)
+  1)
 
 (defun removal-relation-instance-exists-expansion-expand (contextualized-dnf-clause)
   (declare (ignore contextualized-dnf-clause))
