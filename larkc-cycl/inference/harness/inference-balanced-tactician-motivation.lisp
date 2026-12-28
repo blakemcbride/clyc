@@ -186,7 +186,16 @@ principled fix.")
           ;; conjunctions only, and the answers of that rule were lost, at
           ;; any depth and according to the order of the work (steps tests
           ;; tmq1 to tmq8: three answers for five).
-          (when (clyc-problem-is-a-question? (problem-link-supported-problem t-link))
+          ;; 2026-12-28: and the same when the rewritten problem is a new
+          ;; root itself (the whole antecedent of another rule, as (p4 ?X)
+          ;; is of (implies (and (p4 ?X) (p4 ?X)) (p1 ?X))): its own answers
+          ;; are wanted, and they come from this antecedent. Until the
+          ;; removal backtracking limit went to 0 the antecedent was worked
+          ;; anyway, by a join order that is no longer tried (steps test
+          ;; tmb1: (p2 d) at depth 2).
+          (when (or (clyc-problem-is-a-question? (problem-link-supported-problem t-link))
+                    (balanced-strategy-problem-motivated-wrt-new-root?
+                     strategy (problem-link-supported-problem t-link)))
             (when (balanced-strategy-possibly-make-new-root
                    strategy (transformation-link-supporting-problem t-link))
               (incf count)))

@@ -146,8 +146,19 @@ and permission notice:
   '(:removal-backtracking-productivity-limit
     :proof-spec))
 
+;; [Clyc] 2026-12-28: 0, was 200. The OpenCyc 4.0 server behaves as with a
+;; limit below 100. Asked with (and (p0 ?X) (r1 ?X ?Y) (p1 ?Y)), p1 with no
+;; fact and a rule, and one, two or four r1 facts: without the property its
+;; problem store is the one it has with
+;; :removal-backtracking-productivity-limit 0, 50 or 99, and not the one with
+;; 100 (one r1 fact), 200 (two) or 400 (four), where it tries the join order
+;; that starts with r1 as well (the test is <=, as in the ported
+;; BALANCED-STRATEGY-LOGICAL-TACTIC-REMOVAL-BACKTRACKING-CHEAP?). With 200
+;; Clyc tried those orders, and the bindings they gave met proofs that rules
+;; had made elsewhere: the answers above the rule depth of the tmq, tmz, tmk
+;; and tmi6 tests (notes/planner.md).
 (deflexical *default-removal-backtracking-productivity-limit*
-  200
+  0
   "[Cyc] The default productivity above which tactics will not be considered for removal backtracking. The original value is set to 200.")
 
 (deflexical *default-proof-spec*

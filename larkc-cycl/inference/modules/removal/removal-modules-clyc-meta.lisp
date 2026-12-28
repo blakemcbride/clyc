@@ -459,11 +459,28 @@ returns and that unify with the literal."
     (inference-removal-module (intern (format nil "REMOVAL-BOOKKEEPING-~a" (string-upcase (constant-name pred)))
                                       :keyword)
       (list :sense :pos :predicate pred
-            :required-pattern (list pred :anything :anything)
+            ;; 2026-12-28: not with both arguments open, where it finds
+            ;; nothing and made the open literal look like a cheap one to
+            ;; list (a join with it was chosen and gave no answers)
+            :required-pattern (list :or
+                                    (list pred :fort :anything)
+                                    (list pred :anything :fully-bound))
             :cost-expression '*clyc-core-module-cost*
             :expand 'removal-bookkeeping-expand
             :documentation "(<bookkeeping predicate> <constant> <value>)"
-            :example "(#$myCreationTime #$Dog ?X)"))))
+            :example "(#$myCreationTime #$Dog ?X)"))
+    ;; [Clyc] 2026-12-28. With neither argument given there is nothing to
+    ;; list, so a join must not start with the literal:
+    ;; (and (elementOf ?B (TheSet Dog)) (myCreationTime ?B ?X)) has its
+    ;; answer on the server, and Clyc lost it once the other join orders
+    ;; were no longer tried as well (the removal backtracking limit).
+    (inference-preference-module (intern (format nil "BOOKKEEPING-~a-DELAY-UNTIL-BOUND"
+                                                 (string-upcase (constant-name pred)))
+                                         :keyword)
+      (list :sense :pos
+            :predicate pred
+            :required-pattern (list pred :not-fully-bound :not-fully-bound)
+            :preference-level :disallowed))))
 
 ;;; What is asserted about a term
 
@@ -1173,7 +1190,16 @@ stated of every instance of a collection the term belongs to"
           :cost-expression '*clyc-core-module-cost*
           :expand 'removal-element-of-collection-expand
           :documentation "(#$elementOf <term> <collection>)"
-          :example "(#$elementOf #$PlanetMars #$Planet)")))
+          :example "(#$elementOf #$PlanetMars #$Planet)"))
+  ;; [Clyc] 2026-12-28: the elements of a collection are not listed (the
+  ;; server gives none for (elementOf ?X Collection)), so the literal waits
+  ;; for its first argument: (and (elementOf ?B (TheSet Dog)) (elementOf ?B
+  ;; Collection)) is true of Dog on the server.
+  (inference-preference-module :element-of-collection-delay-until-bound
+    (list :sense :pos
+          :predicate #$elementOf
+          :required-pattern (list #$elementOf :not-fully-bound :fort)
+          :preference-level :disallowed)))
 
 ;;; (#$negationInverse P ?X), either way round: as for #$negationPreds, what is
 ;;; asserted for P or a more general predicate, and the negation predicates of
