@@ -1,0 +1,7 @@
+(:SETUP T T T T T T T T T T T T T T T T T T)
+(:H1 T T T T 1 0 1 0 1 0 6 T 0 0 0 0 0 1 4)
+(:I1 T 1 0 1 0 1 0 7 T 0 0 0 0 0 0 4)
+(:J1 T T T 1 0 1 0 1 0 9 T 0 1 0 0 0 0 7)
+(:K1 T T 1 0 1 0 1 0 11 T 0 0 0 0 0 1 9 T 0 0 0 0 0 0 8)
+(:K2 T 1 0 1 0 1 0 11 T 0 0 0 0 0 0 8)
+(:KILL T T T T T T T T T T T T T T T T T)

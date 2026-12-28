@@ -312,6 +312,21 @@ stands for; NIL for any other sentence or when its rule is not in MT."
       (setf result (cyc-assert sentence mt properties)))
     result))
 
+(defun clyc-absent-tautology? (sentence)
+  "[Clyc] Whether the unassert just done found nothing and SENTENCE is a
+tautology: each of its clauses has some literal both ways, as in
+(implies (and (P ?X) (Q ?X)) (Q ?X))."
+  (and (consp *fi-warning*)
+       (eq :formula-not-in-kb (car *fi-warning*))
+       (consp sentence)
+       (let ((clauses (ignore-errors (funcall 'clyc-el-propositional-clauses sentence t))))
+         (and clauses
+              (every (lambda (clause)
+                       (some (lambda (literal)
+                               (member (cons (not (car literal)) (cdr literal)) clause :test #'equal))
+                             clause))
+                     clauses)))))
+
 (defun cyc-unassert (sentence &optional mt)
   "[Cyc] Remove the assertions canonicalized from FORMULA in the microtheory MT.
    Return T if the operation succeeded, otherwise return NIL."
@@ -355,7 +370,10 @@ stands for; NIL for any other sentence or when its rule is not in MT."
       ;; number of arguments (nine kinds asked). So T here as well.
       ;; 2026-12-27, the one exception found: NIL for a sentence that is not
       ;; in the KB and has a counting quantifier in a positive place.
-      (setf result (not counting-and-absent?))
+      ;; And NIL for a tautology, such as the rule (implies (P ?X) (P ?X)),
+      ;; which is never stored (steps tests tms1 to tms6).
+      (setf result (not (or counting-and-absent?
+                            (clyc-absent-tautology? right-sentence))))
       (skolem-table-sweep)))))
 
 ;; (defun cyc-edit (old-sentence new-sentence &optional old-mt new-mt properties) ...) -- active declareFunction, no body

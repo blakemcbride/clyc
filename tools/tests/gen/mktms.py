@@ -1,0 +1,124 @@
+# tmsN: truth maintenance on a random network. Eight unary and two binary
+# predicates on five individuals, ten forward rules drawn from five shapes
+# (so that conclusions support each other in circles and facts have several
+# supports), then about fifty random changes: a fact or a rule asserted,
+# taken away, put back. After each change the number of answers of every
+# predicate, of the asserted ones, and the change in the count of assertions.
+# With a fifth argument x (tmx tests): three collections in a chain as well,
+# rules from and to #$isa, negative conclusions and negated facts, and the
+# #$genls links and #$isa facts among the changes.
+#   python3 mktms.py SEED NAME [RULES] [CHANGES] [x|-] [UNARY-PREDICATES]
+import random,sys
+T='/home/blake/Backup/Cyc/clyc/tools/tests/'
+seed=int(sys.argv[1]); name=sys.argv[2]
+NR=int(sys.argv[3]) if len(sys.argv)>3 else 10
+NC=int(sys.argv[4]) if len(sys.argv)>4 else 50
+X=len(sys.argv)>5 and sys.argv[5]=='x'
+NU=int(sys.argv[6]) if len(sys.argv)>6 else 8   # fewer predicates make a denser network
+R=random.Random(seed)
+tag='ClycT'+name.capitalize()
+inds=['a','b','c','d','g']
+un=['p%d'%i for i in range(NU)]
+bi=['r0','r1']
+cols=['c0','c1','c2'] if X else []
+terms=[('m',tag+'M'),('t',tag+'T')]+[(x,tag+x.upper()) for x in inds]+[(p,tag[0].lower()+tag[1:]+p.upper()) for p in un+bi]+[(c,tag+c.upper()) for c in cols]
+def E(s):
+    out=s
+    import re
+    def rep(mo):
+        w=mo.group(0)
+        return '*%s*'%w if w in dict(terms) else w
+    toks=re.split(r'(\(|\)|\s+)',s)
+    res=[]
+    for t in toks:
+        if t in dict(terms): res.append('*%s*'%t)
+        elif t.startswith('?'): res.append("(quote %s)"%t)
+        elif t=='(' : res.append('(list ')
+        else: res.append(t)
+    return ''.join(res)
+UV='#$UniversalVocabularyMt'
+def C(f,*args): return "(callf (quote %s) (list %s))"%(f,' '.join(args))
+body=['(csetq *%s* (cyc-create-new-ephemeral "%s"))'%(v,n) for v,n in terms]
+def step(tg,*forms): body.append('(pr (list :%s %s))'%(tg,' '.join(forms)))
+def A(s,mt='*m*'): return C('cyc-assert',E(s),mt)
+def AF(s): return C('cyc-assert',E(s),'*m*',"(quote (:direction :forward))")
+def U(s): return C('cyc-unassert',E(s),'*m*')
+setup=[A('(#$isa m #$Microtheory)',UV),A('(#$genlMt m #$BaseKB)',UV),A('(#$isa t #$Collection)',UV)]
+setup+=[A('(#$isa %s #$UnaryPredicate)'%p,UV) for p in un]+[A('(#$isa %s #$BinaryPredicate)'%p,UV) for p in bi]
+setup+=[A('(#$isa %s t)'%x,UV) for x in inds]+[A('(#$isa %s #$Collection)'%c,UV) for c in cols]
+step('setup',*setup)
+def rule():
+    k=R.randrange(9 if X else 5)
+    p=lambda: R.choice(un); r=lambda: R.choice(bi)
+    if k==0: return '(#$implies (%s ?X) (%s ?X))'%(p(),p())
+    if k==1: return '(#$implies (#$and (%s ?X) (%s ?X)) (%s ?X))'%(p(),p(),p())
+    if k==2: return '(#$implies (%s ?X ?Y) (%s %s))'%(r(),p(),R.choice(['?X','?Y']))
+    if k==3: return '(#$implies (#$and (%s ?X) (%s ?X ?Y)) (%s ?Y))'%(p(),r(),p())
+    if k==4: return '(#$implies (%s ?X ?Y) (%s ?Y ?X))'%(r(),r())
+    c=lambda: R.choice(cols)
+    if k==5: return '(#$implies (#$isa ?X %s) (%s ?X))'%(c(),p())
+    if k==6: return '(#$implies (%s ?X) (#$isa ?X %s))'%(p(),c())
+    if k==7: return '(#$implies (#$and (%s ?X) (%s ?X)) (#$not (%s ?X)))'%(p(),p(),p())
+    return '(#$implies (#$and (#$isa ?X %s) (%s ?X ?Y)) (%s ?Y))'%(c(),r(),p())
+rules=[]
+while len(rules)<NR:
+    x=rule()
+    if x not in rules: rules.append(x)
+def fact():
+    if X:
+        k=R.random()
+        if k<0.15: return '(#$isa %s %s)'%(R.choice(inds),R.choice(cols))
+        if k<0.27: return R.choice(['(#$genls c1 c0)','(#$genls c2 c1)','(#$genls c2 c0)'])
+        if k<0.40: return '(#$not (%s %s))'%(R.choice(un),R.choice(inds))
+    if R.random()<0.7: return '(%s %s)'%(R.choice(un),R.choice(inds))
+    return '(%s %s %s)'%(R.choice(bi),R.choice(inds),R.choice(inds))
+def N(q): return "(clet ((r (callf (quote new-cyc-query) (list %s *m* (quote (:max-transformation-depth 0)))))) (fif (listp r) (length r) r))"%E(q)
+def snap():
+    qs=['(%s ?X)'%p for p in un]+['(%s ?X ?Y)'%p for p in bi]
+    if X: qs+=['(#$isa ?X %s)'%c for c in cols]+['(#$not (%s ?X))'%p for p in un]
+    return [N(q) for q in qs]+[N('(#$assertedSentence (%s ?X))'%p) for p in un]+["(- (assertion-count) *n0*)"]
+body.append("(csetq *n0* (assertion-count))")
+facts_in=[]; rules_in=[]
+# start: half the rules, six facts
+first=[]
+for x in rules[:NR//2]: first.append(AF(x)); rules_in.append(x)
+for i in range(6 if NU==8 else 16):
+    f=fact(); first.append(A(f))
+    if f not in facts_in: facts_in.append(f)
+if name.endswith('split'):
+    for i,op in enumerate(first): step('s%02d'%i,op,*snap())   # to find the change that differs
+else:
+    step('start',*first,*snap())
+for i in range(NC):
+    k=R.random()
+    if k<0.30 or not facts_in:
+        f=fact(); op=A(f)
+        if f not in facts_in: facts_in.append(f)
+    elif k<0.60:
+        f=R.choice(facts_in); facts_in.remove(f); op=U(f)
+    elif k<0.68:
+        f=fact(); op=U(f)          # a fact that may never have been asserted, or is only derived
+        if f in facts_in: facts_in.remove(f)
+    elif k<0.84:
+        out=[x for x in rules if x not in rules_in]
+        if out: x=R.choice(out); rules_in.append(x); op=AF(x)
+        else: x=R.choice(rules_in); rules_in.remove(x); op=U(x)
+    else:
+        if rules_in: x=R.choice(rules_in); rules_in.remove(x); op=U(x)
+        else: x=R.choice(rules); rules_in.append(x); op=AF(x)
+    step('c%02d'%i,op,*snap())
+step('end',*[U(x) for x in list(rules_in)],*snap(),*[U(f) for f in list(facts_in)],*snap())
+step('kill',*[C('cyc-kill','*%s*'%v) for v,_ in reversed(terms)])
+open(T+name+'-steps.txt','w').write('\n'.join(body)+'\n')
+vars_=[v for v,_ in terms]+['n0']
+hdr=['(in-package :clyc)',';; The same steps as %s-server.subl, both made from %s-steps.txt. Compare the (:TAG ...) lines.'%(name,name),
+'(setf *inference-debug?* nil *print-circle* nil *print-pretty* nil)',
+"(defmacro pr (form) `(handler-case (print ,form) (error (e) (print (list :error ',(second form) (remove #\\Newline (princ-to-string e)))))))",
+' '.join('(defvar *%s* nil)'%v for v in vars_),
+"(defun callf (f args) (if (fboundp f) (multiple-value-bind (v e) (ignore-errors (apply f args)) (if (and (null v) (typep e 'condition)) :error (if (or (constant-p v) (assertion-p v) (nart-p v)) :object v))) :undefined))"]
+open(T+name+'-clyc.lisp','w').write('\n'.join(hdr+body)+'\n')
+sub=["(csetq *n0* 0)","(define callf (f args) (clet ((msg nil) (v nil)) (pif (fboundp f) (progn (catch-error-message (msg) (csetq v (apply f args))) (ret (fif msg :error (fif (cor (constant-p v) (assertion-p v) (nart-p v)) :object v)))) (ret :undefined))))"]
+def srv(l): return l.replace('(pr ','(print ',1) if l.startswith('(pr ') else l
+open(T+name+'-server.subl','w').write('\n'.join(sub+[srv(l) for l in body])+'\n(halt-cyc-image)\n')
+print(name,len(rules),NC)
+for x in rules: print('  ',x)

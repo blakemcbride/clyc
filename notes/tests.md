@@ -399,4 +399,5 @@ To read a step test's differences item by item: `./steps-test.sh NAME > out.txt;
 - 2026-12-27: why a score moves by one from run to run (`qprops` 61 or 62, `prules` 73 or 74, `orgscen` 10 or 11, `kq2`): the rule-utility heuristic, `notes/planner.md`, last entry.
 - 2026-12-27: forms tests `denots` (654 of 655; 136 of 481 at first) and `denots2` (strings sampled from the KB), in `forms`: from a string to terms (`notes/modules.md`, last section).
 - 2026-12-27: forms test `gap9` (168 of 173), in `forms`: 17 more of the server's functions (`notes/self-checks.md`, last section).
+- 2026-12-27: 26 steps tests of truth maintenance on random networks (`tms1`-`tms6`, `tmx1`-`tmx6`, `tmd1`-`tmd6`, `tme1`-`tme8`, `tmc`, `tmc2`; `gen/mktms.py`), all lines the same after two fixes (`notes/kb-editing.md`, last section). In `scen`. Checked unchanged: `tmsfam`, `negfam`, `edit`, `fiscen`, `rkqt`, `rkqt2`, `elrt2`.
 

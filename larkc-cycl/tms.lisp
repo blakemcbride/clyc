@@ -227,17 +227,24 @@ Return T if the supported assertion was removed, or it was invalid, else NIL."
 ;; for the addition run, and a forward assertion is queued again.
 (defun tms-change-asserted-argument-tv (assertion argument tv)
   (ignore-errors (handle-after-removings argument assertion))
+  ;; 2026-12-27: the old truth value is read before the argument is changed.
+  ;; Creating the new argument already sets the assertion's value, so the
+  ;; comparison after it never saw a change and what rested on the old truth
+  ;; stayed (steps tests tmc2 and tmd5: a fact with forward conclusions,
+  ;; then its negation asserted).
+  (let ((old-tv (cyc-assertion-tv assertion)))
   (kb-remove-asserted-argument assertion argument)
   (let ((new-argument (kb-create-asserted-argument-with-tv assertion tv)))
     (let ((new-tv (compute-assertion-tv assertion)))
-      (unless (eq (cyc-assertion-tv assertion) new-tv)
-        (tms-remove-dependents assertion)
+      (unless (eq old-tv new-tv)
+        (unless (eq (tv-truth old-tv) (tv-truth new-tv))
+          (tms-remove-dependents assertion))
         (reset-assertion-tv assertion new-tv)))
     (when new-argument
       (handle-after-addings new-argument assertion))
     (when (eq (assertion-direction assertion) :forward)
       (queue-forward-assertion assertion))
-    new-argument))
+    new-argument)))
 
 (defun tms-recompute-assertion-tv (assertion)
   "[Cyc] Recompute ASSERTION's tv and perform necessary truth maintenance.
