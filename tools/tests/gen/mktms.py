@@ -42,6 +42,7 @@ RV=os.environ.get('TMS_RV')=='y'   # repeated variables: rules from and to (r ?X
 PV=os.environ.get('TMS_PV')=='y'   # a variable in the predicate place: rules over the predicates that are instances of a collection k or that a binary predicate lk links; (#$isa r k) and (lk r r') among the changes; (?P a ?X) asked too
 F2=os.environ.get('TMS_F2') in ('y','u')   # a two-place function h (reifiable with y, unreifiable with u): facts about (h a b), rules with (h ?X ?Y) in the condition, a repeated variable in it, and with forward rules in the conclusion too
 F2U=os.environ.get('TMS_F2')=='u'
+FU=os.environ.get('TMS_FU')=='y'   # functional predicates: r0 strictly functional in argument 2 (#$strictlyFunctionalInArgs), r1 functional in argument 1 (#$functionalInArgs, which the simplification module does not take); rules and questions with two literals of one of them (the simplification module), second values for a functional argument among the facts
 ST=os.environ.get('TMS_ST')=='y'   # strings as second arguments ("red", "Red", "blue", "red "): rules with a string in the condition and in the conclusion, a join on a string variable, #$different and #$equals with a string; (r0 ?X "red") asked too
 STR=['"red"','"Red"','"blue"','"redx"']
 ME=os.environ.get('TMS_ME')=='y'   # sentence predicates in rule antecedents: #$unknownSentence, #$knownSentence, #$assertedSentence, #$trueSentence, #$ist, #$elementOf with #$TheSet
@@ -80,6 +81,7 @@ setup=[A('(#$isa %s #$Microtheory)'%x,UV) for x in mts]+[A('(#$genlMt m #$BaseKB
 setup+=[A('(#$isa %s #$UnaryPredicate)'%p,UV) for p in un]+[A('(#$isa %s #$BinaryPredicate)'%p,UV) for p in bi]
 setup+=[A('(#$isa %s #$TernaryPredicate)'%p,UV) for p in tri]
 if F2: setup+=[A('(#$isa h #$BinaryFunction)',UV)]+([] if F2U else [A('(#$isa h #$ReifiableFunction)',UV)])+[A('(#$arg1Isa h #$Thing)',UV),A('(#$arg2Isa h #$Thing)',UV),A('(#$resultIsa h t)',UV)]
+if FU: setup+=[A('(#$strictlyFunctionalInArgs r0 2)',UV),A('(#$functionalInArgs r1 1)',UV)]
 if PV: setup+=[A('(#$isa k #$Collection)',UV),A('(#$isa lk #$BinaryPredicate)',UV)]
 if FN: setup+=[A('(#$isa f #$UnaryFunction)',UV),A('(#$isa f #$ReifiableFunction)',UV),A('(#$arg1Isa f #$Thing)',UV),A('(#$resultIsa f t)',UV)]
 setup+=[A('(#$isa %s t)'%x,UV) for x in inds]+[A('(#$isa %s #$Collection)'%c,UV) for c in cols]
@@ -136,6 +138,15 @@ def rule():
         if k==4: return '(#$implies (#$and (%s (h ?X %s)) (%s ?X)) (%s ?X))'%(p(),R.choice(inds),p(),p())
         if k==5: return '(#$implies (%s ?X ?Y) (%s (h ?X ?Y)))'%(r(),p())
         return '(#$implies (#$and (%s ?X) (%s ?Y)) (%s ?X (h ?Y ?X)))'%(p(),p(),r())
+    if FU and R.random()<0.5:
+        k=R.randrange(7)
+        if k==0: return '(#$implies (#$and (r0 ?X ?A) (r0 ?X ?B) (%s ?A)) (%s ?B))'%(p(),p())
+        if k==1: return '(#$implies (#$and (r1 ?A ?X) (r1 ?B ?X) (%s ?A)) (%s ?B))'%(p(),p())
+        if k==2: return '(#$implies (#$and (r0 ?X ?A) (r0 ?X ?B)) (r1 ?A ?B))'
+        if k==3: return '(#$implies (#$and (r0 ?X ?A) (r0 ?X %s) (%s ?X)) (%s ?A))'%(R.choice(inds),p(),p())
+        if k==4: return '(#$implies (#$and (r0 ?X ?A) (r0 ?Y ?A) (%s ?X)) (%s ?Y))'%(p(),p())
+        if k==5: return '(#$implies (#$and (r0 ?X ?A) (r0 ?X ?B) (r1 ?A ?C) (r1 ?B ?C)) (%s ?C))'%p()
+        return '(#$implies (#$and (%s ?X) (r0 ?X ?A)) (r0 ?A ?X))'%p()
     if ST and R.random()<0.5:
         k=R.randrange(7)
         if k==0: return '(#$implies (%s ?X %s) (%s ?X))'%(r(),R.choice(STR),p())
@@ -299,6 +310,7 @@ def snap():
     qs=['(%s ?X)'%p for p in un]+['(%s ?X ?Y)'%p for p in bi]
     if RV: qs+=['(r0 ?X ?X)','(r1 ?X ?X)','(r0 ?X %s)'%inds[0],'(r1 %s ?X)'%inds[1]]
     if F2: qs+=['(%s (h ?X ?Y))'%un[0],'(%s (h ?X ?X))'%un[1],'(r0 ?X (h %s ?Y))'%inds[0],'(#$isa (h ?X ?Y) t)']
+    if FU: qs+=['(#$and (r0 ?X ?A) (r0 ?X ?B))','(#$and (r1 ?A ?X) (r1 ?B ?X))','(#$and (r0 ?X ?A) (r0 ?X ?B) (%s ?A))'%un[0],'(#$and (r0 ?X ?A) (r0 ?X %s))'%inds[0],'(#$and (r0 ?X ?A) (r0 ?Y ?A))']
     if ST: qs+=['(r0 ?X "red")','(r1 ?X "Red")','(r0 %s ?S)'%inds[0]]
     if PV: qs+=['(?P %s ?X)'%inds[0],'(#$isa ?P k)','(lk ?P ?Q)']
     if T3: qs+=['(t0 ?X ?Y ?Z)','(t0 ?X %s ?Y)'%inds[1],'(t0 ?X ?X ?Y)']

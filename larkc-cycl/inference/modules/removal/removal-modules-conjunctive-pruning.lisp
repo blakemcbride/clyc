@@ -87,6 +87,25 @@ When non-nil, we add a conjuctive removal pruning tactic that will force no-good
                        (setf relevant-hl-vars
                              (tree-gather residual-problem-query #'variable-p))))))
                (setf state (do-set-contents-update-state state))))
+    ;; [Clyc] 2026-12-28. Clyc has no link of the type
+    ;; :residual-transformation: a transformation link noted in
+    ;; *CLYC-RESIDUAL-LINK-MOTIVATIONS* stands for one (see
+    ;; POSSIBLY-ADD-RESIDUAL-TRANSFORMATION-LINK), and the rule's antecedent
+    ;; is kept with it. The variables wanted are those of that antecedent,
+    ;; in this problem's own variables.
+    (unless relevant-hl-vars
+      (do-set (link (problem-dependent-links problem))
+        (when (and (null relevant-hl-vars)
+                   (clyc-residual-link-motivating-transformation-link link))
+          (let* ((antecedent-clause (first (gethash link *clyc-residual-link-literals*)))
+                 (mapped-problem (transformation-link-supporting-mapped-problem link))
+                 (variable-map (and mapped-problem
+                                    (eq problem (mapped-problem-problem mapped-problem))
+                                    (mapped-problem-variable-map mapped-problem))))
+            (when antecedent-clause
+              (setf relevant-hl-vars
+                    (tree-gather (apply-bindings-backwards variable-map (copy-tree antecedent-clause))
+                                 #'variable-p)))))))
     (when relevant-hl-vars
       (let ((new-problem-query nil))
         ;; Inline expansion of do-problem-query-literals over problem-query

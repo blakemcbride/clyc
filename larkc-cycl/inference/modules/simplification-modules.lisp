@@ -116,6 +116,9 @@ When non-nil, we allow for simplification modules to apply.")
 (defun problem-is-a-topological-root? (problem)
   (do-problem-dependent-links (link problem)
     (when (or (residual-transformation-link-p link)
+              ;; [Clyc] the transformation link that stands for a residual
+              ;; transformation link here
+              (clyc-residual-link-motivating-transformation-link link)
               (answer-link-p link)
               (and (split-link-p link)
                    (problem-is-a-topological-root? (problem-link-supported-problem link))))
@@ -170,14 +173,17 @@ which is left to the ordinary tactics)."
         (maybe-new-restriction-link problem restricted-mapped-problem v-bindings nil tactic))))
   nil)
 
-;; [Clyc] RECONSTRUCTED: the positions in which PREDICATE is functional
-;; (was (missing-larkc 29770)).
+;; [Clyc] RECONSTRUCTED: the positions in which PREDICATE is strictly
+;; functional (was (missing-larkc 29770)). #$strictlyFunctionalInArgs only:
+;; on the server two literals of a new predicate with that fact are made one
+;; (two answers where the predicate has two values), and with
+;; #$functionalInArgs, which says one value up to #$equals, they are not
+;; (four answers); probed 2026-12-28, steps tests tnj1 to tnj4.
 (defun clyc-functional-arg-positions (predicate)
   (when (fort-p predicate)
     (remove-duplicates
      (remove-if-not #'integerp
-                    (append (pred-values-in-any-mt predicate #$functionalInArgs 1 2)
-                            (pred-values-in-any-mt predicate #$strictlyFunctionalInArgs 1 2))))))
+                    (pred-values-in-any-mt predicate #$strictlyFunctionalInArgs 1 2)))))
 
 (defun-memoized asent-pred-inter-arg-dependent-cardinalities (pred) (:test eql :capacity 100)
   (let ((result nil))
