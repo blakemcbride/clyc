@@ -143,8 +143,10 @@ def fact():
     if R.random()<(0.5 if NUM else 0.7): return '(%s %s)'%(R.choice(un),ind())
     if NUM and R.random()<0.75: return '(%s %s %d)'%(R.choice(bi),R.choice(inds),R.randrange(1,10))
     return '(%s %s %s)'%(R.choice(bi),ind(),ind())
-def N1(q,d,mt): return "(clet ((r (callf (quote new-cyc-query) (list %s *%s* (quote (:max-transformation-depth %d :max-time 20)))))) (fif (listp r) (length r) r))"%(E(q),mt,d)
-def N(q,d=0): return ' '.join(N1(q,d,mt) for mt in mts)
+PROOFS=os.environ.get('TMS_PROOFS')   # with b or xb: the questions of the second set are asked with this instead of a second depth: p = one answer for each proof, m = at most two answers, n = no new terms and no indeterminate results
+XP={'p':' :result-uniqueness :proof','m':' :max-number 2','n':' :allow-indeterminate-results? nil :new-terms-allowed? nil','a':' :allow-abnormality-checking? nil','h':' :answer-language :hl :return :bindings-and-supports'}
+def N1(q,d,mt,extra=''): return "(clet ((r (callf (quote new-cyc-query) (list %s *%s* (quote (:max-transformation-depth %d :max-time 20%s)))))) (fif (listp r) (length r) r))"%(E(q),mt,d,extra)
+def N(q,d=0,extra=''): return ' '.join(N1(q,d,mt,extra) for mt in mts)
 QC=os.environ.get('TMS_Q')=='y'   # with b or xb: twelve compound questions, drawn once, in place of the single literals
 def compound():
     p=lambda: R.choice(un); r=lambda: R.choice(bi)
@@ -169,9 +171,11 @@ if QC:
         x=compound()
         if x not in cq: cq.append(x)
 def snap():
+    if QC and PROOFS: return [N(q,D1) for q in cq]+[N(q,D1,XP[PROOFS]) for q in cq]
     if QC: return [N(q,D1) for q in cq]+[N(q,D2) for q in cq]
     qs=['(%s ?X)'%p for p in un]+['(%s ?X ?Y)'%p for p in bi]
     if X: qs+=['(#$isa ?X %s)'%c for c in cols]+['(#$not (%s ?X))'%p for p in un]
+    if B and PROOFS: return [N(q,D1) for q in qs]+[N(q,D1,XP[PROOFS]) for q in qs]
     if B: return [N(q,D1) for q in qs]+[N(q,D2) for q in qs]
     return [N(q) for q in qs]+[N('(#$assertedSentence (%s ?X))'%p) for p in un]+["(- (assertion-count) *n0*)"]
 body.append("(csetq *n0* (assertion-count))")
