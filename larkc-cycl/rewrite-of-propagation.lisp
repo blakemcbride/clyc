@@ -69,13 +69,19 @@ and permission notice:
   (when (and (valid-assertion assertion)
              (gaf-assertion? assertion)
              (not (eq assertion rewrite-of-assertion))
-             (eq :true (assertion-truth assertion))
+             ;; [Clyc] 2026-12-28: a false fact is carried over as a true one
+             ;; is: with (#$rewriteOf d g), asserting (#$not (p g)) makes
+             ;; (#$not (p ?X)) answer d as well on the server (tnb3).
+             (member (assertion-truth assertion) '(:true :false))
              (not (member (gaf-arg assertion 0) *rewrite-of-unpropagated-predicates*)))
     (let* ((formula (gaf-formula assertion))
            (new-formula (subst target-term source-term formula :test #'equal)))
-      (unless (or (equal new-formula formula)
-                  (and (= 3 (length new-formula))
-                       (equal (second new-formula) (third new-formula))))
+      ;; [Clyc] 2026-12-28: a fact that comes to relate the term to itself is
+      ;; carried over like any other. On the server (r g d) and
+      ;; (#$rewriteOf d g) give a stored (r d d), and (r f f) with
+      ;; (#$rewriteOf b f) gives (r b b) (steps test rwscen); such facts were
+      ;; left out here before, on the ground that the KB has none.
+      (unless (equal new-formula formula)
         (let ((supports (list assertion rewrite-of-assertion)))
           (dolist (mt (ignore-errors (compute-mts-from-supports supports)))
             (handler-case
@@ -84,7 +90,7 @@ and permission notice:
                 (let ((*forward-inference-assertibles-queue* (create-queue)))
                   ;; the variable is defined in a later file
                   (declare (special *forward-inference-assertibles-queue*))
-                  (handle-forward-deduction-in-mt-as-assertible new-formula :true mt supports)
+                  (handle-forward-deduction-in-mt-as-assertible new-formula (assertion-truth assertion) mt supports)
                   (dolist (hl-assertible (do-queue-elements-queue-elements
                                           *forward-inference-assertibles-queue*))
                     (unless (tree-find-if #'invalid-assertion? (hl-assertible-argument-spec hl-assertible))

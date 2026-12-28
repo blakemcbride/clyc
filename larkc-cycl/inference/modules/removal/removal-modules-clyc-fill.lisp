@@ -968,10 +968,20 @@ asking does not start the same search again.")
 (defun clyc-equality-check-variants (asent)
   "ASENT with one or more arguments replaced by terms asserted equal to them
 (at most 64 sentences, ASENT itself not among them)."
-  (let ((choices (mapcar (lambda (arg)
-                           (cons arg (and (or (fort-p arg) (consp arg))
-                                          (ignore-errors (asserted-equal-terms arg)))))
-                         (formula-args asent :ignore))))
+  ;; [Clyc] 2026-12-28: not the first argument. The server answers (r a j) and
+  ;; (r3 a j g) from (r a h), (r3 a h g) and (#$equals j h), but not (r j g)
+  ;; from (r h g) nor (u j) from (u h), and the same with #$rewriteOf in
+  ;; place of #$equals (steps test rwscen; its support is the stored fact
+  ;; and an :equality support). With the first argument replaced as well, as
+  ;; it was here, a term that a #$rewriteOf fact of the KB makes equal to
+  ;; another took on everything known of the other, and answers under
+  ;; #$unknownSentence were lost (negjoins).
+  (let* ((args (formula-args asent :ignore))
+         (choices (cons (list (first args))
+                        (mapcar (lambda (arg)
+                                  (cons arg (and (or (fort-p arg) (consp arg))
+                                                 (ignore-errors (all-equal-terms arg)))))
+                                (rest args)))))
     (when (some #'cdr choices)
       (let ((variants (list nil)))
         (dolist (choice (reverse choices))
@@ -989,11 +999,16 @@ asking does not start the same search again.")
        (let ((predicate (atomic-sentence-predicate asent)))
          (and (fort-p predicate)
               (not (member predicate (list #$equals #$different #$isa #$genls #$termOfUnit
+                                           #$rewriteOf #$comment #$quotedIsa
                                            #$unknownSentence #$knownSentence)))))
        (some (lambda (arg)
                (and (or (fort-p arg) (consp arg))
-                    (ignore-errors (asserted-equal-terms-direct arg))))
-             (formula-args asent :ignore))
+                    (or (ignore-errors (asserted-equal-terms-direct arg))
+                        ;; [Clyc] 2026-12-28: or a #$rewriteOf fact (rwscen)
+                        (and (fort-p arg)
+                             (or (some-source-rewrite-of-assertions-somewhere? arg)
+                                 (ignore-errors (rewrite-equal-terms arg)))))))
+             (rest (formula-args asent :ignore)))
        t))
 
 (defun removal-clyc-equality-check-expand (asent &optional sense)

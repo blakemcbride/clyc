@@ -160,10 +160,32 @@ among them."
          (seen (list start))
          (queue (list v-term)))
     (loop while (and queue (< (length seen) 500))
-          do (dolist (other (asserted-equal-terms-direct (pop queue)))
-               (unless (member other seen :test #'equal)
-                 (push other seen)
-                 (push other queue))))
+          do (let ((term (pop queue)))
+               ;; [Clyc] 2026-12-28: #$rewriteOf facts as well, see ALL-EQUAL-TERMS
+               (dolist (other (append (asserted-equal-terms-direct term)
+                                      (ignore-errors (rewrite-equal-terms term))))
+                 (unless (member other seen :test #'equal)
+                   (push other seen)
+                   (push other queue)))))
+    (remove start seen :test #'equal)))
+
+;; [Clyc] NEW 2026-12-28. The server takes #$equals facts and #$rewriteOf
+;; facts as one relation: after (rewriteOf j i), (rewriteOf i a), (equals j h),
+;; (rewriteOf b h) and (rewriteOf b f), (#$equals f ?X) gives a, i, h, j and b
+;; (steps test rwscen).
+(defun all-equal-terms (v-term)
+  "[Clyc] The terms that #$equals facts in view and #$rewriteOf facts make
+equal to V-TERM, through any number of either. V-TERM itself is not among them."
+  (let* ((start (nart-expand v-term))
+         (seen (list start))
+         (queue (list v-term)))
+    (loop while (and queue (< (length seen) 500))
+          do (let ((term (pop queue)))
+               (dolist (other (append (asserted-equal-terms-direct term)
+                                      (ignore-errors (rewrite-equal-terms term))))
+                 (unless (member other seen :test #'equal)
+                   (push other seen)
+                   (push other queue)))))
     (remove start seen :test #'equal)))
 
 (defun different?-binary (obj1 obj2 &optional unknown-value)

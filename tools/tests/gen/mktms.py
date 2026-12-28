@@ -136,7 +136,14 @@ PP=os.environ.get('TMS_PP')=='y'   # kinds of the binary predicates (symmetric, 
 AT=os.environ.get('TMS_AT')=='y'   # with x or xb: argument types of the predicates and #$disjointWith between the collections among the changes
 BC=os.environ.get('TMS_BC')=='y'   # the predicates that steer the search among the changes: #$backchainRequired, #$backchainForbidden, #$backchainForbiddenWhenUnboundInArg, #$completeExtentAsserted, -Enumerable, -Decidable, and with x or xb #$completelyAssertedCollection, #$completelyEnumerableCollection
 RM=os.environ.get('TMS_RM')=='y'   # with x or xb: rule macro facts among the changes: #$relationAllInstance, #$relationInstanceAll, #$relationAllExists, #$relationExistsAll on the binary predicates and the collections
+EQ=os.environ.get('TMS_EQ')=='y'   # equalities among the changes: #$equals, #$rewriteOf and #$different between the individuals
 def fact():
+    if EQ and R.random()<0.18:
+        k=R.randrange(5)
+        a,b=R.sample(inds,2)
+        if k<2: return '(#$equals %s %s)'%(a,b)
+        if k<4: return '(#$rewriteOf %s %s)'%(a,b)
+        return '(#$different %s %s)'%(a,b)
     if RM and X and R.random()<0.22:
         k=R.randrange(4)
         if k==0: return '(#$relationAllInstance %s %s %s)'%(R.choice(bi),R.choice(cols),R.choice(inds))
