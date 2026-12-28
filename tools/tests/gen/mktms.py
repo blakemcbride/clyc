@@ -39,10 +39,11 @@ EX=os.environ.get('TMS_EX')=='y'   # rules with #$exceptWhen and #$exceptFor
 T3=os.environ.get('TMS_T3')=='y'   # a ternary predicate t0: facts, rules from and to it (a repeated variable, a constant in the middle, a join of two t0 literals), and it is asked open and with its second place given
 tri=['t0'] if T3 else []
 RV=os.environ.get('TMS_RV')=='y'   # repeated variables: rules from and to (r ?X ?X), a conclusion that repeats a variable, a condition that joins a predicate with itself turned round; (r ?X ?X) and (r ?X a) are asked as well
+PV=os.environ.get('TMS_PV')=='y'   # a variable in the predicate place: rules over the predicates that are instances of a collection k or that a binary predicate lk links; (#$isa r k) and (lk r r') among the changes; (?P a ?X) asked too
 ME=os.environ.get('TMS_ME')=='y'   # sentence predicates in rule antecedents: #$unknownSentence, #$knownSentence, #$assertedSentence, #$trueSentence, #$ist, #$elementOf with #$TheSet
 FN=os.environ.get('TMS_FN') in ('y','c')   # a reifiable unary function f: facts about (f a), rules with (f ?X) in the antecedent; with c and b or xb in the conclusion too (slow: both systems take the 20 seconds on many questions)
 FNC=os.environ.get('TMS_FN')=='c'
-terms=[(x,tag+x.upper()) for x in mts]+[('t',tag+'T')]+([('f',tag+'FFn')] if FN else [])+[(x,tag+x.upper()) for x in inds]+[(p,tag[0].lower()+tag[1:]+p.upper()) for p in un+bi+tri]+[(c,tag+c.upper()) for c in cols]
+terms=[(x,tag+x.upper()) for x in mts]+[('t',tag+'T')]+([('f',tag+'FFn')] if FN else [])+[(x,tag+x.upper()) for x in inds]+[(p,tag[0].lower()+tag[1:]+p.upper()) for p in un+bi+tri]+[(c,tag+c.upper()) for c in cols]+([('k',tag+'K'),('lk',tag[0].lower()+tag[1:]+'LK')] if PV else [])
 def E(s):
     out=s
     import re
@@ -74,6 +75,7 @@ def U(s): return C('cyc-unassert',E(s),mt_of(s))
 setup=[A('(#$isa %s #$Microtheory)'%x,UV) for x in mts]+[A('(#$genlMt m #$BaseKB)',UV)]+([A('(#$genlMt ma m)',UV),A('(#$genlMt mb ma)',UV)] if MTS else [])+[A('(#$isa t #$Collection)',UV)]
 setup+=[A('(#$isa %s #$UnaryPredicate)'%p,UV) for p in un]+[A('(#$isa %s #$BinaryPredicate)'%p,UV) for p in bi]
 setup+=[A('(#$isa %s #$TernaryPredicate)'%p,UV) for p in tri]
+if PV: setup+=[A('(#$isa k #$Collection)',UV),A('(#$isa lk #$BinaryPredicate)',UV)]
 if FN: setup+=[A('(#$isa f #$UnaryFunction)',UV),A('(#$isa f #$ReifiableFunction)',UV),A('(#$arg1Isa f #$Thing)',UV),A('(#$resultIsa f t)',UV)]
 setup+=[A('(#$isa %s t)'%x,UV) for x in inds]+[A('(#$isa %s #$Collection)'%c,UV) for c in cols]
 step('setup',*setup)
@@ -112,6 +114,14 @@ def rule():
         if k==5: return '(#$implies (%s ?X %s) (%s ?X ?X))'%(r(),R.choice(inds),r())
         if k==6: return '(#$implies (#$and (%s ?X ?Y) (%s ?Y ?Z)) (%s ?X ?Z))'%(r(),r(),r())
         return '(#$implies (#$and (%s ?X ?Y) (#$equals ?X ?Y)) (%s ?X))'%(r(),p())
+    if PV and R.random()<0.5:
+        k=R.randrange(6)
+        if k==0: return '(#$implies (#$and (#$isa ?P k) (?P ?X ?Y)) (%s ?Y ?X))'%r()
+        if k==1: return '(#$implies (#$and (#$isa ?P k) (?P ?X ?Y)) (%s ?X))'%p()
+        if k==2: return '(#$implies (#$and (lk ?P ?Q) (?P ?X ?Y)) (?Q ?X ?Y))'
+        if k==3: return '(#$implies (#$and (lk ?P ?Q) (?P ?X ?Y)) (?Q ?Y ?X))'
+        if k==4: return '(#$implies (#$and (#$isa ?P k) (%s ?X)) (?P ?X ?X))'%p()
+        return '(#$implies (#$and (lk ?P ?Q) (?P ?X ?Y) (%s ?X)) (?Q ?X ?Y))'%p()
     if ME and R.random()<0.5:
         k=R.randrange(9)
         if k==0: return '(#$implies (#$and (%s ?X) (#$unknownSentence (%s ?X))) (%s ?X))'%(p(),p(),p())
@@ -219,6 +229,7 @@ def fact():
         if k<0.15: return '(#$isa %s %s)'%(R.choice(inds),R.choice(cols))
         if k<0.27: return R.choice(['(#$genls c1 c0)','(#$genls c2 c1)','(#$genls c2 c0)'])
         if k<0.40: return '(#$not (%s %s))'%(R.choice(un),R.choice(inds))
+    if PV and R.random()<0.25: return R.choice(['(#$isa r0 k)','(#$isa r1 k)','(lk r0 r1)','(lk r1 r0)'])
     if T3 and R.random()<0.3: return '(t0 %s %s %s)'%(R.choice(inds),R.choice(inds),R.choice(inds))
     ind=(lambda: ('(f %s)'%R.choice(inds) if R.random()<0.3 else R.choice(inds))) if FN else (lambda: R.choice(inds))
     if R.random()<(0.5 if NUM else 0.7): return '(%s %s)'%(R.choice(un),ind())
@@ -256,6 +267,7 @@ def snap():
     if QC: return [N(q,D1) for q in cq]+[N(q,D2) for q in cq]
     qs=['(%s ?X)'%p for p in un]+['(%s ?X ?Y)'%p for p in bi]
     if RV: qs+=['(r0 ?X ?X)','(r1 ?X ?X)','(r0 ?X %s)'%inds[0],'(r1 %s ?X)'%inds[1]]
+    if PV: qs+=['(?P %s ?X)'%inds[0],'(#$isa ?P k)','(lk ?P ?Q)']
     if T3: qs+=['(t0 ?X ?Y ?Z)','(t0 ?X %s ?Y)'%inds[1],'(t0 ?X ?X ?Y)']
     if X: qs+=['(#$isa ?X %s)'%c for c in cols]+['(#$not (%s ?X))'%p for p in un]
     if B and PROOFS: return [N(q,D1) for q in qs]+[N(q,D1,XP[PROOFS]) for q in qs]
