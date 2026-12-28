@@ -83,6 +83,7 @@ A third argument gives query properties as a property list:
 | `:max-step` | Stop after this many steps of the planner. |
 | `:max-problem-count` | Stop when the search has made this many subproblems. The halt reason is then `:max-problem-count`. |
 | `:productivity-limit` | The most a single lookup may cost; a literal that would cost more is not looked up. `:positive-infinity` removes the limit. |
+| `:removal-backtracking-productivity-limit` | In a conjunction the cheapest order of the literals is taken, and also every other order whose first literal is expected to cost at most this (100 for each expected answer). The default is 0, as the OpenCyc 4.0 server behaves: only the cheapest order. A higher limit tries more orders. |
 | `:allowed-modules` | Which answering modules may be used: `:all` (the default), a module name, a list of names, or `(:not ...)`, `(:or ...)`, `(:and ...)`, `(:module-type ...)` over those. |
 | `:allowed-rules`, `:forbidden-rules` | Lists of rule assertions that may or may not be used. |
 | `:forget-extra-results?` | T to return no more than `:max-number` answers even when more were found. |
