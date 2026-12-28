@@ -69,6 +69,17 @@ KINDS2+=['(#$implies (#$and (#$trueSentence ?F) (#$argN ?F 1 ?X)) (s ?X))','(#$i
  '(#$implies (#$not (#$trueSentence (s ?X))) (u ?X))','(#$implies (#$trueSentence (#$thereExists ?K (p ?X ?K))) (u ?X))','(#$implies (#$trueSentence (#$implies (s ?X) (u ?X))) (v ?X))','(#$trueSentence (#$implies (s ?X) (u ?X)))',
  '(#$implies (#$and (s ?Y) (#$isa ?Y (#$CollectionUnionFn (#$TheSet a)))) (u ?Y))','(#$implies (#$and (s ?Y) (#$isa ?Y (#$CollectionUnionFn c1))) (u ?Y))','(#$implies (#$and (s ?Y) (#$isa ?Y (#$CollectionDifferenceFn c1 c2))) (u ?Y))']
 if SET=='2': KINDS=KINDS2
+# Set 3: facts with terms of many kinds, and sentences about sentences.
+KINDS3=['(p a "a string")','(p a "")','(p a 3.5)','(p a -7)','(p a 0)','(p a 123456789012)','(p a (#$YearFn 2001))','(p a (#$MonthFn #$March (#$YearFn 2001)))','(p a (#$TheList a b c))','(p a (#$TheList))','(p a (#$TheSet a))',
+ '(p a (#$TheSet))','(p a (#$Quote (s ?X)))','(p a (#$Quote b))','(p a (#$EscapeQuote b))','(p (f a) (f b))','(p (f (f a)) a)','(p a (#$JuvenileFn #$Dog))','(p a (#$JuvenileFn c1))','(p a (#$Meter 5))','(p a (#$Meter 5 7))','(p a (#$PlusFn 1 2))',
+ '(p a (#$Percent 50))','(p a (#$Unity 1 5))','(#$isa a (#$CollectionDifferenceFn c1 c2))','(#$comment a "A comment on a.")','(#$comment (f a) "A comment on a function term.")','(#$isa (f a) c2)','(q b a)',
+ '(s #$Dog)','(p #$Dog #$Cat)','(p a #$True)','(p a :keyword)','(p a (#$SubLQuoteFn :foo))','(p a ?X)','(p ?X ?X)','(#$not (p a (f b)))','(#$not (#$isa a c2))','(#$arg1Isa p c1)','(#$genlPreds q r)','(#$isa a #$Individual)',
+ '(#$salientAssertions a (#$ist m (#$isa a c1)))','(#$comment (#$ist m (#$isa a c1)) "A comment on a sentence.")','(q a (#$ist m (#$isa a c1)))','(q a (#$isa a c1))','(p a (#$Kappa (?X) (s ?X)))','(p a (#$TheSetOf ?X (s ?X)))',
+ '(p a (#$CollectionSubsetFn c1 (#$TheSetOf ?X (s ?X))))','(p a (#$MtSpace m (#$MtTimeDimFn (#$YearFn 2001))))','(p a (#$MtTimeDimFn (#$YearFn 2001)))','(p a p)','(p a #$isa)','(p a (f #$Dog))','(p "s1" "s2")','(p 1 2)','(s (#$TheList 1 "two" a (f b)))',
+ '(#$isa a (#$SubcollectionOfWithRelationToFn c1 p b))','(p a (#$FormulaArgFn 1 (#$Quote (s b))))','(p a (#$BirthFn a))','(p a (#$GroupFn c1))','(p a (#$SomeFn c1))','(p a #$Thing)','(u (#$The c1))',
+ '(#$salientAssertions a (#$isa a c1))','(#$comment (#$isa a c1) "A comment on a bare sentence.")','(#$salientAssertions a (#$ist m (#$isa b c2)))','(#$salientAssertions a (#$ist #$UniversalVocabularyMt (#$isa c1 #$Collection)))',
+ '(q (#$ist m (#$isa a c1)) (#$ist m (#$isa b c1)))','(#$comment (#$ist m (#$isa b c2)) "A comment on a sentence that is not there.")','(#$salientAssertions b (#$ist m (#$isa c c2)))']
+if SET=='3': KINDS=KINDS3
 FOUND="(clet ((r (callf (quote find-assertions-cycl) (list %s *m*)))) (fif (listp r) (list (length r) (sort (mapcar (function prin1-to-string) (mapcar (function assertion-el-formula) r)) (function string<))) r))"
 for i,k in enumerate(KINDS):
     e=E(k)

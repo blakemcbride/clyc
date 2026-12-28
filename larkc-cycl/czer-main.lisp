@@ -125,7 +125,12 @@ or NIL if it couldn't canonicalize."
   "[Cyc] Internal CycL canonicalization entry point.
    @return 0 result; @return 1 subordinate-fi-ops-p; @return 2 variables-memory; @return 3 mt"
   (unless (or *within-wff?* *within-canonicalizer?*)
-    (clear-canon-caches))
+    (clear-canon-caches)
+    ;; [Clyc] 2026-12-27: a sentence about an assertion (czer-meta.lisp)
+    (when (and (consp sentence) (fboundp 'clyc-reify-assertion-arguments))
+      (let ((reified (ignore-errors (funcall 'clyc-reify-assertion-arguments sentence mt))))
+        (when reified
+          (setf sentence reified)))))
   (let ((result nil)
         (subordinate-fi-ops-p nil)
         (variables-memory nil)
@@ -351,7 +356,12 @@ or NIL if it couldn't canonicalize."
    @return 1 boolean; whether extra FI operations were created as a result of canonicalization.
    @return 2 nil or hlmt-p; if UNWRAP-IST?, the microtheory in which to interpret FORMULA."
   (unless (or *within-wff?* *within-canonicalizer?*)
-    (clear-canon-caches))
+    (clear-canon-caches)
+    ;; [Clyc] 2026-12-27: a sentence about an assertion (czer-meta.lisp)
+    (when (and (consp formula) (fboundp 'clyc-reify-assertion-arguments))
+      (let ((reified (ignore-errors (funcall 'clyc-reify-assertion-arguments formula mt t))))
+        (when reified
+          (setf formula reified)))))
   (let ((result nil)
         (subordinate-fi-ops-p nil)
         (copied-formula nil))

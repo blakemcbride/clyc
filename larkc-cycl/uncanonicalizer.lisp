@@ -269,9 +269,23 @@ and permission notice:
                          (or (nth (variable-id var) names) var)))))
     (let ((result (or (clyc-el-formula-without-true-sentence assertion names)
                       (clyc-el-unreify-term-of-unit (nart-expand formula)))))
-      (if names
-          (clyc-el-order-commutative-arguments result)
-          result))))
+      (clyc-el-assertion-arguments
+       (if names
+           (clyc-el-order-commutative-arguments result)
+           result)))))
+
+;;; [Clyc] NEW, 2026-12-27. An assertion that is an argument reads as
+;;; (#$ist MT SENTENCE), as on the server (steps test elrt3).
+(defun clyc-el-assertion-arguments (formula)
+  (cond ((assertion-p formula)
+         (if (valid-assertion? formula)
+             (list #$ist (assertion-mt formula) (assertion-el-formula formula))
+             formula))
+        ((atom formula) formula)
+        ((tree-find-if #'assertion-p formula)
+         (cons (clyc-el-assertion-arguments (car formula))
+               (clyc-el-assertion-arguments (cdr formula))))
+        (t formula)))
 
 ;;; [Clyc] NEW, 2026-12-27. With the names of its variables put in, the server
 ;;; sorts the arguments of a commutative literal again: the stored

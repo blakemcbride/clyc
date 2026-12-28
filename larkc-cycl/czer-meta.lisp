@@ -568,6 +568,78 @@ a sentential relation, i.e. a sentence, not a function term."
        (ground? formula)
        t))
 
+;;; [Clyc] NEW, 2026-12-27. Sentences about assertions. The functions that
+;;; did this are stripped (EXPRESS-AS-META-PROPOSITION, FINDABLE-ASSERTION-ARG?,
+;;; META-ARGS-WFF?); this is written from what the server does (steps test
+;;; elrt3 and a probe of fourteen sentences):
+;;;   - Where a predicate wants an assertion, or an indexed term
+;;;     (*META-ARG-TYPE*, *POSSIBLY-META-ARG-TYPE* or a kind of the first, by
+;;;     #$argQuotedIsa), an argument that is a sentence stands for the
+;;;     assertion of that sentence: (#$salientAssertions A (#$ist M (#$isa A
+;;;     C))) is stored with the assertion as its second argument. A sentence
+;;;     with no #$ist around it is looked up in the microtheory of the assert.
+;;;   - When there is no such assertion the sentence is not well formed.
+;;;   - Any other place keeps the sentence as it is written.
+;;; The sentence is rewritten before anything else looks at it, so the type
+;;; check, the canonicalizer, a lookup and a question all see the assertion.
+(defun clyc-el-sentence-argument? (arg)
+  (and (consp arg)
+       (proper-list-p arg)
+       (let ((operator (car arg)))
+         (or (cyc-const-sentential-relation-p operator)
+             (and (fort-p operator) (ignore-errors (predicate? operator)))))))
+
+(defun clyc-meta-argument-position? (pred argnum)
+  (let ((cols (let ((*mt* #$EverythingPSC)
+                    (*relevant-mt-function* #'relevant-mt-is-everything))
+                (ignore-errors (argn-quoted-isa pred argnum)))))
+    (some (lambda (col)
+            (or (eq col *meta-arg-type*)
+                (eq col *possibly-meta-arg-type*)
+                (and (fort-p col)
+                     (ignore-errors (genl? col *meta-arg-type* #$EverythingPSC)))))
+          cols)))
+
+(defun clyc-find-assertion-for-argument (arg mt)
+  (ignore-errors
+   (if (and (eq (car arg) #$ist) (= (length arg) 3))
+       (find-assertion-cycl (third arg) (second arg))
+       (find-assertion-cycl arg mt))))
+
+(defun clyc-reify-assertion-arguments (sentence mt &optional question?)
+  "SENTENCE with each sentence that stands where an assertion is wanted
+replaced by that assertion, when it is in the KB. In a question (QUESTION?)
+a predicate that has removal modules of its own is left alone: those modules
+(#$assertionMt, #$assertedSentence and the like) take the sentence."
+  (cond ((atom sentence) sentence)
+        ((not (proper-list-p sentence)) sentence)
+        ((member (car sentence) (list #$and #$or #$not #$implies #$equiv #$xor))
+         (let ((args (mapcar (lambda (arg) (clyc-reify-assertion-arguments arg mt question?)) (cdr sentence))))
+           (if (every #'eq args (cdr sentence))
+               sentence
+               (cons (car sentence) args))))
+        ((and (member (car sentence) (list #$forAll #$thereExists)) (= (length sentence) 3))
+         (let ((body (clyc-reify-assertion-arguments (third sentence) mt question?)))
+           (if (eq body (third sentence))
+               sentence
+               (list (first sentence) (second sentence) body))))
+        ((and (fort-p (car sentence))
+              (some #'clyc-el-sentence-argument? (cdr sentence))
+              (not (and question?
+                        (or (ignore-errors (removal-modules-specific-for-sense (car sentence) :pos))
+                            (ignore-errors (removal-modules-specific-for-sense (car sentence) :neg))))))
+         (let* ((pred (car sentence))
+                (args (loop for arg in (cdr sentence)
+                            for argnum from 1
+                            collect (if (and (clyc-el-sentence-argument? arg)
+                                             (clyc-meta-argument-position? pred argnum))
+                                        (or (clyc-find-assertion-for-argument arg mt) arg)
+                                        arg))))
+           (if (every #'eq args (cdr sentence))
+               sentence
+               (cons pred args))))
+        (t sentence)))
+
 ;;; Setup phase
 
 (toplevel

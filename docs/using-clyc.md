@@ -487,6 +487,17 @@ A few predicates tell the engine how to treat a predicate or collection.
   question about P gets no answer from stored facts, only from a rule step.
 - `(#$backchainForbidden P)` says the opposite: no rule is used to prove P.
 
+### Saying something about an assertion
+
+Where a predicate takes an assertion as an argument, write the sentence in that place, with `#$ist` to name its microtheory (a bare sentence is looked up in the microtheory of the assert):
+
+```lisp
+(cyc-assert '(#$salientAssertions #$Dog (#$ist #$UniversalVocabularyMt (#$isa #$Dog #$BiologicalSpecies))) mt)
+(cyc-assert '(#$comment (#$ist #$UniversalVocabularyMt (#$isa #$Dog #$BiologicalSpecies)) "Dogs are a species.") mt)
+```
+
+The fact is stored with the assertion itself as the argument and reads back with the `#$ist` form. The assert is refused when no such assertion is in the KB, and unasserting the sentence removes the facts about it. A question `(#$salientAssertions #$Dog ?A)` binds `?A` to the assertions.
+
 ### The journal
 
 Clyc can load a KB dump but cannot yet write one. So that changes outlast the
@@ -1062,6 +1073,9 @@ nothing. A rename is written to the journal as `(:rename "Old" "New")`.
 | `skfn` | a rule with `#$thereExists` in its conclusion: the skolem function it makes, `skolem-function?` and kin, the rule found by its own sentence and read back with its existential | 11 of 11 |
 | `elrt` | forty kinds of sentence on new terms, each asserted, found by its own text, read back with `assertion-el-formula`, found with a variable renamed, unasserted | 42 of 42 |
 | `elrt2` | fifty more kinds, the same steps: nested function terms, negations, `#$trueSentence` in conditions and conclusions, `#$holdsIn`, `#$ist`, sequence and predicate variables, bounded existentials, exceptions | 74 of 74 |
+| `elrt3` | facts of seventy kinds (strings, numbers, dates, lists, sets, quoted and nested function terms, `#$Kappa`, microtheory terms) and sentences about assertions (`#$salientAssertions`, a `#$comment` on a sentence) | 72 of 72 |
+| `rkq` | each of 28 kinds of rule asserted alone over twenty facts, twelve questions asked at depth 1 and the numbers of answers compared | 33 of 33 |
+| `rkq2` | the same for 67 more kinds of rule | 65 of 72 |
 | `inbase`, `inbase2` (forms) | the questions of `modules`, `metapreds` and `modex` (486), and of `wide`, `negs`, `ternary` and `tvaopen` (651), asked in `#$BaseKB`; answer counts | 482 of 486, 644 of 651 |
 | `inbio`, `inbase3` (forms) | the `inbase` questions asked in `#$BiologyMt` (486), and the `rules1` questions asked in `#$BaseKB` with one rule step (181); answer counts | 482 of 486, 181 of 181 |
 | `negeval`, `notgenls`, `notgenlpreds`, `notexists` | negated evaluatable predicates; `(#$not (#$genls A B))` and `(#$not (#$genlPreds A B))` for 60 stored links each; negated existentials | 45 of 45, 60 of 60, 59 of 60, 22 of 24 |
