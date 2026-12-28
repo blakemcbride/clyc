@@ -6372,9 +6372,9 @@ Function, *not defined*.
 
 ## Other names the API accepts
 
-1067 further names are registered as callable through the API without a
+1094 further names are registered as callable through the API without a
 signature (SubL primitives, iteration macros, and functions of the original
-engine). Clyc defines 915 of them. Where Clyc's own definition has a
+engine). Clyc defines 943 of them. Where Clyc's own definition has a
 documentation string, it is given.
 
 - `*`: Return the product of its arguments. With no args, returns 1.
@@ -6407,6 +6407,7 @@ documentation string, it is given.
 - `api-bq-list`
 - `api-dynamic-variable-p`: NIL: the API here keeps no table of variables a request may bind, and the server answers NIL as well.
 - `api-lexical-variable-p`
+- `api-mutable-global-p`: [Clyc] Is OBJECT a global variable the API lets a client set?
 - `api-task-processor-request`: [Cyc] Submits the REQUEST form to the task request queue with ID, PRIORITY, REQUESTOR, OUT-STREAM and BINDINGS.
 - `api-test-fn` (*not defined*)
 - `append`: Construct and return a list by concatenating LISTS.
@@ -6468,6 +6469,7 @@ documentation string, it is given.
 - `caar`: Return the car of the 1st sublist.
 - `cadr`: Return the 2nd object in a list.
 - `canon-equal-hl-names?`: Whether OBJECT1 and OBJECT2 are the same with their variables left out of account, and have the same number of different variables. Strings are compared without regard to case. (That is what the server answers: it says T for (and (isa ?X ?Y) (genls ?Y ?X)) and (and (isa ?A ?B) (genls ?A ?B)).)
+- `canonicalize-default-el-vars`: [Clyc] EXPRESSION with each variable the system named (?VAR0, ?VAR12; no leading zero) replaced by the HL variable of that number.
 - `canonicalize-hlmt`: [Cyc] Returns the mt that MT denotes, in a canonical form. Will reify the monad if it is a closed nat. Returns NIL if MT is ill-formed.
 - `car`: Return the 1st object in a list.
 - `ccatch-ignore`: BODY, with a throw to TAG caught and not kept.
@@ -6647,6 +6649,7 @@ documentation string, it is given.
 - `cyc-numerically-equal`
 - `cyc-odd-number`
 - `cyc-opencyc-feature`
+- `cyc-ordering-result`: [Clyc] The #$evaluationDefn of #$OrderingResultFn: the members of the #$baseSet of ORDERING as a #$TheList, sorted by its #$orderingRelation.
 - `cyc-percent`
 - `cyc-plus`
 - `cyc-plus-all`
@@ -6790,6 +6793,7 @@ documentation string, it is given.
 - `decode-universal-time`: Converts a universal-time to decoded time format returning the following    nine values: second, minute, hour, date, month, year, day of week (0 =    Monday), T (daylight savings time) or NIL (standard time), and timezone.    Completely ignores daylight-savings-time when time-zone is supplied.
 - `def-inference-test` (*not defined*)
 - `define-inference-test` (*not defined*)
+- `defns`: [Clyc] The names of the functions that define membership of COL: those of #$defnIff, then #$defnSufficient, then #$defnNecessary.
 - `delete`: Return a sequence formed by destructively removing the specified ITEM from   the given SEQUENCE.
 - `delete-duplicates`: The elements of SEQUENCE are examined, and if any two match, one is    discarded. The resulting sequence, which may be formed by destroying the    given sequence, is returned.     The :TEST-NOT argument is deprecated.
 - `delete-external-kb-modification-event-filter-listener` (*not defined*)
@@ -7155,6 +7159,8 @@ documentation string, it is given.
 - `new-cyc-query`: [Cyc] Creates, runs, and destroys an inference.  Returns the results, whose format is specified by the :return property of QUERY-PROPERTIES. If :problem-store is specified in QUERY-PROPERTIES, uses that store, otherwise creates a new one and destroys it afterwards. @param QUERY-PROPERTIES query-properties-p; see the definition of   query-properties-p for explanations of all query properties. @return 0 results, format specified by :return property @return 1 query-halt-reason-p, why the query halted @return 2 nil or inference-p; the inference object used to carry out this inference, if the inference was specified to be :continuable? or :browsable?.  This inference object can be examined or continued. One example use of the inference object is for sharing a problem store; one can extract the problem store from the inference  (@see inference-problem-store), and then start a new cyc query passing in the :problem-store property with the value you got from the first inference.  Don't forget to @xref destroy-problem-store when you're done. @return 3 metrics, format specified by :metrics property
 - `new-dictionary`
 - `new-guid`: Generate a new random GUID.
+- `new-reader-writer-lock`
+- `new-semaphore`: [Clyc] A counting semaphore named NAME holding COUNT permits.
 - `nintersection`: Destructively return the intersection of LIST1 and LIST2.
 - `ninth`: Return the 9th object in a list or NIL if there is no 9th object.
 - `non-negative-integer-p`
@@ -7235,6 +7241,7 @@ documentation string, it is given.
 - `process-active-p`
 - `process-block`: Stop the calling process until another calls PROCESS-UNBLOCK on it.
 - `process-name`
+- `process-priority`: [Clyc] 5, the one priority there is, for any process.
 - `process-state`
 - `process-unblock`
 - `process-valid-p`
@@ -7242,6 +7249,7 @@ documentation string, it is given.
 - `process-wait-with-timeout`: Like PROCESS-WAIT, but gives up after TIMEOUT seconds. Returns T if predicate became true, NIL on timeout. Same condition-variable wakeup mechanism as process-wait.
 - `process-whostate`
 - `process-yield`
+- `processes-with-substring`: [Clyc] The processes whose name has SUBSTRING in it, letter case apart.
 - `processp`
 - `progress-cdotimes`: CDOTIMES with a progress message, which is not shown here.
 - `proof-suid`
@@ -7264,10 +7272,12 @@ documentation string, it is given.
 - `read-delimited-list`: Read Lisp values from INPUT-STREAM until the next character after a    value's representation is ENDCHAR, and return the objects as a list.
 - `read-from-string`: The characters of string are successively given to the lisp reader    and the lisp object built by the reader is returned. Macro chars    will take effect.
 - `read-from-string-ignoring-errors`: Read one form from STRING, or NIL if it cannot be read. Read-time evaluation is off.
-- `read-ignoring-errors` (*not defined*)
+- `read-ignoring-errors`: [Clyc] The next form of STREAM, or NIL when there is none or it cannot be read. Unlike the server this never evaluates while it reads (#. is an error, so NIL).
 - `read-line`
 - `read-preserving-whitespace`: Read from STREAM and return the value read, preserving any whitespace    that followed the object.
 - `read-sequence`: Destructively modify SEQ by reading elements from STREAM.   That part of SEQ bounded by START and END is destructively modified by   copying successive elements into it from STREAM. If the end of file   for STREAM is reached before copying all elements of the subsequence,   then the extra elements near the end of sequence are not updated, and   the index of the next element is returned.
+- `reader-writer-lock-name`
+- `reader-writer-lock-p`
 - `reformulate-unknown-fet-term` (*not defined*)
 - `register-cyclify-parser` (*not defined*)
 - `register-solely-specific-removal-module-predicate`: [Cyc] If you want the specific removal modules for PREDICATE to supplant ALL generic removal modules, then register this property.
@@ -7299,6 +7309,11 @@ documentation string, it is given.
 - `rtp-parse-exp-w/vpp` (*not defined*)
 - `rtp-syntactic-constraint` (*not defined*)
 - `run-test` (*not defined*)
+- `rw-lock-name`
+- `rw-lock-release-read-lock`
+- `rw-lock-release-write-lock`
+- `rw-lock-seize-read-lock`: [Clyc] Take LOCK for reading (any number of readers, no other thread's writer). The lock is returned.
+- `rw-lock-seize-write-lock`: [Clyc] Take LOCK for writing (no other thread reading or writing). The lock is returned.
 - `sample-leaf-specs`: N of the most specific specs of COL, picked at random.
 - `scalar-point-value?`
 - `scale-float`: Return the value (* f (expt (float 2 f) ex)), but with no unnecessary loss   of precision or overflow.
@@ -7306,7 +7321,15 @@ documentation string, it is given.
 - `second`: Return the 2nd object in a list or NIL if there is no 2nd object.
 - `seed-random`
 - `seize-lock`
+- `semaphore-current-count`
+- `semaphore-drain`: [Clyc] Take every permit there is; their number is returned.
+- `semaphore-name`
+- `semaphore-p`
+- `semaphore-signal`: [Clyc] Add a permit. The semaphore is returned.
+- `semaphore-wait`: [Clyc] Take a permit, waiting for one. The semaphore is returned.
+- `semaphore-wait-with-timeout`: [Clyc] Take a permit, waiting TIMEOUT seconds at most. T when one was taken.
 - `sentencify-remotely` (*not defined*)
+- `sentencify-string`: [Clyc] STRING cut into its sentences: after a question or exclamation mark, and after a full stop that follows a word of two letters or more that is no title, when white space comes next. ASSUMPTION: the server's rule for the full stop was seen in six examples only.
 - `sequencep`
 - `server-summary` (*not defined*)
 - `set-aref`
@@ -7373,6 +7396,7 @@ documentation string, it is given.
 - `substitute-if`: Return a sequence of the same kind as SEQUENCE with the same elements   except that all elements satisfying the PRED are replaced with NEW.
 - `suggest-loading-mt-for-cycl-query` (*not defined*)
 - `sxhash`
+- `sxhash-rot`: [Clyc] NUMBER, as a 32-bit integer, rotated left by BITS within 24 bits. With BITS outside 1 to 23 the number comes back as it is (the server gives that from 24 up and for 0; for a negative count it gives what Java's shift gives, which is not copied).
 - `symbol-function`: Return SYMBOL's current function definition. Settable with SETF.
 - `symbol-name`: Return SYMBOL's name as a string.
 - `symbolp`: Return true if OBJECT is a SYMBOL, and NIL otherwise.
@@ -7401,13 +7425,16 @@ documentation string, it is given.
 - `undeclare-inference-removal-module`: Take the removal module NAME out of use. Returns T if there was one.
 - `unintern`: Makes SYMBOL no longer present in PACKAGE. If SYMBOL was present then T is returned, otherwise NIL. If PACKAGE is SYMBOL's home package, then it is made uninterned.
 - `union`: Return the union of LIST1 and LIST2.
+- `union-mt-relevance-contexts`: [Clyc] One microtheory that stands for looking in all of MTS: of two, the one that sees the other when one does; otherwise their #$MtUnionFn term.
 - `unread-char`
 - `update-test-results` (*not defined*)
 - `upper-case-p`: The argument must be a character object; UPPER-CASE-P returns T if the argument is an upper-case character, NIL otherwise.
 - `url-p`
 - `user-confirm` (*not defined*)
 - `valid-process-p`
+- `valid-sbhl-links-p`: [Clyc] T for anything, as on the server.
 - `values`: Return all arguments, in order, as values.
+- `varmap-unique-el-var-wrt-vars`: [Clyc] VAR when it is not among VARS, or else a variable that is not: the first free one of ?X ?Y ?Z ?W, then ?X-1, ?X-2 and so on. ASSUMPTION: the letters after ?W go on backward through the alphabet (the server's order was seen as far as ?W).
 - `vector`: Construct a SIMPLE-VECTOR from the given objects.
 - `vectorp`: Return true if OBJECT is a VECTOR, and NIL otherwise.
 - `warn`: Warn about a situation by signalling a condition formed by DATUM and    ARGUMENTS. While the condition is being signaled, a MUFFLE-WARNING restart    exists that causes WARN to immediately return NIL.

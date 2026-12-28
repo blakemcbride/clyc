@@ -335,7 +335,16 @@ and permission notice:
 ;; (defun removal-elementof-collection-unify-cost (asent &optional sense) ...) -- active declareFunction, no body
 ;; (defun removal-elementof-collection-unify-completeness (asent) ...) -- active declareFunction, no body
 ;; (defun removal-elementof-collection-unify-iterator (asent) ...) -- active declareFunction, no body
-;; (defun removal-elementof-set-unify-cost (asent &optional sense) ...) -- active declareFunction, no body
+;; [Clyc] was declared without a body, so the module was skipped and
+;; (#$elementOf ?X S) found no stored element of a set S that is a term of its
+;; own; the server lists them (forms test gap12). RECONSTRUCTED 2026-12-28:
+;; the number of #$elementOf facts with the set in second place.
+(defun removal-elementof-set-unify-cost (asent &optional sense)
+  (declare (ignore sense))
+  (let ((set (atomic-sentence-arg2 asent)))
+    (if (fort-p set)
+        (num-gaf-arg-index set 2 #$elementOf)
+        0)))
 ;; (defun removal-elementof-thesetof-unify-cost (asent &optional sense) ...) -- active declareFunction, no body
 ;; (defun removal-elementof-thesetof-unify-cost-smart (asent v-bindings) ...) -- active declareFunction, no body
 ;; (defun removal-elementof-thesetof-unify-expand (asent &optional sense) ...) -- active declareFunction, no body

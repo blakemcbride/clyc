@@ -76,7 +76,6 @@ all-temporally-started-by-inverse
 all-temporally-subsumes
 all-temporally-subsumes-inverse
 answer-gui-question
-api-mutable-global-p
 assert-abduction-support-for-proof-view
 assertion-to-pickling-format
 assert-query-test
@@ -115,7 +114,6 @@ bull
 b-verify
 canon-assert-isomorphic?
 canonicalize-and-return-skolem-vars
-canonicalize-default-el-vars
 cb-abort-agenda
 cb-abort-inference
 cb-ad
@@ -616,7 +614,6 @@ cyc-make-quoted-formula
 cycml-serialize-object-to-string
 cyc-nav-clear-el-formulas-cache
 cyc-navigator
-cyc-ordering-result
 cyc-point-4-time
 cyc-point-matches-quad-3d
 cyc-quantity-conversion-absolute
@@ -654,7 +651,6 @@ define-method
 define-removal-module-test-int
 define-subtest
 def-inference-test
-defns
 defstruct-list
 defstruct-list-constructor
 defstruct-vector
@@ -926,13 +922,11 @@ new-nl-interpretation
 new-nl-interpretation-spec
 new-nl-output-spec
 new-pph-parameters
-new-reader-writer-lock
 new-relevant-assertions-id-space
 new-remove-iff-defn
 new-remove-iff-quoted-defn
 new-remove-suf-defn
 new-remove-suf-quoted-defn
-new-semaphore
 next-available-ws
 nl-interpretation-p
 nl-interpretation-spec-p
@@ -1034,8 +1028,6 @@ print-tms-mt
 print-unassert
 problem-store-link-id-map
 problem-store-unmanifested-non-focal-count
-processes-with-substring
-process-priority
 proof-view-entry-html
 proof-view-xml
 query-literal-answerability-status
@@ -1046,9 +1038,6 @@ query-results-to-xml-file
 query-results-to-xml-stream
 query-term-arg-position-answerability-status
 quit
-reader-writer-lock-name
-reader-writer-lock-p
-read-ignoring-errors
 redeclare-inference-removal-module
 reformulate-cycl
 regex-pattern-p-impl
@@ -1127,11 +1116,6 @@ run-removal-module-tests-for-pred
 run-test
 run-test-case-tables-of-class
 run-tp-tests
-rw-lock-name
-rw-lock-release-read-lock
-rw-lock-release-write-lock
-rw-lock-seize-read-lock
-rw-lock-seize-write-lock
 safe-fi
 sample-different-leaf-instances
 sample-different-leaf-specs
@@ -1142,15 +1126,7 @@ sbhl-marked-nodes
 scope-partition-all-assertions-in-hlmt-naut
 scope-partition-all-kb-additions
 sdc
-semaphore-current-count
-semaphore-drain
-semaphore-name
-semaphore-p
-semaphore-signal
-semaphore-wait
-semaphore-wait-with-timeout
 sem-trans-template-defn
-sentencify-string
 serialize-external-xml-tag-for-cycl-term
 server-summary
 set-add-determiners-before-variables?
@@ -1212,7 +1188,6 @@ strings-of-word-unit
 string-token-value
 st-similarity-entrance
 subindex-leaves
-sxhash-rot
 test-error
 test-verify
 test-verify-new
@@ -1226,15 +1201,12 @@ true-sentence-case-insensitive-expansion
 typed-denots-of-string
 typed-denots-of-string-at-place
 uncanon-test
-union-mt-relevance-contexts
 unpickle-assertion-pickling-format
 unroot-file-set
 update-test-results
 useless-nart?
 user-confirm
-valid-sbhl-links-p
 variable-information
-varmap-unique-el-var-wrt-vars
 verify-in-api
 verify-not
 visit-defstruct

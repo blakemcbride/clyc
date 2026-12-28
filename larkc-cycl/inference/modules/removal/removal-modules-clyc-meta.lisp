@@ -1304,7 +1304,9 @@ stated of every instance of a collection the term belongs to"
   (inference-preference-module :element-of-collection-delay-until-bound
     (list :sense :pos
           :predicate #$elementOf
-          :required-pattern (list #$elementOf :not-fully-bound :fort)
+          ;; (a set that is no collection has its stored elements listed:
+          ;; (elementOf ?X S) with S a #$Set-Mathematical, probe hk)
+          :required-pattern (list #$elementOf :not-fully-bound '(:and :fort (:test collection?)))
           :preference-level :disallowed)))
 
 (toplevel
