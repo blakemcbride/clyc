@@ -146,8 +146,7 @@ When non-nil, we add a conjuctive removal pruning tactic that will force no-good
       (let ((residual-conjunction-query
               (supporting-residual-conjunction-problem-minimal-problem-query problem)))
         (when (problem-query-semantically-invalid? residual-conjunction-query)
-          (list (clyc-whole-clause-subclause-spec contextualized-dnf-clause))))))
-  nil)
+          (list (clyc-whole-clause-subclause-spec contextualized-dnf-clause)))))))
 
 (defun residual-transformation-non-wff-expand (contextualized-dnf-clause)
   (declare (ignore contextualized-dnf-clause))
