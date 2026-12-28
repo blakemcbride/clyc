@@ -126,8 +126,21 @@ and permission notice:
       (if (meta-split-tactics-enabled?)
           (determine-new-meta-split-tactics problem dnf-clause)
           (missing-larkc 36478)))
-  (when (clyc-clause-has-hopeless-literal? dnf-clause)
+  (when (or (clyc-clause-has-hopeless-literal? dnf-clause)
+            (clyc-clause-pruned-by-a-module? dnf-clause))
     (discard-all-possible-tactics problem)))
+
+;; [Clyc] NEW 2026-12-28. The tactic of a module that takes a whole
+;; conjunction cannot be made (DETERMINE-NEW-CONJUNCTIVE-REMOVAL-TACTICS, its
+;; code was stripped). For the pruning module
+;; :prune-unknown-sentence-literal-inconsistency the tactic would be the only
+;; one (the module is exclusive) and would find nothing, so the same is had
+;; by giving the conjunction no tactic at all.
+(defun clyc-clause-pruned-by-a-module? (dnf-clause)
+  (let ((hl-module (ignore-errors (find-hl-module-by-name :prune-unknown-sentence-literal-inconsistency))))
+    (and hl-module
+         (ignore-errors (hl-module-applicable-subclause-specs hl-module dnf-clause))
+         t)))
 
 ;; [Clyc] NEW. The server marks such a conjunction :pending-no-good at once;
 ;; what decides it there (join-ordered-link-no-good? by its name) was

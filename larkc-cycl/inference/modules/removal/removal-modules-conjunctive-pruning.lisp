@@ -162,15 +162,13 @@ When non-nil, we add a conjuctive removal pruning tactic that will force no-good
                   (destructuring-bind (mt2 asent2) contextualized-asent-2
                     (when (equal asent2 unknown-sentence-asent)
                       (return-from prune-unknown-sentence-literal-inconsistency-applicability
-                        (list ;; Likely creates a conjunctive-removal-proof-spec
-                         (missing-larkc 30270))))))
+                        (list (clyc-whole-clause-subclause-spec contextualized-dnf-clause))))))
                 ;; inner pos lits
                 (dolist (contextualized-asent-2 (pos-lits contextualized-clause-2))
                   (destructuring-bind (mt2 asent2) contextualized-asent-2
                     (when (equal asent2 unknown-sentence-asent)
                       (return-from prune-unknown-sentence-literal-inconsistency-applicability
-                        (list ;; Likely creates a conjunctive-removal-proof-spec
-                         (missing-larkc 30271)))))))))))
+                        (list (clyc-whole-clause-subclause-spec contextualized-dnf-clause)))))))))))
       ;; pos lits
       (dolist (contextualized-asent (pos-lits contextualized-clause))
         (destructuring-bind (mt asent) contextualized-asent
@@ -183,18 +181,34 @@ When non-nil, we add a conjuctive removal pruning tactic that will force no-good
                   (destructuring-bind (mt2 asent2) contextualized-asent-2
                     (when (equal asent2 unknown-sentence-asent)
                       (return-from prune-unknown-sentence-literal-inconsistency-applicability
-                        (list ;; Likely creates a conjunctive-removal-proof-spec
-                         (missing-larkc 30272))))))
+                        (list (clyc-whole-clause-subclause-spec contextualized-dnf-clause))))))
                 ;; inner pos lits
                 (dolist (contextualized-asent-2 (pos-lits contextualized-clause-2))
                   (destructuring-bind (mt2 asent2) contextualized-asent-2
                     (when (equal asent2 unknown-sentence-asent)
                       (return-from prune-unknown-sentence-literal-inconsistency-applicability
-                        (list ;; Likely creates a conjunctive-removal-proof-spec
-                         (missing-larkc 30273))))))))))))
+                        (list (clyc-whole-clause-subclause-spec contextualized-dnf-clause))))))))))))
     nil))
 
-;; (defun prune-unknown-sentence-literal-inconsistency-expand (contextualized-dnf-clause) ...) -- active declareFunction, no body
+;; [Clyc] 2026-12-28. The four values above were stripped (30270 to 30273)
+;; and the expand function had no body, so the planner skipped the module
+;; (`*missing-larkc-skipped*`) and a conjunction that asks a literal and
+;; #$unknownSentence of the same literal was answered: with the terms a rule
+;; proves the literal of, since #$unknownSentence only looks facts up. The
+;; server gives none (steps test tmk8; probes in notes/modules.md). The
+;; module is exclusive and complete, and it applies to the whole clause; its
+;; expansion finds nothing, which is the pruning. As the ported test has it,
+;; the sentence under #$unknownSentence is compared with the positive and
+;; the negative literals alike: (and (not (p ?X)) (unknownSentence (p ?X)))
+;; is empty on the server too, though it need not be.
+(defun clyc-whole-clause-subclause-spec (contextualized-dnf-clause)
+  (new-subclause-spec
+   (loop for i from 0 below (length (neg-lits contextualized-dnf-clause)) collect i)
+   (loop for i from 0 below (length (pos-lits contextualized-dnf-clause)) collect i)))
+
+(defun prune-unknown-sentence-literal-inconsistency-expand (contextualized-dnf-clause)
+  (declare (ignore contextualized-dnf-clause))
+  nil)
 
 (defun prune-rt-problems-applicable-when-typed-only-when-specialization-applicability (contextualized-dnf-clause)
   (let ((problem (currently-active-problem)))

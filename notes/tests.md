@@ -428,4 +428,5 @@ To read a step test's differences item by item: `./steps-test.sh NAME > out.txt;
   - `tms-mkproof.py CUT QTAG DEPTH OUT` turns one question of a cut into a browsable one and prints Clyc's proofs as trees (link type, problem, rule or residual).
   - `tms-mkstore.py CUT QTAG DEPTH OUT` and `tms-runstore.sh OUT TagName`: the question asked browsable on both systems and every problem of the two stores side by side, matched by its query, with status, number of proofs and depth; `<<<` marks a problem only one has or with different proof counts. This is what showed the join order the server does not try (`notes/planner.md`).
   - `tms-oracle.py`: see above.
+- 2026-12-28: `swallowed.sh` on 56 of the new `tm` tests: no swallowed error; one skipped module, the pruning module for `#$unknownSentence`, now written (`notes/modules.md`, last section). Group run of 452 tests on that image: nothing lost.
 
