@@ -79,7 +79,7 @@ A third argument gives query properties as a property list:
 | `:max-transformation-depth` | How many rule steps a proof may use. The default is 0: no rules. |
 | `:max-number` | Stop after this many answers. |
 | `:max-time` | Stop after this many seconds. The halt reason is then `:max-time`. |
-| `:return` | `:bindings` (the default), `:supports`, `:bindings-and-supports`, or `(:template X)`: X once for each answer with the answer's values put in for its variables, so `(:template ?Y)` gives a plain list of values. |
+| `:return` | `:bindings` (the default), `:supports`, `:bindings-and-supports`, or `(:template X)`: X once for each answer with the answer's values put in for its variables, so `(:template ?Y)` gives a plain list of values. A support comes back as an assertion or support object; `(support-sentence S)` gives its sentence (a rule's variables show as `?var0`, `?var1`). |
 | `:inference-mode` | `:minimal` (no rules), `:shallow` or `:extended` (rules, to a depth the mode sets) in place of setting the limits one by one. |
 | `:allow-abnormality-checking?` | NIL to ignore the exceptions to rules. |
 | `:max-step` | Stop after this many steps of the planner. |
@@ -404,7 +404,9 @@ its function term and comes and goes with it.
   the server does: a sentence is refused when an argument is provably disjoint
   with the type the predicate requires, not merely because the type cannot be
   shown. Bind `*wff-mode*` to `:strict` for the stricter test.
-  `(why-not-wff-assert sentence mt)` gives the reasons for a refusal.
+  `(why-not-wff-assert sentence mt)` gives the reasons for a refusal, and
+  `(explanation-of-why-not-wff-assert sentence mt)` the same as a sentence
+  to read.
 - An assertion's direction is `:forward` for a fact and `:backward` for a rule
   unless you say otherwise. A forward rule fires at once on the facts already
   there, and again on each new fact.
