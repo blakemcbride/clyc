@@ -1,0 +1,7 @@
+(:SETUP T T T T T T T T T T T T T T T T T T)
+(:V1 T T T T T NIL (((?X . #$ClycTTmrA)) ((?X . #$ClycTTmrD))) (((?X . #$ClycTTmrA)) ((?X . #$ClycTTmrD))))
+(:V2 T T T NIL (((?X . #$ClycTTmrA))) (((?X . #$ClycTTmrA)) ((?X . #$ClycTTmrD))))
+(:V3 T NIL (((?X . #$ClycTTmrA))) (((?X . #$ClycTTmrA)) ((?X . #$ClycTTmrD))))
+(:V4 T NIL (((?X . #$ClycTTmrA)) ((?X . #$ClycTTmrD))) (((?X . #$ClycTTmrA)) ((?X . #$ClycTTmrD))))
+(:V5 NIL (NIL) (NIL) NIL NIL (NIL) NIL NIL (NIL))
+(:KILL T T T T T T T T T T T T T T T T T)

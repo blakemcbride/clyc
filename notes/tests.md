@@ -400,4 +400,5 @@ To read a step test's differences item by item: `./steps-test.sh NAME > out.txt;
 - 2026-12-27: forms tests `denots` (654 of 655; 136 of 481 at first) and `denots2` (strings sampled from the KB), in `forms`: from a string to terms (`notes/modules.md`, last section).
 - 2026-12-27: forms test `gap9` (168 of 173), in `forms`: 17 more of the server's functions (`notes/self-checks.md`, last section).
 - 2026-12-27: 26 steps tests of truth maintenance on random networks (`tms1`-`tms6`, `tmx1`-`tmx6`, `tmd1`-`tmd6`, `tme1`-`tme8`, `tmc`, `tmc2`; `gen/mktms.py`), all lines the same after two fixes (`notes/kb-editing.md`, last section). In `scen`. Checked unchanged: `tmsfam`, `negfam`, `edit`, `fiscen`, `rkqt`, `rkqt2`, `elrt2`.
+- 2026-12-27: steps tests `tmb1`-`tmb12` (random networks of backward rules asked at depths 1 and 2 after each change, 34 lines each, all the same; `tmb1` 29 at first) and `tmr` (7 of 7; the case that showed the fault), in `scen`: `notes/planner.md`, last entry. Group run of all 329 tests on the image with the fix: nothing lost.
 

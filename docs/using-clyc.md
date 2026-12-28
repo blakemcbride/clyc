@@ -366,8 +366,9 @@ continued.
   returns fewer answers than you expect. `tools/tests/skipped.sh` runs all the
   test queries in one image and prints that table; at present the only entry
   is a planning heuristic that has no body and scores zero.
-- A question with rules and a depth limit can have one answer more or
-  fewer when it is asked again in the same session. The planner prefers
+- A question with rules and a depth limit can, rarely, have one answer more
+  or fewer when it is asked again in the same session (one cause of this
+  was removed on 2026-12-27; others may remain). The planner prefers
   rules that have succeeded before and keeps counts of that, so the order
   of its work changes as the session goes on, and with a depth limit the
   order decides what is reached. `(clear-all-transformation-rule-statistics)`
@@ -1122,6 +1123,7 @@ nothing. A rename is written to the journal as `(:rename "Old" "New")`.
 | `rkqt`, `rkqt2` | the rule kinds asserted forward, then facts taken away, put back and added: the count of assertions after each step (truth maintenance) | 33 of 33, 71 of 72 |
 | `elcnf` | 144 sentence kinds as stored: the clause, direction, strength, microtheory and number of arguments of each assertion | 146 of 146 |
 | `tms1`-`tms6`, `tmx1`-`tmx6`, `tmd1`-`tmd6`, `tme1`-`tme8`, `tmc`, `tmc2` | truth maintenance on random networks: forward rules that support each other in circles, negative conclusions, `#$isa` and `#$genls` among the changes, then 50 to 80 random changes each; after every change the number of answers of each predicate and the count of assertions | all 1,870 lines |
+| `tmb1`-`tmb12`, `tmr` | random networks of backward rules (some through `#$isa`, some with negative conclusions), every predicate asked at depths 1 and 2 after each of 30 random changes | all 415 lines |
 | `cyclic` | `#$CurrentIteratedCyclicIntervalFn` and `#$NextIteratedCyclicIntervalFn` for 40 interval types (the shape of the answers; the values were compared once for all 445 types) | 40 of 40 |
 | `inbase`, `inbase2` (forms) | the questions of `modules`, `metapreds` and `modex` (486), and of `wide`, `negs`, `ternary` and `tvaopen` (651), asked in `#$BaseKB`; answer counts | 482 of 486, 644 of 651 |
 | `inbio`, `inbase3` (forms) | the `inbase` questions asked in `#$BiologyMt` (486), and the `rules1` questions asked in `#$BaseKB` with one rule step (181); answer counts | 482 of 486, 181 of 181 |

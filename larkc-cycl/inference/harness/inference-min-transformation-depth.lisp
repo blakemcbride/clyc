@@ -82,6 +82,11 @@ and permission notice:
       (ignore-errors
        (set-problem-recompute-thrown-away-wrt-all-relevant-strategies-and-all-motivations problem)
        (set-problem-tactics-recompute-thrown-away-wrt-all-relevant-strategies-and-all-motivations problem))
+      ;; 2026-12-27: and a strategy that made the problem pending wrt
+      ;; transformation at the old depth takes that back
+      ;; (clyc-balanced-strategy-reconsider-problem-wrt-transformation).
+      (ignore-errors
+       (funcall 'clyc-reconsider-problem-wrt-transformation problem inference))
       (let* ((set-contents-var (problem-argument-links problem))
              (basis-object (do-set-contents-basis-object set-contents-var))
              (state (do-set-contents-initial-state basis-object set-contents-var)))

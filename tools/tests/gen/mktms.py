@@ -7,13 +7,16 @@
 # With a fifth argument x (tmx tests): three collections in a chain as well,
 # rules from and to #$isa, negative conclusions and negated facts, and the
 # #$genls links and #$isa facts among the changes.
-#   python3 mktms.py SEED NAME [RULES] [CHANGES] [x|-] [UNARY-PREDICATES]
+# With b or xb the rules are backward and every predicate is asked at depths
+# 1 and 2 after each change (tmb tests).
+#   python3 mktms.py SEED NAME [RULES] [CHANGES] [x|-|b|xb] [UNARY-PREDICATES]
 import random,sys
 T='/home/blake/Backup/Cyc/clyc/tools/tests/'
 seed=int(sys.argv[1]); name=sys.argv[2]
 NR=int(sys.argv[3]) if len(sys.argv)>3 else 10
 NC=int(sys.argv[4]) if len(sys.argv)>4 else 50
-X=len(sys.argv)>5 and sys.argv[5]=='x'
+X=len(sys.argv)>5 and sys.argv[5] in ('x','xb')
+B=len(sys.argv)>5 and sys.argv[5] in ('b','xb')   # backward rules, asked at depths 1 and 2
 NU=int(sys.argv[6]) if len(sys.argv)>6 else 8   # fewer predicates make a denser network
 R=random.Random(seed)
 tag='ClycT'+name.capitalize()
@@ -41,7 +44,7 @@ def C(f,*args): return "(callf (quote %s) (list %s))"%(f,' '.join(args))
 body=['(csetq *%s* (cyc-create-new-ephemeral "%s"))'%(v,n) for v,n in terms]
 def step(tg,*forms): body.append('(pr (list :%s %s))'%(tg,' '.join(forms)))
 def A(s,mt='*m*'): return C('cyc-assert',E(s),mt)
-def AF(s): return C('cyc-assert',E(s),'*m*',"(quote (:direction :forward))")
+def AF(s): return C('cyc-assert',E(s),'*m*') if B else C('cyc-assert',E(s),'*m*',"(quote (:direction :forward))")
 def U(s): return C('cyc-unassert',E(s),'*m*')
 setup=[A('(#$isa m #$Microtheory)',UV),A('(#$genlMt m #$BaseKB)',UV),A('(#$isa t #$Collection)',UV)]
 setup+=[A('(#$isa %s #$UnaryPredicate)'%p,UV) for p in un]+[A('(#$isa %s #$BinaryPredicate)'%p,UV) for p in bi]
@@ -72,10 +75,11 @@ def fact():
         if k<0.40: return '(#$not (%s %s))'%(R.choice(un),R.choice(inds))
     if R.random()<0.7: return '(%s %s)'%(R.choice(un),R.choice(inds))
     return '(%s %s %s)'%(R.choice(bi),R.choice(inds),R.choice(inds))
-def N(q): return "(clet ((r (callf (quote new-cyc-query) (list %s *m* (quote (:max-transformation-depth 0)))))) (fif (listp r) (length r) r))"%E(q)
+def N(q,d=0): return "(clet ((r (callf (quote new-cyc-query) (list %s *m* (quote (:max-transformation-depth %d :max-time 20)))))) (fif (listp r) (length r) r))"%(E(q),d)
 def snap():
     qs=['(%s ?X)'%p for p in un]+['(%s ?X ?Y)'%p for p in bi]
     if X: qs+=['(#$isa ?X %s)'%c for c in cols]+['(#$not (%s ?X))'%p for p in un]
+    if B: return [N(q,1) for q in qs]+[N(q,2) for q in qs]
     return [N(q) for q in qs]+[N('(#$assertedSentence (%s ?X))'%p) for p in un]+["(- (assertion-count) *n0*)"]
 body.append("(csetq *n0* (assertion-count))")
 facts_in=[]; rules_in=[]
