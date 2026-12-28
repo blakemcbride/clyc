@@ -120,7 +120,9 @@ returns and that unify with the literal."
                  ,@(cond ((eq predicate #$assertedSentence)
                           `(:cost 'removal-sentence-arg1-cost))
                          ((eq name :removal-all-quoted-instances)
-                          `(:cost 'removal-all-quoted-instances-cost))
+                          ;; (grossly incomplete on the server; tqq)
+                          `(:cost 'removal-all-quoted-instances-cost
+                            :completeness :grossly-incomplete))
                          (t
                           `(:cost-expression '*clyc-core-module-cost*)))
                  :expand ',expand
@@ -1547,8 +1549,17 @@ stated of every instance of a collection the term belongs to"
 
 (defun removal-all-quoted-instances-cost (asent &optional sense)
   (declare (ignore sense))
-  (max *clyc-core-module-cost*
-       (length (ignore-errors (removal-quoted-instances (formula-arg asent 2))))))
+  ;; [Clyc] 2026-12-28: the quoted instances of the collection and of each
+  ;; spec, one counted again for each collection it is under, as the server's
+  ;; costs have it (1,500 for #$StubTerm where 1,160 different terms are
+  ;; listed; tacs-sweep.sh tqq). It was the number of different terms.
+  (let ((collection (formula-arg asent 2)))
+    (max *clyc-core-module-cost*
+         (or (ignore-errors
+              (loop for spec in (adjoin collection (all-specs collection))
+                    when (fort-p spec)
+                      sum (length (pred-values spec #$quotedIsa 2 1))))
+             0))))
 
 (defun removal-quoted-instances (collection)
   "The terms asserted, in a relevant microtheory, to be quoted instances of COLLECTION or of a spec of it."

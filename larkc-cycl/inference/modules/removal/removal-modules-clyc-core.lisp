@@ -917,7 +917,9 @@ hierarchy link counts too."
   (inference-removal-module :removal-all-quoted-isa
     (list :sense :pos :predicate #$quotedIsa
           :required-pattern (list #$quotedIsa :fort :not-fully-bound)
-          :cost-expression '*clyc-core-module-cost*
+          ;; [Clyc] 2026-12-28: 38, the server's cost for every term asked
+          ;; (nine terms, tacs-sweep.sh tqq); it was 2
+          :cost-expression 38
           :expand 'removal-all-quoted-isa-expand
           :documentation "(#$quotedIsa <fort> <not fully bound>)"
           :example "(#$quotedIsa #$Dog ?X)"))
