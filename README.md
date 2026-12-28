@@ -48,6 +48,26 @@ How far each part of Clyc is from the OpenCyc 4.0 server. The percentages are es
 
 For the core that most use depends on (load, query, change the KB, serve clients) Clyc is at roughly 90% of the server's behaviour. Counting everything, including language, SKSI, hooks and the long tail of utility functions, it is nearer 70%.
 
+## Planned enhancements
+
+Matching Cyc comes first. After that, Clyc is to go beyond it in places where OpenCyc gives no answer today. The plan, in order:
+
+| Phase | What | Size |
+|---|---|---|
+| 0 | A switch for extensions, so that they never disturb the match with Cyc (on by default; the server comparison tests turn them off) | Small |
+| 1 | Units of measure: conversion facts for length, mass, area, volume, speed, energy and more; compound and prefixed units; sums of mixed units; temperature offsets | Small |
+| 2 | The order of events worked out from their dates | Small |
+| 3 | Qualitative reasoning about time and space by constraint networks: Allen's interval relations first, then regions (RCC-8), then compass directions | Large |
+| 4 | Metric time: durations and gaps between events, as ranges where exact values are not known | Medium |
+| 5 | Rising and falling quantities, reasoned about without numbers | Medium |
+| 6 | Abduction: the smallest sets of assumptions that would make a question provable, offered as its own function and never mistaken for an answer | Large |
+| 7 | Step-by-step explanations of answers, and a report on the quality of a KB (rules that can never fire, rules covered by others, contradictions) | Medium |
+| 8 | Optional: private forks of a shared KB, importers for WordNet and OWL | - |
+
+Phases 0 to 3 are decided; phases 4 to 8 will be looked at again after them. The rules for all of it: an extension is anything Cyc does not answer and is marked as such in the source; it uses Cyc's own vocabulary where that exists; it goes in new files, not in the ported ones; added facts live in their own microtheory; and nothing may let a query or an asserted sentence run code. Each phase comes with general rules that use it (OpenCyc has only about 800 rules for 1.9 million assertions) and with as many "must give no answer" tests as positive ones.
+
+None of this is built yet.
+
 ## Activity
 
 This is a very active repository. The fork began on 21 December 2026 and had about 490 commits in its first eight days, on top of the 27 of the original project. Work goes on daily: a fault is found by comparing with the server, followed down to its cause, fixed, and the test that showed it is added to the regression set. Expect frequent changes to the engine, the tests and the notes.
