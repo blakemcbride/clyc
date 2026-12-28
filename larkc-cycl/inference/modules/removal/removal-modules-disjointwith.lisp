@@ -101,10 +101,11 @@ and permission notice:
           ;; collection has sibling-disjoint collections a second tactic,
           ;; REMOVAL-MAX-SIBLING-DISJOINT, costs a hundred times that. This
           ;; module does the work of both. Before, steps of 20, 100 and 3,300.
+          ;; [Clyc] later the same day: the second tactic is made too
+          ;; (:REMOVAL-MAX-SIBLING-DISJOINT below), so this one costs the
+          ;; genls alone.
           (if *clyc-disjointwith-server-cost?*
-              (if (ignore-errors (sibling-disjoint-collections col))
-                  (* 101 genl-count)
-                  genl-count)
+              genl-count
               (cond ((< genl-count 6) 20)
                     ((< genl-count 30) 100)
                     ((< genl-count 100) 3300)
@@ -214,12 +215,57 @@ and permission notice:
     ;; (sampsup)
     (flet ((add (col argnum)
              (removal-unify-and-add asent (most-general-collections (asserted-disjoint-collections col))
-                                    argnum :disjointwith)
+                                    argnum :disjointwith)))
+      (cond ((fort-p arg1) (add arg1 2))
+            ((fort-p arg2) (add arg2 1)))))
+  nil)
+
+;; [Clyc] NEW 2026-12-28. The server has a second tactic for
+;; (#$disjointWith <collection> ?X) where the collection has sibling-disjoint
+;; collections, REMOVAL-MAX-SIBLING-DISJOINT, grossly incomplete, at a hundred
+;; times the cost of the first (tacs-sweep.sh tqt, five questions). The
+;; sibling-disjoint answers, which :REMOVAL-DISJOINTWITH-UNIFY gave as well
+;; until now, are this module's.
+(defun clyc-disjointwith-given-collection (asent)
+  (let ((arg1 (atomic-sentence-arg1 asent)))
+    (if (fort-p arg1) arg1 (atomic-sentence-arg2 asent))))
+
+(defun removal-max-sibling-disjoint-required (asent &optional sense)
+  (declare (ignore sense))
+  (let ((col (clyc-disjointwith-given-collection asent)))
+    (and (fort-p col)
+         (ignore-errors (sibling-disjoint-collections col))
+         t)))
+
+(defun removal-max-sibling-disjoint-cost (asent &optional sense)
+  (* 100 (removal-disjointwith-unify-cost asent sense)))
+
+(defun removal-max-sibling-disjoint-expand (asent &optional sense)
+  (declare (ignore sense))
+  (let ((arg1 (atomic-sentence-arg1 asent))
+        (arg2 (atomic-sentence-arg2 asent)))
+    (flet ((add (col argnum)
              (removal-unify-and-add asent (most-general-collections (sibling-disjoint-collections col))
                                     argnum :sibling-disjoint)))
       (cond ((fort-p arg1) (add arg1 2))
             ((fort-p arg2) (add arg2 1)))))
   nil)
+
+(toplevel
+  (inference-removal-module :removal-max-sibling-disjoint
+    (list :sense :pos
+          :predicate #$disjointWith
+          :required-pattern (list :or
+                                  (list #$disjointWith :fort :not-fully-bound)
+                                  (list #$disjointWith :not-fully-bound :fort))
+          :required 'removal-max-sibling-disjoint-required
+          ;; (not exclusive itself: it stands beside the exclusive
+          ;; :REMOVAL-DISJOINTWITH-UNIFY through *CLYC-EXCLUSIVE-COMPANIONS*)
+          :cost 'removal-max-sibling-disjoint-cost
+          :completeness :grossly-incomplete
+          :expand 'removal-max-sibling-disjoint-expand
+          :documentation "(#$disjointWith <fort> <variable>), either way round: the sibling-disjoint collections"
+          :example "(#$disjointWith #$Deer ?X)")))
 
 (toplevel
   (inference-removal-module :removal-disjointwith-unify

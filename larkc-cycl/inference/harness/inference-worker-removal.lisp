@@ -651,7 +651,25 @@ before the lookup, where the server has the modules of one predicate.")
         (when (hl-module-exclusive-func hl-module)
           (multiple-value-setq (totally-exclusive-found? applicable-hl-modules supplanted-hl-modules)
             (update-applicable-hl-modules hl-module asent sense applicable-hl-modules supplanted-hl-modules)))))
+    ;; [Clyc] 2026-12-28: a module that stands beside a totally exclusive one
+    (when totally-exclusive-found?
+      (dolist (hl-module (copy-list applicable-hl-modules))
+        (dolist (name (cdr (assoc (hl-module-name hl-module) *clyc-exclusive-companions*)))
+          (let ((companion (find-hl-module-by-name name)))
+            (when (and companion
+                       (not (member companion applicable-hl-modules))
+                       (hl-module-applicable-to-asent? companion asent)
+                       (let ((required-func (hl-module-required-func companion)))
+                         (or (null required-func)
+                             (removal-module-required-func-funcall required-func asent sense))))
+              (setf applicable-hl-modules (append applicable-hl-modules (list companion))))))))
     applicable-hl-modules))
+
+;; [Clyc] NEW. The server has two tactics for (#$disjointWith <collection> ?X)
+;; and no other; a module that supplants :all leaves room for none, so the
+;; second is named here.
+(defparameter *clyc-exclusive-companions*
+  '((:removal-disjointwith-unify :removal-max-sibling-disjoint)))
 
 (defun update-applicable-hl-modules (hl-module asent sense applicable-hl-modules supplanted-hl-modules)
   "[Cyc] Determine if HL-MODULE applies to ASENT with SENSE
