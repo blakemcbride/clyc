@@ -1175,9 +1175,12 @@ with *WITHIN-FORWARD-INFERENCE?* off)."
                        (if (and (fully-bound-p arg2) (not (fully-bound-p arg1)))
                            (length (relation-type-gafs pred #$relationInstanceAll))
                            0))))
-        (if (and (zerop cost) (plusp checks))
-            checks
-            (max cost *clyc-core-module-cost*))))))
+        (cond
+          ;; a closed sentence costs an expensive check, as the server's
+          ;; REMOVAL-RELATION-ALL-INSTANCE-CHECK (productivity 150)
+          ((fully-bound-p asent) *expensive-hl-module-check-cost*)
+          ((and (zerop cost) (plusp checks)) checks)
+          (t (max cost *clyc-core-module-cost*)))))))
 
 (toplevel
   (inference-removal-module :removal-relation-type

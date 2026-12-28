@@ -509,10 +509,20 @@ term in it."
     (when result
       (new-list-iterator result))))
 
+;; [Clyc] 2026-12-28: as the server's tactics have it (tacs-sweep.sh tqm):
+;; a closed sentence costs an expensive check, 1.5
+;; ((#$commutativeInArgs #$multiplicationUnits 1 2)), and an open one the
+;; best lookup index of each order of the arguments, added up
+;; ((#$commutativeInArgs ?X 2 3) costs 4: the predicate has two facts and
+;; the arguments two orders). It was the number of answers.
 (defun commutative-lookup-cost (asent)
   (if (fully-bound-p asent)
-      *hl-module-check-cost*
-      (max 1 (length (commutative-lookup asent :pos)))))
+      *expensive-hl-module-check-cost*
+      (let ((cost 0))
+        (when (<= (length (formula-args asent)) 6)
+          (dolist (permuted (commutative-asent-permutations asent))
+            (incf cost (or (ignore-errors (num-best-gaf-lookup-index permuted :true)) 0))))
+        (max 1 cost))))
 
 (defun removal-commutative-lookup-pos-cost (asent &optional sense)
   (declare (ignore sense))

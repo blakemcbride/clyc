@@ -109,16 +109,40 @@ and permission notice:
 (defun removal-commutativity-lookup-cost (asent truth)
   (if (fully-bound-p asent)
       ;; [Clyc] stripped (32753): the cost of checking a closed sentence.
-      ;; RECONSTRUCTED as 1, the cost of a check.
-      1
+      ;; RECONSTRUCTED 2026-12-28 as the cost of an expensive check, 1.5: the
+      ;; server's tactic for (#$siblingDisjointExceptions A B) has
+      ;; productivity 150, as its partly commutative and transitive checks
+      ;; have (tacs-sweep.sh tqm). It was 1.
+      *expensive-hl-module-check-cost*
       (removal-commutativity-generate-cost asent truth)))
 
 ;; (defun removal-commutativity-check-cost (asent truth) ...) -- active declareFunction, no body
 
+;; [Clyc] NEW 2026-12-28. The facts a lookup of ASENT goes through when it
+;; takes the index of a given argument: the least of the given arguments'
+;; counts, and the predicate's extent when no argument is given. The server's
+;; costs of the symmetric and commutative lookups are sums of this over the
+;; orders of the arguments, not of the best index of each order (which is
+;; the extent when that is 3 or less): (#$coExtensional #$CycLExpression ?X)
+;; costs 1 there and (#$coExtensional #$List ?X) 3 (2 facts with #$List
+;; first and 1 with it second), where the extent of #$coExtensional is 3.
+(defun clyc-argument-lookup-count (asent)
+  (let ((pred (atomic-sentence-predicate asent))
+        (best nil))
+    (when (fort-p pred)
+      (loop for arg in (atomic-sentence-args asent)
+            for argnum from 1
+            do (when (and (fully-bound-p arg) (indexed-term-p arg))
+                 (let ((count (num-gaf-arg-index arg argnum pred)))
+                   (when (or (null best) (< count best))
+                     (setf best count)))))
+      (or best (num-predicate-extent-index pred)))))
+
 (defun removal-commutativity-generate-cost (asent truth)
   (let ((cost 0))
     (do-formula-canonical-commutative-permutations (permuted-asent asent)
-      (incf cost (num-best-gaf-lookup-index permuted-asent truth)))
+      (incf cost (or (clyc-argument-lookup-count permuted-asent)
+                     (num-best-gaf-lookup-index permuted-asent truth))))
     cost))
 
 ;; This is a full inline expansion of do-gaf-lookup-index, matching the Java directly.
