@@ -639,14 +639,35 @@ Return the modified EXISTING-DNF."
 
 ;; (defun merge-dnf (existing-dnf added-dnf) ...) -- active declareFunction, no body
 
+;; [Clyc] NEW 2026-12-28. The bindings of a transformation are a chain when
+;; variables were unified with each other: (t ?a ?a ?b) against the conclusion
+;; (t ?X ?Y ?X) gives ?a -> ?b, ?X -> ?a, ?Y -> ?X. Applied in one pass
+;; (APPLY-BINDINGS is SUBLIS) the rule's condition (and (p ?X) (r ?X ?Y))
+;; became (and (p ?a) (r ?a ?X)), ?X and ?Y still apart, and its answers
+;; were taken as answers of the question: a wrong answer for a question with
+;; a repeated variable (steps test tne4, where the server gives none; the
+;; proof's bindings then held two values for one variable). The bindings are
+;; applied here until nothing changes, so the condition is asked as
+;; (and (p ?b) (r ?b ?b)).
+(defun clyc-apply-bindings-fully (v-bindings tree)
+  (let ((result (apply-bindings v-bindings tree)))
+    (dotimes (i (length v-bindings))
+      (let ((next (apply-bindings v-bindings result)))
+        (when (equal next result)
+          (return))
+        (setf result next)))
+    result))
+
 (defun complete-execution-of-transformation-tactic (tactic transformation-bindings rule-assertion
                                                     more-supports
                                                     unrestricted-transformation-dependent-dnf
                                                     unrestricted-transformation-explanatory-dnf)
   (let* ((supported-problem (tactic-problem tactic))
          (store (problem-store supported-problem))
-         (restricted-transformation-dependent-dnf (apply-bindings transformation-bindings
-                                                               unrestricted-transformation-dependent-dnf))
+         ;; [Clyc] was APPLY-BINDINGS, one pass; see CLYC-APPLY-BINDINGS-FULLY
+         (restricted-transformation-dependent-dnf (clyc-apply-bindings-fully
+                                                   transformation-bindings
+                                                   unrestricted-transformation-dependent-dnf))
          (supporting-mapped-problem nil))
     (unless (empty-clause? restricted-transformation-dependent-dnf)
       (let* ((dependent-query (dnf-and-mt-to-hl-query restricted-transformation-dependent-dnf *mt*))
@@ -684,7 +705,7 @@ Return the modified EXISTING-DNF."
                         (set-difference (pos-lits unrestricted-transformation-dependent-dnf)
                                         (pos-lits unrestricted-transformation-explanatory-dnf)
                                         :test #'equal)))
-         (restricted-non-explanatory-dnf (apply-bindings transformation-bindings non-explanatory-dnf))
+         (restricted-non-explanatory-dnf (clyc-apply-bindings-fully transformation-bindings non-explanatory-dnf))
          (non-explanatory-query (dnf-and-mt-to-hl-query restricted-non-explanatory-dnf *mt*))
          (non-explanatory-subquery (apply-bindings-backwards
                                     (mapped-problem-variable-map supporting-mapped-problem)

@@ -52,3 +52,12 @@ Kinds of defect the port has shown again and again, likely to come up again. Fix
 - A python `str.replace` of a line that occurs in two functions changes both (`get-asserted-argument` lost its value that way and every unassert then did nothing while returning T). Assert the count before replacing.
 - A one-letter test variable can collide with Lisp: `(defvar *e* ...)` fails in SBCL, where `*e*` is a constant in the `clyc` package. Give step-test variables longer names.
 - Always rebuild in full. The port inlines many functions, so ASDF's partial rebuilds leave stale code.
+
+## A question with a repeated variable through a rule (2026-12-28)
+
+`(t0 ?X ?X ?Y)` with the rule `(implies (and (p ?X) (r ?X ?Y)) (t0 ?X ?Y ?X))` and the facts `(p a)`, `(r a b)` gave `?X = a, ?Y = b`; `(t0 ?X ?Y ?Y)` gave an answer with two values for `?X`. Neither has an answer (the conclusion can only be `(t0 a b a)`); the server gives none. Two faults together:
+
+- `unify` returns its bindings as it made them, so a value can be a variable that another binding binds: here `?a -> ?b`, `?X -> ?a`, `?Y -> ?X` after `possibly-optimize-bindings-wrt-equivalence`, which writes such chains on purpose. `complete-execution-of-transformation-tactic` applied them to the rule's condition with `apply-bindings`, which is `sublis`, one pass: `?X` and `?Y` stayed apart and the condition was asked as `(and (p ?a) (r ?a ?X))`. It now applies the bindings until nothing changes (`clyc-apply-bindings-fully`), so the condition is `(and (p ?b) (r ?b ?b))`.
+- `duplicates` in `list-utilities.lisp` (a helper the porter wrote) looked for the element itself among the keys of the rest, so with a `:key` it never found one. Its only caller is `unify-all-equal-bindings`, which unifies the two values a variable has when the bindings of a rule step and of its sub-proof are put together; it therefore did nothing, and the stripped call inside it (35356, `two-values-in-bindings-with-same-variable`) was never reached. Both are written now.
+
+A kind of fault worth looking for elsewhere: a helper with `:key` that applies the key to one side only. And `apply-bindings` anywhere a binding list may hold variable-to-variable chains.

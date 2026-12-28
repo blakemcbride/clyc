@@ -36,10 +36,12 @@ NUM=os.environ.get('TMS_NUM')=='y'   # numbers as second arguments, rules with #
 CZ=os.environ.get('TMS_CZ') in ('y','s')   # rule shapes for the canonicalizer: #$or in the antecedent, #$and in the conclusion, #$equiv, a bare disjunction, #$forAll, nested #$implies, #$thereExists in the antecedent; with s also #$thereExists in the conclusion (skolems)
 SK=os.environ.get('TMS_CZ')=='s'
 EX=os.environ.get('TMS_EX')=='y'   # rules with #$exceptWhen and #$exceptFor
+T3=os.environ.get('TMS_T3')=='y'   # a ternary predicate t0: facts, rules from and to it (a repeated variable, a constant in the middle, a join of two t0 literals), and it is asked open and with its second place given
+tri=['t0'] if T3 else []
 ME=os.environ.get('TMS_ME')=='y'   # sentence predicates in rule antecedents: #$unknownSentence, #$knownSentence, #$assertedSentence, #$trueSentence, #$ist, #$elementOf with #$TheSet
 FN=os.environ.get('TMS_FN') in ('y','c')   # a reifiable unary function f: facts about (f a), rules with (f ?X) in the antecedent; with c and b or xb in the conclusion too (slow: both systems take the 20 seconds on many questions)
 FNC=os.environ.get('TMS_FN')=='c'
-terms=[(x,tag+x.upper()) for x in mts]+[('t',tag+'T')]+([('f',tag+'FFn')] if FN else [])+[(x,tag+x.upper()) for x in inds]+[(p,tag[0].lower()+tag[1:]+p.upper()) for p in un+bi]+[(c,tag+c.upper()) for c in cols]
+terms=[(x,tag+x.upper()) for x in mts]+[('t',tag+'T')]+([('f',tag+'FFn')] if FN else [])+[(x,tag+x.upper()) for x in inds]+[(p,tag[0].lower()+tag[1:]+p.upper()) for p in un+bi+tri]+[(c,tag+c.upper()) for c in cols]
 def E(s):
     out=s
     import re
@@ -70,6 +72,7 @@ def AF(s):
 def U(s): return C('cyc-unassert',E(s),mt_of(s))
 setup=[A('(#$isa %s #$Microtheory)'%x,UV) for x in mts]+[A('(#$genlMt m #$BaseKB)',UV)]+([A('(#$genlMt ma m)',UV),A('(#$genlMt mb ma)',UV)] if MTS else [])+[A('(#$isa t #$Collection)',UV)]
 setup+=[A('(#$isa %s #$UnaryPredicate)'%p,UV) for p in un]+[A('(#$isa %s #$BinaryPredicate)'%p,UV) for p in bi]
+setup+=[A('(#$isa %s #$TernaryPredicate)'%p,UV) for p in tri]
 if FN: setup+=[A('(#$isa f #$UnaryFunction)',UV),A('(#$isa f #$ReifiableFunction)',UV),A('(#$arg1Isa f #$Thing)',UV),A('(#$resultIsa f t)',UV)]
 setup+=[A('(#$isa %s t)'%x,UV) for x in inds]+[A('(#$isa %s #$Collection)'%c,UV) for c in cols]
 step('setup',*setup)
@@ -88,6 +91,16 @@ def rule():
         if k==0: return '(#$exceptWhen (%s ?X) (#$implies (%s ?X) (%s ?X)))'%(p(),p(),p())
         if k==1: return '(#$exceptFor %s (#$implies (%s ?X) (%s ?X)))'%(R.choice(inds),p(),p())
         return '(#$exceptWhen (%s ?X ?Y) (#$implies (#$and (%s ?X) (%s ?X ?Y)) (%s ?Y)))'%(r(),p(),r(),p())
+    if T3 and R.random()<0.5:
+        k=R.randrange(8)
+        if k==0: return '(#$implies (t0 ?X ?Y ?Z) (%s ?X ?Z))'%r()
+        if k==1: return '(#$implies (#$and (%s ?X ?Y) (%s ?Y ?Z)) (t0 ?X ?Y ?Z))'%(r(),r())
+        if k==2: return '(#$implies (#$and (t0 ?X ?Y ?Z) (%s ?Y)) (%s ?Z))'%(p(),p())
+        if k==3: return '(#$implies (t0 ?X ?X ?Y) (%s ?X))'%p()
+        if k==4: return '(#$implies (t0 ?X %s ?Y) (%s ?Y ?X))'%(R.choice(inds),r())
+        if k==5: return '(#$implies (#$and (%s ?X) (%s ?X ?Y)) (t0 ?X ?Y ?X))'%(p(),r())
+        if k==6: return '(#$implies (#$and (t0 ?X ?Y ?Z) (t0 ?Z ?Y ?W)) (%s ?X ?W))'%r()
+        return '(#$implies (t0 ?X ?Y ?Z) (t0 ?Z ?Y ?X))'
     if ME and R.random()<0.5:
         k=R.randrange(9)
         if k==0: return '(#$implies (#$and (%s ?X) (#$unknownSentence (%s ?X))) (%s ?X))'%(p(),p(),p())
@@ -195,6 +208,7 @@ def fact():
         if k<0.15: return '(#$isa %s %s)'%(R.choice(inds),R.choice(cols))
         if k<0.27: return R.choice(['(#$genls c1 c0)','(#$genls c2 c1)','(#$genls c2 c0)'])
         if k<0.40: return '(#$not (%s %s))'%(R.choice(un),R.choice(inds))
+    if T3 and R.random()<0.3: return '(t0 %s %s %s)'%(R.choice(inds),R.choice(inds),R.choice(inds))
     ind=(lambda: ('(f %s)'%R.choice(inds) if R.random()<0.3 else R.choice(inds))) if FN else (lambda: R.choice(inds))
     if R.random()<(0.5 if NUM else 0.7): return '(%s %s)'%(R.choice(un),ind())
     if NUM and R.random()<0.75: return '(%s %s %d)'%(R.choice(bi),R.choice(inds),R.randrange(1,10))
@@ -230,6 +244,7 @@ def snap():
     if QC and PROOFS: return [N(q,D1) for q in cq]+[N(q,D1,XP[PROOFS]) for q in cq]
     if QC: return [N(q,D1) for q in cq]+[N(q,D2) for q in cq]
     qs=['(%s ?X)'%p for p in un]+['(%s ?X ?Y)'%p for p in bi]
+    if T3: qs+=['(t0 ?X ?Y ?Z)','(t0 ?X %s ?Y)'%inds[1],'(t0 ?X ?X ?Y)']
     if X: qs+=['(#$isa ?X %s)'%c for c in cols]+['(#$not (%s ?X))'%p for p in un]
     if B and PROOFS: return [N(q,D1) for q in qs]+[N(q,D1,XP[PROOFS]) for q in qs]
     if B: return [N(q,D1) for q in qs]+[N(q,D2) for q in qs]

@@ -859,12 +859,25 @@ value; an error counts as yes."
                                (mapcar #'variable-binding-variable duplicate-bindings))))
     (dolist (variable duplicate-variables)
       (multiple-value-bind (first-value second-value)
-          (missing-larkc 35356)
+          ;; [Clyc] was (missing-larkc 35356)
+          (two-values-in-bindings-with-same-variable v-bindings variable)
         (multiple-value-bind (value-unify-results value-unify-justification)
             (unify first-value second-value t)
+          (declare (ignore value-unify-justification))
           (unless (unification-success-token-p value-unify-results)
             (setf new-bindings (append value-unify-results new-bindings))))))
     new-bindings))
+
+;; [Clyc] RECONSTRUCTED 2026-12-28 from its name; it was declared without a body.
+(defun two-values-in-bindings-with-same-variable (v-bindings variable)
+  (let ((values nil))
+    (dolist (binding v-bindings)
+      (when (eq (variable-binding-variable binding) variable)
+        (push (variable-binding-value binding) values)
+        (when (cdr values)
+          (return))))
+    (setf values (nreverse values))
+    (values (first values) (second values))))
 
 ;; (defun two-values-in-bindings-with-same-variable (v-bindings variable) ...) -- active declareFunction, no body
 

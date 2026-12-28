@@ -418,7 +418,10 @@ and permission notice:
     (do* ((cell list (cdr cell))
           (car (car cell) (car cell)))
          ((null cell))
-      (when (member car (cdr cell) :test test :key key)
+      ;; [Clyc] was (member car ...): the element itself was looked for among
+      ;; the keys of the rest, so with a KEY no duplicate was ever found
+      ;; (UNIFY-ALL-EQUAL-BINDINGS, its one caller, did nothing). 2026-12-28.
+      (when (member (funcall key car) (cdr cell) :test test :key key)
         (pushnew car retval :test test :key key)))
     retval))
 
