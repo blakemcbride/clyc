@@ -180,7 +180,8 @@ REMOVAL-LINK's unique supporting problem."
 (defparameter *clyc-conjunctive-removal-modules-enabled*
   '(:removal-relation-instance-exists-expansion :removal-genls-between :removal-all-isa-of-type
     :prune-unknown-sentence-literal-inconsistency :prune-circular-term-of-unit
-    :removal-simplification-conjunction-duplicate-literals-via-functionality))
+    :removal-simplification-conjunction-duplicate-literals-via-functionality
+    :residual-transformation-non-wff))
 
 (defun clyc-conjunctive-removal-module-cost (hl-module dnf-clause)
   (let ((cost-func (hl-module-cost-func hl-module))

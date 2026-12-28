@@ -300,9 +300,43 @@ and permission notice:
 ;; things it would give are found through the literal's own modules when the
 ;; join runs (RELATION-INSTANCE-UNIFY-EXPAND).
 (defun removal-relation-instance-exists-expansion-cost (contextualized-dnf-clause)
-  (declare (ignore contextualized-dnf-clause))
   ;; (productivity 100 on the server while the tactic is still possible)
-  1)
+  ;; [Clyc] 2026-12-28: that is so where the other argument of the second
+  ;; literal is given, (P a ?Y). Where it is open, (P ?X ?Y), the server's
+  ;; cost is large: 318 for (#$arity ?P ?A) (#$isa ?A #$Integer), 10 for
+  ;; (#$orbits ?X ?Y) (#$isa ?Y #$Planet). ASSUMPTION from those two: one,
+  ;; the collection's spec cardinality (316, 9), and the #$relationAllExists
+  ;; facts of the predicate (1, 0). At the flat cost of 1 the join order
+  ;; that takes the pair first was always chosen, and with an open pair it
+  ;; finds nothing: (#$and (#$arity ?P ?A) (#$genlPreds ?P
+  ;; #$biologicalRelatives) (#$isa ?A #$Integer)) had no answer for the
+  ;; server's 34 (answers test dupfn).
+  (or (ignore-errors (clyc-relation-instance-exists-expansion-open-cost contextualized-dnf-clause))
+      1))
+
+(defun clyc-relation-instance-exists-expansion-open-cost (contextualized-dnf-clause)
+  "[Clyc] The cost where the pair is (#$isa ?Y COL) (P ?X ?Y) with ?X open; NIL where the pair has a term for ?X."
+  (let ((asents (mapcar #'second (pos-lits contextualized-dnf-clause))))
+    (dolist (isa-asent asents)
+      (when (and (eq #$isa (atomic-sentence-predicate isa-asent))
+                 (variable-p (atomic-sentence-arg1 isa-asent))
+                 (fort-p (atomic-sentence-arg2 isa-asent)))
+        (let ((var (atomic-sentence-arg1 isa-asent))
+              (col (atomic-sentence-arg2 isa-asent)))
+          (dolist (asent asents)
+            (when (and (not (eq asent isa-asent))
+                       (fort-p (atomic-sentence-predicate asent))
+                       (= 2 (length (formula-args asent)))
+                       (member var (formula-args asent)))
+              (let ((other (if (eq var (atomic-sentence-arg1 asent))
+                               (atomic-sentence-arg2 asent)
+                               (atomic-sentence-arg1 asent))))
+                (when (not (fully-bound-p other))
+                  (return-from clyc-relation-instance-exists-expansion-open-cost
+                    (+ 1
+                       (or (ignore-errors (spec-cardinality col)) 0)
+                       (num-gaf-arg-index (atomic-sentence-predicate asent) 1 #$relationAllExists))))))))))
+    nil))
 
 (defun removal-relation-instance-exists-expansion-expand (contextualized-dnf-clause)
   (declare (ignore contextualized-dnf-clause))

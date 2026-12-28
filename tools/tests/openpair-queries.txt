@@ -1,0 +1,5 @@
+(#$and (#$arity ?P ?A) (#$genlPreds ?P #$biologicalRelatives) (#$isa ?A #$Integer))
+(#$and (#$arity ?P ?A) (#$isa ?A #$Integer) (#$genlPreds ?P #$biologicalMother))
+(#$and (#$arity ?P ?A) (#$isa ?A #$Integer))
+(#$and (#$arity #$isa ?A) (#$isa ?A #$Integer))
+(#$and (#$genlPreds ?P #$biologicalRelatives) (#$arity ?P ?A) (#$isa ?A #$PositiveInteger))

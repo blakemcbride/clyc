@@ -126,23 +126,59 @@ When non-nil, we add a conjuctive removal pruning tactic that will force no-good
                  (make-clause nil new-problem-query))))))
     problem-query))
 
+;; [Clyc] RECONSTRUCTED 2026-12-28 (it had three stripped calls, and the four
+;; functions under it no bodies). On the OpenCyc 4.0 server the module is
+;; called PRUNE-NON-WFF-CONJUNCTION, and its tactic is seen on a problem that
+;; a simplification tactic led to, when the argument places and #$isa literals
+;; of that problem ask of one variable two collections that are disjoint:
+;; (#$arity #$isa ?X) (#$isa ?X #$Dog), after two #$arity literals were made
+;; one, has this tactic alone and no answer; with #$Integer for #$Dog it has
+;; the ordinary tactics. The tuples are those of
+;; DNF-VARIABLE-CONSTRAINT-TUPLES, which was ported whole.
+;; For the conjunction a rule leaves behind, which the name and the
+;; documentation speak of, the test is made only with
+;; *RESIDUAL-TRANSFORMATION-VALIDATION-ENABLED?*, which is NIL in the release;
+;; whether the server makes it there is not known.
 (defun residual-transformation-non-wff-applicability (contextualized-dnf-clause)
-  (when *residual-transformation-validation-enabled?*
-    (let ((problem (currently-active-problem)))
-      (when ;; Likely calls problem-is-a-topological-merging? or similar check on residual transformation
-          (missing-larkc 32747)
-        (let ((residual-conjunction-query
-                (supporting-residual-conjunction-problem-minimal-problem-query problem)))
-          (when ;; Likely calls problem-query-semantically-invalid? on residual-conjunction-query
-              (missing-larkc 32748)
-            (list ;; Likely creates a conjunctive-removal-proof-spec or similar
-             (missing-larkc 30269))))))))
+  (let ((problem (currently-active-problem)))
+    (when (and problem
+               (problem-is-a-topological-merging? problem))
+      (let ((residual-conjunction-query
+              (supporting-residual-conjunction-problem-minimal-problem-query problem)))
+        (when (problem-query-semantically-invalid? residual-conjunction-query)
+          (list (clyc-whole-clause-subclause-spec contextualized-dnf-clause))))))
+  nil)
 
-;; (defun residual-transformation-non-wff-expand (contextualized-dnf-clause) ...) -- active declareFunction, no body
-;; (defun problem-is-a-topological-merging? (problem) ...) -- active declareFunction, no body
+(defun residual-transformation-non-wff-expand (contextualized-dnf-clause)
+  (declare (ignore contextualized-dnf-clause))
+  nil)
+
+(defun problem-is-a-topological-merging? (problem)
+  (or (problem-is-a-simplification? problem)
+      (and *residual-transformation-validation-enabled?*
+           (do-set (link (problem-dependent-links problem))
+             (when (or (residual-transformation-link-p link)
+                       (clyc-residual-link-motivating-transformation-link link))
+               (return t))))))
+
+(defun problem-query-variable-constraint-tuples (problem-query)
+  (and (singleton? problem-query)
+       (dnf-variable-constraint-tuples (first problem-query))))
+
+(defun variable-semantically-invalid? (tuple)
+  "[Clyc] Whether two of the collections that TUPLE, (VAR MT COLLECTIONS), asks of its variable are disjoint in MT."
+  (destructuring-bind (var mt collections) tuple
+    (declare (ignore var))
+    (let ((collections (remove-if-not #'fort-p collections)))
+      (loop for (col1 . rest) on collections
+            thereis (loop for col2 in rest
+                          thereis (ignore-errors (disjoint-with? col1 col2 mt)))))))
+
+(defun problem-query-semantically-invalid? (problem-query)
+  (some #'variable-semantically-invalid?
+        (ignore-errors (problem-query-variable-constraint-tuples problem-query))))
+
 ;; (defun why-problem-query-semantically-invalid (problem-query) ...) -- active declareFunction, no body
-;; (defun problem-query-semantically-invalid? (problem-query) ...) -- active declareFunction, no body
-;; (defun problem-query-variable-constraint-tuples (problem-query) ...) -- active declareFunction, no body
 
 ;; Memoized: dnf-variable-constraint-tuples
 ;; wraps _internal, capacity 128, test equal
@@ -158,7 +194,6 @@ When non-nil, we add a conjuctive removal pruning tactic that will force no-good
     tuples))
 
 ;; (defun variable-constraint-tuples-for-var (tuples var) ...) -- active declareFunction, no body
-;; (defun variable-semantically-invalid? (tuples) ...) -- active declareFunction, no body
 
 (defun thing-tuple? (tuple)
   (let ((collections (third tuple)))
