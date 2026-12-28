@@ -366,6 +366,14 @@ continued.
   returns fewer answers than you expect. `tools/tests/skipped.sh` runs all the
   test queries in one image and prints that table; at present the only entry
   is a planning heuristic that has no body and scores zero.
+- A question with rules and a depth limit can have one answer more or
+  fewer when it is asked again in the same session. The planner prefers
+  rules that have succeeded before and keeps counts of that, so the order
+  of its work changes as the session goes on, and with a depth limit the
+  order decides what is reached. `(clear-all-transformation-rule-statistics)`
+  forgets the counts; `(setf *strategic-heuristic-rule-historical-utility-enabled?* nil)`
+  turns the preference off, and the same question then always has the same
+  answers.
 - Do not print an inference, strategy or problem structure without binding
   `*print-circle*` or a small `*print-level*`. They are circular.
 

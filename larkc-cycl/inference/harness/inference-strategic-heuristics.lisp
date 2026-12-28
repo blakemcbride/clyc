@@ -475,6 +475,13 @@ and -20 for each #$irrelevantTerm.  Maxes/mins out at -100/100."
 (defvar *strategic-heuristic-rule-historical-utility-enabled?* t
   "[Cyc] When non-nil, the Heuristic tactician will use rule historical utility as
 one of its heuristics.")
+;; [Clyc] 2026-12-27: this heuristic is why the same question at the same rule
+;; depth can have different answers from one asking to the next in one image:
+;; each use of a rule changes its statistics, the statistics change the order
+;; of the tactics, and with a depth limit the order decides which problems
+;; are reached through an already solved one (notes/planner.md, last entry).
+;; Set it to NIL, or call CLEAR-ALL-TRANSFORMATION-RULE-STATISTICS, for the
+;; same answers every time.
 
 ;; (defun strategic-heuristic-rule-historical-utility-enabled? () ...) -- active declareFunction, no body
 ;; (defun enable-strategic-heuristic-rule-historical-utility () ...) -- active declareFunction, no body
