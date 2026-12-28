@@ -1,0 +1,55 @@
+(:A 1 "<cyclvariable>?X</cyclvariable>")
+(:A 2 "<cyclvariable>?var3</cyclvariable>")
+(:A 3 "<sublrealnumber>3.5</sublrealnumber>")
+(:A 4 "<sublrealnumber>-7</sublrealnumber>")
+(:A 5 "<sublsymbol>FOO</sublsymbol>")
+(:A 6 "<cyclvariable>FOO</cyclvariable>")
+(:A 7 "<sublsymbol>NIL</sublsymbol>")
+(:A 8 "<sublsymbol>T</sublsymbol>")
+(:A 9 "<SubLList>
+(:A 10 "<ELNonAtomicTerm>
+(:A 11 "<CycLReifiedNonAtomicTerm>
+(:A 12 "<and>
+(:A 13 "<implies>
+(:A 14 "<thereExists>
+(:A 15 "<or>
+(:A 16 "<CycLAtomicSentence>
+(:A 17 "<CycLAtomicSentence>
+(:A 18 "<SubLList>
+(:A 19 "<ELNonAtomicTerm>
+(:A 20 "<ELNonAtomicTerm>
+(:A 21 "<forAll>
+(:A 22 "<equiv>
+(:A 23 "<sublstring>plain &amp; &lt;x&gt; &quot;q&quot;</sublstring>")
+(:A 24 "<ELNonAtomicTerm>
+(:A 25 "<CycLAtomicSentence>
+(:A 26 "<SubLList>
+(:A 27 "<SubLList>
+(:A 28 "<sublrealnumber>12345678901234567890</sublrealnumber>")
+(:A 29 NIL)
+(:A 30 (((#$isa ?X ?Y) :UNANSWERABLE)))
+(:A 31 (((#$genls #$Dog ?Y) :ANSWERABLE)))
+(:A 32 (((#$genls ?X #$Dog) :ANSWERABLE)))
+(:A 33 (((#$genls #$Dog #$Animal) :ANSWERABLE)))
+(:A 34 (((#$doneBy ?X ?Y) :UNANSWERABLE)))
+(:A 35 (((#$doneBy ?X #$Dog) :UNANSWERABLE)))
+(:A 36 (((#$evaluate ?X (#$PlusFn 1 2)) :ANSWERABLE)))
+(:A 37 (((#$evaluate ?X (#$PlusFn ?Y 2)) :UNANSWERABLE)))
+(:A 38 (((#$different ?X ?Y) :UNANSWERABLE)))
+(:A 39 (((#$greaterThan ?X 2) :UNANSWERABLE)))
+(:A 40 (((#$isa ?X #$Dog) :ANSWERABLE) ((#$genls ?Y ?Z) :UNANSWERABLE)))
+(:A 41 (((#$not (#$isa ?X #$Dog)) :UNANSWERABLE)))
+(:A 42 (((#$comment ?X ?Y) :UNANSWERABLE)))
+(:A 43 (((#$comment #$Dog ?Y) :ANSWERABLE)))
+(:A 44 (((?P #$Dog ?Y) :ANSWERABLE)))
+(:A 45 (((#$genlPreds ?X ?Y) :UNANSWERABLE)))
+(:A 46 (((#$termOfUnit ?X ?Y) :UNANSWERABLE)))
+(:A 47 (((#$elementOf ?X #$Dog) :ANSWERABLE)))
+(:A 48 (((#$equals ?X ?Y) :UNANSWERABLE)))
+(:A 49 (((#$equals ?X #$Dog) :ANSWERABLE)))
+(:A 50 (((#$isa #$Dog #$Collection) :ANSWERABLE)))
+(:A 51 ((5 :UNKNOWN)))
+(:A 52 "<CycLConstant>
+(:A 53 "<CycLAtomicSentence>
+(:A 54 "<sublrealnumber>5</sublrealnumber>")
+(:A 55 ((#$Dog "Mx4rvVjaoJwpEbGdrcN5Y29ycA" "dog") (#$isa "Mx4rvViBBJwpEbGdrcN5Y29ycA" "is a") (5 "M4U" "5") ("s" "Mw-Bcw" "\"s\"")))

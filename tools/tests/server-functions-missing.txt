@@ -611,7 +611,6 @@ cycl-term-to-nl
 cycl-term-to-nl-string
 cycl-term-to-search-query
 cyc-make-quoted-formula
-cycml-serialize-object-to-string
 cyc-nav-clear-el-formulas-cache
 cyc-navigator
 cyc-point-4-time
@@ -721,7 +720,6 @@ get-ancestor-nodes
 get-cached-results-for-cycl-query
 get-complete-graph-for-script-instance
 get-currently-running-scheduled-queries
-get-cyc-term-external-idenitifiers-for-list
 get-followups-for-entity
 get-graph-for-script-instance
 get-graph-for-script-role-player-instance
@@ -1030,7 +1028,6 @@ problem-store-link-id-map
 problem-store-unmanifested-non-focal-count
 proof-view-entry-html
 proof-view-xml
-query-literal-answerability-status
 query-literal-answerability-status-asynch
 query-literal-removal-cost
 query-literal-set-answerability-status-via-callback

@@ -6372,9 +6372,9 @@ Function, *not defined*.
 
 ## Other names the API accepts
 
-1094 further names are registered as callable through the API without a
+1097 further names are registered as callable through the API without a
 signature (SubL primitives, iteration macros, and functions of the original
-engine). Clyc defines 943 of them. Where Clyc's own definition has a
+engine). Clyc defines 946 of them. Where Clyc's own definition has a
 documentation string, it is given.
 
 - `*`: Return the product of its arguments. With no args, returns 1.
@@ -6786,6 +6786,7 @@ documentation string, it is given.
 - `cycl-variable-p`
 - `cyclify-string`: [Cyc] STRING with #$ put before each word that names a constant. Words inside a quoted string, variables, keywords and words that already have #$ are left as they are.
 - `cyclist-notes`
+- `cycml-serialize-object-to-string`: [Clyc] OBJECT as CycML, the XML form of CycL: a constant with its name and guid, a variable, number, string or symbol, a function term, an atomic sentence, a sentence of a logical operator, or a plain list.
 - `cycsecure-sub-software-objects?` (*not defined*)
 - `cycsecure-version-of-software?` (*not defined*)
 - `date-relative-guid-p` (*not defined*)
@@ -6959,6 +6960,7 @@ documentation string, it is given.
 - `get`: Look on the property list of SYMBOL for the specified INDICATOR. If this   is found, return the associated value, else return DEFAULT.
 - `get-all-pretty-strings`: TERM's #$prettyString strings (not the canonical one), oldest first.
 - `get-code-for-language`: The two-letter code of LANGUAGE. English is the only one with phrases here.
+- `get-cyc-term-external-idenitifiers-for-list`: [Clyc] For each of TERMS a list of the term, its compact external id string and its English phrase. (The name is misspelt on the server too.)
 - `get-cyc-term-external-identifiers`: TERM, its compact id (of a function term, the id of its formula) and its English phrase (a string in quotation marks).
 - `get-decoded-time`: Return nine values specifying the current time as follows:    second, minute, hour, date, month, year, day of week (0 = Monday), T    (daylight savings times) or NIL (standard time), and timezone.
 - `get-example-instances-as-renderings` (*not defined*)
@@ -7260,6 +7262,7 @@ documentation string, it is given.
 - `putf`: Destructively returns a list with the added/changed, instead of mutating a place.
 - `pwhen-error`: FORM, then BODY when FORM signalled an error.
 - `pwhen-feature`
+- `query-literal-answerability-status`: [Clyc] For each literal of SENTENCE (the conjuncts of an #$and, else the sentence itself) a list of the literal and :ANSWERABLE, :UNANSWERABLE or :UNKNOWN. A literal is answerable when it has a bound argument and a lookup without rules finds an answer; a negated literal and one with every argument open are not. ASSUMPTION: read off some twenty-five answers of the server.
 - `quit` (*not defined*)
 - `random`
 - `random-assertion`: Some assertion of the KB.

@@ -298,6 +298,152 @@ rule for the full stop was seen in six examples only."
                                                 '(:max-transformation-depth 0)))
                                 t)))))))
 
+;;; CycML: an object written as XML
+
+(defun clyc-cycml-escape (string)
+  (with-output-to-string (out)
+    (loop for ch across string
+          do (case ch
+               (#\& (write-string "&amp;" out))
+               (#\< (write-string "&lt;" out))
+               (#\> (write-string "&gt;" out))
+               (#\" (write-string "&quot;" out))
+               (t (write-char ch out))))))
+
+(defun clyc-cycml-sentence? (object)
+  "[Clyc] Is the list OBJECT written as an atomic sentence: a predicate with
+the right number of arguments (any number when its tail is a variable)?"
+  (let ((functor (car object)))
+    (and (fort-p functor)
+         (predicate? functor)
+         (or (not (listp (cdr (last object))))
+             (cdr (last object))
+             (let ((arity (ignore-errors (arity functor))))
+               (or (not (integerp arity))
+                   (= arity (length (cdr object)))))))))
+
+(defun clyc-cycml-write (object out depth)
+  (labels ((indent (d) (dotimes (i d) (write-char #\Space out)))
+           (leaf (tag text) (indent depth) (format out "<~a>~a</~a>" tag text tag))
+           (children (items d)
+             (dolist (item items)
+               (terpri out)
+               (clyc-cycml-write item out d)))
+           (open-tag (tag) (indent depth) (format out "<~a>" tag))
+           (close-tag (tag) (terpri out) (indent depth) (format out "</~a>" tag))
+           (proper-args (list)
+             (loop for cell on list
+                   collect (car cell)
+                   while (consp (cdr cell))))
+           (relation (tag role functor args)
+             (open-tag tag)
+             (terpri out) (indent (+ depth 1)) (format out "<~a>" role)
+             (terpri out) (clyc-cycml-write functor out (+ depth 2))
+             (terpri out) (indent (+ depth 1)) (format out "</~a>" role)
+             (terpri out) (indent (+ depth 1)) (write-string "<argument-list>" out)
+             (children args (+ depth 2))
+             (terpri out) (indent (+ depth 1)) (write-string "</argument-list>" out)
+             (close-tag tag)))
+    (cond ((constant-p object)
+           (let ((guid (guid-to-string (constant-guid object))))
+             (open-tag "CycLConstant")
+             (terpri out) (indent (1+ depth)) (format out "<name>~a</name>" (clyc-cycml-escape (constant-name object)))
+             (terpri out) (indent (1+ depth)) (write-string "<namespace>cyc</namespace>" out)
+             (terpri out) (indent (1+ depth)) (format out "<guid>~a</guid>" guid)
+             (terpri out) (indent (1+ depth)) (format out "<uri>urn:uuid:~a</uri>" guid)
+             (close-tag "CycLConstant")))
+          ((nart-p object)
+           (let ((formula (nart-el-formula object)))
+             (relation "CycLReifiedNonAtomicTerm" "Function-Denotational" (car formula) (cdr formula))))
+          ((variable-p object) (leaf "cyclvariable" (format nil "?var~d" (variable-id object))))
+          ((keywordp object) (leaf "cyclvariable" (symbol-name object)))
+          ((el-var? object) (leaf "cyclvariable" (symbol-name object)))
+          ((symbolp object) (leaf "sublsymbol" (symbol-name object)))
+          ((numberp object) (leaf "sublrealnumber" (let ((*read-default-float-format* 'double-float))
+                                                      (princ-to-string object))))
+          ((stringp object) (leaf "sublstring" (clyc-cycml-escape object)))
+          ((assertion-p object)
+           ;; ASSUMPTION: an assertion as its sentence (not seen on the server)
+           (clyc-cycml-write (assertion-el-formula object) out depth))
+          ((consp object)
+           (let ((functor (car object)))
+             (cond ((and (member functor (list #$and #$or #$not #$implies #$equiv))
+                         (listp (cdr (last object))) (null (cdr (last object))))
+                    (let ((tag (constant-name functor)))
+                      (open-tag tag) (children (cdr object) (1+ depth)) (close-tag tag)))
+                   ((and (member functor (list #$thereExists #$forAll))
+                         (= (length (proper-args object)) 3) (null (cdr (last object))))
+                    (let ((tag (constant-name functor)))
+                      (open-tag tag)
+                      (terpri out) (indent (1+ depth))
+                      ;; (the two quantifiers name the variable differently on the server)
+                      (if (eq functor #$forAll)
+                          (format out "<variable>~a</variable>" (second object))
+                          (format out "<cyclvariable>~a</cyclvariable>" (second object)))
+                      (children (cddr object) (1+ depth))
+                      (close-tag tag)))
+                   ((clyc-cycml-sentence? object)
+                    (relation "CycLAtomicSentence" "Predicate" functor
+                              (if (cdr (last object)) nil (cdr object))))
+                   ((and (null (cdr (last object)))
+                         (or (el-var? functor)
+                             (and (fort-p functor) (not (predicate? functor))
+                                  (or (function? functor) (functor? functor)))))
+                    (relation "ELNonAtomicTerm" "Function-Denotational" functor (cdr object)))
+                   (t
+                    (open-tag "SubLList")
+                    (children (proper-args object) (1+ depth))
+                    (let ((tail (cdr (last object))))
+                      (when tail
+                        (terpri out) (indent (1+ depth)) (write-string "<dotted-item>" out)
+                        (terpri out) (clyc-cycml-write tail out (+ depth 2))
+                        (terpri out) (indent (1+ depth)) (write-string "</dotted-item>" out)))
+                    (close-tag "SubLList")))))
+          (t (error "~s cannot be written as CycML" object)))))
+
+(defun cycml-serialize-object-to-string (object)
+  "[Clyc] OBJECT as CycML, the XML form of CycL: a constant with its name and
+guid, a variable, number, string or symbol, a function term, an atomic
+sentence, a sentence of a logical operator, or a plain list."
+  (with-output-to-string (out)
+    (clyc-cycml-write object out 0)))
+
+;;; External identifiers
+
+(defun get-cyc-term-external-idenitifiers-for-list (terms)
+  "[Clyc] For each of TERMS a list of the term, its compact external id string
+and its English phrase. (The name is misspelt on the server too.)"
+  (mapcar (lambda (term)
+            (list (if (nart-p term) (nart-el-formula term) term)
+                  (compact-hl-external-id-string term)
+                  (if (stringp term) (prin1-to-string term) (generate-phrase term))))
+          terms))
+
+;;; Can a literal be answered?
+
+(defun clyc-literal-answerability (literal)
+  (cond ((not (and (consp literal) (or (fort-p (car literal)) (el-var? (car literal)))))
+         :unknown)
+        ((or (eq (car literal) #$not)
+             (every #'el-var? (cdr literal)))
+         :unanswerable)
+        ((ignore-errors
+          (new-cyc-query literal #$InferencePSC
+                         '(:max-number 1 :max-transformation-depth 0 :max-time 5)))
+         :answerable)
+        (t :unanswerable)))
+
+(defun query-literal-answerability-status (sentence)
+  "[Clyc] For each literal of SENTENCE (the conjuncts of an #$and, else the
+sentence itself) a list of the literal and :ANSWERABLE, :UNANSWERABLE or
+:UNKNOWN. A literal is answerable when it has a bound argument and a lookup
+without rules finds an answer; a negated literal and one with every argument
+open are not. ASSUMPTION: read off some twenty-five answers of the server."
+  (mapcar (lambda (literal) (list literal (clyc-literal-answerability literal)))
+          (if (and (consp sentence) (eq (car sentence) #$and))
+              (cdr sentence)
+              (list sentence))))
+
 (dolist (symbol '(new-semaphore semaphore-p semaphore-name semaphore-current-count
                   semaphore-signal semaphore-wait semaphore-wait-with-timeout semaphore-drain
                   new-reader-writer-lock reader-writer-lock-p reader-writer-lock-name
@@ -306,5 +452,7 @@ rule for the full stop was seen in six examples only."
                   valid-sbhl-links-p api-mutable-global-p read-ignoring-errors
                   process-priority processes-with-substring defns
                   canonicalize-default-el-vars varmap-unique-el-var-wrt-vars
-                  union-mt-relevance-contexts sentencify-string cyc-ordering-result))
+                  union-mt-relevance-contexts sentencify-string cyc-ordering-result
+                  cycml-serialize-object-to-string get-cyc-term-external-idenitifiers-for-list
+                  query-literal-answerability-status))
   (register-api-predefined-function symbol))
