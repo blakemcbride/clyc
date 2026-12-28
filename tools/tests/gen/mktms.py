@@ -29,6 +29,7 @@ cols=['c0','c1','c2'] if X else []
 MTS=os.environ.get('TMS_MTS')=='y'   # three mts in a chain (mb sees ma sees m); each fact and rule in one of them, every question in each
 mts=['m','ma','mb'] if MTS else ['m']
 def mt_of(s): return '*%s*'%mts[sum(map(ord,s))%len(mts)]
+NUM=os.environ.get('TMS_NUM')=='y'   # numbers as second arguments, rules with #$greaterThan, #$lessThan, #$evaluate and #$different
 EX=os.environ.get('TMS_EX')=='y'   # rules with #$exceptWhen and #$exceptFor
 FN=os.environ.get('TMS_FN') in ('y','c')   # a reifiable unary function f: facts about (f a), rules with (f ?X) in the antecedent; with c and b or xb in the conclusion too (slow: both systems take the 20 seconds on many questions)
 FNC=os.environ.get('TMS_FN')=='c'
@@ -68,6 +69,14 @@ setup+=[A('(#$isa %s t)'%x,UV) for x in inds]+[A('(#$isa %s #$Collection)'%c,UV)
 step('setup',*setup)
 def rule():
     p=lambda: R.choice(un); r=lambda: R.choice(bi)
+    if NUM and R.random()<0.45:
+        k=R.randrange(6)
+        if k==0: return '(#$implies (#$and (r0 ?X ?N) (#$greaterThan ?N %d)) (%s ?X))'%(R.randrange(2,8),p())
+        if k==1: return '(#$implies (#$and (r0 ?X ?N) (#$evaluate ?M (#$PlusFn ?N %d))) (r1 ?X ?M))'%R.randrange(1,4)
+        if k==2: return '(#$implies (#$and (r0 ?X ?N) (r1 ?X ?M) (#$different ?N ?M)) (%s ?X))'%p()
+        if k==3: return '(#$implies (#$and (%s ?X) (r0 ?X ?N) (#$lessThan ?N %d)) (%s ?X))'%(p(),R.randrange(3,9),p())
+        if k==4: return '(#$implies (#$and (r0 ?X ?N) (r0 ?Y ?M) (#$greaterThan ?N ?M)) (r1 ?X ?Y))'
+        return '(#$implies (#$and (r1 ?X ?N) (#$evaluate ?M (#$TimesFn ?N 2)) (#$lessThan ?M 12)) (%s ?X))'%p()
     if EX and R.random()<0.4:
         k=R.randrange(3)
         if k==0: return '(#$exceptWhen (%s ?X) (#$implies (%s ?X) (%s ?X)))'%(p(),p(),p())
@@ -131,7 +140,8 @@ def fact():
         if k<0.27: return R.choice(['(#$genls c1 c0)','(#$genls c2 c1)','(#$genls c2 c0)'])
         if k<0.40: return '(#$not (%s %s))'%(R.choice(un),R.choice(inds))
     ind=(lambda: ('(f %s)'%R.choice(inds) if R.random()<0.3 else R.choice(inds))) if FN else (lambda: R.choice(inds))
-    if R.random()<0.7: return '(%s %s)'%(R.choice(un),ind())
+    if R.random()<(0.5 if NUM else 0.7): return '(%s %s)'%(R.choice(un),ind())
+    if NUM and R.random()<0.75: return '(%s %s %d)'%(R.choice(bi),R.choice(inds),R.randrange(1,10))
     return '(%s %s %s)'%(R.choice(bi),ind(),ind())
 def N1(q,d,mt): return "(clet ((r (callf (quote new-cyc-query) (list %s *%s* (quote (:max-transformation-depth %d :max-time 20)))))) (fif (listp r) (length r) r))"%(E(q),mt,d)
 def N(q,d=0): return ' '.join(N1(q,d,mt) for mt in mts)
@@ -148,6 +158,8 @@ def compound():
     if k==6: return '(#$and (%s ?X) (#$thereExists ?Y (%s ?X ?Y)))'%(p(),r())
     if k==7: return '(#$and (%s ?X ?Y) (#$different ?X ?Y))'%r()
     if k==8: return '(#$and (%s ?X) (%s ?X ?Y) (%s ?Y))'%(p(),r(),p())
+    if k==9 and NUM: return '(#$and (r0 ?X ?N) (#$evaluate ?M (#$TimesFn ?N ?N)) (#$greaterThan ?M %d))'%R.randrange(5,40)
+    if k==7 and NUM: return '(#$and (%s ?X ?N) (%s ?Y ?N) (#$different ?X ?Y))'%(r(),r())
     if k==9: return '(#$thereExists ?Y (#$and (%s ?X ?Y) (%s ?Y)))'%(r(),p())
     if k==10: return '(#$and (%s ?X) (#$or (%s ?X) (%s ?X ?Y)))'%(p(),p(),r())
     return '(#$and (%s ?X ?Y) (%s ?Y ?X))'%(r(),r())
