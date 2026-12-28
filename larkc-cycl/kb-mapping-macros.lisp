@@ -1630,7 +1630,40 @@ Return 1: Whether quiescence terminated early due to running out of keys."
 (defun do-gli-extract-method (lookup-index)
   (lookup-index-get-property lookup-index :index-type))
 
+;;; [Clyc] NEW 2026-12-28. Which argument indexes have been used since the
+;;; image started. The server's choice of a lookup index depends on it (see
+;;; BEST-GAF-LOOKUP-INDEX-INT): asked by its tactics, an index of a term at an
+;;; argument place counts as used once a fact was added to it, a lookup went
+;;; through it or the search for the best index counted it. What else makes
+;;; one used there is not known (a few are used when the server starts, and
+;;; some of its modules use more than the lookup does), so this follows the
+;;; server only roughly. Used at place 1
+;;; says nothing of place 3 ((#$comment #$ScalarInterval ?X) did not change
+;;; the cost of (#$relationAllInstance ?X #$UnitOfMeasure #$ScalarInterval)).
+(defglobal *clyc-warm-gaf-arg-indexes* (make-hash-table :test 'eq :synchronized t)
+  "[Clyc] term -> bit mask of the argument places whose index was used.")
+
+(defun clyc-note-gaf-arg-index-warm (term argnum)
+  (when (and (integerp argnum) (<= 0 argnum 60) (not (numberp term)) (not (stringp term)))
+    (let ((mask (gethash term *clyc-warm-gaf-arg-indexes* 0)))
+      (unless (logbitp argnum mask)
+        (setf (gethash term *clyc-warm-gaf-arg-indexes*) (logior mask (ash 1 argnum))))))
+  nil)
+
+(defun clyc-gaf-arg-index-warm? (term argnum)
+  (and (integerp argnum) (<= 0 argnum 60)
+       (logbitp argnum (gethash term *clyc-warm-gaf-arg-indexes* 0))))
+
+(defun clyc-clear-warm-indexes ()
+  "A saved image starts with none used, as a server that was just started."
+  (clrhash *clyc-warm-gaf-arg-indexes*))
+
+(pushnew 'clyc-clear-warm-indexes sb-ext:*save-hooks*)
+
 (defun do-gli-vga-extract-keys (lookup-index)
+  ;; [Clyc] a lookup goes through this index: it counts as used
+  (clyc-note-gaf-arg-index-warm (lookup-index-get-property lookup-index :term)
+                                (lookup-index-get-property lookup-index :argnum))
   (values (lookup-index-get-property lookup-index :term)
           (lookup-index-get-property lookup-index :argnum)
           (lookup-index-get-property lookup-index :predicate)))

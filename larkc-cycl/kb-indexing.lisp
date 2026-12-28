@@ -228,6 +228,7 @@ CUTOFF: non-negative-integer-p; a number beyond which to stop counting relevant 
   (get-subindex term (list :gaf-arg argnum pred mt)))
 
 (defun add-gaf-arg-index (term argnum pred mt assertion)
+  (clyc-note-gaf-arg-index-warm term argnum)
   (term-add-indexing-leaf term (list :gaf-arg argnum pred mt) assertion))
 
 (defun rem-gaf-arg-index (term argnum pred mt assertion)
@@ -1318,6 +1319,11 @@ METHODS: The allowable methods (index-types) that the function can return. If NI
           (values nil nil nil 0)
           (values best-term best-index-argnum index-pred best-count)))))
 
+(defparameter *clyc-lookup-index-good-enough* 3
+  "[Clyc] NEW. With an index of this many facts or fewer in hand, the search
+for the best lookup index passes over argument indexes not used before in
+the session (NIL: look at all, as the ported code did).")
+
 (defun best-gaf-lookup-index-int (asent truth)
   "[Cyc] Determine the best gaf lookup index of ASENT with truth value TRUTH.
 First look for mt-insensitive counts, then, if not all mts are relevant, try to do better by finding a smaller mt-sensitive count, but use the min of the mt-insensitive counts as a cutoff so it won't waste time computing the relevance of things that aren't going to be any better."
@@ -1333,18 +1339,42 @@ First look for mt-insensitive counts, then, if not all mts are relevant, try to 
                 best-count (num-predicate-extent-index pred)
                 best-argnum 0)
           (setf pred nil))
-      (do-alist (argnum arg argnum-pairs)
-        (when (plusp argnum)
-          (let ((num nil))
-            (when (indexed-term-p arg)
-              (setf num (if pred
-                            (num-gaf-arg-index arg argnum pred)
-                            (num-gaf-arg-index arg argnum)))
-              (when (or (not best-fort)
-                        (< num best-count))
-                (setf best-count num)
-                (setf best-fort arg)
-                (setf best-argnum argnum))))))
+;; [Clyc] 2026-12-28: the indexes used before in this session
+      ;; (CLYC-GAF-ARG-INDEX-WARM?) are counted first, and the others only
+      ;; while no index of 3 facts or fewer is in hand; counting one makes it
+      ;; used. Read from the server's lookup tactics (tacs-sweep.sh tqk, tql,
+      ;; tqw): with an extent of 2 or 3 the cost is the extent, though the
+      ;; given argument has one fact ((#$elInverse #$greaterThanOrEqualTo ?X)
+      ;; costs 2), and 1 once (#$comment #$greaterThanOrEqualTo ?X) was
+      ;; asked; with an extent of 4 or more it is the argument's count; a
+      ;; first argument with 2 or 3 facts is taken though the second has 1,
+      ;; unless the second was used before; and terms given facts in the
+      ;; session are counted always. The ported loop took the least of all.
+      (flet ((count-arg (argnum arg)
+               (let ((num (if pred
+                              (num-gaf-arg-index arg argnum pred)
+                              (num-gaf-arg-index arg argnum))))
+                 (when (or (not best-fort)
+                           (< num best-count))
+                   (setf best-count num)
+                   (setf best-fort arg)
+                   (setf best-argnum argnum)))))
+        (if (not *clyc-lookup-index-good-enough*)
+            (do-alist (argnum arg argnum-pairs)
+              (when (and (plusp argnum) (indexed-term-p arg))
+                (count-arg argnum arg)))
+            (progn
+              (do-alist (argnum arg argnum-pairs)
+                (when (and (plusp argnum) (indexed-term-p arg)
+                           (clyc-gaf-arg-index-warm? arg argnum))
+                  (count-arg argnum arg)))
+              (do-alist (argnum arg argnum-pairs)
+                (when (and (plusp argnum) (indexed-term-p arg)
+                           (not (clyc-gaf-arg-index-warm? arg argnum))
+                           (or (not best-fort)
+                               (> best-count *clyc-lookup-index-good-enough*)))
+                  (clyc-note-gaf-arg-index-warm arg argnum)
+                  (count-arg argnum arg))))))
       (unless (any-or-all-mts-are-relevant?)
         (when pred
           (do-alist (argnum arg argnum-pairs)
