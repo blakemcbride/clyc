@@ -19,7 +19,7 @@ Clyc now runs the whole OpenCyc 4.0 knowledge base.
 - **KB browser** over HTTP, a journal of changes that is replayed at start, saved worlds, and a text export of the running KB.
 - **The planner.** Large parts of the inference harness that Cycorp removed before the release (marked `missing-larkc` in the source) have been rebuilt from the server's observable behaviour. For any query the problems, tactics, costs and preference levels of both systems can be put side by side (`tools/tests/tacs-sweep.sh`), and the latest rebuilt parts, the meta-removal tactics and the cost of transitive lookups, come from that comparison.
 
-About 520 comparison tests and a dozen sweeps check Clyc against the server: fixed question sets over the real KB, scenarios on newly made terms, and generated networks of rules and facts in which every answer is compared after every change. Most give the same result line for line. The differences that remain are listed with their causes in [notes/tests.md](notes/tests.md) and [notes/status.md](notes/status.md).
+About 590 comparison tests and a dozen sweeps check Clyc against the server: fixed question sets over the real KB, scenarios on newly made terms, and generated networks of rules and facts in which every answer is compared after every change. Most give the same result line for line. The differences that remain are listed with their causes in [notes/tests.md](notes/tests.md) and [notes/status.md](notes/status.md).
 
 It is not finished. Known gaps include natural-language generation and parsing beyond simple templates, the SKSI external-source layer, many of the KB's cache-upkeep hooks, about 1,300 of the server's utility functions, and a number of join-order cases in which the server finds answers by a route Clyc does not take. A few things are left out on purpose because they would let a query or an asserted sentence run arbitrary code (`cyc-evaluate-subl`, `#$performSubL` and similar).
 
@@ -70,7 +70,7 @@ None of this is built yet.
 
 ## Activity
 
-This is a very active repository. The fork began on 21 December 2026 and had about 500 commits in its first eight days, on top of the 27 of the original project. Work goes on daily: a fault is found by comparing with the server, followed down to its cause, fixed, and the test that showed it is added to the regression set. Expect frequent changes to the engine, the tests and the notes.
+This is a very active repository. The fork began on 21 December 2026 and had about 560 commits in its first eight days, on top of the 27 of the original project. Work goes on daily: a fault is found by comparing with the server, followed down to its cause, fixed, and the test that showed it is added to the regression set. Expect frequent changes to the engine, the tests and the notes.
 
 ## Where to start
 
