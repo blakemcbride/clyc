@@ -562,10 +562,21 @@ predicate, as the original's docstring says."
                (return))))
   nil)
 
+(defparameter *clyc-tva-useful-ported?* t)
+
 (defun removal-tva-unify-required (asent &optional sense)
   (declare (ignore sense))
   (and (removal-tva-unify-required-int asent)
-       (tva-unify-useful? asent)))
+       ;; [Clyc] 2026-12-28: the ported test as well, now that the
+       ;; cardinality it asks for is written for every predicate
+       ;; (GHL-PREDICATE-CARDINALITY). The server has no such tactic for
+       ;; (#$functionalInArgs <predicate> ?X) where the predicate has no
+       ;; #$genlPreds: there is nothing to go through.
+       (tva-unify-useful? asent)
+       (or (not *clyc-tva-useful-ported?*)
+           (let ((ported (multiple-value-list (ignore-errors (tva-unify-useful?-ported asent)))))
+             ;; an error in the ported expansion is no reason to drop the tactic
+             (or (first ported) (typep (second ported) 'condition))))))
 
 (defun-memoized removal-tva-unify-required-int (asent &optional (mt *mt*)) (:test equal)
   "[Cyc] Internal memoized helper for removal-tva-unify-required."

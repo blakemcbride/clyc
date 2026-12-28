@@ -237,3 +237,9 @@ Clyc now does the same (`*clyc-lookup-index-good-enough*`, 3; NIL gives the port
 
 Still different in those sets: `REMOVAL-TVA-UNIFY` one unit dearer on the server for some literals of `#$relationAllInstance`, `#$relationAllExistsMax`, `#$covering` and `#$interArgDifferent`, and absent there for `#$singleEntryFormatInArgs`, `#$functionalInArgs` and `#$microtheoryDesignationArgnum` literals; the symmetric and partly commutative lookups (1 to 4 there, 1 to 6 here).
 
+## The costs of REMOVAL-TVA-UNIFY (2026-12-28)
+
+With the estimate ported, the server's cost was one unit more for some literals and the tactic was absent for others. Both came from one stripped branch: the cardinality of a node under a predicate that is no SBHL predicate (`ghl-predicate-cardinality`, `ghl-inverse-cardinality`, stripped 3926 and 3927). Read from the costs: it is one for the node itself and one for each fact that links it directly through the predicate or a spec predicate of it (`clyc-gt-link-cardinality`). `#$covering` is transitive through `#$subsetOf` in argument 1, and a collection with one `#$genls` fact costs 2; `(#$interArgDifferent #$genls ?X 2)`, through `#$generalizations`, costs 4; `#$relationAllInstance` is transitive through `#$quantitySubsumes` in argument 3, which adds 1 for a collection. (For an SBHL predicate it is the cardinality table, the same numbers on both systems.)
+
+The ported test `tva-unify-useful?` asks the same cardinalities, so it is used again beside Clyc's own: no tactic for `(#$functionalInArgs <predicate> ?X)` when the predicate has no `#$genlPreds`, as on the server. After this no TVA cost differs in `tqm`, `tql`, `tqk`, `tqt`, `tqp` (the server alone still has the tactic for `#$broaderTerm`, 8 literals): `tqm` 28 of 282 differ (37), `tql` 4, `tqk` 5, `tqp` 27 of 377 (31). No answer test changed (`pairs`, `pairs2`, `triples`, `sampand`, `sampand2`, `modjoin`, `exjoins`, `samp`).
+

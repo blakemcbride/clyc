@@ -48,21 +48,36 @@ and permission notice:
 ;; (defun ghl-goal-or-marked-as-goal? (v-search node &optional test) ...) -- 2 req, 1 opt; present in original Cyc, not in LarKC
 ;; (defun ghl-node-satisfies-pred-arg-type? (v-search node) ...) -- 2 req, 0 opt; present in original Cyc, not in LarKC
 
+;; [Clyc] The branch for a predicate that is no SBHL predicate was stripped
+;; (3926, 3927). RECONSTRUCTED 2026-12-28 from the server's costs of
+;; REMOVAL-TVA-UNIFY (tacs-sweep.sh tqm, tql; notes/planner.md): one for the
+;; node itself and one for each fact that links it directly through the
+;; predicate or one of its spec predicates. #$covering is transitive through
+;; #$subsetOf in argument 1, and a collection with one #$genls fact costs 2;
+;; (#$interArgDifferent #$genls ?X 2), through #$generalizations, costs 4
+;; with three #$genlPreds facts of #$genls; #$quantitySubsumes of a
+;; collection with no such fact adds 1. Before: the facts of the predicate
+;; alone, so 0 for all of these.
+(defun clyc-gt-link-cardinality (pred node argnum)
+  (if (and (fort-p pred) (indexed-term-p node))
+      (let ((total 1))
+        (dolist (spec-pred (or (ignore-errors (all-spec-preds pred)) (list pred)))
+          (when (fort-p spec-pred)
+            (incf total (num-gaf-arg-index node argnum spec-pred))))
+        total)
+      0))
+
 (defun ghl-inverse-cardinality (pred node)
   (let ((kb-cardinality (if (sbhl-predicate-p pred)
                             (sbhl-inverse-cardinality (get-sbhl-module pred) node)
-                            ;; [Clyc] stripped (3926). RECONSTRUCTED as the
-                            ;; number of assertions with NODE as arg 2.
-                            (num-gaf-arg-index node 2 pred)))
+                            (clyc-gt-link-cardinality pred node 2)))
         (sksi-cardinality 0))
     (+ kb-cardinality sksi-cardinality)))
 
 (defun ghl-predicate-cardinality (pred node)
   (let ((kb-cardinality (if (sbhl-predicate-p pred)
                             (sbhl-predicate-cardinality (get-sbhl-module pred) node)
-                            ;; [Clyc] stripped (3927). RECONSTRUCTED as the
-                            ;; number of assertions with NODE as arg 1.
-                            (num-gaf-arg-index node 1 pred)))
+                            (clyc-gt-link-cardinality pred node 1)))
         (sksi-cardinality 0))
     (+ kb-cardinality sksi-cardinality)))
 
