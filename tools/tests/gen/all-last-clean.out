@@ -88,6 +88,8 @@ gap8       SAME 38 of 38
 gap9       SAME 168 of 173
 gap10      SAME 131 of 131
 gap11      SAME 57 of 57
+gap12      SAME 135 of 136
+gap13      SAME 55 of 55
 genname    SAME 734 of 734
 denots     SAME 654 of 655
 denots2    SAME 936 of 937
@@ -432,7 +434,7 @@ tmw7       SAME 34 of 34
 tmw8       SAME 25 of 28
 tmi1       SAME 34 of 34
 tmi2       SAME 28 of 28
-tmi3       SAME 33 of 34
+tmi3       SAME 34 of 34
 tmi4       SAME 34 of 34
 tmi5       SAME 28 of 28
 tmi6       SAME 19 of 28
@@ -462,6 +464,34 @@ tna5       SAME 33 of 34
 tna6       SAME 33 of 34
 tna7       SAME 33 of 34
 tna8       SAME 44 of 44
+tnd1       SAME 54 of 54
+tnd2       SAME 54 of 54
+tnd3       SAME 54 of 54
+tnd4       SAME 54 of 54
+tnd5       SAME 54 of 54
+tnd6       SAME 54 of 54
+tne1       SAME 54 of 54
+tne2       SAME 54 of 54
+tne3       SAME 54 of 54
+tne4       SAME 54 of 54
+tne5       SAME 54 of 54
+tne6       SAME 53 of 54
+tnf1       SAME 54 of 54
+tnf2       SAME 54 of 54
+tnf3       SAME 54 of 54
+tnf4       SAME 54 of 54
+tnf5       SAME 53 of 54
+tnf6       SAME 54 of 54
+tng1       SAME 54 of 54
+tng2       SAME 54 of 54
+tng3       SAME 54 of 54
+tng4       SAME 54 of 54
+tnh1       SAME 54 of 54
+tnh2       SAME 54 of 54
+tnh3       SAME 54 of 54
+tnh4       SAME 54 of 54
+tnh5       SAME 54 of 54
+tnh6       SAME 54 of 54
 tnb1       SAME 44 of 44
 tnb2       SAME 44 of 44
 tnb3       SAME 8 of 34
@@ -595,6 +625,6 @@ JOURNAL replayed 340 failed 0
 JOURNAL replayed constants 188199 narts 48239 assertions 1890130 new 208
 JOURNAL only-in-first 0 only-in-replay 0
 ;;; world started: 188,172 constants, 48,238 NARTs, 1,890,025 assertions
-;;; journal /tmp/clyc-journal.tvn6xH/j.lisp: 170 changes applied
+;;; journal /tmp/clyc-journal.0edQ2h/j.lisp: 170 changes applied
 JOURNAL from-world constants 188199 narts 48239 assertions 1890130 new 208
 JOURNAL world: only-in-first 0 only-from-world 0
