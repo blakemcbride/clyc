@@ -42,7 +42,7 @@ How far each part of Clyc is from the OpenCyc 4.0 server. The percentages are es
 | API functions | about 3,000 names | about 1,300 of the server's utility functions still missing | ~60% |
 | KB browser | full web browser | simpler browser: terms, assertions, microtheories, search, query | ~40% |
 | Journal, saved worlds, text export | transcripts, dumps | journal, worlds and `ke-assert` export; no OpenCyc-format dump writer | ~80% |
-| KB hooks (`#$afterAdding`, `#$afterRemoving`) | 287 named | taxonomy ones done; about 255 undefined, mostly language and cache upkeep | ~15% |
+| KB hooks (`#$afterAdding`, `#$afterRemoving`) | 264 function names | 78 defined; the 186 others nearly all keep caches Clyc does not have (lexicon, SKSI, TVA keys), and the ones with a visible effect match the server in the tests | ~30% by count |
 | English generation and parsing | full generation | templates only; no inflection, no parsing | ~10% |
 | External sources (SKSI) | present | almost entirely missing | ~0% |
 
