@@ -46,7 +46,10 @@ def C(f,*args): return "(callf (quote %s) (list %s))"%(f,' '.join(args))
 body=['(csetq *%s* (cyc-create-new-ephemeral "%s"))'%(v,n) for v,n in terms]
 def step(tg,*forms): body.append('(pr (list :%s %s))'%(tg,' '.join(forms)))
 def A(s,mt='*m*'): return C('cyc-assert',E(s),mt)
-def AF(s): return C('cyc-assert',E(s),'*m*') if B else C('cyc-assert',E(s),'*m*',"(quote (:direction :forward))")
+MIX=os.environ.get('TMS_MIX')=='y'   # with b or xb: about half the rules forward, the rest backward
+def AF(s):
+    back=B and not (MIX and sum(map(ord,s))%2==0)
+    return C('cyc-assert',E(s),'*m*') if back else C('cyc-assert',E(s),'*m*',"(quote (:direction :forward))")
 def U(s): return C('cyc-unassert',E(s),'*m*')
 setup=[A('(#$isa m #$Microtheory)',UV),A('(#$genlMt m #$BaseKB)',UV),A('(#$isa t #$Collection)',UV)]
 setup+=[A('(#$isa %s #$UnaryPredicate)'%p,UV) for p in un]+[A('(#$isa %s #$BinaryPredicate)'%p,UV) for p in bi]
