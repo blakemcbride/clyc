@@ -36,6 +36,7 @@ NUM=os.environ.get('TMS_NUM')=='y'   # numbers as second arguments, rules with #
 CZ=os.environ.get('TMS_CZ') in ('y','s')   # rule shapes for the canonicalizer: #$or in the antecedent, #$and in the conclusion, #$equiv, a bare disjunction, #$forAll, nested #$implies, #$thereExists in the antecedent; with s also #$thereExists in the conclusion (skolems)
 SK=os.environ.get('TMS_CZ')=='s'
 EX=os.environ.get('TMS_EX')=='y'   # rules with #$exceptWhen and #$exceptFor
+ME=os.environ.get('TMS_ME')=='y'   # sentence predicates in rule antecedents: #$unknownSentence, #$knownSentence, #$assertedSentence, #$trueSentence, #$ist, #$elementOf with #$TheSet
 FN=os.environ.get('TMS_FN') in ('y','c')   # a reifiable unary function f: facts about (f a), rules with (f ?X) in the antecedent; with c and b or xb in the conclusion too (slow: both systems take the 20 seconds on many questions)
 FNC=os.environ.get('TMS_FN')=='c'
 terms=[(x,tag+x.upper()) for x in mts]+[('t',tag+'T')]+([('f',tag+'FFn')] if FN else [])+[(x,tag+x.upper()) for x in inds]+[(p,tag[0].lower()+tag[1:]+p.upper()) for p in un+bi]+[(c,tag+c.upper()) for c in cols]
@@ -87,6 +88,17 @@ def rule():
         if k==0: return '(#$exceptWhen (%s ?X) (#$implies (%s ?X) (%s ?X)))'%(p(),p(),p())
         if k==1: return '(#$exceptFor %s (#$implies (%s ?X) (%s ?X)))'%(R.choice(inds),p(),p())
         return '(#$exceptWhen (%s ?X ?Y) (#$implies (#$and (%s ?X) (%s ?X ?Y)) (%s ?Y)))'%(r(),p(),r(),p())
+    if ME and R.random()<0.5:
+        k=R.randrange(9)
+        if k==0: return '(#$implies (#$and (%s ?X) (#$unknownSentence (%s ?X))) (%s ?X))'%(p(),p(),p())
+        if k==1: return '(#$implies (#$and (%s ?X) (#$knownSentence (%s ?X))) (%s ?X))'%(p(),p(),p())
+        if k==2: return '(#$implies (#$and (%s ?X) (#$assertedSentence (%s ?X))) (%s ?X))'%(p(),p(),p())
+        if k==3: return '(#$implies (#$and (%s ?X ?Y) (#$unknownSentence (%s ?Y ?X))) (%s ?X))'%(r(),r(),p())
+        if k==4: return '(#$implies (#$and (%s ?X) (#$unknownSentence (#$thereExists ?Y (%s ?X ?Y)))) (%s ?X))'%(p(),r(),p())
+        if k==5: return '(#$implies (#$and (%s ?X) (#$trueSentence (%s ?X))) (%s ?X))'%(p(),p(),p())
+        if k==6: return '(#$implies (#$and (%s ?X) (#$elementOf ?X (#$TheSet %s %s))) (%s ?X))'%(p(),inds[0],inds[2],p())
+        if k==7: return '(#$implies (#$and (%s ?X) (#$ist m (%s ?X))) (%s ?X))'%(p(),p(),p())
+        return '(#$implies (#$and (%s ?X ?Y) (#$assertedSentence (%s ?Y))) (%s ?X))'%(r(),p(),p())
     if FN and R.random()<0.4:
         k=R.randrange(5 if (B and FNC) else 3)
         if k==0: return '(#$implies (%s (f ?X)) (%s ?X))'%(p(),p())
