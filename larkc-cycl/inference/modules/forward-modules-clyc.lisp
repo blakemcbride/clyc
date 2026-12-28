@@ -344,8 +344,19 @@ predicate is not a trigger for other modules."
     (if boolean? (sublisp-boolean examine-lits) examine-lits)))
 
 (defun forward-commutative-expand (asent rule sense)
-  (let ((supports (ignore-errors
-                   (additional-predicate-commutativity-supports (atomic-sentence-predicate asent))))
+  (let ((supports
+          ;; [Clyc] 2026-12-27: the supports are made in the mt of the fact
+          ;; that is propagating. Made in the propagation mt (#$InferencePSC)
+          ;; they had no mt a conclusion could be placed in, so every
+          ;; conclusion from another order of the arguments was dropped, and
+          ;; a forward rule fired on a commutative fact only when the order
+          ;; the fact is stored in happened to fit the rule (steps-test.sh
+          ;; commkinds, a different count from run to run).
+          (ignore-errors
+           (let ((*mt* (if (assertion-p *forward-inference-gaf*)
+                           (assertion-mt *forward-inference-gaf*)
+                           *mt*)))
+             (additional-predicate-commutativity-supports (atomic-sentence-predicate asent)))))
         (rule-sense (if (eq sense :pos) :neg :pos)))
     (dolist (permuted (commutative-asent-permutations asent))
       (unless (equal permuted asent)

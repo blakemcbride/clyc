@@ -350,11 +350,30 @@ and permission notice:
     (if v-bindings t nil)))
 
 (defun trans-predicate-commutativity-expand (asent sense rule)
-  (multiple-value-bind (v-bindings examine predicate)
-      (trans-predicate-commutativity-expand-int asent sense rule)
-    (when v-bindings
-      (transformation-add-node rule examine sense v-bindings
-                               (additional-predicate-commutativity-supports predicate))))
+  (if (el-binary-formula-p asent)
+      (multiple-value-bind (v-bindings examine predicate)
+          (trans-predicate-commutativity-expand-int asent sense rule)
+        (when v-bindings
+          (transformation-add-node rule examine sense v-bindings
+                                   (additional-predicate-commutativity-supports predicate))))
+      ;; [Clyc] 2026-12-27: with three or more arguments every order that
+      ;; unifies is used, not the first one alone. A rule that concludes
+      ;; (pred ?X ?Y ?Z) unifies with any order, and the one order tried
+      ;; depended on how the arguments of the question were sorted, which
+      ;; for new constants is by their random ids: (not (t3 a b d)) from
+      ;; (o3 ?X ?Y ?Z) => (not (t3 ?X ?Y ?Z)) and (o3 a b d) was proved in
+      ;; one run of four (steps-test.sh commkinds).
+      (let ((predicate (atomic-sentence-predicate asent))
+            (done nil))
+        (dolist (permuted-asent (commutative-asent-permutations asent))
+          (unless (equal permuted-asent asent)
+            (do-transformation-rule-literals (examine rule sense :predicate predicate)
+              (let ((v-bindings (transformation-asent-unify permuted-asent examine)))
+                (when (and v-bindings
+                           (not (member (cons v-bindings examine) done :test #'equal)))
+                  (push (cons v-bindings examine) done)
+                  (transformation-add-node rule examine sense v-bindings
+                                           (additional-predicate-commutativity-supports predicate)))))))))
   nil)
 
 (defun trans-predicate-symmetry-pos-cost (asent)
