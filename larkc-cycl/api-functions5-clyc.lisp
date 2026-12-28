@@ -1334,3 +1334,214 @@ so spacing, letter case and string quotes make no difference."
   "The assertions that define OBJECT, a skolem function; none in this KB."
   (declare (ignore object))
   nil)
+
+;;; [Clyc] NEW 2026-12-28. Small utilities the OpenCyc 4.0 server has under
+;;; these names, each written from the server's answers (the macros from
+;;; what MACROEXPAND-1 gives there); forms test gap10.
+
+(defmacro first-of (a b)
+  "A when it is true, else B (A is evaluated twice, as on the server)."
+  `(if ,a ,a ,b))
+
+(defmacro fxor (a b)
+  "True when just one of A and B is true."
+  `(not (eq (not ,a) (not ,b))))
+
+(defmacro fimplies (a b)
+  "True unless A is true and B is not (T or NIL: the server's COR gives T)."
+  `(and (or (not ,a) ,b) t))
+
+(defmacro fequiv (a b)
+  "True when A and B are both true or both false."
+  `(eq (not ,a) (not ,b)))
+
+(defmacro funcall-if (function &rest args)
+  "FUNCTION applied to ARGS when FUNCTION is not NIL."
+  `(when ,function (funcall ,function ,@args)))
+
+(defmacro cinc-alist (key alist &optional (test 'eql) (delta 1))
+  "Add DELTA to the number KEY has in ALIST, a place; a KEY not there is
+added with 0 first."
+  (let ((pair (gensym "PAIR")))
+    `(let ((,pair (assoc ,key ,alist :test ',test)))
+       (unless ,pair
+         (setf ,pair (cons ,key 0))
+         (push ,pair ,alist))
+       (rplacd ,pair (+ (cdr ,pair) ,delta)))))
+
+(defmacro cdec-alist (key alist &optional (test 'eql))
+  "Take 1 from the number KEY has in ALIST."
+  `(cinc-alist ,key ,alist ,test -1))
+
+(defmacro csetf-delete (item place)
+  "Delete ITEM from the sequence in PLACE."
+  `(setf ,place (delete ,item ,place)))
+
+(defmacro do-vector ((var vector &key done backward?) &body body)
+  "BODY for each element of VECTOR, until DONE is true; from the end when
+BACKWARD?."
+  (let ((v (gensym "V")) (i (gensym "I")) (n (gensym "N")))
+    `(let* ((,v ,vector) (,n (length ,v)))
+       (dotimes (,i ,n)
+         (when ,done (return))
+         (let ((,var (aref ,v (if ,backward? (- ,n ,i 1) ,i))))
+           ,@body)))))
+
+(defmacro csome-vector ((var vector done) &body body)
+  "BODY for each element of VECTOR until DONE is true."
+  `(do-vector (,var ,vector :done ,done) ,@body))
+
+(defmacro dolists (bindings &body body)
+  "BODY with each (VAR LIST) of BINDINGS stepped together, until the
+shortest list ends."
+  (let ((tails (mapcar (lambda (b) (gensym (format nil "CURRENT-~a" (car b)))) bindings)))
+    `(do ,(mapcar (lambda (b tail) `(,tail ,(cadr b) (cdr ,tail))) bindings tails)
+         ((not (and ,@(reverse tails))))
+       (let ,(mapcar (lambda (b tail) `(,(car b) (car ,tail))) bindings tails)
+         ,@body))))
+
+(defmacro mapexp ((result var list) exp &body body)
+  "BODY with RESULT bound to the values of EXP for each VAR in LIST."
+  `(let ((,result nil))
+     (dolist (,var (reverse ,list))
+       (push ,exp ,result))
+     ,@body))
+
+(deflexical *clyc-subl-special-operators*
+  '(pwhen punless pif pcond clet csetq cdolist cdotimes cdo cdo-all-symbols progn fif fwhen
+    funless cand cor cnot cpush cpushnew cpop cinc cdec ccatch cunwind-protect csome
+    cmultiple-value-bind cdestructuring-bind csetf cprogv cdohash ctime cvs-id
+    define defmacro deflexical defglobal defparameter defvar defconstant defstruct
+    with-error-handler catch-error-message ignore-errors
+    multiple-value-list nth-value function quote declare ret must check-type)
+  "Operators that are part of the SubL language itself, for which the server's
+MACRO-OPERATOR-P is false though they are macros here.")
+
+(defun macro-operator-p (object)
+  "Is OBJECT the name of a macro (and not an operator of SubL itself)?"
+  (and (symbolp object)
+       object
+       (macro-function object)
+       (not (member object *clyc-subl-special-operators* :test #'string=))
+       (not (eq (symbol-package object) (find-package :common-lisp)))
+       t))
+
+(defun sethash (key table value)
+  "Store VALUE under KEY in TABLE."
+  (setf (gethash key table) value))
+
+(defun lengths= (sequences n)
+  "Has every sequence in the list SEQUENCES the length N?"
+  (unless (listp sequences)
+    (error "~s is not of type: LIST." sequences))
+  (when sequences
+    (unless (numberp n)
+      (error "Not a number: ~s." n)))
+  (dolist (s sequences t)
+    (unless (typep s 'sequence)
+      (error "~s is not of type: SEQUENCE." s))
+    (unless (= (length s) n)
+      (return nil))))
+
+(defun set-char (string index char)
+  "Put CHAR at INDEX of STRING; the string."
+  (setf (char string index) char)
+  string)
+
+(defun tree-matches-pattern (tree pattern)
+  "Is TREE the same as PATTERN, where :ANYTHING in PATTERN stands for any
+part?"
+  (cond ((eq pattern :anything) t)
+        ((and (consp tree) (consp pattern))
+         (and (tree-matches-pattern (car tree) (car pattern))
+              (tree-matches-pattern (cdr tree) (cdr pattern))))
+        ((or (consp tree) (consp pattern)) nil)
+        (t (equal tree pattern))))
+
+(defstruct (clyc-hash-table-iterator (:constructor make-clyc-hash-table-iterator (pairs)))
+  pairs)
+
+(defun make-hash-table-iterator (table)
+  "A walk over the entries of TABLE as they are now."
+  (unless (hash-table-p table)
+    (error "~s is not of type: HASHTABLE." table))
+  (let ((pairs nil))
+    (maphash (lambda (k v) (push (cons k v) pairs)) table)
+    (make-clyc-hash-table-iterator (nreverse pairs))))
+
+(defun hash-table-iterator-p (object)
+  (clyc-hash-table-iterator-p object))
+
+(defun hash-table-iterator-done-p (iterator)
+  "Has ITERATOR no entry left?"
+  (null (clyc-hash-table-iterator-pairs iterator)))
+
+(defun hash-table-iterator-key (iterator)
+  (if (clyc-hash-table-iterator-pairs iterator)
+      (car (first (clyc-hash-table-iterator-pairs iterator)))
+      (error "The iterator is done")))
+
+(defun hash-table-iterator-value (iterator)
+  (if (clyc-hash-table-iterator-pairs iterator)
+      (cdr (first (clyc-hash-table-iterator-pairs iterator)))
+      (error "The iterator is done")))
+
+(defun hash-table-iterator-next (iterator)
+  "Step ITERATOR to its next entry; the iterator."
+  (pop (clyc-hash-table-iterator-pairs iterator))
+  iterator)
+
+(defun destroy-hash-table-iterator (iterator)
+  (setf (clyc-hash-table-iterator-pairs iterator) nil)
+  nil)
+
+(defun expression-ntransform (expression pred transform &optional transform-sequence-variables?
+                                                         (transformation-limit *default-transformation-limit*))
+  "EXPRESSION-TRANSFORM that changes EXPRESSION itself."
+  (expression-ntransform-int expression pred transform transform-sequence-variables?
+                             transformation-limit 0 nil nil))
+
+(defun time-has-arrived? (universal-time)
+  "Is UNIVERSAL-TIME past?"
+  (unless (realp universal-time)
+    (error "~s is not a time" universal-time))
+  (< universal-time (get-universal-time)))
+
+(defun short-bignum-p (object)
+  "An integer too big for a fixnum of the server (24 bits) that fits in 32
+bits with its sign."
+  (and (integerp object) (<= (expt 2 24) object) (< object (expt 2 31))))
+
+(defun assemble-fixnums-to-integer (sign &rest bytes)
+  "The integer whose bytes, lowest first, are BYTES; negative when SIGN is."
+  (let ((value 0) (shift 0))
+    (dolist (b bytes)
+      (setf value (+ value (ash (logand b 255) shift)))
+      (incf shift 8))
+    (if (and (realp sign) (minusp sign)) (- value) value)))
+
+(defun package-locked-p (package)
+  (unless (packagep package)
+    (error "~s is not of type: PACKAGE." package))
+  (and (sb-ext:package-locked-p package) t))
+
+(defun kb-nart-hl-formula (object)
+  "The formula of OBJECT, a function term. As on the server, any other KB
+object is read by its number: the formula of the function term with the
+number of that constant or assertion, if there is one."
+  (let ((id (cond ((nart-p object) (nart-id object))
+                  ((constant-p object) (constant-internal-id object))
+                  ((assertion-p object) (assertion-id object))
+                  (t (error "~s is not of type STRUCTURE." object)))))
+    (let ((nart (and (integerp id) (find-nart-by-id id))))
+      (and nart (nart-hl-formula nart)))))
+
+(dolist (symbol '(macro-operator-p sethash lengths= set-char tree-matches-pattern
+                  make-hash-table-iterator hash-table-iterator-p hash-table-iterator-done-p
+                  hash-table-iterator-key hash-table-iterator-value hash-table-iterator-next
+                  destroy-hash-table-iterator expression-ntransform time-has-arrived?
+                  short-bignum-p assemble-fixnums-to-integer package-locked-p kb-nart-hl-formula))
+  (register-api-predefined-function symbol))
+(dolist (symbol '(first-of fxor fimplies fequiv funcall-if cinc-alist cdec-alist csetf-delete
+                  do-vector csome-vector dolists mapexp))
+  (register-api-predefined-macro symbol))

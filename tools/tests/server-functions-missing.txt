@@ -77,7 +77,6 @@ all-temporally-subsumes
 all-temporally-subsumes-inverse
 answer-gui-question
 api-mutable-global-p
-assemble-fixnums-to-integer
 assert-abduction-support-for-proof-view
 assertion-to-pickling-format
 assert-list-type
@@ -120,7 +119,6 @@ b-test-form
 bull
 b-verify
 canon-assert-isomorphic?
-canon-equal-hl-names?
 canonicalize-and-return-skolem-vars
 canonicalize-default-el-vars
 cb-abort-agenda
@@ -485,7 +483,6 @@ cb-wff
 cb-wff-assertion
 cb-wff-check-sentence
 ccatch-ignore
-cdec-alist
 cdo-all-symbols
 cdocons
 cdo-external-symbols
@@ -493,7 +490,6 @@ cdohash
 cdo-symbols
 cdovector
 check-denot
-cinc-alist
 clear-lexical-caches-for-term-with-id
 clear-new-kb-state
 clear-paraphrase-caches
@@ -504,7 +500,6 @@ clear-wff-constraint-dependent-caches
 cmultiple-value-setq
 columnize-by-categories
 columnize-by-links
-compact-hl-external-id-string?
 compare-pickled-kb-to-current-kb
 compile-cb-browser-dependencies
 compile-regular-expression-impl
@@ -594,8 +589,6 @@ create-external-kb-modification-event-filter-message-mailbox-listener
 create-filtered-nl-generation-fht-from-data
 create-kb-modification-event-filter
 create-unrepresented-term-fht
-csetf-delete
-csome-vector
 ct-cr-justify
 ctime
 cunwind-on-failure
@@ -611,7 +604,6 @@ cyc-build-world-verify
 cyc-collection-intersection-2-after-adding
 cyc-collection-intersection-after-adding
 cyc-content-of-file
-cyc-current-iterated-cyclic-interval
 cyc-dump-standard-kb
 cyc-equals-quad-3d
 cyc-evaluate-subl
@@ -641,7 +633,6 @@ cyc-make-quoted-formula
 cycml-serialize-object-to-string
 cyc-nav-clear-el-formulas-cache
 cyc-navigator
-cyc-next-iterated-cyclic-interval
 cyc-ordering-result
 cyc-point-4-time
 cyc-point-matches-quad-3d
@@ -694,7 +685,6 @@ denots-of-partial-string
 denots-of-string&pos
 denot-ws-lookup
 deregister-handler-for-inference-event
-destroy-hash-table-iterator
 destroying-new-pph-phrases-when-done
 determine-denotation-preds
 discard-regular-expression-pattern-impl
@@ -707,7 +697,6 @@ do-indexed-terms
 do-iterator-without-values-progress
 do-list
 do-list-index
-dolists
 do-list-with-tail
 do-numbers
 do-pairs
@@ -718,7 +707,6 @@ do-sequence
 do-sequence-index
 do-string
 do-string-index
-do-vector
 do-vector-index
 dreamcatcher-justify
 dump-kb
@@ -731,20 +719,17 @@ enumerate-additions-to-current-kb
 equal-wrt-svm
 exit
 expand-join-left
-expression-ntransform
 externally-monitor-inference-term-working-set
 failing-it-form-identifier
 fcase-feature
 feature-expression-match
 feature-match
-fequiv
 fi-create-skolem
 fi-denotation
 fif-feature
 fi-hypothesize
 filter-terms-for-arg-constraints
 filter-terms-for-arg-constraints-at-argpos
-fimplies
 fimplies-feature
 find-all-matches-for-regular-expression
 find-possible-scheduled-query-daemon-images
@@ -752,17 +737,14 @@ find-previous-inference-problem-by-el-asent
 find-reformulator-rule-for-rule-assertion
 fi-prove
 fi-rename-variables-int
-first-of
 fork-cyc-server-process
 fork-process
 format-navigator-preferences
 form-verify
-funcall-if
 funcall-stats
 function-information
 funless-feature
 fwhen-feature
-fxor
 generate-disambiguation-phrases-for-java
 generate-genformat-arg
 generate-gke-gloss-wrt-mt
@@ -818,12 +800,7 @@ handle-lex-todo
 handle-load-transcript
 handle-navigator-preferences
 handle-owl-to-cycl-input
-hash-table-iterator-done-p
 hash-table-iterator-hash-table
-hash-table-iterator-key
-hash-table-iterator-next
-hash-table-iterator-p
-hash-table-iterator-value
 hb-colors-and-symbols
 hb-handle-colors-and-symbols
 hb-handle-complex-choose-constants
@@ -875,7 +852,6 @@ kb-kb-hl-support-set-argument
 kb-kb-hl-support-set-dependents
 kb-lookup-kb-hl-support
 kb-lookup-kb-hl-supports-mentioning-term
-kb-nart-hl-formula
 kbq-query-properties
 kb-rejustify-kb-hl-support
 kb-remove-kb-hl-support
@@ -892,7 +868,6 @@ launch-asynchronous-kb-mini-dump
 legacy-binding-verify
 legacy-b-verify
 legacy-verify-not
-lengths=
 lexical-context-p
 lexical-mt-for-language
 lexify-term-with-id
@@ -910,10 +885,8 @@ load-transcript-file
 lock-package
 log-message
 low-assert-literal
-macro-operator-p
 main-menu
 make-date-relative-guid
-make-hash-table-iterator
 make-private-broadcast-stream
 make-private-string-input-stream
 make-private-string-output-stream
@@ -922,7 +895,6 @@ make-process
 make-process-with-args
 make-set-from-list
 make-unused-temp-filename
-mapexp
 map-hlmt-contents
 map-hlmt-index
 match-regular-expression-pattern-offsets-impl
@@ -1051,7 +1023,6 @@ owl-import-file
 owl-import-uri
 owl-import-uri-from-file
 owl-import-xml-graph-from-file
-package-locked-p
 pad-table-initialized?
 parameterized-test-value
 paraphrase-link-to-cb-start
@@ -1228,10 +1199,8 @@ sentencify-string
 serialize-external-xml-tag-for-cycl-term
 server-summary
 set-add-determiners-before-variables?
-set-char
 set-demerit-cutoff
 set-genlpreds-backoff-limit
-sethash
 set-hide-explicit-universals?
 set-java-api-lease-activity-display
 set-max-digits-without-comma
@@ -1267,7 +1236,6 @@ set-tpool-background-msg-path
 set-use-indexical-dates?
 set-use-smart-variable-replacement?
 set-use-title-capitalization?
-short-bignum-p
 show-api-tp-msgs
 show-generation-function-documentation
 show-new-kb-state
@@ -1296,13 +1264,11 @@ test-error
 test-verify
 test-verify-new
 text-topic-structure
-time-has-arrived?
 tl-assertion-term-to-el
 tl-function-term-to-el
 tl-var-to-el
 topics-related-to-entity
 trace-me
-tree-matches-pattern
 true-sentence-case-insensitive-expansion
 typed-denots-of-string
 typed-denots-of-string-at-place

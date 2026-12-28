@@ -1334,7 +1334,7 @@ Example:
 - Status: complete
 - Sense: pos
 - Predicate: `#$myCreationPurpose`
-- Pattern: `(#$myCreationPurpose :anything :anything)`
+- Pattern: `(:or (#$myCreationPurpose :fort :anything) (#$myCreationPurpose :anything :fully-bound))`
 
 ```
 (<bookkeeping predicate> <constant> <value>)
@@ -1351,7 +1351,7 @@ Example:
 - Status: complete
 - Sense: pos
 - Predicate: `#$myCreationSecond`
-- Pattern: `(#$myCreationSecond :anything :anything)`
+- Pattern: `(:or (#$myCreationSecond :fort :anything) (#$myCreationSecond :anything :fully-bound))`
 
 ```
 (<bookkeeping predicate> <constant> <value>)
@@ -1368,7 +1368,7 @@ Example:
 - Status: complete
 - Sense: pos
 - Predicate: `#$myCreationTime`
-- Pattern: `(#$myCreationTime :anything :anything)`
+- Pattern: `(:or (#$myCreationTime :fort :anything) (#$myCreationTime :anything :fully-bound))`
 
 ```
 (<bookkeeping predicate> <constant> <value>)
@@ -1385,7 +1385,7 @@ Example:
 - Status: complete
 - Sense: pos
 - Predicate: `#$myCreator`
-- Pattern: `(#$myCreator :anything :anything)`
+- Pattern: `(:or (#$myCreator :fort :anything) (#$myCreator :anything :fully-bound))`
 
 ```
 (<bookkeeping predicate> <constant> <value>)

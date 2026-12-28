@@ -6372,9 +6372,9 @@ Function, *not defined*.
 
 ## Other names the API accepts
 
-988 further names are registered as callable through the API without a
+1017 further names are registered as callable through the API without a
 signature (SubL primitives, iteration macros, and functions of the original
-engine). Clyc defines 834 of them. Where Clyc's own definition has a
+engine). Clyc defines 864 of them. Where Clyc's own definition has a
 documentation string, it is given.
 
 - `*`: Return the product of its arguments. With no args, returns 1.
@@ -6418,6 +6418,7 @@ documentation string, it is given.
 - `arg2-isa`
 - `ash`: Shifts integer left by count places preserving sign. - count shifts right.
 - `asin`: Return the arc sine of NUMBER.
+- `assemble-fixnums-to-integer`: The integer whose bytes, lowest first, are BYTES; negative when SIGN is.
 - `assoc`: Return the cons in ALIST whose car is equal (by a given test or EQL) to    the ITEM.
 - `assoc-if`: Return the first cons in ALIST whose CAR satisfies PREDICATE. If    KEY is supplied, apply it to the CAR of each cons before testing.
 - `atan`: Return the arc tangent of Y if X is omitted or Y/X if X is supplied.
@@ -6467,6 +6468,7 @@ documentation string, it is given.
 - `cconcatenate`
 - `cdar`: Return the cdr of the 1st sublist.
 - `cddr`: Return all but the 1st two objects of a list.
+- `cdec-alist`: Take 1 from the number KEY has in ALIST.
 - `cdestructuring-bind`
 - `cdestructuring-bind-error`
 - `cdolist-done` (*not defined*)
@@ -6491,6 +6493,7 @@ documentation string, it is given.
 - `char>`: Return T if the arguments are in strictly decreasing alphabetic order.
 - `char>=`: Return T if the arguments are in strictly non-increasing alphabetic order.
 - `characterp`: Return true if OBJECT is a CHARACTER, and NIL otherwise.
+- `cinc-alist`: Add DELTA to the number KEY has in ALIST, a place; a KEY not there is added with 0 first.
 - `city-named-fn-defn`: The function term for the city called NAME in REGION.
 - `clear-dictionary`
 - `clear-get-source-conceptual-works-for-project` (*not defined*)
@@ -6524,6 +6527,8 @@ documentation string, it is given.
 - `create-minimal-formula-template-with-query` (*not defined*)
 - `create-new-formula-template-with-query` (*not defined*)
 - `creduce`
+- `csetf-delete`: Delete ITEM from the sequence in PLACE.
+- `csome-vector`: BODY for each element of VECTOR until DONE is true.
 - `current-process`
 - `cwith-output-to-string`: Run BODY with STREAM-VAR a string stream, then set RESULT-VAR to what was written.
 - `cyc-1-byte-integer`
@@ -6777,6 +6782,7 @@ documentation string, it is given.
 - `denots-of-name-string`
 - `denots-of-string`: The terms STRING is a name of in English, by #$prettyString-Canonical and #$prettyString, whatever its case and with the spaces at its ends removed; second value, for each term the predicates that give it. The strings of the KB are not indexed, so the first call reads all 514,000 such assertions (about a second) and later calls use that table until the KB changes.
 - `denots-of-string&pred`: DENOTS-OF-STRING by PREDICATE and the predicates under it only: one entry for each term and predicate.
+- `destroy-hash-table-iterator`
 - `destroy-problem-store-by-name`
 - `destructuring-bind-must-consp`
 - `destructuring-bind-must-listp`
@@ -6803,7 +6809,9 @@ documentation string, it is given.
 - `do-predicate-rule-index`: [Cyc] Iterate over all rule assertions in the predicate rule index of PREDICATE.
 - `do-rule-index` (*not defined*)
 - `do-rule-index-rules` (*not defined*)
+- `do-vector`: BODY for each element of VECTOR, until DONE is true; from the end when BACKWARD?.
 - `do-vector-index` (*not defined*)
+- `dolists`: BODY with each (VAR LIST) of BINDINGS stepped together, until the shortest list ends.
 - `dpb`: Return new integer with newbyte in specified position, newbyte is right justified.
 - `easily-understood-by-humans`: Whether OBJECT is a reified term.
 - `echo-stream-input-stream`
@@ -6829,8 +6837,10 @@ documentation string, it is given.
 - `exp`: Return e raised to the power NUMBER.
 - `explanation-of-why-not-wff`
 - `explanation-of-why-not-wff-ask`
+- `expression-ntransform`: EXPRESSION-TRANSFORM that changes EXPRESSION itself.
 - `expt`: Return BASE raised to the POWER.
 - `false`
+- `fequiv`: True when A and B are both true or both false.
 - `fi-create-skolem` (*not defined*)
 - `fi-denotation` (*not defined*)
 - `fi-justify`: The supports of the assertion of FORMULA in MT: for each of its arguments, :ASSERTED or the list of what it was deduced from.
@@ -6845,6 +6855,7 @@ documentation string, it is given.
 - `file-string-length`
 - `file-write-date`: Return the write date of the file specified by PATHSPEC. An error of type FILE-ERROR is signaled if no such file exists, or if PATHSPEC is a wild pathname.
 - `fill`: Replace the specified elements of SEQUENCE with ITEM.
+- `fimplies`: True unless A is true and B is not (T or NIL: the server's COR gives T).
 - `find`
 - `find-assertion-cycl`: [Cyc] May return an arbitrary assertion if more than one assertion matches SENTENCE.
 - `find-constant-by-guid`: [Cyc] Return the constant with ID, or NIL if not present.
@@ -6863,6 +6874,7 @@ documentation string, it is given.
 - `find-valid-fet-topic` (*not defined*)
 - `finish-output`
 - `first`: Return the 1st object in a list or NIL if the list is empty.
+- `first-of`: A when it is true, else B (A is evaluated twice, as on the server).
 - `fixnump`
 - `flatten`: [Cyc] Non-recursive function which returns a list of the non-NIL atoms in TREE.
 - `float`: Converts any REAL to a float. If OTHER is not provided, it returns a   SINGLE-FLOAT if NUMBER is not already a FLOAT. If OTHER is provided, the   result is the same float format as OTHER.
@@ -6880,8 +6892,10 @@ documentation string, it is given.
 - `fourth`: Return the 4th object in a list or NIL if there is no 4th object.
 - `fresh-line`
 - `frob-case` (*not defined*)
+- `funcall-if`: FUNCTION applied to ARGS when FUNCTION is not NIL.
 - `function-spec-p`: SubL isFunctionSpec() — true if OBJECT is a valid function specifier: either a function object or a symbol naming a bound function.
 - `functionp`: Return true if OBJECT is a FUNCTION, and NIL otherwise.
+- `fxor`: True when just one of A and B is true.
 - `gaf?`
 - `gc`
 - `gc-dynamic`
@@ -6960,6 +6974,11 @@ documentation string, it is given.
 - `halt-api-task-processors`: [Cyc] Halt the task processors.
 - `halt-cyc-image`: [Cyc] Gracefully halt a running Cyc image
 - `hash-table-count`: Return the number of entries in the given HASH-TABLE.
+- `hash-table-iterator-done-p`: Has ITERATOR no entry left?
+- `hash-table-iterator-key`
+- `hash-table-iterator-next`: Step ITERATOR to its next entry; the iterator.
+- `hash-table-iterator-p`
+- `hash-table-iterator-value`
 - `hash-table-p`
 - `hash-table-size`: Return a size that can be used with MAKE-HASH-TABLE to create a hash    table that can hold however many entries HASH-TABLE can hold without    having to be grown.
 - `hash-table-test`: Return the test HASH-TABLE was created with.
@@ -7006,6 +7025,7 @@ documentation string, it is given.
 - `join-formulas-along-variable-mappings` (*not defined*)
 - `join-queries-along-variable-mappings` (*not defined*)
 - `kb-loaded`: [Cyc] @return nil or integerp; Return the current KB version.
+- `kb-nart-hl-formula`: The formula of OBJECT, a function term. As on the server, any other KB object is read by its number: the formula of the function term with the number of that constant or assertion, if there is one.
 - `kb-statistics`
 - `keywordp`: Return true if Object is a symbol in the "KEYWORD" package.
 - `kill-process`: Stop PROCESS, which may not be the one calling.
@@ -7014,6 +7034,7 @@ documentation string, it is given.
 - `ldb`: Extract the specified byte from integer, and right justify result.
 - `ldiff`: Return a new list, whose elements are those of LIST that appear before    OBJECT. If OBJECT is not a tail of LIST, a copy of LIST is returned.    LIST must be a proper list or a dotted list.
 - `length`: Return an integer that is the length of SEQUENCE.
+- `lengths=`: Has every sequence in the list SEQUENCES the length N?
 - `lisp-implementation-type`
 - `lisp-implementation-version`
 - `list`: Construct and return a list containing the objects ARGS.
@@ -7050,6 +7071,7 @@ documentation string, it is given.
 - `machine-instance`: Return a string giving the name of the local machine.
 - `machine-type`: Return a string describing the type of the local machine.
 - `machine-version`: Return a string describing the version of the computer hardware we are running on, or NIL if we can't find any useful information.
+- `macro-operator-p`: Is OBJECT the name of a macro (and not an operator of SubL itself)?
 - `macrop`
 - `mail-to-user` (*not defined*)
 - `mail-to-user-with-content-type` (*not defined*)
@@ -7058,6 +7080,7 @@ documentation string, it is given.
 - `make-directory`
 - `make-echo-stream`: Return a bidirectional stream which gets its input from INPUT-STREAM and    sends its output to OUTPUT-STREAM. In addition, all input is echoed to    the output stream.
 - `make-hash-table`: Create and return a new hash table. The keywords are as follows:    :TEST     Determines how keys are compared. Must a designator for one of the     standard hash table tests, or a hash table test defined using     SB-EXT:DEFINE-HASH-TABLE-TEST. Additionally, when an explicit     HASH-FUNCTION is provided (see below), any two argument equivalence     predicate can be used as the TEST.    :SIZE     A hint as to how many elements will be put in this hash table.    :REHASH-SIZE     Indicates how to expand the table when it fills up. If an integer, add     space for that many elements. If a floating point number (which must be     greater than 1.0), multiply the size by that amount.    :REHASH-THRESHOLD     Indicates how dense the table can become before forcing a rehash. Can be     any positive number <=1, with density approaching zero as the threshold     approaches 0. Density 1 means an average of one entry per bucket.    :HASH-FUNCTION     If unsupplied, a hash function based on the TEST argument is used,     which then must be one of the standardized hash table test functions, or     one for which a default hash function has been defined using     SB-EXT:DEFINE-HASH-TABLE-TEST. If HASH-FUNCTION is specified, the TEST     argument can be any two argument predicate consistent with it. The     HASH-FUNCTION is expected to return a non-negative fixnum hash code.     If TEST is neither standard nor defined by DEFINE-HASH-TABLE-TEST,     then the HASH-FUNCTION must be specified.    :WEAKNESS     When :WEAKNESS is not NIL, garbage collection may remove entries from the     hash table. The value of :WEAKNESS specifies how the presence of a key or     value in the hash table preserves their entries from garbage collection.      Valid values are:        :KEY means that the key of an entry must be live to guarantee that the         entry is preserved.        :VALUE means that the value of an entry must be live to guarantee that         the entry is preserved.        :KEY-AND-VALUE means that both the key and the value must be live to         guarantee that the entry is preserved.        :KEY-OR-VALUE means that either the key or the value must be live to         guarantee that the entry is preserved.        NIL (the default) means that entries are always preserved.    :SYNCHRONIZED     If NIL (the default), the hash-table may have multiple concurrent readers,     but results are undefined if a thread writes to the hash-table     concurrently with another reader or writer. If T, all concurrent accesses     are safe, but note that CLHS 3.6 (Traversal Rules and Side Effects)     remains in force. See also: SB-EXT:WITH-LOCKED-HASH-TABLE.
+- `make-hash-table-iterator`: A walk over the entries of TABLE as they are now.
 - `make-induced-topic-type-for-term` (*not defined*)
 - `make-keyword`
 - `make-list`: Construct and return a list with SIZE elements each set to INITIAL-ELEMENT.
@@ -7070,6 +7093,7 @@ documentation string, it is given.
 - `make-synonym-stream`
 - `make-two-way-stream`: Return a bidirectional stream which gets its input from INPUT-STREAM and    sends its output to OUTPUT-STREAM.
 - `makunbound`: Make SYMBOL unbound, removing any value it may currently have.
+- `mapexp`: BODY with RESULT bound to the values of EXP for each VAR in LIST.
 - `max`: Return the greatest of its arguments; among EQUALP greatest, return the first.
 - `max2`
 - `medium-bignum-p`: Whether OBJECT is an integer too big for 32 bits that fits in 64.
@@ -7135,7 +7159,7 @@ documentation string, it is given.
 - `opencyc-explanation-of-why-not-wff`: [Cyc] A string that says why SENTENCE is not well formed in MT, or NIL.
 - `opencyc-explanation-of-why-not-wff-assert`: [Cyc] A string that says why SENTENCE may not be asserted in MT, or NIL when it may.
 - `output-stream-p`: Can STREAM perform output operations?
-- `package-locked-p` (*not defined*)
+- `package-locked-p`
 - `package-name`
 - `package-nicknames`
 - `package-use-list`
@@ -7242,11 +7266,14 @@ documentation string, it is given.
 - `sequencep`
 - `server-summary` (*not defined*)
 - `set-aref`
+- `set-char`: Put CHAR at INDEX of STRING; the string.
 - `set-consing-state` (*not defined*)
 - `set-difference`: Return the elements of LIST1 which are not in LIST2.
 - `set-nth`: Set element N of LIST to VALUE. Returns the list from that element on, as the server does.
+- `sethash`: Store VALUE under KEY in TABLE.
 - `seventh`: Return the 7th object in a list or NIL if there is no 7th object.
 - `sformp` (*not defined*)
+- `short-bignum-p`: An integer too big for a fixnum of the server (24 bits) that fits in 32 bits with its sign.
 - `short-site-name`: Return a string with the abbreviated site name, or NIL if not known.
 - `show-api-tp-msgs` (*not defined*)
 - `show-processes`
@@ -7315,8 +7342,10 @@ documentation string, it is given.
 - `the-date`
 - `the-second`
 - `third`: Return the 3rd object in a list or NIL if there is no 3rd object.
+- `time-has-arrived?`: Is UNIVERSAL-TIME past?
 - `topics-related-to-entity` (*not defined*)
 - `tree-equal`: Return T if X and Y are isomorphic trees with identical leaves.
+- `tree-matches-pattern`: Is TREE the same as PATTERN, where :ANYTHING in PATTERN stands for any part?
 - `true`
 - `truncate`: Return number/divisor as an integer, rounded toward 0. The second returned value is the remainder.
 - `two-way-stream-input-stream`
