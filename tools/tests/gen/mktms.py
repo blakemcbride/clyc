@@ -186,9 +186,15 @@ if name.endswith('split'):
     for i,op in enumerate(first): step('s%02d'%i,op,*snap())   # to find the change that differs
 else:
     step('start',*first,*snap())
+KILL=os.environ.get('TMS_KILL')=='y'   # among the changes: an individual killed and made again under the same name (its facts go with it)
+import re as _re
 for i in range(NC):
     k=R.random()
-    if k<0.30 or not facts_in:
+    if KILL and R.random()<0.12:
+        x=R.choice(inds); nm=dict(terms)[x]
+        op=C('cyc-kill','*%s*'%x)+' (constant-p (csetq *%s* (cyc-create-new-ephemeral "%s")))'%(x,nm)+' '+A('(#$isa %s t)'%x,UV)
+        facts_in=[f for f in facts_in if not _re.search(r'[ (]%s[ )]'%x,f)]
+    elif k<0.30 or not facts_in:
         f=fact(); op=A(f)
         if f not in facts_in: facts_in.append(f)
     elif k<0.60:
