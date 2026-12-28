@@ -155,3 +155,9 @@ Effect on the tests (group run of 476): gains `propscen` 33 of 34 (was 27), `org
 - `prunescen` 25 of 28 (26), `tmk1` 27 of 28 (28): one line each, not followed.
 - Two that were faults of Clyc's own, hidden by the extra orders, and are mended: a bookkeeping literal with both arguments open (`(myCreationTime ?B ?X)`) and `(elementOf ?X COLLECTION)` looked like cheap literals to list and list nothing; each now has a preference module that disallows it until bound (`removal-modules-clyc-meta.lisp`), and the bookkeeping module no longer applies with both arguments open (`modjoin` back to 133 of 143).
 
+## A split part gets rule motivation only with its conjunction (2026-12-28)
+
+The second half of the same probe. With `:removal-backtracking-productivity-limit 250` on both systems the stores had the same 34 problems and differed in one thing: the rest of the join, `(and (p0 b) (p1 d))`, is `pending` with no proof on the server and its part `(p1 d)` is examined and unproved; Clyc proved `(p1 d)` by the rule. The conjunction is worked for removal only (it is the rest of a removal). `balanced-strategy-note-new-tactic-possible`, as ported, activates a new split tactic for removal and for transformation without asking whether the conjunction has the transformation motivation; executing it for transformation gave the part that motivation and made it a new root. Now the transformation half is skipped unless the conjunction is motivated wrt transformation (when it gets the motivation later its tactics are categorized again). This is also what `tma7` showed on 2026-12-27 (the server leaves the parts of `(and (p1 a) (p3 a))` unexamined).
+
+Group run of 476 (01:52): nothing lost; `tma7` 14 of 28 (was 8), `tmw8` 25 of 28 (21), `tmk3` 23 of 28 (21), `tmq8` 25 of 28 (23), `tmq4` 27 of 28 (26), `tmg8` 28 of 28 (27), `tmz2` 24 of 24 (23), `kq2` 119 of 122 (118), `tripscen` 9 of 10 (8).
+

@@ -933,6 +933,21 @@ tactics were not activated: a rule on the other literal of
                               '(:transformation)))
         (balanced-strategy-note-problem-unpending strategy (tactic-problem tactic) motivation)
         (cond
+          ;; [Clyc] NEW 2026-12-28. A split tactic gets the transformation
+          ;; motivation here only when its conjunction has it. Without the
+          ;; test every part of a split had rules tried on it as soon as the
+          ;; split was made: the rest of a join, (and (p0 b) (p1 d)), is
+          ;; worked for removal only, and the server examines (p1 d) there
+          ;; and leaves it without a proof where Clyc proved it by a rule
+          ;; (probe with :removal-backtracking-productivity-limit 250,
+          ;; notes/planner.md). When the conjunction gets the motivation
+          ;; later, its tactics are categorized again and the split tactics
+          ;; with them.
+          ((and (eq motivation :transformation)
+                (split-tactic-p tactic)
+                (not (balanced-strategy-problem-motivated-wrt-transformation?
+                      strategy (tactic-problem tactic))))
+           nil)
           ((balanced-strategy-chooses-to-throw-away-tactic? strategy tactic motivation problem-already-considered? nil)
            (balanced-strategy-note-strategem-thrown-away strategy tactic motivation))
           ((balanced-strategy-chooses-to-set-aside-tactic? strategy tactic motivation problem-already-considered? nil t)
