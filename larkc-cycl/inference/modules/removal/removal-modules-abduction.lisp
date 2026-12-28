@@ -171,6 +171,26 @@ and permission notice:
   (removal-add-node (make-abduction-support asent))
   nil)
 
+;; [Clyc] 2026-12-28. The abduced terms of a problem store, newest first, each
+;; (TERM . TYPE). On the server a literal with one variable is assumed for
+;; every abduced term the store already has that fits, and for one new term:
+;; (#$and (p ?X) (r ?X)), r with no fact, has the one answer that r's term
+;; gives, because p is assumed for that term too (and for a new one); asked
+;; as (p ?X) (r ?Y), ?Y has one term and ?X that term, a new one and p's
+;; facts. Before, every literal got a new term only, and a join of two
+;; assumed literals never met (steps-test.sh abdscen).
+(defglobal *clyc-abduced-terms* (make-hash-table :test #'eq :weakness :key))
+
+(defparameter *clyc-abduction-reuses-terms?* t)
+
+(defun clyc-abduced-term-fits? (entry type mt)
+  ;; of the same type only: with a term of a more specific type taken as
+  ;; well, (w ?X) through a rule from (s ?X ?Y) (eats ?Y ?F) had the animal
+  ;; and the plant assumed for ?Y and ?F as answers for ?X, which the server
+  ;; does not give
+  (declare (ignore mt))
+  (equal (cdr entry) type))
+
 (defun removal-abduction-pos-unify-expand (asent &optional sense)
   (declare (ignore sense))
   (let* ((store (currently-active-problem-store))
@@ -178,6 +198,13 @@ and permission notice:
          (types (mapcar (lambda (variable) (abduction-variable-type variable asent *mt*))
                         variables)))
     (when (and variables (every #'identity types))
+      ;; the terms the store has already, for a literal with one variable
+      (when (and *clyc-abduction-reuses-terms?* (null (cdr variables)))
+        (dolist (entry (reverse (gethash store *clyc-abduced-terms*)))
+          (when (clyc-abduced-term-fits? entry (first types) *mt*)
+            (let ((v-bindings (list (cons (first variables) (car entry)))))
+              (removal-add-node (make-abduction-support (subst-bindings v-bindings asent))
+                                v-bindings)))))
       (let ((v-bindings
               (loop for variable in variables
                     for type in types
@@ -186,6 +213,9 @@ and permission notice:
                                         (list #$CycProblemStoreFn (problem-store-suid store))
                                         type
                                         (problem-store-next-abduced-term-id store))))))
+        (loop for binding in v-bindings
+              for type in types
+              do (push (cons (cdr binding) type) (gethash store *clyc-abduced-terms*)))
         (removal-add-node (make-abduction-support (subst-bindings v-bindings asent))
                           v-bindings))))
   nil)

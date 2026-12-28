@@ -162,7 +162,7 @@
 - timescen 20 of 23
 - negscen 22 of 22
 - propscen 27 of 34
-- abdscen 34 of 41
+- abdscen 36 of 41
 - rwfam 13 of 13
 - fwdnegfam 15 of 15
 - fifam 6 of 6
@@ -475,3 +475,4 @@ To read a step test's differences item by item: `./steps-test.sh NAME > out.txt;
 - 2026-12-28: answers test `sampand3` (205 of 208): a fresh draw of conjunctions of two KB facts (`gen/mksampand.py 7`, every second question; the server answered 221 of the 617 in its twenty minutes, and the 13 with an answer line over 200,000 characters are left out). A check that the day's changes to join order and the conjunction modules hold on questions not seen before. The three differences are two joins the server answers nothing for though the two facts they were drawn from are in the KB (`(conceptuallyRelated ?X abnormal) (arity ?X ?Y)`, `(relationAllExistsMax ?X Thing Thing 1) (arg2Isa ?X ?Y)`); Clyc gives 4 and 47 answers. In the `answers` list.
 - 2026-12-28: forms test `agentq` (13 of 13): `min-isa` with and without a microtheory, `#$assertionArguments` and `#$assertionMt` asked in named microtheories (`notes/modules.md`, last entry). In the `forms` list.
 - 2026-12-28: `abdscen` 34 of 41 (32) with the non-wff pruning made on the conjunction a rule leaves behind (`notes/planner.md`, "A wrong answer from the pair as a focal problem", last paragraph); steps group of 397 otherwise unchanged.
+- 2026-12-28: `abdscen` 36 of 41: abduced terms shared within a problem store (`notes/modules.md`, the abduction entry). `qprops`, `hypscen`, `ctlscen` as before.
