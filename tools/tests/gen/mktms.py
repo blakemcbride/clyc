@@ -85,7 +85,12 @@ while len(rules)<NR:
     x=rule()
     if x not in rules: rules.append(x)
 GP=os.environ.get('TMS_GP')=='y'   # #$genlPreds, #$genlInverse and #$negationPreds links between the predicates among the changes
+PP=os.environ.get('TMS_PP')=='y'   # kinds of the binary predicates (symmetric, transitive, asymmetric, irreflexive, reflexive, antisymmetric) among the changes
 def fact():
+    if PP and R.random()<0.2:
+        # r0 gets the kinds that add answers, r1 the kinds that refuse facts, so that no predicate has kinds that contradict each other
+        if R.random()<0.5: return '(#$isa r0 %s)'%R.choice(['#$SymmetricBinaryPredicate','#$TransitiveBinaryPredicate'])   # not reflexive: both systems give its pairs only where the join order binds an argument first
+        return '(#$isa r1 %s)'%R.choice(['#$AsymmetricBinaryPredicate','#$IrreflexiveBinaryPredicate','#$AntiSymmetricBinaryPredicate'])
     if GP and R.random()<0.2:
         k=R.randrange(5)
         if k<2:
