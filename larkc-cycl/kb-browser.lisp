@@ -333,6 +333,7 @@ input,textarea,select{background:#22262a;color:#ddd;border:1px solid #555}}")
         ((string= path "/gafs") (values "200 OK" (with-browser-kb (browser-gafs-page parameters))))
         ((string= path "/rules") (values "200 OK" (with-browser-kb (browser-rules-page parameters))))
         ((string= path "/hier") (values "200 OK" (with-browser-kb (browser-hierarchy-page parameters))))
+        ((string= path "/all") (values "200 OK" (with-browser-kb (browser-closure-page parameters))))
         ((string= path "/mt") (values "200 OK" (with-browser-kb (browser-mt-page parameters))))
         ((string= path "/assertion")
          (values "200 OK" (with-browser-kb (browser-assertion-page parameters))))
@@ -493,6 +494,21 @@ that paging through it scans the KB once.")
               (+ start *browser-page-size*) *browser-page-size*))
     (browser-page "Microtheory" (get-output-stream-string body))))
 
+(defun browser-seen-mts (parameters)
+  "A table of the microtheories that the one named by the mt parameter sees, itself among them; NIL without the parameter."
+  (let ((name (browser-parameter "mt" parameters)))
+    (when (and name (plusp (length name)))
+      (let ((mt (if (or (search "#$" name) (find #\( name))
+                    (ignore-errors (browser-read-mt name))
+                    (find-constant name)))
+            (table (make-hash-table :test #'equal)))
+        (unless (and (fort-p mt) (ignore-errors (isa? mt #$Microtheory)))
+          (error 'browser-not-found :text (format nil "No such microtheory: ~a" name)))
+        (setf (gethash mt table) t)
+        (dolist (genl (ignore-errors (all-genl-mts mt)))
+          (setf (gethash genl table) t))
+        table))))
+
 (defun browser-term-page (parameters)
   (let* ((term (browser-requested-term parameters))
          (term-parameters (browser-term-parameters term))
@@ -517,23 +533,37 @@ that paging through it scans the KB once.")
     (when (and (fort-p term) (ignore-errors (isa? term #$Microtheory)))
       (format body "<p><a href=\"/mt?~a\">The assertions in this microtheory</a></p>"
               term-parameters))
+    ;; [Clyc] A microtheory to look from (&mt=NAME): only the assertions
+    ;; made in it or in one it sees are listed and counted.
+    (format body "<form action=\"/term\"><input type=hidden name=~a value=\"~a\">~
+                  <label class=mt>Seen from microtheory <input type=text name=mt size=28 value=\"~a\"></label> ~
+                  <input type=submit value=Show></form>"
+            (if (constant-p term) "c" "n")
+            (if (constant-p term) (browser-escape (constant-name term)) (nart-id term))
+            (browser-escape (or (browser-parameter "mt" parameters) "")))
     ;; GAFs by the argument place the term fills and then by predicate
     (dolist (argnum (sort (copy-list (ignore-errors (key-gaf-arg-index term))) #'<))
       (format body "<h2>As argument ~d</h2>" argnum)
       (dolist (pred (sort (copy-list (key-gaf-arg-index term argnum)) #'string<
                           :key #'browser-predicate-order))
-        (let ((count (num-gaf-arg-index term argnum pred)))
+        (let* ((seen-mts (browser-seen-mts parameters))
+               (assertions (and seen-mts
+                                (remove-if-not (lambda (assertion)
+                                                 (gethash (assertion-mt assertion) seen-mts))
+                                               (gather-gaf-arg-index term argnum pred))))
+               (count (if seen-mts (length assertions) (num-gaf-arg-index term argnum pred))))
+         (when (plusp count)
           (format body "<h3 class=cycl>~a <span class=n>~:d</span></h3><ul>"
                   (browser-term-html pred) count)
-          (loop for assertion in (gather-gaf-arg-index term argnum pred)
-                repeat *browser-inline-count*
+          (loop for assertion in (if seen-mts assertions (gather-gaf-arg-index term argnum pred))
+                repeat (if seen-mts *browser-page-size* *browser-inline-count*)
                 do (write-string (browser-gaf-html assertion term argnum) body))
-          (when (> count *browser-inline-count*)
+          (when (and (null seen-mts) (> count *browser-inline-count*))
             (format body "<li><a href=\"/gafs?~a&amp;arg=~d&amp;pred=~a\">all ~:d</a></li>"
                     term-parameters argnum
                     (browser-url-encode (if (constant-p pred) (constant-name pred) ""))
                     count))
-          (write-string "</ul>" body))))
+          (write-string "</ul>" body)))))
     ;; what else is indexed
     (when (and (fort-p term) (ignore-errors (predicate? term)))
       (format body "<h2>As predicate</h2><p><a href=\"/gafs?~a&amp;arg=0\">~:d assertion~:p</a> with this predicate.</p>"
@@ -624,8 +654,9 @@ that paging through it scans the KB once.")
               (let ((seen (make-hash-table :test #'eq)))
                 (setf (gethash term seen) t)
                 (browser-write-hierarchy-up term kind 1 seen body)
-                (format body "<p class=mt>~:d in all.</p>"
-                        (max 0 (1- (hash-table-count seen)))))
+                (format body "<p class=mt>~:d in all. <a href=\"/all?~a&amp;what=genls\">As a plain list</a></p>"
+                        (max 0 (1- (hash-table-count seen)))
+                        (browser-term-parameters term)))
               (write-string "<p>Nothing.</p>" body))
           (format body "<h2>Directly below it <span class=n>~:d</span></h2>" (length downs))
           (if downs
@@ -648,13 +679,16 @@ that paging through it scans the KB once.")
                 (when (> (length downs) *browser-hierarchy-list-count*)
                   (format body "<li class=n>and ~:d more</li>"
                           (- (length downs) *browser-hierarchy-list-count*)))
-                (write-string "</ul>" body))
+                (write-string "</ul>" body)
+                (format body "<p><a href=\"/all?~a&amp;what=specs\">Everything below it</a></p>"
+                        (browser-term-parameters term)))
               (write-string "<p>Nothing.</p>" body))
           (when (eq kind :collection)
             (let* ((types (browser-hierarchy-sort (remove-if-not #'fort-p (ignore-errors (min-isa term)))))
                    (instances (ignore-errors (pred-values term #$isa 2 1)))
                    (shown (browser-hierarchy-sort (remove-if-not #'fort-p instances))))
-              (format body "<h2>It is an instance of</h2><p class=cycl>~a</p>" (browser-terms-html types))
+              (format body "<h2>It is an instance of</h2><p class=cycl>~a</p><p><a href=\"/all?~a&amp;what=isa\">every collection it is an instance of</a>, <a href=\"/all?~a&amp;what=instances\">all its instances, those of its specs too</a></p>"
+                      (browser-terms-html types) (browser-term-parameters term) (browser-term-parameters term))
               (format body "<h2>Its asserted instances <span class=n>~:d</span></h2>" (length instances))
               (if shown
                   (progn
@@ -666,6 +700,49 @@ that paging through it scans the KB once.")
                   (write-string "<p>None.</p>" body))))))
     (browser-page (format nil "Hierarchy of ~a" (if (constant-p term) (constant-name term) "a function term"))
                   (get-output-stream-string body))))
+
+;;; Everything above or below a term, worked out and not only what is
+;;; asserted: /all?c=Dog&what=genls (or specs, instances, isa).
+
+(defun browser-closure (term kind what)
+  (remove term
+          (ignore-errors
+           (cond ((string= what "isa") (all-isa term))
+                 ((string= what "instances") (all-instances term))
+                 ((string= what "genls")
+                  (ecase kind
+                    (:collection (all-genls term))
+                    (:predicate (all-genl-predicates term))
+                    (:mt (all-genl-mts term))))
+                 ((string= what "specs")
+                  (ecase kind
+                    (:collection (all-specs term))
+                    (:predicate (all-spec-predicates term))
+                    (:mt (all-spec-mts term))))))))
+
+(defun browser-closure-page (parameters)
+  (let* ((term (browser-requested-term parameters))
+         (kind (or (browser-hierarchy-kind term) :collection))
+         (what (or (browser-parameter "what" parameters) "genls"))
+         (start (parse-integer (or (browser-parameter "start" parameters) "0")))
+         (terms (browser-hierarchy-sort (browser-closure term kind what)))
+         (count (length terms))
+         (body (make-string-output-stream)))
+    (format body "<h1>~:d ~a <span class=cycl>~a</span></h1><p><a href=\"/hier?~a\">Its place in the hierarchy</a></p>"
+            count
+            (cond ((string= what "isa") "collections it is an instance of:")
+                  ((string= what "instances") "instances of")
+                  ((string= what "specs") "below")
+                  (t "above"))
+            (browser-term-html term) (browser-term-parameters term))
+    (format body "<p class=cycl>~a</p>"
+            (browser-terms-html (subseq terms (min start count)
+                                        (min count (+ start *browser-page-size*)))))
+    (when (> count (+ start *browser-page-size*))
+      (format body "<p><a href=\"/all?~a&amp;what=~a&amp;start=~d\">next ~d</a></p>"
+              (browser-term-parameters term) (browser-url-encode what)
+              (+ start *browser-page-size*) *browser-page-size*))
+    (browser-page "All" (get-output-stream-string body))))
 
 (defun browser-gafs-page (parameters)
   (let* ((term (browser-requested-term parameters))

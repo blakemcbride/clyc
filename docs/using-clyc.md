@@ -690,6 +690,12 @@ BASE+2. It is new code, not a port of Cyc's browser, which LarKC did not ship.
   written out once, and what is directly below it. A collection is placed by
   `#$genls` (with what it is an instance of and its asserted instances), a
   predicate by `#$genlPreds`, a microtheory by `#$genlMt`.
+- **Everything above or below a term** (`/all?c=Dog&what=genls`, or `specs`,
+  `instances`, `isa`; linked from the hierarchy page): the whole list, worked
+  out and not only what is asserted, two hundred to a page.
+- **A microtheory to look from**: the box "Seen from microtheory" on a term's
+  page (`/term?c=PlanetMars&mt=UniverseDataMt`) lists and counts only the
+  assertions made in that microtheory or in one it sees.
 - **A microtheory's page** (`/mt?c=UniverseDataMt`, linked from the term's
   page) lists the assertions made in it, a hundred to a page, with the
   microtheories it sees and is seen from. For `#$BaseKB` and
