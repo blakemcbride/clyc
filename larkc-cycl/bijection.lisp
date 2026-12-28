@@ -37,7 +37,7 @@ and permission notice:
 
 (in-package :clyc)
 
-;;;; NOTE: This is a PARTIAL port. The bijection file is listed in readme.md
+;;;; NOTE: This is a PARTIAL port. The bijection file is listed in README.md
 ;;;; under "File Exists But the Implementation is missing-larkc" — almost all
 ;;;; function bodies are missing-larkc. Only the defstruct, constants,
 ;;;; variables, two reconstructable macros, and comment stubs for every

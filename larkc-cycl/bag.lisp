@@ -38,7 +38,7 @@ and permission notice:
 (in-package :clyc)
 
 ;; This is a PARTIAL PORT — bag.java is listed under
-;; "File Exists But the Implementation is missing-larkc" in readme.md.
+;; "File Exists But the Implementation is missing-larkc" in README.md.
 ;; Function bodies (except cfasl-output-object-bag-method) are stripped. CL has
 ;; no native multi-set, so the defstruct, stubs, and setup scaffolding are
 ;; preserved here. A native reimplementation is deliberately NOT written — this

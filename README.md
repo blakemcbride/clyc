@@ -1,21 +1,42 @@
-# Clyc: A port of Cyc to Common Lisp
+# Clyc: a complete Cyc system in Common Lisp
 
-## Short Summary
-A port of the Cyc inference engine to Common Lisp, at least the subset that was Apache 2.0 licensed in 2009. Fully ported, not in a complete working state yet.
+This repository is an active fork of [white-flame/clyc](https://github.com/white-flame/clyc), the Common Lisp port of the open-source part of the Cyc inference engine. The original project converted every file of the engine to Lisp and stopped at code that loaded but did not yet run. This fork takes it the rest of the way.
 
-Good AI-based documentation of the entire system's workings in [docs/ai-docs/README.md](docs/ai-docs/README.md).
+## Goal of this fork
 
-To run it against the OpenCyc 4.0 knowledge base (queries, assertions, what works and what does not), see [docs/using-clyc.md](docs/using-clyc.md).
+A complete, working Cyc system in Common Lisp: one that loads the whole OpenCyc knowledge base, answers the questions the OpenCyc server answers, takes changes to the knowledge base as that server does, and can be read, understood and changed by one person.
 
-## Project Intent
+The measure is the OpenCyc 4.0 server itself. Its engine is closed (compiled Java whose licence forbids decompiling), so nothing is taken from it. Its behaviour is learned only by asking the running server, and Clyc is corrected until the two agree. Where the two differ and Clyc's answer is true and fuller, the difference is recorded and kept.
 
-The primary purpose of Clyc is to explore the internals of Cyc, a uniquely mature and scalable commercial inference engine, from its only known open source release. Cycorp donated source code portions of a [circa 2009 Java version of Cyc](https://sourceforge.net/p/larkc/code/HEAD/tree/trunk/platform/src/main/java/com/cyc/cycjava/cycl/) to the Large Knowledge Collider project ("LarKC", [larkc.eu](https://web.archive.org/web/20141217165050/http://larkc.org/) archived), released under the permissive Apache License 2.0.  Random documentation publicly found on cyc.com (live or through archive.org) is also consulted.
+## Where it stands
 
-This native Common Lisp version will be refactored, documented, and modernized yielding a much smaller and easier to modify system. It should also run inferences faster than the layered and semi-interpreted Java version, which emulates a Lisp-like environment (SubL).
+Clyc now runs the whole OpenCyc 4.0 knowledge base.
 
-100% compatibility with Cyc is not sought, and this will not be a drop-in replacement for any of Cycorp's offerings, but rather a reimplementation of open source raw inference tools. The Cyc "common sense" knowledge base is also not open source, nor available to or through this project, beyond the minimal ["cyc-tiny"](https://sourceforge.net/p/larkc/code/HEAD/tree/trunk/platform/src/main/resources/cyc-tiny/) subset included in LarKC. However, OpenCyc's larger KB subset is also Apache licensed and will be integrated into Clyc at some point.
+- **Loading.** `load-kb` reads the full KB in about a second: 188,111 constants, 48,238 function terms (NARTs) and 1,889,842 assertions, the same counts as the server.
+- **Queries.** `new-cyc-query` handles conjunctions, negation, disjunctions, backward rules with a depth limit, arithmetic and other evaluated predicates, function terms, unnamed things from rule macro predicates, and microtheories, including time.
+- **Changing the KB.** Creating and killing terms, assert and unassert with argument-type checking, forward inference, truth maintenance, skolem terms, exceptions, `#$rewriteOf` and `#$equals`.
+- **Servers.** Both OpenCyc API servers (text and binary CFASL): the OpenCyc 4.0 Java client library works against Clyc unchanged. They listen on the loopback address only.
+- **KB browser** over HTTP, a journal of changes that is replayed at start, saved worlds, and a text export of the running KB.
+- **The planner.** Large parts of the inference harness that Cycorp removed before the release (marked `missing-larkc` in the source) have been rebuilt from the server's observable behaviour, down to the problem stores, tactics, costs and preference levels of single queries.
 
-"Clyc" is pronounced `klaɪk`, as if "clock" rhymed with "like".
+About 520 comparison tests and a dozen sweeps check Clyc against the server: fixed question sets over the real KB, scenarios on newly made terms, and generated networks of rules and facts in which every answer is compared after every change. Most give the same result line for line. The differences that remain are listed with their causes in [notes/tests.md](notes/tests.md) and [notes/status.md](notes/status.md).
+
+It is not finished. Known gaps include natural-language generation and parsing beyond simple templates, the SKSI external-source layer, many of the KB's cache-upkeep hooks, about 1,300 of the server's utility functions, and a number of join-order cases in which the server finds answers by a route Clyc does not take. A few things are left out on purpose because they would let a query or an asserted sentence run arbitrary code (`cyc-evaluate-subl`, `#$performSubL` and similar).
+
+## Activity
+
+This is a very active repository. The fork began on 21 December 2026 and had 485 commits in its first eight days, on top of the 27 of the original project. Work goes on daily: a fault is found by comparing with the server, followed down to its cause, fixed, and the test that showed it is added to the regression set. Expect frequent changes to the engine, the tests and the notes.
+
+## Where to start
+
+- [docs/using-clyc.md](docs/using-clyc.md): the user guide. Starting Clyc, loading the KB, queries, changing the KB, the servers and the browser, and the test scores.
+- [notes/status.md](notes/status.md): what works, what does not, and which code is new and not ported.
+- [notes/](notes/): the working notes, by topic (the planner, removal modules, KB editing, how the server is probed, the recurring kinds of port bug).
+- [docs/api-reference.md](docs/api-reference.md) and [docs/hl-module-status.md](docs/hl-module-status.md): every API name and every inference module, generated from the running system.
+- [docs/ai-docs/README.md](docs/ai-docs/README.md): documentation of each subsystem of the engine.
+- `tools/clyc.sh` starts Clyc with the KB loaded; `tools/tests/` holds the comparison tests.
+
+The OpenCyc 4.0 knowledge base is not part of this repository. Clyc loads it from the CFASL files of the OpenCyc 4.0 release (Apache 2.0).
 
 ## License
 
@@ -25,7 +46,23 @@ The AGPL is the most forced-open major license of which we're aware. If there wa
 
 [*]: Creative Commons is [not recommended](https://creativecommons.org/faq/#can-i-apply-a-creative-commons-license-to-software) for software, and does not mandate making source code available.
 
-## Current Status
+This fork continues under the same licence.
+
+## The original project
+
+The sections from here to "Requirements" are the original author's, kept as written. They describe the project before this fork; its status and plan are history now.
+
+### Project intent
+
+The primary purpose of Clyc is to explore the internals of Cyc, a uniquely mature and scalable commercial inference engine, from its only known open source release. Cycorp donated source code portions of a [circa 2009 Java version of Cyc](https://sourceforge.net/p/larkc/code/HEAD/tree/trunk/platform/src/main/java/com/cyc/cycjava/cycl/) to the Large Knowledge Collider project ("LarKC", [larkc.eu](https://web.archive.org/web/20141217165050/http://larkc.org/) archived), released under the permissive Apache License 2.0.  Random documentation publicly found on cyc.com (live or through archive.org) is also consulted.
+
+This native Common Lisp version will be refactored, documented, and modernized yielding a much smaller and easier to modify system. It should also run inferences faster than the layered and semi-interpreted Java version, which emulates a Lisp-like environment (SubL).
+
+100% compatibility with Cyc is not sought, and this will not be a drop-in replacement for any of Cycorp's offerings, but rather a reimplementation of open source raw inference tools. The Cyc "common sense" knowledge base is also not open source, nor available to or through this project, beyond the minimal ["cyc-tiny"](https://sourceforge.net/p/larkc/code/HEAD/tree/trunk/platform/src/main/resources/cyc-tiny/) subset included in LarKC. However, OpenCyc's larger KB subset is also Apache licensed and will be integrated into Clyc at some point.
+
+"Clyc" is pronounced `klaɪk`, as if "clock" rhymed with "like".
+
+### Status before the fork
 
 All of the files have been converted to Lisp. The project loads without errors and with many warnings, but has not been tested much.
 
@@ -38,7 +75,7 @@ The original LarKC distribution has most of its Cyc source code in a flat direct
 The `cyc-testing` directory contains test harness & registration, but no actual test function bodies.
 
 
-## Rough Plan
+### Plan before the fork
 
 **Change of plans:** Now that the code is fully ported back to Lisp, and has good system documentation to work from, I would rather seek to reimplement Clyc than getting the low level details of the current port debugged and working. This would eliminate weird Java/SubL concessions, get rid of obvious technical debt, eliminate programming styles catered to hardware limitations, and take better advantage of modern tools. I haven't decided either way on this yet. Community feedback is welcome.
 

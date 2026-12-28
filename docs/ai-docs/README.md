@@ -15,7 +15,7 @@ A "system" doc here describes:
 
 A doc here is **not**:
 - A line-by-line description of the Lisp port. The port is the source of truth for the *current* implementation; this doc is the spec for a *future* one.
-- A reproduction of `readme.md`'s glossary. Read that first; these docs assume it.
+- A reproduction of `README.md`'s glossary. Read that first; these docs assume it.
 - An ultra-deep technical spec for the low-level utility containers (`set`, `dictionary`, `queue`, `binary-tree`, etc.) — those are flagged for native-CL replacement and only need their API surface and consumer story captured.
 
 ## Cross-cutting

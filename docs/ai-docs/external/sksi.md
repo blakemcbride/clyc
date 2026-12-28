@@ -2,7 +2,7 @@
 
 **SKSI is the Cyc-to-external-database bridge.** In a full Cyc image it is the layer that makes a row in an external SQL table queryable as if it were an assertion in the KB: declare a mapping from a Cyc predicate to a table+columns, and `(isa ?x #$Person)` transparently runs as a SELECT against the source.
 
-In this port SKSI is **almost entirely missing**. The project [readme.md](../../readme.md) calls it out explicitly: *"SKSI - Not included, a very minimal set of hooks remains."* What survives is a single file — [`larkc-cycl/sksi/sksi-macros.lisp`](../../larkc-cycl/sksi/sksi-macros.lisp) — containing the macro layer that the rest of the (stripped) SKSI module would have bound around its real work.
+In this port SKSI is **almost entirely missing**. The project [README.md](../../README.md) calls it out explicitly: *"SKSI - Not included, a very minimal set of hooks remains."* What survives is a single file — [`larkc-cycl/sksi/sksi-macros.lisp`](../../larkc-cycl/sksi/sksi-macros.lisp) — containing the macro layer that the rest of the (stripped) SKSI module would have bound around its real work.
 
 The Java original of the full SKSI module lives under `larkc-java/.../com/cyc/cycjava/cycl/sksi/`, but everything beneath it has been LarKC-stripped. The macros in `sksi-macros.lisp` are a hint at the shape of the surrounding system, not a working module on their own.
 
