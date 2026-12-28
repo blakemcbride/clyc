@@ -968,7 +968,10 @@ with *WITHIN-FORWARD-INFERENCE?* off)."
 ;;; tested with the collection's defn function; a function term has the result
 ;;; types of its function.
 
-(define-tuple-removal-module :removal-isa-non-fort #$isa (:fully-bound :anything)
+;; [Clyc] 2026-12-28: the pattern leaves a FORT out. It applied to
+;; (#$isa #$KevinKilner ?X) too, answered nothing there and cost 2 (the
+;; server has no such tactic, tacs-sweep.sh tqt).
+(define-tuple-removal-module :removal-isa-non-fort #$isa ('(:and :fully-bound (:not :fort)) :anything)
   "(#$isa <number, string or unreified function term> <collection>)"
   "(#$isa 5 #$PositiveInteger)"
   (asent)

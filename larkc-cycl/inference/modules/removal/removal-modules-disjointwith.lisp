@@ -84,6 +84,8 @@ and permission notice:
 ;; answers at least. The figures must stay under the productivity limit.
 (defparameter *default-disjointwith-unify-cost* 9000)
 
+(defparameter *clyc-disjointwith-server-cost?* t)
+
 (defun removal-disjointwith-unify-cost (asent &optional sense)
   (declare (ignore sense))
   (let* ((arg1 (atomic-sentence-arg1 asent))
@@ -92,10 +94,21 @@ and permission notice:
         (let ((genl-count (let ((*mt* #$EverythingPSC)
                                 (*relevant-mt-function* #'relevant-mt-is-everything))
                             (length (adjoin col (all-genls col))))))
-          (cond ((< genl-count 6) 20)
-                ((< genl-count 30) 100)
-                ((< genl-count 100) 3300)
-                (t *default-disjointwith-unify-cost*)))
+          ;; [Clyc] 2026-12-28: the server's costs, read from its tactics for
+          ;; fifteen collections (tacs-sweep.sh tqt). Its REMOVAL-MAX-DISJOINTWITH
+          ;; costs the number of the collection's genls, itself among them
+          ;; (43 for #$BeingStill, 83 for a cell division type), and where the
+          ;; collection has sibling-disjoint collections a second tactic,
+          ;; REMOVAL-MAX-SIBLING-DISJOINT, costs a hundred times that. This
+          ;; module does the work of both. Before, steps of 20, 100 and 3,300.
+          (if *clyc-disjointwith-server-cost?*
+              (if (ignore-errors (sibling-disjoint-collections col))
+                  (* 101 genl-count)
+                  genl-count)
+              (cond ((< genl-count 6) 20)
+                    ((< genl-count 30) 100)
+                    ((< genl-count 100) 3300)
+                    (t *default-disjointwith-unify-cost*))))
         *default-disjointwith-unify-cost*)))
 
 ;; (#$not (#$disjointWith A B)): the server says so when one is a genl of
