@@ -86,7 +86,14 @@ while len(rules)<NR:
     if x not in rules: rules.append(x)
 GP=os.environ.get('TMS_GP')=='y'   # #$genlPreds, #$genlInverse and #$negationPreds links between the predicates among the changes
 PP=os.environ.get('TMS_PP')=='y'   # kinds of the binary predicates (symmetric, transitive, asymmetric, irreflexive, reflexive, antisymmetric) among the changes
+AT=os.environ.get('TMS_AT')=='y'   # with x or xb: argument types of the predicates and #$disjointWith between the collections among the changes
 def fact():
+    if AT and X and R.random()<0.2:
+        k=R.randrange(4)
+        if k==0: return '(#$arg1Isa %s %s)'%(R.choice(un),R.choice(cols))
+        if k==1: return '(#$arg%dIsa %s %s)'%(R.choice([1,2]),R.choice(bi),R.choice(cols))
+        if k==2: return '(#$disjointWith %s %s)'%tuple(R.sample(cols,2))
+        return '(#$arg1Genl %s %s)'%(R.choice(un),R.choice(cols))
     if PP and R.random()<0.2:
         # r0 gets the kinds that add answers, r1 the kinds that refuse facts, so that no predicate has kinds that contradict each other
         if R.random()<0.5: return '(#$isa r0 %s)'%R.choice(['#$SymmetricBinaryPredicate','#$TransitiveBinaryPredicate'])   # not reflexive: both systems give its pairs only where the join order binds an argument first

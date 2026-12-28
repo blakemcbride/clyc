@@ -1112,6 +1112,23 @@ lookup of the same productivity."
                             (setf committed-tactic-module-spec candidate-tactic-module-spec)
                             (setf committed-tactic-literal-count candidate-tactic-literal-count))
                           (when (and (not magic-wand?)
+                                     ;; [Clyc] 2026-12-27: no order that starts
+                                     ;; with a grossly dispreferred literal (an
+                                     ;; open (#$isa ?X COL)) is tried as well.
+                                     ;; The server does not run it: with
+                                     ;; (and (isa ?X c1) (p3 ?X)) it looks up p3
+                                     ;; and checks #$isa for what it finds, at
+                                     ;; depth 0 and with rules, while two plain
+                                     ;; predicates are both listed (its store,
+                                     ;; probe pe1, notes/planner.md). Clyc
+                                     ;; listed the instances too when rules
+                                     ;; were allowed, and the extra bindings met
+                                     ;; proofs that rules had given the other
+                                     ;; literal elsewhere: answers one and two
+                                     ;; rule steps past the depth limit (steps
+                                     ;; test tma7).
+                                     (not (member candidate-tactic-preference
+                                                  '(:grossly-dispreferred :disallowed)))
                                      (balanced-strategy-logical-tactic-removal-backtracking-cheap? candidate-tactic strategy))
                             (push candidate-tactic cheap-backtracking-tactics)))))))))))
       (when committed-tactic

@@ -421,3 +421,7 @@ What agreed without a change: contradictions between an asserted fact and a forw
 
 With `(#$negationPreds p2 p3)` and `(p3 d)` known by lookup (asserted or concluded forward), the server refuses `(p2 d)`: `:formula-not-well-formed`, "(#$negationPreds p2 p3) in mt M. In conflict is: (#$ist M (p3 d))". A forward conclusion that would break the link is not made either (its trigger fact is accepted). A fact that only a backward rule gives does not count. Asserting the link itself when both facts are there is accepted. Clyc has this check (`gaf-ok-wrt-negation-preds?`, `arg-type.lisp`), but the ported code passes argument 1 and argument 2 whatever the arity, so for a unary predicate it looked for `(p3 d NIL)` and never fired. The arguments the fact has are now passed (`*clyc-negation-pred-args*`). Found by `tmg2` (5 of 34 before, 34 after); eight probes on both systems the same.
 
+## A second assert of a fact that a later link rules out, 2026-12-27
+
+`(p0 b)` and `(p3 b)` asserted, then `(#$negationPreds p0 p3)` (accepted by both systems), then `(p0 b)` again: the server answers T, and so for `(r0 a b)` beside `(r0 b a)` after r0 is made asymmetric. After `(p0 b)` is unasserted the same assert is refused. Clyc refused the second assert once its `#$negationPreds` check worked for unary predicates. `predicate-constraints-ok?` now passes a fact that is already asserted true in the mt (`clyc-gaf-already-asserted?`). Probe of four steps and `tmg7` the same as the server.
+

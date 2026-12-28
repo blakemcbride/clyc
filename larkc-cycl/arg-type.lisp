@@ -833,7 +833,22 @@ an instance of every applicable arg-type."
       (equal (literal-arg1 literal) (literal-arg2 literal))
       (not (gaf-converse-asserted? literal mt))))
 
+;; [Clyc] NEW 2026-12-27. A fact that is already asserted is not checked
+;; again against the links between predicates: the server takes a second
+;; assert of (p0 b) though (#$negationPreds p0 p3) came after it and (p3 b) is
+;; there, and of (r0 a b) beside (r0 b a) after r0 was made asymmetric; once
+;; the fact is unasserted the same assert is refused (probe pn2, steps test
+;; tmg7).
+(defun clyc-gaf-already-asserted? (literal mt)
+  (let ((assertion (ignore-errors (find-accessible-gaf literal nil mt))))
+    (and assertion
+         (kb-assertion? assertion)
+         (assertion-has-truth assertion :true)
+         (ignore-errors (asserted-assertion? assertion)))))
+
 (defun predicate-constraints-ok? (literal &optional mt)
+  (when (clyc-gaf-already-asserted? literal mt)
+    (return-from predicate-constraints-ok? t))
   (let ((ok? t)
         (predicate (literal-predicate literal))
         (done? nil))
