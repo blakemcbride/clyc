@@ -1165,8 +1165,19 @@ with *WITHIN-FORWARD-INFERENCE?* off)."
         (dolist (assertion (relation-type-gafs pred #$relationInstanceAll))
           (destructuring-bind (value col) (cddr (gaf-formula assertion))
             (when (term-unify arg1 value t t)
-              (incf cost (instances-of col)))))))
-    (max cost *clyc-core-module-cost*)))
+              (incf cost (instances-of col))))))
+      ;; [Clyc] 2026-12-28: with the instance given, one for each fact to
+      ;; try: (#$arg2Isa <predicate> ?X) costs 3 on the server, and
+      ;; #$arg2Isa has three #$relationAllInstance facts (tacs-sweep.sh tqt).
+      (let ((checks (+ (if (and (fully-bound-p arg1) (not (fully-bound-p arg2)))
+                           (length (relation-type-gafs pred #$relationAllInstance))
+                           0)
+                       (if (and (fully-bound-p arg2) (not (fully-bound-p arg1)))
+                           (length (relation-type-gafs pred #$relationInstanceAll))
+                           0))))
+        (if (and (zerop cost) (plusp checks))
+            checks
+            (max cost *clyc-core-module-cost*))))))
 
 (toplevel
   (inference-removal-module :removal-relation-type
