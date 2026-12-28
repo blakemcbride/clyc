@@ -1078,6 +1078,7 @@ nothing. A rename is written to the journal as `(:rename "Old" "New")`.
 | `rkq2` | the same for 67 more kinds of rule | 71 of 72 |
 | `rkqf` | the 28 kinds asserted forward: the number of assertions each adds, the same twelve questions at depth 0, the number left after the unassert | 33 of 33 |
 | `rkqf2` | the same for the 67 kinds | 71 of 72 |
+| `idxcnt` | the index counts of fifteen new terms (`num-index`, thirteen `num-...-index` functions, `all-term-assertions`, `num-gaf-arg-index`) after facts, 38 rules, unasserts and kills | 80 of 80 |
 | `inbase`, `inbase2` (forms) | the questions of `modules`, `metapreds` and `modex` (486), and of `wide`, `negs`, `ternary` and `tvaopen` (651), asked in `#$BaseKB`; answer counts | 482 of 486, 644 of 651 |
 | `inbio`, `inbase3` (forms) | the `inbase` questions asked in `#$BiologyMt` (486), and the `rules1` questions asked in `#$BaseKB` with one rule step (181); answer counts | 482 of 486, 181 of 181 |
 | `negeval`, `notgenls`, `notgenlpreds`, `notexists` | negated evaluatable predicates; `(#$not (#$genls A B))` and `(#$not (#$genlPreds A B))` for 60 stored links each; negated existentials | 45 of 45, 60 of 60, 59 of 60, 22 of 24 |
