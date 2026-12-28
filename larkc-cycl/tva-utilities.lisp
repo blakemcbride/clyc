@@ -98,7 +98,12 @@ and permission notice:
   "[Cyc] @return booleanp. Returns whether the arg 2 of ASSERTION is a GAF."
   (transitive-binary-predicate-p (gaf-arg2 assertion)))
 
-;; (defun cva-assertion-p (assertion) ...) -- active declareFunction, no body
+;; [Clyc] RECONSTRUCTED 2026-12-28 as the twin of TVA-ASSERTION-P; it was
+;; declared without a body, and SOME-CONSERVATIVE-VIA-ARG-ASSERTION? names it
+;; (swallowed.sh rmacscen: REMOVAL-TVA-UNIFY-REQUIRED was skipped three times).
+(defun cva-assertion-p (assertion)
+  (and (gaf-assertion? assertion)
+       (fort-p (gaf-arg2 assertion))))
 
 (defun some-transitive-via-arg-assertion? (predicate)
   "[Cyc] @return booleanp. Returns whether PREDICATE should has any pertinent TVA[I] assertions"
