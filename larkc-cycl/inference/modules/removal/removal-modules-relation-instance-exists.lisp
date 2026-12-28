@@ -246,6 +246,8 @@ and permission notice:
 ;; (defun removal-relation-exists-instance-via-exemplar-query (asent &optional sense) ...) -- active declareFunction, no body
 ;; (defun make-relation-exists-instance-via-exemplar-support (asent) ...) -- active declareFunction, no body
 
+(defparameter *clyc-relation-instance-exists-expansion?* t)
+
 (defun removal-relation-instance-exists-expansion-applicability (contextualized-dnf-clause)
   (let ((subclause-specs nil))
     (when (current-query-allows-new-terms?)
@@ -275,13 +277,14 @@ and permission notice:
                                             (pred1-arg2 (atomic-sentence-arg2 asent1)))
                                         (when (and (not-fully-bound-p pred1-arg2)
                                                    (equal pred1-arg2 isa-arg1)
-                                                   ;; Likely checks whether a relation-instance-exists assertion
-                                                   ;; is available for the predicate and collection
-                                                   ;; [Clyc] was (missing-larkc 32730).
-                                                   ;; The expansion this test
-                                                   ;; guards was stripped too, so
-                                                   ;; the answer is no.
-                                                   nil)
+                                                   ;; [Clyc] was (missing-larkc 32730), taken
+                                                   ;; for a test of the facts at hand. The
+                                                   ;; server makes this tactic for every such
+                                                   ;; pair of literals, also where the KB has
+                                                   ;; no #$relationInstanceExists fact at all
+                                                   ;; (77 of the 181 conjunctions of
+                                                   ;; tacs-sweep.sh tqj), so: yes.
+                                                   *clyc-relation-instance-exists-expansion?*)
                                           (if (< index0 index1)
                                               (push (list nil (list index0 index1)) subclause-specs)
                                               (push (list nil (list index1 index0)) subclause-specs))))))))))
@@ -289,8 +292,20 @@ and permission notice:
           (incf index0))))
     (fast-delete-duplicates subclause-specs #'equal)))
 
-;; (defun removal-relation-instance-exists-expansion-cost (contextualized-dnf-clause) ...) -- active declareFunction, no body
-;; (defun removal-relation-instance-exists-expansion-expand (contextualized-dnf-clause) ...) -- active declareFunction, no body
+;; [Clyc] RECONSTRUCTED 2026-12-28, in part. On the server this tactic costs
+;; 0, is grossly incomplete and is the first thing run on the conjunction.
+;; Here it is in the plan at that cost and finds nothing: the code that turns
+;; the result of a conjunction module into links was stripped
+;; (HANDLE-ONE-CONJUNCTIVE-REMOVAL-TACTIC-EXPAND-RESULT), and the unnamed
+;; things it would give are found through the literal's own modules when the
+;; join runs (RELATION-INSTANCE-UNIFY-EXPAND).
+(defun removal-relation-instance-exists-expansion-cost (contextualized-dnf-clause)
+  (declare (ignore contextualized-dnf-clause))
+  0)
+
+(defun removal-relation-instance-exists-expansion-expand (contextualized-dnf-clause)
+  (declare (ignore contextualized-dnf-clause))
+  nil)
 ;; (defun destructure-relation-instance-exists-expansion (contextualized-dnf-clause) ...) -- active declareFunction, no body
 ;; (defun relation-instance-exists-unifiable? (predicate term coll mt) ...) -- active declareFunction, no body
 ;; (defun relation-instance-exists-unify (predicate term coll mt) ...) -- active declareFunction, no body

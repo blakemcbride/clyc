@@ -247,6 +247,15 @@ REMOVAL-LINK's unique supporting problem."
                 (push hl-module applicable-modules)))))))
     applicable-modules))
 
+;; [Clyc] Trial switch, off. With it on, a three-literal conjunction gets a
+;; join order whose focal problem is the pair (isa ?X C) (P a ?X), which is
+;; what the server's stores show (its REMOVAL-RELATION-INSTANCE-EXISTS-EXPANSION
+;; is on such pairs, tacs-sweep.sh tqj). But the tactic that makes the pair
+;; worth singling out cannot be made here (the conjunction-module code was
+;; stripped), and the join order alone loses answers: tnc4 12 of 34 (27),
+;; triples 105 of 130 (118), macscen 23 of 24 (2026-12-28).
+(defparameter *clyc-motivated-subclauses?* nil)
+
 (defun motivated-multi-literal-subclause-specs (contextualized-dnf-clause)
   (let ((subclause-specs nil))
     (unless (inference-some-backchain-required-asent-in-clause? contextualized-dnf-clause)
@@ -261,7 +270,14 @@ REMOVAL-LINK's unique supporting problem."
                 ;; above handles. Since no tactic can be made for these
                 ;; modules (see DETERMINE-NEW-CONJUNCTIVE-REMOVAL-TACTICS),
                 ;; no part of the clause is singled out for one either.
-                (unless t
+                ;; [Clyc] 2026-12-28: tried again with
+                ;; *CLYC-MOTIVATED-SUBCLAUSES?*: a pair of literals that a
+                ;; conjunction module takes becomes the focal problem of a
+                ;; join order of its own, as the original did.
+                (unless (or (not *clyc-motivated-subclauses?*)
+                            (= (subclause-spec-literal-count subclause-spec)
+                               (+ (length (neg-lits contextualized-dnf-clause))
+                                  (length (pos-lits contextualized-dnf-clause)))))
                   (pushnew subclause-spec subclause-specs :test #'equal))))))))
     (nreverse subclause-specs)))
 
