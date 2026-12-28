@@ -38,6 +38,7 @@ SK=os.environ.get('TMS_CZ')=='s'
 EX=os.environ.get('TMS_EX')=='y'   # rules with #$exceptWhen and #$exceptFor
 T3=os.environ.get('TMS_T3')=='y'   # a ternary predicate t0: facts, rules from and to it (a repeated variable, a constant in the middle, a join of two t0 literals), and it is asked open and with its second place given
 tri=['t0'] if T3 else []
+RV=os.environ.get('TMS_RV')=='y'   # repeated variables: rules from and to (r ?X ?X), a conclusion that repeats a variable, a condition that joins a predicate with itself turned round; (r ?X ?X) and (r ?X a) are asked as well
 ME=os.environ.get('TMS_ME')=='y'   # sentence predicates in rule antecedents: #$unknownSentence, #$knownSentence, #$assertedSentence, #$trueSentence, #$ist, #$elementOf with #$TheSet
 FN=os.environ.get('TMS_FN') in ('y','c')   # a reifiable unary function f: facts about (f a), rules with (f ?X) in the antecedent; with c and b or xb in the conclusion too (slow: both systems take the 20 seconds on many questions)
 FNC=os.environ.get('TMS_FN')=='c'
@@ -101,6 +102,16 @@ def rule():
         if k==5: return '(#$implies (#$and (%s ?X) (%s ?X ?Y)) (t0 ?X ?Y ?X))'%(p(),r())
         if k==6: return '(#$implies (#$and (t0 ?X ?Y ?Z) (t0 ?Z ?Y ?W)) (%s ?X ?W))'%r()
         return '(#$implies (t0 ?X ?Y ?Z) (t0 ?Z ?Y ?X))'
+    if RV and R.random()<0.55:
+        k=R.randrange(8)
+        if k==0: return '(#$implies (%s ?X ?X) (%s ?X))'%(r(),p())
+        if k==1: return '(#$implies (%s ?X) (%s ?X ?X))'%(p(),r())
+        if k==2: return '(#$implies (#$and (%s ?X ?Y) (%s ?Y ?X)) (%s ?X ?Y))'%(r(),r(),r())
+        if k==3: return '(#$implies (#$and (%s ?X) (%s ?Y)) (%s ?X ?Y))'%(p(),p(),r())
+        if k==4: return '(#$implies (#$and (%s ?X ?Y) (%s ?X ?X)) (%s ?Y))'%(r(),r(),p())
+        if k==5: return '(#$implies (%s ?X %s) (%s ?X ?X))'%(r(),R.choice(inds),r())
+        if k==6: return '(#$implies (#$and (%s ?X ?Y) (%s ?Y ?Z)) (%s ?X ?Z))'%(r(),r(),r())
+        return '(#$implies (#$and (%s ?X ?Y) (#$equals ?X ?Y)) (%s ?X))'%(r(),p())
     if ME and R.random()<0.5:
         k=R.randrange(9)
         if k==0: return '(#$implies (#$and (%s ?X) (#$unknownSentence (%s ?X))) (%s ?X))'%(p(),p(),p())
@@ -244,6 +255,7 @@ def snap():
     if QC and PROOFS: return [N(q,D1) for q in cq]+[N(q,D1,XP[PROOFS]) for q in cq]
     if QC: return [N(q,D1) for q in cq]+[N(q,D2) for q in cq]
     qs=['(%s ?X)'%p for p in un]+['(%s ?X ?Y)'%p for p in bi]
+    if RV: qs+=['(r0 ?X ?X)','(r1 ?X ?X)','(r0 ?X %s)'%inds[0],'(r1 %s ?X)'%inds[1]]
     if T3: qs+=['(t0 ?X ?Y ?Z)','(t0 ?X %s ?Y)'%inds[1],'(t0 ?X ?X ?Y)']
     if X: qs+=['(#$isa ?X %s)'%c for c in cols]+['(#$not (%s ?X))'%p for p in un]
     if B and PROOFS: return [N(q,D1) for q in qs]+[N(q,D1,XP[PROOFS]) for q in qs]
