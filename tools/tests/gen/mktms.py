@@ -55,7 +55,11 @@ def A(s,mt=None): return C('cyc-assert',E(s),mt or mt_of(s))
 MIX=os.environ.get('TMS_MIX')=='y'   # with b or xb: about half the rules forward, the rest backward
 def AF(s):
     back=B and not (MIX and sum(map(ord,s))%2==0)
-    return C('cyc-assert',E(s),mt_of(s)) if back else C('cyc-assert',E(s),mt_of(s),"(quote (:direction :forward))")
+    one=lambda x: C('cyc-assert',E(x),mt_of(s)) if back else C('cyc-assert',E(x),mt_of(s),"(quote (:direction :forward))")
+    if s.startswith('(#$except'):
+        # an exception is accepted only when its rule is there: the rule first, in the same mt and direction
+        return one(s[s.index('(#$implies'):-1])+' '+one(s)
+    return one(s)
 def U(s): return C('cyc-unassert',E(s),mt_of(s))
 setup=[A('(#$isa %s #$Microtheory)'%x,UV) for x in mts]+[A('(#$genlMt m #$BaseKB)',UV)]+([A('(#$genlMt ma m)',UV),A('(#$genlMt mb ma)',UV)] if MTS else [])+[A('(#$isa t #$Collection)',UV)]
 setup+=[A('(#$isa %s #$UnaryPredicate)'%p,UV) for p in un]+[A('(#$isa %s #$BinaryPredicate)'%p,UV) for p in bi]
