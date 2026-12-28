@@ -1742,7 +1742,12 @@ sentences a deduction rests on"
     (when (and (stringp a) (stringp b) (string-equal a b))
       (list (list a b)))))
 
-(define-tuple-removal-module :removal-equal-symbols #$equalSymbols (:anything :anything)
+;; [Clyc] 2026-12-28: not with both sides open. The server has no tactic for
+;; (#$equalSymbols ?A ?B) (tacs-sweep.sh tqs); here the module applied and
+;; answered nothing, and with it came a meta-removal tactic calling that
+;; complete (steps tests rkq2, rkqf2, rkqt2, one line each).
+(define-tuple-removal-module :removal-equal-symbols #$equalSymbols
+  (:or (:fully-bound :anything) (:anything :fully-bound))
   "(#$equalSymbols <term> <term>): the same term; one side may be open"
   "(#$equalSymbols #$Dog ?X)"
   (asent)
