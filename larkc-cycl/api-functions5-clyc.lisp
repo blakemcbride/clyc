@@ -1545,3 +1545,267 @@ number of that constant or assertion, if there is one."
 (dolist (symbol '(first-of fxor fimplies fequiv funcall-if cinc-alist cdec-alist csetf-delete
                   do-vector csome-vector dolists mapexp))
   (register-api-predefined-macro symbol))
+
+;;; [Clyc] NEW 2026-12-28, second batch of the day: the general macros of the
+;;; server's list, each written from its expansion there (MACROEXPAND-1) and
+;;; checked on values (forms test gap11). The macros that open files or
+;;; start processes (WITH-TEXT-FILE, WITH-BINARY-FILE and the like) are not
+;;; among them.
+
+(defmacro cdocons ((var list &key done) &body body)
+  "BODY with VAR on LIST and each of its tails, until DONE."
+  `(do ((,var ,list (cdr ,var)))
+       ((or ,done (atom ,var)))
+     ,@body))
+
+(defmacro cdovector ((var vector) &body body)
+  `(do-vector (,var ,vector) ,@body))
+
+(defmacro smart-csomevector ((var vector done) &body body)
+  `(do-vector (,var ,vector :done ,done) ,@body))
+
+(defmacro cmultiple-value-setq (vars form)
+  `(multiple-value-setq ,vars ,form))
+
+(defmacro cpush-all (items place)
+  "Push each of ITEMS, a list or a vector, onto PLACE."
+  (let ((item (gensym "ITEM")))
+    `(map nil (lambda (,item) (push ,item ,place)) ,items)))
+
+(defmacro cpush-end (item place)
+  "Put ITEM at the end of the list in PLACE."
+  `(setf ,place (nconc ,place (list ,item))))
+
+(defmacro cpush-if (item place)
+  "Push ITEM onto PLACE unless it is NIL."
+  (let ((value (gensym "VALUE")))
+    `(let ((,value ,item))
+       (when ,value (push ,value ,place)))))
+
+(defmacro cpushnew-all (items place &optional (test '#'eql) (key '#'identity))
+  (let ((item (gensym "ITEM")))
+    `(map nil (lambda (,item) (pushnew ,item ,place :test ,test :key ,key)) ,items)))
+
+(defmacro cpushnew-end (item place &key (test '#'eql) (key '#'identity))
+  "Put ITEM at the end of the list in PLACE unless it is a member."
+  (let ((value (gensym "VALUE")))
+    `(let ((,value ,item))
+       (unless (member ,value ,place :test ,test :key ,key)
+         (cpush-end ,value ,place)))))
+
+(defmacro cpushnew-if (item place &optional (test '#'eql) (key '#'identity))
+  (let ((value (gensym "VALUE")))
+    `(let ((,value ,item))
+       (when ,value (pushnew ,value ,place :test ,test :key ,key)))))
+
+(defmacro ccatch-ignore (tag &body body)
+  "BODY, with a throw to TAG caught and not kept."
+  `(catch ,tag ,@body))
+
+(defmacro cunwind-on-failure (protected-form &body cleanup)
+  "PROTECTED-FORM; CLEANUP only when it does not finish."
+  (let ((finished (gensym "FINISHED")))
+    `(let ((,finished nil))
+       (unwind-protect (progn ,protected-form (setf ,finished t))
+         (unless ,finished ,@cleanup)))))
+
+(defmacro cunwind-protect-with-fail-clause (protected-form fail-clause &body cleanup)
+  "PROTECTED-FORM, then CLEANUP always, FAIL-CLAUSE first when it does not finish."
+  (let ((finished (gensym "FINISHED")))
+    `(let ((,finished nil))
+       (unwind-protect (progn ,protected-form (setf ,finished t))
+         (unwind-protect (unless ,finished ,fail-clause)
+           ,@cleanup)))))
+
+(defmacro do-list ((var list &key done) &body body)
+  (let ((tail (gensym "TAIL")))
+    `(do ((,tail ,list (cdr ,tail)))
+         ((or ,done (null ,tail)))
+       (let ((,var (car ,tail)))
+         ,@body))))
+
+(defmacro do-list-index ((index var list &key done) &body body)
+  (let ((tail (gensym "TAIL")))
+    `(do ((,tail ,list (cdr ,tail))
+          (,index 0 (1+ ,index)))
+         ((or ,done (null ,tail)))
+       (let ((,var (car ,tail)))
+         ,@body))))
+
+(defmacro do-list-with-tail ((var tail-var list &key done) &body body)
+  (let ((tail (gensym "TAIL")))
+    `(cdocons (,tail ,list :done ,done)
+       (let ((,var (car ,tail)) (,tail-var (cdr ,tail)))
+         ,@body))))
+
+(defmacro do-pairs ((var-1 var-2 list &key done) &body body)
+  "BODY for every two elements of LIST, the earlier one in VAR-1."
+  (let ((tail (gensym "TAIL")) (rest (gensym "REST")))
+    `(cdocons (,tail ,list :done ,done)
+       (let ((,var-1 (first ,tail)))
+         (do ((,rest (rest ,tail) (cdr ,rest)))
+             ((or ,done (null ,rest)))
+           (let ((,var-2 (car ,rest)))
+             ,@body))))))
+
+(defmacro do-numbers ((var &key (start 0) end (delta 1) done) &body body)
+  "BODY with VAR from START by DELTA while short of END, until DONE."
+  (let ((limit (gensym "END")) (step (gensym "DELTA")))
+    `(let ((,limit ,end) (,step ,delta))
+       (do ((,var ,start (+ ,var ,step)))
+           ((or ,done
+                (and ,limit (if (minusp ,step) (<= ,var ,limit) (>= ,var ,limit)))))
+         ,@body))))
+
+(defmacro do-alist-keys ((key alist &key done) &body body)
+  (let ((pair (gensym "PAIR")))
+    `(do-list (,pair ,alist :done ,done)
+       (let ((,key (car ,pair)))
+         ,@body))))
+
+(defmacro do-alist-values ((value alist &key done) &body body)
+  (let ((pair (gensym "PAIR")))
+    `(do-list (,pair ,alist :done ,done)
+       (let ((,value (cdr ,pair)))
+         ,@body))))
+
+(defmacro do-plist-properties ((property plist &key done) &body body)
+  (let ((tail (gensym "TAIL")))
+    `(do ((,tail ,plist (cddr ,tail)))
+         ((or ,done (null ,tail)))
+       (let ((,property (car ,tail)))
+         ,@body))))
+
+(defmacro do-plist-values ((value plist &key done) &body body)
+  (let ((tail (gensym "TAIL")))
+    `(do ((,tail ,plist (cddr ,tail)))
+         ((or ,done (null ,tail)))
+       (let ((,value (cadr ,tail)))
+         ,@body))))
+
+(defmacro do-sequence-index ((index var sequence &key done) &body body)
+  (let ((seq (gensym "SEQ")) (n (gensym "N")))
+    `(let* ((,seq ,sequence) (,n (length ,seq)))
+       (do ((,index 0 (1+ ,index)))
+           ((or ,done (>= ,index ,n)))
+         (let ((,var (elt ,seq ,index)))
+           ,@body)))))
+
+(defmacro do-sequence ((var sequence &key done) &body body)
+  (let ((index (gensym "INDEX")))
+    `(do-sequence-index (,index ,var ,sequence :done ,done) ,@body)))
+
+(defmacro do-string ((char string &key char-num (start 0) end done) &body body)
+  (let ((s (gensym "S")) (index (or char-num (gensym "INDEX"))))
+    `(let ((,s ,string))
+       (do-numbers (,index :start ,start :end (or ,end (length ,s)) :done ,done)
+         (let ((,char (char ,s ,index)))
+           ,@body)))))
+
+(defmacro do-string-index ((index char string &key (start 0) end done) &body body)
+  `(do-string (,char ,string :char-num ,index :start ,start :end ,end :done ,done) ,@body))
+
+(defmacro do-vector-index ((index var vector &key done backward?) &body body)
+  (let ((v (gensym "V")) (n (gensym "N")) (count (gensym "COUNT")))
+    `(let* ((,v ,vector) (,n (length ,v)))
+       (do ((,count 0 (1+ ,count)))
+           ((or ,done (>= ,count ,n)))
+         (let* ((,index (if ,backward? (- ,n ,count 1) ,count))
+                (,var (aref ,v ,index)))
+           ,@body)))))
+
+(defmacro possibly-ignore-errors (test &body body)
+  `(if ,test (ignore-errors ,@body) (progn ,@body)))
+
+(defmacro warn-on-errors (&body body)
+  "BODY, with an error turned into a warning."
+  `(handler-case (progn ,@body)
+     (error (e) (warn "~A" e) nil)))
+
+(defmacro possibly-warn-on-errors (test &body body)
+  `(if ,test (warn-on-errors ,@body) (progn ,@body)))
+
+(defmacro punless-error (form &body body)
+  "FORM, then BODY unless FORM signalled an error."
+  (let ((failed (gensym "FAILED")))
+    `(let ((,failed nil))
+       (handler-case ,form (error () (setf ,failed t)))
+       (unless ,failed ,@body))))
+
+(defmacro pwhen-error (form &body body)
+  "FORM, then BODY when FORM signalled an error."
+  (let ((failed (gensym "FAILED")))
+    `(let ((,failed nil))
+       (handler-case ,form (error () (setf ,failed t)))
+       (when ,failed ,@body))))
+
+(defmacro silently (&body body)
+  "BODY with nothing printed and warnings dropped."
+  `(let ((*standard-output* (make-broadcast-stream))
+         (*error-output* (make-broadcast-stream)))
+     (handler-bind ((warning #'muffle-warning))
+       ,@body)))
+
+(defmacro with-lock-held ((lock) &body body)
+  (let ((l (gensym "LOCK")) (held (gensym "HELD")))
+    `(let ((,l ,lock) (,held nil))
+       (unwind-protect (progn (setf ,held (seize-lock ,l)) ,@body)
+         (when ,held (release-lock ,l))))))
+
+(defmacro with-default-error-handling (&body body) `(progn ,@body))
+(defmacro with-sublisp-error-handling (&body body) `(progn ,@body))
+
+(defun clyc-feature-expression-true? (expression)
+  "Is EXPRESSION (a feature, or one built with :AND, :OR and :NOT) true of
+this Lisp's *FEATURES*?"
+  (cond ((atom expression) (and (member expression *features*) t))
+        ((member (car expression) '(:not not))
+         (not (clyc-feature-expression-true? (cadr expression))))
+        ((member (car expression) '(:and and))
+         (every #'clyc-feature-expression-true? (cdr expression)))
+        ((member (car expression) '(:or or))
+         (some #'clyc-feature-expression-true? (cdr expression)))
+        (t nil)))
+
+(defun clyc-feature-clause (clauses)
+  (dolist (clause clauses nil)
+    (when (or (and (symbolp (car clause)) (string= (car clause) "OTHERWISE"))
+              (clyc-feature-expression-true? (car clause)))
+      (return clause))))
+
+(defmacro fcase-feature (&rest clauses)
+  "The value of the first clause (FEATURE VALUE) whose feature this system
+has; (OTHERWISE VALUE) for none. Chosen when the form is expanded."
+  (cadr (clyc-feature-clause clauses)))
+
+(defmacro pcase-feature (&rest clauses)
+  `(progn ,@(cdr (clyc-feature-clause clauses))))
+
+(defmacro fwhen-feature (feature value) `(fcase-feature (,feature ,value)))
+(defmacro funless-feature (feature value) `(fcase-feature (,feature nil) (otherwise ,value)))
+(defmacro fif-feature (feature then else) `(fcase-feature (,feature ,then) (otherwise ,else)))
+(defmacro fimplies-feature (feature value) `(fcase-feature (,feature ,value) (otherwise t)))
+(defmacro feature-match (feature) `(fwhen-feature ,feature t))
+(defmacro pwhen-feature (feature &body body) `(pcase-feature (,feature ,@body)))
+(defmacro punless-feature (feature &body body) `(pcase-feature (,feature) (otherwise ,@body)))
+(defmacro pif-feature (feature then else) `(pcase-feature (,feature ,then) (otherwise ,else)))
+
+;; The server compiles these checks away (ASSERT-TYPE expands to (IGNORE X)).
+(defmacro assert-type (object type) (declare (ignore type)) `(progn ,object nil))
+(defmacro assert-type-if-present (object type) (declare (ignore type)) `(progn ,object nil))
+(defmacro assert-list-type (object type) (declare (ignore type)) `(progn ,object nil))
+(defmacro assert-plist-type (object type) (declare (ignore type)) `(progn ,object nil))
+(defmacro assert-must (form &rest format-args) (declare (ignore form format-args)) '(progn))
+
+(dolist (symbol '(cdocons cdovector smart-csomevector cmultiple-value-setq cpush-all cpush-end
+                  cpush-if cpushnew-all cpushnew-end cpushnew-if ccatch-ignore cunwind-on-failure
+                  cunwind-protect-with-fail-clause do-list do-list-index do-list-with-tail do-pairs
+                  do-numbers do-alist-keys do-alist-values do-plist-properties do-plist-values
+                  do-sequence-index do-sequence do-string do-string-index do-vector-index
+                  possibly-ignore-errors warn-on-errors possibly-warn-on-errors punless-error
+                  pwhen-error silently with-lock-held with-default-error-handling
+                  with-sublisp-error-handling fcase-feature pcase-feature fwhen-feature
+                  funless-feature fif-feature fimplies-feature feature-match pwhen-feature
+                  punless-feature pif-feature assert-type assert-type-if-present assert-list-type
+                  assert-plist-type assert-must))
+  (register-api-predefined-macro symbol))

@@ -6372,9 +6372,9 @@ Function, *not defined*.
 
 ## Other names the API accepts
 
-1017 further names are registered as callable through the API without a
+1067 further names are registered as callable through the API without a
 signature (SubL primitives, iteration macros, and functions of the original
-engine). Clyc defines 864 of them. Where Clyc's own definition has a
+engine). Clyc defines 915 of them. Where Clyc's own definition has a
 documentation string, it is given.
 
 - `*`: Return the product of its arguments. With no args, returns 1.
@@ -6419,6 +6419,11 @@ documentation string, it is given.
 - `ash`: Shifts integer left by count places preserving sign. - count shifts right.
 - `asin`: Return the arc sine of NUMBER.
 - `assemble-fixnums-to-integer`: The integer whose bytes, lowest first, are BYTES; negative when SIGN is.
+- `assert-list-type`
+- `assert-must`
+- `assert-plist-type`
+- `assert-type`
+- `assert-type-if-present`
 - `assoc`: Return the cons in ALIST whose car is equal (by a given test or EQL) to    the ITEM.
 - `assoc-if`: Return the first cons in ALIST whose CAR satisfies PREDICATE. If    KEY is supplied, apply it to the CAR of each cons before testing.
 - `atan`: Return the arc tangent of Y if X is omitted or Y/X if X is supplied.
@@ -6465,13 +6470,16 @@ documentation string, it is given.
 - `canon-equal-hl-names?`: Whether OBJECT1 and OBJECT2 are the same with their variables left out of account, and have the same number of different variables. Strings are compared without regard to case. (That is what the server answers: it says T for (and (isa ?X ?Y) (genls ?Y ?X)) and (and (isa ?A ?B) (genls ?A ?B)).)
 - `canonicalize-hlmt`: [Cyc] Returns the mt that MT denotes, in a canonical form. Will reify the monad if it is a closed nat. Returns NIL if MT is ill-formed.
 - `car`: Return the 1st object in a list.
+- `ccatch-ignore`: BODY, with a throw to TAG caught and not kept.
 - `cconcatenate`
 - `cdar`: Return the cdr of the 1st sublist.
 - `cddr`: Return all but the 1st two objects of a list.
 - `cdec-alist`: Take 1 from the number KEY has in ALIST.
 - `cdestructuring-bind`
 - `cdestructuring-bind-error`
+- `cdocons`: BODY with VAR on LIST and each of its tails, until DONE.
 - `cdolist-done` (*not defined*)
+- `cdovector`
 - `cdr`: Return all but the first object in a list.
 - `ceiling`: Return number/divisor as an integer, rounded toward positive infinity. The second returned value is the remainder.
 - `cerror`
@@ -6503,6 +6511,7 @@ documentation string, it is given.
 - `close`: Close the given STREAM. No more I/O may be performed, but   inquiries may still be made. If :ABORT is true, an attempt is made   to clean up the side effects of having created the stream.
 - `clrhash`: This removes all the entries from HASH-TABLE and returns the hash table itself.
 - `cmerge`
+- `cmultiple-value-setq`
 - `code-char`: Return the character with the code CODE.
 - `compact-hl-external-id-string-p`: Whether OBJECT is a string of the letters a compact id is written in.
 - `compact-hl-external-id-string?`: Whether OBJECT is the compact id of something.
@@ -6522,6 +6531,12 @@ documentation string, it is given.
 - `cos`: Return the cosine of NUMBER.
 - `count`: Return the number of elements in SEQUENCE satisfying a test with ITEM,    which defaults to EQL.
 - `count-if`: Return the number of elements in SEQUENCE satisfying PRED(el).
+- `cpush-all`: Push each of ITEMS, a list or a vector, onto PLACE.
+- `cpush-end`: Put ITEM at the end of the list in PLACE.
+- `cpush-if`: Push ITEM onto PLACE unless it is NIL.
+- `cpushnew-all`
+- `cpushnew-end`: Put ITEM at the end of the list in PLACE unless it is a member.
+- `cpushnew-if`
 - `create-external-kb-modification-event-filter-listener` (*not defined*)
 - `create-kb-modification-event-filter` (*not defined*)
 - `create-minimal-formula-template-with-query` (*not defined*)
@@ -6529,6 +6544,8 @@ documentation string, it is given.
 - `creduce`
 - `csetf-delete`: Delete ITEM from the sequence in PLACE.
 - `csome-vector`: BODY for each element of VECTOR until DONE is true.
+- `cunwind-on-failure`: PROTECTED-FORM; CLEANUP only when it does not finish.
+- `cunwind-protect-with-fail-clause`: PROTECTED-FORM, then CLEANUP always, FAIL-CLAUSE first when it does not finish.
 - `current-process`
 - `cwith-output-to-string`: Run BODY with STREAM-VAR a string stream, then set RESULT-VAR to what was written.
 - `cyc-1-byte-integer`
@@ -6802,15 +6819,28 @@ documentation string, it is given.
 - `disassemble-integer-to-fixnums`: The sign of INTEGER (1, or -1 when negative) and then the bytes of its absolute value, lowest first.
 - `disjoint-with?`: [Cyc] are collections <c1> and <c2> disjoint?
 - `div2`
+- `do-alist-keys`
+- `do-alist-values`
 - `do-dictionary`
 - `do-id-index`: Iterate over all values in the id-index, binding id/object to the stored key/value.  If the :tombstone is T then tombstones will be iterated as well with value NIL; else they are skipped.
 - `do-kb-suid-table`
+- `do-list`
+- `do-list-index`
+- `do-list-with-tail`
 - `do-narts-table`
+- `do-numbers`: BODY with VAR from START by DELTA while short of END, until DONE.
+- `do-pairs`: BODY for every two elements of LIST, the earlier one in VAR-1.
+- `do-plist-properties`
+- `do-plist-values`
 - `do-predicate-rule-index`: [Cyc] Iterate over all rule assertions in the predicate rule index of PREDICATE.
 - `do-rule-index` (*not defined*)
 - `do-rule-index-rules` (*not defined*)
+- `do-sequence`
+- `do-sequence-index`
+- `do-string`
+- `do-string-index`
 - `do-vector`: BODY for each element of VECTOR, until DONE is true; from the end when BACKWARD?.
-- `do-vector-index` (*not defined*)
+- `do-vector-index`
 - `dolists`: BODY with each (VAR LIST) of BINDINGS stepped together, until the shortest list ends.
 - `dpb`: Return new integer with newbyte in specified position, newbyte is right justified.
 - `easily-understood-by-humans`: Whether OBJECT is a reified term.
@@ -6840,6 +6870,8 @@ documentation string, it is given.
 - `expression-ntransform`: EXPRESSION-TRANSFORM that changes EXPRESSION itself.
 - `expt`: Return BASE raised to the POWER.
 - `false`
+- `fcase-feature`: The value of the first clause (FEATURE VALUE) whose feature this system has; (OTHERWISE VALUE) for none. Chosen when the form is expanded.
+- `feature-match`
 - `fequiv`: True when A and B are both true or both false.
 - `fi-create-skolem` (*not defined*)
 - `fi-denotation` (*not defined*)
@@ -6848,6 +6880,7 @@ documentation string, it is given.
 - `fi-reassert`: Assert FORMULA in MT again: remove what is there and assert it afresh.
 - `fi-timestamp-assertion`: Record who made the assertions last asserted through this interface, and when.
 - `fi-timestamp-constant`: Record who made the constant last created through this interface, and when.
+- `fif-feature`
 - `fifth`: Return the 5th object in a list or NIL if there is no 5th object.
 - `file-author`: Return the author of the file specified by PATHSPEC. Signal an error of type FILE-ERROR if no such file exists, or if PATHSPEC is a wild pathname.
 - `file-length`
@@ -6856,6 +6889,7 @@ documentation string, it is given.
 - `file-write-date`: Return the write date of the file specified by PATHSPEC. An error of type FILE-ERROR is signaled if no such file exists, or if PATHSPEC is a wild pathname.
 - `fill`: Replace the specified elements of SEQUENCE with ITEM.
 - `fimplies`: True unless A is true and B is not (T or NIL: the server's COR gives T).
+- `fimplies-feature`
 - `find`
 - `find-assertion-cycl`: [Cyc] May return an arbitrary assertion if more than one assertion matches SENTENCE.
 - `find-constant-by-guid`: [Cyc] Return the constant with ID, or NIL if not present.
@@ -6895,6 +6929,8 @@ documentation string, it is given.
 - `funcall-if`: FUNCTION applied to ARGS when FUNCTION is not NIL.
 - `function-spec-p`: SubL isFunctionSpec() — true if OBJECT is a valid function specifier: either a function object or a symbol naming a bound function.
 - `functionp`: Return true if OBJECT is a FUNCTION, and NIL otherwise.
+- `funless-feature`
+- `fwhen-feature`
 - `fxor`: True when just one of A and B is true.
 - `gaf?`
 - `gc`
@@ -7167,14 +7203,18 @@ documentation string, it is given.
 - `packagep`
 - `pairlis`: Construct an association list from KEYS and DATA (adding to ALIST).
 - `parsed-query-template-p` (*not defined*)
+- `pcase-feature`
 - `peek-char`
 - `phrase-for-mt`: The name of the microtheory MT as words, without a final Mt: #$UniverseDataMt is "Universe Data", #$BaseKB "Base KB".
+- `pif-feature`
 - `plusp`: Is this real number strictly positive?
 - `position`
 - `position-if`
 - `positive-infinity`
 - `positive-scalar-interval?`
 - `possibly-gc`
+- `possibly-ignore-errors`
+- `possibly-warn-on-errors`
 - `potential-number-p`: Whether STRING reads as a number.
 - `pph-inference-answer-justification-for-java` (*not defined*)
 - `pph-inference-answer-proofs` (*not defined*)
@@ -7206,8 +7246,12 @@ documentation string, it is given.
 - `progress-cdotimes`: CDOTIMES with a progress message, which is not shown here.
 - `proof-suid`
 - `property-list-member`: The tail of PLIST that starts at INDICATOR, or NIL.
+- `punless-error`: FORM, then BODY unless FORM signalled an error.
+- `punless-feature`
 - `put`
 - `putf`: Destructively returns a list with the added/changed, instead of mutating a place.
+- `pwhen-error`: FORM, then BODY when FORM signalled an error.
+- `pwhen-feature`
 - `quit` (*not defined*)
 - `random`
 - `random-assertion`: Some assertion of the KB.
@@ -7277,6 +7321,7 @@ documentation string, it is given.
 - `short-site-name`: Return a string with the abbreviated site name, or NIL if not known.
 - `show-api-tp-msgs` (*not defined*)
 - `show-processes`
+- `silently`: BODY with nothing printed and warnings dropped.
 - `simple-indexed-term-p`
 - `simple-reader-error`
 - `sin`: Return the sine of NUMBER.
@@ -7284,6 +7329,7 @@ documentation string, it is given.
 - `sixth`: Return the 6th object in a list or NIL if there is no 6th object.
 - `sksi-supported-external-term?` (*not defined*)
 - `sleep`: This function causes execution to be suspended for SECONDS. SECONDS may be any non-negative real number.
+- `smart-csomevector`
 - `software-type`: Return a string describing the supporting software.
 - `software-version`: Return a string describing version of the supporting software, or NIL   if not available.
 - `sort`: Destructively sort SEQUENCE. PREDICATE should return non-NIL if    ARG1 is to precede ARG2.
@@ -7365,14 +7411,17 @@ documentation string, it is given.
 - `vector`: Construct a SIMPLE-VECTOR from the given objects.
 - `vectorp`: Return true if OBJECT is a VECTOR, and NIL otherwise.
 - `warn`: Warn about a situation by signalling a condition formed by DATUM and    ARGUMENTS. While the condition is being signaled, a MUFFLE-WARNING restart    exists that causes WARN to immediately return NIL.
+- `warn-on-errors`: BODY, with an error turned into a warning.
 - `wff-query?`: [Cyc] Is FORMULA a well-formed CycL query in MT wrt syntax and arity?
 - `wff?`
 - `whitespace-1-char-p` (*not defined*)
 - `whitespace-2-char-p` (*not defined*)
 - `why-collections-intersect?`: A collection that is a spec of both, as (SENTENCE :TRUE) pairs, when they intersect.
 - `with-bookkeeping-info`: [Cyc] Binds *cyc-bookkeeping-info* to BOOKKEEPING-INFO, which must be a plist.  The cyc-* functions will use this bookkeeping info if it is bound.  Supported bookkeeping properties for the plist include: :who      The Cyclist who performed the operation :when     The universal date on which the operation was performed :purpose  The #$Cyc-BasedProject for which the operation was performed :second   The universal second at which the operation was performed
+- `with-default-error-handling`
 - `with-immediate-execution`
 - `with-input-from-string`
+- `with-lock-held`
 - `with-mt-function`: FUNCTION, a function or its name, decides which microtheories are relevant within BODY.
 - `with-open-file`
 - `with-open-stream`
@@ -7380,6 +7429,7 @@ documentation string, it is given.
 - `with-paraphrase-precision` (*not defined*)
 - `with-precise-paraphrase-off`
 - `with-precise-paraphrase-on`
+- `with-sublisp-error-handling`
 - `with-tcp-connection`
 - `within-assert`
 - `without-wff-semantics`: BODY with the semantic part of the well-formedness check off.
