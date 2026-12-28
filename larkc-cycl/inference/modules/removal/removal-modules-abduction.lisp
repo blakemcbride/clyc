@@ -171,25 +171,42 @@ and permission notice:
   (removal-add-node (make-abduction-support asent))
   nil)
 
-;; [Clyc] 2026-12-28. The abduced terms of a problem store, newest first, each
-;; (TERM . TYPE). On the server a literal with one variable is assumed for
-;; every abduced term the store already has that fits, and for one new term:
-;; (#$and (p ?X) (r ?X)), r with no fact, has the one answer that r's term
-;; gives, because p is assumed for that term too (and for a new one); asked
-;; as (p ?X) (r ?Y), ?Y has one term and ?X that term, a new one and p's
-;; facts. Before, every literal got a new term only, and a join of two
-;; assumed literals never met (steps-test.sh abdscen).
-(defglobal *clyc-abduced-terms* (make-hash-table :test #'eq :weakness :key))
-
+;; [Clyc] 2026-12-28. On the server a literal with one variable is assumed
+;; for the terms its sibling literals have found so far, as well as for one
+;; new term, whether or not the siblings share its variable:
+;; (#$and (u ?Z) (p ?X)), u with one fact (u b) and p with two, has for ?Z b
+;; and a new term T, and for ?X b, T, a second new term and p's two facts.
+;; So (#$and (p ?X) (u ?X)) is answered by T and by b. The literal worked
+;; first has only its own; a term assumed for the question above a rule is
+;; not taken by the rule's literals. Before, every literal got a new term
+;; only, and a join of two assumed literals never met (steps-test.sh
+;; abdscen). The siblings are read from the problem's split and join links.
 (defparameter *clyc-abduction-reuses-terms?* t)
 
-(defun clyc-abduced-term-fits? (entry type mt)
-  ;; of the same type only: with a term of a more specific type taken as
-  ;; well, (w ?X) through a rule from (s ?X ?Y) (eats ?Y ?F) had the animal
-  ;; and the plant assumed for ?Y and ?F as answers for ?X, which the server
-  ;; does not give
-  (declare (ignore mt))
-  (equal (cdr entry) type))
+(defun clyc-abduction-sibling-terms (problem)
+  "The closed terms bound by the proofs of the other literals of the conjunctions PROBLEM is a literal of, oldest first."
+  (let ((result nil))
+    (do-set (link (problem-dependent-links problem))
+      (when (member (problem-link-type link) '(:split :join))
+        (dolist (mapped (problem-link-supporting-mapped-problems link))
+          (let ((sibling (mapped-problem-problem mapped)))
+            (unless (eq sibling problem)
+              (dolist (proof (problem-proofs-snapshot sibling))
+                (dolist (binding (proof-bindings proof))
+                  (let ((value (cdr binding)))
+                    (when (and (or (fort-p value)
+                                   (and (consp value) (eq (car value) #$AbducedTermFn)))
+                               (not (member value result :test #'equal)))
+                      (push value result))))))))))
+    (sort result #'<
+          :key (lambda (value)
+                 ;; the assumed terms in the order they were made, after the others
+                 (if (consp value) (or (ignore-errors (fourth value)) 0) -1)))))
+
+(defun clyc-abduction-candidate-fits? (candidate type predicate argnum asent mt)
+  (if (consp candidate)
+      (equal (third candidate) type)
+      (abduction-term-fits-arg? candidate predicate argnum asent mt)))
 
 (defun removal-abduction-pos-unify-expand (asent &optional sense)
   (declare (ignore sense))
@@ -198,13 +215,18 @@ and permission notice:
          (types (mapcar (lambda (variable) (abduction-variable-type variable asent *mt*))
                         variables)))
     (when (and variables (every #'identity types))
-      ;; the terms the store has already, for a literal with one variable
-      (when (and *clyc-abduction-reuses-terms?* (null (cdr variables)))
-        (dolist (entry (reverse (gethash store *clyc-abduced-terms*)))
-          (when (clyc-abduced-term-fits? entry (first types) *mt*)
-            (let ((v-bindings (list (cons (first variables) (car entry)))))
-              (removal-add-node (make-abduction-support (subst-bindings v-bindings asent))
-                                v-bindings)))))
+      ;; the terms the sibling literals have, for a literal with one variable
+      (let ((tactic (currently-executing-tactic)))
+        (when (and *clyc-abduction-reuses-terms?* tactic (null (cdr variables)))
+          (let ((predicate (atomic-sentence-predicate asent))
+                (argnum (position (first variables) (formula-args asent))))
+            (dolist (candidate (ignore-errors (clyc-abduction-sibling-terms (tactic-problem tactic))))
+              (when (and argnum
+                         (clyc-abduction-candidate-fits? candidate (first types) predicate
+                                                         (1+ argnum) asent *mt*))
+                (let ((v-bindings (list (cons (first variables) candidate))))
+                  (removal-add-node (make-abduction-support (subst-bindings v-bindings asent))
+                                    v-bindings)))))))
       (let ((v-bindings
               (loop for variable in variables
                     for type in types
@@ -213,9 +235,6 @@ and permission notice:
                                         (list #$CycProblemStoreFn (problem-store-suid store))
                                         type
                                         (problem-store-next-abduced-term-id store))))))
-        (loop for binding in v-bindings
-              for type in types
-              do (push (cons (cdr binding) type) (gethash store *clyc-abduced-terms*)))
         (removal-add-node (make-abduction-support (subst-bindings v-bindings asent))
                           v-bindings))))
   nil)
