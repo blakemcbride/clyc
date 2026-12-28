@@ -164,7 +164,23 @@ and permission notice:
          (trigger-to-supported-variable-map (join-link-trigger-variable-map join-link trigger-is-first?))
          (trigger-proof-bindings-wrt-supported (transfer-variable-map-to-bindings-filtered trigger-to-supported-variable-map trigger-proof-bindings))
          (shared-trigger-proof-bindings-wrt-supported (filter-bindings-by-variables trigger-proof-bindings-wrt-supported shared-supported-vars)))
-    shared-trigger-proof-bindings-wrt-supported))
+    ;; [Clyc] NEW 2026-12-28: a function term the KB has is the same value
+    ;; written as its formula or as the stored term. (#$termOfUnit T ?X)
+    ;; binds ?X to the formula and (#$equals ?X T) to the term, and the two
+    ;; proofs did not meet in the index (logic-sweep, OPEN-EQUALS).
+    (if (some (lambda (binding) (consp (variable-binding-value binding)))
+              shared-trigger-proof-bindings-wrt-supported)
+        (mapcar (lambda (binding)
+                  (let ((value (variable-binding-value binding)))
+                    (if (consp value)
+                        (make-variable-binding
+                         (variable-binding-variable binding)
+                         (let ((*clyc-czer-create-narts?* nil))
+                           (declare (special *clyc-czer-create-narts?*))
+                           (or (ignore-errors (nart-substitute value)) value)))
+                        binding)))
+                shared-trigger-proof-bindings-wrt-supported)
+        shared-trigger-proof-bindings-wrt-supported)))
 
 (defun join-link-tactic (join-link)
   (let ((supported-problem (problem-link-supported-problem join-link)))

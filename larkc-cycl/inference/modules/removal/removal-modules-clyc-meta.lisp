@@ -1201,6 +1201,27 @@ stated of every instance of a collection the term belongs to"
           :required-pattern (list #$elementOf :not-fully-bound :fort)
           :preference-level :disallowed)))
 
+(toplevel
+  ;; [Clyc] 2026-12-28: #$negationPreds and #$negationInverse with an open
+  ;; argument are listed last. The lists are not all the closed question
+  ;; proves ((#$negationInverse #$nodeInSystem ?X) gives #$pointInSystem and
+  ;; (#$negationInverse #$nodeInSystem #$nodeInSystem) is true), and the
+  ;; server starts (and (elInverse ?W ?X) (negationPreds ?X greaterThan))
+  ;; from #$elInverse and (and (negationInverse nodeInSystem ?X) (equals ?X
+  ;; nodeInSystem)) from #$equals, checking the other literal closed (its
+  ;; stores, probes kb1 and kb2), where Clyc joined the two lists.
+  (dolist (pred (list #$negationPreds #$negationInverse))
+    (dolist (pattern (list (list pred :fully-bound :not-fully-bound)
+                           (list pred :not-fully-bound :fully-bound)))
+      (inference-preference-module
+       (intern (format nil "~a-~a-LISTED-LAST" (string-upcase (constant-name pred))
+                       (if (eq (second pattern) :fully-bound) "ARG2" "ARG1"))
+               :keyword)
+       (list :sense :pos
+             :predicate pred
+             :required-pattern pattern
+             :preference-level :grossly-dispreferred)))))
+
 ;;; (#$negationInverse P ?X), either way round: as for #$negationPreds, what is
 ;;; asserted for P or a more general predicate, and the negation predicates of
 ;;; the general inverses of P, less what is subsumed.

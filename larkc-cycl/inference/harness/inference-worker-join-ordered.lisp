@@ -656,8 +656,32 @@ productivity of its focal subproblem"
         (setf proof-bindings (nconc (copy-list sub-proof-bindings) proof-bindings))
         (push subproof subproofs)))
     (setf subproofs (nreverse subproofs))
+    (setf proof-bindings (clyc-merge-function-term-bindings proof-bindings))
     (setf proof-bindings (ncanonicalize-proof-bindings proof-bindings))
     (propose-new-proof-with-bindings conjunctive-link proof-bindings subproofs)))
+
+;; [Clyc] NEW 2026-12-28: two subproofs of a join that bind a shared variable
+;; to the same function term, one as its formula and one as the stored term
+;; (JOIN-LINK-SHARED-PROOF-BINDINGS), give the variable one value, the term.
+(defun clyc-merge-function-term-bindings (proof-bindings)
+  (if (notany (lambda (binding) (consp (variable-binding-value binding))) proof-bindings)
+      proof-bindings
+      (let ((result nil))
+        (dolist (binding proof-bindings (nreverse result))
+          (let* ((variable (variable-binding-variable binding))
+                 (value (variable-binding-value binding))
+                 (other (find variable result :key #'variable-binding-variable)))
+            (flet ((term (v)
+                     (if (consp v)
+                         (let ((*clyc-czer-create-narts?* nil))
+                           (declare (special *clyc-czer-create-narts?*))
+                           (or (ignore-errors (nart-substitute v)) v))
+                         v)))
+              (cond ((null other) (push binding result))
+                    ((equal (variable-binding-value other) value) (push binding result))
+                    ((and (nart-p (term value)) (eq (term value) (term (variable-binding-value other))))
+                     (setf result (substitute (make-variable-binding variable (term value)) other result)))
+                    (t (push binding result)))))))))
 
 ;;; Variable maps
 
