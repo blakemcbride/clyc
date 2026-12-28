@@ -484,7 +484,11 @@ and permission notice:
                   (negation-lookup-predicates predicate #$negationInverse))))
 
 (defun trans-predicate-negationpreds-neg-required (asent)
-  (trans-predicate-required asent))
+  ;; [Clyc] 2026-12-27: as TRANS-PREDICATE-NEG-REQUIRED, a stored positive
+  ;; fact is no reason not to look for a proof of the negation. The server
+  ;; proves (#$not (p2 g)) at depth 1 from (#$negationPreds p2 p3) and a rule
+  ;; that gives (p3 g), though (p2 g) is asserted.
+  (trans-predicate-neg-required asent))
 
 (defun trans-predicate-negationpreds-neg-cost (asent)
   (let ((cost 0))
@@ -537,7 +541,8 @@ and permission notice:
   (remove predicate (ignore-errors (all-genl-predicates predicate))))
 
 (defun trans-predicate-genlpreds-neg-required (asent)
-  (trans-predicate-genlpreds-required asent))
+  ;; [Clyc] 2026-12-27: the same (see TRANS-PREDICATE-NEGATIONPREDS-NEG-REQUIRED)
+  (trans-predicate-neg-required asent))
 
 (defun trans-predicate-genlpreds-neg-cost (asent)
   (let ((cost 0))

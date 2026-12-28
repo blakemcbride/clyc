@@ -417,3 +417,7 @@ Recorded, not copied:
 
 What agreed without a change: contradictions between an asserted fact and a forward conclusion (`tmc`: the rule `(and (p ?X) (q ?X)) => (not (p ?X))` with the facts in either order, `q => not p` against an asserted `p`, `p` asserted against a derived `not p`, both derived), rules whose conclusions feed their own antecedents, a fact with several supports losing them one at a time.
 
+## `#$negationPreds` at assert, any arity, 2026-12-27
+
+With `(#$negationPreds p2 p3)` and `(p3 d)` known by lookup (asserted or concluded forward), the server refuses `(p2 d)`: `:formula-not-well-formed`, "(#$negationPreds p2 p3) in mt M. In conflict is: (#$ist M (p3 d))". A forward conclusion that would break the link is not made either (its trigger fact is accepted). A fact that only a backward rule gives does not count. Asserting the link itself when both facts are there is accepted. Clyc has this check (`gaf-ok-wrt-negation-preds?`, `arg-type.lisp`), but the ported code passes argument 1 and argument 2 whatever the arity, so for a unary predicate it looked for `(p3 d NIL)` and never fired. The arguments the fact has are now passed (`*clyc-negation-pred-args*`). Found by `tmg2` (5 of 34 before, 34 after); eight probes on both systems the same.
+

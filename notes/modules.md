@@ -354,3 +354,7 @@ Written from the server's answers: `all-denots-of-string`, `denots-of-name-strin
 
 `(#$and (p ?X) (#$unknownSentence (p ?X)))` has no answer on the server at any depth, with `:exhaust-total`. Clyc answered with every term a rule proves p of, since `#$unknownSentence` looks facts up and runs no rule (the two systems agree on that: `(#$unknownSentence (p c))` alone is true on both when only a rule gives `(p c)`). The server's rule, from eight probes: the same literal beside itself under `#$unknownSentence` in one conjunction empties that conjunction, also with other literals between, also for `(#$not (p ?X))` twice, also closed; a disjunction keeps its other parts; `(#$unknownSentence (r ?Y ?X))` beside `(r ?X ?Y)`, a `#$thereExists` or an `#$and` inside, and `#$unknownSentence` twice are asked as usual. In Clyc `inference-canonicalize-ask-int` gives such a clause the literal `(#$different 1 1)` (`clyc-clause-known-and-unknown?`), which ends it the same way.
 
+## `(#$not (p a))` through `#$negationPreds` and a rule though `(p a)` is asserted, 2026-12-27
+
+The rule modules for a negated literal through `#$negationPreds` and through `#$genlPreds` asked first whether the literal is already stored and did nothing if so; the test looked for the positive fact. The server proves `(#$not (p2 g))` at depth 1 from `(#$negationPreds p2 p3)` and a rule giving `(p3 g)` with `(p2 g)` asserted (both are then answered true). `trans-predicate-negationpreds-neg-required` and `trans-predicate-genlpreds-neg-required` now say yes as `trans-predicate-neg-required` does.
+

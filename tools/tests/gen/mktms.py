@@ -84,7 +84,15 @@ rules=[]
 while len(rules)<NR:
     x=rule()
     if x not in rules: rules.append(x)
+GP=os.environ.get('TMS_GP')=='y'   # #$genlPreds, #$genlInverse and #$negationPreds links between the predicates among the changes
 def fact():
+    if GP and R.random()<0.2:
+        k=R.randrange(5)
+        if k<2:
+            a,b=R.sample(un,2); return '(#$genlPreds %s %s)'%(a,b)
+        if k==2: return '(#$genlPreds %s %s)'%tuple(R.sample(bi,2))
+        if k==3: return '(#$genlInverse %s %s)'%(R.choice(bi),R.choice(bi))
+        a,b=R.sample(un,2); return '(#$negationPreds %s %s)'%(a,b)
     if X:
         k=R.random()
         if k<0.15: return '(#$isa %s %s)'%(R.choice(inds),R.choice(cols))

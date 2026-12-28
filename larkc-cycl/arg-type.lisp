@@ -1003,6 +1003,9 @@ an instance of every applicable arg-type."
     (setf *mapping-answer* assertion))
   nil)
 
+(defparameter *clyc-negation-pred-args* nil
+  "[Clyc] The arguments of the fact GAF-OK-WRT-NEGATION-PREDS? is checking, when it has other than two.")
+
 (defun gaf-ok-wrt-negation-preds? (gaf &optional mt)
   (let ((pred (reify-arg-when-closed-naut gaf 0))
         (arg1 (reify-arg-when-closed-naut gaf 1))
@@ -1011,13 +1014,23 @@ an instance of every applicable arg-type."
     (let* ((*mt* (update-inference-mt-relevance-mt mt))
            (*relevant-mt-function* (update-inference-mt-relevance-function mt))
            (*relevant-mts* (update-inference-mt-relevance-mt-list mt)))
-      (setf violations (negation-pred-violations pred arg1 arg2)))
+      ;; [Clyc] 2026-12-27: the port passes two arguments whatever the arity,
+      ;; so a unary predicate was looked up as (NEGATION-PRED ARG1 NIL) and
+      ;; the check never fired: (p2 d) was accepted beside (p3 d) with
+      ;; (#$negationPreds p2 p3), which the server refuses (steps test tmg2).
+      ;; The arguments the fact has are passed.
+      (let ((*clyc-negation-pred-args*
+              (let ((n (length (formula-args gaf))))
+                (unless (= n 2)
+                  (loop for i from 1 to n
+                        collect (reify-arg-when-closed-naut gaf i))))))
+        (setf violations (negation-pred-violations pred arg1 arg2))))
     (null violations)))
 
 (defun negation-pred-violations (pred arg1 arg2)
   (let ((done? nil)
         (violations nil)
-        (args (list arg1 arg2)))
+        (args (or *clyc-negation-pred-args* (list arg1 arg2))))
     (dolist (negation-pred (max-negation-preds pred))
       (when done? (return))
       (let ((assertion (find-accessible-gaf
