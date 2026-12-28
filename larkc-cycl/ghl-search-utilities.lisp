@@ -58,8 +58,16 @@ and permission notice:
 ;; with three #$genlPreds facts of #$genls; #$quantitySubsumes of a
 ;; collection with no such fact adds 1. Before: the facts of the predicate
 ;; alone, so 0 for all of these.
+(defparameter *clyc-subset-of-cardinality-of-individual-0?* t
+  "[Clyc] 2026-12-28: #$subsetOf of a thing that is no collection counts
+nothing (see the note on the cost of REMOVAL-TVA-UNIFY for #$broaderTerm).")
+
 (defun clyc-gt-link-cardinality (pred node argnum)
-  (if (and (fort-p pred) (indexed-term-p node))
+  (if (and (fort-p pred) (indexed-term-p node)
+           (not (and *clyc-subset-of-cardinality-of-individual-0?*
+                     (eq pred #$subsetOf)
+                     (fort-p node)
+                     (not (collection? node)))))
       (let ((total 1))
         (dolist (spec-pred (or (ignore-errors (all-spec-preds pred)) (list pred)))
           (when (fort-p spec-pred)

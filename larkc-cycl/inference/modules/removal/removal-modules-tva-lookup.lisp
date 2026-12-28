@@ -1010,11 +1010,20 @@ too large to walk, as the server decides at 20,000 specs.")
           ;; Accumulate cost from spec-preds and inverse-preds
           (let ((*gt-handle-non-transitive-predicate?* t))
             (let ((arg (atomic-sentence-arg asent argnum)))
-              (dolist (trans-pred (min-predicates spec-preds))
-                (incf total (ghl-inverse-cardinality trans-pred arg)))
-              (dolist (trans-pred (max-predicates inverse-preds))
-                (incf total (ghl-predicate-cardinality trans-pred arg)))))))
+              ;; [Clyc] 2026-12-28: a predicate found in both lists is
+              ;; counted once (*CLYC-TVA-COST-PREDICATE-ONCE?*): the
+              ;; server's cost for (#$broaderTerm <term> ?X) is 8 where
+              ;; this sum came to 9 or 10 (tacs-sweep.sh tqr).
+              (let ((counted nil))
+                (dolist (trans-pred (min-predicates spec-preds))
+                  (push trans-pred counted)
+                  (incf total (ghl-inverse-cardinality trans-pred arg)))
+                (dolist (trans-pred (max-predicates inverse-preds))
+                  (unless (and *clyc-tva-cost-predicate-once?* (member trans-pred counted))
+                    (incf total (ghl-predicate-cardinality trans-pred arg)))))))))
       total)))
+
+(defparameter *clyc-tva-cost-predicate-once?* t)
 
 ;; REMOVAL-TVA-UNIFY-ITERATOR is defined above, with the other [Clyc] functions.
 
