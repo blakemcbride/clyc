@@ -60,11 +60,96 @@ lower case, the others as they are."
     (format nil "~{~a~^ ~}" (if lower? (mapcar #'string-downcase words) words))))
 
 (defun paraphrase-kb-string (term)
-  "The KB's name for TERM, if it gives one."
+  "The KB's name for TERM, if it gives one. Of several the one asserted last
+is taken, as the server does (2026-12-27: \"Bart Simpson\", not \"Bartman\")."
   (let ((*mt* #$EverythingPSC)
         (*relevant-mt-function* #'relevant-mt-is-everything))
-    (or (find-if #'stringp (ignore-errors (pred-values term #$prettyString-Canonical 1 2)))
-        (find-if #'stringp (ignore-errors (pred-values term #$prettyString 1 2))))))
+    (flet ((latest (predicate)
+             (let ((best nil))
+               (dolist (assertion (ignore-errors (gather-gaf-arg-index term 1 predicate)))
+                 (when (and (stringp (gaf-arg2 assertion))
+                            (or (null best) (> (assertion-id assertion) (assertion-id best))))
+                   (setf best assertion)))
+               (and best (gaf-arg2 best)))))
+      (or (latest #$prettyString-Canonical)
+          (latest #$prettyString)))))
+
+;;; [Clyc] NEW 2026-12-27: the name the server makes for a constant the KB
+;;; gives no string. Worked out from its answers for 1,700 such constants
+;;; (notes/modules.md, "English"); all of them come out the same.
+(defun paraphrase-server-name-words (name)
+  "The words of NAME as the server splits it: before a digit that follows
+something else, before a capital that follows something else, and before the
+last capital of a run when a small letter other than s follows it (\"UML
+Signal\", but \"IDIssued\" and \"NADPAs\"). Hyphens go, underscores and
+colons stay on the word before them."
+  (let ((words nil) (word (make-string-output-stream)) (length (length name)))
+    (flet ((end-word ()
+             (let ((text (get-output-stream-string word)))
+               (when (plusp (length text)) (push text words)))))
+      (dotimes (i length)
+        (let ((c (char name i))
+              (previous (and (plusp i) (char name (1- i))))
+              (next (and (< (1+ i) length) (char name (1+ i)))))
+          (when (and previous
+                     (or (and (digit-char-p c) (not (digit-char-p previous)))
+                         (and (upper-case-p c) (not (upper-case-p previous)))
+                         (and (upper-case-p c) (upper-case-p previous)
+                              next (lower-case-p next) (char/= next #\s))))
+            (end-word))
+          (unless (char= c #\-) (write-char c word))))
+      (end-word))
+    (nreverse words)))
+
+(defun paraphrase-single-words-with-hyphens? (name)
+  "Whether NAME is single words joined by hyphens, each after the first with a
+capital (\"Spider-Man-Movie\", \"blocks-Military\"): the server leaves such a
+name as it is."
+  (let ((pieces (split-sequence-on-hyphen name)))
+    (and (cdr pieces)
+         (every (lambda (piece) (and (plusp (length piece)) (alpha-char-p (char piece 0))
+                                     (every #'lower-case-p (subseq piece 1))))
+                pieces)
+         (every (lambda (piece) (upper-case-p (char piece 0))) (cdr pieces)))))
+
+(defun split-sequence-on-hyphen (name)
+  (loop with start = 0
+        for position = (position #\- name :start start)
+        collect (subseq name start position)
+        while position
+        do (setf start (1+ position))))
+
+(defun paraphrase-collection-word (word first-or-last?)
+  "WORD as the server writes it in the name of a collection: in small letters,
+unless it is an acronym (all capitals, or capitals and a final s) or a single
+capital at either end of the name."
+  (let ((letters (remove-if-not #'alpha-char-p word)))
+    (cond ((and (= 1 (length word)) (upper-case-p (char word 0)))
+           (if first-or-last? word (string-downcase word)))
+          ((and (plusp (length letters))
+                (or (every #'upper-case-p letters)
+                    (and (> (length letters) 2)
+                         (char= #\s (char letters (1- (length letters))))
+                         (every #'upper-case-p (subseq letters 0 (1- (length letters)))))))
+           word)
+          (t (string-downcase word)))))
+
+(defun paraphrase-server-name (constant)
+  "The server's phrase for CONSTANT when the KB gives it no string: the words
+of its name, in small letters for a collection, otherwise with the first
+letter a capital."
+  (let* ((name (constant-name constant))
+         (collection? (ignore-errors (isa? constant #$Collection #$InferencePSC))))
+    (cond ((zerop (length name)) name)
+          ((paraphrase-single-words-with-hyphens? name)
+           (if collection? (string-downcase name) (string-upcase name :end 1)))
+          (collection?
+           (let* ((words (paraphrase-server-name-words name))
+                  (last (1- (length words))))
+             (format nil "~{~a~^ ~}"
+                     (loop for word in words for i from 0
+                           collect (paraphrase-collection-word word (or (= i 0) (= i last)))))))
+          (t (format nil "~{~a~^ ~}" (paraphrase-server-name-words (string-upcase name :end 1)))))))
 
 (defun paraphrase-english-mt? (mt)
   "Whether MT holds English templates; the KB has German ones as well."
@@ -184,7 +269,7 @@ numeric argument is 1 and the second otherwise."
           ((constant-p term)
            (if (paraphrase-predicate-name? term)
                (constant-name term)
-               (or (paraphrase-kb-string term) (paraphrase-name-words term))))
+               (or (paraphrase-kb-string term) (paraphrase-server-name term))))
           ((keywordp term) (string-downcase (symbol-name term)))
           ((symbolp term) (paraphrase-variable-name term))
           ((assertion-p term) (paraphrase-term (assertion-el-formula term)))
@@ -225,7 +310,9 @@ numeric argument is 1 and the second otherwise."
 
 (defun paraphrase-default (operator args)
   "English for a formula with no template."
-  (let ((words (cond ((and (constant-p operator) (paraphrase-predicate-name? operator))
+  (let ((words (cond ((and (constant-p operator)
+                           (or (paraphrase-predicate-name? operator)
+                               (null (paraphrase-kb-string operator))))
                       (paraphrase-name-words operator))
                      (t (paraphrase-term operator))))
         (phrases (mapcar #'paraphrase-term args)))
@@ -233,7 +320,20 @@ numeric argument is 1 and the second otherwise."
            (case (length args)
              (2 (format nil "~a ~a ~a" (first phrases) words (second phrases)))
              (t (format nil "~a holds of ~a" words (paraphrase-join phrases)))))
-          ;; a function, or a unit of measure: (#$Meter 3) is "3 meter"
+          ;; the KB's string for the function has a gap for the argument:
+          ;; "fruit of the ______" (2026-12-27; the server leaves the gap)
+          ((and args (search "______" words))
+           (let ((result words))
+             (loop while phrases
+                   for position = (search "______" result)
+                   while position
+                   do (setf result (concatenate 'string (subseq result 0 position) (pop phrases)
+                                                (subseq result (+ position 6)))))
+             (if phrases
+                 (format nil "~a ~a" result (paraphrase-join phrases))
+                 result)))
+          ((and (eq operator #$The) (= 1 (length args)))
+           (format nil "the ~a" (first phrases)))
           ((and (fort-p operator) (every #'numberp args) args)
            (format nil "~{~a~^ to ~} ~a" phrases words))
           ;; "group of" is the KB's own string for #$GroupFn
@@ -243,8 +343,12 @@ numeric argument is 1 and the second otherwise."
           (t words))))
 
 (defun generate-phrase (object)
-  "English for OBJECT: a term, a sentence or an assertion."
-  (paraphrase-term object))
+  "English for OBJECT: a term, a sentence or an assertion. A constant alone
+is named as the server names it, a predicate too (inside a sentence a
+predicate keeps its own name)."
+  (if (constant-p object)
+      (or (paraphrase-kb-string object) (paraphrase-server-name object))
+      (paraphrase-term object)))
 
 (defun generate-sentence (object)
   "GENERATE-PHRASE with a capital letter and a full stop."

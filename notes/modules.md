@@ -320,3 +320,14 @@ Of the 286 `#$evaluationDefn` facts, 81 name a function Clyc does not have. The 
 
 Written: `#$CurrentIteratedCyclicIntervalFn` and `#$NextIteratedCyclicIntervalFn` (`cyc-current-iterated-cyclic-interval`, `cyc-next-iterated-cyclic-interval` at the end of `date-defns-clyc.lisp`; the rules are in the comment there). The server's answers for all 445 instances of `#$CyclicalIntervalTypeOnCalendarScale` were taken at one instant (417 have one) and Clyc gives the same 417 for that instant (`*clyc-cyclic-interval-now*` sets the clock). `steps-test.sh cyclic` (40 of 40) compares what does not depend on the day: the shape of each answer, and that the next calendar unit is `#$contiguousAfter` the current one.
 
+## English: the name of a constant (2026-12-27)
+
+`generate-phrase` of a constant alone now gives the server's string. It was compared for 3,999 constants (every 47th); 1,621 differed, and all 3,999 are now the same. Forms test `genname` (734 of 734) keeps a sample. What the server does, worked out from its answers only:
+
+- A string in the KB comes first, `#$prettyString-Canonical` before `#$prettyString`, for a predicate as well ("type" for `#$genls`). Of several strings it takes the one asserted last: "Bart Simpson", not "Bartman"; "arbitrage", not "Arbitrage" (`paraphrase-kb-string` takes the highest assertion id).
+- With no string, the words of the name (`paraphrase-server-name-words`): a new word before a digit that follows something else, before a capital that follows something else, and before the last capital of a run when a small letter other than `s` follows ("UML Signal", "IA Incident", but "IDIssued", "CWUsing", "NADPAs": a capital run with `s` after it is taken as a plural). Hyphens are removed after the split ("Jammuand Kashmir"), underscores and colons stay on the word before them ("The_ Hills_ Have_ Eyes Movie", "obo go: spindle").
+- A name of single words joined by hyphens stays whole: "Spider-Man-Movie", "Blocks-Military", "accelerating-translational".
+- A collection is written in small letters, except an acronym (all capitals, or capitals and a final `s`) and a single capital at either end of the name ("J 5 obligation", "cup size D", but "olympic mens m 1500 speed skate"). Anything else gets a capital first letter and is otherwise unchanged ("Numeric Fluent GT", "Situated Flow Capacity In To Node Fn").
+
+Not copied: inside a sentence Clyc keeps a predicate's own name and its own patterns; the server's sentences are of the kind "#$isa holds of The Coordination Set Mars planet". For a function term the server writes the function's string or name and then the arguments ("______ graduate dental school", "City Named Fn Blackall Australia"); Clyc fills a gap in the string ("dental school graduate", "fruit of the pear tree") and otherwise writes "city named of Blackall and Australia". `(#$The C)` is "the c".
+

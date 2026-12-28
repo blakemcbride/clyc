@@ -740,6 +740,15 @@ capital city Paris, France"); the OpenCyc KB has no lexicon to do better with.
 The browser shows this English on a term's and an assertion's page.
 `tools/run-forms.sh tools/tests/paraphrase-clyc.lisp` checks 29 examples.
 
+A constant alone is named exactly as the server names it: the KB's string
+(of several, the one asserted last), and otherwise the words of its name,
+in small letters for a collection (`#$UMLSignal` is "UML signal",
+`#$movieDirector` "Movie Director"). `forms-test.sh genname` compares 734
+of them. A sentence or a function term is not compared: the server's
+English for those is poor ("#$isa holds of The Coordination Set Mars
+planet"). Where the KB's string for a function has a gap, Clyc fills it:
+`(#$FruitFn #$PearTree)` is "fruit of the pear tree".
+
 ## Checking Clyc against the server
 
 The OpenCyc 4.0 server is the reference. `tools/tests/` holds the tests, each

@@ -22,7 +22,7 @@
                        "Str."
                        "3 m."
                        "There is some X such that X is a dog."
-                       "Isa."
+                       "Is a."
                        "Cyc's knowledge of general truths."
                        "France capital city Paris, France."
                        "Dog object found in location France."
