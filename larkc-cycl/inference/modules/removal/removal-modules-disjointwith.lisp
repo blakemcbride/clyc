@@ -234,6 +234,9 @@ and permission notice:
           ;; in a conjunction this literal should be a check, not the one
           ;; that binds: it costs more than a walk down a few genls.
           :cost 'removal-disjointwith-unify-cost
+          ;; [Clyc] 2026-12-28: grossly incomplete, as the server's two
+          ;; tactics for this literal are (tacs-sweep.sh tqt)
+          :completeness :grossly-incomplete
           :expand 'removal-disjointwith-unify-expand
           :documentation "(#$disjointWith <fort> <variable>), either way round"
           :example "(#$disjointWith #$Deer ?X)")))
