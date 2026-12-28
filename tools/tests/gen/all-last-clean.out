@@ -16,7 +16,7 @@ wide       SAME 358 of 358
 wide2      SAME 178 of 178
 collfns    SAME 27 of 30
 pairs      SAME 138 of 139
-pairs2     SAME 130 of 139
+pairs2     SAME 133 of 139
 tvap       SAME 63 of 63
 ternary    SAME 58 of 58
 negs       SAME 146 of 146
@@ -35,10 +35,10 @@ lookup     SAME 181 of 181
 rules1     SAME 181 of 181
 rules2     SAME 180 of 181
 joins      SAME 99 of 181
-triples    SAME 114 of 130
+triples    SAME 115 of 130
 mtrules    SAME 99 of 102
 negjoins   SAME 118 of 120
-exjoins    SAME 116 of 120
+exjoins    SAME 117 of 120
 metapreds  SAME 196 of 198
 evalpreds  SAME 46 of 46
 istopen    SAME 18 of 18
@@ -63,10 +63,10 @@ d1neg      SAME 17 of 18
 d1neg2     SAME 8 of 8
 sampnegnat SAME 804 of 806
 sampr      SAME 3386 of 3386
-sampand    SAME 620 of 628
-sampand2   SAME 534 of 548
+sampand    SAME 621 of 628
+sampand2   SAME 537 of 548
 sampandn   SAME 931 of 951
-sampandn2  SAME 939 of 951
+sampandn2  SAME 945 of 951
 sampmtb    SAME 1008 of 1015
 sampmtc    SAME 1008 of 1015
 sampnegmtb SAME 798 of 800
@@ -87,6 +87,7 @@ gap7       SAME 60 of 60
 gap8       SAME 38 of 38
 gap9       SAME 168 of 173
 gap10      SAME 131 of 131
+gap11      SAME 57 of 57
 genname    SAME 734 of 734
 denots     SAME 654 of 655
 denots2    SAME 936 of 937
@@ -98,7 +99,7 @@ api5       SAME 25 of 25
 mts        SAME 176 of 179
 timemt     SAME 28 of 28
 mtunion    SAME 46 of 46
-qprops     SAME 62 of 65
+qprops     SAME 61 of 65
 inbase     SAME 485 of 486
 inbase2    SAME 644 of 651
 inbio      SAME 485 of 486
@@ -130,7 +131,7 @@ supd1      SAME 9 of 10
 andsup     SAME 72 of 79
 negsup     SAME 80 of 80
 andnsup    SAME 77 of 79
-and2sup    SAME 61 of 69
+and2sup    SAME 62 of 69
 askczer    SAME 396 of 398
 assert     SAME 21 of 21
 nart       SAME 10 of 10
@@ -453,6 +454,31 @@ tmo5       SAME 34 of 34
 tmo6       SAME 34 of 34
 tmo7       SAME 34 of 34
 tmo8       SAME 34 of 34
+tna1       SAME 44 of 44
+tna2       SAME 44 of 44
+tna3       SAME 9 of 34
+tna4       SAME 34 of 34
+tna5       SAME 26 of 34
+tna6       SAME 33 of 34
+tna7       SAME 33 of 34
+tna8       SAME 44 of 44
+tnb1       SAME 44 of 44
+tnb2       SAME 44 of 44
+tnb3       SAME 8 of 34
+tnb4       SAME 34 of 34
+tnb5       SAME 43 of 44
+tnb6       SAME 44 of 44
+tnb7       SAME 34 of 34
+tnb8       SAME 34 of 34
+rwscen     SAME 4 of 14
+tnc1       SAME 44 of 44
+tnc2       SAME 33 of 34
+tnc3       SAME 33 of 34
+tnc4       SAME 27 of 34
+tnc5       SAME 44 of 44
+tnc6       SAME 34 of 34
+tnc7       SAME 34 of 34
+tnc8       SAME 44 of 44
 sefneg     SAME 12 of 12
 admneg     SAME 8 of 8
 sefnat     SAME 7 of 7
@@ -466,7 +492,7 @@ sampcount  SAME 162 of 164
 sampcount2 SAME 161 of 164
 sampcount3 SAME 164 of 164
 sampcount4 SAME 163 of 164
-sampcount5 SAME 162 of 164
+sampcount5 SAME 163 of 164
 sampassert4 SAME 157 of 159
 sampkill   SAME 120 of 120
 sampkill2  SAME 120 of 120
@@ -513,7 +539,7 @@ REFIND tried 19483 (gafs 19471 rules 12) found 19479 missed-gafs 4 missed-rules 
 == rulefind
 RULEFIND tried 917 found 893 missed 24 errors 0
 == rules-sweep
-RULES in-kb 917 tried 182 no-case 101 open-consequent 1 proved 72 not-proved 8 errors 0
+RULES in-kb 917 tried 182 no-case 105 open-consequent 1 proved 68 not-proved 8 errors 0
 == clone
 CLONE terms 63 facts 809 accepted 809 rejected 0 errors 0 kill-failed 0 left-behind 0
 DERIVED facts 96 also-hold-of-the-copy 86
@@ -527,7 +553,7 @@ KIND OR-NOT 1
 == api-sweep
 API terms 901 calls 48756 errors 0 kinds 0
 == forward-sweep
-FORWARD rules 63 cases 95 drawn-again 61 never-left 26 lost 8 errors 0 drift -703
+FORWARD rules 63 cases 95 drawn-again 61 never-left 26 lost 8 errors 0 drift -702
 LOST ((#$implies (#$argIsa ?RELN 1 ?COL) (#$arg1Isa ?RELN ?COL)) #$UniversalVocabularyMt (#$argIsa #$argAndRestIsa 1 #$Relation) #$LogicalTruthMt (#$arg1Isa #$argAndRestIsa #$Relation) #$UniversalVoca
 LOST ((#$implies (#$genlInverse ?SPEC-INVERSE #$genls) (#$afterAdding ?SPEC-INVERSE (#$SubLQuoteFn PROPAGATE-INVERSE-TO-GENLS))) #$BaseKB (#$genlPreds #$leftSideType #$leftOrRightSideType) #$Universal
 LOST ((#$implies (#$argQuotedIsa ?RELN 1 ?COL) (#$arg1QuotedIsa ?RELN ?COL)) #$UniversalVocabularyMt (#$argQuotedIsa #$thereExists 1 #$CycLVariable) #$LogicalTruthMt (#$arg1QuotedIsa #$thereExists #$C
@@ -569,6 +595,6 @@ JOURNAL replayed 340 failed 0
 JOURNAL replayed constants 188199 narts 48239 assertions 1890130 new 208
 JOURNAL only-in-first 0 only-in-replay 0
 ;;; world started: 188,172 constants, 48,238 NARTs, 1,890,025 assertions
-;;; journal /tmp/clyc-journal.bNU9Sq/j.lisp: 170 changes applied
+;;; journal /tmp/clyc-journal.ABcqwb/j.lisp: 170 changes applied
 JOURNAL from-world constants 188199 narts 48239 assertions 1890130 new 208
 JOURNAL world: only-in-first 0 only-from-world 0

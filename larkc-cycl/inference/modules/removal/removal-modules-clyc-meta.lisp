@@ -1179,7 +1179,9 @@ with *WITHIN-FORWARD-INFERENCE?* off)."
           ;; a closed sentence costs an expensive check, as the server's
           ;; REMOVAL-RELATION-ALL-INSTANCE-CHECK (productivity 150)
           ((fully-bound-p asent) *expensive-hl-module-check-cost*)
-          ((and (zerop cost) (plusp checks)) checks)
+          ;; (2 at least: one such fact costs 2 there, #$arityMin,
+          ;; #$definingMt, #$collectionConventionMt; three cost 3)
+          ((and (zerop cost) (plusp checks)) (max 2 checks))
           (t (max cost *clyc-core-module-cost*)))))))
 
 (toplevel

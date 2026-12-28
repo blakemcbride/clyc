@@ -33,7 +33,7 @@ How far each part of Clyc is from the OpenCyc 4.0 server. The percentages are es
 | Taxonomy (isa, genls, genlPreds, genlMt, disjointness) | complete | matches the server on the tests | ~98% |
 | Canonicalizer and well-formedness checks | complete | matches on almost all test lines | ~95% |
 | Removal modules (answering single literals) | 459 registered | 348 complete; several of the server's modules replaced by Clyc's own | ~85% |
-| Planner (join order, rule depth, tactics) | complete | rebuilt from the server's behaviour; most answers agree, some join-order cases differ | ~85% |
+| Planner (join order, rule depth, tactics) | complete | rebuilt from the server's behaviour, with tactics and costs compared query by query (for single literals 16 of 282 problems still differ); most answers agree, some join-order cases differ | ~86% |
 | Backward rules | complete | work with depth limits; a few order-dependent differences | ~90% |
 | Assert, unassert, kill, type checking | complete | work, compared step by step with the server | ~95% |
 | Forward inference and truth maintenance | complete | work; random-network tests mostly agree line for line | ~93% |
@@ -70,7 +70,7 @@ None of this is built yet.
 
 ## Activity
 
-This is a very active repository. The fork began on 21 December 2026 and had about 490 commits in its first eight days, on top of the 27 of the original project. Work goes on daily: a fault is found by comparing with the server, followed down to its cause, fixed, and the test that showed it is added to the regression set. Expect frequent changes to the engine, the tests and the notes.
+This is a very active repository. The fork began on 21 December 2026 and had about 500 commits in its first eight days, on top of the 27 of the original project. Work goes on daily: a fault is found by comparing with the server, followed down to its cause, fixed, and the test that showed it is added to the regression set. Expect frequent changes to the engine, the tests and the notes.
 
 ## Where to start
 
