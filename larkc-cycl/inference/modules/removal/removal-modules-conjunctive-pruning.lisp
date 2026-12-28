@@ -238,8 +238,26 @@ When non-nil, we add a conjuctive removal pruning tactic that will force no-good
 
 ;; (defun transformation-non-applicable-due-to-rule-type-contraint-meta-assertion? (transformation-link contextualized-dnf-clause) ...) -- active declareFunction, no body
 ;; (defun prune-rt-problems-applicable-when-typed-only-when-specialization-expand (contextualized-dnf-clause) ...) -- active declareFunction, no body
-;; (defun prune-circular-term-of-unit-applicability (contextualized-dnf-clause) ...) -- active declareFunction, no body
-;; (defun prune-circular-term-of-unit-expand (contextualized-dnf-clause) ...) -- active declareFunction, no body
+;; [Clyc] RECONSTRUCTED 2026-12-28 from the module's documentation and the
+;; server's store of (and (termOfUnit ?X (FruitFn ?X)) (isa ?X Collection)),
+;; whose one tactic is this, complete, and finds nothing: a term cannot be
+;; one of its own arguments. The whole clause is taken, as by the other
+;; pruning module.
+(defun prune-circular-term-of-unit-applicability (contextualized-dnf-clause)
+  (dolist (contextualized-asent (pos-lits contextualized-dnf-clause))
+    (destructuring-bind (mt asent) contextualized-asent
+      (declare (ignore mt))
+      (when (atomic-sentence-with-pred-p asent #$termOfUnit)
+        (let ((arg1 (atomic-sentence-arg1 asent))
+              (arg2 (atomic-sentence-arg2 asent)))
+          (when (and (variable-p arg1) (consp arg2) (simple-tree-find? arg1 arg2))
+            (return-from prune-circular-term-of-unit-applicability
+              (list (clyc-whole-clause-subclause-spec contextualized-dnf-clause))))))))
+  nil)
+
+(defun prune-circular-term-of-unit-expand (contextualized-dnf-clause)
+  (declare (ignore contextualized-dnf-clause))
+  nil)
 
 ;; Setup phase
 

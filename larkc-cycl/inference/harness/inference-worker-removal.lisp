@@ -178,14 +178,18 @@ REMOVAL-LINK's unique supporting problem."
 ;; HANDLE-ONE-CONJUNCTIVE-REMOVAL-TACTIC-RESULT were stripped as well), so
 ;; only modules that find nothing in practice are named.
 (defparameter *clyc-conjunctive-removal-modules-enabled*
-  '(:removal-relation-instance-exists-expansion :removal-genls-between :removal-all-isa-of-type))
+  '(:removal-relation-instance-exists-expansion :removal-genls-between :removal-all-isa-of-type
+    :prune-unknown-sentence-literal-inconsistency :prune-circular-term-of-unit))
 
 (defun clyc-conjunctive-removal-module-cost (hl-module dnf-clause)
   (let ((cost-func (hl-module-cost-func hl-module))
         (expand-func (hl-module-expand-func hl-module)))
-    (when (and (symbolp cost-func) cost-func (fboundp cost-func)
-               (symbolp expand-func) expand-func (fboundp expand-func))
-      (let ((cost (ignore-errors (funcall cost-func dnf-clause))))
+    (when (and (symbolp expand-func) expand-func (fboundp expand-func))
+      (let ((cost (cond ((hl-module-cost-expression hl-module)
+                         ;; a fixed cost (the pruning modules: 0)
+                         (hl-module-cost-expression-result hl-module))
+                        ((and (symbolp cost-func) cost-func (fboundp cost-func))
+                         (ignore-errors (funcall cost-func dnf-clause))))))
         (and (realp cost) cost)))))
 
 ;; [Clyc] RECONSTRUCTED after NEW-REMOVAL-TACTIC.
@@ -244,7 +248,14 @@ REMOVAL-LINK's unique supporting problem."
             (unless (and supplanted-hl-modules
                         (member hl-module supplanted-hl-modules))
               (let ((exclusive-func (hl-module-exclusive-func hl-module)))
+                ;; [Clyc] 2026-12-28: a module declared :exclusive t (the
+                ;; pruning modules) has T here, which is no function to call;
+                ;; and what an exclusive module does to the others was
+                ;; stripped with the rest. RECONSTRUCTED: its tactic is the
+                ;; only one (the server's stores have the pruning tactic
+                ;; alone on such a problem; tacs-sweep.sh tqd).
                 (when (or (null exclusive-func)
+                          (eq exclusive-func t)
                           (and (function-spec-p exclusive-func)
                                (funcall exclusive-func dnf-clause)))
                   ;; [Clyc] The code that costs a module for a whole
@@ -262,7 +273,10 @@ REMOVAL-LINK's unique supporting problem."
                       (let* ((productivity (productivity-for-number-of-children cost))
                              (completeness (hl-module-completeness hl-module nil))
                              (tactic-spec (list hl-module productivity completeness)))
-                        (push tactic-spec tactic-specs))))))))
+                        (if exclusive-func
+                            (setf tactic-specs (list tactic-spec)
+                                  exclusive-found? t)
+                            (push tactic-spec tactic-specs)))))))))
           (dolist (tactic-spec (reverse tactic-specs))
             (destructuring-bind (hl-module productivity completeness) tactic-spec
               (new-conjunctive-removal-tactic problem hl-module productivity completeness)))))
