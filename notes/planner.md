@@ -196,3 +196,14 @@ Tried and not kept: every single literal without a complete removal tactic and w
 
 Group run of 493 (03:41): `tmo8` 34 of 34 (25), `crsscen` 10 of 10 (9), `prunescen` 26 of 28 (25); `tripscen` 8 of 10 (9: the join of three literals at depth 2 has 7 answers again for the server's 4, all true, as recorded before today). The three sweeps unchanged (2, 14, 153).
 
+## The server's tactics can be read (2026-12-28)
+
+`do-problem-tactics` is defined on the server as a macro, with the filters `:status`, `:completeness`, `:preference-level`, `:productivity`, `:type`, `:hl-module`, and a tactic prints as `<JOIN-ORDERED TACTIC 61.12.2:(NIL DISPREFERRED)>` or `<REMOVAL-LOOKUP-POS TACTIC 61.4.0:(50 INCOMPLETE)>` (module, store.problem.number, productivity, preference level or completeness). So `(cdolist (st '(:possible :executed :discarded)) (do-problem-tactics (tac p :status st) (print (list :TAC i st tac))))` gives every tactic of a problem with its status. `tms-mkstore.py` prints them for both systems now and `tms-runstore.sh` keeps them in `OUT.st` and `OUT.ct`; `tms-tacs.sh OUT S|C N...` shows the tactics of the problems N (each system's own numbers). The accessor functions themselves (`problem-tactics`, `tactic-status`, `tactic-productivity`) are not defined there; `tactic-hl-module` and `hl-module-name` are. A macro of the server that is defined shows the internal function names in its expansion.
+
+First things read from it (probe `tc4s`, the question `(and (p2 ?X) (r0 ?X ?Y))` at depth 2 of `tnc4`):
+
+- The server has a transformation module `TRANS-PREDICATE-GENLINVERSE-POS` that LarKC does not have at all: a rule that concludes a spec-inverse of the predicate is used with the arguments exchanged. Written (`:trans-predicate-genlinverse-pos` in `transformation-modules.lisp`); the tactics of `(r0 ?X ?Y)` are now the same ten on both systems. No test line changed by it.
+- A fully open literal of a predicate with `#$relationInstanceAll` facts is `DISPREFERRED` there, as `:relation-type-pos` makes it here since this morning.
+- An open `(isa ?X c0)` has productivity 0 and is `GROSSLY-DISPREFERRED` on both; in two conjunctions of three literals the server left that order `POSSIBLE` and ran the two others, in a third it ran it.
+- Of two orders with the same focal problem (`(r0 ?v1 ?v2)` and `(r0 ?v1 ?v0)` beside `(isa ?v0 c0)`) the server worked the earlier literal's, Clyc the later one's, and the server's answers with ?X = d come through that one (r0 of d to an unnamed thing, which is an instance of c0). Taking the earlier one on a tie was tried two ways and lost more than it gained (`*clyc-tie-earlier-tactic?*`, comment there); left off. `tnc4` stays at 27 of 34.
+

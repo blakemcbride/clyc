@@ -841,6 +841,82 @@ using the predicate rule indexing in the KB"
 from (#$genlPreds #$likesAsFriend #$acquaintedWith)
 and a rule concluding to #$likesAsFriend")))
 
+;; [Clyc] NEW 2026-12-28: the module of the server that LarKC does not have at
+;; all, known from the tactics of its problem store (TRANS-PREDICATE-GENLINVERSE-POS
+;; on (r0 ?X ?Y), where (#$genlInverse r1 r0) holds and a rule concludes r1;
+;; probe tc4s). A rule that concludes a spec-inverse of the predicate is used
+;; with the two arguments exchanged, and the #$genlInverse link goes in as a
+;; further support, as the #$genlPreds link does in the module above.
+(defun clyc-spec-inverses-with-rules (predicate)
+  "The spec-inverses of PREDICATE that some rule concludes, and the number of
+those rules."
+  (let ((result nil) (count 0))
+    (dolist (spec-inverse (ignore-errors (inference-all-spec-inverses predicate)))
+      (let ((n 0))
+        (do-transformation-relevant-directions (direction)
+          (do-predicate-rule-index (rule spec-inverse :sense :pos :direction direction)
+            (when rule (incf n))))
+        (when (plusp n)
+          (push spec-inverse result)
+          (incf count n))))
+    (values (nreverse result) count)))
+
+(defun trans-predicate-genlinverse-pos-required (asent)
+  (and (el-binary-formula-p asent)
+       (trans-predicate-genlpreds-required asent)))
+
+(defun trans-predicate-genlinverse-pos-cost (asent)
+  (multiple-value-bind (spec-inverses cost)
+      (clyc-spec-inverses-with-rules (atomic-sentence-predicate asent))
+    (declare (ignore spec-inverses))
+    cost))
+
+(defun trans-predicate-genlinverse-pos-rule-select (asent)
+  (let ((rules (new-selected-rules)))
+    (dolist (spec-inverse (clyc-spec-inverses-with-rules (atomic-sentence-predicate asent)))
+      (do-transformation-relevant-directions (direction)
+        (do-predicate-rule-index (rule spec-inverse :sense :pos :direction direction)
+          (setf rules (add-selected-rule rule rules)))))
+    (finalize-selected-rules rules)))
+
+(defun trans-predicate-genlinverse-pos-rule-filter (asent rule)
+  (dolist (spec-inverse (clyc-spec-inverses-with-rules (atomic-sentence-predicate asent)))
+    (let ((inverse-asent (list spec-inverse (atomic-sentence-arg2 asent) (atomic-sentence-arg1 asent))))
+      (do-transformation-rule-literals (examine rule :pos :predicate spec-inverse)
+        (when (unify-possible inverse-asent examine)
+          (return-from trans-predicate-genlinverse-pos-rule-filter t)))))
+  nil)
+
+(defun trans-predicate-genlinverse-pos-expand (asent rule)
+  (let ((predicate (atomic-sentence-predicate asent)))
+    (dolist (spec-inverse (clyc-spec-inverses-with-rules predicate))
+      (let ((inverse-asent (list spec-inverse (atomic-sentence-arg2 asent) (atomic-sentence-arg1 asent))))
+        (do-transformation-rule-literals (examine rule :pos :predicate spec-inverse)
+          (let ((v-bindings (transformation-asent-unify inverse-asent examine)))
+            (when v-bindings
+              (transformation-add-node
+               rule examine :pos v-bindings
+               (list (make-hl-support :genlpreds
+                                      (list #$genlInverse spec-inverse predicate))))))))))
+  nil)
+
+(toplevel
+  (inference-transformation-module :trans-predicate-genlinverse-pos
+    (list :sense :pos
+          :required-pattern (list (list :and :fort (list :test 'inference-some-spec-pred-or-inverse?))
+                                  :anything :anything)
+          :required 'trans-predicate-genlinverse-pos-required
+          :cost 'trans-predicate-genlinverse-pos-cost
+          :rule-select 'trans-predicate-genlinverse-pos-rule-select
+          :rule-filter 'trans-predicate-genlinverse-pos-rule-filter
+          :expand 'trans-predicate-genlinverse-pos-expand
+          :documentation "(<predicate> <arg1> <arg2>)
+where <predicate> is a FORT with some spec-inverses
+from a rule concluding to a spec-inverse of <predicate>, the arguments exchanged"
+          :example "(#$parents ?WHO #$AbrahamLincoln)
+from (#$genlInverse #$children #$parents)
+and a rule concluding to #$children")))
+
 (toplevel
   (inference-transformation-module :trans-predicate-genlpreds-neg
     (list :sense :neg

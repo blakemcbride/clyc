@@ -1059,6 +1059,16 @@ lookup of the same productivity."
 ;; (defun balanced-strategy-categorize-disjunctive-tactics-wrt-removal (strategy problem problem-set-aside-wrt-removal? problem-thrown-away-wrt-removal?) ...) -- active declareFunction, no body
 ;; (defun balanced-strategy-categorize-split-tactics-wrt-removal (strategy problem problem-set-aside-wrt-removal? problem-thrown-away-wrt-removal?) ...) -- active declareFunction, no body
 
+;; [Clyc] trial 2026-12-28, off. Between two orders of the same cost the last
+;; literal's wins (the tactics are gone through newest first and the
+;; comparison is strict). In one store of the server the earlier one of two
+;; orders with the same focal problem was the one worked (probe tc4s), but
+;; taking the earlier one lost more lines than it gained: with T (only where
+;; the two have the same focal problem) tmk3 +3, tmi6 +1, tmq4 -2, tmt8 -2,
+;; tnc4 -8; with :ALL also famscen, retscen, zooscen, modjoin3, triples -1
+;; each (notes/planner.md).
+(defparameter *clyc-tie-earlier-tactic?* nil)
+
 (defun balanced-strategy-categorize-connected-conjunction-tactics-wrt-removal (strategy problem problem-set-aside-wrt-removal? problem-thrown-away-wrt-removal?)
   (let ((possible-motivation-strategems nil)
         (set-aside-motivation-strategems nil)
@@ -1110,7 +1120,18 @@ lookup of the same productivity."
                                      candidate-tactic-productivity candidate-tactic-preference
                                      candidate-tactic-module-spec candidate-tactic-literal-count
                                      committed-tactic-productivity committed-tactic-preference
-                                     committed-tactic-module-spec committed-tactic-literal-count))
+                                     committed-tactic-module-spec committed-tactic-literal-count)
+                                    (and *clyc-tie-earlier-tactic?*
+                                         (not (eq :disallowed candidate-tactic-preference))
+                                         (or (eq *clyc-tie-earlier-tactic?* :all)
+                                             (let ((p1 (ignore-errors (logical-tactic-lookahead-problem candidate-tactic)))
+                                                   (p2 (ignore-errors (logical-tactic-lookahead-problem committed-tactic))))
+                                               (and p1 (eq p1 p2))))
+                                         (not (strategy-deems-conjunctive-tactic-spec-better?
+                                               committed-tactic-productivity committed-tactic-preference
+                                               committed-tactic-module-spec committed-tactic-literal-count
+                                               candidate-tactic-productivity candidate-tactic-preference
+                                               candidate-tactic-module-spec candidate-tactic-literal-count))))
                             (setf committed-tactic candidate-tactic)
                             (setf committed-tactic-productivity candidate-tactic-productivity)
                             (setf committed-tactic-preference candidate-tactic-preference)

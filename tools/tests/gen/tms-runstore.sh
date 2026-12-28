@@ -7,6 +7,8 @@ timeout 300 ../run-forms.sh $S/$1.lisp 280 3000 > $S/$1.cout 2>&1
 wait
 grep -a '^(:ANS\|^(:PROB' $S/$1.sout | sed "s/ *\[Time.*//; s/#\\\$ClycT$2//g; s/#\\\$clycT$2//g; s/(M //g; s/PROBLEM [0-9]*\.[0-9]*://; s/(?X \. \([A-Z]\))/\1/g" | awk '!s[$0]++' > $S/$1.sp
 grep -a '^(:ANS\|^(:PROB' $S/$1.cout | sed "s/#\\\$ClycT$2//g; s/#\\\$clycT$2//g; s/(M //g; s/(?X \. \([A-Z]\))/\1/g" > $S/$1.cp
+grep -a '^(:TAC' $S/$1.sout | sed "s/ *\[Time.*//; s/#\\\$ClycT$2//g; s/#\\\$clycT$2//g" | awk '!s[$0]++' > $S/$1.st
+grep -a '^(:TAC' $S/$1.cout | sed "s/#\\\$ClycT$2//g; s/#\\\$clycT$2//g" > $S/$1.ct
 python3 - "$1" <<'Q'
 import sys,re
 import os; S=os.environ.get("TMS_SCRATCH","/tmp/tms-scratch")+"/"; n=sys.argv[1]
