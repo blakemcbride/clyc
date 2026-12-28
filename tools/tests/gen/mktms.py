@@ -134,7 +134,18 @@ while len(rules)<NR:
 GP=os.environ.get('TMS_GP')=='y'   # #$genlPreds, #$genlInverse and #$negationPreds links between the predicates among the changes
 PP=os.environ.get('TMS_PP')=='y'   # kinds of the binary predicates (symmetric, transitive, asymmetric, irreflexive, reflexive, antisymmetric) among the changes
 AT=os.environ.get('TMS_AT')=='y'   # with x or xb: argument types of the predicates and #$disjointWith between the collections among the changes
+BC=os.environ.get('TMS_BC')=='y'   # the predicates that steer the search among the changes: #$backchainRequired, #$backchainForbidden, #$backchainForbiddenWhenUnboundInArg, #$completeExtentAsserted, -Enumerable, -Decidable, and with x or xb #$completelyAssertedCollection, #$completelyEnumerableCollection
 def fact():
+    if BC and R.random()<0.2:
+        k=R.randrange(8 if X else 6)
+        if k==0: return '(#$backchainRequired %s)'%R.choice(un)
+        if k==1: return '(#$backchainForbidden %s)'%R.choice(un+bi)
+        if k==2: return '(#$completeExtentAsserted %s)'%R.choice(un+bi)
+        if k==3: return '(#$completeExtentEnumerable %s)'%R.choice(un+bi)
+        if k==4: return '(#$completeExtentDecidable %s)'%R.choice(un)
+        if k==5: return '(#$backchainForbiddenWhenUnboundInArg %s 1)'%R.choice(un)
+        if k==6: return '(#$completelyAssertedCollection %s)'%R.choice(cols)
+        return '(#$completelyEnumerableCollection %s)'%R.choice(cols)
     if GM and MTS and R.random()<0.15: return R.choice(['(#$genlMt ma m)','(#$genlMt mb ma)','(#$genlMt mb m)','(#$genlMt ma mb)'])
     if AT and X and R.random()<0.2:
         k=R.randrange(4)

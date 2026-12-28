@@ -364,3 +364,7 @@ The server's emptiness of `(and (p ?X) (unknownSentence (p ?X)))` is a module of
 
 What the ported test says, and the server does: the sentence under `#$unknownSentence` is compared with the positive and the negative literals of the conjunction alike, and the `#$unknownSentence` literal may itself be negated. So `(and (not (p ?X)) (unknownSentence (p ?X)))` is empty on the server though `(not (p a))` is asserted, `(and (p ?X) (not (unknownSentence (p ?X))))` is empty, and `(and (not (p ?X)) (unknownSentence (not (p ?X))))` is not pruned (it gives the b a rule proves `(not (p b))` of). Clyc now the same on two probes of 13 questions; it applies inside an inference too, wherever a rule brings the two literals together.
 
+## `#$backchainRequired` in forward inference (2026-12-28)
+
+With `(#$backchainRequired p0)` and the facts `(p0 c)` and `(p0 g)`, a forward rule `(implies (p0 ?X) (isa ?X c0))` concludes for both on the server, while the question `(p0 ?X)` has no answer there without a rule step. Clyc's `:removal-backchain-required-prune` refused the lookup in forward inference as well and the rule concluded nothing; `removal-backchain-required-asent?` is now false within forward inference (steps test `tmj8`).
+

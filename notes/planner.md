@@ -190,3 +190,9 @@ With one order only, a conjunction's answer depends on the tactic chosen, and th
 
 Tried and not kept: every single literal without a complete removal tactic and without a preference module made `:dispreferred` (no effect on the cases, 3 lines lost) or `:grossly-dispreferred` (29 lines lost in `pairs`, `pairs2`, `sampand`, `sampand2`, `triples`). `(negationInverse P ?X)` missing the stored `(negationInverse P P)` is the same on the server and left.
 
+## A recursive rule a second time inside a residual conjunction (2026-12-28)
+
+`(and (p3 ?X) (r1 ?X ?Y))` at depth 2, with `(p3 ?Y)` from `(p3 ?X)` and `(r0 ?X ?Y)`, the facts `(p3 b)`, `(r0 b c)`, `(r0 c d)`, `(r1 d a)`: the server has (d a), Clyc had nothing since the backtracking limit went to 0 (found by `tmo8`, a random network with `#$backchainRequired` predicates, where the rules alone answer). The two stores have the same first fourteen problems in the same order. The server then works the conjunction of four literals `(and (p3 ?X) (r1 ?Y ?Z) (r0 ?W ?Y) (r0 ?X ?W))`, the residual conjunction of the residual conjunction, from `#$r1`; Clyc had made that problem and left it, because `balanced-strategy-activate-transformation-link` threw away a recursive rule's link on a conjunction that is itself residual (a guard of 2026-12-26 against growth without end). With a rule depth limit the depth of the rewritten literal inside the conjunction ends the growth (the server's store has no conjunction of five literals at depth 2), so the guard now holds only for a question without a limit. Before the limit was 0 the answer had come another way, through a join order that is no longer tried.
+
+Group run of 493 (03:41): `tmo8` 34 of 34 (25), `crsscen` 10 of 10 (9), `prunescen` 26 of 28 (25); `tripscen` 8 of 10 (9: the join of three literals at depth 2 has 7 answers again for the server's 4, all true, as recorded before today). The three sweeps unchanged (2, 14, 153).
+

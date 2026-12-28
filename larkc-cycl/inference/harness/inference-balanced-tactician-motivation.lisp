@@ -846,7 +846,18 @@ tactics were not activated: a rule on the other literal of
                 ;; original guards its residual links in the same way against
                 ;; a rule with two such literals,
                 ;; *balanced-strategy-self-expanding-rule-fix-enabled?*).
-                (or (and (clyc-problem-is-a-residual-conjunction?
+                ;; 2026-12-28: only where nothing else bounds it. With a
+                ;; rule depth limit the test below (the depth of the
+                ;; rewritten literal inside this conjunction) ends the
+                ;; growth, and the server does take the rule a second
+                ;; time there: (and (p3 ?X) (r1 ?X ?Y)) at depth 2 with
+                ;; (p3 ?Y) from (p3 ?X) and (r0 ?X ?Y) has the conjunction
+                ;; of four literals in its store, worked, and the answer
+                ;; two steps away that Clyc lost once only one join order
+                ;; was tried (steps test tmo8).
+                (or (and (not (integerp (inference-max-transformation-depth
+                                         (strategy-inference strategy))))
+                         (clyc-problem-is-a-residual-conjunction?
                           (problem-link-supported-problem transformation-link))
                          (clyc-recursive-rule?
                           (transformation-link-rule-assertion transformation-link)))

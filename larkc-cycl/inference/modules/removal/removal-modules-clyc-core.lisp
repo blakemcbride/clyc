@@ -330,6 +330,11 @@ extent, or for #$isa the collection, is completely known, and the sentence is no
   (declare (ignore sense))
   (let ((predicate (atomic-sentence-predicate asent)))
     (and (fort-p predicate)
+         ;; 2026-12-28: not in forward inference. With (#$backchainRequired
+         ;; p0) and the facts (p0 c) and (p0 g), a forward rule
+         ;; (implies (p0 ?X) (isa ?X c0)) concludes for both on the server
+         ;; (steps test tmj8).
+         (not (within-forward-inference?))
          ;; [Clyc] not a literal that is the value of an evaluatable
          ;; function: #$ratioOfTo is #$backchainRequired, and the server
          ;; still answers (#$ratioOfTo 6 3 ?X) without a rule step
