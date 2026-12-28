@@ -6374,7 +6374,7 @@ Function, *not defined*.
 
 965 further names are registered as callable through the API without a
 signature (SubL primitives, iteration macros, and functions of the original
-engine). Clyc defines 810 of them. Where Clyc's own definition has a
+engine). Clyc defines 811 of them. Where Clyc's own definition has a
 documentation string, it is given.
 
 - `*`: Return the product of its arguments. With no args, returns 1.
@@ -6605,7 +6605,7 @@ documentation string, it is given.
 - `cyc-minus`
 - `cyc-negative-integer`: [Cyc] defnIff for #$NegativeInteger
 - `cyc-negative-number`
-- `cyc-next-iterated-cyclic-interval` (*not defined*)
+- `cyc-next-iterated-cyclic-interval`
 - `cyc-non-negative-integer`: [Cyc] defnIff for #$NonNegativeInteger
 - `cyc-non-negative-number`
 - `cyc-non-positive-integer`

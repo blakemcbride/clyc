@@ -593,3 +593,110 @@ open at an end, or #$Always-TimeInterval."
              (let ((date (catch :unevaluatable (parse-date term))))
                (when (consp date)
                  (values (date-seconds date) (date-end-seconds date)))))))))
+
+;;; [Clyc] NEW 2026-12-27. #$CurrentIteratedCyclicIntervalFn and
+;;; #$NextIteratedCyclicIntervalFn, whose functions the KB names
+;;; (CYC-CURRENT-ITERATED-CYCLIC-INTERVAL, CYC-NEXT-ITERATED-CYCLIC-INTERVAL)
+;;; and the server has. Written from its answers for all 445 instances of
+;;; #$CyclicalIntervalTypeOnCalendarScale, asked on Sunday 27 December 2026
+;;; at 19:37 (417 answered):
+;;; - the current one exists for #$CalendarSecond (not an instance of that
+;;;   collection, but answered), #$CalendarMinute, #$CalendarHour,
+;;;   #$CalendarDay, #$CalendarMonth and #$CalendarYear only (nothing for
+;;;   #$Sunday or #$December on that day, nor for #$CalendarWeek);
+;;; - the next one of those five is the one after the current;
+;;; - the next weekday is the first such day after today, a week on when
+;;;   today is one; the next #$CalendarWeek is given as the day of the next
+;;;   Sunday;
+;;; - the next month of a name is this year's when it is still to come,
+;;;   else next year's (#$December in December: next year's);
+;;; - the next #$TimeOfDay-8PM is the first such hour after the current
+;;;   hour; #$TimeOfDay-AM is hour 0 and #$TimeOfDay-PM hour 12;
+;;; - the next (#$DayOfYearFn M D) is the first such day after today, and
+;;;   29 February in a year without one comes out as 1 March.
+(defvar *clyc-cyclic-interval-now* nil
+  "The date (YEAR MONTH DAY HOUR MINUTE SECOND) taken for now by the two
+functions below; NIL for the clock.")
+
+(defun clyc-cyclic-interval-now ()
+  (or *clyc-cyclic-interval-now*
+      (multiple-value-bind (second minute hour day month year) (get-decoded-time)
+        (list year month day hour minute second))))
+
+(defun clyc-calendar-unit-precision (type)
+  (let ((place (position type (list #$CalendarYear #$CalendarMonth #$CalendarDay
+                                    #$CalendarHour #$CalendarMinute #$CalendarSecond))))
+    (and place (1+ place))))
+
+(defun clyc-time-of-day-hour (type)
+  "The hour, 0 to 23, at which TYPE (#$TimeOfDay-8PM and the like) starts."
+  (when (constant-p type)
+    (let ((name (constant-name type)))
+      (when (and (> (length name) 10) (string= "TimeOfDay-" name :end2 10))
+        (let ((rest (subseq name 10)))
+          (cond ((string= rest "NoonHour") 12)
+                ((string= rest "MidnightHour") 0)
+                ((string= rest "AM") 0)
+                ((string= rest "PM") 12)
+                (t
+                 (let* ((digits (position-if-not #'digit-char-p rest))
+                        (number (and digits (plusp digits)
+                                     (parse-integer rest :end digits)))
+                        (half (and digits (subseq rest digits))))
+                   (cond ((not (and number (<= 1 number 12))) nil)
+                         ((string= half "AM") (mod number 12))
+                         ((string= half "PM") (+ 12 (mod number 12)))
+                         (t nil))))))))))
+
+(define-evaluation-function cyc-current-iterated-cyclic-interval (type)
+  (let ((precision (clyc-calendar-unit-precision type)))
+    (unless precision (throw-unevaluatable))
+    (date-term (subseq (clyc-cyclic-interval-now) 0 precision))))
+
+(define-evaluation-function cyc-next-iterated-cyclic-interval (type)
+  (let* ((now (clyc-cyclic-interval-now))
+         (today (subseq now 0 3))
+         (precision (clyc-calendar-unit-precision type))
+         (formula (cond ((nart-p type) (nart-el-formula type))
+                        ((consp type) type)))
+         (hour (clyc-time-of-day-hour type)))
+    (flet ((days-on (n)
+             (date-from-seconds (+ (date-seconds today) (* 86400 n)) 3)))
+      (date-term
+       (cond ((eql precision 1) (list (1+ (first now))))
+             ((eql precision 2)
+              (if (= (second now) 12)
+                  (list (1+ (first now)) 1)
+                  (list (first now) (1+ (second now)))))
+             (precision
+              (date-from-seconds (+ (date-seconds (subseq now 0 precision))
+                                    (ecase precision (3 86400) (4 3600) (5 60) (6 1)))
+                                 precision))
+             ((or (eq type #$CalendarWeek)
+                  (member type (date-day-of-week-constants)))
+              (let* ((wanted (if (eq type #$CalendarWeek)
+                                 6
+                                 (position type (date-day-of-week-constants))))
+                     (ahead (mod (- wanted (date-day-of-week today)) 7)))
+                (days-on (if (zerop ahead) 7 ahead))))
+             ((member type (date-month-constants))
+              (let ((month (1+ (position type (date-month-constants)))))
+                (list (if (> month (second now)) (first now) (1+ (first now))) month)))
+             (hour
+              (append (if (> hour (fourth now)) today (days-on 1)) (list hour)))
+             ((and formula
+                   (proper-list-p formula)
+                   (= 3 (length formula))
+                   (eq (first formula) #$DayOfYearFn)
+                   (member (second formula) (date-month-constants))
+                   (integerp (third formula))
+                   (<= 1 (third formula) 31))
+              (let ((month (1+ (position (second formula) (date-month-constants))))
+                    (day (third formula)))
+                (date-normalize
+                 (list (if (or (> month (second now))
+                               (and (= month (second now)) (> day (third now))))
+                           (first now)
+                           (1+ (first now)))
+                       month day))))
+             (t (throw-unevaluatable)))))))

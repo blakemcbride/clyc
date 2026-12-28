@@ -314,3 +314,9 @@ Recorded, not copied (Clyc's answers are true and the server has fewer): `(#$imp
 - `(#$not (#$trueSentence (S a)))` asserted while `(S a)` is a fact: both then say yes to it, the server no under `#$knownSentence` and yes under `#$unknownSentence`, Clyc the other way round.
 - the fifth line is `(#$implies (#$trueSentence (#$and ...)) ...)` of the `kq` section above.
 
+## The evaluation functions the KB names (2026-12-27)
+
+Of the 286 `#$evaluationDefn` facts, 81 name a function Clyc does not have. The server was asked `fboundp` of all 81: it has 31 of them. Six of those are the ones never written here (`cyc-evaluate-subl`, `cyc-true-subl`, `cyc-format`, `cyc-content-of-file`, `cyc-url-source`, `cyc-get-from-http-source`), fifteen are for English and the web. Asked of the rest with examples (scratch probes p35, p37): `#$AbsoluteQuantityConversionFn`, `#$StateForCityFn`, `#$ProvinceForCityFn`, `#$TimeIntervalOfSpecStringFn` and, of those the server does not have at all, `#$CombineViaFn`, `#$ExtractViaFn`, `#$SubLStringFormConcatenationFn`, the comparative and superlative adjective functions and `#$RemoveLeadingDefiniteArticleFromStringFn` give no answer on the server for any example tried (the examples of their own comments included). Not written.
+
+Written: `#$CurrentIteratedCyclicIntervalFn` and `#$NextIteratedCyclicIntervalFn` (`cyc-current-iterated-cyclic-interval`, `cyc-next-iterated-cyclic-interval` at the end of `date-defns-clyc.lisp`; the rules are in the comment there). The server's answers for all 445 instances of `#$CyclicalIntervalTypeOnCalendarScale` were taken at one instant (417 have one) and Clyc gives the same 417 for that instant (`*clyc-cyclic-interval-now*` sets the clock). `steps-test.sh cyclic` (40 of 40) compares what does not depend on the day: the shape of each answer, and that the next calendar unit is `#$contiguousAfter` the current one.
+
