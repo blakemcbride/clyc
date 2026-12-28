@@ -685,6 +685,11 @@ BASE+2. It is new code, not a port of Cyc's browser, which LarKC did not ship.
   A predicate or function also gets a table of its argument places: what an
   argument must be an instance of, a spec of, and the place's format, with
   the result types of a function.
+- **A term's place in the hierarchy** (`/hier?c=Dog`, linked from the term's
+  page): what is above it, nearest first, as a nested list with each term
+  written out once, and what is directly below it. A collection is placed by
+  `#$genls` (with what it is an instance of and its asserted instances), a
+  predicate by `#$genlPreds`, a microtheory by `#$genlMt`.
 - **A microtheory's page** (`/mt?c=UniverseDataMt`, linked from the term's
   page) lists the assertions made in it, a hundred to a page, with the
   microtheories it sees and is seen from. For `#$BaseKB` and

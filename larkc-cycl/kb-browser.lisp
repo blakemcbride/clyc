@@ -332,6 +332,7 @@ input,textarea,select{background:#22262a;color:#ddd;border:1px solid #555}}")
         ((string= path "/term") (values "200 OK" (with-browser-kb (browser-term-page parameters))))
         ((string= path "/gafs") (values "200 OK" (with-browser-kb (browser-gafs-page parameters))))
         ((string= path "/rules") (values "200 OK" (with-browser-kb (browser-rules-page parameters))))
+        ((string= path "/hier") (values "200 OK" (with-browser-kb (browser-hierarchy-page parameters))))
         ((string= path "/mt") (values "200 OK" (with-browser-kb (browser-mt-page parameters))))
         ((string= path "/assertion")
          (values "200 OK" (with-browser-kb (browser-assertion-page parameters))))
@@ -511,6 +512,8 @@ that paging through it scans the KB once.")
     (let ((total (ignore-errors (num-index term))))
       (format body "<p class=mt>~:d assertion~:p indexed on this term.</p>" (or total 0)))
     (write-string (browser-relation-table-html term) body)
+    (when (and (fort-p term) (browser-hierarchy-kind term))
+      (format body "<p><a href=\"/hier?~a\">Its place in the hierarchy</a></p>" term-parameters))
     (when (and (fort-p term) (ignore-errors (isa? term #$Microtheory)))
       (format body "<p><a href=\"/mt?~a\">The assertions in this microtheory</a></p>"
               term-parameters))
@@ -549,6 +552,119 @@ that paging through it scans the KB once.")
     (format body "<h2>Rules</h2><p><a href=\"/rules?~a\">Rules that mention this term</a></p>"
             term-parameters)
     (browser-page (if (constant-p term) (constant-name term) "Function term")
+                  (get-output-stream-string body))))
+
+;;; The hierarchy page: what is above a term and what is directly below it,
+;;; by #$genls for a collection, #$genlPreds for a predicate and #$genlMt for
+;;; a microtheory. (Cyc's browser has a hierarchy browser; this is Clyc's own
+;;; plain form of it.)
+
+(defparameter *browser-hierarchy-depth* 14)
+(defparameter *browser-hierarchy-list-count* 200)
+
+(defun browser-hierarchy-kind (term)
+  (cond ((ignore-errors (isa? term #$Microtheory)) :mt)
+        ((ignore-errors (predicate? term)) :predicate)
+        ((ignore-errors (collection? term)) :collection)))
+
+(defun browser-hierarchy-up (term kind)
+  (remove term
+          (remove-if-not #'fort-p
+                         (ignore-errors
+                          (ecase kind
+                            (:collection (min-genls term))
+                            (:predicate (min-genl-predicates term))
+                            (:mt (min-genl-mts term)))))))
+
+(defun browser-hierarchy-down (term kind)
+  (remove term
+          (remove-if-not #'fort-p
+                         (ignore-errors
+                          (ecase kind
+                            (:collection (max-specs term))
+                            (:predicate (max-spec-predicates term))
+                            (:mt (pred-values term #$genlMt 2 1)))))))
+
+(defun browser-hierarchy-sort (terms)
+  (sort (copy-list terms) #'string<
+        :key (lambda (term) (if (constant-p term) (constant-name term) (princ-to-string term)))))
+
+(defun browser-write-hierarchy-up (term kind depth seen out)
+  "The terms above TERM as nested lists, each term written out once."
+  (let ((ups (browser-hierarchy-sort (browser-hierarchy-up term kind))))
+    (when ups
+      (write-string "<ul>" out)
+      (dolist (up ups)
+        (format out "<li class=cycl>~a" (browser-term-html up))
+        (cond ((gethash up seen)
+               (when (browser-hierarchy-up up kind)
+                 (write-string " <span class=n>(above)</span>" out)))
+              ((>= depth *browser-hierarchy-depth*)
+               (format out " <a class=n href=\"/hier?~a\">more</a>" (browser-term-parameters up)))
+              (t
+               (setf (gethash up seen) t)
+               (browser-write-hierarchy-up up kind (1+ depth) seen out)))
+        (write-string "</li>" out))
+      (write-string "</ul>" out))))
+
+(defun browser-hierarchy-page (parameters)
+  (let* ((term (browser-requested-term parameters))
+         (kind (browser-hierarchy-kind term))
+         (body (make-string-output-stream))
+         (link (ecase (or kind :collection)
+                 (:collection "genls") (:predicate "genlPreds") (:mt "genlMt"))))
+    (format body "<h1 class=cycl>~a</h1><p><a href=\"~a\">The term's page</a></p>"
+            (browser-term-html term) (browser-term-url term))
+    (if (null kind)
+        (write-string "<p>This term is no collection, predicate or microtheory: it has no place in a hierarchy of its own.</p>" body)
+        (let ((ups (browser-hierarchy-up term kind))
+              (downs (browser-hierarchy-sort (browser-hierarchy-down term kind))))
+          (format body "<h2>Above it <span class=n>by #$~a, the nearest first</span></h2>" link)
+          (if ups
+              (let ((seen (make-hash-table :test #'eq)))
+                (setf (gethash term seen) t)
+                (browser-write-hierarchy-up term kind 1 seen body)
+                (format body "<p class=mt>~:d in all.</p>"
+                        (max 0 (1- (hash-table-count seen)))))
+              (write-string "<p>Nothing.</p>" body))
+          (format body "<h2>Directly below it <span class=n>~:d</span></h2>" (length downs))
+          (if downs
+              (progn
+                (write-string "<ul>" body)
+                (loop for down in downs
+                      repeat *browser-hierarchy-list-count*
+                      do (format body "<li class=cycl>~a <a class=n href=\"/hier?~a\">~:[~;asserted below it: ~:*~:d~]</a></li>"
+                                 (browser-term-html down) (browser-term-parameters down)
+                                 ;; the asserted links only: the nearest ones
+                                 ;; of every term in a long list take seconds
+                                 (let ((n (or (ignore-errors
+                                               (num-gaf-arg-index down 2
+                                                                  (ecase kind
+                                                                    (:collection #$genls)
+                                                                    (:predicate #$genlPreds)
+                                                                    (:mt #$genlMt))))
+                                              0)))
+                                   (and (plusp n) n))))
+                (when (> (length downs) *browser-hierarchy-list-count*)
+                  (format body "<li class=n>and ~:d more</li>"
+                          (- (length downs) *browser-hierarchy-list-count*)))
+                (write-string "</ul>" body))
+              (write-string "<p>Nothing.</p>" body))
+          (when (eq kind :collection)
+            (let* ((types (browser-hierarchy-sort (remove-if-not #'fort-p (ignore-errors (min-isa term)))))
+                   (instances (ignore-errors (pred-values term #$isa 2 1)))
+                   (shown (browser-hierarchy-sort (remove-if-not #'fort-p instances))))
+              (format body "<h2>It is an instance of</h2><p class=cycl>~a</p>" (browser-terms-html types))
+              (format body "<h2>Its asserted instances <span class=n>~:d</span></h2>" (length instances))
+              (if shown
+                  (progn
+                    (format body "<p class=cycl>~a</p>"
+                            (browser-terms-html (subseq shown 0 (min (length shown) *browser-hierarchy-list-count*))))
+                    (when (> (length shown) *browser-hierarchy-list-count*)
+                      (format body "<p><a href=\"/gafs?~a&amp;arg=2&amp;pred=isa\">all ~:d</a></p>"
+                              (browser-term-parameters term) (length instances))))
+                  (write-string "<p>None.</p>" body))))))
+    (browser-page (format nil "Hierarchy of ~a" (if (constant-p term) (constant-name term) "a function term"))
                   (get-output-stream-string body))))
 
 (defun browser-gafs-page (parameters)
