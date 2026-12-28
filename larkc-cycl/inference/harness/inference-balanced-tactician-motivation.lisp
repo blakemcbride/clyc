@@ -757,11 +757,31 @@ tactics were not activated: a rule on the other literal of
   (balanced-strategy-add-new-root strategy problem)
   2)
 
+(defparameter *clyc-simplification-executed-at-activation?* t)
+
 (defun balanced-strategy-possibly-activate-strategems-wrt-removal (strategy problem)
   (multiple-value-bind (strategems-to-activate strategems-to-set-aside strategems-to-throw-away)
       (balanced-strategy-categorize-strategems-wrt-removal strategy problem)
     (dolist (strategem strategems-to-activate)
-      (balanced-strategy-activate-strategem-wrt-removal strategy strategem))
+      ;; [Clyc] 2026-12-28: a simplification tactic is executed here, when
+      ;; the problem's strategems are activated, and not put with the others
+      ;; (*CLYC-SIMPLIFICATION-EXECUTED-AT-ACTIVATION?*). On the server such a
+      ;; tactic is executed after one step, when no other tactic of any
+      ;; problem is, and the problem it leads to has its tactics already
+      ;; (tacs-sweep.sh tqd); where in the original that was done is not
+      ;; known, the name of the switch
+      ;; *SIMPLIFICATION-TACTICS-EXECUTE-EARLY-AND-PASS-DOWN-TRANSFORMATION-MOTIVATION?*
+      ;; says that it was. Here it is executed one step later than there:
+      ;; executing it when the problem's tactics are made was tried, and for
+      ;; the root problem, which no inference is tied to yet at that moment,
+      ;; the answers were lost (dupfn 7 of 15).
+      (if (and *clyc-simplification-executed-at-activation?*
+               *simplification-tactics-execute-early-and-pass-down-transformation-motivation?*
+               (tactic-p strategem)
+               (simplification-tactic-p strategem)
+               (tactic-possible? strategem))
+          (strategy-execute-tactic strategy strategem)
+          (balanced-strategy-activate-strategem-wrt-removal strategy strategem)))
     (dolist (strategem strategems-to-set-aside)
       (balanced-strategy-note-strategem-set-aside-wrt-removal strategy strategem)
       (when (tactic-p strategem)
