@@ -389,3 +389,4 @@ To read a step test's differences item by item: `./steps-test.sh NAME > out.txt;
 - 2026-12-27: steps test `kq2` (118 of 122), in `scen`: `kq` with rules (`notes/modules.md`, last section).
 - 2026-12-27: steps tests `elist` and `elist2` (111 of 111 each; 109 at first), in `scen`: sentences asserted under `#$ist` (`notes/kb-editing.md`, last section).
 - 2026-12-27: steps test `aq` (109 of 114 at the first run), in `scen`: what is asserted can be asked (`notes/modules.md`, last section; no fault, five recorded lines).
+- 2026-12-27: steps test `kk` (111 of 111 at the first run), in `scen` (`gen/mkkk.py`): each sentence kind asserted, one of its terms killed and made again with its facts, the sentence unasserted; the counts of assertions after each step. No fault.
