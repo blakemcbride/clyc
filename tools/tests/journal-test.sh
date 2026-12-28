@@ -57,7 +57,7 @@ comm -13 $W/a2.txt $W/b2.txt | head -15 | cut -c1-230 | sed 's/^/REPLAY /'
 if [ -z "$NOWORLD" ]; then
   half=$(( $(grep -c . $W/journal.lisp) / 2 ))
   head -$half $W/journal.lisp > $W/j.lisp
-  CLYC_JOURNAL=$W/j.lisp CLYC_WORLD=$W/world.core timeout 900 $C/clyc/tools/clyc.sh --save-world < /dev/null > $W/save.log 2>&1
+  CLYC_JOURNAL=$W/j.lisp CLYC_WORLD=$W/world.core timeout 900 $C/clyc/tools/clyc.sh --no-extensions --save-world < /dev/null > $W/save.log 2>&1
   cp $W/journal.lisp $W/j.lisp
   { echo '(in-package :clyc)'
     echo '(setf *print-circle* nil *print-pretty* nil)'
@@ -65,7 +65,7 @@ if [ -z "$NOWORLD" ]; then
     echo "(kb-fingerprint \"$W/c.txt\" $(cat $W/base.txt))"
     echo '(sb-ext:exit :abort t)'
   } > $W/three.lisp
-  CLYC_JOURNAL=$W/j.lisp CLYC_WORLD=$W/world.core timeout 900 $C/clyc/tools/clyc.sh $W/three.lisp < /dev/null 2>&1 | grep -a '^JOURNAL\|world started\|journal ' | sed 's/^JOURNAL constants/JOURNAL from-world constants/' | cut -c1-200
+  CLYC_JOURNAL=$W/j.lisp CLYC_WORLD=$W/world.core timeout 900 $C/clyc/tools/clyc.sh --no-extensions $W/three.lisp < /dev/null 2>&1 | grep -a '^JOURNAL\|world started\|journal ' | sed 's/^JOURNAL constants/JOURNAL from-world constants/' | cut -c1-200
   sed 's/SKF-[0-9]*/SKF-N/g' $W/c.txt | sort > $W/c2.txt
   echo "JOURNAL world: only-in-first $(comm -23 $W/a2.txt $W/c2.txt | wc -l) only-from-world $(comm -13 $W/a2.txt $W/c2.txt | wc -l)"
   comm -23 $W/a2.txt $W/c2.txt | head -10 | cut -c1-230 | sed 's/^/FIRST  /'

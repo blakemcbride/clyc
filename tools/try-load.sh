@@ -16,6 +16,7 @@ systemd-run --user --scope -q -p MemoryMax=20G -p MemorySwapMax=0 timeout "${2:-
             (system-code-initializations)
             (load-kb "'"$top"'/opencyc-4.0/server/cyc/run/units/5022/")
             (format t "~&KB LOADED~%")
+            (set-clyc-extensions "none") (clyc-extensions-report)
             (when (plusp (length "'"$1"'")) (load "'"$1"'")))' > "$log" 2>&1
 echo "rc=$?  (full log: $log)"
 grep -v '^ *[0-9]*: (SB-\|^ *[0-9]*: ((LA\|^ *[0-9]*: ((FLET\|^ *[0-9]*: (LOAD\|^ *[0-9]*: ((LABELS SB' "$log" | cut -c1-260 | tail -"${3:-24}"

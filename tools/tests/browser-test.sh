@@ -5,7 +5,7 @@
 # Nothing may be listening on the port already.
 top=$(cd "$(dirname "$0")/../../.." && pwd); base=${1:-3700}; port=$((base+2)); U=http://localhost:$port
 W=$(mktemp -d /tmp/clyc-browser.XXXXXX)
-(sleep 90 | CLYC_WORLD=$W/none.core CLYC_JOURNAL=$W/journal.lisp timeout 100 "$top/clyc/tools/clyc.sh" --browser=$base > $W/log 2>&1) &
+(sleep 90 | CLYC_WORLD=$W/none.core CLYC_JOURNAL=$W/journal.lisp timeout 100 "$top/clyc/tools/clyc.sh" --no-extensions --browser=$base > $W/log 2>&1) &
 for i in $(seq 1 60); do curl -s -o /dev/null $U/ && break; sleep 2; done
 text() { curl -s -m 60 "$@" | sed 's/<style>[^<]*<\/style>//' | tr '\n' ' ' | sed 's/<[^>]*>/ /g; s/&quot;/"/g; s/  */ /g'; }
 check() { name=$1; want=$2; shift 2; if text "$@" | grep -q -F "$want"; then echo "ok   $name"; else echo "FAIL $name (wanted: $want)"; fi; }

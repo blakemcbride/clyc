@@ -18,7 +18,7 @@ base=$1; secs=${2:-60}; shift; shift
 if [ -n "$base" ] && [ "$base" != clyc ]; then timeout 3000 java -cp "$cp" JavaUnitRunner 127.0.0.1 "$base" "$secs" "$@" 2>&1 | grep --line-buffered '^U'; exit; fi
 base=3700
 export CLYC_JOURNAL=$out/journal.lisp CLYC_WORLD=$out/world.core
-(sleep 3000) | "$top/clyc/tools/clyc.sh" --rebuild --no-journal --api=$base > "$out/clyc.log" 2>&1 &
+(sleep 3000) | "$top/clyc/tools/clyc.sh" --no-extensions --rebuild --no-journal --api=$base > "$out/clyc.log" 2>&1 &
 for i in $(seq 1 90); do sleep 1; (exec 3<>/dev/tcp/127.0.0.1/$((base+14))) 2>/dev/null && break; done
 timeout 2900 java -cp "$cp" JavaUnitRunner 127.0.0.1 $base "$secs" "$@" 2>&1 | grep --line-buffered '^U'
 pid=$(ss -ltnp 2>/dev/null | grep ":$((base+14)) " | grep -o 'pid=[0-9]*' | head -1 | cut -d= -f2)

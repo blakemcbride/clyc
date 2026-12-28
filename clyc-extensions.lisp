@@ -36,7 +36,7 @@
   '(:units :event-dates :qualitative :metric-time :trends :abduction)
   "Every group of extensions there is or is planned.")
 
-(defparameter *clyc-default-extensions* '()
+(defparameter *clyc-default-extensions* '(:units :event-dates)
   "The groups that are finished and tested: on unless asked otherwise.")
 
 (defvar *clyc-extensions* *clyc-default-extensions*

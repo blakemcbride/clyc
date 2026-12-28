@@ -19,7 +19,7 @@ Clyc now runs the whole OpenCyc 4.0 knowledge base.
 - **KB browser** over HTTP, a journal of changes that is replayed at start, saved worlds, and a text export of the running KB.
 - **The planner.** Large parts of the inference harness that Cycorp removed before the release (marked `missing-larkc` in the source) have been rebuilt from the server's observable behaviour. For any query the problems, tactics, costs and preference levels of both systems can be put side by side (`tools/tests/tacs-sweep.sh`), and the latest rebuilt parts, the meta-removal tactics and the cost of transitive lookups, come from that comparison.
 
-About 590 comparison tests and a dozen sweeps check Clyc against the server: fixed question sets over the real KB, scenarios on newly made terms, and generated networks of rules and facts in which every answer is compared after every change. Most give the same result line for line. The differences that remain are listed with their causes in [notes/tests.md](notes/tests.md) and [notes/status.md](notes/status.md).
+About 595 comparison tests and a dozen sweeps check Clyc against the server: fixed question sets over the real KB, scenarios on newly made terms, and generated networks of rules and facts in which every answer is compared after every change. Most give the same result line for line. The differences that remain are listed with their causes in [notes/tests.md](notes/tests.md) and [notes/status.md](notes/status.md).
 
 It is not finished. Known gaps include natural-language generation and parsing beyond simple templates, the SKSI external-source layer, many of the KB's cache-upkeep hooks, about 1,300 of the server's utility functions, and a number of join-order cases in which the server finds answers by a route Clyc does not take. A few things are left out on purpose because they would let a query or an asserted sentence run arbitrary code (`cyc-evaluate-subl`, `#$performSubL` and similar).
 
@@ -43,6 +43,7 @@ How far each part of Clyc is from the OpenCyc 4.0 server. The percentages are es
 | KB browser | full web browser | simpler browser: terms (also as seen from one microtheory), assertions, microtheories, hierarchy and full lists of what is above and below, search, query, edit forms | ~50% |
 | Journal, saved worlds, text export | transcripts, dumps | journal, worlds and `ke-assert` export; no OpenCyc-format dump writer | ~80% |
 | KB hooks (`#$afterAdding`, `#$afterRemoving`) | 264 function names | 78 defined; the 186 others nearly all keep caches Clyc does not have (lexicon, SKSI, TVA keys), and the ones with a visible effect match the server in the tests | ~30% by count |
+| Beyond Cyc (extensions, switchable) | not there | units of measure, the order of events from dates, time relations from time relations; see below | - |
 | English generation and parsing | full generation | templates only; no inflection, no parsing | ~10% |
 | External sources (SKSI) | present | almost entirely missing | ~0% |
 
@@ -66,11 +67,18 @@ Matching Cyc comes first. After that, Clyc is to go beyond it in places where Op
 
 Phases 0 to 3 are decided; phases 4 to 8 will be looked at again after them. The rules for all of it: an extension is anything Cyc does not answer and is marked as such in the source; it uses Cyc's own vocabulary where that exists; it goes in new files, not in the ported ones; added facts live in their own microtheory; and nothing may let a query or an asserted sentence run code. Each phase comes with general rules that use it (OpenCyc has only about 800 rules for 1.9 million assertions) and with as many "must give no answer" tests as positive ones.
 
-Built so far (28 December 2026): phase 0, the switch (`*clyc-extensions*`, `clyc-extensions.lisp`, fact files in `kb-extensions/`), and phase 1, units of measure (95 conversion facts, prefixes and `#$PerFn` worked out from the way a unit is written, temperature scales with their zero points; test `tools/tests/unitext-test.sh`, 232 of 232), and phase 2, the order of events from their dates (an event of 1999 ends before one of 2005 starts, of two events of 1999 nothing is known, and the answer rests on the date facts; test `tools/tests/evdateext-test.sh`, 690 questions answered, none wrong and none missed by a separate reckoning). See `notes/extensions.md`.
+Built so far (28 December 2026), each with a test of its own that checks the answers by a separate reckoning:
+
+- Phase 0, the switch: `*clyc-extensions*`, `tools/clyc.sh --no-extensions` and `--extensions=LIST`, fact files in `kb-extensions/`. Every comparison with the server runs with the extensions off.
+- Phase 1, units of measure (on by default): 95 conversion facts, prefixes and `#$PerFn` worked out from the way a unit is written, temperature scales with their zero points. `tools/tests/unitext-test.sh`, 232 of 232.
+- Phase 2, the order of events from their dates (on by default): an event of 1999 ends before one of 2005 starts, of two events of 1999 nothing is known, and the answer rests on the date facts. `tools/tests/evdateext-test.sh`: 690 answers forced by the dates, 690 given, none wrong.
+- Phase 3a, time relations from time relations (off by default until the phase is finished): a constraint-network engine with Allen's table generated from the ends of intervals and checked against its laws, tied to Cyc's time predicates. `tools/tests/qualtimeext-test.sh`: 1,233 answers forced by the facts, 1,233 given, none wrong (the OpenCyc server finds 598 of them).
+
+See `notes/extensions.md` and the section "Beyond Cyc" of `docs/using-clyc.md`.
 
 ## Activity
 
-This is a very active repository. The fork began on 21 December 2026 and had about 560 commits in its first eight days, on top of the 27 of the original project. Work goes on daily: a fault is found by comparing with the server, followed down to its cause, fixed, and the test that showed it is added to the regression set. Expect frequent changes to the engine, the tests and the notes.
+This is a very active repository. The fork began on 21 December 2026 and had about 580 commits in its first eight days, on top of the 27 of the original project. Work goes on daily: a fault is found by comparing with the server, followed down to its cause, fixed, and the test that showed it is added to the regression set. Expect frequent changes to the engine, the tests and the notes.
 
 ## Where to start
 

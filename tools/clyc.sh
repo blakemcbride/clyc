@@ -1,5 +1,5 @@
 #!/bin/bash
-# clyc.sh [--rebuild] [--save-world] [--no-journal] [--api[=BASE]] [--browser[=BASE]] [file.lisp ...]
+# clyc.sh [--rebuild] [--save-world] [--no-journal] [--no-extensions] [--extensions=LIST] [--api[=BASE]] [--browser[=BASE]] [file.lisp ...]
 # Start Clyc with the OpenCyc 4.0 KB and leave you at a Lisp prompt in package
 # CLYC. Changes made with cyc-create-new-ephemeral, cyc-assert, cyc-unassert
 # and cyc-kill are appended to the journal, so they outlast the session.
@@ -12,6 +12,11 @@
 #   --save-world  start, then save the world and exit. Also (save-world) at
 #                 the prompt.
 #   --no-journal  neither replay nor record
+#   --no-extensions   answer as Cyc does: nothing of what Clyc adds beyond it
+#   --extensions=LIST the groups of extensions to turn on, with commas (units,
+#                 event-dates, ...), or all, none or default. Without either
+#                 option the finished groups are on. A world made with other
+#                 groups than are asked for is discarded and built anew.
 #   --api[=BASE]  start the API servers on 127.0.0.1: text on BASE+1 and binary
 #                 (for the Java client) on BASE+14. BASE defaults to 3600, as
 #                 in Cyc. They evaluate whatever a client sends; see
@@ -30,12 +35,14 @@ kb=${CLYC_KB:-$top/opencyc-4.0/server/cyc/run/units/5022/}
 journal=${CLYC_JOURNAL:-$top/clyc-journal.lisp}
 world=${CLYC_WORLD:-$top/clyc-world.core}
 core=${CLYC_FROZEN_CORE:-/tmp/clyc.core.$USER}
-rebuild=; save=; api=; browser=; files=()
+rebuild=; save=; api=; browser=; ext=default; files=()
 for a in "$@"; do
   case "$a" in
     --rebuild) rebuild=1 ;;
     --save-world) save=1 ;;
     --no-journal) journal= ;;
+    --no-extensions) ext=none ;;
+    --extensions=*) ext=${a#--extensions=} ;;
     --api) api=3600 ;;
     --api=*) api=${a#--api=} ;;
     --browser) browser=${api:-3600} ;;
@@ -52,12 +59,32 @@ if [ -f "$world" ] && [ "$core" -nt "$world" ]; then
   echo ";;; the world is older than the compiled code; discarding it" >&2
   rm -f "${world:?}"
 fi
+# A world holds the facts of the extensions it was made with. Facts can be
+# added to a world when it starts but not taken out, so a world that holds a
+# group which is not asked for now is of no use. (For "all" the world itself
+# checks, below.)
+if [ -f "$world" ]; then
+  held=$(sed -n 's/^loaded=//p' "$world.extensions" 2>/dev/null); held=${held:-none}
+  want=$(printf '%s' "$ext" | tr 'A-Z' 'a-z' | tr -d ' ')
+  [ "$want" = default ] && { want=$(sed -n 's/^default=//p' "$world.extensions" 2>/dev/null); want=${want:-none}; }
+  [ -z "$want" ] && want=none
+  [ "$want" != all ] && [ "$want" != none ] && want=$(printf '%s' "$want" | tr ',' '\n' | sort -u | paste -sd, -)
+  # a world with no extension facts can take them on when it starts
+  if [ "$want" != all ] && [ "$held" != none ] && [ "$want" != "$held" ]; then
+    echo ";;; the world holds the extensions $held, not $want; discarding it" >&2
+    rm -f "${world:?}" "${world:?}.extensions"
+  fi
+fi
 init=$(mktemp /tmp/clyc-init.XXXXXX.lisp)
 trap 'rm -f "$init"' EXIT
 {
   echo '(in-package :clyc)'
+  # (an image built before the switch existed has none of this)
+  echo "(when (fboundp 'set-clyc-extensions) (set-clyc-extensions \"$ext\"))"
   if [ -f "$world" ]; then
     start="$world"
+    echo "(when (fboundp 'load-clyc-extension-facts) (handler-bind ((warning #'muffle-warning)) (load-clyc-extension-facts)))"
+    echo '(unless (or (not (fboundp (quote clyc-extensions-match-image?))) (clyc-extensions-match-image?)) (format t "~&;;; this world holds the extensions ~a, not ~a: delete it and start again~%" (clyc-extensions-string *clyc-loaded-extensions*) (clyc-extensions-string)) (finish-output) (sb-ext:exit :code 3 :abort t))'
     echo '(format t "~&;;; world started: ~:d constants, ~:d NARTs, ~:d assertions~%" (constant-count) (nart-count) (assertion-count))'
   else
     start="$core"
@@ -67,6 +94,9 @@ trap 'rm -f "$init"' EXIT
   (system-code-initializations)
   (load-kb "$kb"))
 (format t "~&;;; KB loaded: ~:d constants, ~:d NARTs, ~:d assertions~%" (constant-count) (nart-count) (assertion-count))
+(multiple-value-bind (asserted failed) (handler-bind ((warning #'muffle-warning)) (load-clyc-extension-facts))
+  (when (or (plusp asserted) (plusp failed))
+    (format t "~&;;; extension facts: ~d asserted~@[, ~d failed~]~%" asserted (and (plusp failed) failed))))
 L
   fi
   if [ -n "$journal" ]; then
@@ -77,6 +107,7 @@ L
 (open-kb-journal "$journal")
 L
   fi
+  echo "(when (fboundp 'clyc-extensions-report) (clyc-extensions-report))"
   echo "(setf *default-world-file* \"$world\")"
   for f in "${files[@]}"; do printf '(load "%s")\n' "$f"; done
   echo '(setf *print-circle* nil)'

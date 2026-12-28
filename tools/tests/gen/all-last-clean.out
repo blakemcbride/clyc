@@ -76,6 +76,9 @@ istopen    SAME 18 of 18
 modjoin    SAME 133 of 143
 conjmod    SAME 20 of 20
 conjmod2   SAME 11 of 12
+dupfn      SAME 22 of 22
+openpair   SAME 5 of 5
+openpair2  SAME 19 of 20
 modjoin2   SAME 45 of 45
 metajoin   SAME 17 of 18
 modjoin3   SAME 44 of 45
@@ -436,7 +439,7 @@ tmw7       SAME 34 of 34
 tmw8       SAME 25 of 28
 tmi1       SAME 34 of 34
 tmi2       SAME 28 of 28
-tmi3       SAME 33 of 34
+tmi3       SAME 34 of 34
 tmi4       SAME 34 of 34
 tmi5       SAME 28 of 28
 tmi6       SAME 19 of 28
@@ -498,6 +501,14 @@ tni1       SAME 54 of 54
 tni2       SAME 54 of 54
 tni3       SAME 54 of 54
 tni4       SAME 54 of 54
+tnj1       SAME 28 of 28
+tnj2       SAME 28 of 28
+tnj3       SAME 28 of 28
+tnj4       SAME 28 of 28
+tnk1       SAME 28 of 28
+tnk2       SAME 28 of 28
+tnk3       SAME 28 of 28
+tnk4       SAME 28 of 28
 tnb1       SAME 44 of 44
 tnb2       SAME 44 of 44
 tnb3       SAME 8 of 34
@@ -557,7 +568,7 @@ bexfam     SAME 26 of 26
 paraphrase SAME 29 of 29
 cyclops    CYCLOPS OK left-behind few
 macros     SAME 29 of 29
-browser    28 of 28 checks ok
+browser    29 of 28 checks ok
 javaquery  SAME 12 of 12
 javaaccess SAME 180 of 185
 javaaccess2 SAME 86 of 91
@@ -631,6 +642,6 @@ JOURNAL replayed 340 failed 0
 JOURNAL replayed constants 188199 narts 48239 assertions 1890130 new 208
 JOURNAL only-in-first 0 only-in-replay 0
 ;;; world started: 188,172 constants, 48,238 NARTs, 1,890,025 assertions
-;;; journal /tmp/clyc-journal.8ROeKQ/j.lisp: 170 changes applied
+;;; journal /tmp/clyc-journal.QfqnF7/j.lisp: 170 changes applied
 JOURNAL from-world constants 188199 narts 48239 assertions 1890130 new 208
 JOURNAL world: only-in-first 0 only-from-world 0

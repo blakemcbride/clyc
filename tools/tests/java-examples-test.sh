@@ -19,7 +19,7 @@ if [ "$1" = server ]; then
 fi
 if (exec 3<>/dev/tcp/127.0.0.1/$((base+14))) 2>/dev/null; then echo "EXAMPLES port $((base+14)) is in use"; exit 1; fi
 export CLYC_JOURNAL=$out/journal.lisp CLYC_WORLD=$out/world.core
-(sleep 400) | "$top/clyc/tools/clyc.sh" --rebuild --no-journal --api=$base > "$out/clyc.log" 2>&1 &
+(sleep 400) | "$top/clyc/tools/clyc.sh" --no-extensions --rebuild --no-journal --api=$base > "$out/clyc.log" 2>&1 &
 for i in $(seq 1 90); do sleep 1; (exec 3<>/dev/tcp/127.0.0.1/$((base+14))) 2>/dev/null && break; done
 timeout 300 java -cp "$jar:$out" JavaExamplesRunner 127.0.0.1 $base 2>&1 | python3 "$here/java-examples-norm.py" > "$out/clyc.txt"
 pid=$(ss -ltnp 2>/dev/null | grep ":$((base+14)) " | grep -o 'pid=[0-9]*' | head -1 | cut -d= -f2)

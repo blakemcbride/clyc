@@ -1,6 +1,8 @@
 #!/bin/bash
 cd /home/blake/Backup/Cyc/clyc/tools/tests
 . ./freeze.sh
+# every comparison with the server runs with Clyc's extensions off: say so
+: > /tmp/clyc-empty.$USER.lisp; ../run-forms.sh /tmp/clyc-empty.$USER.lisp 200 200 2>&1 | grep -a '^;;; Clyc extensions' | sed 's/^;;; /== /'
 # all.sh: the full regression.  all.sh sweeps NAME ...: only those self-checks.
 if [ "$1" = sweeps ]; then shift; list="$*"; else
 timeout 6000 ./run-all.sh 2>&1 | tail -900

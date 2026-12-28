@@ -13,7 +13,7 @@ javac -nowarn -cp "$jar" -d "$out" "$here/JavaAccessTest2.java" 2>&1 | grep -i e
 if [ -n "$1" ]; then timeout 120 java -cp "$jar:$out" JavaAccessTest2 "$1" 2>&1 | grep --line-buffered '^B[0-9-]'; exit; fi
 base=3680
 export CLYC_JOURNAL=$out/journal.lisp CLYC_WORLD=$out/world.core
-(sleep 100) | "$top/clyc/tools/clyc.sh" --rebuild --no-journal --api=$base > "$out/clyc.log" 2>&1 &
+(sleep 100) | "$top/clyc/tools/clyc.sh" --no-extensions --rebuild --no-journal --api=$base > "$out/clyc.log" 2>&1 &
 for i in $(seq 1 60); do sleep 1; (exec 3<>/dev/tcp/127.0.0.1/$((base+14))) 2>/dev/null && break; done
 timeout 120 java -cp "$jar:$out" JavaAccessTest2 $base 2>&1 | grep --line-buffered '^B[0-9-]' > "$out/clyc.txt"
 pid=$(ss -ltnp 2>/dev/null | grep ":$((base+14)) " | grep -o 'pid=[0-9]*' | head -1 | cut -d= -f2)

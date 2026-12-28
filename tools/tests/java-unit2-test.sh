@@ -20,7 +20,7 @@ base=3600; started=
 if [ "$1" != server ]; then
   if (exec 3<>/dev/tcp/127.0.0.1/$((base+14))) 2>/dev/null; then echo "UNIT2 port $((base+14)) is in use"; exit 1; fi
   export CLYC_JOURNAL=$out/journal.lisp CLYC_WORLD=$out/world.core
-  (sleep 1500) | "$top/clyc/tools/clyc.sh" --rebuild --no-journal --api=$base > "$out/clyc.log" 2>&1 &
+  (sleep 1500) | "$top/clyc/tools/clyc.sh" --no-extensions --rebuild --no-journal --api=$base > "$out/clyc.log" 2>&1 &
   started=1
   for i in $(seq 1 90); do sleep 1; (exec 3<>/dev/tcp/127.0.0.1/$((base+14))) 2>/dev/null && break; done
 fi

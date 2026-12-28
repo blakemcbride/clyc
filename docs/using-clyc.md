@@ -783,6 +783,95 @@ value lists the words that name nothing. These answer as the server does
 (`forms-test.sh denots`, `denots2`). There is no parser: nothing turns an
 English sentence into a CycL sentence.
 
+## Beyond Cyc: the extensions
+
+Everything above answers as the OpenCyc server does. Clyc also answers some
+questions the server has no answer for. Each such addition belongs to a group
+that can be switched on and off, so that the match with Cyc is never
+disturbed: with every group off, Clyc is the port and nothing else.
+
+| Group | What it adds | By default |
+|---|---|---|
+| `units` | conversion between units of length, mass, area, volume, speed, energy, power, force, pressure, frequency and angle; metric prefixes and `#$PerFn` worked out from the way the unit is written; temperature scales | on |
+| `event-dates` | the order of events and other dated things, from their `#$startingDate`, `#$endingDate` and `#$dateOfEvent` facts | on |
+| `qualitative` | time relations that follow from other time relations (if A is before B and B contains C, A is before C) | off: not finished |
+
+```sh
+tools/clyc.sh                              # the finished groups are on
+tools/clyc.sh --no-extensions              # answer as Cyc does
+tools/clyc.sh --extensions=units           # exactly these groups
+tools/clyc.sh --extensions=all
+```
+
+At start-up a line says what is on: `;;; Clyc extensions: event-dates,units`.
+In Lisp, `(clyc-extension-enabled? :units)` tests a group and
+`(set-clyc-extensions "units,qualitative")` followed by
+`(load-clyc-extension-facts)` turns groups on in a running system. A group
+that has facts of its own (the unit conversions) has them in
+`kb-extensions/GROUP.lisp`; they are loaded into the microtheory
+`#$ClycExtensionsMt`, never written to the journal, and not loaded at all
+when the group is off. A world remembers which groups' facts it holds; one
+made with a group that is now off is discarded and built again.
+
+`tools/run-forms.sh`, and so every test that compares with the server, runs
+with all groups off and prints `;;; Clyc extensions: none`; set
+`CLYC_EXTENSIONS=units` (or another list) to run a file of forms with groups
+on.
+
+### Units
+
+```lisp
+(new-cyc-query '(#$evaluate ?X (#$QuantityConversionFn #$Meter (#$Mile 1))) #$BaseKB)
+;; => (((?X #$Meter 1609.344d0)))
+(new-cyc-query '(#$evaluate ?X (#$QuantityConversionFn #$MetersPerSecond (#$KilometersPerHour 36))) #$BaseKB)
+;; => (((?X #$MetersPerSecond 10.0d0)))
+(new-cyc-query '(#$evaluate ?X (#$QuantityConversionFn (#$Milli #$Gram) (#$Kilogram 2))) #$BaseKB)
+;; => (((?X (#$Milli #$Gram) 2000000)))
+(new-cyc-query '(#$greaterThan (#$Mile 1) (#$Kilometer 1)) #$BaseKB)       ; true
+(new-cyc-query '(#$evaluate ?X (#$PlusFn (#$Inch 6) (#$Foot-UnitOfMeasure 1))) #$BaseKB)
+;; => (((?X #$Foot-UnitOfMeasure 1.5d0)))
+(new-cyc-query '(#$evaluate ?X (#$QuantityConversionFn #$Gram (#$Meter 2))) #$BaseKB)
+;; => NIL: unlike units are never converted
+```
+
+The factors are the legal definitions and are kept as exact fractions until
+the result is printed. A temperature is a point on a scale and a difference
+of temperature is an amount, and the two convert differently:
+
+```lisp
+(#$AbsoluteQuantityConversionFn #$DegreeFahrenheit (#$DegreeCelsius 100))  ; 212: the boiling point
+(#$QuantityConversionFn #$DegreeFahrenheit (#$DegreeCelsius 100))          ; 180: a difference of 100 degrees
+```
+
+### Dates of events
+
+`(#$dateOfEvent E D)` says that E lies within D, `(#$startingDate E D)` that
+it starts in D, `(#$endingDate E D)` that it ends in D. From such facts the
+time relations between two things are worked out as far as the dates force
+them, and no further:
+
+```lisp
+;; Landing dated 1969, Launch dated 1981, Reunion dated 1981
+(#$startsAfterEndingOf Launch Landing)          ; true
+(#$not (#$temporallyIntersects Launch Landing)) ; true
+(#$startsAfterEndingOf Launch Reunion)          ; no answer: both are of 1981
+(#$not (#$startsAfterEndingOf Launch Reunion))  ; no answer either
+```
+
+The answer rests on the date facts, which `:return :bindings-and-supports`
+shows, and changes when a date is withdrawn. Asking which events come after
+another works in a conjunction that names the candidates:
+`(#$and (#$isa ?X #$Event) (#$startsAfterEndingOf ?X Landing))`.
+
+### Time relations from time relations
+
+With the group `qualitative` on, a time relation between two things is also
+found from the relations each has to other things, by narrowing a network of
+Allen's thirteen interval relations: from `(#$startsAfterEndingOf B A)` and
+`(#$temporallySubsumes B C)` it follows that `(#$startsAfterEndingOf C A)`,
+and that `(#$not (#$temporallyIntersects C A))`. Closed questions only so
+far.
+
 ## Checking Clyc against the server
 
 The OpenCyc 4.0 server is the reference. `tools/tests/` holds the tests, each

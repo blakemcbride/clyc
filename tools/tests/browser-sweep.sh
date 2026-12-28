@@ -6,7 +6,7 @@
 # minutes. Nothing may be listening on the port already.
 top=$(cd "$(dirname "$0")/../../.." && pwd); base=${1:-3720}; port=$((base+2)); U=http://localhost:$port
 W=$(mktemp -d /tmp/clyc-bsweep.XXXXXX)
-(sleep 900 | CLYC_WORLD=$W/none.core CLYC_JOURNAL=$W/journal.lisp timeout 950 "$top/clyc/tools/clyc.sh" --browser=$base > $W/log 2>&1) &
+(sleep 900 | CLYC_WORLD=$W/none.core CLYC_JOURNAL=$W/journal.lisp timeout 950 "$top/clyc/tools/clyc.sh" --no-extensions --browser=$base > $W/log 2>&1) &
 for i in $(seq 1 60); do curl -s -o /dev/null $U/ && break; sleep 2; done
 n=0; bad=0
 fetch() { n=$((n+1)); got=$(curl -s -m 60 -o $W/page -w '%{http_code}' "$@"); if [ "$got" != 200 ]; then bad=$((bad+1)); echo "FAIL $got $* : $(sed 's/<[^>]*>/ /g' $W/page | tr '\n' ' ' | cut -c1-160)"; fi; }
