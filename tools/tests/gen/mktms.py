@@ -10,7 +10,8 @@
 # With b or xb the rules are backward and every predicate is asked at depths
 # 1 and 2 after each change (tmb tests).
 #   python3 mktms.py SEED NAME [RULES] [CHANGES] [x|-|b|xb] [UNARY-PREDICATES]
-import random,sys
+import random,sys,os
+D1,D2=[int(x) for x in os.environ.get('TMS_DEPTHS','1,2').split(',')]   # the two depths of a b or xb test
 T='/home/blake/Backup/Cyc/clyc/tools/tests/'
 seed=int(sys.argv[1]); name=sys.argv[2]
 NR=int(sys.argv[3]) if len(sys.argv)>3 else 10
@@ -79,7 +80,7 @@ def N(q,d=0): return "(clet ((r (callf (quote new-cyc-query) (list %s *m* (quote
 def snap():
     qs=['(%s ?X)'%p for p in un]+['(%s ?X ?Y)'%p for p in bi]
     if X: qs+=['(#$isa ?X %s)'%c for c in cols]+['(#$not (%s ?X))'%p for p in un]
-    if B: return [N(q,1) for q in qs]+[N(q,2) for q in qs]
+    if B: return [N(q,D1) for q in qs]+[N(q,D2) for q in qs]
     return [N(q) for q in qs]+[N('(#$assertedSentence (%s ?X))'%p) for p in un]+["(- (assertion-count) *n0*)"]
 body.append("(csetq *n0* (assertion-count))")
 facts_in=[]; rules_in=[]

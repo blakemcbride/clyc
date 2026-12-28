@@ -178,6 +178,18 @@ principled fix.")
           (dolist (new-root candidates)
             (when (balanced-strategy-possibly-make-new-root strategy new-root)
               (incf count)))
+          ;; [Clyc] 2026-12-27: when the rewritten problem is what was asked,
+          ;; the antecedent is needed for its own sake as well. The question
+          ;; (p2 ?X) is also a literal of conjunctions that rules with p2 in
+          ;; their antecedents make; a rule on it that came after such a
+          ;; conjunction had a residual link went to the residual
+          ;; conjunctions only, and the answers of that rule were lost, at
+          ;; any depth and according to the order of the work (steps tests
+          ;; tmq1 to tmq8: three answers for five).
+          (when (clyc-problem-is-a-question? (problem-link-supported-problem t-link))
+            (when (balanced-strategy-possibly-make-new-root
+                   strategy (transformation-link-supporting-problem t-link))
+              (incf count)))
           count))))
 
 (defun balanced-strategy-chooses-to-make-d-a-new-root? (strategy t-link)
@@ -715,10 +727,29 @@ conjunctions that were made no good because of it."
             (return-from balanced-strategy-possibly-activate-problem-wrt-removal nil)))))
   nil)
 
+;; [Clyc] NEW 2026-12-27. The problems each strategy has activated wrt
+;; transformation as a whole (weak on the problem).
+(defglobal *clyc-problems-activated-wrt-transformation*
+  (make-hash-table :test #'eq :weakness :key :synchronized t))
+
+(defun clyc-problem-active-wrt-transformation-by-a-link-only? (strategy problem)
+  "[Clyc] Is PROBLEM active wrt transformation without ever having been
+activated as a whole? A link that stands for a residual transformation link
+is activated when it is added (BALANCED-STRATEGY-NOTE-ARGUMENT-LINK-ADDED),
+which can be before its conjunction is motivated wrt transformation. The
+conjunction then counted as active, and when the motivation came its join
+tactics were not activated: a rule on the other literal of
+(and (p1 ?X) (p3 ?X)) was never tried, and an answer the server gives at depth
+2 came at depth 3 only (steps test tmq1)."
+  (and (not (balanced-strategy-problem-pending? strategy problem :transformation))
+       (not (member strategy (gethash problem *clyc-problems-activated-wrt-transformation*)))))
+
 (defun balanced-strategy-possibly-activate-problem-wrt-transformation (strategy problem)
   (let ((activate? (and (balanced-strategy-problem-motivated-wrt-transformation? strategy problem)
-                        (not (balanced-strategy-chooses-not-to-activate-problem-wrt-transformation? strategy problem)))))
+                        (or (not (balanced-strategy-chooses-not-to-activate-problem-wrt-transformation? strategy problem))
+                            (clyc-problem-active-wrt-transformation-by-a-link-only? strategy problem)))))
     (when activate?
+      (pushnew strategy (gethash problem *clyc-problems-activated-wrt-transformation*))
       (if (balanced-strategy-activate-problem-wrt-transformation strategy problem)
           (return-from balanced-strategy-possibly-activate-problem-wrt-transformation t)
           (progn
