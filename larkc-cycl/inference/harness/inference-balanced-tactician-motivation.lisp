@@ -670,50 +670,6 @@ enabled, prevents the motivation from flowing.")
   (or (balanced-strategy-problem-active? strategy problem :transformation)
       (balanced-strategy-problem-pending? strategy problem :transformation)))
 
-;;; [Clyc] NEW 2026-12-27. A problem first met at the full rule depth is
-;;; thrown away wrt transformation and noted pending. When it is then reached
-;;; by a shorter path its depth is lowered, but it stayed pending, so the
-;;; rules were never tried on it and the answers depended on the order of the
-;;; planner's work: (p7 ?X) from (and (p4 ?X) (p1 ?X)), with p1 from p4 and
-;;; p4 from itself through r1, gave one answer or two at depth 2 according to
-;;; which questions had been asked before (steps test tmr; the server gives
-;;; two every time). The original must do the same somewhere in what was
-;;; stripped: its cache comments speak of clearing.
-(defun clyc-strategy-status-follows-tactical-status (problem strategy)
-  "[Clyc] Take back what STRATEGY decided about PROBLEM (pending, no good)
-where the problem itself still has tactics to run, and the same for the
-conjunctions that were made no good because of it."
-  (let ((seen nil))
-    (labels ((reset (problem)
-               (unless (member problem seen)
-                 (push problem seen)
-                 (let ((raw (problem-raw-strategic-status problem strategy))
-                       (tactical (problem-status problem)))
-                   (when (and (member raw '(:pending :pending-no-good :examined-no-good
-                                            :unexamined-no-good :finished :finished-no-good))
-                              (member tactical '(:possible :examined :unexamined)))
-                     (set-problem-raw-strategic-status problem strategy tactical)
-                     (do-set (link (problem-dependent-links problem))
-                       (when (problem-link-has-type? link :conjunctive)
-                         (reset (problem-link-supported-problem link)))))))))
-      (reset problem)))
-  problem)
-
-(defun clyc-reconsider-problem-wrt-transformation (problem inference)
-  (do-set (strategy (inference-strategy-set inference))
-    (when (and (balanced-strategy-p strategy)
-               (balanced-strategy-problem-pending? strategy problem :transformation)
-               (not (balanced-strategy-problem-active? strategy problem :transformation)))
-      (set-remove problem (balanced-strategy-problems-pending-wrt-transformation strategy))
-      ;; its tactics were noted thrown away with it
-      (dictionary-remove (balanced-strategy-problem-strategems-thrown-away-wrt-transformation strategy)
-                         problem)
-      ;; and the strategy had it down as pending or no good
-      (clyc-strategy-status-follows-tactical-status problem strategy)
-      (when (balanced-strategy-problem-motivated-wrt-transformation? strategy problem)
-        (balanced-strategy-possibly-activate-problem-wrt-transformation strategy problem))))
-  nil)
-
 (defun balanced-strategy-possibly-activate-problem-wrt-new-root (strategy problem)
   (let ((activate? (and (balanced-strategy-problem-motivated-wrt-new-root? strategy problem)
                         (not (balanced-strategy-chooses-not-to-activate-problem-wrt-new-root? strategy problem)))))

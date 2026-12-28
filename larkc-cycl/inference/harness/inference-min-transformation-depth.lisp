@@ -73,20 +73,27 @@ and permission notice:
     (propagate-min-transformation-depth-signature-via-link-wrt-inference link inference))
   nil)
 
+;; [Clyc] 2026-12-28. Nothing is taken back here when the depth of a problem
+;; is lowered. From 2026-12-26 to 2026-12-28 the strategies' decisions about
+;; the problem were cleared (and, for a day, a problem made pending wrt
+;; transformation was activated again), so that a problem thrown away at the
+;; full rule depth had rules tried on it when a shorter path reached it
+;; later. The server does not do that: with (p2 ?X) at depth 2 its store has
+;; (r1 ?X ?Y) made first at depth 2, then reached at depth 1 as a literal of
+;; a conjunction, and never rewritten (one proof, Clyc had two). With the
+;; clearing Clyc had answers above the rule depth in 35 lines of the tmp6,
+;; tmq5, tmv7 and tmh6 tests; without it they are the same as the server's
+;; and no test of 476 changed otherwise (*clyc-recompute-on-lower-depth?*
+;; brings the clearing of the cached decisions back for a trial).
+(defvar *clyc-recompute-on-lower-depth?* nil)
+
 (defun propagate-min-transformation-depth-signature (problem mtds inference)
   (let ((updated? (note-problem-min-transformation-depth-signature problem inference mtds)))
     (when updated?
-      ;; [Clyc] What the strategies decided about the problem at its old
-      ;; depth no longer holds (a problem thrown away wrt transformation at
-      ;; the full rule depth may be reached again by a shorter path).
-      (ignore-errors
-       (set-problem-recompute-thrown-away-wrt-all-relevant-strategies-and-all-motivations problem)
-       (set-problem-tactics-recompute-thrown-away-wrt-all-relevant-strategies-and-all-motivations problem))
-      ;; 2026-12-27: and a strategy that made the problem pending wrt
-      ;; transformation at the old depth takes that back
-      ;; (clyc-balanced-strategy-reconsider-problem-wrt-transformation).
-      (ignore-errors
-       (funcall 'clyc-reconsider-problem-wrt-transformation problem inference))
+      (when *clyc-recompute-on-lower-depth?*
+        (ignore-errors
+         (set-problem-recompute-thrown-away-wrt-all-relevant-strategies-and-all-motivations problem)
+         (set-problem-tactics-recompute-thrown-away-wrt-all-relevant-strategies-and-all-motivations problem)))
       (let* ((set-contents-var (problem-argument-links problem))
              (basis-object (do-set-contents-basis-object set-contents-var))
              (state (do-set-contents-initial-state basis-object set-contents-var)))

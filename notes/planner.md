@@ -161,3 +161,13 @@ The second half of the same probe. With `:removal-backtracking-productivity-limi
 
 Group run of 476 (01:52): nothing lost; `tma7` 14 of 28 (was 8), `tmw8` 25 of 28 (21), `tmk3` 23 of 28 (21), `tmq8` 25 of 28 (23), `tmq4` 27 of 28 (26), `tmg8` 28 of 28 (27), `tmz2` 24 of 24 (23), `kq2` 119 of 122 (118), `tripscen` 9 of 10 (8).
 
+## Nothing is taken back when a problem's depth is lowered (2026-12-28)
+
+The "order dependence fix" of 2026-12-27 and the clearing of the strategies' cached decisions before it (2026-12-26) are both taken out: they were not the server's behaviour and were the largest single source of answers above the rule depth. Found with the store comparison on `tmp6`: `(p2 ?X)` at depth 2 with `(implies (r1 ?X ?Y) (p3 ?Y))`, `(implies (p3 ?X) (p2 ?X))`, `(implies (and (p2 ?X) (r1 ?X ?Y)) (p2 ?Y))` and a rule that turns r1 round. The server's problems in order: `(p3 ?X)`, then `(r1 ?X ?Y)` as the antecedent of the first rule, at depth 2, where no rule may be tried on it; then the conjunction `(and (p2 ?X) (r1 ?X ?Y))`, in which the same problem is a literal at depth 1. The server tries no rule on it then either (one proof; no residual conjunction for r1), where Clyc, taking the first decision back, turned r1 round and found `(p2 b)`, three rule steps high.
+
+So a problem thrown away wrt transformation stays thrown away for the rest of the inference, and what is found depends on the order in which the problems are made, on the server as in Clyc. The `tmr` case that the fix was made for is the same on both without it (other changes since settled it).
+
+Group runs of 476: without the reactivation `tmp6` 28 of 28 (was 15), `tmq5` 28 of 28 (16), `tmv7` 28 of 28 (23), `tmh6` 28 of 28 (23); without the clearing as well `tmi6` 19 of 28 (15), `tmz1` 20 of 24 (17), `tmk3` 24 of 28 (23), `tmq4` 28 of 28 (27), `macscen` 24 of 24 (23). Nothing lost in either. Two entries above are thereby settled: the exception depth quirk (`tmv7`) and the server "short of the height" in `tmh6` were this.
+
+What is left of the kind, for the next look: the order in which the transformation tactics are run. In `tmq5` (before this change) the server's problem numbers show a rule on a new problem at depth 1 run before the remaining rules of the question; Clyc ran the question's rules first.
+
