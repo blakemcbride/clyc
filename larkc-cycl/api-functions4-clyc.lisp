@@ -1747,3 +1747,201 @@ keyword stands for one."
 (defun el-find-nart (formula)
   "[Cyc] The NART whose formula is the EL formula FORMULA, or NIL."
   (and (consp formula) (ignore-errors (find-nart formula))))
+
+;;; [Clyc] NEW 2026-12-27: a batch of functions the server has, written from
+;;; its answers (forms test gap9; notes/self-checks.md, last section).
+
+;; BOOLEAN (T for anything but NIL on the server) is not written: the name is
+;; a type of COMMON-LISP and cannot be given a function here.
+
+(defun el-version (object)
+  "OBJECT as an EL expression: an assertion as its #$ist sentence, a formula
+with the function terms inside it written out. A function term alone, and
+a list that is not a formula, stay as they are."
+  (cond ((assertion-p object) (assertion-el-ist-formula object))
+        ((and (consp object) (constant-p (car object))) (nart-expand object))
+        (t object)))
+
+(defun canon-equal-hl-names? (object1 object2)
+  "Whether OBJECT1 and OBJECT2 are the same with their variables left out of
+account, and have the same number of different variables. Strings are
+compared without regard to case. (That is what the server answers: it says
+T for (and (isa ?X ?Y) (genls ?Y ?X)) and (and (isa ?A ?B) (genls ?A ?B)).)"
+  (labels ((variable? (x) (or (el-var? x) (variable-p x)))
+           (canon (object)
+             (let ((names nil))
+               (labels ((walk (x)
+                          (cond ((variable? x) (pushnew x names) :variable)
+                                ((consp x) (cons (walk (car x)) (walk (cdr x))))
+                                (t x))))
+                 (let ((shape (walk object)))
+                   (cons (length names) shape))))))
+    (if (equalp (canon object1) (canon object2)) t nil)))
+
+(defun get-simplified-cycl-sentence (sentence &rest ignore)
+  "SENTENCE simplified: nested conjunctions flattened, double negation and
+#$True and #$False removed, a quantifier whose variable is not used dropped."
+  (declare (ignore ignore))
+  (if (consp sentence)
+      (simplify-cycl-sentence sentence)
+      sentence))
+
+(defun compact-hl-external-id-string-p (object)
+  "Whether OBJECT is a string of the letters a compact id is written in."
+  (and (stringp object)
+       (every (lambda (c) (or (alphanumericp c) (find c "-_"))) object)
+       t))
+
+(defun compact-hl-external-id-string? (object)
+  "Whether OBJECT is the compact id of something."
+  (and (compact-hl-external-id-string-p object)
+       (plusp (length object))
+       (handler-case
+           ;; the string must be the id of what it decodes to ("hello" decodes
+           ;; to 5, whose id is another string)
+           (let ((decoded (flexi-streams:with-input-from-sequence (stream (url-safe-base64-bytes object))
+                            (cfasl-input stream))))
+             (and (string= object (compact-hl-external-id-string decoded)) t))
+         (error () nil))))
+
+(defun find-object-by-compact-hl-external-id-string (string)
+  "The object whose compact id is STRING; an error if it is not one."
+  (if (compact-hl-external-id-string? string)
+      (find-cycl-object-by-compact-hl-external-id-string string)
+      (error "~s is not a compact HL external id string" string)))
+
+(defun easily-understood-by-humans (object)
+  "Whether OBJECT is a reified term."
+  (if (fort-p object) t nil))
+
+(defun get-cyc-term-external-identifiers (term)
+  "TERM, its compact id (of a function term, the id of its formula) and its
+English phrase (a string in quotation marks)."
+  (list (if (nart-p term) (nart-el-formula term) term)
+        (compact-hl-external-id-string (if (nart-p term) (nart-el-formula term) term))
+        (if (stringp term) (prin1-to-string term) (generate-phrase term))))
+
+(defun city-named-fn-defn (name region)
+  "The function term for the city called NAME in REGION."
+  (list #$CityNamedFn name region))
+
+(defun cyc-term-from-sparql-uri (uri)
+  "The term a URI of the OpenCyc concept pages names, by the compact id after
+its last /concept/ (an error if that is not the id of anything); for any
+other URI the term (#$ResourceWithURIFn URI)."
+  (check-type uri string)
+  (let* ((site "http://sw.opencyc.org/")
+         (mark "/concept/")
+         (at (and (> (length uri) (length site))
+                  (string= site uri :end2 (length site))
+                  (search mark uri :from-end t)))
+         (id (and at (subseq uri (+ at (length mark))))))
+    (cond ((and id (plusp (length id)) (compact-hl-external-id-string-p id))
+           (find-object-by-compact-hl-external-id-string id))
+          (t (list #$ResourceWithURIFn uri)))))
+
+(defun cycl-to-utf8-string (object)
+  "The text of a CycL string: a string as it is, a (#$UnicodeStringFn S) with
+its &uHEX; marks made characters. Anything else is returned unchanged."
+  (cond ((and (consp object) (eq (car object) #$UnicodeStringFn) (stringp (second object)))
+         (let ((text (second object)) (out (make-string-output-stream)) (i 0))
+           (loop while (< i (length text))
+                 do (let* ((end (and (char= (char text i) #\&) (< (1+ i) (length text))
+                                     (char-equal (char text (1+ i)) #\u)
+                                     (position #\; text :start i)))
+                           (code (and end (> end (+ i 2))
+                                      (ignore-errors (parse-integer text :start (+ i 2) :end end :radix 16)))))
+                      (cond (code (write-char (code-char code) out) (setf i (1+ end)))
+                            (t (write-char (char text i) out) (incf i)))))
+           (get-output-stream-string out)))
+        ((and (consp object) (eq (car object) #$UnicodeStringFn)) "")
+        (t object)))
+
+(defun get-code-for-language (language)
+  "The two-letter code of LANGUAGE. English is the only one with phrases here."
+  (and (eq language #$EnglishLanguage) "en"))
+
+(defun bignump (object)
+  "Whether OBJECT is an integer that is not a fixnum of the server, which has
+24 bits for them."
+  (and (integerp object) (not (<= (- (expt 2 24)) object (1- (expt 2 24)))) t))
+
+(defun medium-bignum-p (object)
+  "Whether OBJECT is an integer too big for 32 bits that fits in 64."
+  (and (integerp object)
+       (not (<= (- (expt 2 31)) object (1- (expt 2 31))))
+       (<= (- (expt 2 63)) object (1- (expt 2 63)))
+       t))
+
+(defun long-bignum-p (object)
+  "Whether OBJECT is an integer too big for 64 bits."
+  (and (integerp object) (not (<= (- (expt 2 63)) object (1- (expt 2 63)))) t))
+
+(defun complex-indexed-term-p (object)
+  "Whether OBJECT is a term with an index of assertions by argument place."
+  (and (indexed-term-p object)
+       (complex-index-p (term-index object))
+       t))
+
+(defun denots-of-string&pred (string predicate &rest ignore)
+  "DENOTS-OF-STRING by PREDICATE and the predicates under it only: one entry
+for each term and predicate."
+  (declare (ignore ignore))
+  (unless (member predicate (list #$prettyString-Canonical #$prettyString))
+    (error "~s is not a predicate that gives terms their names" predicate))
+  (multiple-value-bind (terms predicates) (denots-of-string string)
+    (let ((result-terms nil) (result-predicates nil))
+      (loop for term in terms
+            for stored in predicates
+            do (dolist (one stored)
+                 (when (or (eq one predicate) (eq predicate #$prettyString))
+                   (push term result-terms)
+                   (push (list one) result-predicates))))
+      (values (nreverse result-terms) (nreverse result-predicates)))))
+
+(defun generate-question (sentence &rest ignore)
+  "SENTENCE as an English question."
+  (declare (ignore ignore))
+  (let ((variables (let ((free (sentence-free-variables sentence)) (ordered nil))
+                     ;; in the order they appear
+                     (labels ((walk (x) (cond ((consp x) (walk (car x)) (walk (cdr x)))
+                                              ((member x free) (pushnew x ordered)))))
+                       (walk sentence))
+                     (nreverse ordered)))
+        (phrase (generate-phrase sentence)))
+    (if variables
+        (format nil "What values of ~a are there such that ~a?"
+                (paraphrase-join (mapcar #'princ-to-string variables)) phrase)
+        (format nil "Is it true that ~a?" phrase))))
+
+(defun cyc-substitute-quoted-formula-arg-position (arg-position new formula)
+  "FORMULA with NEW at ARG-POSITION, a (#$TheList N ...) of argument numbers
+leading inwards; function terms in the result are the reified ones where
+they exist. An ARG-POSITION that is not such a list changes nothing; a
+FORMULA that is not a formula, or a path through something that is not one,
+is an error."
+  (unless (consp formula)
+    (error "~s is not a formula" formula))
+  (labels ((put (formula path)
+             (let ((n (car path)))
+               (unless (consp formula)
+                 (error "~s has no argument ~s" formula n))
+               (if (and (integerp n) (<= 0 n) (< n (length formula)))
+                   (let ((copy (copy-list formula)))
+                     (setf (nth n copy) (if (cdr path) (put (nth n copy) (cdr path)) new))
+                     copy)
+                   formula))))
+    (let ((result (if (and (consp arg-position) (eq (car arg-position) #$TheList) (cdr arg-position))
+                      (put formula (cdr arg-position))
+                      formula)))
+      (let ((*clyc-czer-create-narts?* nil))
+        (declare (special *clyc-czer-create-narts?*))
+        (or (ignore-errors (nart-substitute result)) result)))))
+
+(dolist (symbol '(el-version canon-equal-hl-names? get-simplified-cycl-sentence
+                  compact-hl-external-id-string-p compact-hl-external-id-string?
+                  find-object-by-compact-hl-external-id-string easily-understood-by-humans
+                  get-cyc-term-external-identifiers city-named-fn-defn cyc-term-from-sparql-uri
+                  cycl-to-utf8-string get-code-for-language bignump medium-bignum-p long-bignum-p
+                  complex-indexed-term-p denots-of-string&pred generate-question))
+  (register-api-predefined-function symbol))

@@ -6372,9 +6372,9 @@ Function, *not defined*.
 
 ## Other names the API accepts
 
-970 further names are registered as callable through the API without a
+988 further names are registered as callable through the API without a
 signature (SubL primitives, iteration macros, and functions of the original
-engine). Clyc defines 816 of them. Where Clyc's own definition has a
+engine). Clyc defines 834 of them. Where Clyc's own definition has a
 documentation string, it is given.
 
 - `*`: Return the product of its arguments. With no args, returns 1.
@@ -6441,6 +6441,7 @@ documentation string, it is given.
 - `bff-most-general-10` (*not defined*)
 - `bff-most-general-20` (*not defined*)
 - `bff-most-general-5` (*not defined*)
+- `bignump`: Whether OBJECT is an integer that is not a fixnum of the server, which has 24 bits for them.
 - `blue-fetch-uia-blue-event` (*not defined*)
 - `boole`: Bit-wise boolean function on two integers. Function chosen by OP:         0       BOOLE-CLR         1       BOOLE-SET         2       BOOLE-1         3       BOOLE-2         4       BOOLE-C1         5       BOOLE-C2         6       BOOLE-AND         7       BOOLE-IOR         8       BOOLE-XOR         9       BOOLE-EQV         10      BOOLE-NAND         11      BOOLE-NOR         12      BOOLE-ANDC1         13      BOOLE-ANDC2         14      BOOLE-ORC1         15      BOOLE-ORC2
 - `boolean` (*not defined*)
@@ -6460,6 +6461,7 @@ documentation string, it is given.
 - `byte`: Return a byte specifier which may be used by other byte functions   (e.g. LDB).
 - `caar`: Return the car of the 1st sublist.
 - `cadr`: Return the 2nd object in a list.
+- `canon-equal-hl-names?`: Whether OBJECT1 and OBJECT2 are the same with their variables left out of account, and have the same number of different variables. Strings are compared without regard to case. (That is what the server answers: it says T for (and (isa ?X ?Y) (genls ?Y ?X)) and (and (isa ?A ?B) (genls ?A ?B)).)
 - `canonicalize-hlmt`: [Cyc] Returns the mt that MT denotes, in a canonical form. Will reify the monad if it is a closed nat. Returns NIL if MT is ill-formed.
 - `car`: Return the 1st object in a list.
 - `cconcatenate`
@@ -6489,6 +6491,7 @@ documentation string, it is given.
 - `char>`: Return T if the arguments are in strictly decreasing alphabetic order.
 - `char>=`: Return T if the arguments are in strictly non-increasing alphabetic order.
 - `characterp`: Return true if OBJECT is a CHARACTER, and NIL otherwise.
+- `city-named-fn-defn`: The function term for the city called NAME in REGION.
 - `clear-dictionary`
 - `clear-get-source-conceptual-works-for-project` (*not defined*)
 - `clear-input`
@@ -6498,6 +6501,9 @@ documentation string, it is given.
 - `clrhash`: This removes all the entries from HASH-TABLE and returns the hash table itself.
 - `cmerge`
 - `code-char`: Return the character with the code CODE.
+- `compact-hl-external-id-string-p`: Whether OBJECT is a string of the letters a compact id is written in.
+- `compact-hl-external-id-string?`: Whether OBJECT is the compact id of something.
+- `complex-indexed-term-p`: Whether OBJECT is a term with an index of assertions by argument place.
 - `concatenated-stream-streams`
 - `cons`: Return a list with SE1 as the CAR and SE2 as the CDR.
 - `consp`: Return true if OBJECT is a CONS, and NIL otherwise.
@@ -6691,6 +6697,7 @@ documentation string, it is given.
 - `cyc-system-string-p`: [Cyc] defnIff for #$SubLString
 - `cyc-system-term-p`
 - `cyc-tangent`
+- `cyc-term-from-sparql-uri`: The term a URI of the OpenCyc concept pages names, by the compact id after its last /concept/ (an error if that is not the id of anything); for any other URI the term (#$ResourceWithURIFn URI).
 - `cyc-time-elapsed`
 - `cyc-time-elapsed-decode-string`
 - `cyc-time-elapsed-encode-string`
@@ -6748,6 +6755,7 @@ documentation string, it is given.
 - `cycl-sentence?`
 - `cycl-subl-symbol-p`: [Cyc] defnIff for CycLSubLSymbol
 - `cycl-system-number`: [Cyc] Obsolete -- use CYC-REVISION-NUMBERS.
+- `cycl-to-utf8-string`: The text of a CycL string: a string as it is, a (#$UnicodeStringFn S) with its &uHEX; marks made characters. Anything else is returned unchanged.
 - `cycl-unbound-relation-formula-p`
 - `cycl-var-list?`
 - `cycl-variable-p`
@@ -6768,6 +6776,7 @@ documentation string, it is given.
 - `denotation-mapper`: For the words of STRING, the terms they name: a list of (WORDS . TERM), where WORDS is the longest run of words from each place that names anything; a number that names nothing else names itself, and a word with an apostrophe names nothing. Second value: the words that name nothing, each in a list.
 - `denots-of-name-string`
 - `denots-of-string`: The terms STRING is a name of in English, by #$prettyString-Canonical and #$prettyString, whatever its case and with the spaces at its ends removed; second value, for each term the predicates that give it. The strings of the KB are not indexed, so the first call reads all 514,000 such assertions (about a second) and later calls use that table until the KB changes.
+- `denots-of-string&pred`: DENOTS-OF-STRING by PREDICATE and the predicates under it only: one entry for each term and predicate.
 - `destroy-problem-store-by-name`
 - `destructuring-bind-must-consp`
 - `destructuring-bind-must-listp`
@@ -6796,12 +6805,14 @@ documentation string, it is given.
 - `do-rule-index-rules` (*not defined*)
 - `do-vector-index` (*not defined*)
 - `dpb`: Return new integer with newbyte in specified position, newbyte is right justified.
+- `easily-understood-by-humans`: Whether OBJECT is a reified term.
 - `echo-stream-input-stream`
 - `echo-stream-output-stream`
 - `eighth`: Return the 8th object in a list or NIL if there is no 8th object.
 - `el-expand-all`: [Cyc] RELATION with every use of a relation that has an #$expansion replaced by it, at any depth: (#$lessThan 1 2) becomes (#$greaterThan 2 1). Nothing is evaluated.
 - `el-negate`: The negation of SENTENCE; a negation loses its #$not.
 - `el-variable-p`
+- `el-version`: OBJECT as an EL expression: an assertion as its #$ist sentence, a formula with the function terms inside it written out. A function term alone, and a list that is not a formula, stay as they are.
 - `el-wff?`: [Cyc] Is SENTENCE a well-formed el sentence?
 - `elt`: Return the element of SEQUENCE specified by INDEX.
 - `encode-universal-time`: The time values specified in decoded format are converted to    universal time, which is returned.
@@ -6842,6 +6853,7 @@ documentation string, it is given.
 - `find-inference-answer-by-ids`
 - `find-inference-by-id`: The inference numbered ID in the problem store STORE.
 - `find-nart`: [Cyc] Return the nart implementing NART-HL-FORMULA, or NIL if none is present. Substitutions for existing sub-NARTs are performed.
+- `find-object-by-compact-hl-external-id-string`: The object whose compact id is STRING; an error if it is not one.
 - `find-or-create-problem-store-by-name`
 - `find-package`: If PACKAGE-DESIGNATOR is a package, it is returned. Otherwise PACKAGE-DESIGNATOR must be a string designator, in which case the package it names is located and returned.  As an SBCL extension, the current package may affect the way a package name is resolved: if the current package has local nicknames specified, package names matching those are resolved to the packages associated with them instead.  Example:    (defpackage :a)   (defpackage :example (:use :cl) (:local-nicknames (:x :a)))   (let ((*package* (find-package :example)))     (find-package :x)) => #<PACKAGE A>  See also: ADD-PACKAGE-LOCAL-NICKNAME, PACKAGE-LOCAL-NICKNAMES, REMOVE-PACKAGE-LOCAL-NICKNAME, and the DEFPACKAGE option :LOCAL-NICKNAMES.
 - `find-problem-store-by-id`
@@ -6883,6 +6895,7 @@ documentation string, it is given.
 - `generate-phrase`: English for OBJECT: a term, a sentence or an assertion. A constant alone is named as the server names it, a predicate too (inside a sentence a predicate keeps its own name).
 - `generate-phrase-defn`
 - `generate-phrase-for-java`: English for OBJECT in the list a Java client expects: the string, then a list of its parts, here always the one part (STRING OBJECT NIL NIL NIL 0); the server puts links of its own browser in the fourth and fifth places.
+- `generate-question`: SENTENCE as an English question.
 - `generate-stale-documentation-report` (*not defined*)
 - `genl-in-any-mt?`
 - `genl-mt?`: [Cyc] Is mt GENL a genl-mt of SPEC?    (ascending transitive search; inexpensive)
@@ -6891,6 +6904,8 @@ documentation string, it is given.
 - `gentemp`: Creates a new symbol interned in package PACKAGE with the given PREFIX.
 - `get`: Look on the property list of SYMBOL for the specified INDICATOR. If this   is found, return the associated value, else return DEFAULT.
 - `get-all-pretty-strings`: TERM's #$prettyString strings (not the canonical one), oldest first.
+- `get-code-for-language`: The two-letter code of LANGUAGE. English is the only one with phrases here.
+- `get-cyc-term-external-identifiers`: TERM, its compact id (of a function term, the id of its formula) and its English phrase (a string in quotation marks).
 - `get-decoded-time`: Return nine values specifying the current time as follows:    second, minute, hour, date, month, year, day of week (0 = Monday), T    (daylight savings times) or NIL (standard time), and timezone.
 - `get-example-instances-as-renderings` (*not defined*)
 - `get-example-instances-as-renderings-new` (*not defined*)
@@ -6909,6 +6924,7 @@ documentation string, it is given.
 - `get-pretty-string-canonical`: TERM's #$prettyString-Canonical, the one asserted last of several; NIL if it has none.
 - `get-process-id`
 - `get-query-library-in-xml-from-default-mt` (*not defined*)
+- `get-simplified-cycl-sentence`: SENTENCE simplified: nested conjunctions flattened, double negation and #$True and #$False removed, a quantifier whose variable is not used dropped.
 - `get-source-conceptual-works-for-project` (*not defined*)
 - `get-string-from-user` (*not defined*)
 - `get-template-topic-assertions-for-match-in-xml` (*not defined*)
@@ -7028,6 +7044,7 @@ documentation string, it is given.
 - `logorc2`: Bitwise OR INTEGER1 with (LOGNOT INTEGER2).
 - `logtest`: Predicate which returns T if logand of integer1 and integer2 is not zero.
 - `logxor`: Return the bit-wise exclusive or of its arguments. Args must be integers.
+- `long-bignum-p`: Whether OBJECT is an integer too big for 64 bits.
 - `long-site-name`: Return a string with the long form of the site name, or NIL if not known.
 - `lower-case-p`: The argument must be a character object; LOWER-CASE-P returns T if the argument is a lower-case character, NIL otherwise.
 - `machine-instance`: Return a string giving the name of the local machine.
@@ -7055,6 +7072,7 @@ documentation string, it is given.
 - `makunbound`: Make SYMBOL unbound, removing any value it may currently have.
 - `max`: Return the greatest of its arguments; among EQUALP greatest, return the first.
 - `max2`
+- `medium-bignum-p`: Whether OBJECT is an integer too big for 32 bits that fits in 64.
 - `member`: Return the tail of LIST beginning with first element satisfying EQLity,    :TEST, or :TEST-NOT with the given ITEM.
 - `member-if`: Return tail of LIST beginning with first element satisfying TEST.
 - `member?`

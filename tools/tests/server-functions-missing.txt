@@ -112,7 +112,6 @@ bff-cyc-kb-subset-collections
 bff-most-general-10
 bff-most-general-20
 bff-most-general-5
-bignump
 binding-verify
 blue-fetch-event
 blue-fetch-uia-blue-event
@@ -495,7 +494,6 @@ cdo-symbols
 cdovector
 check-denot
 cinc-alist
-city-named-fn-defn
 clear-lexical-caches-for-term-with-id
 clear-new-kb-state
 clear-paraphrase-caches
@@ -507,12 +505,10 @@ cmultiple-value-setq
 columnize-by-categories
 columnize-by-links
 compact-hl-external-id-string?
-compact-hl-external-id-string-p
 compare-pickled-kb-to-current-kb
 compile-cb-browser-dependencies
 compile-regular-expression-impl
 completely-augment-file-set
-complex-indexed-term-p
 concept-tagging-irrelevant-term?
 construct-proof-views-java-iteratively
 construct-proof-views-java-list
@@ -641,7 +637,6 @@ cycl-terms-to-nl-strings
 cycl-term-to-nl
 cycl-term-to-nl-string
 cycl-term-to-search-query
-cycl-to-utf8-string
 cyc-make-quoted-formula
 cycml-serialize-object-to-string
 cyc-nav-clear-el-formulas-cache
@@ -658,8 +653,6 @@ cyc-revision-string-s1p-format
 cyc-strings-of-word-sequence
 cyc-subl-kct-metric-identifier-p
 cyc-substitute-nlte
-cyc-substitute-quoted-formula-arg-position
-cyc-term-from-sparql-uri
 cyc-term-uri-fn
 cyc-thesaurus-feature
 cyc-time-interval-of-spec-string
@@ -699,7 +692,6 @@ denots-of-abbreviation-string
 denots-of-complex-word-string
 denots-of-partial-string
 denots-of-string&pos
-denots-of-string&pred
 denot-ws-lookup
 deregister-handler-for-inference-event
 destroy-hash-table-iterator
@@ -731,9 +723,7 @@ do-vector-index
 dreamcatcher-justify
 dump-kb
 dump-standard-kb
-easily-understood-by-humans
 el-contraction
-el-version
 enforce-must
 ensure-private-stream
 ensure-task-processors-killed
@@ -757,7 +747,6 @@ filter-terms-for-arg-constraints-at-argpos
 fimplies
 fimplies-feature
 find-all-matches-for-regular-expression
-find-object-by-compact-hl-external-id-string
 find-possible-scheduled-query-daemon-images
 find-previous-inference-problem-by-el-asent
 find-reformulator-rule-for-rule-assertion
@@ -779,7 +768,6 @@ generate-genformat-arg
 generate-gke-gloss-wrt-mt
 generate-html-from-proof-view-entry-ids
 generate-inference-answer-sentence-for-java
-generate-question
 generate-regular-string
 generate-speech-act
 generate-system-parameter-types-xsd
@@ -790,11 +778,9 @@ get-abduced-support-sentence-for-proof-view
 get-all-sdbc-database-sub-protocols
 get-ancestor-nodes
 get-cached-results-for-cycl-query
-get-code-for-language
 get-complete-graph-for-script-instance
 get-currently-running-scheduled-queries
 get-cyc-term-external-idenitifiers-for-list
-get-cyc-term-external-identifiers
 get-followups-for-entity
 get-graph-for-script-instance
 get-graph-for-script-role-player-instance
@@ -818,7 +804,6 @@ get-scheduled-query-queue
 get-schedules-for-cycl-query
 get-script-graph-info
 get-sentence-for-proof-view
-get-simplified-cycl-sentence
 get-static-area
 get-string-from-user
 get-strings-of-type
@@ -924,7 +909,6 @@ load-partition
 load-transcript-file
 lock-package
 log-message
-long-bignum-p
 low-assert-literal
 macro-operator-p
 main-menu
@@ -947,7 +931,6 @@ maximizing-pph-links
 maybe-use-english
 may-use-dynamic-memory-for-nl-trie
 mdw-after-adding
-medium-bignum-p
 menu
 mosaic-main-menu
 must-use-static-memory-for-nl-trie
