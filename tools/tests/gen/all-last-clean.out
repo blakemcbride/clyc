@@ -34,11 +34,11 @@ modules    SAME 159 of 160
 lookup     SAME 181 of 181
 rules1     SAME 181 of 181
 rules2     SAME 180 of 181
-joins      SAME 99 of 181
-triples    SAME 115 of 130
+joins      SAME 100 of 181
+triples    SAME 118 of 130
 mtrules    SAME 99 of 102
 negjoins   SAME 118 of 120
-exjoins    SAME 117 of 120
+exjoins    SAME 119 of 120
 metapreds  SAME 196 of 198
 evalpreds  SAME 46 of 46
 istopen    SAME 18 of 18
@@ -99,7 +99,7 @@ api5       SAME 25 of 25
 mts        SAME 176 of 179
 timemt     SAME 28 of 28
 mtunion    SAME 46 of 46
-qprops     SAME 61 of 65
+qprops     SAME 62 of 65
 inbase     SAME 485 of 486
 inbase2    SAME 644 of 651
 inbio      SAME 485 of 486
@@ -148,7 +148,7 @@ directives SAME 21 of 21
 badasserts SAME 43 of 46
 transkinds SAME 14 of 14
 fwdkinds   SAME 16 of 16
-relfam     SAME 16 of 19
+relfam     SAME 18 of 19
 commkinds  SAME 9 of 13
 metafam    SAME 9 of 9
 negfam     SAME 10 of 10
@@ -539,7 +539,7 @@ REFIND tried 19483 (gafs 19471 rules 12) found 19479 missed-gafs 4 missed-rules 
 == rulefind
 RULEFIND tried 917 found 893 missed 24 errors 0
 == rules-sweep
-RULES in-kb 917 tried 182 no-case 105 open-consequent 1 proved 68 not-proved 8 errors 0
+RULES in-kb 917 tried 182 no-case 105 open-consequent 1 proved 69 not-proved 7 errors 0
 == clone
 CLONE terms 63 facts 809 accepted 809 rejected 0 errors 0 kill-failed 0 left-behind 0
 DERIVED facts 96 also-hold-of-the-copy 86
@@ -595,6 +595,6 @@ JOURNAL replayed 340 failed 0
 JOURNAL replayed constants 188199 narts 48239 assertions 1890130 new 208
 JOURNAL only-in-first 0 only-in-replay 0
 ;;; world started: 188,172 constants, 48,238 NARTs, 1,890,025 assertions
-;;; journal /tmp/clyc-journal.ABcqwb/j.lisp: 170 changes applied
+;;; journal /tmp/clyc-journal.Wpl2wV/j.lisp: 170 changes applied
 JOURNAL from-world constants 188199 narts 48239 assertions 1890130 new 208
 JOURNAL world: only-in-first 0 only-from-world 0
