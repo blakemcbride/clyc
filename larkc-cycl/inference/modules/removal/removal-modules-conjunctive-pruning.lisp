@@ -44,7 +44,12 @@ and permission notice:
           :prune-rt-problems-applicable-when-typed-only-when-specialization
           :prune-circular-term-of-unit))
 
-(defvar *residual-transformation-validation-enabled?* nil
+;; [Clyc] T since 2026-12-28 (NIL in the release). The OpenCyc 4.0 server makes
+;; the test: for (#$and (r ?X) (s ?X)) with a rule from (t ?X) to (s ?X),
+;; where r wants its argument of a collection disjoint with the one t wants,
+;; the conjunction the rule leaves, (r ?X) (t ?X), has the one tactic
+;; PRUNE-NON-WFF-CONJUNCTION, executed, and is no good.
+(defvar *residual-transformation-validation-enabled?* t
   "[Cyc] Temporary control variable, should eventually stay T.
 When non-nil, we add a conjuctive removal pruning tactic that will force no-goodness on non-WFF conjunctions.")
 
@@ -136,9 +141,9 @@ When non-nil, we add a conjuctive removal pruning tactic that will force no-good
 ;; the ordinary tactics. The tuples are those of
 ;; DNF-VARIABLE-CONSTRAINT-TUPLES, which was ported whole.
 ;; For the conjunction a rule leaves behind, which the name and the
-;; documentation speak of, the test is made only with
-;; *RESIDUAL-TRANSFORMATION-VALIDATION-ENABLED?*, which is NIL in the release;
-;; whether the server makes it there is not known.
+;; documentation speak of, the test is made with
+;; *RESIDUAL-TRANSFORMATION-VALIDATION-ENABLED?* (see there: the server makes
+;; it).
 (defun residual-transformation-non-wff-applicability (contextualized-dnf-clause)
   (let ((problem (currently-active-problem)))
     (when (and problem
