@@ -155,9 +155,18 @@ and permission notice:
                           ;; missing-larkc 7235 — likely at-var-type violations
                           ;; [Clyc] RECONSTRUCTED: what the variable type check noted,
                           ;; or a plain note that it failed.
-                          (note-wff-violations (or (and (boundp '*at-var-type-violations*)
-                                                        (symbol-value '*at-var-type-violations*))
-                                                   (list (list :variable-types-conflict sentence))))))))
+                          ;; 2026-12-28: for a sentence true by its form the
+                          ;; server names the literal that is there both ways,
+                          ;; and for one false by its form it names nothing.
+                          (multiple-value-bind (kind literal)
+                              (funcall 'clyc-el-truth-by-form sentence)
+                            (note-wff-violations
+                             (cond ((and (boundp '*at-var-type-violations*)
+                                         (symbol-value '*at-var-type-violations*)))
+                                   ((eq kind :tautology)
+                                    (list (list :clyc-tautology-by-literal literal)))
+                                   ((eq kind :contradiction) nil)
+                                   (t (list (list :variable-types-conflict sentence))))))))))
                   (unless (wff-done? wff?)
                     (when (check-wff-coherence? sentence :elf)
                       (within-wff
@@ -1145,7 +1154,10 @@ the type of violation, and the rest provide additional information about the vio
                   (clyc-wff-term-string (second why-not)) (string (fourth why-not))
                   (clyc-wff-term-string (third why-not))))
          (:not-a-truth-function
-          (format nil "~a is not a truth function here.~%" (clyc-wff-term-string (second why-not)))))))))
+          (format nil "~a is not a truth function here.~%" (clyc-wff-term-string (second why-not))))
+         (:clyc-tautology-by-literal
+          (format nil "Formula simplifies to a tautology due to literal ~%~s being both a pos and neg lit."
+                  (second why-not))))))))
 
 ;; (defun coherence-violations () ...) -- commented declaration, no body
 ;; (defun why-not-coherent (formula &optional mt) ...) -- commented declaration, no body

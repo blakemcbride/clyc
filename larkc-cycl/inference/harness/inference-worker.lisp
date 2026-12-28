@@ -87,6 +87,19 @@ and permission notice:
 
 ;; (defun currently-active-problem-store-creation-time () ...) -- active declareFunction, no body
 
+;; [Clyc] NEW 2026-12-28. The problems whose tactics are being determined
+;; now. A conjunction of unconnected literals that are all proved already
+;; gets a proof while its split link is made (proofs go up through a closed
+;; split link); the proof is passed on, a strategy looks at the problem
+;; again, finds it unexamined still and determined its tactics a second
+;; time, inside the first: the first then met a problem already possible and
+;; signalled "problem of status POSSIBLE-GOOD cannot be examined", which
+;; ended the whole inference with the answers so far and the halt reason
+;; :uninitialized ((r0 ?X ?Y) at depth 2 with two backward skolem rules,
+;; steps test tmw8). DETERMINE-STRATEGIC-STATUS-WRT leaves such a problem to
+;; the call that is at work on it.
+(defvar *clyc-problems-determining-tactics* nil)
+
 (defun determine-new-tactics (problem)
   "[Cyc] Determines the tactics for PROBLEM, adds them to PROBLEM, and sets the status of PROBLEM to :possible."
   (declare (type problem-p problem))
@@ -94,6 +107,7 @@ and permission notice:
         "~a was not an :unexamined problem, so cannot determine its tactics" problem)
   (must (null (problem-tactics problem))
         "~a was :unexamined but somehow got some tactics already." problem)
+  (let ((*clyc-problems-determining-tactics* (cons problem *clyc-problems-determining-tactics*)))
   (within-problem-consideration (problem)
     (if (single-clause-problem-p problem)
         (let ((clause (problem-sole-clause problem)))
@@ -105,7 +119,7 @@ and permission notice:
     (discard-all-impossible-possible-tactics problem)
     (consider-that-problem-could-be-no-good problem nil :tactical t)
     (do-problem-relevant-strategies (strategy problem)
-      (consider-that-problem-could-be-no-good problem nil strategy t)))
+      (consider-that-problem-could-be-no-good problem nil strategy t))))
   problem)
 
 ;; (defun determine-new-tactics-for-disjunction (problem query) ...) -- active declareFunction, no body
@@ -1071,7 +1085,8 @@ value; an error counts as yes."
 (defun determine-strategic-status-wrt (problem strategic-context)
   "[Cyc] Push PROBLEM as far as it can go wrt STRATEGIC-CONTEXT through the progression of strategic statuses."
   (unless (tactically-no-good-problem-p problem)
-    (when (tactically-unexamined-problem-p problem)
+    (when (and (tactically-unexamined-problem-p problem)
+               (not (member problem *clyc-problems-determining-tactics*)))
       (determine-new-tactics problem))
     (when (strategy-p strategic-context)
       (possibly-compute-strategic-properties-of-problem-tactics problem strategic-context)

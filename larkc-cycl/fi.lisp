@@ -692,9 +692,15 @@ commutative binary predicate; else NIL."
                           (values nil mt))
                     (let ((result (multiple-value-list
                                    (ignore-errors (canonicalize-assert-sentence el-sentence mt)))))
-                      (if (and (consp (first result)) (second result))
-                          (values (first result) (second result))
-                          (values nil mt)))))
+                      (cond
+                        ((and (consp (first result)) (second result))
+                         (values (first result) (second result)))
+                        ;; [Clyc] 2026-12-28: a tautology or a contradiction
+                        ;; goes back as such, and FI-UNASSERT-INT signals
+                        ;; the error the server gives for it.
+                        ((member (first result) (list #$True #$False))
+                         (values (first result) mt))
+                        (t (values nil mt))))))
               (setf canon-versions new-canon-versions)
               (setf mt new-mt))))
       (values canon-versions mt deduced-argument?)))))

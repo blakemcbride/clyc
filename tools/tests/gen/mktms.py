@@ -14,6 +14,8 @@ import random,sys,os
 D1,D2=[int(x) for x in os.environ.get('TMS_DEPTHS','1,2').split(',')]   # the two depths of a b or xb test
 T='/home/blake/Backup/Cyc/clyc/tools/tests/'
 seed=int(sys.argv[1]); name=sys.argv[2]
+# a test that has the server's answers already is not written over (TMS_FORCE=y to do it): tmc2 was, 2026-12-28
+if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..',name+'-server.out')) and os.environ.get('TMS_FORCE')!='y': sys.exit('mktms.py: %s exists already'%name)
 NR=int(sys.argv[3]) if len(sys.argv)>3 else 10
 NC=int(sys.argv[4]) if len(sys.argv)>4 else 50
 X=len(sys.argv)>5 and sys.argv[5] in ('x','xb')
@@ -31,6 +33,8 @@ mts=['m','ma','mb'] if MTS else ['m']
 GM=os.environ.get('TMS_GM')=='y'   # with TMS_MTS: the #$genlMt links between the three mts come and go too
 def mt_of(s): return '#$UniversalVocabularyMt' if s.startswith('(#$genlMt') else '*%s*'%mts[sum(map(ord,s))%len(mts)]
 NUM=os.environ.get('TMS_NUM')=='y'   # numbers as second arguments, rules with #$greaterThan, #$lessThan, #$evaluate and #$different
+CZ=os.environ.get('TMS_CZ') in ('y','s')   # rule shapes for the canonicalizer: #$or in the antecedent, #$and in the conclusion, #$equiv, a bare disjunction, #$forAll, nested #$implies, #$thereExists in the antecedent; with s also #$thereExists in the conclusion (skolems)
+SK=os.environ.get('TMS_CZ')=='s'
 EX=os.environ.get('TMS_EX')=='y'   # rules with #$exceptWhen and #$exceptFor
 FN=os.environ.get('TMS_FN') in ('y','c')   # a reifiable unary function f: facts about (f a), rules with (f ?X) in the antecedent; with c and b or xb in the conclusion too (slow: both systems take the 20 seconds on many questions)
 FNC=os.environ.get('TMS_FN')=='c'
@@ -90,6 +94,19 @@ def rule():
         if k==2: return '(#$implies (%s ?X (f ?Y)) (%s ?Y ?X))'%(r(),r())
         if k==3: return '(#$implies (%s ?X) (%s (f ?X)))'%(p(),p())
         return '(#$implies (%s ?X ?Y) (%s ?X (f ?Y)))'%(r(),r())
+    if CZ and R.random()<0.55:
+        k=R.randrange(11 if SK else 9)
+        if k==0: return '(#$implies (#$or (%s ?X) (%s ?X)) (%s ?X))'%(p(),p(),p())
+        if k==1: return '(#$implies (%s ?X) (#$and (%s ?X) (%s ?X)))'%(p(),p(),p())
+        if k==2: return '(#$equiv (%s ?X) (%s ?X))'%tuple(R.sample(un,2))
+        if k==3: return '(#$or (#$not (%s ?X)) (%s ?X))'%(p(),p())
+        if k==4: return '(#$forAll ?X (#$implies (%s ?X) (%s ?X)))'%(p(),p())
+        if k==5: return '(#$implies (%s ?X) (#$implies (%s ?X) (%s ?X)))'%(p(),p(),p())
+        if k==6: return '(#$implies (#$thereExists ?Y (%s ?X ?Y)) (%s ?X))'%(r(),p())
+        if k==7: return '(#$implies (#$and (%s ?X) (#$thereExists ?Y (#$and (%s ?X ?Y) (%s ?Y)))) (%s ?X))'%(p(),r(),p(),p())
+        if k==8: return '(#$implies (#$and (%s ?X ?Y) (#$or (%s ?X) (%s ?Y))) (%s ?Y ?X))'%(r(),p(),p(),r())
+        if k==9: return '(#$implies (%s ?X) (#$thereExists ?Y (%s ?X ?Y)))'%(p(),r())
+        return '(#$implies (%s ?X) (#$thereExists ?Y (#$and (%s ?X ?Y) (%s ?Y))))'%(p(),r(),p())
     if Y and R.random()<0.5:
         # TMS_SHAPES=y: harder shapes for backward rules
         k=R.randrange(6)

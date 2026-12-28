@@ -297,12 +297,21 @@ stands for; NIL for any other sentence or when its rule is not in MT."
                               nil)
                              (exception
                               (fi-assert-int exception right-mt strength direction))
+                             ;; [Clyc] 2026-12-28: no skolem function for a
+                             ;; sentence that is true by its form
+                             ((and (sentence-to-skolemize? right-sentence)
+                                   (eq :tautology (clyc-el-truth-by-form right-sentence)))
+                              (reset-fi-error-state)
+                              (signal-fi-error (list :tautology "Formula ~%  ~S ~%in ~S was a tautology."
+                                                     right-sentence right-mt))
+                              nil)
                              ((sentence-to-skolemize? right-sentence)
                               (skolem-assert right-sentence right-mt strength direction))
                              (t
                               (fi-assert-int (or (sentence-without-universal-quantifiers right-sentence)
                                                  right-sentence)
                                              right-mt strength direction)))))
+        (clyc-fi-error-names-sentence right-sentence)
         (perform-assertion-bookkeeping result)))))
 
 (defun cyc-assert-wff (sentence &optional mt properties)
@@ -311,6 +320,50 @@ stands for; NIL for any other sentence or when its rule is not in MT."
     (let ((*assume-assert-sentence-is-wf?* t))
       (setf result (cyc-assert sentence mt properties)))
     result))
+
+;; [Clyc] NEW 2026-12-28.
+(defun clyc-el-propositional-skeleton (sentence)
+  "SENTENCE with its quantifiers taken off and each #$equiv written as two
+#$implies, for the test below."
+  (let ((op (and (consp sentence) (proper-list-p sentence) (car sentence))))
+    (cond ((and (member op (list #$forAll #$thereExists)) (= 3 (length sentence)))
+           (clyc-el-propositional-skeleton (third sentence)))
+          ((and (eq op #$equiv) (= 3 (length sentence)))
+           (let ((left (clyc-el-propositional-skeleton (second sentence)))
+                 (right (clyc-el-propositional-skeleton (third sentence))))
+             (list #$and (list #$implies left right) (list #$implies right left))))
+          ((member op (list #$and #$or #$not #$implies))
+           (cons op (mapcar #'clyc-el-propositional-skeleton (cdr sentence))))
+          (t sentence))))
+
+(defun clyc-el-truth-by-form (sentence)
+  "[Clyc] :TAUTOLOGY when every clause of SENTENCE has some literal both
+ways, as (implies (and (P ?X) (Q ?X)) (Q ?X)) and (equiv (P ?X) (P ?X)) have;
+:CONTRADICTION when that holds of its negation; else NIL. The second value is
+a literal that is there both ways."
+  (when (consp sentence)
+    (let ((skeleton (clyc-el-propositional-skeleton sentence)))
+      (flet ((both-ways (clause)
+               (find-if (lambda (literal)
+                          (member (cons (not (car literal)) (cdr literal)) clause :test #'equal))
+                        clause)))
+        (dolist (positive? '(t nil) nil)
+          (let ((clauses (ignore-errors
+                          (funcall 'clyc-el-propositional-clauses skeleton positive?))))
+            (when (and clauses (< (length clauses) 200) (every #'both-ways clauses))
+              (return (values (if positive? :tautology :contradiction)
+                              (cdr (both-ways (first clauses))))))))))))
+
+(defun clyc-fi-error-names-sentence (sentence)
+  "[Clyc] The sentence handed to the FI functions has lost its leading
+universal quantifiers; an error about a tautology or a contradiction names the
+sentence as the caller gave it, as on the server."
+  (when (and (consp *fi-error*)
+             (member (car *fi-error*) '(:tautology :contradiction :formula-not-well-formed))
+             (consp (cddr *fi-error*))
+             (equal (third *fi-error*) (sentence-without-universal-quantifiers sentence)))
+    (setf *fi-error* (list* (first *fi-error*) (second *fi-error*) sentence (cdddr *fi-error*))))
+  nil)
 
 (defun clyc-absent-tautology? (sentence)
   "[Clyc] Whether the unassert just done found nothing and SENTENCE is a
@@ -372,7 +425,24 @@ tautology: each of its clauses has some literal both ways, as in
       ;; in the KB and has a counting quantifier in a positive place.
       ;; And NIL for a tautology, such as the rule (implies (P ?X) (P ?X)),
       ;; which is never stored (steps tests tms1 to tms6).
+      ;; 2026-12-28: the server's error for it names the sentence as it was
+      ;; given, universal quantifiers included.
+      (clyc-fi-error-names-sentence right-sentence)
+      ;; and it gives the error for every sentence that is true or false by
+      ;; its form, with a quantifier or #$equiv as well (probe of 14
+      ;; sentences, notes/kb-editing.md)
+      (unless (and (consp *fi-error*)
+                   (member (car *fi-error*) '(:tautology :contradiction)))
+        (let ((kind (clyc-el-truth-by-form right-sentence)))
+          (when kind
+            (signal-fi-error (list kind
+                                   (if (eq kind :tautology)
+                                       "Sentence ~%  ~S ~%in ~S was a tautology."
+                                       "Sentence ~%  ~S ~%in ~S was a contradiction.")
+                                   right-sentence right-mt)))))
       (setf result (not (or counting-and-absent?
+                            (and (consp *fi-error*)
+                                 (member (car *fi-error*) '(:tautology :contradiction)))
                             (clyc-absent-tautology? right-sentence))))
       (skolem-table-sweep)))))
 
