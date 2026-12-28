@@ -1079,6 +1079,7 @@ nothing. A rename is written to the journal as `(:rename "Old" "New")`.
 | `rkqf` | the 28 kinds asserted forward: the number of assertions each adds, the same twelve questions at depth 0, the number left after the unassert | 33 of 33 |
 | `rkqf2` | the same for the 67 kinds | 71 of 72 |
 | `idxcnt` | the index counts of fifteen new terms (`num-index`, thirteen `num-...-index` functions, `all-term-assertions`, `num-gaf-arg-index`) after facts, 38 rules, unasserts and kills | 80 of 80 |
+| `kq` | 118 sentence kinds asked as questions over twenty facts, depths 0 and 1 (universals inside a question) | 118 of 121 |
 | `inbase`, `inbase2` (forms) | the questions of `modules`, `metapreds` and `modex` (486), and of `wide`, `negs`, `ternary` and `tvaopen` (651), asked in `#$BaseKB`; answer counts | 482 of 486, 644 of 651 |
 | `inbio`, `inbase3` (forms) | the `inbase` questions asked in `#$BiologyMt` (486), and the `rules1` questions asked in `#$BaseKB` with one rule step (181); answer counts | 482 of 486, 181 of 181 |
 | `negeval`, `notgenls`, `notgenlpreds`, `notexists` | negated evaluatable predicates; `(#$not (#$genls A B))` and `(#$not (#$genlPreds A B))` for 60 stored links each; negated existentials | 45 of 45, 60 of 60, 59 of 60, 22 of 24 |
@@ -1087,7 +1088,7 @@ nothing. A rename is written to the journal as `(:rename "Old" "New")`.
 | `qprops` | 65 uses of query properties (`:max-step`, `:max-problem-count`, `:allowed-modules`, `:allowed-rules`, `:forget-extra-results?`, `:answer-language`, `:new-terms-allowed?` and others): the number of answers and the halt reason | 62 |
 | `skolems` | what is made and removed for a sentence with an existential: the function, its argument and result types, the counts of constants and assertions | all 16 |
 | `supfam`, `rulesup`, `rulesup2`, `supd1`, `andsup`, `negsup`, `andnsup`, `and2sup` (forms) | what each answer rests on (`(:return :bindings-and-supports)`): hand-written questions, questions with one rule step, conjunctions and negated questions sampled from the answer sets | 45 of 46, 59 of 61, 119 of 120, 9 of 10, 71 of 79, 80 of 80, 77 of 79, 61 of 69 |
-| `askczer` (forms) | `canonicalize-ask` on 398 questions taken from the answer sets | 376 |
+| `askczer` (forms) | `canonicalize-ask` on 398 questions taken from the answer sets | 396 |
 
 `run-all.sh` also runs the 29 paraphrase examples, 29 checks of the API macros, the guardian and `cyc-rename-variables` (`macros-clyc.lisp`), and the 28 browser checks.
 When you write forms for the server, use only functions it has (ask it with

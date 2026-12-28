@@ -385,3 +385,4 @@ To read a step test's differences item by item: `./steps-test.sh NAME > out.txt;
 
 - 2026-12-27, 18:31: a group run of all 285 tests of the four lists on the image at `1b4c174`: nothing lost against `all70`; better there are `sampand` 619 of 628, `andsup` 72 of 79, `sampas` 5,565 and `sampas2` 5,550 of 5,580; new are `gap7`, `gap8`, `skfn`, `elrt`, `elrt2`, `elrt3`, `rkq`, `rkq2`, `rkqf`, `rkqf2`.
 - 2026-12-27, evening: steps test `idxcnt` (80 of 80 at the first run, in `scen`; `gen/mkidxcnt.py`): index counts of fifteen new terms at five points; the fault it was written after is in `notes/self-checks.md` (last entry).
+- 2026-12-27, 19:11: steps test `kq` (118 of 121; 112 at first), in `scen`: a universal inside a question (`notes/modules.md`, last section). Group run of all 287 tests on that image: nothing lost, `askczer` 396 of 398, `notexists` 23 of 24. Full regression `all71` started 19:11.

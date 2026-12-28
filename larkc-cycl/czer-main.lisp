@@ -346,6 +346,143 @@ or NIL if it couldn't canonicalize."
 ;; (defun canonicalize-unassert-sentence (sentence &optional mt) ...) -- active declareFunction, no body
 ;; (defun ncanonicalize-query (sentence &optional mt) ...) -- active declareFunction, no body
 
+;;; [Clyc] NEW 2026-12-27. A universal inside a question. The clausifier
+;;; drops a #$forAll and leaves its variable to be read as "some", which is
+;;; right in a rule and wrong in a question: (#$or (V ?X) (#$not
+;;; (#$thereExists ?Y (P ?X ?Y)))) was answered with a ?X for which one
+;;; (#$not (P ?X c)) is known. The server keeps such a part as one literal,
+;;; (#$trueSentence (#$forAll ...)) or (#$not (#$trueSentence (#$thereExists
+;;; ...))), which is answered only when it is closed. The forms below are the
+;;; ones its CANONICALIZE-ASK shows (probes of 2026-12-27, steps test kq):
+;;; - a #$forAll anywhere: (#$trueSentence (#$forAll ?Y S));
+;;; - (#$not (#$thereExists ?Y S)) as the whole question: (#$trueSentence
+;;;   (#$forAll ?Y (#$not S))); inside a larger one: (#$not (#$trueSentence
+;;;   (#$thereExists ?Y S)));
+;;; - (#$implies (#$thereExists ?Y S) T): the quantifier goes and ?Y is a
+;;;   free variable of the question;
+;;; - a bounded existential in the condition of an #$implies: the bound of
+;;;   the other kind, (#$trueSentence (#$thereExistAtMost N-1 ?Y S)) for
+;;;   #$thereExistAtLeast N and so on;
+;;; - (#$not (#$thereExistAtMost N ?Y S)) as the whole question:
+;;;   (#$thereExistAtLeast N+1 ?Y S).
+
+(defun clyc-query-plain-quantified? (f op)
+  (and (consp f) (proper-list-p f) (= 3 (length f))
+       (eq (first f) op) (el-var? (second f))))
+
+(defun clyc-query-bounded-existential? (f)
+  (and (consp f) (proper-list-p f) (= 4 (length f))
+       (member (first f) (list #$thereExistAtLeast #$thereExistAtMost #$thereExistExactly))
+       (integerp (second f)) (el-var? (third f))))
+
+(defun clyc-query-at-most-below (n v b)
+  (if (<= n 1)
+      (list #$trueSentence (list #$forAll v (list #$not b)))
+      (list #$trueSentence (list #$thereExistAtMost (1- n) v b))))
+
+(defun clyc-query-negated-bounded (f)
+  "One literal for the negation of the bounded existential F."
+  (destructuring-bind (op n v b) f
+    (cond ((eq op #$thereExistAtLeast)
+           (clyc-query-at-most-below n v b))
+          ((eq op #$thereExistAtMost)
+           (list #$trueSentence (list #$thereExistAtLeast (1+ n) v b)))
+          (t
+           (list #$trueSentence
+                 (list #$or
+                       (second (clyc-query-at-most-below n v b))
+                       (list #$thereExistAtLeast (1+ n) v b)))))))
+
+(defun clyc-query-antecedent (a b)
+  (cond ((and (clyc-query-plain-quantified? a #$thereExists)
+              (not (tree-find (second a) b)))
+         (clyc-query-antecedent (third a) b))
+        ((and (consp a) (proper-list-p a) (eq (first a) #$and))
+         (cons #$and (mapcar (lambda (x) (clyc-query-antecedent x b)) (rest a))))
+        ((clyc-query-plain-quantified? a #$forAll)
+         (list #$trueSentence a))
+        ((clyc-query-bounded-existential? a)
+         (if (and (eq (first a) #$thereExistAtLeast)
+                  (<= (second a) 1)
+                  (not (tree-find (third a) b)))
+             (clyc-query-antecedent (fourth a) b)
+             (list #$not (clyc-query-negated-bounded a))))
+        (t (clyc-query-universals a nil nil))))
+
+(defun clyc-query-universals (f pos? top?)
+  (if (or (atom f) (not (proper-list-p f)))
+      f
+      (let ((op (first f))
+            (len (length f)))
+        (cond
+          ((and (eq op #$not) (= len 2))
+           (let ((x (second f)))
+             (cond
+               ((not pos?)
+                (list op (clyc-query-universals x t nil)))
+               ;; not everything: something is not (as the whole question;
+               ;; inside a larger one it stays one literal)
+               ((and top? (clyc-query-plain-quantified? x #$forAll))
+                (list #$thereExists (second x)
+                      (clyc-query-universals (list #$not (third x)) t nil)))
+               ((or (clyc-query-plain-quantified? x #$thereExists)
+                    (and (clyc-query-bounded-existential? x)
+                         (eq (first x) #$thereExistAtLeast)
+                         (<= (second x) 1)))
+                (let ((v (if (= (length x) 3) (second x) (third x)))
+                      (b (car (last x))))
+                  (if top?
+                      (list #$trueSentence (list #$forAll v (list #$not b)))
+                      (list #$not (list #$trueSentence (list #$thereExists v b))))))
+               ((clyc-query-bounded-existential? x)
+                (destructuring-bind (xop n v b) x
+                  (cond ((not top?) (clyc-query-negated-bounded x))
+                        ((eq xop #$thereExistAtMost)
+                         (list #$thereExistAtLeast (1+ n) v b))
+                        ((eq xop #$thereExistExactly)
+                         (list #$or
+                               (list #$thereExistAtLeast (1+ n) v b)
+                               (clyc-query-at-most-below n v b)))
+                        (t f))))
+               (t (list op (clyc-query-universals x nil nil))))))
+          ((member op (list #$and #$or))
+           (cons op (mapcar (lambda (x) (clyc-query-universals x pos? nil)) (rest f))))
+          ((and (eq op #$implies) (= len 3))
+           (if pos?
+               (list op
+                     (clyc-query-antecedent (second f) (third f))
+                     (clyc-query-universals (third f) t nil))
+               (list op
+                     (clyc-query-universals (second f) t nil)
+                     (clyc-query-universals (third f) nil nil))))
+          ((clyc-query-plain-quantified? f #$thereExists)
+           (if pos?
+               (list op (second f) (clyc-query-universals (third f) t nil))
+               (list #$trueSentence f)))
+          ((clyc-query-plain-quantified? f #$forAll)
+           (list #$trueSentence f))
+          ((clyc-query-bounded-existential? f)
+           (if pos? f (list #$trueSentence f)))
+          (t f)))))
+
+(defun clyc-query-encapsulate-universals (formula &optional keep-top?)
+  "FORMULA, a question, with each universal part of it made one literal. With
+KEEP-TOP? a #$forAll or a negated #$thereExists that is the whole question is
+left as it is (NEW-CYC-QUERY answers those itself)."
+  (if (and (consp formula)
+           (not (and keep-top?
+                     (or (clyc-query-plain-quantified? formula #$forAll)
+                         (and (proper-list-p formula)
+                              (eq (first formula) #$not)
+                              (= 2 (length formula))
+                              (clyc-query-plain-quantified? (second formula) #$thereExists)))))
+           (tree-find-if (lambda (x)
+                           (member x (list #$thereExists #$forAll #$thereExistAtLeast
+                                           #$thereExistAtMost #$thereExistExactly)))
+                         formula))
+      (clyc-query-universals formula t t)
+      formula))
+
 (defun canonicalize-query (formula &optional (mt *mt*)
                                    (destructive-p nil)
                                    (unwrap-ist-p nil))
@@ -361,7 +498,8 @@ or NIL if it couldn't canonicalize."
     (when (and (consp formula) (fboundp 'clyc-reify-assertion-arguments))
       (let ((reified (ignore-errors (funcall 'clyc-reify-assertion-arguments formula mt t))))
         (when reified
-          (setf formula reified)))))
+          (setf formula reified))))
+    (setf formula (clyc-query-encapsulate-universals formula)))
   (let ((result nil)
         (subordinate-fi-ops-p nil)
         (copied-formula nil))

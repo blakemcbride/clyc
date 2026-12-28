@@ -153,6 +153,19 @@ Assumes that the EL variable namespace is bound."
   (setf sentence (simplify-cycl-sentence sentence var?))
   sentence)
 
+;; [Clyc] 2026-12-27: in a question (#$trueSentence (#$forAll ...)) and
+;; (#$not (#$trueSentence (#$thereExists ...))) stay one literal, as on the
+;; server: opened, the clausifier drops the universal and the variable is
+;; read as "some" (CLYC-QUERY-ENCAPSULATE-UNIVERSALS in czer-main.lisp).
+(defun clyc-query-opaque-true-sentence? (inner negated?)
+  (and (within-query?)
+       (consp inner)
+       (if negated?
+           (member (first inner) (list #$thereExists #$thereExistAtLeast #$thereExistAtMost
+                                       #$thereExistExactly #$or))
+           (member (first inner) (list #$forAll #$or)))
+       t))
+
 ;; [Clyc] How deep in SIMPLIFY-CYCL-SENTENCE calls we are, so that
 ;; SIMPLIFY-CYCL-LITERAL can tell a whole sentence from a part of one.
 (defvar *clyc-simplify-depth* 0)
@@ -164,7 +177,8 @@ Assumes that the EL variable namespace is bound."
   ;; SIMPLIFY-CYCL-LITERAL).
   (when (zerop *clyc-simplify-depth*)
     (loop while (and (consp sentence) (true-sentence? sentence)
-                     (consp (sentence-arg1 sentence)))
+                     (consp (sentence-arg1 sentence))
+                     (not (clyc-query-opaque-true-sentence? (sentence-arg1 sentence) nil)))
           do (setf sentence (sentence-arg1 sentence)))
     ;; [Clyc] 2026-12-27: and so is its negation: the server stores
     ;; (#$not (#$trueSentence (S A))) as (#$not (S A)) (steps test elrt2).
@@ -172,7 +186,9 @@ Assumes that the EL variable namespace is bound."
                      (el-negation-p sentence)
                      (consp (sentence-arg1 sentence))
                      (true-sentence? (sentence-arg1 sentence))
-                     (consp (sentence-arg1 (sentence-arg1 sentence))))
+                     (consp (sentence-arg1 (sentence-arg1 sentence)))
+                     (not (clyc-query-opaque-true-sentence?
+                           (sentence-arg1 (sentence-arg1 sentence)) t)))
           do (setf sentence (list (first sentence)
                                   (sentence-arg1 (sentence-arg1 sentence))))))
   (setf sentence (let ((*clyc-simplify-depth* (1+ *clyc-simplify-depth*)))
@@ -300,7 +316,8 @@ Assumes that the EL variable namespace is bound."
      ;; inside a rule, with its argument untouched (probe 2026-12-26; the
      ;; KB's rules with (#$trueSentence (#$thereExistAtMost ...)) could not
      ;; be found or asserted while it was opened everywhere).
-     (if (zerop *clyc-simplify-depth*)
+     (if (and (zerop *clyc-simplify-depth*)
+              (not (clyc-query-opaque-true-sentence? (sentence-arg1 literal) nil)))
          (simplify-cycl-sentence-int (sentence-arg1 literal) var-func)
          ;; [Clyc] 2026-12-27: one #$trueSentence around another is one
          ;; (the server stores (#$trueSentence (#$trueSentence (S ?X))) in

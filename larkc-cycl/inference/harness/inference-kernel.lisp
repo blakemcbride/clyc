@@ -72,7 +72,18 @@ two and normalizing introduced no new variables; otherwise NIL."
                  (rest (formula-args dnf)))
         (let ((original-vars (tree-gather sentence #'el-var?))
               (bound nil))
-          (when (subsetp (tree-gather dnf #'el-var?) original-vars)
+          ;; (2026-12-27: a variable bound twice comes out renamed, ?Y-1
+          ;; and ?Y-2 for ?Y; that is no new variable)
+          (when (every (lambda (v)
+                         (or (member v original-vars)
+                             (let* ((name (symbol-name v))
+                                    (dash (position #\- name :from-end t)))
+                               (and dash
+                                    (< (1+ dash) (length name))
+                                    (every #'digit-char-p (subseq name (1+ dash)))
+                                    (member (subseq name 0 dash) original-vars
+                                            :key #'symbol-name :test #'string=)))))
+                       (tree-gather dnf #'el-var?))
             ;; [Clyc] A variable the sentence binds with #$thereExists comes
             ;; out of the normal form as a skolem term. It is put back, and
             ;; each disjunct that has it gets its own quantifier:
@@ -96,7 +107,33 @@ two and normalizing introduced no new variables; otherwise NIL."
                               (setf disjunct (list #$thereExists variable disjunct))))))
                       (formula-args dnf)))))))))
 
+;; [Clyc] 2026-12-27: a disjunct that is one literal around a quantified
+;; sentence with a variable still open in it has no answer of its own (it is
+;; decided when it is closed), and is left out: the server answers (#$or
+;; (S ?X) (#$trueSentence (#$thereExistAtMost 1 ?Y (P ?X ?Y)))) with the
+;; answers of (S ?X) alone (steps test kq).
+(defun clyc-opaque-open-disjunct? (disjunct)
+  (let* ((negated? (and (consp disjunct) (eq (first disjunct) #$not)
+                        (consp (cdr disjunct)) (null (cddr disjunct))))
+         (literal (if negated? (second disjunct) disjunct)))
+    (and (consp literal)
+         (eq (first literal) #$trueSentence)
+         (consp (cdr literal))
+         (null (cddr literal))
+         (consp (second literal))
+         (member (first (second literal))
+                 (if negated?
+                     (list #$thereExists #$thereExistAtLeast #$thereExistAtMost
+                           #$thereExistExactly #$or)
+                     (list #$forAll #$thereExistAtLeast #$thereExistAtMost
+                           #$thereExistExactly #$or)))
+         (ignore-errors (sentence-free-variables (second literal)))
+         t)))
+
 (defun new-cyc-query-via-disjuncts (disjuncts mt query-properties)
+  (setf disjuncts (remove-if #'clyc-opaque-open-disjunct? disjuncts))
+  (when (null disjuncts)
+    (return-from new-cyc-query-via-disjuncts (values nil :exhaust-total nil nil)))
   (let ((results nil)
         (halt-reasons nil)
         (max-number (getf query-properties :max-number)))
@@ -377,6 +414,33 @@ inference.  Don't forget to @xref destroy-problem-store when you're done.
   (let ((normal (query-properties-with-plain-limits query-properties)))
     (unless (eq normal query-properties)
       (return-from new-cyc-query (new-cyc-query sentence mt normal))))
+  ;; [Clyc] 2026-12-27: (#$trueSentence S) as the whole question is S, and
+  ;; (#$not (#$trueSentence S)) is (#$not S) unless S is an existential,
+  ;; which stays one literal (server: no answer). Then a universal inside
+  ;; the question is made one literal (CLYC-QUERY-ENCAPSULATE-UNIVERSALS in
+  ;; czer-main.lisp), before the counting quantifiers are made plain and the
+  ;; question is taken apart.
+  (when (and (consp sentence) (proper-list-p sentence) (= 2 (length sentence)))
+    (cond ((and (eq (first sentence) #$trueSentence)
+                (consp (second sentence))
+                (proper-list-p (second sentence)))
+           (return-from new-cyc-query
+             (new-cyc-query (second sentence) mt query-properties)))
+          ((and (eq (first sentence) #$not)
+                (consp (second sentence))
+                (proper-list-p (second sentence))
+                (= 2 (length (second sentence)))
+                (eq (first (second sentence)) #$trueSentence)
+                (consp (second (second sentence))))
+           (return-from new-cyc-query
+             (if (member (first (second (second sentence)))
+                         (list #$thereExists #$thereExistAtLeast #$thereExistAtMost
+                               #$thereExistExactly #$or))
+                 (values nil :exhaust-total nil nil)
+                 (new-cyc-query (list #$not (second (second sentence))) mt query-properties))))))
+  (let ((encapsulated (clyc-query-encapsulate-universals sentence t)))
+    (unless (equal encapsulated sentence)
+      (return-from new-cyc-query (new-cyc-query encapsulated mt query-properties))))
   (let ((plain (query-plain-existentials sentence)))
     (unless (eq plain sentence)
       (return-from new-cyc-query (new-cyc-query plain mt query-properties))))
