@@ -1,0 +1,67 @@
+(in-package :clyc)
+;; qualnet-test.lisp: the qualitative network engine by itself (qualitative-network.lisp).
+;; Run by qualnet-test.sh; prints (:QN name value) lines.
+(let* ((c (allen-calculus))
+       (size (qcalc-size c))
+       (cells 0))
+  (dotimes (i size) (dotimes (j size) (incf cells (logcount (aref (qcalc-compositions c) i j)))))
+  (format t "~&(:QN :laws ~s)~%" (check-calculus c))
+  ;; the table has 409 base relations in its 169 cells (Allen 1983)
+  (format t "~&(:QN :cells ~d)~%" cells)
+  (flet ((comp (a b) (qcalc-names c (qcalc-compose c (qcalc-mask c a) (qcalc-mask c b)))))
+    (format t "~&(:QN :before-before ~s)~%" (comp :before :before))
+    (format t "~&(:QN :meets-meets ~s)~%" (comp :meets :meets))
+    (format t "~&(:QN :overlaps-overlaps ~s)~%" (comp :overlaps :overlaps))
+    (format t "~&(:QN :during-contains ~d)~%" (length (comp :during :contains)))
+    (format t "~&(:QN :starts-finishes ~s)~%" (comp :starts :finishes))
+    (format t "~&(:QN :before-after ~d)~%" (length (comp :before :after)))
+    (format t "~&(:QN :inverse ~s)~%" (qcalc-names c (qcalc-inverse c (qcalc-mask c '(:before :starts :contains))))))
+  ;; a chain: a before b, b before c, c contains d => a before d
+  (let ((n (new-qualitative-network c)))
+    (qnet-assert n 'a 'b (qcalc-mask c :before) 'f1)
+    (qnet-assert n 'b 'c (qcalc-mask c :meets) 'f2)
+    (qnet-assert n 'c 'd (qcalc-mask c :contains) 'f3)
+    (multiple-value-bind (mask supports) (qnet-ask n 'a 'd)
+      (format t "~&(:QN :chain ~s ~s)~%" (qcalc-names c mask) (sort (copy-list supports) #'string<)))
+    (format t "~&(:QN :chain-back ~s)~%" (qcalc-names c (qnet-ask n 'd 'a)))
+    (format t "~&(:QN :unknown ~d)~%" (logcount (qnet-ask n 'a 'zz))))
+  ;; a cycle of befores cannot be
+  (let ((n (new-qualitative-network c)))
+    (format t "~&(:QN :cycle ~s ~s ~s)~%"
+            (qnet-assert n 'a 'b (qcalc-mask c :before))
+            (qnet-assert n 'b 'c (qcalc-mask c :before))
+            (qnet-assert n 'c 'a (qcalc-mask c :before))))
+  ;; soundness against concrete intervals: random things on a grid, random
+  ;; facts about them that are true (the real relation, sometimes widened by
+  ;; others); after narrowing, the real relation of every pair must still
+  ;; be allowed, and the network consistent. Counts how many pairs came out
+  ;; with one relation only.
+  (let ((state (sb-ext:seed-random-state 11))
+        (violations 0) (inconsistent 0) (pairs 0) (exact 0) (narrowed 0))
+    (dotimes (trial 300)
+      (let* ((count (+ 4 (random 6 state)))
+             (things (loop repeat count
+                           collect (let* ((start (random 12 state)) (end (+ start 1 (random 6 state))))
+                                     (cons start end))))
+             (things (remove-duplicates things :test #'equal))
+             (n (new-qualitative-network c)))
+        (dotimes (fact (* 2 (length things)))
+          (let ((a (nth (random (length things) state) things))
+                (b (nth (random (length things) state) things)))
+            (unless (equal a b)
+              (let ((mask (qcalc-mask c (allen-relation a b))))
+                (dotimes (extra (random 3 state))
+                  (setf mask (logior mask (ash 1 (random size state)))))
+                (qnet-assert n a b mask (list a b))))))
+        (unless (qnet-consistent? n) (incf inconsistent))
+        (dolist (a things)
+          (dolist (b things)
+            (unless (equal a b)
+              (let ((mask (qnet-ask n a b)))
+                (incf pairs)
+                (when (= 1 (logcount mask)) (incf exact))
+                (when (< (logcount mask) size) (incf narrowed))
+                (unless (logbitp (qcalc-relation-number c (allen-relation a b)) mask)
+                  (incf violations))))))))
+    (format t "~&(:QN :random :violations ~d :inconsistent ~d :pairs ~d :narrowed ~d :exact ~d)~%"
+            violations inconsistent pairs narrowed exact)))
