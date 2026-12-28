@@ -1443,6 +1443,15 @@ stated of every instance of a collection the term belongs to"
         ((fully-bound-p (atomic-sentence-arg1 asent)) 40)
         (t 20)))
 
+;; (#$conceptuallyRelated ?X <term>) beside another literal: the server has
+;; it GROSSLY-DISPREFERRED (tacs-sweep.sh tqp, tqr); here it was dispreferred.
+(toplevel
+  (inference-preference-module :conceptually-related-arg1-open
+    (list :sense :pos
+          :predicate #$conceptuallyRelated
+          :required-pattern (list #$conceptuallyRelated :not-fully-bound :fully-bound)
+          :preference-level :grossly-dispreferred)))
+
 (defun clyc-conceptually-related-completeness (asent)
   (if (fully-bound-p (atomic-sentence-arg1 asent)) :complete :grossly-incomplete))
 
