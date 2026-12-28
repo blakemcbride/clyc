@@ -1080,9 +1080,10 @@ nothing. A rename is written to the journal as `(:rename "Old" "New")`.
 | `rkqf2` | the same for the 67 kinds | 71 of 72 |
 | `idxcnt` | the index counts of fifteen new terms (`num-index`, thirteen `num-...-index` functions, `all-term-assertions`, `num-gaf-arg-index`) after facts, 38 rules, unasserts and kills | 80 of 80 |
 | `kq` | 118 sentence kinds asked as questions over twenty facts, depths 0 and 1 (universals inside a question) | 118 of 121 |
+| `kq2` | the same with six rules in force | 118 of 122 |
 | `inbase`, `inbase2` (forms) | the questions of `modules`, `metapreds` and `modex` (486), and of `wide`, `negs`, `ternary` and `tvaopen` (651), asked in `#$BaseKB`; answer counts | 482 of 486, 644 of 651 |
 | `inbio`, `inbase3` (forms) | the `inbase` questions asked in `#$BiologyMt` (486), and the `rules1` questions asked in `#$BaseKB` with one rule step (181); answer counts | 482 of 486, 181 of 181 |
-| `negeval`, `notgenls`, `notgenlpreds`, `notexists` | negated evaluatable predicates; `(#$not (#$genls A B))` and `(#$not (#$genlPreds A B))` for 60 stored links each; negated existentials | 45 of 45, 60 of 60, 59 of 60, 22 of 24 |
+| `negeval`, `notgenls`, `notgenlpreds`, `notexists` | negated evaluatable predicates; `(#$not (#$genls A B))` and `(#$not (#$genlPreds A B))` for 60 stored links each; negated existentials | 45 of 45, 60 of 60, 59 of 60, 23 of 24 |
 | `tvaopen`, `fortdefn` | inheritance of the `#$relationAllExists` family through genl-preds and specs; defn-tested collections asked of constants | 101 of 101, 33 of 33 |
 | `transkinds` | rules that prove a literal indirectly: a rule about a more specific collection or microtheory (`#$isa`, `#$genls`, `#$genlMt`), symmetric and asymmetric predicates, negation predicates, a genl-pred under negation, irreflexive predicates, and a rule with a variable as its predicate (used only with `:allow-unbound-predicate-transformation? t`) | all 14 |
 | `qprops` | 65 uses of query properties (`:max-step`, `:max-problem-count`, `:allowed-modules`, `:allowed-rules`, `:forget-extra-results?`, `:answer-language`, `:new-terms-allowed?` and others): the number of answers and the halt reason | 62 |
