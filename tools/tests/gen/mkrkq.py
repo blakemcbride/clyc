@@ -2,7 +2,9 @@
 # over the same small set of facts, twelve questions asked at depth 1 and
 # the numbers of answers compared; then the rule is unasserted. rkqf / rkqf2:
 # the same rules asserted forward, and the number of assertions each adds
-# and leaves behind.
+# and leaves behind. rkqt / rkqt2: the rules asserted forward, then facts
+# taken away, put back and added, and the count of assertions after each step
+# (truth maintenance).
 import re,sys
 T='/home/blake/Backup/Cyc/clyc/tools/tests/'
 MODE=sys.argv[1] if len(sys.argv)>1 else 'rkq'
@@ -32,7 +34,13 @@ def N(q,d): return "(clet ((r (callf (quote new-cyc-query) (list %s *m* (quote (
 step('base',*[N(q,1) for q in QS])
 for i,k in enumerate(KINDS):
     e=E(k)
-    if FWD:
+    if MODE.startswith('rkqt'):
+        cnt="(- (assertion-count) *n0*)"
+        step('k%02d'%i,"(progn (csetq *n0* (assertion-count)) 0)",C('cyc-assert',e,'*m*',"(quote (:direction :forward))"),cnt,
+             C('cyc-unassert',E('(s a)'),'*m*'),cnt,C('cyc-unassert',E('(p a b)'),'*m*'),cnt,
+             A('(s a)'),cnt,A('(p a b)'),cnt,A('(s c)'),cnt,A('(p c a)'),cnt,
+             C('cyc-unassert',e,'*m*'),cnt,C('cyc-unassert',E('(s c)'),'*m*'),C('cyc-unassert',E('(p c a)'),'*m*'),cnt)
+    elif FWD:
         step('k%02d'%i,"(progn (csetq *n0* (assertion-count)) 0)",C('cyc-assert',e,'*m*',"(quote (:direction :forward))"),"(- (assertion-count) *n0*)",*[N(q,0) for q in QS],C('cyc-unassert',e,'*m*'),"(- (assertion-count) *n0*)")
     else:
         step('k%02d'%i,C('cyc-assert',e,'*m*'),*[N(q,1) for q in QS],C('cyc-unassert',e,'*m*'))
