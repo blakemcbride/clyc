@@ -111,9 +111,18 @@ returns and that unify with the literal."
                                         `(list ,predicate ,@pattern))
                  ;; [Clyc] #$assertedSentence reads an index: its cost
                  ;; is the size of that (see REMOVAL-SENTENCE-ARG1-COST)
-                 ,@(if (eq predicate #$assertedSentence)
-                       `(:cost 'removal-sentence-arg1-cost)
-                       `(:cost-expression '*clyc-core-module-cost*))
+                 ;; [Clyc] 2026-12-27: a module that lists terms costs as
+                 ;; much as it lists. With the flat cost the open
+                 ;; (#$quotedIsa ?X C) looked cheaper than any lookup, was
+                 ;; tried first in (#$and (P ?X ?Y) (#$quotedIsa ?X C)), and
+                 ;; its list (the asserted quoted instances only) had none
+                 ;; of the terms wanted (steps test rkq2).
+                 ,@(cond ((eq predicate #$assertedSentence)
+                          `(:cost 'removal-sentence-arg1-cost))
+                         ((eq name :removal-all-quoted-instances)
+                          `(:cost 'removal-all-quoted-instances-cost))
+                         (t
+                          `(:cost-expression '*clyc-core-module-cost*)))
                  :expand ',expand
                  :documentation ,documentation
                  :example ,example))
@@ -1280,6 +1289,11 @@ stated of every instance of a collection the term belongs to"
     (mapcar (lambda (term) (list term collection))
             (removal-quoted-instances collection))))
 
+(defun removal-all-quoted-instances-cost (asent &optional sense)
+  (declare (ignore sense))
+  (max *clyc-core-module-cost*
+       (length (ignore-errors (removal-quoted-instances (formula-arg asent 2))))))
+
 (defun removal-quoted-instances (collection)
   "The terms asserted, in a relevant microtheory, to be quoted instances of COLLECTION or of a spec of it."
   (remove-duplicates
@@ -1592,6 +1606,25 @@ sentences a deduction rests on"
   (let ((a (formula-arg asent 1)) (b (formula-arg asent 2)))
     (cond ((fully-bound-p a) (list (list a a)))
           ((fully-bound-p b) (list (list b b))))))
+
+;; [Clyc] 2026-12-27: with both sides open the module has nothing to say,
+;; and the literal must wait for another to bind one: (#$and (P ?X ?Y)
+;; (#$equalSymbols ?X ?Y)) was given up, because this literal looked cheap,
+;; was tried first and found nothing (steps test rkq2).
+(toplevel
+  (inference-preference-module :equal-symbols-delay-until-one-side-closed
+    (list :sense :pos :predicate #$equalSymbols
+          :required-pattern (list #$equalSymbols :not-fully-bound :not-fully-bound)
+          :preference-level :disallowed)))
+
+;; The same for a #$trueSentence literal with a variable in its sentence: it
+;; is decided when the sentence is closed, and (#$and (U ?X) (#$trueSentence
+;; (#$thereExistAtLeast 1 ?K (P ?X ?K)))) was given up for the same reason.
+(toplevel
+  (inference-preference-module :true-sentence-delay-until-closed
+    (list :sense :pos :predicate #$trueSentence
+          :required-pattern (list #$trueSentence :not-fully-bound)
+          :preference-level :grossly-dispreferred)))
 
 (defun stored-gaf-formulas-matching (sentence)
   "The formulas of the stored GAFs in view that unify with the

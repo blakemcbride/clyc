@@ -792,13 +792,18 @@ disjoint with the type the predicate requires at its place"
 ;; ASSUMPTION, from the one constant the original left behind (:disallowed):
 ;; a literal whose predicate is a variable waits while another literal can
 ;; still bind that variable; otherwise the module has no opinion.
+;; 2026-12-27: not when one of its arguments is a term. The facts are then
+;; read from that term's index, and the server does so: (#$and (#$isa ?P
+;; #$BinaryPredicate) (?P A ?X)) has its six answers there, where both
+;; literals waited for each other here and there were none (steps test rkq2).
 (defun pred-unbound-pos-preference (asent bindable-vars strategic-context)
   (declare (ignore strategic-context))
   (let ((pred (atomic-sentence-predicate asent)))
     (when (and (not (fully-bound-p pred))
                (if (consp pred)
                    (some (lambda (variable) (tree-find variable pred)) bindable-vars)
-                   (member pred bindable-vars)))
+                   (member pred bindable-vars))
+               (notany #'indexed-term-p (atomic-sentence-args asent)))
       :disallowed)))
 
 ;; ASSUMPTION: as ALL-INSTANCES-POS-PREFERENCE, without the completeness

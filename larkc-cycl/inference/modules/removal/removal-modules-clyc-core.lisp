@@ -661,6 +661,23 @@ left out of the result."
     (removal-add-node (make-hl-support :opaque asent)))
   nil)
 
+;; [Clyc] NEW, 2026-12-27. A #$trueSentence literal inside a larger question
+;; (a rule keeps such a literal as it was asserted) is true when its sentence,
+;; asked as a question of its own, has an answer. Alone it never came up,
+;; because the canonicalizer takes the #$trueSentence off a whole question;
+;; in (#$and (U ?X) (#$trueSentence (#$thereExists ?K (P ?X ?K)))) only the
+;; lookup modules applied, which found nothing (steps test rkq2). The server
+;; counts no instances for a bounded existential here either: its (#$and
+;; (U ?X) (#$trueSentence (#$thereExistAtLeast 3 ?K (P ?X ?K)))) is true of
+;; an ?X with one such ?K.
+(defun removal-true-sentence-expand (asent &optional sense)
+  (declare (ignore sense))
+  (dolist (result (removal-recursive-ask (atomic-sentence-arg1 asent) *mt*))
+    (destructuring-bind (v-bindings supports) result
+      (removal-add-node (make-hl-support :opaque (subst-bindings v-bindings asent))
+                        v-bindings supports)))
+  nil)
+
 ;; (#$ist <mt> <sentence>) inside a larger query. With the microtheory given
 ;; the sentence is asked there. With it open, the sentence is asked with every
 ;; microtheory in view and each answer is credited to the microtheory of its
@@ -927,6 +944,18 @@ hierarchy link counts too."
           :expand 'removal-known-sentence-expand
           :documentation "(#$knownSentence <atomic sentence>)"
           :example "(#$knownSentence (#$isa #$PlanetMars #$Planet))"))
+  (inference-removal-module :removal-true-sentence
+    (list :sense :pos :predicate #$trueSentence
+          ;; only when closed, as on the server: with a variable open in
+          ;; the sentence it gives nothing there, and the count of a
+          ;; bounded existential is not checked, so listing the terms for
+          ;; which (#$thereExistAtLeast 2 ...) "holds" gave wrong answers
+          ;; (steps test synscen)
+          :required-pattern (list #$trueSentence :fully-bound)
+          :cost-expression '*clyc-core-module-cost*
+          :expand 'removal-true-sentence-expand
+          :documentation "(#$trueSentence <sentence>) inside a larger question"
+          :example "(#$and (#$isa ?X #$Planet) (#$trueSentence (#$thereExists ?Y (#$orbits ?X ?Y))))"))
   (inference-removal-module :removal-unknown-sentence
     (list :sense :pos :predicate #$unknownSentence
           :required-pattern (list #$unknownSentence :fully-bound)
