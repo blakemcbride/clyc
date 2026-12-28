@@ -2189,7 +2189,13 @@ value; an error counts as yes."
               (problem-has-argument-link-of-type? problem :union)
               (missing-larkc 35186))
          t)
-        ((problem-has-a-simplification? problem) (missing-larkc 35184))
+        ;; [Clyc] was (missing-larkc 35184). RECONSTRUCTED: a problem that
+        ;; was simplified is no good when what it was simplified to is.
+        ((problem-has-a-simplification? problem)
+         (let ((simplified (problem-first-simplified-supporting-problem problem)))
+           (and simplified
+                (problem-no-good? simplified consider-deep? strategic-context
+                                  consider-transformation-tactics?))))
         (t nil)))
 
 (defun problem-has-some-open-obviously-neutral-argument-link? (problem consider-deep? strategic-context consider-transformation-tactics?)

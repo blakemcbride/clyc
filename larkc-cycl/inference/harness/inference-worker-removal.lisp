@@ -179,7 +179,8 @@ REMOVAL-LINK's unique supporting problem."
 ;; only modules that find nothing in practice are named.
 (defparameter *clyc-conjunctive-removal-modules-enabled*
   '(:removal-relation-instance-exists-expansion :removal-genls-between :removal-all-isa-of-type
-    :prune-unknown-sentence-literal-inconsistency :prune-circular-term-of-unit))
+    :prune-unknown-sentence-literal-inconsistency :prune-circular-term-of-unit
+    :removal-simplification-conjunction-duplicate-literals-via-functionality))
 
 (defun clyc-conjunctive-removal-module-cost (hl-module dnf-clause)
   (let ((cost-func (hl-module-cost-func hl-module))
@@ -210,6 +211,10 @@ REMOVAL-LINK's unique supporting problem."
 ;; the answer (MAYBE-NEW-RESTRICTION-SPLIT-AND-REMOVAL-LINKS) are not made.
 (defvar *clyc-conjunctive-removal-results* :none)
 
+(defvar *clyc-conjunctive-removal-tactic* nil
+  "[Clyc] The conjunction tactic being executed, for an expand function that
+makes links itself (the simplification module).")
+
 (defun conjunctive-removal-callback (removal-bindings justifications)
   (unless (eq *clyc-conjunctive-removal-results* :none)
     (push (list removal-bindings justifications) *clyc-conjunctive-removal-results*))
@@ -223,7 +228,8 @@ REMOVAL-LINK's unique supporting problem."
          (common-mt (contextualized-dnf-clause-common-mt dnf-clause))
          (results nil))
     (when (and (symbolp expand-func) expand-func (fboundp expand-func))
-      (let ((*clyc-conjunctive-removal-results* nil))
+      (let ((*clyc-conjunctive-removal-results* nil)
+            (*clyc-conjunctive-removal-tactic* tactic))
         (with-inference-mt-relevance common-mt
           (funcall expand-func dnf-clause))
         (setf results (nreverse *clyc-conjunctive-removal-results*)))

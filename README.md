@@ -32,8 +32,8 @@ How far each part of Clyc is from the OpenCyc 4.0 server. The percentages are es
 | KB load | full KB | full KB in about 1 s, same counts (188,111 constants, 48,238 NARTs, 1,889,842 assertions) | 100% |
 | Taxonomy (isa, genls, genlPreds, genlMt, disjointness) | complete | matches the server on the tests | ~98% |
 | Canonicalizer and well-formedness checks | complete | matches on almost all test lines | ~95% |
-| Removal modules (answering single literals) | 461 registered | 360 complete; several of the server's modules replaced by Clyc's own | ~85% |
-| Planner (join order, rule depth, tactics) | complete | rebuilt from the server's behaviour, with tactics and costs compared query by query (for single literals 5 of 282 problems still differ); the tactics of conjunction modules are rebuilt for the three the server uses on the tests, with the join orders that go with them; most answers agree, some join-order cases differ | ~87% |
+| Removal modules (answering single literals) | 461 registered | 361 complete; several of the server's modules replaced by Clyc's own | ~85% |
+| Planner (join order, rule depth, tactics) | complete | rebuilt from the server's behaviour, with tactics and costs compared query by query (for single literals 5 of 282 problems still differ); the tactics of conjunction modules are rebuilt for the six the server uses on the tests (two that answer, three that prune, and the one that merges two literals of a functional predicate), with the join orders that go with them; most answers agree, some join-order cases differ | ~87% |
 | Backward rules | complete | work with depth limits; a few order-dependent differences | ~90% |
 | Assert, unassert, kill, type checking | complete | work, compared step by step with the server | ~95% |
 | Forward inference and truth maintenance | complete | work; random-network tests mostly agree line for line | ~93% |

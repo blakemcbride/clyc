@@ -47,8 +47,56 @@ and permission notice:
   "[Cyc] Temporary control variable, should eventually stay T.
 When non-nil, we allow for simplification modules to apply.")
 
+;; [Clyc] RECONSTRUCTED 2026-12-28: the equivalence map, eight functions that
+;; had no bodies. A map is a cons of the test and a list of (ID . MEMBERS);
+;; an object not in the map is equivalent to itself alone.
+(defun new-equivalence-map (&optional (test #'eql))
+  (cons test nil))
+
+(defun equivalence-map-class-ids (equivalence-map)
+  (reverse (mapcar #'car (cdr equivalence-map))))
+
+(defun equivalence-map-class-id-for-object (equivalence-map object)
+  (let ((test (car equivalence-map)))
+    (dolist (class (cdr equivalence-map))
+      (when (member object (cdr class) :test test)
+        (return (car class))))))
+
+(defun equivalence-map-class-list-by-id (equivalence-map class-id)
+  (cdr (assoc class-id (cdr equivalence-map))))
+
+(defun equivalence-map-equivalent? (equivalence-map object1 object2)
+  (or (funcall (car equivalence-map) object1 object2)
+      (let ((id1 (equivalence-map-class-id-for-object equivalence-map object1)))
+        (and id1
+             (eql id1 (equivalence-map-class-id-for-object equivalence-map object2))))))
+
+(defun equivalence-map-insert (equivalence-map object)
+  (unless (equivalence-map-class-id-for-object equivalence-map object)
+    (let ((id (if (cdr equivalence-map)
+                  (1+ (reduce #'max (cdr equivalence-map) :key #'car))
+                  0)))
+      (push (list id object) (cdr equivalence-map))))
+  equivalence-map)
+
+(defun equivalence-map-join (equivalence-map object1 object2)
+  (equivalence-map-insert equivalence-map object1)
+  (equivalence-map-insert equivalence-map object2)
+  (let ((id1 (equivalence-map-class-id-for-object equivalence-map object1))
+        (id2 (equivalence-map-class-id-for-object equivalence-map object2)))
+    (unless (eql id1 id2)
+      (let ((class1 (assoc id1 (cdr equivalence-map)))
+            (class2 (assoc id2 (cdr equivalence-map))))
+        (setf (cdr class1) (append (cdr class1) (cdr class2)))
+        (setf (cdr equivalence-map) (remove class2 (cdr equivalence-map))))))
+  equivalence-map)
+
+(defun print-equivalence-map (equivalence-map)
+  (dolist (class (reverse (cdr equivalence-map)))
+    (format t "~&~a: ~s~%" (car class) (cdr class)))
+  equivalence-map)
+
 (defun simplification-duplicate-literals-via-functionality-pos-lits-applicability (contextualized-dnf-clause)
-  (declare (ignore contextualized-dnf-clause))
   (when *simplification-modules-enabled?*
     (let ((problem (currently-active-problem)))
       (when (problem-is-a-topological-root? problem)
@@ -58,8 +106,11 @@ When non-nil, we allow for simplification modules to apply.")
                (non-singleton-classes (find-all-if-not #'singleton? equivalence-classes)))
           (when non-singleton-classes
             (return-from simplification-duplicate-literals-via-functionality-pos-lits-applicability
-              ;; Likely creates a productivity/bindings result from the non-singleton equivalence classes
-              (list (missing-larkc 30276))))))))
+              ;; [Clyc] was (list (missing-larkc 30276)). RECONSTRUCTED: the
+              ;; whole clause, when the classes give bindings (see
+              ;; COMPUTE-SIMPLIFICATION-VIA-FUNCTIONALITY-VARIABLE-MAP).
+              (when (compute-simplification-via-functionality-variable-map equivalence-classes)
+                (list (clyc-whole-clause-subclause-spec contextualized-dnf-clause)))))))))
   nil)
 
 (defun problem-is-a-topological-root? (problem)
@@ -71,10 +122,62 @@ When non-nil, we allow for simplification modules to apply.")
       (return-from problem-is-a-topological-root? t)))
   nil)
 
-;; (defun simplification-duplicate-literals-via-functionality-expand (contextualized-dnf-clause) ...) -- active declareFunction, no body
-;; (defun problem-query-simplify-via-functionality (problem) ...) -- active declareFunction, no body
-;; (defun problem-query-compute-simplification-via-functionality-variable-map (problem) ...) -- active declareFunction, no body
-;; (defun compute-simplification-via-functionality-variable-map (equivalence-classes) ...) -- active declareFunction, no body
+;; [Clyc] RECONSTRUCTED 2026-12-28; the four functions had no bodies. What the
+;; server does was read from its problem store: for
+;; (#$and (#$arity ?P ?A) (#$arity ?P ?B) (#$genlPreds ?P #$biologicalRelatives))
+;; the root problem has this module's tactic alone (cost 0, complete), and a
+;; second problem holds (#$arity ?P ?A) and the #$genlPreds literal, with as
+;; many proofs as the root (34: each predicate with A = B, not the 68 pairs
+;; that two separate literals give, since #$arity has two values for these:
+;; the number and an unnamed thing). Here the tactic makes a restriction link
+;; that carries the module (SIMPLIFICATION-LINK-P), with the bindings that put
+;; one variable of each class for the others.
+
+(defun compute-simplification-via-functionality-variable-map (equivalence-classes)
+  "[Clyc] The bindings that make the members of each class one: every variable
+is bound to the one term of its class that is no variable, or else to the
+first variable. NIL when nothing is to bind, or when a class has two terms
+that are no variables (the literals then say two different things are one,
+which is left to the ordinary tactics)."
+  (let ((v-bindings nil))
+    (dolist (class equivalence-classes)
+      (when (cdr class)
+        (let* ((variables (sort (remove-if-not #'hl-variable-p class) #'variable-<))
+               (others (remove-if #'hl-variable-p class))
+               (target (cond ((cdr others)
+                              (return-from compute-simplification-via-functionality-variable-map nil))
+                             (others (first others))
+                             (t (first variables)))))
+          (dolist (variable variables)
+            (unless (equal variable target)
+              (push (make-variable-binding variable target) v-bindings))))))
+    (nreverse v-bindings)))
+
+(defun problem-query-compute-simplification-via-functionality-variable-map (problem)
+  (compute-simplification-via-functionality-variable-map
+   (simplification-duplicate-literals-via-functionality-pos-lits-equivalence-classes
+    (problem-query-sole-clause
+     (supporting-residual-conjunction-problem-minimal-problem-query problem)))))
+
+(defun simplification-duplicate-literals-via-functionality-expand (contextualized-dnf-clause)
+  (declare (ignore contextualized-dnf-clause))
+  (let* ((tactic *clyc-conjunctive-removal-tactic*)
+         (problem (and tactic (tactic-problem tactic)))
+         (v-bindings (and problem
+                          (problem-query-compute-simplification-via-functionality-variable-map problem))))
+    (when v-bindings
+      (let ((restricted-mapped-problem (find-or-create-restricted-problem problem v-bindings)))
+        (maybe-new-restriction-link problem restricted-mapped-problem v-bindings nil tactic))))
+  nil)
+
+;; [Clyc] RECONSTRUCTED: the positions in which PREDICATE is functional
+;; (was (missing-larkc 29770)).
+(defun clyc-functional-arg-positions (predicate)
+  (when (fort-p predicate)
+    (remove-duplicates
+     (remove-if-not #'integerp
+                    (append (pred-values-in-any-mt predicate #$functionalInArgs 1 2)
+                            (pred-values-in-any-mt predicate #$strictlyFunctionalInArgs 1 2))))))
 
 (defun-memoized asent-pred-inter-arg-dependent-cardinalities (pred) (:test eql :capacity 100)
   (let ((result nil))
@@ -124,8 +227,8 @@ When non-nil, we allow for simplification modules to apply.")
         (incf num)))
     (when (duplicates? possible-match-asents #'equal #'sentence-arg0)
       (let ((equivalence-map
-              ;; Likely (new-equivalence-map) — creates a new equivalence map for tracking variable bindings
-              (missing-larkc 32853))
+              ;; [Clyc] was (missing-larkc 32853)
+              (new-equivalence-map #'equal))
             (mapping-iteration-done? nil)
             (predicates (fast-delete-duplicates (mapcar #'sentence-arg0 possible-match-asents))))
         (loop until mapping-iteration-done?
@@ -134,8 +237,7 @@ When non-nil, we allow for simplification modules to apply.")
                    (let ((functional-arg-positions
                            (if (keywordp predicate)
                                '(2)
-                               ;; Likely calls functional-in-arg-positions for predicate
-                               (missing-larkc 29770))))
+                               (clyc-functional-arg-positions predicate))))
                      (dolist (functional-position functional-arg-positions)
                        (dolist (possible-match-asent-1 possible-match-asents)
                          (when (equal predicate (sentence-arg0 possible-match-asent-1))
@@ -145,59 +247,49 @@ When non-nil, we allow for simplification modules to apply.")
                                (let ((asent-1-func-arg (sentence-arg possible-match-asent-1 functional-position))
                                      (asent-2-func-arg (sentence-arg possible-match-asent-2 functional-position))
                                      (equivalence-found? t))
-                                 (declare (ignore asent-1-func-arg asent-2-func-arg))
                                  (unless
-                                     ;; Likely (equivalence-map-equivalent? equivalence-map asent-1-func-arg asent-2-func-arg)
-                                     (missing-larkc 32848)
+                                     ;; [Clyc] was (missing-larkc 32848)
+                                     (equivalence-map-equivalent? equivalence-map asent-1-func-arg asent-2-func-arg)
                                    (let ((argnum 0)
                                          (asent-1-arg possible-match-asent-1)
                                          (asent-2-arg possible-match-asent-2))
                                      (loop while (or asent-1-arg asent-2-arg)
                                            do (let ((asent-1-arg-8 (first asent-1-arg))
                                                     (asent-2-arg-9 (first asent-2-arg)))
-                                                (declare (ignore asent-1-arg-8 asent-2-arg-9))
                                                 (unless (or (eql argnum 0)
                                                             (eql argnum functional-position))
                                                   (unless
-                                                      ;; Likely (equivalence-map-equivalent? equivalence-map asent-1-arg-8 asent-2-arg-9)
-                                                      (missing-larkc 32849)
+                                                      ;; [Clyc] was (missing-larkc 32849)
+                                                      (equivalence-map-equivalent? equivalence-map asent-1-arg-8 asent-2-arg-9)
                                                     (setf equivalence-found? nil))))
                                               (incf argnum)
                                               (setf asent-1-arg (rest asent-1-arg))
                                               (setf asent-2-arg (rest asent-2-arg))))
                                    (when equivalence-found?
                                      (setf equivalence-map
-                                           ;; Likely (equivalence-map-join equivalence-map asent-1-func-arg asent-2-func-arg)
-                                           (missing-larkc 32852))
+                                           ;; [Clyc] was (missing-larkc 32852)
+                                           (equivalence-map-join equivalence-map asent-1-func-arg asent-2-func-arg))
                                      (setf mapping-iteration-done? nil))))))))))))
         (dolist (class-id
-                  ;; Likely (equivalence-map-class-ids equivalence-map)
-                  (missing-larkc 32846))
+                  ;; [Clyc] was (missing-larkc 32846)
+                  (equivalence-map-class-ids equivalence-map))
           (let ((class-list
-                  ;; Likely (equivalence-map-class-list-by-id equivalence-map class-id)
-                  (missing-larkc 32847)))
+                  ;; [Clyc] was (missing-larkc 32847)
+                  (equivalence-map-class-list-by-id equivalence-map class-id)))
             (when
-                ;; Likely checks list length > 1 — non-singleton check
-                (missing-larkc 9094)
+                ;; [Clyc] was (missing-larkc 9094)
+                (cdr class-list)
               (push class-list result))))
         (dolist (other-variable (expression-gather contextualized-dnf-clause #'hl-variable-p))
           (unless
-              ;; Likely (equivalence-map-class-id-for-object equivalence-map other-variable) — checks if already tracked
-              (missing-larkc 32845)
+              ;; [Clyc] was (missing-larkc 32845)
+              (equivalence-map-class-id-for-object equivalence-map other-variable)
             (push (list other-variable) result)))))
     result))
 
 ;; Orphan constants $sym16$CAR and $str17$_ are used in stripped function bodies above
 ;; (likely in compute-simplification-via-functionality-variable-map or problem-query-simplify-via-functionality)
 
-;; (defun new-equivalence-map (&optional test) ...) -- active declareFunction, no body
-;; (defun print-equivalence-map (equivalence-map) ...) -- active declareFunction, no body
-;; (defun equivalence-map-class-ids (equivalence-map) ...) -- active declareFunction, no body
-;; (defun equivalence-map-class-id-for-object (equivalence-map object) ...) -- active declareFunction, no body
-;; (defun equivalence-map-class-list-by-id (equivalence-map class-id) ...) -- active declareFunction, no body
-;; (defun equivalence-map-equivalent? (equivalence-map object1 object2) ...) -- active declareFunction, no body
-;; (defun equivalence-map-insert (equivalence-map object) ...) -- active declareFunction, no body
-;; (defun equivalence-map-join (equivalence-map object1 object2) ...) -- active declareFunction, no body
 
 ;;; Setup
 

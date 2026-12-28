@@ -80,8 +80,10 @@ i.e. bindings to substitute into SUPPORTED-PROBLEM to restrict it."
         (missing-larkc 35678)
         (new-restriction-link-data link))
     (when hl-module
-      ;; Likely sets the hl-module on the link data
-      (missing-larkc 35685))
+      ;; [Clyc] was (missing-larkc 35685), SET-RESTRICTION-LINK-HL-MODULE
+      (let ((data (problem-link-data link)))
+        (when (restriction-link-data-p data)
+          (setf (restr-link-data-hl-module data) hl-module))))
     (set-restriction-link-bindings link restriction-bindings)
     (clear-restriction-link-listeners link)
     (connect-supporting-mapped-problem-with-dependent-link supporting-mapped-problem link)
@@ -237,4 +239,10 @@ RESTRICTION-BINDINGS; RESTRICTION-LINK's supported problem vars -> restriction"
 (defun problem-has-a-simplification? (problem)
   (problem-has-argument-link-of-type? problem :simplification))
 
-;; (defun problem-first-simplified-supporting-problem (problem) ...) -- active declareFunction, no body
+;; [Clyc] RECONSTRUCTED 2026-12-28 from the name; it had no body.
+(defun problem-first-simplified-supporting-problem (problem)
+  (do-set (link (problem-argument-links problem))
+    (when (simplification-link-p link)
+      (return-from problem-first-simplified-supporting-problem
+        (problem-link-sole-supporting-problem link))))
+  nil)
