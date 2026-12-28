@@ -648,6 +648,7 @@ and permission notice:
                                      (:file "date-defns-clyc")
                                      (:file "evaluation-defns2-clyc")
                                      (:file "clyc-units") ;; [Clyc] new: the units extension
+                                     (:file "clyc-event-dates") ;; [Clyc] new: the event-dates extension
                                      (:file "hl-storage-module-declarations")
                                      (:file "bookkeeping-store")
                                      (:file "dumper")
