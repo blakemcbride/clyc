@@ -26,7 +26,10 @@ inds=['a','b','c','d','g']
 un=['p%d'%i for i in range(NU)]
 bi=['r0','r1']
 cols=['c0','c1','c2'] if X else []
-terms=[('m',tag+'M'),('t',tag+'T')]+[(x,tag+x.upper()) for x in inds]+[(p,tag[0].lower()+tag[1:]+p.upper()) for p in un+bi]+[(c,tag+c.upper()) for c in cols]
+MTS=os.environ.get('TMS_MTS')=='y'   # three mts in a chain (mb sees ma sees m); each fact and rule in one of them, every question in each
+mts=['m','ma','mb'] if MTS else ['m']
+def mt_of(s): return '*%s*'%mts[sum(map(ord,s))%len(mts)]
+terms=[(x,tag+x.upper()) for x in mts]+[('t',tag+'T')]+[(x,tag+x.upper()) for x in inds]+[(p,tag[0].lower()+tag[1:]+p.upper()) for p in un+bi]+[(c,tag+c.upper()) for c in cols]
 def E(s):
     out=s
     import re
@@ -45,13 +48,13 @@ UV='#$UniversalVocabularyMt'
 def C(f,*args): return "(callf (quote %s) (list %s))"%(f,' '.join(args))
 body=['(csetq *%s* (cyc-create-new-ephemeral "%s"))'%(v,n) for v,n in terms]
 def step(tg,*forms): body.append('(pr (list :%s %s))'%(tg,' '.join(forms)))
-def A(s,mt='*m*'): return C('cyc-assert',E(s),mt)
+def A(s,mt=None): return C('cyc-assert',E(s),mt or mt_of(s))
 MIX=os.environ.get('TMS_MIX')=='y'   # with b or xb: about half the rules forward, the rest backward
 def AF(s):
     back=B and not (MIX and sum(map(ord,s))%2==0)
-    return C('cyc-assert',E(s),'*m*') if back else C('cyc-assert',E(s),'*m*',"(quote (:direction :forward))")
-def U(s): return C('cyc-unassert',E(s),'*m*')
-setup=[A('(#$isa m #$Microtheory)',UV),A('(#$genlMt m #$BaseKB)',UV),A('(#$isa t #$Collection)',UV)]
+    return C('cyc-assert',E(s),mt_of(s)) if back else C('cyc-assert',E(s),mt_of(s),"(quote (:direction :forward))")
+def U(s): return C('cyc-unassert',E(s),mt_of(s))
+setup=[A('(#$isa %s #$Microtheory)'%x,UV) for x in mts]+[A('(#$genlMt m #$BaseKB)',UV)]+([A('(#$genlMt ma m)',UV),A('(#$genlMt mb ma)',UV)] if MTS else [])+[A('(#$isa t #$Collection)',UV)]
 setup+=[A('(#$isa %s #$UnaryPredicate)'%p,UV) for p in un]+[A('(#$isa %s #$BinaryPredicate)'%p,UV) for p in bi]
 setup+=[A('(#$isa %s t)'%x,UV) for x in inds]+[A('(#$isa %s #$Collection)'%c,UV) for c in cols]
 step('setup',*setup)
@@ -89,7 +92,8 @@ def fact():
         if k<0.40: return '(#$not (%s %s))'%(R.choice(un),R.choice(inds))
     if R.random()<0.7: return '(%s %s)'%(R.choice(un),R.choice(inds))
     return '(%s %s %s)'%(R.choice(bi),R.choice(inds),R.choice(inds))
-def N(q,d=0): return "(clet ((r (callf (quote new-cyc-query) (list %s *m* (quote (:max-transformation-depth %d :max-time 20)))))) (fif (listp r) (length r) r))"%(E(q),d)
+def N1(q,d,mt): return "(clet ((r (callf (quote new-cyc-query) (list %s *%s* (quote (:max-transformation-depth %d :max-time 20)))))) (fif (listp r) (length r) r))"%(E(q),mt,d)
+def N(q,d=0): return ' '.join(N1(q,d,mt) for mt in mts)
 def snap():
     qs=['(%s ?X)'%p for p in un]+['(%s ?X ?Y)'%p for p in bi]
     if X: qs+=['(#$isa ?X %s)'%c for c in cols]+['(#$not (%s ?X))'%p for p in un]
