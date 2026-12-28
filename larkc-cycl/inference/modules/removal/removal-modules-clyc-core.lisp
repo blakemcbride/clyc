@@ -931,7 +931,8 @@ hierarchy link counts too."
           ;; proof and not the assertion as well (forms test sampsup)
           :exclusive 'removal-always-exclusive
           :supplants :all
-          :cost-expression '*clyc-core-module-cost*
+          ;; [Clyc] 2026-12-28: see CLYC-GENL-INVERSE-COST
+          :cost 'clyc-genl-inverse-cost
           :expand 'removal-genl-inverse-expand
           :documentation "(#$genlInverse <fort> <not fully bound>) or the reverse"
           :example "(#$genlInverse ?X #$genls)"))

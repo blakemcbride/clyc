@@ -55,7 +55,15 @@ and permission notice:
 
 (defun removal-all-spec-preds-cost (asent &optional sense)
   (declare (ignore sense))
-  (length (all-spec-predicates (atomic-sentence-arg2 asent))))
+  ;; [Clyc] 2026-12-28: the cardinality table where it has the predicate, as
+  ;; the server's costs are (nine literals of tacs-sweep.sh: 1,099 for one
+  ;; with 841 spec predicates, 9 for one with 8; the table counts the inverse
+  ;; ones too). The count of the spec predicates otherwise.
+  (let* ((pred (atomic-sentence-arg2 asent))
+         (cardinality (and (fort-p pred) (ignore-errors (spec-cardinality pred)))))
+    (if (and cardinality (plusp cardinality))
+        cardinality
+        (length (all-spec-predicates pred)))))
 
 (defun removal-all-spec-preds-iterator (genl-pred)
   (new-list-iterator (all-spec-predicates genl-pred)))

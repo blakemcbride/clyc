@@ -371,8 +371,8 @@ REMOVAL-LINK's unique supporting problem."
         ((eq func 'removal-fcp-check-required)
          (removal-fcp-check-required asent sense))
         ((eq func 'removal-isa-defn-pos-required)
-         ;; Likely checks defn relevance for ISA removal
-         (missing-larkc 32811))
+         ;; [Clyc] was (missing-larkc 32811); the function is written now
+         (removal-isa-defn-pos-required asent sense))
         ((eq func 'removal-tva-check-required)
          (removal-tva-check-required asent sense))
         ((eq func 'removal-tva-unify-required)
@@ -479,11 +479,51 @@ REMOVAL-LINK's unique supporting problem."
        (hl-module-required-mt-relevant? hl-module)
        (hl-module-direction-relevant? hl-module)))
 
+;; [Clyc] NEW 2026-12-28. The order in which a literal's removal tactics are
+;; made. On the server it is fixed (the tactic numbers of 2,400 problems in
+;; the tacs-sweep.sh sets never contradict one another): the symmetric lookup,
+;; the TVA modules, the transitive walks and checks, the commutative lookups
+;; and the modules of one predicate come before REMOVAL-LOOKUP-POS; after it
+;; the reflexive modules, the #$genlPreds lookups, the #$genlInverse lookups
+;; and the rule macro predicates. It matters where two tactics cost the
+;; same: the earlier one runs first, and its proof is the one an answer
+;; shows ((#$interArgDifferent ?X 2 5): lookup and commutative lookup both
+;; cost 3 there, and the answer's supports are the commutative one's, forms
+;; test and2sup). Clyc made the lookup first.
+(defparameter *clyc-server-tactic-order?* t)
+
+(defparameter *clyc-removal-module-ranks*
+  '((:removal-symmetric-lookup-pos . 10) (:removal-symmetric-lookup-neg . 10)
+    (:removal-tva-unify . 20) (:removal-tva-unify-closure . 21) (:removal-tva-check . 22)
+    (:removal-transitive-arg1-walk . 30) (:removal-transitive-arg2-walk . 30)
+    (:removal-transitive-check . 32)
+    (:removal-relation-all-check . 40)
+    (:removal-partially-commutative-lookup-pos . 42) (:removal-partially-commutative-lookup-neg . 42)
+    (:removal-commutative-lookup-pos . 42) (:removal-commutative-lookup-neg . 42)
+    (:removal-isa-defn-pos . 44)
+    (:removal-lookup-pos . 50) (:removal-lookup-neg . 50)
+    (:removal-reflexive-map . 60) (:removal-reflexive-one-arg . 60) (:removal-reflexive-both . 60)
+    (:removal-genlpreds-lookup-pos . 70) (:removal-genlpreds-pred-index-pos . 71)
+    (:removal-genlinverse-lookup-pos . 72) (:removal-genlinverse-pred-index-pos . 73)
+    (:removal-relation-all-exists-unify . 80) (:removal-relation-exists-all-unify . 80)
+    (:removal-relation-type . 82))
+  "[Clyc] module name -> place in the order; a module not named here is at 45,
+before the lookup, where the server has the modules of one predicate.")
+
+(defun clyc-removal-module-rank (hl-module)
+  (cond ((meta-removal-module-p hl-module) 99)
+        (t (or (cdr (assoc (hl-module-name hl-module) *clyc-removal-module-ranks*)) 45))))
+
 (defun determine-new-removal-tactics-from-hl-modules (hl-modules problem asent sense)
   "[Cyc] Using HL-MODULES, figure out applicable inference removal tactics
    for ASENT with SENSE, and add them to PROBLEM.
    HL-MODULES is a list of the applicable removal modules to try."
   (let ((tactic-specs (determine-new-removal-tactic-specs-from-hl-modules hl-modules asent sense)))
+    ;; [Clyc] 2026-12-28: the tactics are made in the server's order
+    (when *clyc-server-tactic-order?*
+      (setf tactic-specs (stable-sort (copy-list tactic-specs) #'<
+                                      :key (lambda (tactic-spec)
+                                             (clyc-removal-module-rank (first tactic-spec))))))
     (dolist (tactic-spec tactic-specs)
       (destructuring-bind (hl-module productivity completeness) tactic-spec
         (new-removal-tactic problem hl-module productivity completeness)))

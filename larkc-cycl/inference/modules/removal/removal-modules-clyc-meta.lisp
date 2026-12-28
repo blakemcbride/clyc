@@ -1404,6 +1404,48 @@ stated of every instance of a collection the term belongs to"
            (removal-unify-and-add asent (inherited-negation-inverses arg2) 1 :negationpreds))))
   nil)
 
+;; [Clyc] NEW 2026-12-28. The costs of the modules that answer from the
+;; predicate hierarchy, read from the server's tactics for some 50 literals
+;; (tacs-sweep.sh tqm, tqt, tqp; notes/planner.md). They were a flat 2.
+;; #$negationInverse and #$negationPreds with one predicate given: the
+;; cardinality of its more general predicates (REMOVAL-MAX-NEGATIONINVERSE
+;; and -NEGATIONPREDS: 0 for a predicate with none, 11 for
+;; #$startsAfterEndingOf, 20 for #$hasMembers), and the tactic is grossly
+;; incomplete; closed, a cheap check. #$genlInverse: the same cardinality
+;; with the first given (REMOVAL-ALL-GENL-INVERSES), that of the more
+;; specific ones with the second (REMOVAL-ALL-SPEC-INVERSES: 719 for
+;; #$isLicensedBy). #$conceptuallyRelated: 40 and complete with the first
+;; given, 20 and grossly incomplete with the second, 1 and complete closed.
+(defun clyc-negation-pred-cost (asent &optional sense)
+  (declare (ignore sense))
+  (let ((arg1 (atomic-sentence-arg1 asent))
+        (arg2 (atomic-sentence-arg2 asent)))
+    (cond ((fully-bound-p asent) *hl-module-check-cost*)
+          ((fort-p arg1) (or (ignore-errors (genl-cardinality arg1)) 0))
+          ((fort-p arg2) (or (ignore-errors (genl-cardinality arg2)) 0))
+          (t *clyc-core-module-cost*))))
+
+(defun clyc-genl-inverse-cost (asent &optional sense)
+  (declare (ignore sense))
+  (let ((arg1 (atomic-sentence-arg1 asent))
+        (arg2 (atomic-sentence-arg2 asent)))
+    (cond ((fully-bound-p asent) *hl-module-check-cost*)
+          ((fort-p arg1) (or (ignore-errors (genl-cardinality arg1)) 0))
+          ((fort-p arg2) (or (ignore-errors (spec-cardinality arg2)) 0))
+          (t *clyc-core-module-cost*))))
+
+(defun clyc-open-grossly-incomplete (asent)
+  (if (fully-bound-p asent) :incomplete :grossly-incomplete))
+
+(defun clyc-conceptually-related-cost (asent &optional sense)
+  (declare (ignore sense))
+  (cond ((fully-bound-p asent) 1)
+        ((fully-bound-p (atomic-sentence-arg1 asent)) 40)
+        (t 20)))
+
+(defun clyc-conceptually-related-completeness (asent)
+  (if (fully-bound-p (atomic-sentence-arg1 asent)) :complete :grossly-incomplete))
+
 (toplevel
   (inference-removal-module :removal-negation-inverse-inherited
     (list :sense :pos :predicate #$negationInverse
@@ -1412,7 +1454,8 @@ stated of every instance of a collection the term belongs to"
                                   (list #$negationInverse :anything :fort))
           :exclusive 'removal-always-exclusive
           :supplants :all
-          :cost-expression '*clyc-core-module-cost*
+          :cost 'clyc-negation-pred-cost
+          :completeness-pattern '(:call clyc-open-grossly-incomplete :input)
           :expand 'removal-negation-inverse-inherited-expand
           :documentation "(#$negationInverse <predicate> <variable>), either way round"
           :example "(#$negationInverse #$spouse ?X)")))
@@ -1462,7 +1505,8 @@ stated of every instance of a collection the term belongs to"
                                   (list #$negationPreds :anything :fort))
           :exclusive 'removal-always-exclusive
           :supplants :all
-          :cost-expression '*clyc-core-module-cost*
+          :cost 'clyc-negation-pred-cost
+          :completeness-pattern '(:call clyc-open-grossly-incomplete :input)
           :expand 'removal-negation-preds-inherited-expand
           :documentation "(#$negationPreds <predicate> <variable>), either way round"
           :example "(#$negationPreds #$postSeasonGames ?X)")))
@@ -2458,7 +2502,8 @@ an instance or a spec of."
                                   (list #$conceptuallyRelated :not-fully-bound :fort))
           :exclusive 'removal-always-exclusive
           :supplants :all
-          :cost-expression '*clyc-core-module-cost*
+          :cost 'clyc-conceptually-related-cost
+          :completeness-pattern '(:call clyc-conceptually-related-completeness :input)
           :expand 'removal-conceptually-related-expand
           :documentation "(#$conceptuallyRelated <fort> <anything>), from what is stored for the
 term or for a collection it is an instance or a spec of; with the first

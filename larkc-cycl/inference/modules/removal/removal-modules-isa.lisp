@@ -144,8 +144,38 @@ and permission notice:
 ;; (defun removal-isa-naut-collection-check-pos-expand (asent &optional sense) ...) -- active declareFunction, no body
 ;; (defun removal-isa-naut-collection-lookup-pos-cost (asent &optional sense) ...) -- active declareFunction, no body
 ;; (defun removal-isa-naut-collection-lookup-pos-expand (asent &optional sense) ...) -- active declareFunction, no body
-;; (defun removal-isa-defn-pos-cost (asent &optional sense) ...) -- active declareFunction, no body
-;; (defun removal-isa-defn-pos-expand (asent &optional sense) ...) -- active declareFunction, no body
+;; [Clyc] The positive defn module's three functions had no bodies.
+;; RECONSTRUCTED 2026-12-28 from the server's tactics (tacs-sweep.sh tqz,
+;; eleven closed #$isa literals): it has this tactic wherever the collection
+;; has a definition of any kind (#$Individual, #$Thing, #$Integer,
+;; #$CharacterString, #$CycLConstant; not #$Planet or #$Collection), also
+;; for a constant as the term, and it costs 0.5 for a FORT and 0.4 for
+;; another term, the other way round from the collection check beside it.
+;; Here it is made for a FORT only and finds nothing: a number, string or
+;; function term is answered by :REMOVAL-ISA-NON-FORT, and no definition in
+;; the KB admits a constant or NART that #$isa does not give already. So it
+;; is in the plan as on the server (a problem store's counts of tactics
+;; agree again, forms test gap2) and changes no answer.
+(defun removal-isa-defn-pos-required (asent &optional sense)
+  (declare (ignore sense))
+  (let ((v-term (atomic-sentence-arg1 asent))
+        (collection (atomic-sentence-arg2 asent)))
+    (and (fort-p v-term)
+         (fort-p collection)
+         (or (ignore-errors (defining-defns collection))
+             (ignore-errors (necessary-defns collection))
+             (ignore-errors (sufficient-defns collection)))
+         t)))
+
+(defun removal-isa-defn-pos-cost (asent &optional sense)
+  (declare (ignore sense))
+  (if (fort-p (atomic-sentence-arg1 asent))
+      *isa-non-fort-collection-cost*
+      *isa-fort-collection-cost*))
+
+(defun removal-isa-defn-pos-expand (asent &optional sense)
+  (declare (ignore asent sense))
+  nil)
 ;; [Clyc] The negative defn module's two functions had no bodies, so
 ;; (#$not (#$isa "a" #$Integer)) had no answer. RECONSTRUCTED from the module's
 ;; documentation: the sentence holds when the collection's #$defnIff or a
@@ -170,7 +200,6 @@ and permission notice:
                         (clyc-non-fort-isa-excluded? v-term collection *mt*))))
       (removal-add-node (make-hl-support :defn (make-negation asent)))))
   nil)
-;; (defun removal-isa-defn-pos-required (asent &optional sense) ...) -- active declareFunction, no body
 ;; (defun removal-isa-defn-check-expand (asent) ...) -- active declareFunction, no body
 ;; (defun removal-isa-defn-reject-expand (asent) ...) -- active declareFunction, no body
 
