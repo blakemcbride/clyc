@@ -35,7 +35,7 @@ lookup     SAME 181 of 181
 rules1     SAME 181 of 181
 rules2     SAME 180 of 181
 joins      SAME 99 of 181
-triples    SAME 113 of 130
+triples    SAME 114 of 130
 mtrules    SAME 99 of 102
 negjoins   SAME 118 of 120
 exjoins    SAME 116 of 120
@@ -63,8 +63,8 @@ d1neg      SAME 17 of 18
 d1neg2     SAME 8 of 8
 sampnegnat SAME 804 of 806
 sampr      SAME 3386 of 3386
-sampand    SAME 619 of 628
-sampand2   SAME 530 of 548
+sampand    SAME 620 of 628
+sampand2   SAME 534 of 548
 sampandn   SAME 931 of 951
 sampandn2  SAME 939 of 951
 sampmtb    SAME 1008 of 1015
@@ -78,7 +78,7 @@ modjoin2   SAME 45 of 45
 metajoin   SAME 17 of 18
 modjoin3   SAME 44 of 45
 modnegjoin SAME 42 of 44
-modjoind1  SAME 43 of 45
+modjoind1  SAME 45 of 45
 gap3       SAME 957 of 957
 gap4       SAME 4235 of 4235
 gap5       SAME 80 of 80
@@ -86,6 +86,7 @@ gap6       SAME 82 of 82
 gap7       SAME 60 of 60
 gap8       SAME 38 of 38
 gap9       SAME 168 of 173
+gap10      SAME 131 of 131
 genname    SAME 734 of 734
 denots     SAME 654 of 655
 denots2    SAME 936 of 937
@@ -152,7 +153,7 @@ metafam    SAME 9 of 9
 negfam     SAME 10 of 10
 posfam     SAME 9 of 9
 mtfam      SAME 10 of 10
-fnfam      SAME 7 of 8
+fnfam      SAME 8 of 8
 tmsfam     SAME 10 of 10
 rulefam    SAME 8 of 8
 typefam    SAME 13 of 13
@@ -161,7 +162,7 @@ typefam3   SAME 7 of 7
 colfam     SAME 9 of 10
 qfam       SAME 9 of 9
 apifam     SAME 8 of 8
-tvafam     SAME 7 of 8
+tvafam     SAME 8 of 8
 strfam     SAME 7 of 7
 killfam    SAME 9 of 9
 sdcfam     SAME 11 of 11
@@ -194,16 +195,16 @@ geoscen    SAME 8 of 8
 defscen    SAME 8 of 8
 bigscen    SAME 10 of 10
 taxscen    SAME 16 of 16
-orgscen    SAME 11 of 13
+orgscen    SAME 13 of 13
 shopscen   SAME 13 of 13
 calscen    SAME 11 of 11
 viewscen   SAME 13 of 13
 partscen   SAME 10 of 10
-accscen    SAME 10 of 11
-zooscen    SAME 10 of 11
+accscen    SAME 11 of 11
+zooscen    SAME 11 of 11
 fwdscen    SAME 11 of 11
 tripscen   SAME 8 of 10
-crsscen    SAME 9 of 10
+crsscen    SAME 10 of 10
 synscen    SAME 41 of 41
 seqscen    SAME 23 of 24
 edscen     SAME 18 of 18
@@ -214,7 +215,7 @@ strscen    SAME 28 of 29
 datescen   SAME 28 of 28
 argscen    SAME 18 of 18
 listscen   SAME 28 of 28
-macscen    SAME 23 of 24
+macscen    SAME 24 of 24
 retscen    SAME 48 of 48
 aggscen    SAME 39 of 39
 colscen    SAME 31 of 31
@@ -225,7 +226,7 @@ funscen    SAME 32 of 35
 unitscen   SAME 20 of 20
 timescen   SAME 20 of 23
 negscen    SAME 22 of 22
-propscen   SAME 27 of 34
+propscen   SAME 33 of 34
 abdscen    SAME 32 of 41
 ctlscen    SAME 47 of 47
 declscen   SAME 28 of 31
@@ -251,7 +252,7 @@ rkqf       SAME 33 of 33
 rkqf2      SAME 71 of 72
 idxcnt     SAME 80 of 80
 kq         SAME 118 of 121
-kq2        SAME 118 of 122
+kq2        SAME 119 of 122
 elist      SAME 111 of 111
 elist2     SAME 111 of 111
 aq         SAME 109 of 114
@@ -289,7 +290,7 @@ tme7       SAME 84 of 84
 tme8       SAME 84 of 84
 tmc        SAME 9 of 9
 tmc2       SAME 7 of 7
-tmb1       SAME 34 of 34
+tmb1       SAME 31 of 34
 tmb2       SAME 34 of 34
 tmb3       SAME 34 of 34
 tmb4       SAME 34 of 34
@@ -301,15 +302,15 @@ tmb9       SAME 34 of 34
 tmb10      SAME 34 of 34
 tmb11      SAME 34 of 34
 tmb12      SAME 34 of 34
-tmr        SAME 7 of 7
+tmr        SAME 6 of 7
 tmq1       SAME 25 of 28
 tmq2       SAME 28 of 28
 tmq3       SAME 28 of 28
-tmq4       SAME 26 of 28
-tmq5       SAME 16 of 28
+tmq4       SAME 28 of 28
+tmq5       SAME 28 of 28
 tmq6       SAME 28 of 28
 tmq7       SAME 28 of 28
-tmq8       SAME 23 of 28
+tmq8       SAME 25 of 28
 tmy1       SAME 28 of 28
 tmy2       SAME 28 of 28
 tmy3       SAME 28 of 28
@@ -334,15 +335,15 @@ tmt5       SAME 33 of 34
 tmt6       SAME 33 of 34
 tmt7       SAME 28 of 28
 tmt8       SAME 28 of 28
-tmz1       SAME 17 of 24
-tmz2       SAME 23 of 24
+tmz1       SAME 20 of 24
+tmz2       SAME 24 of 24
 tmz4       SAME 24 of 24
 tmz5       SAME 24 of 24
 tmz6       SAME 18 of 24
 tmz8       SAME 23 of 24
 tmk1       SAME 28 of 28
 tmk2       SAME 28 of 28
-tmk3       SAME 18 of 28
+tmk3       SAME 24 of 28
 tmk4       SAME 28 of 28
 tmk5       SAME 28 of 28
 tmk6       SAME 28 of 28
@@ -355,13 +356,13 @@ tmg4       SAME 34 of 34
 tmg5       SAME 28 of 28
 tmg6       SAME 28 of 28
 tmg7       SAME 28 of 28
-tmg8       SAME 24 of 28
+tmg8       SAME 28 of 28
 tmp1       SAME 34 of 34
 tmp2       SAME 34 of 34
 tmp3       SAME 34 of 34
 tmp4       SAME 34 of 34
 tmp5       SAME 28 of 28
-tmp6       SAME 15 of 28
+tmp6       SAME 28 of 28
 tmp7       SAME 28 of 28
 tmp8       SAME 23 of 28
 tma1       SAME 34 of 34
@@ -370,7 +371,7 @@ tma3       SAME 34 of 34
 tma4       SAME 34 of 34
 tma5       SAME 28 of 28
 tma6       SAME 28 of 28
-tma7       SAME 8 of 28
+tma7       SAME 16 of 28
 tma8       SAME 28 of 28
 tmf1       SAME 34 of 34
 tmf2       SAME 34 of 34
@@ -386,7 +387,7 @@ tmv3       SAME 34 of 34
 tmv4       SAME 34 of 34
 tmv5       SAME 28 of 28
 tmv6       SAME 28 of 28
-tmv7       SAME 23 of 28
+tmv7       SAME 28 of 28
 tmv8       SAME 28 of 28
 tmn1       SAME 34 of 34
 tmn2       SAME 34 of 34
@@ -417,9 +418,41 @@ tmh2       SAME 34 of 34
 tmh3       SAME 34 of 34
 tmh4       SAME 33 of 34
 tmh5       SAME 27 of 28
-tmh6       SAME 23 of 28
+tmh6       SAME 28 of 28
 tmh7       SAME 27 of 28
 tmh8       SAME 27 of 28
+tmw1       SAME 34 of 34
+tmw2       SAME 34 of 34
+tmw3       SAME 34 of 34
+tmw4       SAME 34 of 34
+tmw5       SAME 28 of 28
+tmw6       SAME 28 of 28
+tmw7       SAME 34 of 34
+tmw8       SAME 25 of 28
+tmi1       SAME 34 of 34
+tmi2       SAME 28 of 28
+tmi3       SAME 33 of 34
+tmi4       SAME 34 of 34
+tmi5       SAME 28 of 28
+tmi6       SAME 19 of 28
+tmi7       SAME 34 of 34
+tmi8       SAME 28 of 28
+tmj1       SAME 34 of 34
+tmj2       SAME 34 of 34
+tmj3       SAME 34 of 34
+tmj4       SAME 34 of 34
+tmj5       SAME 34 of 34
+tmj6       SAME 34 of 34
+tmj7       SAME 34 of 34
+tmj8       SAME 44 of 44
+tmo1       SAME 44 of 44
+tmo2       SAME 44 of 44
+tmo3       SAME 44 of 44
+tmo4       SAME 33 of 34
+tmo5       SAME 34 of 34
+tmo6       SAME 34 of 34
+tmo7       SAME 34 of 34
+tmo8       SAME 34 of 34
 sefneg     SAME 12 of 12
 admneg     SAME 8 of 8
 sefnat     SAME 7 of 7
@@ -486,7 +519,7 @@ CLONE terms 63 facts 809 accepted 809 rejected 0 errors 0 kill-failed 0 left-beh
 DERIVED facts 96 also-hold-of-the-copy 86
 UNDERIVED ((3 . #$prettyString) (3 . #$isa) (1 . #$afterAdding) (1 . #$afterRemoving))
 == joins-sweep
-JOINS asked 155 ok 152 missed 3 errors 0
+JOINS asked 155 ok 153 missed 2 errors 0
 == logic-sweep
 LOGIC facts 300 asked 3900 wrong 2 errors 0
 KIND NOT 1
@@ -536,6 +569,6 @@ JOURNAL replayed 340 failed 0
 JOURNAL replayed constants 188199 narts 48239 assertions 1890130 new 208
 JOURNAL only-in-first 0 only-in-replay 0
 ;;; world started: 188,172 constants, 48,238 NARTs, 1,890,025 assertions
-;;; journal /tmp/clyc-journal.TCjddL/j.lisp: 170 changes applied
+;;; journal /tmp/clyc-journal.bNU9Sq/j.lisp: 170 changes applied
 JOURNAL from-world constants 188199 narts 48239 assertions 1890130 new 208
 JOURNAL world: only-in-first 0 only-from-world 0
