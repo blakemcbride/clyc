@@ -749,6 +749,23 @@ English for those is poor ("#$isa holds of The Coordination Set Mars
 planet"). Where the KB's string for a function has a gap, Clyc fills it:
 `(#$FruitFn #$PearTree)` is "fruit of the pear tree".
 
+The other way, from English to terms, goes by the same strings:
+
+```lisp
+(denots-of-string "hot-dog")       ; (#$HotDog), and which predicates gave it
+(get-pretty-string-canonical #$Dog)                 ; "dog"
+(get-all-pretty-strings #$Dog)                      ; ("Dog" "Dogger" ... "dogs")
+(denotation-mapper "Mars is a red planet")
+;; (("Mars" . #$PlanetMars) ... ("is a" . #$isa) ("red" . #$RedColor) ... ("planet" . #$Planet))
+```
+
+`denots-of-string` ignores case, full stops and extra spaces, and takes a
+hyphen before a letter as a space. `denotation-mapper` takes the longest
+run of words that is a name, from each place in the string; its second
+value lists the words that name nothing. These answer as the server does
+(`forms-test.sh denots`, `denots2`). There is no parser: nothing turns an
+English sentence into a CycL sentence.
+
 ## Checking Clyc against the server
 
 The OpenCyc 4.0 server is the reference. `tools/tests/` holds the tests, each

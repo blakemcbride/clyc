@@ -6372,9 +6372,9 @@ Function, *not defined*.
 
 ## Other names the API accepts
 
-965 further names are registered as callable through the API without a
+970 further names are registered as callable through the API without a
 signature (SubL primitives, iteration macros, and functions of the original
-engine). Clyc defines 811 of them. Where Clyc's own definition has a
+engine). Clyc defines 816 of them. Where Clyc's own definition has a
 documentation string, it is given.
 
 - `*`: Return the product of its arguments. With no args, returns 1.
@@ -6396,6 +6396,7 @@ documentation string, it is given.
 - `add2`
 - `adjoin`: Add ITEM to LIST unless it is already a member
 - `alist-enter`: [Cyc] Note that VALUE is associated with KEY in ALIST (using TEST for key equality).    Return the resulting alist.    Return a second value of T iff KEY was found.
+- `all-denots-of-string`
 - `all-fort-instances-in-all-mts`
 - `all-genls-in-any-mt`
 - `all-isa-in-any-mt`
@@ -6764,7 +6765,9 @@ documentation string, it is given.
 - `delete-external-kb-modification-event-filter-listener` (*not defined*)
 - `delete-if`: Return a sequence formed by destructively removing the elements satisfying   the specified PREDICATE from the given SEQUENCE.
 - `delete-kb-modification-event-filter` (*not defined*)
-- `denots-of-string`: The terms STRING is a name of in English, by #$prettyString-Canonical and #$prettyString, whatever its case; second value, for each term the predicates that give it. The strings of the KB are not indexed, so the first call reads all 514,000 such assertions (about a second) and later calls use that table until the KB changes.
+- `denotation-mapper`: For the words of STRING, the terms they name: a list of (WORDS . TERM), where WORDS is the longest run of words from each place that names anything; a number that names nothing else names itself, and a word with an apostrophe names nothing. Second value: the words that name nothing, each in a list.
+- `denots-of-name-string`
+- `denots-of-string`: The terms STRING is a name of in English, by #$prettyString-Canonical and #$prettyString, whatever its case and with the spaces at its ends removed; second value, for each term the predicates that give it. The strings of the KB are not indexed, so the first call reads all 514,000 such assertions (about a second) and later calls use that table until the KB changes.
 - `destroy-problem-store-by-name`
 - `destructuring-bind-must-consp`
 - `destructuring-bind-must-listp`
@@ -6877,7 +6880,7 @@ documentation string, it is given.
 - `generate-disambiguation-phrases`: [Cyc] A list of (OBJECT . PHRASE), one for each of OBJECTS. On the server objects whose phrases would be the same get different ones; here each gets its ordinary phrase.
 - `generate-disambiguation-phrases-and-types`: [Cyc] For each of OBJECTS a list of the object, a phrase for it, the kind of thing it is and a phrase for the kind, the last after a dot.
 - `generate-names-for-term`
-- `generate-phrase`: English for OBJECT: a term, a sentence or an assertion.
+- `generate-phrase`: English for OBJECT: a term, a sentence or an assertion. A constant alone is named as the server names it, a predicate too (inside a sentence a predicate keeps its own name).
 - `generate-phrase-defn`
 - `generate-phrase-for-java`: English for OBJECT in the list a Java client expects: the string, then a list of its parts, here always the one part (STRING OBJECT NIL NIL NIL 0); the server puts links of its own browser in the fourth and fifth places.
 - `generate-stale-documentation-report` (*not defined*)
@@ -6887,6 +6890,7 @@ documentation string, it is given.
 - `gensym`: Creates a new uninterned symbol whose name is a prefix string (defaults    to "G"), followed by a decimal number. Thing, when supplied, will    alter the prefix if it is a string, or be used for the decimal number    if it is a number, of this symbol. The default value of the number is    the current value of *gensym-counter* which is incremented each time    it is used.
 - `gentemp`: Creates a new symbol interned in package PACKAGE with the given PREFIX.
 - `get`: Look on the property list of SYMBOL for the specified INDICATOR. If this   is found, return the associated value, else return DEFAULT.
+- `get-all-pretty-strings`: TERM's #$prettyString strings (not the canonical one), oldest first.
 - `get-decoded-time`: Return nine values specifying the current time as follows:    second, minute, hour, date, month, year, day of week (0 = Monday), T    (daylight savings times) or NIL (standard time), and timezone.
 - `get-example-instances-as-renderings` (*not defined*)
 - `get-example-instances-as-renderings-new` (*not defined*)
@@ -6902,6 +6906,7 @@ documentation string, it is given.
 - `get-output-stream-string`
 - `get-passages-for-entity` (*not defined*)
 - `get-pretty-formatted-string`: [Cyc] OBJECT printed as CycL: with or without #$ before constants, and, with NEWLINES?, each nested list on a line of its own, two spaces deeper.
+- `get-pretty-string-canonical`: TERM's #$prettyString-Canonical, the one asserted last of several; NIL if it has none.
 - `get-process-id`
 - `get-query-library-in-xml-from-default-mt` (*not defined*)
 - `get-source-conceptual-works-for-project` (*not defined*)

@@ -47,7 +47,6 @@ alexandria-kb-store-iterator-finalize
 all-contiguous-after
 all-contiguous-after-inverse
 all-cotemporal
-all-denots-of-string
 all-ends-after-ending-of
 all-ends-after-ending-of-inverse
 all-ends-after-starting-of
@@ -696,10 +695,8 @@ defstruct-vector-constructor
 delete-directory
 delete-external-kb-modification-event-filter-listener
 delete-kb-modification-event-filter
-denotation-mapper
 denots-of-abbreviation-string
 denots-of-complex-word-string
-denots-of-name-string
 denots-of-partial-string
 denots-of-string&pos
 denots-of-string&pred
@@ -790,7 +787,6 @@ generate-test-install-all-file-backed-caches
 generate-text
 gen-template-recipe-p
 get-abduced-support-sentence-for-proof-view
-get-all-pretty-strings
 get-all-sdbc-database-sub-protocols
 get-ancestor-nodes
 get-cached-results-for-cycl-query
@@ -814,7 +810,6 @@ get-nl-interp-pragmatics
 get-nl-interp-weight
 get-nl-trie
 get-passages-for-entity
-get-pretty-string-canonical
 get-query-url-for-proof-view
 get-regex-errormsg
 get-role-player-equivalences

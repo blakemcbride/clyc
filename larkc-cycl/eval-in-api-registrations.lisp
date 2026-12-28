@@ -354,6 +354,11 @@ and permission notice:
                   get-instances-as-renderings denots-of-string))
   (register-api-predefined-function symbol))
 
+;; [Clyc] 2026-12-27: the string-to-term functions written from the server's answers
+(dolist (symbol '(all-denots-of-string denots-of-name-string get-pretty-string-canonical
+                  get-all-pretty-strings denotation-mapper))
+  (register-api-predefined-function symbol))
+
 ;; Batch 7 — $list143
 (dolist (symbol '(reformulate-unknown-fet-term
                   clear-get-source-conceptual-works-for-project

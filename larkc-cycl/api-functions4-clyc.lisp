@@ -1109,6 +1109,36 @@ no * the constant of that name. Case counts."
   "(COUNT NEXT-ID TABLE): for each lower-case string the terms it is a
 #$prettyString-Canonical or #$prettyString of, each with those predicates.")
 
+(defun clyc-denots-key (string)
+  "STRING as the server's index of names has it (worked out from its answers,
+2026-12-27): in small letters, full stops removed, a comma a word of its
+own, an apostrophe the start of a new word, a hyphen before a letter or
+alone a space, and one space between words. So \"U.S.\" is \"us\", \"hot-dog\" is
+\"hot dog\" and \"County,Oregon\" is \"county , oregon\"."
+  (let ((out (make-string-output-stream))
+        (length (length string)))
+    (dotimes (i length)
+      (let ((c (char-downcase (char string i)))
+            (next (and (< (1+ i) length) (char string (1+ i))))
+            (previous (and (plusp i) (char string (1- i)))))
+        (cond ((char= c #\.))
+              ((char= c #\,) (write-string " , " out))
+              ((char= c #\') (write-string " '" out))
+              ((char= c #\-)
+               (if (or (and next (alpha-char-p next))
+                       (and (or (null previous) (char= previous #\Space))
+                            (or (null next) (char= next #\Space))))
+                   (write-char #\Space out)
+                   (write-char c out)))
+              (t (write-char c out)))))
+    (let ((words nil) (start 0) (text (get-output-stream-string out)))
+      (loop for position = (position #\Space text :start start)
+            do (when (< start (or position (length text)))
+                 (push (subseq text start position) words))
+            while position
+            do (setf start (1+ position)))
+      (format nil "~{~a~^ ~}" (nreverse words)))))
+
 (defun denots-of-string-table ()
   (let ((count (assertion-count))
         (next-id (id-index-next-id *assertion-from-id*)))
@@ -1123,23 +1153,125 @@ no * the constant of that name. Case counts."
                          (eq :true (assertion-truth assertion)))
                 (let ((string (gaf-arg2 assertion)))
                   (when (stringp string)
-                    (let* ((key (string-downcase string))
-                           (entry (assoc (gaf-arg1 assertion) (gethash key table))))
-                      (if entry
-                          (pushnew pred (cdr entry))
-                          (push (list (gaf-arg1 assertion) pred) (gethash key table))))))))))
+                    ;; a stored "the Lamborghini" is found by "Lamborghini"
+                    ;; as well, as on the server (2026-12-27)
+                    (dolist (key (let ((key (clyc-denots-key string)))
+                                   (if (and (> (length key) 4) (string= "the " key :end2 4)
+                                            (string/= "the the" key))
+                                       (list key (subseq key 4))
+                                       (list key))))
+                      (let ((entry (assoc (gaf-arg1 assertion) (gethash key table))))
+                        (if entry
+                            (pushnew pred (cdr entry))
+                            (push (list (gaf-arg1 assertion) pred) (gethash key table)))))))))))
         (setf *denots-of-string-cache* (list count next-id table))))
     (third *denots-of-string-cache*)))
 
-(defun denots-of-string (string)
+(defun denots-of-string (string &rest ignore)
   "The terms STRING is a name of in English, by #$prettyString-Canonical and
-#$prettyString, whatever its case; second value, for each term the
-predicates that give it. The strings of the KB are not indexed, so the first
-call reads all 514,000 such assertions (about a second) and later calls use
-that table until the KB changes."
-  (let ((entries (reverse (gethash (string-downcase string) (denots-of-string-table)))))
-    (values (mapcar #'first entries)
-            (mapcar (lambda (entry) (reverse (rest entry))) entries))))
+#$prettyString, whatever its case and with the spaces at its ends removed;
+second value, for each term the predicates that give it. The strings of the
+KB are not indexed, so the first call reads all 514,000 such assertions
+(about a second) and later calls use that table until the KB changes."
+  (declare (ignore ignore))
+  (let ((key (and (stringp string) (clyc-denots-key string))))
+    (if (or (null key) (string= key ""))
+        (values nil nil)
+        (let ((entries (reverse (gethash key (denots-of-string-table)))))
+          (values (mapcar #'first entries)
+                  (mapcar (lambda (entry)
+                            (remove-if-not (lambda (pred) (member pred (rest entry)))
+                                           (list #$prettyString-Canonical #$prettyString)))
+                          entries))))))
+
+;;; [Clyc] NEW 2026-12-27, from the server's answers (forms tests `denots`
+;;; and `dmap`, notes/modules.md "English: from a string to terms"). The
+;;; OpenCyc KB has no lexicon, so on the server too these come down to the
+;;; two string predicates.
+(defun all-denots-of-string (string &rest ignore)
+  (declare (ignore ignore))
+  (denots-of-string string))
+
+(defun denots-of-name-string (string &rest ignore)
+  (declare (ignore ignore))
+  (denots-of-string string))
+
+(defun clyc-pretty-string-assertions (term predicate)
+  "The true string assertions of PREDICATE about TERM, oldest first."
+  (and (fort-p term)
+       (sort (remove-if-not (lambda (assertion) (stringp (gaf-arg2 assertion)))
+                            (with-every-mt-relevant
+                              (ignore-errors (gather-gaf-arg-index term 1 predicate))))
+             #'< :key #'assertion-id)))
+
+(defun get-pretty-string-canonical (term &rest ignore)
+  "TERM's #$prettyString-Canonical, the one asserted last of several; NIL if
+it has none."
+  (declare (ignore ignore))
+  (let ((assertions (clyc-pretty-string-assertions term #$prettyString-Canonical)))
+    (and assertions (gaf-arg2 (car (last assertions))))))
+
+(defun get-all-pretty-strings (term &rest ignore)
+  "TERM's #$prettyString strings (not the canonical one), oldest first."
+  (declare (ignore ignore))
+  (remove-duplicates (mapcar #'gaf-arg2 (clyc-pretty-string-assertions term #$prettyString))
+                     :test #'string= :from-end t))
+
+(defun clyc-denotation-tokens (string)
+  "STRING cut at each space, after the punctuation the server takes for a
+break has been made a space; two breaks together leave an empty token."
+  (let ((text (substitute-if #\Space (lambda (c) (find c ",;:!?.()\"/")) string))
+        (tokens nil) (start 0))
+    (loop for position = (position-if (lambda (c) (find c '(#\Space #\Tab #\Newline))) text :start start)
+          do (push (subseq text start position) tokens)
+          while position
+          do (setf start (1+ position)))
+    (nreverse tokens)))
+
+(defun clyc-token-number (token)
+  "The number TOKEN writes, or NIL: an integer, or digits, d or e, and digits
+(\"4d9\" is 4.0e9 on the server)."
+  (and (plusp (length token))
+       (let* ((digits (if (and (> (length token) 1) (char= (char token 0) #\-)) (subseq token 1) token))
+              (marker (position-if (lambda (c) (find c "dDeE")) digits)))
+         (cond ((every #'digit-char-p digits) (parse-integer token))
+               ((and marker (plusp marker) (< (1+ marker) (length digits))
+                     (every #'digit-char-p (subseq digits 0 marker))
+                     (every #'digit-char-p (subseq digits (1+ marker))))
+                (* (if (char= (char token 0) #\-) -1 1)
+                   (float (* (parse-integer digits :end marker)
+                             (expt 10 (parse-integer digits :start (1+ marker))))
+                          1d0)))
+               (t nil)))))
+
+(defun denotation-mapper (string &rest ignore)
+  "For the words of STRING, the terms they name: a list of (WORDS . TERM),
+where WORDS is the longest run of words from each place that names
+anything; a number that names nothing else names itself, and a word with an
+apostrophe names nothing. Second value: the words that name nothing,
+each in a list."
+  (declare (ignore ignore))
+  (let* ((tokens (coerce (clyc-denotation-tokens string) 'vector))
+         (count (length tokens))
+         (pairs nil) (unknown nil) (i 0))
+    (loop while (< i count)
+          do (let ((found nil))
+               (loop for end from count above i
+                     until found
+                     do (let ((slice (coerce (subseq tokens i end) 'list)))
+                          (unless (some (lambda (token) (or (string= token "") (find #\' token))) slice)
+                            (let* ((phrase (format nil "~{~a~^ ~}" slice))
+                                   (terms (or (denots-of-string phrase)
+                                              (let ((number (and (= end (1+ i)) (clyc-token-number phrase))))
+                                                (and number (list number))))))
+                              (when terms
+                                (dolist (term (reverse terms))
+                                  (pushnew (cons phrase term) pairs :test #'equal))
+                                (setf found end))))))
+               (cond (found (setf i found))
+                     (t (pushnew (list (aref tokens i)) unknown :test #'equal)
+                        (incf i)))))
+    (values (nreverse pairs) (nreverse unknown))))
 
 (defmacro within-assert (&body body)
   `(let ((*within-assert* t))
