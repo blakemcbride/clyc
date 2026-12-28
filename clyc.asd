@@ -51,6 +51,7 @@ and permission notice:
   :serial t
   :components ((:file "subl-support")
                (:file "stripped-predicates")
+               (:file "clyc-extensions") ;; [Clyc] new: the switch for extensions
                (:module "larkc-cycl"
                         ;; The list of files is in order of initialization from the original cycl.java
                         ;; 413 non-missing components included in larkc version.
@@ -646,6 +647,7 @@ and permission notice:
                                      ;; [Clyc] new file: the date functions
                                      (:file "date-defns-clyc")
                                      (:file "evaluation-defns2-clyc")
+                                     (:file "clyc-units") ;; [Clyc] new: the units extension
                                      (:file "hl-storage-module-declarations")
                                      (:file "bookkeeping-store")
                                      (:file "dumper")

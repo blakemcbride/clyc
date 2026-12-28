@@ -66,7 +66,7 @@ Matching Cyc comes first. After that, Clyc is to go beyond it in places where Op
 
 Phases 0 to 3 are decided; phases 4 to 8 will be looked at again after them. The rules for all of it: an extension is anything Cyc does not answer and is marked as such in the source; it uses Cyc's own vocabulary where that exists; it goes in new files, not in the ported ones; added facts live in their own microtheory; and nothing may let a query or an asserted sentence run code. Each phase comes with general rules that use it (OpenCyc has only about 800 rules for 1.9 million assertions) and with as many "must give no answer" tests as positive ones.
 
-None of this is built yet.
+Built so far (28 December 2026): phase 0, the switch (`*clyc-extensions*`, `clyc-extensions.lisp`, fact files in `kb-extensions/`), and phase 1, units of measure (95 conversion facts, prefixes and `#$PerFn` worked out from the way a unit is written, temperature scales with their zero points; test `tools/tests/unitext-test.sh`, 232 of 232). See `notes/extensions.md`.
 
 ## Activity
 

@@ -102,6 +102,13 @@ the open journal are counted as contained in it."
               (kb-journal-entry-count journal)
               *world-journal-entries*)))
   (setf *world-saved-at* (get-universal-time))
+  ;; [Clyc] beside the world, which groups of extensions it holds and which
+  ;; are the default: the start script reads this before it starts a world
+  (with-open-file (stream (format nil "~a.extensions" file) :direction :output
+                                                            :if-exists :supersede)
+    (format stream "loaded=~a~%default=~a~%"
+            (clyc-extensions-string *clyc-loaded-extensions*)
+            (clyc-extensions-string *clyc-default-extensions*)))
   (world-close-file-vectors)
   (pushnew 'world-reopen-file-vectors sb-ext:*init-hooks*)
   (format t "~&;;; saving world to ~a (~d journal entr~:@p included) ...~%"

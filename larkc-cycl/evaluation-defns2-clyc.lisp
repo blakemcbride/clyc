@@ -402,37 +402,136 @@ its first argument is properly under its second."
     (let ((fraction (evaluation-number fraction)))
       (make-quantity unit (- low (* low fraction)) (+ high (* high fraction)) t))))
 
+;; [Clyc] 2026-12-28: the walk over the facts is a function of its own
+;; (UNIT-CONVERSION-REACHABLE), used also for absolute conversion and by the
+;; units extension (clyc-units.lisp), which adds what follows from the
+;; structure of a unit: prefixes and #$PerFn.
+(defun unit-factor-number (number)
+  "NUMBER, from a fact, as a rational. With the units extension a float stands
+for the decimal it was written as (2.54 is 127/50), so that chains stay exact;
+without it, as before, for its binary value."
+  (if (clyc-extension-enabled? :units)
+      (rationalize number)
+      (rational number)))
+
+(defun unit-conversion-neighbours (unit)
+  "A list of (OTHER . STEP) from the #$unitMultiplicationFactor assertions that
+mention UNIT: one UNIT is STEP OTHERs."
+  (let ((result nil)
+        (term (or (and (consp unit) (find-nart unit)) unit)))
+    (when (indexed-term-p term)
+      (with-every-mt-relevant
+        ;; (factor SMALL TERM n): one TERM is n SMALL
+        (dolist (assertion (gather-gaf-arg-index term 2 #$unitMultiplicationFactor))
+          (let ((n (gaf-arg3 assertion)))
+            (when (and (realp n) (not (zerop n)))
+              (push (cons (nart-expand (gaf-arg1 assertion)) (unit-factor-number n)) result))))
+        ;; (factor TERM BIG n): one TERM is 1/n BIG
+        (dolist (assertion (gather-gaf-arg-index term 1 #$unitMultiplicationFactor))
+          (let ((n (gaf-arg3 assertion)))
+            (when (and (realp n) (not (zerop n)))
+              (push (cons (nart-expand (gaf-arg2 assertion)) (/ (unit-factor-number n))) result))))))
+    (nreverse result)))
+
+(defun unit-conversion-reachable (from &optional to)
+  "The units the facts connect FROM with, nearest first, as a list of
+(UNIT . FACTOR): one FROM is FACTOR UNITs. With TO, stops when it is reached
+and returns its factor alone, or NIL."
+  (let* ((from (nart-expand from))
+         (to (and to (nart-expand to)))
+         (seen (list (cons from 1)))
+         (frontier (list (cons from 1))))
+    (when (and to (equal from to))
+      (return-from unit-conversion-reachable 1))
+    (loop while frontier
+          do (let ((next nil))
+               (loop for (unit . factor) in frontier
+                     do (loop for (other . step) in (unit-conversion-neighbours unit)
+                              do (unless (assoc other seen :test #'equal)
+                                   (let ((entry (cons other (* factor step))))
+                                     (when (and to (equal other to))
+                                       (return-from unit-conversion-reachable (cdr entry)))
+                                     (push entry seen)
+                                     (push entry next)))))
+               (setf frontier (nreverse next))))
+    (if to nil (nreverse seen))))
+
 (defun unit-conversion-factor (from to)
   "The number of TO units in one FROM unit, from #$unitMultiplicationFactor
 assertions, each of which says how many of its first unit make one of its
 second. NIL when the two are not connected."
   (if (equal from to)
       1
-      (let ((seen (list from))
-            (frontier (list (cons from 1))))
-        (loop while frontier
-              do (let ((next nil))
-                   (loop for (unit . factor) in frontier
-                         do (flet ((visit (other step)
-                                     (let ((other (nart-expand other)))
-                                       (when (and (realp step) (not (zerop step))
-                                                  (not (member other seen :test #'equal)))
-                                         (when (equal other to)
-                                           (return-from unit-conversion-factor (* factor step)))
-                                         (push other seen)
-                                         (push (cons other (* factor step)) next)))))
-                              (let ((term (or (and (consp unit) (find-nart unit)) unit)))
-                                (when (indexed-term-p term)
-                                  (with-every-mt-relevant
-                                    ;; (factor SMALL TERM n): one TERM is n SMALL
-                                    (dolist (assertion (gather-gaf-arg-index term 2 #$unitMultiplicationFactor))
-                                      (visit (gaf-arg1 assertion) (rational (gaf-arg3 assertion))))
-                                    ;; (factor TERM BIG n): one TERM is 1/n BIG
-                                    (dolist (assertion (gather-gaf-arg-index term 1 #$unitMultiplicationFactor))
-                                      (when (and (realp (gaf-arg3 assertion)) (not (zerop (gaf-arg3 assertion))))
-                                        (visit (gaf-arg2 assertion) (/ (rational (gaf-arg3 assertion)))))))))))
-                   (setf frontier next)))
-        nil)))
+      (or (unit-conversion-reachable from to)
+          ;; [Clyc] EXTENSION
+          (and (clyc-extension-enabled? :units)
+               (clyc-unit-structural-factor from to)))))
+
+;; Absolute conversion: the value on the scale of TO of a point on the scale
+;; of FROM. It differs from the conversion of an amount only where a
+;; #$unitAbsoluteScaleOffset fact says the two scales have different zero
+;; points: (#$unitAbsoluteScaleOffset U1 U2 N) says that the point V on the
+;; scale of U1 is the point V*F + N on the scale of U2, F being the number of
+;; U2 in one U1. OpenCyc has no such fact, and there the server's
+;; #$AbsoluteQuantityConversionFn gives what #$QuantityConversionFn gives
+;; (7200 seconds for two hours; forms-test.sh unitbase).
+(defun unit-scale-offset (unit other step)
+  "The number to add after multiplying a point on the scale of UNIT by STEP to
+have it on the scale of OTHER; 0 when no fact gives one."
+  (let ((unit-term (or (and (consp unit) (find-nart unit)) unit))
+        (other-term (or (and (consp other) (find-nart other)) other)))
+    (when (and (indexed-term-p unit-term) (indexed-term-p other-term))
+      (with-every-mt-relevant
+        (dolist (assertion (gather-gaf-arg-index unit-term 1 #$unitAbsoluteScaleOffset))
+          (when (and (equal (nart-expand (gaf-arg2 assertion)) other) (realp (gaf-arg3 assertion)))
+            (return-from unit-scale-offset (unit-factor-number (gaf-arg3 assertion)))))
+        ;; the fact the other way round: V = W/STEP + N, so W = V*STEP - N*STEP
+        (dolist (assertion (gather-gaf-arg-index other-term 1 #$unitAbsoluteScaleOffset))
+          (when (and (equal (nart-expand (gaf-arg2 assertion)) unit) (realp (gaf-arg3 assertion)))
+            (return-from unit-scale-offset (- (* (unit-factor-number (gaf-arg3 assertion)) step)))))))
+    0))
+
+(defun unit-absolute-conversion (from to)
+  "Two values A and B: the point V on the scale of FROM is the point A*V + B on
+the scale of TO. NIL when the two are not connected."
+  (let ((from (nart-expand from))
+        (to (nart-expand to)))
+    (if (equal from to)
+        (values 1 0)
+        (let ((seen (list from))
+              (frontier (list (list from 1 0))))
+          (loop while frontier
+                do (let ((next nil))
+                     (loop for (unit a b) in frontier
+                           do (loop for (other . step) in (unit-conversion-neighbours unit)
+                                    do (unless (member other seen :test #'equal)
+                                         (let* ((offset (unit-scale-offset unit other step))
+                                                (entry (list other (* a step) (+ (* b step) offset))))
+                                           (when (equal other to)
+                                             (return-from unit-absolute-conversion
+                                               (values (second entry) (third entry))))
+                                           (push other seen)
+                                           (push entry next)))))
+                     (setf frontier (nreverse next))))
+          ;; [Clyc] EXTENSION: what follows from the structure of the units,
+          ;; for scales with the same zero point
+          (let ((factor (and (clyc-extension-enabled? :units)
+                             (clyc-unit-structural-factor from to))))
+            (if factor (values factor 0) nil))))))
+
+(define-evaluation-function cyc-quantity-conversion-absolute (unit quantity)
+  (multiple-value-bind (from low high) (parse-quantity quantity)
+    (let ((to (nart-expand unit)))
+      (multiple-value-bind (a b) (unit-absolute-conversion (or from #$Unity) to)
+        (unless a (throw-unevaluatable))
+        (let ((to (if (eq to #$Unity) nil to)))
+          (when (minusp a) (throw-unevaluatable))
+          (if (and (integerp a) (integerp b))
+              (make-quantity to (+ (* low a) b) (+ (* high a) b))
+              (make-quantity to
+                             (coerce (+ (* low a) b) 'double-float)
+                             (coerce (+ (* high a) b) 'double-float)
+                             t)))))))
 
 ;; Going to a smaller unit multiplies and keeps whole numbers whole; going to
 ;; a larger one divides and gives a float even when it comes out whole:

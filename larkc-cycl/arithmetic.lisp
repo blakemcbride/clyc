@@ -76,7 +76,11 @@ and permission notice:
 
 (defun evaluation-unit-p (object)
   (cond ((fort-p object) (and (isa-in-any-mt? object #$UnitOfMeasure) t))
-        ((consp object) (eq (car object) #$PerFn))))
+        ((consp object)
+         (or (eq (car object) #$PerFn)
+             ;; [Clyc] EXTENSION: a unit with a prefix, ((#$Kilo #$Meter) 2)
+             (and (clyc-extension-enabled? :units)
+                  (clyc-compound-unit-p object))))))
 
 (defun parse-quantity (object)
   "The unit (NIL for a plain number or #$Unity), minimum and maximum of OBJECT,
