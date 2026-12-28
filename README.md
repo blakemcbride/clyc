@@ -23,6 +23,31 @@ About 520 comparison tests and a dozen sweeps check Clyc against the server: fix
 
 It is not finished. Known gaps include natural-language generation and parsing beyond simple templates, the SKSI external-source layer, many of the KB's cache-upkeep hooks, about 1,300 of the server's utility functions, and a number of join-order cases in which the server finds answers by a route Clyc does not take. A few things are left out on purpose because they would let a query or an asserted sentence run arbitrary code (`cyc-evaluate-subl`, `#$performSubL` and similar).
 
+## Clyc compared with Cyc
+
+How far each part of Clyc is from the OpenCyc 4.0 server. The percentages are estimates from the comparison tests and from counts of what is defined, not measurements. This table is brought up to date with the work; last revised 28 December 2026.
+
+| Component | OpenCyc 4.0 | Clyc now | Estimate |
+|---|---|---|---|
+| KB load | full KB | full KB in about 1 s, same counts (188,111 constants, 48,238 NARTs, 1,889,842 assertions) | 100% |
+| Taxonomy (isa, genls, genlPreds, genlMt, disjointness) | complete | matches the server on the tests | ~98% |
+| Canonicalizer and well-formedness checks | complete | matches on almost all test lines | ~95% |
+| Removal modules (answering single literals) | 459 registered | 348 complete; several of the server's modules replaced by Clyc's own | ~85% |
+| Planner (join order, rule depth, tactics) | complete | rebuilt from the server's behaviour; most answers agree, some join-order cases differ | ~85% |
+| Backward rules | complete | work with depth limits; a few order-dependent differences | ~90% |
+| Assert, unassert, kill, type checking | complete | work, compared step by step with the server | ~95% |
+| Forward inference and truth maintenance | complete | work; random-network tests mostly agree line for line | ~93% |
+| Microtheories and time | complete | work | ~90% |
+| API servers (text and CFASL) | complete | both work; the Java client runs unchanged | ~90% |
+| API functions | about 3,000 names | about 1,300 of the server's utility functions still missing | ~60% |
+| KB browser | full web browser | simpler browser: terms, assertions, microtheories, search, query | ~40% |
+| Journal, saved worlds, text export | transcripts, dumps | journal, worlds and `ke-assert` export; no OpenCyc-format dump writer | ~80% |
+| KB hooks (`#$afterAdding`, `#$afterRemoving`) | 287 named | taxonomy ones done; about 255 undefined, mostly language and cache upkeep | ~15% |
+| English generation and parsing | full generation | templates only; no inflection, no parsing | ~10% |
+| External sources (SKSI) | present | almost entirely missing | ~0% |
+
+For the core that most use depends on (load, query, change the KB, serve clients) Clyc is at roughly 90% of the server's behaviour. Counting everything, including language, SKSI, hooks and the long tail of utility functions, it is nearer 70%.
+
 ## Activity
 
 This is a very active repository. The fork began on 21 December 2026 and had about 490 commits in its first eight days, on top of the 27 of the original project. Work goes on daily: a fault is found by comparing with the server, followed down to its cause, fixed, and the test that showed it is added to the regression set. Expect frequent changes to the engine, the tests and the notes.
