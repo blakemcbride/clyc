@@ -17,6 +17,7 @@ seed=int(sys.argv[1]); name=sys.argv[2]
 NR=int(sys.argv[3]) if len(sys.argv)>3 else 10
 NC=int(sys.argv[4]) if len(sys.argv)>4 else 50
 X=len(sys.argv)>5 and sys.argv[5] in ('x','xb')
+Y=os.environ.get('TMS_SHAPES')=='y'
 B=len(sys.argv)>5 and sys.argv[5] in ('b','xb')   # backward rules, asked at depths 1 and 2
 NU=int(sys.argv[6]) if len(sys.argv)>6 else 8   # fewer predicates make a denser network
 R=random.Random(seed)
@@ -52,8 +53,17 @@ setup+=[A('(#$isa %s #$UnaryPredicate)'%p,UV) for p in un]+[A('(#$isa %s #$Binar
 setup+=[A('(#$isa %s t)'%x,UV) for x in inds]+[A('(#$isa %s #$Collection)'%c,UV) for c in cols]
 step('setup',*setup)
 def rule():
-    k=R.randrange(9 if X else 5)
     p=lambda: R.choice(un); r=lambda: R.choice(bi)
+    if Y and R.random()<0.5:
+        # TMS_SHAPES=y: harder shapes for backward rules
+        k=R.randrange(6)
+        if k==0: return '(#$implies (#$and (%s ?X ?Y) (%s ?Y ?Z)) (%s ?X ?Z))'%(r(),r(),r())
+        if k==1: return '(#$implies (#$and (%s ?X) (%s ?X ?Y) (%s ?Y)) (%s ?X))'%(p(),r(),p(),p())
+        if k==2: return '(#$implies (#$and (%s ?X) (#$different ?X %s)) (%s ?X))'%(p(),R.choice(inds),p())
+        if k==3: return '(#$implies (#$and (%s ?X) (#$unknownSentence (%s ?X))) (%s ?X))'%(p(),p(),p())
+        if k==4: return '(#$implies (#$and (%s ?X) (%s ?Y)) (%s ?X ?Y))'%(p(),p(),r())
+        return '(#$implies (#$and (%s ?X ?Y) (%s ?X ?Y)) (%s ?X))'%(r(),r(),p())
+    k=R.randrange(9 if X else 5)
     if k==0: return '(#$implies (%s ?X) (%s ?X))'%(p(),p())
     if k==1: return '(#$implies (#$and (%s ?X) (%s ?X)) (%s ?X))'%(p(),p(),p())
     if k==2: return '(#$implies (%s ?X ?Y) (%s %s))'%(r(),p(),R.choice(['?X','?Y']))
