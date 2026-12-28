@@ -860,6 +860,58 @@ N, (#$IntervalMinFn N) or (#$IntervalMaxFn N), as the server shows them."
     (stable-sort (remove-if (lambda (v) (member v bound)) (nreverse seen))
                  #'string< :key #'symbol-name)))
 
+;; [Clyc] NEW 2026-12-27. A #$forAll in a negative place inside a disjunction
+;; (the condition of a rule, most often) is not skolemized by the server
+;; unless its body has a negation at its top (a #$not, or an #$and or #$or
+;; with a #$not among its members; one inside an #$implies does not count):
+;; (#$implies (#$forAll ?Y (#$implies (P ?X ?Y) (U ?Y))) (V ?X)) is stored
+;; with the one condition (#$trueSentence (#$forAll ?Y ...)), and so are
+;; bodies that are atomic, a conjunction, a disjunction of positive
+;; sentences, an #$equiv or another quantifier, while (#$forAll ?Y (#$or
+;; (U ?Y) (#$not (P ?X ?Y)))) gets a function (24 rules asked, scratch probes
+;; p30 and p31). Clyc made a function for all of them.
+(defvar *clyc-skolemize-within-disjunction?* nil)
+
+(defun clyc-sentence-has-top-negation? (sentence)
+  (and (consp sentence)
+       (proper-list-p sentence)
+       (or (eq (car sentence) #$not)
+           (and (member (car sentence) (list #$and #$or))
+                (some #'clyc-sentence-has-top-negation? (cdr sentence))))))
+
+;; The other half, same date (13 sentences asked, scratch probe p33): an
+;; existential in a positive place inside a disjunction whose body has a
+;; negation at its top is not skolemized either. (#$implies (S ?X)
+;; (#$thereExists ?Y (#$not (P ?X ?Y)))) is stored with the two conditions
+;; (S ?X) and (#$trueSentence (#$forAll ?Y (P ?X ?Y))) and no conclusion, and
+;; (#$thereExists ?Y (#$and (P ?X ?Y) (#$not (U ?Y)))) gives (#$forAll ?Y
+;; (#$or (U ?Y) (#$not (P ?X ?Y)))). A counting quantifier with such a body
+;; is kept under the other bound. (#$not (#$not S)) is S first.
+(defun clyc-sentence-has-surface-negation? (sentence)
+  (loop while (and (consp sentence) (proper-list-p sentence)
+                   (eq (car sentence) #$not) (= 2 (length sentence))
+                   (consp (second sentence)) (proper-list-p (second sentence))
+                   (eq (car (second sentence)) #$not) (= 2 (length (second sentence))))
+        do (setf sentence (second (second sentence))))
+  (clyc-sentence-has-top-negation? sentence))
+
+(defun clyc-el-negation-normal-form (sentence positive?)
+  "SENTENCE, or its negation when POSITIVE? is NIL, with the negations moved
+in through #$not, #$and, #$or and #$implies."
+  (let ((op (and (consp sentence) (proper-list-p sentence) (car sentence))))
+    (cond ((and (eq op #$not) (= 2 (length sentence)))
+           (clyc-el-negation-normal-form (second sentence) (not positive?)))
+          ((and (member op (list #$and #$or)) (cdr sentence))
+           (cons (if positive? op (if (eq op #$and) #$or #$and))
+                 (mapcar (lambda (part) (clyc-el-negation-normal-form part positive?))
+                         (cdr sentence))))
+          ((and (eq op #$implies) (= 3 (length sentence)))
+           (list (if positive? #$or #$and)
+                 (clyc-el-negation-normal-form (second sentence) (not positive?))
+                 (clyc-el-negation-normal-form (third sentence) positive?)))
+          (positive? sentence)
+          (t (list #$not sentence)))))
+
 (defun skolemize-el-sentence (sentence)
   "SENTENCE with each existential variable in a positive place replaced by a
 placeholder term (MARKER . UNIVERSAL-VARIABLES), and the list of
@@ -881,32 +933,57 @@ for a quantifier under #$equiv or #$xor."
                       s)
                      ((and (eq (car s) #$not) (= 2 (length s)))
                       (list #$not (walk (second s) (not positive?) scope)))
-                     ((member (car s) (list #$and #$or))
+                     ((eq (car s) #$and)
                       (cons (car s) (mapcar (lambda (arg) (walk arg positive? scope)) (cdr s))))
+                     ((eq (car s) #$or)
+                      (let ((*clyc-skolemize-within-disjunction?* t))
+                        (cons (car s) (mapcar (lambda (arg) (walk arg positive? scope)) (cdr s)))))
                      ((and (eq (car s) #$implies) (= 3 (length s)))
-                      (list #$implies
-                            (walk (second s) (not positive?) scope)
-                            (walk (third s) positive? scope)))
+                      (let ((*clyc-skolemize-within-disjunction?* t))
+                        (list #$implies
+                              (walk (second s) (not positive?) scope)
+                              (walk (third s) positive? scope))))
                      ;; A variable that is universal where it stands (a
                      ;; #$forAll, or a #$thereExists in an antecedent)
                      ;; loses its quantifier: a free variable is universal.
                      ((skolem-quantified-sentence? s #$thereExists)
-                      (if positive?
-                          (skolemize (second s) (third s) positive? scope)
-                          (walk (third s) positive? (append scope (list (second s))))))
+                      (cond ((not positive?)
+                             (walk (third s) positive? (append scope (list (second s)))))
+                            ((and *clyc-skolemize-within-disjunction?*
+                                  (clyc-sentence-has-surface-negation? (third s)))
+                             (list #$not
+                                   (list #$trueSentence
+                                         (list #$forAll (second s)
+                                               (clyc-el-negation-normal-form (third s) nil)))))
+                            (t
+                             (skolemize (second s) (third s) positive? scope))))
                      ;; A bounded existential in a positive place gets a
                      ;; numbered skolem term, (SKF <universals> <number>).
                      ;; In an antecedent it is left to the canonicalizer,
                      ;; which stores a rule that never fires, as on the
                      ;; server (steps-test.sh synscen).
                      ((skolem-bounded-sentence? s)
-                      (if positive?
-                          (skolemize (third s) (fourth s) positive? scope (skolem-number-term s))
-                          s))
+                      (cond ((not positive?) s)
+                            ((and *clyc-skolemize-within-disjunction?*
+                                  (integerp (second s))
+                                  (member (car s) (list #$thereExistAtLeast #$thereExistAtMost))
+                                  (or (eq (car s) #$thereExistAtMost) (>= (second s) 1))
+                                  (clyc-sentence-has-surface-negation? (fourth s)))
+                             (list #$not
+                                   (list #$trueSentence
+                                         (if (eq (car s) #$thereExistAtLeast)
+                                             (list #$thereExistAtMost (1- (second s)) (third s) (fourth s))
+                                             (list #$thereExistAtLeast (1+ (second s)) (third s) (fourth s))))))
+                            (t
+                             (skolemize (third s) (fourth s) positive? scope (skolem-number-term s)))))
                      ((skolem-quantified-sentence? s #$forAll)
-                      (if positive?
-                          (walk (third s) positive? (append scope (list (second s))))
-                          (skolemize (second s) (third s) positive? scope)))
+                      (cond (positive?
+                             (walk (third s) positive? (append scope (list (second s)))))
+                            ((and *clyc-skolemize-within-disjunction?*
+                                  (not (clyc-sentence-has-top-negation? (third s))))
+                             (list #$trueSentence s))
+                            (t
+                             (skolemize (second s) (third s) positive? scope))))
                      ((member (car s) (list #$equiv #$xor))
                       (when (tree-find-if (lambda (x) (member x (list #$thereExists #$forAll))) s)
                         (return-from skolemize-el-sentence (values sentence :unsupported)))
@@ -958,7 +1035,9 @@ collection of an (#$isa TERM <collection>) literal."
   "SENTENCE with its #$forAll and antecedent #$thereExists quantifiers taken
 off, when it has such quantifiers and no existential to skolemize; else NIL."
   (when (and (consp sentence)
-             (tree-find-if (lambda (x) (member x (list #$thereExists #$forAll))) sentence))
+             (tree-find-if (lambda (x) (member x (list #$thereExists #$forAll #$thereExistAtLeast
+                                                       #$thereExistAtMost)))
+                           sentence))
     (multiple-value-bind (new skolems) (skolemize-el-sentence sentence)
       (and (null skolems)
            (not (equal new sentence))

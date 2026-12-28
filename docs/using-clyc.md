@@ -1084,6 +1084,7 @@ nothing. A rename is written to the journal as `(:rename "Old" "New")`.
 | `elist`, `elist2` | 109 sentence kinds asserted under `#$ist` in a lower microtheory: where they are found, read back, unasserted | 111 of 111 each |
 | `aq` | 112 sentence kinds asserted and then asked: itself, negated, under `#$knownSentence`, `#$trueSentence`, `#$unknownSentence` | 109 of 114 |
 | `kk` | 109 sentence kinds asserted, one of their terms killed and made again: counts after each step | 111 of 111 |
+| `elrt4` | 34 rules with a universal in the condition or a negated existential in the conclusion: stored, found, read back | 34 of 34 |
 | `inbase`, `inbase2` (forms) | the questions of `modules`, `metapreds` and `modex` (486), and of `wide`, `negs`, `ternary` and `tvaopen` (651), asked in `#$BaseKB`; answer counts | 482 of 486, 644 of 651 |
 | `inbio`, `inbase3` (forms) | the `inbase` questions asked in `#$BiologyMt` (486), and the `rules1` questions asked in `#$BaseKB` with one rule step (181); answer counts | 482 of 486, 181 of 181 |
 | `negeval`, `notgenls`, `notgenlpreds`, `notexists` | negated evaluatable predicates; `(#$not (#$genls A B))` and `(#$not (#$genlPreds A B))` for 60 stored links each; negated existentials | 45 of 45, 60 of 60, 59 of 60, 23 of 24 |

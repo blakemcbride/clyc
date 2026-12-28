@@ -80,6 +80,28 @@ KINDS3=['(p a "a string")','(p a "")','(p a 3.5)','(p a -7)','(p a 0)','(p a 123
  '(#$salientAssertions a (#$isa a c1))','(#$comment (#$isa a c1) "A comment on a bare sentence.")','(#$salientAssertions a (#$ist m (#$isa b c2)))','(#$salientAssertions a (#$ist #$UniversalVocabularyMt (#$isa c1 #$Collection)))',
  '(q (#$ist m (#$isa a c1)) (#$ist m (#$isa b c1)))','(#$comment (#$ist m (#$isa b c2)) "A comment on a sentence that is not there.")','(#$salientAssertions b (#$ist m (#$isa c c2)))']
 if SET=='3': KINDS=KINDS3
+# Set 4 (2026-12-27): a universal in the condition of a rule and an
+# existential with a negated body in its conclusion, which the server keeps
+# as one #$trueSentence literal (notes/kb-editing.md). A body with two
+# different new predicates under #$and or #$or is left out: its members are
+# sorted by the external ids of the terms.
+KINDS4=['(#$implies (#$forAll ?Y (p ?X ?Y)) (v ?X))','(#$implies (#$and (s ?X) (#$forAll ?Y (p ?X ?Y))) (v ?X))','(#$implies (#$and (s ?X) (u ?X) (#$forAll ?Y (p ?X ?Y))) (v ?X))',
+ '(#$implies (#$forAll ?Y (#$implies (p ?X ?Y) (u ?Y))) (v ?X))','(#$implies (#$and (s ?X) (#$forAll ?Y (#$implies (p ?X ?Y) (u ?Y)))) (v ?X))',
+ '(#$implies (#$forAll ?Y (#$thereExists ?Z (r ?Y ?Z))) (v ?X))','(#$implies (#$forAll ?Y (#$forAll ?Z (r ?Y ?Z))) (v ?X))',
+ '(#$implies (#$forAll ?Y (#$implies (u ?Y) (#$not (p ?X ?Y)))) (v ?X))','(#$implies (#$forAll ?Y (#$implies (#$not (u ?Y)) (p ?X ?Y))) (v ?X))',
+ '(#$implies (#$and (s ?X) (#$forAll ?Y (p ?X ?Y))) (#$or (u ?X) (v ?X)))','(#$implies (#$and (s ?X) (#$not (u ?X)) (#$forAll ?Y (p ?X ?Y))) (v ?X))',
+ '(#$implies (#$forAll ?Y (#$and (p ?X ?Y) (p ?Y ?X))) (v ?X))','(#$implies (#$forAll ?Y (#$or (p ?X ?Y) (p ?Y ?X))) (v ?X))',
+ '(#$implies (s ?X) (#$thereExists ?Y (#$not (p ?X ?Y))))','(#$implies (s ?X) (#$thereExists ?Y (#$and (#$not (p ?X ?Y)) (#$not (p ?Y ?X)))))',
+ '(#$implies (s ?X) (#$thereExists ?Y (#$or (#$not (p ?X ?Y)) (#$not (p ?Y ?X)))))','(#$implies (s ?X) (#$thereExists ?Y (#$and (p ?X ?Y) (#$not (p ?Y ?X)))))',
+ '(#$or (s a) (#$thereExists ?Y (#$not (p a ?Y))))','(#$implies (s ?X) (#$thereExists ?Y (#$not (#$implies (p ?X ?Y) (p ?Y ?X)))))',
+ '(#$implies (s ?X) (#$or (v ?X) (#$thereExists ?Y (#$not (p ?X ?Y)))))','(#$or (v ?X) (#$thereExists ?Y (#$not (p ?X ?Y))))',
+ '(#$implies (s ?X) (#$thereExists ?Y (#$not (#$not (p ?X ?Y)))))','(#$implies (s ?X) (#$thereExists ?Y (#$not (#$and (p ?X ?Y) (p ?Y ?X)))))',
+ '(#$implies (s ?X) (#$thereExistAtLeast 2 ?Y (#$not (p ?X ?Y))))','(#$implies (s ?X) (#$thereExistAtMost 2 ?Y (#$not (p ?X ?Y))))',
+ '(#$implies (#$and (s ?X) (#$thereExists ?Y (#$not (p ?X ?Y)))) (v ?X))','(#$implies (#$forAll ?Y (#$not (p ?X ?Y))) (v ?X))',
+ '(#$implies (#$not (#$thereExists ?Y (p ?X ?Y))) (s ?X))','(#$implies (#$forAll ?Y (#$trueSentence (p ?X ?Y))) (v ?X))',
+ '(#$or (s a) (#$not (#$forAll ?Y (p a ?Y))))','(#$implies (#$and (s ?X) (#$forAll ?Y (#$and (p ?X ?Y) (p ?Y ?X)))) (v ?X))',
+ '(#$implies (#$forAll ?Y (#$equiv (p ?X ?Y) (p ?Y ?X))) (v ?X))']
+if SET=='4': KINDS=KINDS4
 FOUND="(clet ((r (callf (quote find-assertions-cycl) (list %s *m*)))) (fif (listp r) (list (length r) (sort (mapcar (function prin1-to-string) (mapcar (function assertion-el-formula) r)) (function string<))) r))"
 for i,k in enumerate(KINDS):
     e=E(k)

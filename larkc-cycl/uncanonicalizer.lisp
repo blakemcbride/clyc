@@ -242,6 +242,43 @@ and permission notice:
       renamed)))
 
 ;; Done for what this image skolemized, from the table SKOLEM-ASSERT keeps.
+;; [Clyc] 2026-12-27: two things the server's read-back of a skolemized
+;; sentence shows that the sentence as asserted may not (steps test elrt4):
+;; (#$not (#$not S)) is S, and a rule whose whole condition says that
+;; nothing is so, (#$implies (#$not (#$thereExists ?Y S)) T) or (#$implies
+;; (#$forAll ?Y (#$not S)) T), reads (#$or T (#$thereExists ?Y S)).
+(defun clyc-el-plain-existential-form (sentence)
+  (labels ((plain (s)
+             (cond ((or (atom s) (not (proper-list-p s))) s)
+                   ((and (eq (car s) #$not) (= 2 (length s))
+                         (consp (second s)) (proper-list-p (second s))
+                         (eq (car (second s)) #$not) (= 2 (length (second s))))
+                    (plain (second (second s))))
+                   ((member (car s) (list #$not #$and #$or #$implies))
+                    (cons (car s) (mapcar #'plain (cdr s))))
+                   ((and (member (car s) (list #$thereExists #$forAll)) (= 3 (length s)))
+                    (list (car s) (second s) (plain (third s))))
+                   (t s))))
+    (let ((s (plain sentence)))
+      (if (and (consp s) (proper-list-p s) (eq (car s) #$implies) (= 3 (length s)))
+          (let* ((condition (second s))
+                 (existential
+                   (cond ((and (consp condition) (proper-list-p condition)
+                               (eq (car condition) #$not) (= 2 (length condition))
+                               (consp (second condition)) (proper-list-p (second condition))
+                               (eq (car (second condition)) #$thereExists)
+                               (= 3 (length (second condition))))
+                          (second condition))
+                         ((and (consp condition) (proper-list-p condition)
+                               (eq (car condition) #$forAll) (= 3 (length condition))
+                               (consp (third condition)) (proper-list-p (third condition))
+                               (eq (car (third condition)) #$not) (= 2 (length (third condition))))
+                          (list #$thereExists (second condition) (second (third condition)))))))
+            (if existential
+                (list #$or (third s) existential)
+                s))
+          s))))
+
 (defun clyc-assertion-sentence-before-skolemizing (assertion)
   (when (and (boundp '*skolem-assert-table*)
              (hash-table-p (symbol-value '*skolem-assert-table*))
@@ -258,6 +295,7 @@ and permission notice:
                                       (null (cddr original))
                                       (consp (second original)))
                            do (setf original (second original)))
+                     (setf original (clyc-el-plain-existential-form original))
                      (if (gaf-assertion? assertion)
                          (clyc-default-existential-names original)
                          (clyc-reverse-existential-rows original))))))
@@ -344,6 +382,86 @@ and permission notice:
       (second sentence)
       (list #$not sentence)))
 
+;; [Clyc] NEW 2026-12-27. The negation of the sentence inside a
+;; (#$trueSentence (#$forAll ?Y S)) condition, as the server writes it when a
+;; rule is read back (24 rules asked, scratch probes p30 and p31): an #$and
+;; becomes the #$or of the negations, written as an #$implies when some are
+;; positive; an #$or becomes the #$and of the negations; a quantifier becomes
+;; the other one; and an #$implies is taken clause by clause, a clause with
+;; both kinds of literal as (#$not (#$implies ...)), so that (#$implies (#$or
+;; U S) P) gives (#$or (#$not (#$implies S P)) (#$not (#$implies U P))) and
+;; (#$implies U (#$not P)) gives (#$and U P).
+(defun clyc-el-several (operator sentences)
+  (if (rest sentences) (cons operator sentences) (first sentences)))
+
+(defun clyc-el-propositional-clauses (sentence positive?)
+  "The clauses of SENTENCE (of its negation when POSITIVE? is NIL), each a
+list of (SIGN . ATOM), #$and, #$or, #$not and #$implies being taken apart."
+  (flet ((cross (clause-lists)
+           (let ((result (list nil)))
+             (dolist (clauses clause-lists result)
+               (setf result (loop for left in result
+                                  append (loop for right in clauses
+                                               collect (append left right))))))))
+    (let ((op (and (consp sentence) (proper-list-p sentence) (car sentence))))
+      (cond ((and (eq op #$not) (= 2 (length sentence)))
+             (clyc-el-propositional-clauses (second sentence) (not positive?)))
+            ((and (member op (list #$and #$or)) (cdr sentence))
+             (let ((parts (mapcar (lambda (part) (clyc-el-propositional-clauses part positive?))
+                                  (cdr sentence))))
+               (if (eq (eq op #$and) (and positive? t))
+                   (apply #'append parts)
+                   (cross parts))))
+            ((and (eq op #$implies) (= 3 (length sentence)))
+             (let ((parts (list (clyc-el-propositional-clauses (second sentence) (not positive?))
+                                (clyc-el-propositional-clauses (third sentence) positive?))))
+               (if positive?
+                   (cross parts)
+                   (apply #'append parts))))
+            (t (list (list (cons (and positive? t) sentence))))))))
+
+(defun clyc-el-negation-in (sentence)
+  (let ((op (and (consp sentence) (proper-list-p sentence) (car sentence))))
+    (cond ((null op) (list #$not sentence))
+          ((and (eq op #$not) (= 2 (length sentence)))
+           (second sentence))
+          ((and (eq op #$trueSentence) (= 2 (length sentence)) (consp (second sentence)))
+           (clyc-el-negation-in (second sentence)))
+          ((and (eq op #$and) (cdr sentence))
+           (let* ((parts (mapcar #'clyc-el-negation-in (cdr sentence)))
+                  (negated (remove-if-not (lambda (part)
+                                            (and (consp part) (eq (car part) #$not)
+                                                 (consp (cdr part)) (null (cddr part))))
+                                          parts))
+                  (plain (set-difference parts negated :test #'eq)))
+             (if (and negated plain)
+                 (list #$implies
+                       (clyc-el-several #$and (mapcar #'second negated))
+                       (clyc-el-several #$or (remove-if-not (lambda (part) (member part plain :test #'eq))
+                                                            parts)))
+                 (clyc-el-several #$or parts))))
+          ((and (eq op #$or) (cdr sentence))
+           (clyc-el-several #$and (mapcar #'clyc-el-negation-in (cdr sentence))))
+          ((and (eq op #$implies) (= 3 (length sentence)))
+           (clyc-el-several
+            #$or
+            (mapcar (lambda (clause)
+                      (let ((negative (mapcar #'cdr (remove-if #'car clause)))
+                            (positive (mapcar #'cdr (remove-if-not #'car clause))))
+                        (cond ((and negative positive)
+                               (list #$not (list #$implies
+                                                 (clyc-el-several #$and negative)
+                                                 (clyc-el-several #$or positive))))
+                              (negative (clyc-el-several #$and negative))
+                              (t (clyc-el-several
+                                  #$and (mapcar (lambda (atom) (list #$not atom)) positive))))))
+                    (clyc-el-propositional-clauses sentence t))))
+          ((and (eq op #$thereExists) (= 3 (length sentence)))
+           (list #$forAll (second sentence) (clyc-el-negation-in (third sentence))))
+          ((and (eq op #$forAll) (= 3 (length sentence)))
+           (list #$thereExists (second sentence) (clyc-el-negation-in (third sentence))))
+          (t (list #$not sentence)))))
+
 (defvar *clyc-el-formula-keeps-true-sentence?* nil
   "Bound to T where a rule is looked up by its formula: a sentence without
 the #$trueSentence does not find the rule that has it (the server; steps test
@@ -399,12 +517,12 @@ the #$trueSentence; NIL for any other assertion."
                          ((and (eq (car inner) #$not) (consp (cdr inner)) (null (cddr inner)))
                           (push (second inner) conclusions))
                          ((eq (car inner) #$or)
-                          (push (cons #$and (mapcar #'clyc-el-negation (cdr inner))) conclusions))
+                          (push (cons #$and (mapcar #'clyc-el-negation-in (cdr inner))) conclusions))
                          ((and (eq (car inner) #$thereExists) (proper-list-p inner) (= (length inner) 3))
-                          (push (list #$forAll (second inner) (clyc-el-negation (third inner)))
+                          (push (list #$forAll (second inner) (clyc-el-negation-in (third inner)))
                                 conclusions))
                          ((and (eq (car inner) #$forAll) (proper-list-p inner) (= (length inner) 3))
-                          (push (list #$thereExists (second inner) (clyc-el-negation (third inner)))
+                          (push (list #$thereExists (second inner) (clyc-el-negation-in (third inner)))
                                 conclusions))
                          ((and (eq (car inner) #$thereExistAtMost) (proper-list-p inner)
                                (= (length inner) 4) (integerp (second inner)))
