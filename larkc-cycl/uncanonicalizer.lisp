@@ -250,9 +250,17 @@ and permission notice:
                (when (and (member assertion (third entry) :test #'eq)
                           (eq (first key) (assertion-mt assertion)))
                  (return-from clyc-assertion-sentence-before-skolemizing
-                   (if (gaf-assertion? assertion)
-                       (clyc-default-existential-names (copy-tree (second key)))
-                       (clyc-reverse-existential-rows (copy-tree (second key)))))))
+                   (let ((original (copy-tree (second key))))
+                     ;; a #$trueSentence around the whole is not read back
+                     (loop while (and (consp original)
+                                      (eq (car original) #$trueSentence)
+                                      (consp (cdr original))
+                                      (null (cddr original))
+                                      (consp (second original)))
+                           do (setf original (second original)))
+                     (if (gaf-assertion? assertion)
+                         (clyc-default-existential-names original)
+                         (clyc-reverse-existential-rows original))))))
              (symbol-value '*skolem-assert-table*))
     nil))
 

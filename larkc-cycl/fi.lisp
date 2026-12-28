@@ -607,6 +607,11 @@ commutative binary predicate; else NIL."
       (setf el-sentence new-el-sentence)
       (setf mt new-mt))
     (setf mt (canonicalize-unassert-hlmt mt))
+    ;; [Clyc] 2026-12-27: taking a sentence away makes no function term. An
+    ;; unassert of a sentence that was never stored, with a term such as
+    ;; (#$CollectionUnionFn C) in it, reified the term and left it and its
+    ;; three facts in the KB (steps test rkqf2).
+    (progv '(*clyc-czer-create-narts?*) '(nil)
     (let ((canon-versions nil)
           (deduced-argument? nil)
           (assertions (if (hlmt-p mt)
@@ -653,7 +658,7 @@ commutative binary predicate; else NIL."
                           (values nil mt))))
               (setf canon-versions new-canon-versions)
               (setf mt new-mt))))
-      (values canon-versions mt deduced-argument?))))
+      (values canon-versions mt deduced-argument?)))))
 
 (defun canonicalize-unassert-hlmt (mt)
   (setf mt (tlmt-to-hlmt mt))

@@ -1021,19 +1021,31 @@ its assertions are still in the KB."
           (let* ((constant (cyc-create-new-ephemeral (new-skolem-function-name)))
                  (placeholder (cons marker (append arg-variables (when numbered? (list number-term))))))
             (push constant constants)
-            (cyc-assert (list #$isa constant #$FixedAritySkolemFunction)
-                        #$UniversalVocabularyMt '(:strength :monotonic))
             ;; a bounded existential: the function takes the number as
-            ;; one more argument and is a #$FixedAritySkolemFuncN
-            (when numbered?
-              (cyc-assert (list #$isa constant #$FixedAritySkolemFuncN)
-                          #$UniversalVocabularyMt '(:strength :monotonic)))
+            ;; one more argument and is a #$FixedAritySkolemFuncN.
+            ;; 2026-12-27: that and not a #$FixedAritySkolemFunction as
+            ;; well, and its last argument is typed, as the server has it
+            ;; (asked: #$isa, #$resultQuotedIsa, #$arity, the argument type
+            ;; and #$skolem are all it holds for such a function).
+            (cyc-assert (list #$isa constant (if numbered?
+                                                 #$FixedAritySkolemFuncN
+                                                 #$FixedAritySkolemFunction))
+                        #$UniversalVocabularyMt '(:strength :monotonic))
             (cyc-assert (list #$arity constant (+ (length arg-variables) (if numbered? 1 0)))
                         #$UniversalVocabularyMt '(:strength :monotonic))
+            (when numbered?
+              (let ((argnum (1+ (length arg-variables))))
+                (ignore-errors
+                 (cyc-assert (if (<= argnum 6)
+                                 (list (arg-isa-pred-int argnum) constant #$NonNegativeScalarInterval)
+                                 (list #$argIsa constant argnum #$NonNegativeScalarInterval))
+                             #$UniversalVocabularyMt '(:strength :monotonic)))))
             ;; the server also holds (#$skolem SKF) in #$BaseKB, not as an
             ;; asserted fact; here it is deduced from the #$isa
             (let ((isa-assertion (ignore-errors
-                                  (find-gaf (list #$isa constant #$FixedAritySkolemFunction)
+                                  (find-gaf (list #$isa constant (if numbered?
+                                                                     #$FixedAritySkolemFuncN
+                                                                     #$FixedAritySkolemFunction))
                                                   #$UniversalVocabularyMt))))
               (when (assertion-p isa-assertion)
                 (ignore-errors

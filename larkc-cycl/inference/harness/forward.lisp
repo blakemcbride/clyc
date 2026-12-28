@@ -553,6 +553,29 @@ and a rule-assertion? as its arg2 (the forward rule being used).")
                                         (pred-values-in-relevant-mts arg #$isa nil 1 2))))))))))
 
 (defun handle-forward-deduction-in-mt-as-assertible (asent truth mt supports)
+  ;; [Clyc] 2026-12-27: a conclusion (#$trueSentence S) is the conclusion S.
+  ;; The server, with the forward rule (#$implies (S ?X) (#$trueSentence
+  ;; (U ?X))), stores (U A); with (#$trueSentence (#$implies (U ?X) (V ?X)))
+  ;; as the conclusion it stores the implication for each ?X and goes on from
+  ;; it (steps test rkqf2). Here the literal was dropped below, #$trueSentence
+  ;; being #$notAssertible.
+  (loop while (and (consp asent)
+                   (eq (first asent) #$trueSentence)
+                   (consp (cdr asent))
+                   (null (cddr asent))
+                   (consp (second asent))
+                   ;; not a quantified sentence: the server stores one
+                   ;; assertion for (#$trueSentence (#$thereExistAtMost 3 ?K
+                   ;; (P A ?K))) and makes no skolem function (below)
+                   (not (member (first (second asent))
+                                (list #$thereExists #$thereExistAtMost #$thereExistAtLeast
+                                      #$thereExistExactly #$forAll))))
+        do (setf asent (second asent)))
+  (when (and (eq truth :true)
+             (consp asent)
+             (eq (first asent) #$trueSentence))
+    (handle-forward-deduction-in-mt-as-assertible-int (make-gaf-cnf asent) mt supports)
+    (return-from handle-forward-deduction-in-mt-as-assertible nil))
   (let* ((gaf-formula (possibly-negate asent truth))
          (canon-cnfs nil)
          (clyc-strict-ok? nil))
