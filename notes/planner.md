@@ -179,3 +179,5 @@ Group run of 476 (02:35): `tma7` 16 of 28 (14), `tmk1` 28 of 28 (27), `tmr` 6 of
 
 Checked on the way: the rule statistics agree. `(transformation-rule-success-count RULE)` is defined on the server and gave the same six counts as Clyc after the same questions (6 2 4 2 2 0). The considered counts cannot be read there. The server has no `clear-all-transformation-rule-statistics` at the console (only the browser handlers `cb-clear-all-transformation-rule-statistics` and `cb-disable-strategic-heuristic-rule-historical-utility`, not tried).
 
+Trial, not kept: with `*strategic-heuristic-rule-historical-utility-enabled?*` NIL the group run of 476 lost 36 lines and gained 10 (`tmh5` 17 of 28 from 27, `tma7` 9 from 16, `tmi6` 13 from 19, `tmq4` 23 from 28, `tmv7` 23 from 28; `tmb1` 34 of 34 from 31, `prunescen` 27 from 25, `tmr` 7 of 7). So the server does order its rules by their history, as Clyc does, and the lines that still differ in `tma7`, `tmi6`, `tmb1` and `tmr` (each the same as the server when asked alone with the statistics cleared) come from a finer point of that order, not from the heuristic being on.
+
