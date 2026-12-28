@@ -3,14 +3,14 @@
 # query sentences in NAME-queries.txt (asked in #$EverythingPSC at depth 0,
 # stopped after STEPS steps, default 1): for every problem of the store each
 # tactic with its module, status, productivity and preference level or
-# completeness. The server's are kept in NAME-tacs-server.txt (--server asks
+# completeness (TACS_DEPTH=1 in the environment asks at rule depth 1).
 # it again). Prints the queries where a problem both systems have has
 # different tactics, and a count. See notes/planner.md, "The server's
 # tactics can be read".
 C=/home/blake/Backup/Cyc; T=$C/clyc/tools/tests; n=$1; steps=1
 srv=; for a in "${@:2}"; do if [ "$a" = --server ]; then srv=y; else steps=$a; fi; done
 W=$(mktemp -d /tmp/clyc-tacs.XXXXXX)
-props="(quote (:max-transformation-depth 0 :browsable? t :max-step $steps))"
+props="(quote (:max-transformation-depth ${TACS_DEPTH:-0} :browsable? t :max-step $steps))"
 if [ -n "$srv" ]; then
   $T/check-names.sh $T/$n-queries.txt || exit 1
   { i=0; while IFS= read -r q; do i=$((i+1)); printf '(clet ((*print-length* nil) (*print-level* nil) (inf (third (multiple-value-list (new-cyc-query (quote %s) #$EverythingPSC %s))))) (pwhen inf (cdotimes (j 40) (clet ((p (find-problem-by-id (inference-problem-store inf) j))) (pwhen p (print (list :P %d p)) (cdolist (st (quote (:possible :executed :discarded))) (do-problem-tactics (tac p :status st) (print (list :T %d p st tac)))))))) nil)\n' "$q" "$props" $i $i; done < $T/$n-queries.txt; echo '(halt-cyc-image)'; } > $W/ask.subl

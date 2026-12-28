@@ -1327,10 +1327,38 @@ stated of every instance of a collection the term belongs to"
                       #$temporallyCoterminal #$temporallyDisjoint #$temporallyIntersects))
     (inference-preference-module
      (intern (format nil "~a-BOTH-OPEN-DISALLOWED" (string-upcase (constant-name pred))) :keyword)
-     (list :sense :pos
-           :predicate pred
-           :required-pattern (list pred :not-fully-bound :not-fully-bound)
-           :preference-level :disallowed))))
+     (append (list :sense :pos
+                   :predicate pred
+                   :required-pattern (list pred :not-fully-bound :not-fully-bound))
+             ;; only #$genlInverse was seen GROSSLY-DISPREFERRED at rule depth
+             ;; 1; #$negationPreds, #$negationInverse and #$conceptuallyRelated
+             ;; are DISALLOWED there too
+             (if (eq pred #$genlInverse)
+                 (list :preference 'clyc-both-open-preference)
+                 (list :preference-level :disallowed)))))
+  ;; #$genlPreds is DISALLOWED there with both arguments open at rule depth 1
+  ;; as well (tacs-sweep.sh tqr); here it was preferred, having no module to
+  ;; say otherwise.
+  (inference-preference-module :genlpreds-both-open-disallowed
+    (list :sense :pos
+          :predicate #$genlPreds
+          :required-pattern (list #$genlPreds :not-fully-bound :not-fully-bound)
+          :preference-level :disallowed)))
+
+;; [Clyc] 2026-12-28: where rules may be used the server has the literal
+;; GROSSLY-DISPREFERRED, not DISALLOWED ((#$genlInverse ?W ?X) beside another
+;; literal at depth 1, tacs-sweep.sh tqr): it then has a tactic, the one that
+;; looks for rules.
+(defun clyc-both-open-preference (asent bindable-vars strategic-context)
+  (declare (ignore asent bindable-vars))
+  (let ((store (or (ignore-errors (currently-active-problem-store))
+                   (and (strategy-p strategic-context)
+                        (ignore-errors (strategy-problem-store strategic-context)))
+                   (let ((inference (ignore-errors (current-controlling-inference))))
+                     (and inference (ignore-errors (inference-problem-store inference)))))))
+    (if (and store (ignore-errors (problem-store-transformation-allowed? store)))
+        :grossly-dispreferred
+        :disallowed)))
 
 ;;; (#$negationInverse P ?X), either way round: as for #$negationPreds, what is
 ;;; asserted for P or a more general predicate, and the negation predicates of
