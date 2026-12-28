@@ -29,7 +29,10 @@ cols=['c0','c1','c2'] if X else []
 MTS=os.environ.get('TMS_MTS')=='y'   # three mts in a chain (mb sees ma sees m); each fact and rule in one of them, every question in each
 mts=['m','ma','mb'] if MTS else ['m']
 def mt_of(s): return '*%s*'%mts[sum(map(ord,s))%len(mts)]
-terms=[(x,tag+x.upper()) for x in mts]+[('t',tag+'T')]+[(x,tag+x.upper()) for x in inds]+[(p,tag[0].lower()+tag[1:]+p.upper()) for p in un+bi]+[(c,tag+c.upper()) for c in cols]
+EX=os.environ.get('TMS_EX')=='y'   # rules with #$exceptWhen and #$exceptFor
+FN=os.environ.get('TMS_FN') in ('y','c')   # a reifiable unary function f: facts about (f a), rules with (f ?X) in the antecedent; with c and b or xb in the conclusion too (slow: both systems take the 20 seconds on many questions)
+FNC=os.environ.get('TMS_FN')=='c'
+terms=[(x,tag+x.upper()) for x in mts]+[('t',tag+'T')]+([('f',tag+'FFn')] if FN else [])+[(x,tag+x.upper()) for x in inds]+[(p,tag[0].lower()+tag[1:]+p.upper()) for p in un+bi]+[(c,tag+c.upper()) for c in cols]
 def E(s):
     out=s
     import re
@@ -56,10 +59,23 @@ def AF(s):
 def U(s): return C('cyc-unassert',E(s),mt_of(s))
 setup=[A('(#$isa %s #$Microtheory)'%x,UV) for x in mts]+[A('(#$genlMt m #$BaseKB)',UV)]+([A('(#$genlMt ma m)',UV),A('(#$genlMt mb ma)',UV)] if MTS else [])+[A('(#$isa t #$Collection)',UV)]
 setup+=[A('(#$isa %s #$UnaryPredicate)'%p,UV) for p in un]+[A('(#$isa %s #$BinaryPredicate)'%p,UV) for p in bi]
+if FN: setup+=[A('(#$isa f #$UnaryFunction)',UV),A('(#$isa f #$ReifiableFunction)',UV),A('(#$arg1Isa f #$Thing)',UV),A('(#$resultIsa f t)',UV)]
 setup+=[A('(#$isa %s t)'%x,UV) for x in inds]+[A('(#$isa %s #$Collection)'%c,UV) for c in cols]
 step('setup',*setup)
 def rule():
     p=lambda: R.choice(un); r=lambda: R.choice(bi)
+    if EX and R.random()<0.4:
+        k=R.randrange(3)
+        if k==0: return '(#$exceptWhen (%s ?X) (#$implies (%s ?X) (%s ?X)))'%(p(),p(),p())
+        if k==1: return '(#$exceptFor %s (#$implies (%s ?X) (%s ?X)))'%(R.choice(inds),p(),p())
+        return '(#$exceptWhen (%s ?X ?Y) (#$implies (#$and (%s ?X) (%s ?X ?Y)) (%s ?Y)))'%(r(),p(),r(),p())
+    if FN and R.random()<0.4:
+        k=R.randrange(5 if (B and FNC) else 3)
+        if k==0: return '(#$implies (%s (f ?X)) (%s ?X))'%(p(),p())
+        if k==1: return '(#$implies (#$and (%s ?X) (%s ?X (f ?X))) (%s ?X))'%(p(),r(),p())
+        if k==2: return '(#$implies (%s ?X (f ?Y)) (%s ?Y ?X))'%(r(),r())
+        if k==3: return '(#$implies (%s ?X) (%s (f ?X)))'%(p(),p())
+        return '(#$implies (%s ?X ?Y) (%s ?X (f ?Y)))'%(r(),r())
     if Y and R.random()<0.5:
         # TMS_SHAPES=y: harder shapes for backward rules
         k=R.randrange(6)
@@ -110,8 +126,9 @@ def fact():
         if k<0.15: return '(#$isa %s %s)'%(R.choice(inds),R.choice(cols))
         if k<0.27: return R.choice(['(#$genls c1 c0)','(#$genls c2 c1)','(#$genls c2 c0)'])
         if k<0.40: return '(#$not (%s %s))'%(R.choice(un),R.choice(inds))
-    if R.random()<0.7: return '(%s %s)'%(R.choice(un),R.choice(inds))
-    return '(%s %s %s)'%(R.choice(bi),R.choice(inds),R.choice(inds))
+    ind=(lambda: ('(f %s)'%R.choice(inds) if R.random()<0.3 else R.choice(inds))) if FN else (lambda: R.choice(inds))
+    if R.random()<0.7: return '(%s %s)'%(R.choice(un),ind())
+    return '(%s %s %s)'%(R.choice(bi),ind(),ind())
 def N1(q,d,mt): return "(clet ((r (callf (quote new-cyc-query) (list %s *%s* (quote (:max-transformation-depth %d :max-time 20)))))) (fif (listp r) (length r) r))"%(E(q),mt,d)
 def N(q,d=0): return ' '.join(N1(q,d,mt) for mt in mts)
 QC=os.environ.get('TMS_Q')=='y'   # with b or xb: twelve compound questions, drawn once, in place of the single literals
