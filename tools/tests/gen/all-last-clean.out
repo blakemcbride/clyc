@@ -65,7 +65,7 @@ sampnegnat SAME 804 of 806
 sampr      SAME 3386 of 3386
 sampand    SAME 621 of 628
 sampand2   SAME 537 of 548
-sampandn   SAME 931 of 951
+sampandn   SAME 935 of 951
 sampandn2  SAME 945 of 951
 sampmtb    SAME 1008 of 1015
 sampmtc    SAME 1008 of 1015
@@ -131,7 +131,7 @@ supd1      SAME 9 of 10
 andsup     SAME 72 of 79
 negsup     SAME 80 of 80
 andnsup    SAME 77 of 79
-and2sup    SAME 62 of 69
+and2sup    SAME 63 of 69
 askczer    SAME 396 of 398
 assert     SAME 21 of 21
 nart       SAME 10 of 10
@@ -202,7 +202,7 @@ calscen    SAME 11 of 11
 viewscen   SAME 13 of 13
 partscen   SAME 10 of 10
 accscen    SAME 11 of 11
-zooscen    SAME 11 of 11
+zooscen    SAME 10 of 11
 fwdscen    SAME 11 of 11
 tripscen   SAME 8 of 10
 crsscen    SAME 10 of 10
@@ -458,7 +458,7 @@ tna1       SAME 44 of 44
 tna2       SAME 44 of 44
 tna3       SAME 9 of 34
 tna4       SAME 34 of 34
-tna5       SAME 26 of 34
+tna5       SAME 33 of 34
 tna6       SAME 33 of 34
 tna7       SAME 33 of 34
 tna8       SAME 44 of 44
@@ -474,7 +474,7 @@ rwscen     SAME 4 of 14
 tnc1       SAME 44 of 44
 tnc2       SAME 33 of 34
 tnc3       SAME 33 of 34
-tnc4       SAME 27 of 34
+tnc4       SAME 20 of 34
 tnc5       SAME 44 of 44
 tnc6       SAME 34 of 34
 tnc7       SAME 34 of 34
@@ -484,12 +484,12 @@ admneg     SAME 8 of 8
 sefnat     SAME 7 of 7
 refltype   SAME 9 of 9
 sampedit   SAME 169 of 169
-sampedit2  SAME 163 of 164
+sampedit2  SAME 164 of 164
 sampassert SAME 157 of 159
 sampassert2 SAME 157 of 159
 sampassert3 SAME 158 of 159
 sampcount  SAME 162 of 164
-sampcount2 SAME 161 of 164
+sampcount2 SAME 162 of 164
 sampcount3 SAME 164 of 164
 sampcount4 SAME 163 of 164
 sampcount5 SAME 163 of 164
@@ -595,6 +595,6 @@ JOURNAL replayed 340 failed 0
 JOURNAL replayed constants 188199 narts 48239 assertions 1890130 new 208
 JOURNAL only-in-first 0 only-in-replay 0
 ;;; world started: 188,172 constants, 48,238 NARTs, 1,890,025 assertions
-;;; journal /tmp/clyc-journal.Wpl2wV/j.lisp: 170 changes applied
+;;; journal /tmp/clyc-journal.tvn6xH/j.lisp: 170 changes applied
 JOURNAL from-world constants 188199 narts 48239 assertions 1890130 new 208
 JOURNAL world: only-in-first 0 only-from-world 0
