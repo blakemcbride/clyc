@@ -314,3 +314,16 @@ they arrived as one list of arguments and not as one argument that is a list."
     (setf items (first items)))
   (loop for (item . rest) on items
         never (member item rest :test #'equal)))
+
+;; [Clyc] NEW 2026-12-29. One of the three #$evaluationDefn functions the KB
+;; names for #$conceptTaggingIrrelevantTerm; LarKC has none of them. From the
+;; server's answers for 30 terms of every kind (answers test ctagfam): true
+;; of a term made with #$InstanceNamedFn or #$InstanceNamedFn-Ternary, false
+;; of everything else, so that an assert of
+;; (#$conceptTaggingIrrelevantTerm #$Dog) is refused as an evaluatable
+;; sentence that is false (assertcount-test.sh asrtsweep3, evalasrt).
+(defun concept-tagging-irrelevant-term? (term)
+  (let ((formula (if (nart-p term) (nart-hl-formula term) term)))
+    (and (consp formula)
+         (member (car formula) (list #$InstanceNamedFn #$InstanceNamedFn-Ternary))
+         t)))
