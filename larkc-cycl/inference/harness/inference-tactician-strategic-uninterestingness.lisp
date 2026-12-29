@@ -363,9 +363,11 @@ and permission notice:
       (when (not allow-hl-predicate-transformation?)
         (when (problem-uses-hl-predicate? problem)
           ;; Likely checks collection-backchain-encouraged-problem? -- evidence: error msg says "collectionBackchainEncouraged does not apply"
-          ;; [Clyc] stripped (35468): an exception for problems whose collection
-          ;; encourages backchaining. RECONSTRUCTED as never applying.
-          (when (not nil)
+          ;; [Clyc] was stripped (35468): the exception for a problem whose
+          ;; collection encourages backchaining. RECONSTRUCTED 2026-12-29 from
+          ;; the server's answers (steps test isabc), see
+          ;; COLLECTION-BACKCHAIN-ENCOURAGED-PROBLEM? below.
+          (when (not (collection-backchain-encouraged-problem? problem))
             (if justify?
                 (return-from inference-chooses-to-throw-away-all-transformations-on-problem-int
                   "problem uses an HL predicate, HL and unbound predicate transformation are forbidden, and #$collectionBackchainEncouraged does not apply")
@@ -378,7 +380,30 @@ and permission notice:
               (return-from inference-chooses-to-throw-away-all-transformations-on-problem-int t)))))
     nil))
 
-;; (defun collection-backchain-encouraged-problem? (problem) ...) -- active declareFunction, no body
+;; [Clyc] RECONSTRUCTED 2026-12-29 (was declared with no body). On the server
+;; a rule is used for (#$isa X COL) at an ordinary transformation depth when
+;; COL has #$collectionBackchainEncouraged, #$collectionIsaBackchainEncouraged,
+;; #$collectionBackchainRequired or #$collectionIsaBackchainRequired, and for
+;; (#$genls X COL) with the #$genls forms of the four; a genl of such a
+;; collection is not helped by it.
+(defun collection-backchain-encouraged-problem? (problem)
+  (when (single-literal-problem-p problem)
+    (let* ((asent (single-literal-problem-atomic-sentence problem))
+           (predicate (atomic-sentence-predicate asent))
+           (collection (and (member predicate (list #$isa #$genls))
+                            (atomic-sentence-arg2 asent))))
+      (when (fort-p collection)
+        (let ((mt (backchain-control-mt (single-literal-problem-mt problem))))
+          (flet ((marked? (marker)
+                   (ignore-errors (some-pred-value-in-relevant-mts collection marker mt))))
+            (and (or (marked? #$collectionBackchainEncouraged)
+                     (marked? #$collectionBackchainRequired)
+                     (if (eq predicate #$isa)
+                         (or (marked? #$collectionIsaBackchainEncouraged)
+                             (marked? #$collectionIsaBackchainRequired))
+                         (or (marked? #$collectionGenlsBackchainEncouraged)
+                             (marked? #$collectionGenlsBackchainRequired))))
+                 t)))))))
 
 (defun problem-uses-hl-predicate? (problem)
   (when (single-literal-problem-p problem)
@@ -529,8 +554,11 @@ the problem store topology indicates that such a rewrite has already been done."
   (when (transformation-module-p hl-module)
     (cond ((hl-module-only-applies-to-hl-predicates? hl-module)
            (and (not (and (single-literal-problem-p problem)
-                          ;; Likely checks whether the problem's predicate is the same as the module's predicate -- evidence: similar pattern checking predicate match
-                          (missing-larkc 35469)))
+                          ;; [Clyc] was (missing-larkc 35469); by the names declared
+                          ;; below (COLLECTION-BACKCHAIN-ENCOURAGED-TACTIC?) and the
+                          ;; server's answers (isabc) the test that the collection of
+                          ;; the literal is marked for backchaining
+                          (collection-backchain-encouraged-problem? problem)))
                 t))
           ((problem-uses-hl-predicate? problem)
            (and (not (meta-transformation-module-p hl-module))

@@ -700,30 +700,130 @@ microtheories. The index is walked directly: sense, microtheory, direction.
   "[Cyc] Transformation modules which require :allow-hl-predicate-transformation? to be t to be used. Exception is trans-isa-pos - which can be used when #$collectionBackchainEncouraged.")
 
 ;; (defun module-requires-hl-predicate-transformation? (hl-module) ...) -- active declareFunction, no body
-;; (defun trans-isa-pos-required (asent) ...) -- active declareFunction, no body
+
+;;; [Clyc] RECONSTRUCTED 2026-12-29 (steps test isabc). The functions of
+;;; :TRANS-ISA-POS and :TRANS-GENLS-POS had no bodies, so a backward rule
+;;; that concludes (#$isa ?X COL) or (#$genls ?C COL) was never used: such a
+;;; rule is filed under COL in the isa (genls) rule index, not under the
+;;; predicate. From the modules' documentation and the server's answers: the
+;;; literal (#$isa T COL) is proved from a rule that concludes #$isa of COL
+;;; or of a spec of COL, and the #$genls link goes in as a further support.
+;;; The planner uses these tactics only when the query allows it
+;;; (:allow-hl-predicate-transformation?) or the collection is marked for
+;;; backchaining (INFERENCE-CHOOSES-TO-THROW-AWAY-ALL-TRANSFORMATIONS-ON-
+;;; PROBLEM-INT). The negative modules and the #$genlMt ones are not written.
+(defvar *clyc-hl-rule-collections-cache* nil
+  "[Clyc] (STAMP ISA-COLLECTIONS GENLS-COLLECTIONS): the collections that some
+rule concludes #$isa (#$genls) of, for the state of the KB named by STAMP.")
+
+(defun clyc-hl-rule-collections (predicate)
+  "[Clyc] The collections C such that some rule has the positive literal
+(PREDICATE <whatever> C), PREDICATE being #$isa or #$genls."
+  (let ((stamp (list (assertion-count) (and *rule-set* (set-size *rule-set*)))))
+    (unless (equal stamp (first *clyc-hl-rule-collections-cache*))
+      (let ((isa-cols nil) (genls-cols nil))
+        (when *rule-set*
+          (do-set (rule *rule-set*)
+            (when (and (assertion-p rule) (valid-assertion? rule))
+              (dolist (asent (ignore-errors (pos-lits (assertion-cnf rule))))
+                (when (and (consp asent) (proper-list-p asent) (= 3 (length asent)) (fort-p (third asent)))
+                  (cond ((eq (first asent) #$isa) (pushnew (third asent) isa-cols))
+                        ((eq (first asent) #$genls) (pushnew (third asent) genls-cols))))))))
+        (setf *clyc-hl-rule-collections-cache* (list stamp isa-cols genls-cols))))
+    (if (eq predicate #$isa)
+        (second *clyc-hl-rule-collections-cache*)
+        (third *clyc-hl-rule-collections-cache*))))
+
+(defun clyc-hl-rule-specs (asent)
+  "[Clyc] The collection of ASENT and its specs that some rule concludes
+ASENT's predicate of."
+  (let ((collection (atomic-sentence-arg2 asent)))
+    (when (fort-p collection)
+      (remove-if-not (lambda (spec)
+                       (or (eq spec collection)
+                           (ignore-errors (genl? spec collection))))
+                     (clyc-hl-rule-collections (atomic-sentence-predicate asent))))))
+
+(defmacro clyc-do-hl-rule-index ((rule-var predicate collection direction) &body body)
+  `(if (eq ,predicate #$isa)
+       (do-isa-rule-index (,rule-var ,collection :sense :pos :direction ,direction) ,@body)
+       (do-genls-rule-index (,rule-var ,collection :sense :pos :direction ,direction) ,@body)))
+
+(defun clyc-trans-hl-pos-cost (asent)
+  (let ((predicate (atomic-sentence-predicate asent))
+        (count 0))
+    (dolist (spec (clyc-hl-rule-specs asent))
+      (do-transformation-relevant-directions (direction)
+        (clyc-do-hl-rule-index (rule predicate spec direction)
+          (when rule (incf count)))))
+    count))
+
+(defun clyc-trans-hl-pos-required (asent)
+  (and (fort-p (atomic-sentence-arg2 asent))
+       (trans-predicate-required asent)
+       (clyc-hl-rule-specs asent)
+       t))
+
+(defun clyc-trans-hl-pos-rule-select (asent)
+  (let ((predicate (atomic-sentence-predicate asent))
+        (rules (new-selected-rules)))
+    (dolist (spec (clyc-hl-rule-specs asent))
+      (do-transformation-relevant-directions (direction)
+        (clyc-do-hl-rule-index (rule predicate spec direction)
+          (setf rules (add-selected-rule rule rules)))))
+    (finalize-selected-rules rules)))
+
+(defun clyc-trans-hl-pos-rule-filter (asent rule)
+  (let ((predicate (atomic-sentence-predicate asent)))
+    (dolist (spec (clyc-hl-rule-specs asent))
+      (let ((spec-asent (list predicate (atomic-sentence-arg1 asent) spec)))
+        (do-transformation-rule-literals (examine rule :pos :predicate predicate)
+          (when (and (eq (atomic-sentence-arg2 examine) spec)
+                     (unify-possible spec-asent examine))
+            (return-from clyc-trans-hl-pos-rule-filter t))))))
+  nil)
+
+(defun clyc-trans-hl-pos-expand (asent rule)
+  (let ((predicate (atomic-sentence-predicate asent))
+        (collection (atomic-sentence-arg2 asent)))
+    (dolist (spec (clyc-hl-rule-specs asent))
+      (let ((spec-asent (list predicate (atomic-sentence-arg1 asent) spec)))
+        (do-transformation-rule-literals (examine rule :pos :predicate predicate)
+          (when (eq (atomic-sentence-arg2 examine) spec)
+            (let ((v-bindings (transformation-asent-unify spec-asent examine)))
+              (when v-bindings
+                (if (eq spec collection)
+                    (transformation-add-node rule examine :pos v-bindings)
+                    (transformation-add-node
+                     rule examine :pos v-bindings
+                     (list (make-hl-support :genls (list #$genls spec collection))))))))))))
+  nil)
+
+(defun trans-isa-pos-required (asent) (clyc-trans-hl-pos-required asent))
+(defun trans-isa-pos-cost (asent) (clyc-trans-hl-pos-cost asent))
+(defun trans-isa-pos-rule-select (asent) (clyc-trans-hl-pos-rule-select asent))
+(defun trans-isa-pos-rule-filter (asent rule) (clyc-trans-hl-pos-rule-filter asent rule))
+(defun trans-isa-pos-expand (asent rule) (clyc-trans-hl-pos-expand asent rule))
+(defun trans-genls-pos-required (asent) (clyc-trans-hl-pos-required asent))
+(defun trans-genls-pos-cost (asent) (clyc-trans-hl-pos-cost asent))
+(defun trans-genls-pos-rule-select (asent) (clyc-trans-hl-pos-rule-select asent))
+(defun trans-genls-pos-rule-filter (asent rule) (clyc-trans-hl-pos-rule-filter asent rule))
+(defun trans-genls-pos-expand (asent rule) (clyc-trans-hl-pos-expand asent rule))
+
 ;; (defun trans-isa-neg-required (asent) ...) -- active declareFunction, no body
-;; (defun trans-isa-pos-cost (asent) ...) -- active declareFunction, no body
 ;; (defun trans-isa-neg-cost (asent) ...) -- active declareFunction, no body
 ;; (defun inference-memoized-all-specs-internal (collection &optional mt) ...) -- active declareFunction, no body
 ;; (defun inference-memoized-all-specs (collection &optional mt) ...) -- active declareFunction, no body
 ;; (defun trans-isa-pos-rule-select-count-internal (collection mt) ...) -- active declareFunction, no body
 ;; (defun trans-isa-pos-rule-select-count (collection mt) ...) -- active declareFunction, no body
-;; (defun trans-isa-pos-rule-select (asent) ...) -- active declareFunction, no body
 ;; (defun trans-isa-pos-expand-int (asent rule) ...) -- active declareFunction, no body
-;; (defun trans-isa-pos-rule-filter (asent rule) ...) -- active declareFunction, no body
-;; (defun trans-isa-pos-expand (asent rule) ...) -- active declareFunction, no body
 ;; (defun trans-isa-neg-rule-select (asent) ...) -- active declareFunction, no body
 ;; (defun trans-isa-neg-expand-int (asent rule) ...) -- active declareFunction, no body
 ;; (defun trans-isa-neg-rule-filter (asent rule) ...) -- active declareFunction, no body
 ;; (defun trans-isa-neg-expand (asent rule) ...) -- active declareFunction, no body
-;; (defun trans-genls-pos-required (asent) ...) -- active declareFunction, no body
 ;; (defun trans-genls-neg-required (asent) ...) -- active declareFunction, no body
-;; (defun trans-genls-pos-cost (asent) ...) -- active declareFunction, no body
 ;; (defun trans-genls-neg-cost (asent) ...) -- active declareFunction, no body
-;; (defun trans-genls-pos-rule-select (asent) ...) -- active declareFunction, no body
 ;; (defun trans-genls-pos-expand-int (asent rule) ...) -- active declareFunction, no body
-;; (defun trans-genls-pos-rule-filter (asent rule) ...) -- active declareFunction, no body
-;; (defun trans-genls-pos-expand (asent rule) ...) -- active declareFunction, no body
 ;; (defun trans-genls-neg-rule-select (asent) ...) -- active declareFunction, no body
 ;; (defun trans-genls-neg-expand-int (asent rule) ...) -- active declareFunction, no body
 ;; (defun trans-genls-neg-rule-filter (asent rule) ...) -- active declareFunction, no body

@@ -343,7 +343,14 @@ extent, or for #$isa the collection, is completely known, and the sentence is no
          (or (ignore-errors (backchain-required? predicate nil))
              (and (eq predicate #$isa)
                   (fort-p (atomic-sentence-arg2 asent))
-                  (ignore-errors (collection-isa-backchain-required? (atomic-sentence-arg2 asent)))))
+                  (or (ignore-errors (collection-isa-backchain-required? (atomic-sentence-arg2 asent)))
+                      ;; 2026-12-29 (isabc): #$collectionBackchainRequired
+                      ;; too; a stored (#$isa D C) is not found on the server
+                      (ignore-errors (collection-backchain-required? (atomic-sentence-arg2 asent)))))
+             (and (eq predicate #$genls)
+                  (fort-p (atomic-sentence-arg2 asent))
+                  (or (ignore-errors (collection-genls-backchain-required? (atomic-sentence-arg2 asent)))
+                      (ignore-errors (collection-backchain-required? (atomic-sentence-arg2 asent))))))
          t)))
 
 (defun removal-backchain-required-prune-expand (asent &optional sense)
