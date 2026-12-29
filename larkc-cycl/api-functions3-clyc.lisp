@@ -822,6 +822,28 @@ letter the capital before the small one."
 kept term had the same fact already (the server gives (#$arity B 1) a new
 deduction from B's own (#$isa B #$UnaryPredicate) when A had that fact too).")
 
+;; [Clyc] NEW 2026-12-29: the assertions that mention TERM in a place that
+;; has an index of its own (as predicate, argument, microtheory, in a rule
+;; index and so on), as a table. What is in the "other" index and not here
+;; mentions the term only nested inside a formula argument.
+(defun clyc-assertions-indexed-outside-other (term)
+  (let ((table (make-hash-table :test #'eq)))
+    (labels ((mentions-at-top? (assertion)
+               (let ((mt (assertion-mt assertion)))
+                 (or (equal mt term)
+                     (and (consp mt) (expression-find term mt t))
+                     (if (gaf-assertion? assertion)
+                         (member term (gaf-formula assertion) :test #'equal)
+                         (let ((cnf (assertion-cnf assertion)))
+                           (some (lambda (literal)
+                                   (and (consp literal)
+                                        (member term literal :test #'equal)))
+                                 (append (neg-lits cnf) (pos-lits cnf))))))))) 
+      (dolist (assertion (with-every-mt-relevant (gather-index term t)))
+        (when (mentions-at-top? assertion)
+          (setf (gethash assertion table) t))))
+    table))
+
 ;; [Clyc] 2026-12-26: in a merge the facts about the function terms that
 ;; mention the source are moved too, to the same terms with the target in
 ;; its place (the original has MERGE-DEPENDENT-NARTS, stripped; on the
@@ -829,6 +851,26 @@ deduction from B's own (#$isa B #$UnaryPredicate) when A had that fact too).")
 ;; with B and keeps its facts; steps test sampmerge).
 (defun clyc-rewrite-source-assertions (source-fort)
   (let ((assertions (with-every-mt-relevant (gather-index source-fort t))))
+    ;; [Clyc] 2026-12-29 (countforms-test.sh mergesweep1, merge 12, and a
+    ;; probe on new terms): an assertion that mentions the term only nested
+    ;; inside a formula argument (it is in the term's "other" index and no
+    ;; other) is not moved by the server: (#$expansion R (#$implies ...
+    ;; (P :ARG1 :ARG2))) stays behind when P is merged away and goes with
+    ;; it, and so do the rules that conclude (#$trueSentence
+    ;; (#$thereExistAtLeast ...)) when #$thereExistAtLeast is merged away
+    ;; (Clyc moved them, which made two skolem functions and 47 more
+    ;; assertions). The #$termOfUnit facts are the exception: the function
+    ;; terms that mention the term are made anew.
+    (when *clyc-merging?*
+      (let ((other (ignore-errors (with-every-mt-relevant (gather-other-index source-fort)))))
+        (when other
+          (let ((elsewhere (clyc-assertions-indexed-outside-other source-fort)))
+            (setf assertions
+                  (remove-if (lambda (assertion)
+                               (and (member assertion other)
+                                    (not (term-of-unit-assertion-p assertion))
+                                    (not (gethash assertion elsewhere))))
+                             assertions))))))
     (when *clyc-merging?*
       (let ((seen (list source-fort))
             (frontier (list source-fort)))
