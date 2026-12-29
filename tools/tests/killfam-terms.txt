@@ -1,0 +1,8 @@
+#$TheoryMicrotheory
+#$TransitiveBinaryPredicate
+#$PersonTypeByGeoPoliticalAffiliation
+#$QuaternaryPredicate
+#$UnitOfMeasure
+#$OWLPropertyHasSpecialCaseRangeCollection
+#$QAClarifyingCollectionType
+#$ActorSlot

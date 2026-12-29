@@ -76,6 +76,10 @@ Hook up the indexing for the new deduction."
                (if (enqueueing-kb-hl-supports-for-tms?)
                    (progn
                      (kb-hl-support-content-set-argument content deduction-assertion)
+                     ;; [Clyc] 2026-12-29: the content is paged in from the KB
+                     ;; file; a change that is not marked is lost at the next
+                     ;; page-in, and the freed deduction came back.
+                     (mark-kb-hl-support-content-as-muted (kb-hl-support-id kb-hl-support))
                      (enqueue kb-hl-support *tms-kb-hl-support-queue*))
                    (remove-unjustified-kb-hl-support kb-hl-support))))))))
     (kb-remove-deduction-internal deduction)))

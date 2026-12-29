@@ -1160,7 +1160,7 @@ some 600 collections in turn: 2,450 of 2,450.
 compares what each kill took away: the changes in the numbers of assertions,
 constants, function terms and deductions. `killsweep1` (400 terms drawn at
 random): 400 of 400. `killsweep2` (150 heavily used terms, which take 79,468
-assertions and 2,689 function terms with them): 142 of 150; in the eight the
+assertions and 2,689 function terms with them): 145 of 150; in the five the
 number of deductions removed differs.
 
 **The API set**, `forms-test.sh api`, evaluates the 92 forms in

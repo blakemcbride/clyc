@@ -494,6 +494,7 @@ and permission notice:
         (dependents nil))
     (unindex-kb-hl-support kb-hl-support)
     (kb-hl-support-content-set-argument content nil)
+    (mark-kb-hl-support-content-as-muted id) ; [Clyc] see TMS-REJUSTIFY-KB-HL-SUPPORT
     (do-set (deduction (do-kb-hl-support-dependents-helper kb-hl-support))
       (push deduction dependents))
     (dolist (deduction dependents)
@@ -537,7 +538,13 @@ and permission notice:
                         justification))
             (let ((deduction (create-deduction-for-hl-support
                               hl-support (canonicalize-supports justification t))))
-              (kb-hl-support-content-set-argument content deduction))
+              (kb-hl-support-content-set-argument content deduction)
+              ;; [Clyc] 2026-12-29 (killcount-test.sh killfam): the content
+              ;; is paged in from the KB file, and a change that is not
+              ;; marked is lost at the next page-in. Killing
+              ;; #$TransitiveBinaryPredicate left 1,400 stored #$genls
+              ;; supports with the freed deduction they had in the file.
+              (mark-kb-hl-support-content-as-muted (kb-hl-support-id kb-hl-support)))
             (remove-unjustified-kb-hl-support kb-hl-support)))))
   nil)
 
