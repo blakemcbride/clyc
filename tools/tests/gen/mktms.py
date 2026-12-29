@@ -46,6 +46,7 @@ CM=os.environ.get('TMS_CM')=='y'   # with x or xb: what the conjunction modules 
 FU=os.environ.get('TMS_FU')=='y'   # functional predicates: r0 strictly functional in argument 2 (#$strictlyFunctionalInArgs), r1 functional in argument 1 (#$functionalInArgs, which the simplification module does not take); rules and questions with two literals of one of them (the simplification module), second values for a functional argument among the facts
 ST=os.environ.get('TMS_ST')=='y'   # strings as second arguments ("red", "Red", "blue", "red "): rules with a string in the condition and in the conclusion, a join on a string variable, #$different and #$equals with a string; (r0 ?X "red") asked too
 STR=['"red"','"Red"','"blue"','"redx"']
+SN=os.environ.get('TMS_SN')=='y'   # sentence predicates negated, nested and over compound sentences in rule antecedents
 QN=os.environ.get('TMS_QN')=='y'   # quantifiers in rules: counted existentials, an existential over a conjunction, a universal, a negated existential in the antecedent (after a literal that binds the variable, and alone), and a conclusion that says something exists
 ME=os.environ.get('TMS_ME')=='y'   # sentence predicates in rule antecedents: #$unknownSentence, #$knownSentence, #$assertedSentence, #$trueSentence, #$ist, #$elementOf with #$TheSet
 FN=os.environ.get('TMS_FN') in ('y','c')   # a reifiable unary function f: facts about (f a), rules with (f ?X) in the antecedent; with c and b or xb in the conclusion too (slow: both systems take the 20 seconds on many questions)
@@ -169,6 +170,16 @@ def rule():
         if k==4: return '(#$implies (#$and (r0 ?X ?S) (r0 ?Y ?S)) (r1 ?X ?Y))'
         if k==5: return '(#$implies (#$and (%s ?X ?S) (#$equals ?S %s)) (%s ?X))'%(r(),R.choice(STR),p())
         return '(#$implies (#$and (%s ?X) (r0 ?X ?S)) (r1 ?X ?S))'%p()
+    if SN and R.random()<0.5:
+        k=R.randrange(8)
+        if k==0: return '(#$implies (#$and (%s ?X) (#$not (#$knownSentence (%s ?X)))) (%s ?X))'%(p(),p(),p())
+        if k==1: return '(#$implies (#$and (%s ?X) (#$knownSentence (#$not (%s ?X)))) (%s ?X))'%(p(),p(),p())
+        if k==2: return '(#$implies (#$and (%s ?X) (#$unknownSentence (#$knownSentence (%s ?X)))) (%s ?X))'%(p(),p(),p())
+        if k==3: return '(#$implies (#$and (%s ?X) (#$knownSentence (#$thereExists ?Y (%s ?X ?Y)))) (%s ?X))'%(p(),r(),p())
+        if k==4: return '(#$implies (#$and (%s ?X) (#$unknownSentence (#$and (%s ?X) (%s ?X)))) (%s ?X))'%(p(),p(),p(),p())
+        if k==5: return '(#$implies (#$and (%s ?X) (#$knownSentence (#$or (%s ?X) (%s ?X)))) (%s ?X))'%(p(),p(),p(),p())
+        if k==6: return '(#$implies (#$and (%s ?X ?Y) (#$not (#$trueSentence (%s ?Y)))) (%s ?X))'%(r(),p(),p())
+        return '(#$implies (#$and (%s ?X) (#$unknownSentence (#$not (%s ?X)))) (%s ?X))'%(p(),p(),p())
     if QN and R.random()<0.5:
         k=R.randrange(8)
         if k==0: return '(#$implies (#$and (%s ?X) (#$thereExistAtLeast 2 ?Y (%s ?X ?Y))) (%s ?X))'%(p(),r(),p())
