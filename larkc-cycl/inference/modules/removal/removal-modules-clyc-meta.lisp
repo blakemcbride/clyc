@@ -2494,15 +2494,52 @@ until K returns true."
 ;; #$IrreflexiveBinaryPredicate). Nothing is inherited at the second
 ;; argument, the facts are not read backwards, and with the first argument
 ;; open only the stored facts answer.
+(defun clyc-conceptually-related-facts (term term-argnum)
+  "[Clyc] What the facts say TERM is conceptually related to (TERM-ARGNUM 1) or
+what they say is conceptually related to TERM (2). 2026-12-28, steps test
+cachefam: a fact counts when its predicate is #$conceptuallyRelated or a spec
+predicate of it, and, with its arguments exchanged, when its predicate is a
+spec inverse. (That is what the server caches the spec predicates and spec
+inverses of #$conceptuallyRelated for.) Microtheory relevance is the
+caller's."
+  (let ((values nil)
+        (spec? (make-hash-table :test #'eq)))
+    (flet ((spec-pred? (pred)
+             (multiple-value-bind (value known?) (gethash pred spec?)
+               (if known?
+                   value
+                   (setf (gethash pred spec?)
+                         (or (eq pred #$conceptuallyRelated)
+                             (and (fort-p pred)
+                                  (ignore-errors (genl-predicate? pred #$conceptuallyRelated))
+                                  t)))))))
+      ;; facts with TERM in the same place; a term with a very large index
+      ;; (a collection as second argument has its #$isa facts there) is asked
+      ;; for the predicate itself only
+      (if (> (or (ignore-errors (num-gaf-arg-index term term-argnum)) 0) 20000)
+          (dolist (value (ignore-errors (pred-values term #$conceptuallyRelated term-argnum (if (= term-argnum 1) 2 1))))
+            (pushnew value values :test #'equal))
+          (dolist (assertion (ignore-errors (gather-gaf-arg-index term term-argnum)))
+            (when (and (gaf-assertion? assertion)
+                       (relevant-mt? (assertion-mt assertion))
+                       (= (length (gaf-formula assertion)) 3)
+                       (spec-pred? (gaf-predicate assertion)))
+              (pushnew (gaf-arg assertion (if (= term-argnum 1) 2 1)) values :test #'equal))))
+      ;; facts of a spec inverse, with TERM in the other place
+      (dolist (inverse (ignore-errors (all-spec-inverses #$conceptuallyRelated)))
+        (dolist (value (ignore-errors (pred-values term inverse (if (= term-argnum 1) 2 1) term-argnum)))
+          (pushnew value values :test #'equal))))
+    (nreverse values)))
+
 (defun clyc-conceptually-related-values (a)
-  "What A is conceptually related to: stored for it, or for a collection it is
+  "What A is conceptually related to: stated for it, or for a collection it is
 an instance or a spec of."
   (let ((values nil))
     (dolist (upper (cons a (remove a (union (ignore-errors (all-isa a))
                                             (and (ignore-errors (collection? a))
                                                  (ignore-errors (all-genls a)))))))
       (when (fort-p upper)
-        (dolist (value (ignore-errors (pred-values upper #$conceptuallyRelated 1 2)))
+        (dolist (value (clyc-conceptually-related-facts upper 1))
           (pushnew value values :test #'equal))))
     (nreverse values)))
 
@@ -2519,7 +2556,7 @@ an instance or a spec of."
                                   (clyc-conceptually-related-values a)))
                          ((fort-p b)
                           (mapcar (lambda (value) (list value b))
-                                  (ignore-errors (pred-values b #$conceptuallyRelated 2 1))))))
+                                  (clyc-conceptually-related-facts b 2)))))
       (let ((v-bindings (term-unify (formula-args asent) tuple t t)))
         (when v-bindings
           (removal-add-node (make-hl-support :conceptually-related
