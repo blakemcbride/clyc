@@ -700,3 +700,40 @@ and permission notice:
                            #$resultIsa #$resultQuotedIsa #$evaluationResultQuotedIsa)))
     (defn-hook-purge assertion))
   nil)
+
+;;; [Clyc] NEW 2026-12-29: six deciding functions the KB names that had no
+;;; definition here (forms test defnsrv). A collection whose function is not
+;;; defined is skipped by the type check, so any term passed for it.
+
+(defun clyc-defn-sentence-predicate (object)
+  "The predicate of OBJECT, a sentence or an assertion with one atomic sentence."
+  (cond ((assertion-p object)
+         (and (ignore-errors (gaf-assertion? object))
+              (gaf-predicate object)))
+        ((and (consp object) (fort-p (car object))) (car object))
+        (t nil)))
+
+;; On the server T for the assertions (#$reformulatorEquals ...) and
+;; (#$reformulatorEquiv ...) and for the first as a sentence, NIL for an
+;; #$isa fact and for the 48 objects of the test.
+(define-defn cycl-reformulator-rule? (object)
+  (let ((pred (clyc-defn-sentence-predicate object)))
+    (and pred
+         (ignore-errors (isa? pred #$CycLReformulationRulePredicate #$EverythingPSC))
+         t)))
+
+;; By the same reading; OpenCyc 4.0 has no fact of an #$NLSemanticPredicate
+;; to ask the server with.
+(define-defn cycl-nl-semantic-assertion? (object)
+  (and (assertion-p object)
+       (let ((pred (clyc-defn-sentence-predicate object)))
+         (and pred
+              (ignore-errors (isa? pred #$NLSemanticPredicate #$EverythingPSC))
+              t))))
+
+;; These answer NIL on the server for every object tried, strings, keywords
+;; and lists among them (their subjects are not in OpenCyc).
+(define-defn gen-template-recipe-p (object) (declare (ignore object)) nil)
+(define-defn cyc-typicality-reference-set-property? (object) (declare (ignore object)) nil)
+(define-defn doctor-me-id? (object) (declare (ignore object)) nil)
+(define-defn cyc-subl-kct-metric-identifier-p (object) (declare (ignore object)) nil)

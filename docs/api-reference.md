@@ -704,6 +704,8 @@ Function.
 (argument-p object) => (booleanp)
 ```
 
+[Cyc] Return T iff OBJECT is an HL argument structure.
+
 ### `argument-strength`
 
 Function.
@@ -6374,7 +6376,7 @@ Function, *not defined*.
 
 1097 further names are registered as callable through the API without a
 signature (SubL primitives, iteration macros, and functions of the original
-engine). Clyc defines 950 of them. Where Clyc's own definition has a
+engine). Clyc defines 954 of them. Where Clyc's own definition has a
 documentation string, it is given.
 
 - `*`: Return the product of its arguments. With no args, returns 1.
@@ -6441,7 +6443,7 @@ documentation string, it is given.
 - `bbf-rtv-all-edges-between` (*not defined*)
 - `bbf-rtv-all-edges-from-node` (*not defined*)
 - `bbf-script` (*not defined*)
-- `best-string-of-nl-phrase-defn` (*not defined*)
+- `best-string-of-nl-phrase-defn`
 - `bff-arbitrary-unions` (*not defined*)
 - `bff-cyc-kb-subset-collections` (*not defined*)
 - `bff-eeld-irrelevant-terms` (*not defined*)
@@ -6756,7 +6758,7 @@ documentation string, it is given.
 - `cycl-indexed-term?`
 - `cycl-nart-p`: Whether OBJECT is a reified function term, or a closed formula whose function is reifiable and so stands for one.
 - `cycl-naut-p`: Whether OBJECT is a function term that is not reified: a formula headed by a function, and not one CYCL-NART-P accepts.
-- `cycl-nl-semantic-assertion?` (*not defined*)
+- `cycl-nl-semantic-assertion?`
 - `cycl-non-atomic-reified-term?`
 - `cycl-non-atomic-term-askable?`
 - `cycl-non-atomic-term-assertible?`
@@ -6768,7 +6770,7 @@ documentation string, it is given.
 - `cycl-open-sentence?`
 - `cycl-patch-number`: [Cyc] Obsolete -- use CYC-REVISION-NUMBERS.
 - `cycl-propositional-sentence?`
-- `cycl-reformulator-rule?` (*not defined*)
+- `cycl-reformulator-rule?`
 - `cycl-reifiable-denotational-term?`
 - `cycl-reifiable-non-atomic-term?`
 - `cycl-reified-denotational-term?`
@@ -6943,7 +6945,7 @@ documentation string, it is given.
 - `gc-ephemeral`
 - `gc-full`
 - `ged-to-xml-string` (*not defined*)
-- `gen-template-recipe-p` (*not defined*)
+- `gen-template-recipe-p`
 - `generate-disambiguation-phrases`: [Cyc] A list of (OBJECT . PHRASE), one for each of OBJECTS. On the server objects whose phrases would be the same get different ones; here each gets its ordinary phrase.
 - `generate-disambiguation-phrases-and-types`: [Cyc] For each of OBJECTS a list of the object, a phrase for it, the kind of thing it is and a phrase for the kind, the last after a dot.
 - `generate-names-for-term`
