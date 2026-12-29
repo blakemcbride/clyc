@@ -337,8 +337,13 @@ transformation tactics."
       (if (and non-continuable-private-problem-store?
                (not (inference-allows-use-of-all-rules? inference)))
           (let ((rules nil))
-            (do-set (rule (inference-allowed-rules inference))
-              (push rule rules))
+            ;; [Clyc] with a list for :forbidden-rules the allowed rules are
+            ;; :all, not a set, and walking that signalled an error which
+            ;; the inference swallowed. The outcome is kept, no rule at all,
+            ;; since that is what the server answers (steps test rulesel).
+            (unless (eq :all (inference-allowed-rules inference))
+              (do-set (rule (inference-allowed-rules inference))
+                (push rule rules)))
             (setf candidate-rules (sort-rules-via-current-inference-rule-preference rules)))
           (let ((rule-select-method (hl-module-rule-select-func hl-module)))
             (when (function-spec-p rule-select-method)

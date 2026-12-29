@@ -71,10 +71,12 @@ See, e.g. bug 18429.
   "[Cyc] #$evaluationDefn for #$different"
   (let ((result (different? args :unknown)))
     (if (eq result :unknown)
-        ;; missing-larkc 30339 likely called a deeper evaluation or inference
-        ;; to determine difference when equals/different? returns :unknown,
-        ;; since the predicate evaluator needs a definite T/NIL answer.
-        (missing-larkc 30339)
+        ;; [Clyc] ASSUMPTION, was (missing-larkc 30339): when it is not
+        ;; known whether the terms differ the sentence cannot be evaluated,
+        ;; so neither it nor its negation is answered. That was the outcome
+        ;; before too (the module was skipped on the error); now it is not
+        ;; counted as stripped code (2026-12-29, swallowed.sh isabc).
+        (throw-unevaluatable)
         result)))
 
 ;; (defun cyc-different-symbols (arg) ...) -- no body, commented declareFunction
