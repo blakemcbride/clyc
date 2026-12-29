@@ -1140,10 +1140,24 @@ its assertions are still in the KB."
                                         (list (arg-isa-pred-int argnum) constant col)
                                         (list #$argIsa constant argnum col))
                                     mt))))
-            ;; #$Thing is asserted as an argument type and not as a result
-            ;; type; that is what the server shows
-            (dolist (col (remove #$Thing (skolem-term-isa-constraints placeholder skolemized mt)))
-              (ignore-errors (cyc-assert (list #$resultIsa constant col) mt)))
+            ;; The result types are the most specific of what the sentence
+            ;; requires of the term. 2026-12-29: so #$Thing is a result type
+            ;; when it is all that is required (the server has
+            ;; (#$resultIsa SKF #$Thing) for (R ?X ?Y) with #$arg2Isa R
+            ;; #$Thing; steps test skq) and is left out beside a narrower
+            ;; collection, which is the case seen before, when it was taken
+            ;; out always.
+            (let ((cols (skolem-term-isa-constraints placeholder skolemized mt)))
+              (dolist (col (remove-if (lambda (col)
+                                        (some (lambda (other)
+                                                (and (not (eq other col))
+                                                     ;; a new collection has no
+                                                     ;; stored link to #$Thing
+                                                     (or (eq col #$Thing)
+                                                         (ignore-errors (genl? other col mt)))))
+                                              cols))
+                                      cols))
+                (ignore-errors (cyc-assert (list #$resultIsa constant col) mt))))
             (setf skolemized (subst constant marker skolemized :test #'eq))
             ;; A numbered skolem term with no universal variable, (SKF 3):
             ;; the server keeps its sentence as a rule (it answers only at
