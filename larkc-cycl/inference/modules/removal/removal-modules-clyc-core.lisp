@@ -218,6 +218,10 @@
 
 ;;; #$admittedArgument
 
+;; Declared here as well as in defn-functions.lisp, which loads later: the
+;; binding below must be a dynamic one.
+(defvar *clyc-defn-wff-depth* 0)
+
 (defun removal-admitted-argument-check-expand (asent &optional sense)
   (declare (ignore sense))
   (destructuring-bind (term argnum relation) (formula-args asent)
@@ -240,9 +244,26 @@
                ;; refused any value for a single-entry place. The server
                ;; admits 5 as the second argument of #$integerRange
                ;; (probed for steps test samprule).
+               ;; [Clyc] 2026-12-29 (answers tests binarg1-3): a sentence
+               ;; as the argument is not itself checked here (the server
+               ;; admits (#$isa #$Dog #$Collection) as an argument of
+               ;; #$abductiveExpansion with every microtheory in view,
+               ;; where that sentence is ill formed and the whole sentence
+               ;; with it is refused), so the check of DEFN-FUNCTIONS is
+               ;; switched off by its depth.
                (ignore-errors (let ((*wff-mode* :strict)
-                                    (*at-check-arg-format?* nil))
-                                (relation-arg-ok? relation term argnum *mt*))))
+                                    (*at-check-arg-format?* nil)
+                                    (*clyc-defn-wff-depth* 99))
+                                (relation-arg-ok? relation term argnum *mt*)))
+               ;; And the argument must pass the check an assert makes:
+               ;; the strict one alone admitted an instance of the type
+               ;; that also has a type disjoint with it (#$QueensGuard as
+               ;; the second argument of #$allAssignedMilitaryOrg), which
+               ;; the server does not.
+               (or (not (fort-p term))
+                   (ignore-errors (let ((*at-check-arg-format?* nil)
+                                        (*clyc-defn-wff-depth* 99))
+                                    (relation-arg-ok? relation term argnum *mt*)))))
       (removal-add-node (make-hl-support :opaque asent))))
   nil)
 
