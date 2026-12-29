@@ -374,7 +374,12 @@ otherwise in the relevant ones."
   (flet ((find-them ()
            ;; [Clyc] A fact with a variable ((#$isa ?X #$Thing)) is stored
            ;; as a rule, so it is looked up as one (self-check rulefind).
-           (if (and (pos-atomic-cnf-p cnf)
+           ;; [Clyc] 2026-12-29 (asrtsweep9): a negated fact is found the
+           ;; same way, among the false assertions. It was looked up as a
+           ;; rule and not found, so the (#$not (#$isa #$Dog #$Collection))
+           ;; that an assert of (#$nor ...) stores in the predicate's
+           ;; convention microtheory stayed after the unassert.
+           (if (and (atomic-clause-p cnf)
                     (not (tree-find-if #'variable-p (atomic-cnf-asent cnf))))
                (let* ((asent (atomic-cnf-asent cnf))
                       (pred (atomic-sentence-predicate asent))
@@ -382,9 +387,17 @@ otherwise in the relevant ones."
                       (candidates (cond (argnum
                                          (gather-gaf-arg-index (nth argnum (atomic-sentence-args asent))
                                                                (1+ argnum)
-                                                               (and (fort-p pred) pred)))
-                                        ((fort-p pred) (gather-predicate-extent-index pred)))))
-                 (remove-if-not (lambda (assertion) (equal asent (gaf-formula assertion)))
+                                                               (and (fort-p pred) pred)
+                                                               nil nil))
+                                        ((fort-p pred) (gather-predicate-extent-index pred nil nil)))))
+                 ;; both truths are gathered; the one wanted is the one
+                 ;; whose clause is CNF (a false fact's clause as this
+                 ;; image stores it), or failing that the sign of CNF
+                 (remove-if-not (lambda (assertion)
+                                  (and (equal asent (gaf-formula assertion))
+                                       (or (equal cnf (ignore-errors (assertion-cnf assertion)))
+                                           (eq (assertion-truth assertion)
+                                               (if (pos-atomic-cnf-p cnf) :true :false)))))
                                 candidates))
                (non-null-answer-to-singleton (find-cnf cnf)))))
     (if any-mt?
