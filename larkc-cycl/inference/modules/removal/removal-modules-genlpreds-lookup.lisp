@@ -285,9 +285,13 @@ and permission notice:
     (dolist (spec (inference-all-spec-predicates pred))
       (unless (eq spec pred)
         (dolist (assertion (gather-predicate-extent-index spec))
-          (let ((v-bindings (gaf-asent-args-unify asent (gaf-formula assertion))))
-            (when v-bindings
-              (push (list v-bindings assertion) result))))))
+          ;; [Clyc] 2026-12-29 (countforms test fwdcode3): by direction, as
+          ;; the lookups with an indexed argument do. A :code or :backward
+          ;; fact of a spec predicate triggered a new forward rule.
+          (when (direction-is-relevant assertion)
+            (let ((v-bindings (gaf-asent-args-unify asent (gaf-formula assertion))))
+              (when v-bindings
+                (push (list v-bindings assertion) result)))))))
     (nreverse result)))
 ;; (defun removal-genlpreds-pred-index-neg-completeness (asent) ...) -- active declareFunction, no body
 ;; (defun removal-genlpreds-pred-index-neg-cost (asent &optional sense) ...) -- active declareFunction, no body
@@ -430,7 +434,8 @@ and permission notice:
       (unless (eq spec pred)
         (dolist (assertion (gather-predicate-extent-index spec))
           (let ((assertion-asent (gaf-formula assertion)))
-            (when (= 2 (length (atomic-sentence-args assertion-asent)))
+            (when (and (direction-is-relevant assertion) ; [Clyc] 2026-12-29, as above
+                       (= 2 (length (atomic-sentence-args assertion-asent))))
               (let ((v-bindings (gaf-asent-args-unify asent (symmetric-asent assertion-asent))))
                 (when v-bindings
                   (push (list v-bindings assertion) result))))))))
