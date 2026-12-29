@@ -6,7 +6,7 @@ import re,sys
 T='/home/blake/Backup/Cyc/clyc/tools/tests/'
 name='cachefam'
 terms=[('m','ClycCaMt'),('m2','ClycCaLowMt'),('c1','ClycCaMtKind'),('c2','ClycCaMtSubKind'),('x1','ClycCaNewMt'),('x2','ClycCaKindMt'),('x3','ClycCaThingA'),('x4','ClycCaThingB'),
-('p1','clycCaRefl'),('p2','clycCaSymm'),('p3','clycCaSpec'),('p4','clycCaSpecSpec'),('k1','ClycCaColType'),('k2','ClycCaCol'),('q1','clycCaCrSpec'),('q2','clycCaCrInv'),('kk','ClycCaCrCol'),('ks','ClycCaCrSub'),('ki','ClycCaCrInst'),('v1','ClycCaCrValA'),('v2','ClycCaCrValB'),('v3','ClycCaCrValC')]
+('p1','clycCaRefl'),('p2','clycCaSymm'),('p3','clycCaSpec'),('p4','clycCaSpecSpec'),('k1','ClycCaColType'),('k2','ClycCaCol'),('q1','clycCaCrSpec'),('q2','clycCaCrInv'),('kk','ClycCaCrCol'),('ks','ClycCaCrSub'),('ki','ClycCaCrInst'),('v1','ClycCaCrValA'),('v2','ClycCaCrValB'),('v3','ClycCaCrValC'),('s1','clycCaIsaSpec'),('s2','clycCaEqSpec'),('s3','clycCaStrSpec'),('s4','clycCaIsaInv'),('e1','ClycCaEqA'),('e2','ClycCaEqB'),('e3','ClycCaEqC')]
 def tok(s): return re.findall(r'\(|\)|"[^"]*"|[^\s()]+',s)
 def parse(ts):
     t=ts.pop(0)
@@ -68,6 +68,14 @@ step('cr-below',Q('(#$conceptuallyRelated ki ?V)','m'),Q('(#$conceptuallyRelated
 step('cr-back',Q('(#$conceptuallyRelated ?X v1)','m'),Q('(#$conceptuallyRelated ?X v2)','m'),Q('(#$conceptuallyRelated ?X v3)','m'),Q('(#$conceptuallyRelated v1 kk)','m'),Q('(#$conceptuallyRelated v2 kk)','m'),Q('(#$conceptuallyRelated v2 ?X)','m'),Q('(#$conceptuallyRelated ?X ?Y)','m','(:max-number 5)'))
 step('cr-preds',Q('(q1 kk ?V)','m'),Q('(q1 ki ?V)','m'),Q('(q2 ?V kk)','m'),Q('(q1 ?X ?Y)','m'),Q('(#$genlPreds q1 ?P)','m'),Q('(#$genlInverse q2 ?P)','m'))
 step('cr-off',U('(#$genlPreds q1 #$conceptuallyRelated)',UV),Q('(#$conceptuallyRelated kk ?V)','m'),Q('(#$conceptuallyRelated ki ?V)','m'),U('(q2 v2 kk)','m'),Q('(#$conceptuallyRelated kk ?V)','m'),U('(#$conceptuallyRelated kk v3)','m'),Q('(#$conceptuallyRelated kk ?V)','m'),Q('(#$conceptuallyRelated ki ?V)','m'))
+# the other predicates whose spec predicates the server caches: #$isa, #$equals, #$termStrings
+step('sp-setup',*[A('(#$isa %s #$BinaryPredicate)'%q,UV) for q in ('s1','s2','s3','s4')],*[A('(#$arg%dIsa %s #$Thing)'%(n,q),UV) for q in ('s1','s2','s3','s4') for n in (1,2)],
+     *[A('(#$isa %s #$Individual)'%v,UV) for v in ('e1','e2','e3')],
+     A('(#$genlPreds s1 #$isa)',UV),A('(#$genlInverse s4 #$isa)',UV),A('(#$genlPreds s2 #$equals)',UV),A('(#$genlPreds s3 #$termStrings)',UV))
+step('sp-isa',A('(s1 e1 k2)','m'),A('(s4 k2 e2)','m'),F('isa?','e1','k2','m'),F('isa?','e2','k2','m'),Q('(#$isa e1 k2)','m'),Q('(#$isa e2 k2)','m'),Q('(#$isa ?X k2)','m'),Q('(#$isa e1 ?C)','m'),Q('(s1 e1 ?C)','m'),Q('(#$isa e1 k2)',BK),FL('all-isa','e1','m'),FL('all-instances','k2','m'))
+step('sp-equals',A('(s2 e1 e3)','m'),Q('(#$equals e1 e3)','m'),Q('(#$equals e3 e1)','m'),Q('(#$equals e1 ?X)','m'),Q('(#$equals ?X e3)','m'),Q('(#$isa e3 k2)','m'),Q('(#$equals e1 e2)','m'),Q('(s2 e1 ?X)','m'),Q('(#$different e1 e3)','m'))
+step('sp-strings',A('(s3 e1 "clyc cache string")','m'),A('(#$nameString e2 "clyc cache name")','m'),Q('(#$termStrings e1 ?S)','m'),Q('(#$termStrings e1 "clyc cache string")','m'),Q('(#$termStrings ?X "clyc cache string")','m'),Q('(#$termStrings e2 ?S)','m'),Q('(#$termStrings ?X "clyc cache name")','m'),Q('(s3 e1 ?S)','m'))
+step('sp-off',U('(#$genlPreds s1 #$isa)',UV),F('isa?','e1','k2','m'),Q('(#$isa e1 k2)','m'),Q('(#$isa ?X k2)','m'),U('(#$genlPreds s2 #$equals)',UV),Q('(#$equals e1 e3)','m'),U('(#$genlPreds s3 #$termStrings)',UV),Q('(#$termStrings e1 ?S)','m'))
 # a collection of collections: #$Collection and the order collections are cached
 step('coltype',A('(#$isa k1 #$SecondOrderCollection)',UV),A('(#$isa k2 k1)','m'),F('isa?','k1','#$Collection'),F('isa?','k2','#$Collection'),F('isa?','k2','#$Collection','m'),F('isa?','k2','k1','m'),Q('(#$isa k2 k1)','m2'),Q('(#$isa k1 ?C)','m'),A('(#$isa x3 k2)','m'),Q('(#$isa x3 k2)','m2'),Q('(#$isa ?X k1)','m'))
 # quoted instances (cached on the server for six collections)

@@ -137,18 +137,33 @@ another, make OBJ1 and OBJ2 equal?"
   (and (member (nart-expand obj2) (asserted-equal-terms obj1) :test #'equal)
        t))
 
+;; [Clyc] 2026-12-28, steps test cachefam: on the server a fact of any spec
+;; predicate of #$equals states an equality ((s e1 e3) with (#$genlPreds s
+;; #$equals) makes (#$equals e1 e3) and (#$equals e3 e1) true and
+;; (#$different e1 e3) false). #$rewriteOf is one such predicate, which is
+;; what REWRITE-EQUAL-TERMS found earlier from the outside; the server keeps
+;; the spec predicates of #$equals in its SBHL caches for this.
+(defun clyc-equality-predicates ()
+  "[Clyc] #$equals and its spec predicates and spec inverses in view."
+  (let ((specs (ignore-errors (all-spec-preds #$equals)))
+        (inverses (ignore-errors (all-spec-inverses #$equals))))
+    (cons #$equals (remove #$equals (union specs inverses :test #'eq)))))
+
 (defun asserted-equal-terms-direct (v-term)
-  "[Clyc] The terms a true #$equals fact in view pairs with V-TERM."
+  "[Clyc] The terms that a true fact in view of #$equals, or of a spec predicate
+of #$equals, pairs with V-TERM."
   (let ((result nil)
         (v-term (let ((nart (and (consp v-term) (ignore-errors (find-nart v-term)))))
                   (or nart v-term))))
     (when (fort-p v-term)
-      (dolist (pair '((1 . 2) (2 . 1)))
-        (dolist (assertion (ignore-errors (gather-gaf-arg-index v-term (car pair) #$equals)))
-          (when (and (valid-assertion assertion)
-                     (eq :true (assertion-truth assertion))
-                     (relevant-mt? (assertion-mt assertion)))
-            (pushnew (nart-expand (gaf-arg assertion (cdr pair))) result :test #'equal)))))
+      (dolist (pred (clyc-equality-predicates))
+        (dolist (pair '((1 . 2) (2 . 1)))
+          (dolist (assertion (ignore-errors (gather-gaf-arg-index v-term (car pair) pred)))
+            (when (and (valid-assertion assertion)
+                       (eq :true (assertion-truth assertion))
+                       (= (length (gaf-formula assertion)) 3)
+                       (relevant-mt? (assertion-mt assertion)))
+              (pushnew (nart-expand (gaf-arg assertion (cdr pair))) result :test #'equal))))))
     result))
 
 (defun asserted-equal-terms (v-term)
