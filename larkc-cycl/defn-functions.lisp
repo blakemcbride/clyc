@@ -83,9 +83,14 @@ and permission notice:
        ;; not a bare list such as (1 2), which is no term
        (not (and (consp object) (atom (car object)) (not (fort-p (car object)))))))
 
-(define-defn cycl-formula? (object) (or (nart-p object) (and (cycl-formula-p object) t)))
+(define-defn cycl-formula? (object)
+  (or (nart-p object) (assertion-p object)
+      (and (consp object) (eq (car object) #$Quote))
+      (and (cycl-formula-p object) t)))
 (define-defn cycl-closed-formula? (object)
-  (or (nart-p object) (and (cycl-formula-p object) (defn-closed? object))))
+  (or (nart-p object) (assertion-p object)
+      (and (consp object) (eq (car object) #$Quote) (defn-closed? object))
+      (and (cycl-formula-p object) (defn-closed? object))))
 (define-defn cycl-open-formula? (object) (and (cycl-formula-p object) (not (defn-closed? object))))
 (define-defn cycl-unbound-relation-formula-p (object)
   (and (el-formula-p object) (cyc-var? (formula-arg0 object)) t))
@@ -176,7 +181,16 @@ and permission notice:
            (fboundp 'gaf-assertions-with-formula)
            (handler-case (and (funcall 'gaf-assertions-with-formula object) t)
              (error () nil)))))
-(define-defn gaf? (object) (and (assertion-p object) (gaf-assertion? object) t))
+;; [Clyc] 2026-12-29 (defnall): on the server this is a test of a sentence,
+;; not of an assertion: a closed list whose first element is a predicate. It
+;; takes (#$isa #$Dog), (#$isa "a" 1) and (#$trueSentence ...), refuses a
+;; negation, a conjunction, a function term and an assertion object.
+(define-defn gaf? (object)
+  (and (consp object)
+       (fort-p (car object))
+       (ignore-errors (predicate? (car object)))
+       (defn-closed? object)
+       t))
 (define-defn cycl-gaf-assertion? (object) (and (assertion-p object) (gaf-assertion? object) t))
 (define-defn cycl-atomic-assertion? (object) (and (assertion-p object) (gaf-assertion? object) t))
 (define-defn cycl-rule-assertion? (object) (and (assertion-p object) (rule-assertion? object) t))
@@ -187,7 +201,19 @@ and permission notice:
 
 ;;; Microtheories
 
-(define-defn monad-cycl-mt? (object) (and (monad-mt-p object) t))
+;; [Clyc] 2026-12-29 (defnall): a microtheory constant or NART, or a function
+;; term whose function gives microtheories ((#$ContextOfPCWFn X)); not any
+;; constant, and not an (#$MtSpace ...) term.
+(define-defn monad-cycl-mt? (object)
+  (cond ((fort-p object) (and (ignore-errors (isa-mt? object)) t))
+        ((and (consp object) (fort-p (car object)) (not (eq (car object) #$MtSpace)))
+         (and (some (lambda (col)
+                      (and (fort-p col)
+                           (or (eq col #$Microtheory)
+                               (ignore-errors (genl? col #$Microtheory #$EverythingPSC)))))
+                    (ignore-errors (result-isa (car object) #$EverythingPSC)))
+              t))
+        (t nil)))
 (define-defn temporal-dimension-mt-p (object)
   (and (possibly-naut-p object)
        (member (naut-functor object) *temporal-dimension-functions*)
@@ -219,8 +245,11 @@ and permission notice:
 (define-defn cyc-unicode-denoting-ascii-string-p (object)
   (and (stringp object) (every (lambda (c) (< (char-code c) 128)) object)))
 (define-defn cyc-guid-string-p (object) (and (guid-string-p object) t))
-(define-defn hl-external-id-string-p (object) (stringp object))
-(define-defn cyc-numeral-string (object) (defn-digit-string? object))
+(define-defn hl-external-id-string-p (object)
+  (and (stringp object)
+       (or (zerop (length object))
+           (and (ignore-errors (find-object-by-hl-external-id-string object)) t))))
+(define-defn cyc-numeral-string (object) (and (stringp object) (every #'digit-char-p object)))
 (define-defn cyc-numeric-string-necessary (object)
   (and (stringp object) (some #'digit-char-p object) t))
 (define-defn cyc-number-string (object)
@@ -253,7 +282,17 @@ and permission notice:
                             (<= 0 (parse-integer part) 255)))
                      parts)))))
 (define-defn cyc-ip4-network-address (object) (cyc-ip4-address object))
-(define-defn url-p (object) (stringp object))
+;; [Clyc] 2026-12-29 (defnall and a probe): the server takes "ftp://x.y",
+;; "mailto:a@b.c", "file:///x", "https://a.b/c?d=e" and "http://a b", and
+;; refuses "http:/x", "www.a.b", "HTTP://A.B", "http://", "a://b" and a
+;; plain string.
+(define-defn url-p (object)
+  (and (stringp object)
+       (some (lambda (prefix)
+               (and (> (length object) (length prefix))
+                    (string= prefix object :end2 (length prefix))))
+             '("http://" "https://" "ftp://" "file://" "mailto:" "gopher://" "telnet://" "news:"))
+       t))
 (define-defn uri-p (object) (stringp object))
 (define-defn cyc-c-program-identifier (object)
   (and (stringp object)
@@ -285,11 +324,13 @@ and permission notice:
 (define-defn cyc-real-0-100 (object) (and (realp object) (<= 0 object 100)))
 (define-defn cyc-real-minus-1-to-plus-1 (object) (and (realp object) (<= -1 object 1)))
 (define-defn cyc-real-1-infinity (object) (and (realp object) (<= 1 object)))
-(define-defn cyc-bit-datatype (object) (and (member object '(0 1)) t))
+;; [Clyc] 2026-12-29: the server answers NIL for 0, 1, "0", "1", #$True, T
+;; and fifty other objects (defnall); no object it takes was found.
+(define-defn cyc-bit-datatype (object) (declare (ignore object)) nil)
 (define-defn cyc-1-byte-integer (object) (and (integerp object) (<= (- (expt 2 7)) object (1- (expt 2 8)))))
 (define-defn cyc-2-byte-integer (object) (and (integerp object) (<= (- (expt 2 15)) object (1- (expt 2 16)))))
 (define-defn cyc-4-byte-integer (object) (and (integerp object) (<= (- (expt 2 31)) object (1- (expt 2 32)))))
-(define-defn cyc-8-byte-integer (object) (and (integerp object) (<= (- (expt 2 63)) object (1- (expt 2 64)))))
+(define-defn cyc-8-byte-integer (object) (and (integerp object) (<= (- (expt 2 63)) object (1- (expt 2 63)))))
 (define-defn cyc-scientific-number-p (object)
   (and (possibly-naut-p object)
        (eq (naut-functor object) #$ScientificNumberFn)
@@ -367,6 +408,9 @@ and permission notice:
     (and (listp items) (integerp n) (>= (length items) n))))
 
 (define-defn cyc-list-of-type-sufficient (object)
+  ;; (an empty list is a list of any type)
+  (when (or (eq object #$TheEmptyList) (equal object (list #$TheList)))
+    (return-from cyc-list-of-type-sufficient t))
   (let ((type (first (defn-collection-args #$ListOfTypeFn)))
         (items (defn-el-list-items object)))
     (or (and (listp items)
@@ -401,7 +445,7 @@ and permission notice:
          (= (length items) (length (remove-duplicates items :test #'equal))))))
 
 (define-defn cyc-list-of-lists (object)
-  (and (listp object) (listp (cdr (last object))) (every #'listp object)))
+  (and (consp object) (listp (cdr (last object))) (every #'listp object)))
 
 (define-defn cyc-list-of-2-real-numbers (object)
   (let ((items (defn-el-list-items object)))
