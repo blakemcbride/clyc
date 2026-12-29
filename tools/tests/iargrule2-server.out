@@ -1,0 +1,5 @@
+(:SETUP T T T T T T T T T T T T T T T T T T T T T T T T T T T T T T T T T T T T T T T T T T T T T T T T T T)
+(:FACTS T NIL T T T T T T T T T NIL T NIL T NIL NIL T T NIL T ("((?X . #$ClycIsA) (?Y . #$ClycIsB))" "((?X . #$ClycIsA) (?Y . #$ClycIsF))" "((?X . #$ClycIsA) (?Y . 5))" "((?X . #$ClycIsF) (?Y . #$ClycIsE))") ("((?X . #$ClycIsA) (?Y . #$ClycIsB))" "((?X . #$ClycIsA) (?Y . #$ClycIsG))" "((?X . #$ClycIsA) (?Y . #$ClycIsK))" "((?X . #$ClycIsA) (?Y . #$ClycIsKtwo))" "((?X . #$ClycIsF) (?Y . #$ClycIsKtwo))") ("((?X . #$ClycIsA) (?Y . #$ClycIsB))" "((?X . #$ClycIsA) (?Y . #$ClycIsF))") ("((?X . #$ClycIsA) (?Y . #$ClycIsB))") ("((?X . #$ClycIsA) (?Y . #$ClycIsB))" "((?X . #$ClycIsE) (?Y . #$ClycIsB))" "((?X . #$ClycIsF) (?Y . #$ClycIsB))"))
+(:RULES T T T T T T T T T T T NIL NIL T T T T T T)
+(:FUNCTION T T T T T T T 0 0 ("((?X #$ClycIsFn #$ClycIsA))" "((?X #$ClycIsFn #$ClycIsF))"))
+(:KILL T T T T T T T T T T T T T T T T T T T T T T)
