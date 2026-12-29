@@ -3,7 +3,8 @@
 ;; the arity tables (#$arity; #$arityMin and #$arityMax, which are filled on
 ;; demand, so a relation may lack an entry), the rule set, and the tables of
 ;; the defns cache that are keyed by collection (#$defnIff, #$defnSufficient,
-;; #$defnNecessary and the quoted three). Each is compared as loaded and
+;; #$defnNecessary and the quoted three), and the three tables of #$isa
+;; facts whose instance or collection is not a fort. Each is compared as loaded and
 ;; after asserts, unasserts and kills. Prints a line per comparison and
 ;; (:TOTAL entries differences).
 (setf *print-pretty* nil)
@@ -79,4 +80,39 @@
   (cyc-kill d) (cyc-kill c)
   (df-all :killed))
 
+;; the tables of #$isa facts with an argument that is not a fort
+(defun nf-table (table)
+  (let ((out nil))
+    (when (hash-table-p table)
+      (maphash (lambda (k tuples) (dolist (tu tuples) (push (format nil "~s|~s" k tu) out))) table))
+    (sort out #'string<)))
+(defun nf-kb ()
+  (let ((naut nil) (nfisa nil) (nfinst nil))
+    (let ((*relevant-mt-function* #'relevant-mt-is-everything) (*mt* #$EverythingPSC))
+      (dolist (truth '(:true :false))
+        (kmu-do-index-iteration (gaf predicate-extent (#$isa) (:gaf truth nil))
+          (when (assertion-still-there? gaf truth)
+            (let ((a1 (gaf-arg gaf 1)) (a2 (gaf-arg gaf 2)) (mt (assertion-mt gaf)) (tv (assertion-sbhl-tv gaf)))
+              (cond ((and (fort-p a1) (not (fort-p a2))) (push (format nil "~s|~s" a1 (list a2 mt tv)) naut))
+                    ((and (not (fort-p a1)) (fort-p a2) (eq truth :true)) #|the tables hold true facts only|# (push (format nil "~s|~s" a1 (list a2 mt tv)) nfisa) (push (format nil "~s|~s" a2 (list a1 mt tv)) nfinst))
+                    ((and (not (fort-p a1)) (not (fort-p a2))) (print (list :both-non-fort (gaf-formula gaf))))))))))
+    (list (sort naut #'string<) (sort nfisa #'string<) (sort nfinst #'string<))))
+(defun nf-audit (tag)
+  (destructuring-bind (naut nfisa nfinst) (nf-kb)
+    (loop for (name table kb) in (list (list :isa-arg2-naut (nf-table *isa-arg2-naut-table*) naut) (list :non-fort-isa (nf-table *non-fort-isa-table*) nfisa) (list :non-fort-instance (nf-table *non-fort-instance-table*) nfinst))
+          do (incf *total* (length table))
+             (let ((only-t (set-difference table kb :test #'string=)) (only-k (set-difference kb table :test #'string=)))
+               (incf *bad* (+ (length only-t) (length only-k)))
+               (print (list :audit tag name :table (length table) :kb (length kb) :table-only (length only-t) (subseq only-t 0 (min 2 (length only-t))) :kb-only (length only-k) (subseq only-k 0 (min 2 (length only-k)))))))))
+(nf-audit :loaded)
+(let ((m (cyc-create-new-ephemeral "ClycNfM")) (a (cyc-create-new-ephemeral "ClycNfA")) (c (cyc-create-new-ephemeral "ClycNfC")))
+  (cyc-assert (list #$isa m #$Microtheory) #$UniversalVocabularyMt) (cyc-assert (list #$genlMt m #$BaseKB) #$UniversalVocabularyMt)
+  (cyc-assert (list #$isa a #$Collection) #$UniversalVocabularyMt)
+  (print (list :n1 (cyc-assert (list #$isa 42 a) m) (cyc-assert (list #$isa "clyc nf string" a) m) (cyc-assert (list #$isa c (list #$CollectionUnionFn (list #$TheSet a #$Dog))) m)
+               (cyc-assert (list #$not (list #$isa 43 a)) m) (cyc-assert (list #$isa 42 a) #$BaseKB)))
+  (nf-audit :added)
+  (print (list :n2 (cyc-unassert (list #$isa 42 a) m) (cyc-unassert (list #$isa c (list #$CollectionUnionFn (list #$TheSet a #$Dog))) m)))
+  (nf-audit :removed)
+  (cyc-kill a) (cyc-kill c) (cyc-kill m)
+  (nf-audit :killed))
 (print (list :total *total* *bad*))
