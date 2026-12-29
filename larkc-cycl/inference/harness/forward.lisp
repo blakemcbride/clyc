@@ -839,8 +839,7 @@ unless two of the supports are in negationMts of each other or something."
 ;; in (#$TimeIntervalInclusiveFn (#$YearFn 2002) (#$YearFn 2003)); a fact over
 ;; 1990 to 2010 in the rule's own span; a fact in 1999 gives nothing. The
 ;; same for two facts of a rule in the plain microtheory. (Clyc drew no
-;; conclusion unless the times were the same term.) Only for plain
-;; #$MtTimeDimFn dimensions; with a granularity the times must be the same.
+;; conclusion unless the times were the same term.)
 (defun forward-time-intersection (time1 time2)
   "The time that TIME1 and TIME2 share, as a term: one of them when it lies
 inside the other, an interval from the later start to the earlier end when
@@ -884,12 +883,19 @@ found (or NIL), and whether the dimensions found have a time in common."
                                   (rest mt))))
                 (cond ((null dimension) (setf dimension dim))
                       ((equal dimension dim))
-                      ((and (eq (first dimension) #$MtTimeDimFn) (= 2 (length dimension))
-                            (eq (first dim) #$MtTimeDimFn) (= 2 (length dim)))
+                      ;; The same with a granularity (steps test fwdtime2):
+                      ;; two times given with #$TimePoint share a time given
+                      ;; with it; when one of the two has no granularity the
+                      ;; shared time has none either.
+                      ((and (proper-list-p dimension) (proper-list-p dim)
+                            (or (= 2 (length dimension)) (= 2 (length dim))
+                                (equal (third dimension) (third dim))))
                        (let ((shared (forward-time-intersection (second dimension) (second dim))))
-                         (if shared
-                             (setf dimension (list #$MtTimeDimFn shared))
-                             (setf ok? nil))))
+                         (cond ((null shared) (setf ok? nil))
+                               ((and (eq (first dimension) #$MtTimeWithGranularityDimFn)
+                                     (eq (first dim) #$MtTimeWithGranularityDimFn))
+                                (setf dimension (list #$MtTimeWithGranularityDimFn shared (third dim))))
+                               (t (setf dimension (list #$MtTimeDimFn shared))))))
                       (t (setf ok? nil))))))
           (push mt monads)))
     (values (nreverse monads) dimension ok?)))

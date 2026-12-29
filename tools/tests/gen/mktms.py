@@ -31,10 +31,16 @@ cols=['c0','c1','c2'] if X else []
 MTS=os.environ.get('TMS_MTS')=='y'   # three mts in a chain (mb sees ma sees m); each fact and rule in one of them, every question in each
 mts=['m','ma','mb'] if MTS else ['m']
 GM=os.environ.get('TMS_GM')=='y'   # with TMS_MTS: the #$genlMt links between the three mts come and go too
-TM=os.environ.get('TMS_TM')=='y'   # time: each fact and rule in m itself or in m at a time (the year 2000, the year 2001, the years 2000 to 2003); every question asked in m, at each of those times and in March 2000
+TM=os.environ.get('TMS_TM') in ('y','g')   # (with g: the times of the facts and rules are given with the granularity #$TimePoint, as the KB's own are, which makes a fact hold at the times inside its own; the questions are asked at times with and without it)
+TMG=os.environ.get('TMS_TM')=='g'
+#   # time: each fact and rule in m itself or in m at a time (the year 2000, the year 2001, the years 2000 to 2003); every question asked in m, at each of those times and in March 2000
 def _tmt(t): return '(list #$MtSpace *m* (list #$MtTimeDimFn %s))'%t
 TMX=['*m*',_tmt('(list #$YearFn 2000)'),_tmt('(list #$YearFn 2001)'),_tmt('(list #$TimeIntervalInclusiveFn (list #$YearFn 2000) (list #$YearFn 2003))')]
 TMASK=TMX+[_tmt('(list #$MonthFn #$March (list #$YearFn 2000))')]
+if TMG:
+    def _tmg(t): return '(list #$MtSpace *m* (list #$MtTimeWithGranularityDimFn %s #$TimePoint))'%t
+    TMX=['*m*',_tmg('(list #$YearFn 2000)'),_tmg('(list #$YearFn 2001)'),_tmg('(list #$TimeIntervalInclusiveFn (list #$YearFn 2000) (list #$YearFn 2003))')]
+    TMASK=['*m*',_tmt('(list #$YearFn 2000)'),_tmt('(list #$YearFn 2001)'),_tmg('(list #$YearFn 2001)'),_tmt('(list #$MonthFn #$March (list #$YearFn 2000))'),_tmg('(list #$TimeIntervalInclusiveFn (list #$YearFn 2000) (list #$YearFn 2003))')]
 def mt_of(s):
     if s.startswith('(#$genlMt'): return '#$UniversalVocabularyMt'
     if TM: return TMX[sum(map(ord,s))%len(TMX)]

@@ -451,7 +451,7 @@ NIL when it is not a date, an interval of dates or #$Now."
 (defun relevant-time-qualified-mt? (query-mt assertion-mt)
   "Whether what is asserted in ASSERTION-MT is seen from QUERY-MT, when at
 least one of the two has dimensions."
-  (multiple-value-bind (query-monad query-time) (hlmt-parts query-mt)
+  (multiple-value-bind (query-monad query-time query-granularity) (hlmt-parts query-mt)
     (multiple-value-bind (assertion-monad assertion-time assertion-granularity)
         (hlmt-parts assertion-mt)
       (and (or (equal query-monad assertion-monad)
@@ -459,7 +459,14 @@ least one of the two has dimensions."
                     (relevant-monad-mt-is-genl-mt query-monad assertion-monad)))
            (or (null assertion-time)
                (and query-time
-                    (or (equal query-time assertion-time)
+                    (or (and (equal query-time assertion-time)
+                             ;; 2026-12-29: a fact with no granularity is not
+                             ;; seen from the same time given with one: (P j)
+                             ;; in (#$MtTimeDimFn (#$YearFn 2001)) is seen from
+                             ;; that microtheory and not from
+                             ;; (#$MtTimeWithGranularityDimFn (#$YearFn 2001)
+                             ;; #$TimePoint) (steps test fwdtime2).
+                             (or assertion-granularity (null query-granularity)))
                         ;; [Clyc] Only a fact given with a granularity
                         ;; (#$MtTimeWithGranularityDimFn T #$TimePoint), as
                         ;; nearly all the KB's are, holds at the times
