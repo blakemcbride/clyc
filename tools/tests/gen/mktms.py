@@ -31,7 +31,14 @@ cols=['c0','c1','c2'] if X else []
 MTS=os.environ.get('TMS_MTS')=='y'   # three mts in a chain (mb sees ma sees m); each fact and rule in one of them, every question in each
 mts=['m','ma','mb'] if MTS else ['m']
 GM=os.environ.get('TMS_GM')=='y'   # with TMS_MTS: the #$genlMt links between the three mts come and go too
-def mt_of(s): return '#$UniversalVocabularyMt' if s.startswith('(#$genlMt') else '*%s*'%mts[sum(map(ord,s))%len(mts)]
+TM=os.environ.get('TMS_TM')=='y'   # time: each fact and rule in m itself or in m at a time (the year 2000, the year 2001, the years 2000 to 2003); every question asked in m, at each of those times and in March 2000
+def _tmt(t): return '(list #$MtSpace *m* (list #$MtTimeDimFn %s))'%t
+TMX=['*m*',_tmt('(list #$YearFn 2000)'),_tmt('(list #$YearFn 2001)'),_tmt('(list #$TimeIntervalInclusiveFn (list #$YearFn 2000) (list #$YearFn 2003))')]
+TMASK=TMX+[_tmt('(list #$MonthFn #$March (list #$YearFn 2000))')]
+def mt_of(s):
+    if s.startswith('(#$genlMt'): return '#$UniversalVocabularyMt'
+    if TM: return TMX[sum(map(ord,s))%len(TMX)]
+    return '*%s*'%mts[sum(map(ord,s))%len(mts)]
 NUM=os.environ.get('TMS_NUM')=='y'   # numbers as second arguments, rules with #$greaterThan, #$lessThan, #$evaluate and #$different
 CZ=os.environ.get('TMS_CZ') in ('y','s')   # rule shapes for the canonicalizer: #$or in the antecedent, #$and in the conclusion, #$equiv, a bare disjunction, #$forAll, nested #$implies, #$thereExists in the antecedent; with s also #$thereExists in the conclusion (skolems)
 SK=os.environ.get('TMS_CZ')=='s'
@@ -327,8 +334,8 @@ def fact():
     return '(%s %s %s)'%(R.choice(bi),ind(),ind())
 PROOFS=os.environ.get('TMS_PROOFS')   # with b or xb: the questions of the second set are asked with this instead of a second depth: p = one answer for each proof, m = at most two answers, n = no new terms and no indeterminate results
 XP={'p':' :result-uniqueness :proof','m':' :max-number 2','n':' :allow-indeterminate-results? nil :new-terms-allowed? nil','a':' :allow-abnormality-checking? nil','h':' :answer-language :hl :return :bindings-and-supports'}
-def N1(q,d,mt,extra=''): return "(clet ((r (callf (quote new-cyc-query) (list %s *%s* (quote (:max-transformation-depth %d :max-time 20%s)))))) (fif (listp r) (length r) r))"%(E(q),mt,d,extra)
-def N(q,d=0,extra=''): return ' '.join(N1(q,d,mt,extra) for mt in mts)
+def N1(q,d,mt,extra=''): return "(clet ((r (callf (quote new-cyc-query) (list %s %s (quote (:max-transformation-depth %d :max-time 20%s)))))) (fif (listp r) (length r) r))"%(E(q),mt if mt[0] in '(*' else '*%s*'%mt,d,extra)
+def N(q,d=0,extra=''): return ' '.join(N1(q,d,mt,extra) for mt in (TMASK if TM else mts))
 QC=os.environ.get('TMS_Q')=='y'   # with b or xb: twelve compound questions, drawn once, in place of the single literals
 def compound():
     p=lambda: R.choice(un); r=lambda: R.choice(bi)

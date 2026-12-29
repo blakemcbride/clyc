@@ -1948,3 +1948,22 @@ is an error."
                   cycl-to-utf8-string get-code-for-language bignump medium-bignum-p long-bignum-p
                   complex-indexed-term-p denots-of-string&pred generate-question))
   (register-api-predefined-function symbol))
+
+;; [Clyc] NEW 2026-12-29. Four names of the API table that had no definition.
+;; What the server returns was asked: the host name for the first two, the
+;; name of the user the server runs as, and NIL for the summary.
+(defun get-machine-name (&optional (default "UNKNOWN"))
+  "The name of the machine Clyc runs on, or DEFAULT."
+  (or (ignore-errors (machine-instance)) default))
+
+(defun get-network-name (&optional (default "UNKNOWN"))
+  "The network name of the machine Clyc runs on, or DEFAULT."
+  (or (ignore-errors (machine-instance)) default))
+
+(defun get-user-name (&optional (default "UNKNOWN"))
+  "The name of the user Clyc runs as, or DEFAULT."
+  (or (ignore-errors (sb-ext:posix-getenv "USER")) default))
+
+(defun server-summary (&optional stream)
+  (declare (ignore stream))
+  nil)

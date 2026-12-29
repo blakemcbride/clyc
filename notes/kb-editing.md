@@ -453,3 +453,14 @@ Asked of the server (14 sentences, assert and unassert, `*fi-error*` after each)
 ## Mixed inter-argument constraints (2026-12-28, `macfam2`)
 
 `(#$interArgIsaGenlI-D P IND DEP)`: when argument I of P is an instance of IND, argument D must be a spec of DEP. `(#$interArgGenlIsaI-D P IND DEP)`: when argument I is a spec of IND, argument D must be known to be an instance of DEP (a constant with no such `#$isa` is refused, as with `#$argIsa`). The server enforces both on an assert and in `#$admittedSentence`; LarKC has no code for them, so the check is new (`clyc-mixed-inter-arg-violation`, called from `wff-wrt-literal-idiosyncrasies?`; it looks only at predicates that have such a fact). `#$interArgGenl1-2` is not enforced by the server (`*at-check-inter-arg-genl?*` is NIL in the port too).
+
+## Forward conclusions when rule and facts are at different times (2026-12-29)
+
+Asked of the server with a rule over `(#$MtSpace M (#$MtTimeDimFn (#$TimeIntervalInclusiveFn (#$YearFn 2000) (#$YearFn 2003))))` and facts at other times (steps test `fwdtime`), and with a rule in the plain microtheory whose two facts are at different times. The conclusion is put at the time the supports share:
+
+- one time inside the other: the inner one, as its own term (the year 2000; March 2001; the rule's span when the fact is over 1990 to 2010);
+- overlapping spans: `(#$TimeIntervalInclusiveFn <the later start> <the earlier end>)`, built from the terms the spans were given with (2002 to 2005 against 2000 to 2003 gives `(#$TimeIntervalInclusiveFn (#$YearFn 2002) (#$YearFn 2003))`);
+- times that do not meet (1999 against the span; 2000 against 2001): no conclusion;
+- a support in the plain microtheory does not narrow the time.
+
+Taking a fact away takes the conclusion with it. What is seen from where does not follow the same reckoning: a fact over the years 2000 to 2003 is not seen from the year 2000 (only a fact given with a granularity is), so a conclusion at 2000 can rest on a rule that a question at 2000 would not use backward. Both systems agree on that too (networks `tou1`-`tou9`). Only plain `#$MtTimeDimFn` dimensions are intersected; supports with `#$MtTimeWithGranularityDimFn` must still carry the same dimension (not asked).

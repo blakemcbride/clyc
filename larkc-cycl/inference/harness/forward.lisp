@@ -831,11 +831,46 @@ unless two of the supports are in negationMts of each other or something."
 ;; microtheories and gave nothing, so no forward rule ever fired for a fact
 ;; in such a microtheory. The server draws the conclusion (steps-test.sh
 ;; timefam). The plain parts are placed as before and the conclusion gets
-;; the time dimension of the supports; supports with two different time
-;; dimensions give no conclusion (not asked of the server).
+;; the time dimension of the supports.
+;; 2026-12-29: supports at different times. Asked of the server (steps test
+;; fwdtime): the conclusion is put at the time the supports share. A rule
+;; over the years 2000 to 2003 and a fact in 2000, or in March 2001, gives
+;; the conclusion in 2000, or in March 2001; a fact over 2002 to 2005 gives it
+;; in (#$TimeIntervalInclusiveFn (#$YearFn 2002) (#$YearFn 2003)); a fact over
+;; 1990 to 2010 in the rule's own span; a fact in 1999 gives nothing. The
+;; same for two facts of a rule in the plain microtheory. (Clyc drew no
+;; conclusion unless the times were the same term.) Only for plain
+;; #$MtTimeDimFn dimensions; with a granularity the times must be the same.
+(defun forward-time-intersection (time1 time2)
+  "The time that TIME1 and TIME2 share, as a term: one of them when it lies
+inside the other, an interval from the later start to the earlier end when
+they overlap, NIL when they do not meet or one is not a known time."
+  (if (equal time1 time2)
+      time1
+      (multiple-value-bind (start1 end1) (time-term-seconds time1)
+        (multiple-value-bind (start2 end2) (time-term-seconds time2)
+          (flet ((start-term (time)
+                   (let ((term (nart-expand time)))
+                     (if (and (consp term) (eq (first term) #$TimeIntervalInclusiveFn) (= 3 (length term)))
+                         (second term)
+                         time)))
+                 (end-term (time)
+                   (let ((term (nart-expand time)))
+                     (if (and (consp term) (eq (first term) #$TimeIntervalInclusiveFn) (= 3 (length term)))
+                         (third term)
+                         time))))
+            (cond ((not (and start1 end1 start2 end2)) nil)
+                  ((and (>= start1 start2) (<= end1 end2)) time1)
+                  ((and (>= start2 start1) (<= end2 end1)) time2)
+                  ((or (> start1 end2) (> start2 end1)) nil)
+                  ((> start1 start2)
+                   (list #$TimeIntervalInclusiveFn (start-term time1) (end-term time2)))
+                  (t
+                   (list #$TimeIntervalInclusiveFn (start-term time2) (end-term time1)))))))))
+
 (defun forward-split-timed-mts (mts)
   "Three values: MTS with any time dimension taken off, the one dimension
-found (or NIL), and whether the dimensions found were all the same."
+found (or NIL), and whether the dimensions found have a time in common."
   (let ((dimension nil) (ok? t) (monads nil))
     (dolist (mt mts)
       (if (and (consp mt) (eq (first mt) #$MtSpace))
@@ -848,7 +883,14 @@ found (or NIL), and whether the dimensions found were all the same."
                                                  (list #$MtTimeDimFn #$MtTimeWithGranularityDimFn))))
                                   (rest mt))))
                 (cond ((null dimension) (setf dimension dim))
-                      ((not (equal dimension dim)) (setf ok? nil))))))
+                      ((equal dimension dim))
+                      ((and (eq (first dimension) #$MtTimeDimFn) (= 2 (length dimension))
+                            (eq (first dim) #$MtTimeDimFn) (= 2 (length dim)))
+                       (let ((shared (forward-time-intersection (second dimension) (second dim))))
+                         (if shared
+                             (setf dimension (list #$MtTimeDimFn shared))
+                             (setf ok? nil))))
+                      (t (setf ok? nil))))))
           (push mt monads)))
     (values (nreverse monads) dimension ok?)))
 
