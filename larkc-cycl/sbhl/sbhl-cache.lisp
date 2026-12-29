@@ -167,7 +167,58 @@ and permission notice:
         (reader-make-constant-shell "genlPreds")
         (reader-make-constant-shell "genlInverse")))
 
+;; [Clyc] The OpenCyc 4.0 dump has a fifth pair of caches, for #$quotedIsa
+;; (found by asking what holds between the keys and the members of the two
+;; tables that follow the eight this file knows: QUOTED-ISA? of each pair).
+;; They are NIL when the dump loaded has none, and #$quotedIsa is then not a
+;; cached predicate.
+(defglobal *cached-quoted-isas* nil
+  "[Clyc] The collections whose quoted instances (via #$quotedIsa) are cached.")
+(defglobal *cached-quoted-isas-set* (construct-set-from-list nil #'eq))
+(defglobal *quoted-isa-cache* nil
+  "[Clyc] Dictionary of dictionaries of mts, as *GENLS-CACHE* is.")
+(defglobal *all-mts-quoted-isa-cache* nil
+  "[Clyc] Dictionary of sets, as *ALL-MTS-GENLS-CACHE* is.")
+
 ;;; Functions
+
+(defun clyc-adopt-loaded-sbhl-caches (extra-objects)
+  "[Clyc] Called when sbhl-cache.cfasl has been read. The cached nodes are what
+the loaded caches are keyed by: the OpenCyc 4.0 server caches 15 collections
+and 4 predicates more than the lists of the LarKC release name, and their
+entries would be loaded and then never kept up (a dump written after a change
+would hand the server stale ones). EXTRA-OBJECTS are the tables after the
+eight caches: the two of #$quotedIsa, when there."
+  (flet ((keys (&rest tables)
+           (let ((keys nil))
+             (dolist (table tables (nreverse keys))
+               (when (hash-table-p table)
+                 (maphash (lambda (key value)
+                            (declare (ignore value))
+                            (when (and (fort-p key) (valid-fort? key)) (pushnew key keys :test #'eq)))
+                          table))))))
+    (setf *cached-isas* (union *cached-isas* (keys *isa-cache*) :test #'eq)
+          *cached-isas-set* (construct-set-from-list *cached-isas* #'eq)
+          *cached-genls* (union *cached-genls* (keys *genls-cache* *all-mts-genls-cache*) :test #'eq)
+          *cached-genls-set* (construct-set-from-list *cached-genls* #'eq)
+          *cached-genl-predicates* (union *cached-genl-predicates*
+                                          (keys *genl-predicate-cache* *genl-inverse-cache*
+                                                *all-mts-genl-predicate-cache* *all-mts-genl-inverse-cache*)
+                                          :test #'eq)
+          *cached-genl-predicates-set* (construct-set-from-list *cached-genl-predicates* #'eq))
+    (let ((by-mt (first extra-objects))
+          (all-mts (second extra-objects)))
+      (cond ((and (hash-table-p by-mt) (hash-table-p all-mts))
+             (setf *quoted-isa-cache* by-mt
+                   *all-mts-quoted-isa-cache* all-mts
+                   *cached-quoted-isas* (keys by-mt all-mts)
+                   *cached-quoted-isas-set* (construct-set-from-list *cached-quoted-isas* #'eq))
+             (pushnew #$quotedIsa *cached-preds* :test #'eq))
+            (t
+             (setf *quoted-isa-cache* nil *all-mts-quoted-isa-cache* nil *cached-quoted-isas* nil
+                   *cached-quoted-isas-set* (construct-set-from-list nil #'eq)
+                   *cached-preds* (remove #$quotedIsa *cached-preds*))))))
+  nil)
 
 (defun note-sbhl-caches-initialized ()
   (setf *sbhl-caches-initialized?* t)
@@ -200,6 +251,7 @@ and permission notice:
 (defun get-cached-nodes-set-for-pred (pred)
   "[Cyc] Returns the cached subsuming node set for PRED."
   (cond ((eql pred #$isa) *cached-isas-set*)
+        ((eql pred #$quotedIsa) *cached-quoted-isas-set*)
         ((eql pred #$genls) *cached-genls-set*)
         ((eql pred #$genlPreds) *cached-genl-predicates-set*)
         ((eql pred #$genlInverse) *cached-genl-predicates-set*)
@@ -208,6 +260,7 @@ and permission notice:
 (defun get-sbhl-cached-nodes-for-pred (pred)
   "[Cyc] Returns the cached subsuming nodes list for PRED."
   (cond ((eql pred #$isa) *cached-isas*)
+        ((eql pred #$quotedIsa) *cached-quoted-isas*)
         ((eql pred #$genls) *cached-genls*)
         ((eql pred #$genlPreds) *cached-genl-predicates*)
         ((eql pred #$genlInverse) *cached-genl-predicates*)
@@ -263,6 +316,7 @@ and permission notice:
 (defun get-sbhl-cache-for-pred (pred)
   "[Cyc] Accessor. Returns the cached relations associated with PRED."
   (cond ((eql pred #$isa) *isa-cache*)
+        ((eql pred #$quotedIsa) *quoted-isa-cache*)
         ((eql pred #$genlPreds) *genl-predicate-cache*)
         ((eql pred #$genlInverse) *genl-inverse-cache*)
         ((eql pred #$genls) *genls-cache*)
@@ -301,6 +355,7 @@ and permission notice:
 (defun get-sbhl-all-mts-cache-for-pred (pred)
   "[Cyc] Accessor. Returns the cached all-mts relations for PRED."
   (cond ((eql pred #$isa) *all-mts-isa-cache*)
+        ((eql pred #$quotedIsa) *all-mts-quoted-isa-cache*)
         ((eql pred #$genlPreds) *all-mts-genl-predicate-cache*)
         ((eql pred #$genlInverse) *all-mts-genl-inverse-cache*)
         ((eql pred #$genls) *all-mts-genls-cache*)
@@ -394,6 +449,9 @@ and permission notice:
       (let ((pred (gaf-predicate assertion)))
         (cond ((eql pred #$isa)
                (isa-cache-addition-maintainence assertion))
+              ;; [Clyc] the fifth cache of the OpenCyc 4.0 dump
+              ((and (eql pred #$quotedIsa) *quoted-isa-cache*)
+               (possibly-add-to-sbhl-caches assertion #$genls #$quotedIsa))
               ((eql pred #$genls)
                (genls-cache-addition-maintainence assertion))
               ((eql pred #$genlPreds)
@@ -464,6 +522,8 @@ and permission notice:
       (let ((pred (gaf-predicate assertion)))
         (cond ((eql pred #$isa)
                (isa-cache-removal-maintainence assertion))
+              ((and (eql pred #$quotedIsa) *quoted-isa-cache*)
+               (possibly-remove-from-sbhl-caches #$quotedIsa assertion))
               ((eql pred #$genls)
                (genls-cache-removal-maintainence assertion))
               ((eql pred #$genlPreds)
@@ -581,6 +641,19 @@ and permission notice:
       (reset-cached-sbhl-relations-for-node #$isa instance)))
   nil)
 
+(defun clyc-reset-quoted-isa-cache-below (spec genl)
+  "[Clyc] A #$genls link between SPEC and GENL came or went: when either reaches
+a collection whose quoted instances are cached, find the cached relations of
+the quoted instances of SPEC again."
+  (when (and *quoted-isa-cache*
+             (or (sbhl-predicate-relation-to-which-cached-nodes #$genls spec #$quotedIsa)
+                 (sbhl-predicate-relation-to-which-cached-nodes #$genls genl #$quotedIsa)))
+    (let ((instances (let ((*suspend-sbhl-cache-use?* t))
+                       (with-all-mts (sbhl-all-backward-true-nodes (get-sbhl-module #$quotedIsa) spec)))))
+      (dolist (instance instances)
+        (reset-cached-sbhl-relations-for-node #$quotedIsa instance))))
+  nil)
+
 (defun reset-cached-genl-pred-and-inverse-relations (pred)
   (let ((preds (let ((*suspend-sbhl-cache-use?* t))
                  (with-all-mts (append (all-spec-preds pred) (all-spec-inverses pred))))))
@@ -641,6 +714,7 @@ and permission notice:
         (when types-gained
           ;; [Clyc] RECONSTRUCTED (missing-larkc 1756)
           (reset-sbhl-types-of-all-instances spec)))))
+  (clyc-reset-quoted-isa-cache-below spec genl)
   nil)
 
 (defun genls-cache-removal-maintainence (assertion)
@@ -657,6 +731,7 @@ and permission notice:
         (when types-lost
           ;; [Clyc] RECONSTRUCTED (missing-larkc 1757)
           (reset-sbhl-types-of-all-instances spec)))))
+  (clyc-reset-quoted-isa-cache-below spec genl)
   nil)
 
 ;; (defun reset-sbhl-types-of-all-instances (col) ...) -- no body, commented declareFunction (1 0)

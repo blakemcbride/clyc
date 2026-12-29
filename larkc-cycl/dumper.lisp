@@ -1285,13 +1285,14 @@ still read (the lazy ones), so a dump must never be written into it.")
                    (setf *all-mts-genl-inverse-cache* (cfasl-input stream-119))
                    (note-sbhl-caches-initialized)
                    ;; [Clyc] A newer dump (OpenCyc 4.0) has two more caches
-                   ;; here, which this engine does not use. They are kept so
-                   ;; that DUMP-KB can write them back, and no longer warned
-                   ;; about as unread bytes.
+                   ;; here: the pair for #$quotedIsa, which
+                   ;; CLYC-ADOPT-LOADED-SBHL-CACHES takes up. The list is kept
+                   ;; so that DUMP-KB writes them back.
                    (setf *sbhl-cache-unported-objects*
                          (loop for object = (cfasl-input stream-119 nil :eof)
                                until (eq object :eof)
                                collect object))
+                   (clyc-adopt-loaded-sbhl-caches *sbhl-cache-unported-objects*)
                    (ignore total)
                    (noting-progress-postamble))))
           (let ((*is-thread-performing-cleanup?* t))

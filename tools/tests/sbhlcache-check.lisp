@@ -3,12 +3,44 @@
 ;; instances or specs of the cached collections, which predicates are specs of
 ;; the cached predicates) against the graph search they stand for. After each
 ;; step of a run of asserts, unasserts and a kill, every question
-;; (isa? TERM NODE), (genl? TERM NODE), (genl-predicate? TERM NODE) on the new
+;; (isa? TERM NODE), (genl? TERM NODE), (genl-predicate? TERM NODE) and
+;; (quoted-isa? TERM NODE) on the new
 ;; terms and all cached nodes is asked with the caches and with them
-;; suspended, and looked up in the cache itself, in three microtheories. Prints a line per step and (:TOTAL
+;; suspended, and looked up in the cache itself, in three microtheories.
+;; Before that, the loaded caches against a recomputation, on a sample. Prints a line per step and (:TOTAL
 ;; questions differences).
 (setf *print-pretty* nil)
 (defparameter *total* 0) (defparameter *bad* 0)
+;; First the caches as loaded: for every 37th constant the cached relations,
+;; over all microtheories and by microtheory, are found again from the graph
+;; and compared with what the dump holds (the server's own computation).
+(defun sa-loaded (pred node)
+  (let ((all (sort (mapcar #'princ-to-string (cached-all-mts-relations-for-node pred node)) #'string<))
+        (per nil))
+    (maphash (lambda (cached store) (let ((mts (and (hash-table-p store) (gethash node store)))) (when mts (push (cons (princ-to-string cached) (sort (mapcar #'princ-to-string mts) #'string<)) per))))
+             (get-sbhl-cache-for-pred pred))
+    (list all (sort per #'string< :key #'car))))
+(defun sa-fresh (pred node)
+  (let ((*suspend-sbhl-cache-use?* t))
+    (let ((cached (sbhl-predicate-relation-to-which-cached-nodes pred node pred)))
+      (list (sort (mapcar #'princ-to-string cached) #'string<)
+            (sort (loop for c in cached for mts = (sbhl-max-floor-mts-of-predicate-paths (get-sbhl-module pred) node c)
+                        when mts collect (cons (princ-to-string c) (sort (mapcar #'princ-to-string mts) #'string<)))
+                  #'string< :key #'car)))))
+(dolist (pred (list #$isa #$genls #$genlPreds #$genlInverse #$quotedIsa))
+  (let ((n 0) (bad-all 0) (bad-per 0) (shown 0) (nonempty 0))
+    (loop for id from 0 below 188111 by 37
+          for node = (find-constant-by-internal-id id)
+          do (when (and node (valid-constant? node))
+               (let ((l (sa-loaded pred node)) (f (handler-case (sa-fresh pred node) (error (e) (list :error (princ-to-string e))))))
+                 (incf n)
+                 (when (first l) (incf nonempty))
+                 (unless (equal (first l) (first f)) (incf bad-all))
+                 (unless (equal (second l) (second f)) (incf bad-per))
+                 (when (and (not (equal l f)) (< shown 3)) (incf shown) (print (list :differs pred node :loaded l :fresh f))))))
+    (incf *total* n) (incf *bad* (+ bad-all bad-per))
+    (print (list :sample pred n :nonempty nonempty :all-mts-differ bad-all :per-mt-differ bad-per))))
+
 (defparameter *m* (cyc-create-new-ephemeral "ClycScM"))
 (defparameter *m2* (cyc-create-new-ephemeral "ClycScM2"))
 (defparameter *terms* (loop for i from 1 to 6 collect (cyc-create-new-ephemeral (format nil "ClycScT~d" i))))
@@ -18,7 +50,7 @@
     (dolist (mt (list #$BaseKB *m2* #$EverythingPSC))
       (dolist (term (list* *m* *m2* *terms*))
         (when (valid-constant? term)
-          (loop for (fn pred nodes) in (list (list #'isa? #$isa *cached-isas*) (list #'genl? #$genls *cached-genls*) (list #'genl-predicate? #$genlPreds *cached-genl-predicates*))
+          (loop for (fn pred nodes) in (list (list #'isa? #$isa *cached-isas*) (list #'genl? #$genls *cached-genls*) (list #'genl-predicate? #$genlPreds *cached-genl-predicates*) (list #'quoted-isa? #$quotedIsa *cached-quoted-isas*))
                 do (dolist (node nodes)
                      (let ((with (sc-ask fn term node mt))
                            (without (let ((*suspend-sbhl-cache-use?* t)) (sc-ask fn term node mt)))
@@ -52,6 +84,12 @@
   (sc-do :pred-genl #'cyc-assert (list #$genlPreds e #$conceptuallyRelated) *m*)
   (sc-do :pred2 #'cyc-assert (list #$isa f #$BinaryPredicate) #$UniversalVocabularyMt)
   (sc-do :pred2-genl #'cyc-assert (list #$genlPreds f e) *m2*)
+  ;; the fifth cache of the OpenCyc 4.0 dump, of quoted instances
+  (sc-do :quoted #'cyc-assert (list #$quotedIsa d #$IndeterminateTerm) #$UniversalVocabularyMt)
+  (sc-do :quoted-col #'cyc-assert (list #$quotedIsa c b) *m2*)
+  (sc-do :quoted-genls #'cyc-assert (list #$genls b #$LogicalFieldIndexical) *m*)
+  (sc-do :un-quoted-genls #'cyc-unassert (list #$genls b #$LogicalFieldIndexical) *m*)
+  (sc-do :un-quoted #'cyc-unassert (list #$quotedIsa d #$IndeterminateTerm) #$UniversalVocabularyMt)
   (sc-do :un-inst-broad #'cyc-unassert (list #$isa d #$BroadMicrotheory) *m*)
   (sc-do :un-inst-broad2 #'cyc-unassert (list #$isa d #$BroadMicrotheory) *m2*)
   (sc-do :un-col-genls #'cyc-unassert (list #$genls a #$Microtheory) *m*)
