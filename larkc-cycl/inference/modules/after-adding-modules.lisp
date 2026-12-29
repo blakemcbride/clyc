@@ -244,10 +244,22 @@ and permission notice:
         ;; #$Inefficient) gives (#$isa #$Inefficient #$Sustainability) on
         ;; the server, which a direct assert of that sentence would not
         ;; where the term has a sibling type (16 predicates of the sweep).
+        ;; [Clyc] 2026-12-29 (countforms-test.sh fwdisa2): that holds for
+        ;; the exchanged direction, which all 16 were. In the straight
+        ;; direction the near sibling test of a direct assert applies: with
+        ;; (#$genlPreds P #$isa), (P B #$Cat) for a B that is a #$Dog keeps
+        ;; the fact, derives nothing and returns NIL, and so does
+        ;; #$AsexualBLO for a #$Hermaphrodite.
         (if (ignore-errors (let ((*within-assert* t)
                                  (*clyc-hook-derivation?* t))
                              (declare (special *clyc-hook-derivation?*))
-                             (el-wff? sentence mt)))
+                             (and (el-wff? sentence mt)
+                                  (not (and (not inverse?)
+                                            (eq target-pred #$isa)
+                                            (fort-p arg1)
+                                            (fort-p arg2)
+                                            (some (lambda (type) (clyc-near-sibling? type arg2 mt))
+                                                  (ignore-errors (min-isa arg1 mt))))))))
             (hl-add-argument (create-deduction-spec (list assertion link))
                              (make-gaf-cnf sentence)
                              mt

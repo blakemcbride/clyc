@@ -1,0 +1,5 @@
+(cyc-assert '(#$isa #$HighLevelOfVirulence #$Sustainability) #$BaseKB)
+(cyc-assert '(#$isa #$Inefficient #$Sustainability) #$BaseKB)
+(cyc-assert '(#$isa #$HighLevelOfVirulence #$Efficiency) #$BaseKB)
+(cyc-assert '(#$isa #$Inefficient #$InfectionVirulenceLevel) #$BaseKB)
+(cyc-assert '(#$isa #$Inefficient #$Collection) #$BaseKB)

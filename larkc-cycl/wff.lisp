@@ -471,8 +471,17 @@ up the genls of the first)."
        (not (ignore-errors (genls? col type mt)))
        (let ((col-types (ignore-errors (all-isa col mt))))
          (some (lambda (sdct)
+                 ;; [Clyc] 2026-12-29 (countforms tests nearsib, fwdisa2): a
+                 ;; #$DisjointCollectionType, not any sibling-disjoint type.
+                 ;; The server refuses #$Cat for a #$Dog (both in
+                 ;; #$BiologicalSpecies) and #$AsexualBLO for a
+                 ;; #$Hermaphrodite (#$BiologicalSex), and takes
+                 ;; (#$isa #$Inefficient #$Sustainability) for an
+                 ;; #$Efficiency, the two being siblings only in
+                 ;; #$TotallyOrderedQuantityType, though its own SDC? and
+                 ;; NOT-ISA? say T for that.
                  (and (member sdct col-types)
-                      (ignore-errors (isa? sdct #$SiblingDisjointCollectionType mt))))
+                      (ignore-errors (isa? sdct #$DisjointCollectionType mt))))
                (ignore-errors (all-isa type mt))))
        ;; and the full test agrees (exceptions)
        (let ((*ignoring-sdc?* nil))

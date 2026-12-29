@@ -651,3 +651,11 @@ The assert sweeps together: 8,147 of 8,155.
 - Concluded by a forward rule, `(#$genls #$Cat #$Dog)`, `(#$genls #$Collie #$Poodle)` and `(#$genls #$Cat #$Poodle)` are refused: the first collection would become a spec of its own sibling (`clyc-spec-of-own-sibling?`: itself an instance of a `#$SiblingDisjointCollectionType` together with the second or a genl of it). A term that comes under two siblings is another matter and is concluded (`(#$PureFn #$NaturalGas)`, `sampcount3` F19); that was the case the forward exemption of the morning was for, and it stays.
 - The forward `#$isa` conclusions were the same on both systems from the start (13 collections for a dog, 12 for a term of no type, 5 for another).
 - The server has `why-not-wff-assert`, `not-genl?`, `sdc?`, `disjoint-with?` and `max-not-genls` to ask for its reason directly; it has no `sbhl-false?` and no `any-disjoint-with-any?`.
+
+## Which siblings an isa is refused for (2026-12-29, evening)
+
+`countforms-test.sh nearsib` (five direct asserts, 5 of 5, 1 before) and `fwdisa2` (a new predicate with `(#$genlPreds P #$isa)`, so that the propagate hook derives the `#$isa`; 36 facts on two constants and two function terms; 35 of 36, 32 before).
+
+- The "near sibling" rule of the morning (isasweep3) had the wrong mark. An `#$isa` is refused when a nearest type of the term and the new collection are both instances of one **`#$DisjointCollectionType`** (`#$BiologicalSpecies` for `#$Dog` and `#$Cat`, `#$BiologicalSex` for `#$Hermaphrodite` and `#$AsexualBLO`, `#$DogTypeByBreed-Pure` for the breeds). Siblings in a plain `#$SiblingDisjointCollectionType` are taken: `(#$isa #$Inefficient #$Sustainability)` for an `#$Efficiency` (both in `#$TotallyOrderedQuantityType`), though the server's own `sdc?`, `disjoint-with?` and `not-isa?` all say T for it. Clyc refused those.
+- The propagate hook in its straight direction applies the same test (`(P B #$Cat)` for a B that is a `#$Dog`: the fact stays, nothing is derived, NIL comes back); the exchanged direction does not (the 16 predicates of asrtsweep7 to 13).
+- Left in `fwdisa2`: line 16, one deduction more in Clyc for `(P A #$Collie)` where A is a `#$Dog` and already a `#$Poodle` by the hook... both refuse the type, Clyc counts a second deduction.
