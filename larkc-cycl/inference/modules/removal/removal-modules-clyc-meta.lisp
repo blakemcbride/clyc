@@ -1931,7 +1931,13 @@ sentences a deduction rests on"
   (inference-preference-module :true-sentence-delay-until-closed
     (list :sense :pos :predicate #$trueSentence
           :required-pattern (list #$trueSentence :not-fully-bound)
-          :preference-level :grossly-dispreferred)))
+          ;; 2026-12-29: :disallowed (it was :grossly-dispreferred). An open
+          ;; (#$isa ?X COL) is grossly dispreferred as well, and of the two
+          ;; the planner took this literal first, found nothing and gave up
+          ;; (#$and (#$isa ?M COL) (#$isa ?A COL2) (#$trueSentence
+          ;; (#$thereExistAtLeast 2 ?B ...))), the antecedent of a rule in
+          ;; the steps test libscen; the server answers it.
+          :preference-level :disallowed)))
 
 (defun stored-gaf-formulas-matching (sentence)
   "The formulas of the stored GAFs in view that unify with the
