@@ -183,8 +183,10 @@ By definition, this satisfies CYCL-NAT-P but not NART-P."
                    ((consp object) (cons (expand (car object)) (expand (cdr object))))
                    (t object))))
     ;; [Clyc] NIL for what is no NART, as on the server (it signalled an error)
-    (and (nart-p nart)
-         (expand (nart-hl-formula nart)))))
+    ;; [Clyc] 2026-12-29 (apifort): and a constant comes back as it is.
+    (cond ((nart-p nart) (expand (nart-hl-formula nart)))
+          ((constant-p nart) nart)
+          (t nil))))
 
 ;; commented declareFunction, but body present in Java -- ported for reference
 (defun find-nart (nart-hl-formula)

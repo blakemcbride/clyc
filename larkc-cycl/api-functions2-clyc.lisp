@@ -270,11 +270,17 @@
 
 (defun isa-siblings (term &optional mt tv)
   "[Cyc] Returns the direct isas of those collections of which TERM is a direct instance"
+  ;; [Clyc] 2026-12-29 (apifort): on the server these are the other
+  ;; collections that the instances of TERM are asserted to be in
+  ;; (#$DogTypeByBreed-Pure gives #$OrganismClassificationType and two more;
+  ;; a term with no instances gives NIL). This went up from TERM instead.
   (let ((result nil))
-    (dolist (col (isa term mt tv))
-      (when (fort-p col)
-        (dolist (meta (isa col mt tv))
-          (pushnew meta result))))
+    (when (and (fort-p term) (ignore-errors (collection? term)))
+      (dolist (instance (ignore-errors (instances term mt tv)))
+        (when (fort-p instance)
+          (dolist (col (isa instance mt tv))
+            (unless (eq col term)
+              (pushnew col result))))))
     (nreverse result)))
 
 ;;; Quoted instances
@@ -378,19 +384,62 @@
   (let ((negated (all-not-specs col mt tv)))
     (every (lambda (not-spec) (member not-spec negated)) not-specs)))
 
+;; [Clyc] 2026-12-29 (forms test apifort). The server closes these over the
+;; taxonomy: MAX-NOT-ISA of #$Collie is the eighteen other biological ranks
+;; (#$Collie is a #$BiologicalSubspecies, and the ranks are instances of the
+;; #$BiologicalTaxonType), ALL-NOT-ISA those and
+;; their specs. Only what is asserted false was given, which is next to
+;; nothing in this KB.
+(defun clyc-not-isa-roots (term mt)
+  "[Clyc] The collections known to be disjoint with a collection TERM is in."
+  (let ((roots (remove-if-not #'fort-p (asserted-false-values term #$isa 1 2 mt)))
+        (types (remove-if-not #'fort-p (ignore-errors (all-isa term mt)))))
+    ;; Sibling disjointness only: the server's answers have the siblings of
+    ;; each type in a #$SiblingDisjointCollectionType and nothing from an
+    ;; asserted #$disjointWith (#$BiologyMt, whose types are in no such
+    ;; collection type, gets NIL; with the asserted ones added every term
+    ;; got some 70,000 collections).
+    (dolist (type types)
+      (dolist (meta (ignore-errors (all-isa type mt)))
+        (when (and (fort-p meta)
+                   (ignore-errors (isa? meta #$SiblingDisjointCollectionType mt)))
+          (dolist (sibling (ignore-errors (instances meta mt)))
+            (when (and (fort-p sibling)
+                       (not (eq sibling type))
+                       (not (member sibling types))
+                       (not (ignore-errors (genl? type sibling mt)))
+                       (not (ignore-errors (genl? sibling type mt))))
+              (pushnew sibling roots))))))
+    roots))
+
 (defun all-not-isa (term &optional mt tv)
   "[Cyc] Returns all collections that do not include TERM"
   (declare (ignore tv))
-  (asserted-false-values term #$isa 1 2 mt))
+  (let ((result nil))
+    (dolist (root (clyc-not-isa-roots term mt))
+      (dolist (spec (ignore-errors (all-specs root mt)))
+        (pushnew spec result)))
+    result))
 
 (defun all-not-instances (col &optional mt tv)
   "[Cyc] Returns all terms that are not members of col (by assertion)"
   (declare (ignore tv))
-  (asserted-false-values col #$isa 2 1 mt))
+  ;; [Clyc] 2026-12-29: what is asserted not to be in a genl of COL is not in
+  ;; COL either, and the server gives that.
+  (let ((result nil))
+    (dolist (genl (if (fort-p col)
+                      (or (ignore-errors (all-genls col mt)) (list col))
+                      (list col)))
+      (dolist (term (asserted-false-values genl #$isa 2 1 mt))
+        (pushnew term result)))
+    result))
 
 (defun min-not-instances (col &optional mt tv)
   "[Cyc] Returns the most-specific negated instances of collection COL"
-  (all-not-instances col mt tv))
+  (declare (ignore tv))
+  ;; [Clyc] 2026-12-29: only what is asserted of COL itself (the server gives
+  ;; NIL for #$DogTypeByBreed-Pure, whose genls have six)
+  (asserted-false-values col #$isa 2 1 mt))
 
 (defun not-quoted-isa? (term collection &optional mt tv)
   "[Cyc] @return booleanp; whether TERM is known to not be an instance of COLLECTION"

@@ -44,7 +44,10 @@ and permission notice:
 
 (defun all-spec-mts (mt &optional (mt-mt *mt-mt*) tv)
   "[Cyc] Returns all specs of microtheory MT (descending transitive closure)."
-  (sbhl-all-backward-true-nodes (get-sbhl-module #$genlMt) mt mt-mt tv))
+  ;; [Clyc] 2026-12-29 (apifort): NIL for a term that is no microtheory, as
+  ;; the server answers; the search gave back the term itself.
+  (when (or (not (fort-p mt)) (ignore-errors (mt? mt)))
+    (sbhl-all-backward-true-nodes (get-sbhl-module #$genlMt) mt mt-mt tv)))
 
 (defun removal-genlmt-check-expand (asent &optional sense)
   (declare (ignore sense))

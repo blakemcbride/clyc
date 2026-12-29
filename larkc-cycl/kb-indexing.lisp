@@ -400,9 +400,10 @@ CUTOFF: non-negative-integer-p; a number beyond which to stop counting relevant 
     ;; TODO - macro
     (if (simple-indexed-term-p pred)
         (dolist (ass (do-simple-index-term-assertion-list pred))
-          (declare (ignore ass))
           ;; 30242 likely (setf keys (simple-key-predicate-rule-index ass keys pred sense mt))
-          (missing-larkc 30242))
+          ;; [Clyc] 2026-12-29: only a rule gives a key here; a term with
+          ;; none has no keys (the server answers NIL, apifort)
+          (when (rule-assertion? ass) (missing-larkc 30242)))
         (let ((next-level-subindex (get-predicate-rule-subindex pred sense mt)))
           (when (intermediate-index-p next-level-subindex)
             (setf keys (intermediate-index-keys next-level-subindex)))))
@@ -429,9 +430,10 @@ CUTOFF: non-negative-integer-p; a number beyond which to stop counting relevant 
     ;; TODO - macro
     (if (simple-indexed-term-p pred)
         (dolist (ass (do-simple-index-term-assertion-list pred))
-          (declare (ignore ass))
           ;; 30235 likely (setf keys (simple-key-decontextualized-ist-predicate-rule-index ass keys pred sense))
-          (missing-larkc 30235))
+          ;; [Clyc] 2026-12-29: only a rule gives a key here; a term with
+          ;; none has no keys (the server answers NIL, apifort)
+          (when (rule-assertion? ass) (missing-larkc 30235)))
         (let ((next-level-subindex (get-decontextualized-ist-predicate-rule-subindex pred sense)))
           (when (intermediate-index-p next-level-subindex)
             (setf keys (intermediate-index-keys next-level-subindex)))))
@@ -447,9 +449,10 @@ CUTOFF: non-negative-integer-p; a number beyond which to stop counting relevant 
     ;; TODO - macro
     (if (simple-indexed-term-p col)
         (dolist (ass (do-simple-index-term-assertion-list col))
-          (declare (ignore ass))
           ;; 30239 likely (setf keys (simple-key-isa-rule-index ass keys col sense mt))
-          (missing-larkc 30239))
+          ;; [Clyc] 2026-12-29: only a rule gives a key here; a term with
+          ;; none has no keys (the server answers NIL, apifort)
+          (when (rule-assertion? ass) (missing-larkc 30239)))
         (let ((next-level-subindex (get-isa-rule-subindex col sense mt)))
           (when (intermediate-index-p next-level-subindex)
             (setf keys (intermediate-index-keys next-level-subindex)))))
@@ -509,9 +512,10 @@ CUTOFF: non-negative-integer-p; a number beyond which to stop counting relevant 
     ;; TODO - macro
     (if (simple-indexed-term-p col)
         (dolist (ass (do-simple-index-term-assertion-list col))
-          (declare (ignore ass))
           ;; 30238 likely (setf keys (simple-key-genls-rule-index ass keys col sense mt))
-          (missing-larkc 30238))
+          ;; [Clyc] 2026-12-29: only a rule gives a key here; a term with
+          ;; none has no keys (the server answers NIL, apifort)
+          (when (rule-assertion? ass) (missing-larkc 30238)))
         (let ((next-level-subindex (get-genls-rule-subindex col sense mt)))
           (when (intermediate-index-p next-level-subindex)
             (setf keys (intermediate-index-keys next-level-subindex)))))
@@ -533,9 +537,10 @@ CUTOFF: non-negative-integer-p; a number beyond which to stop counting relevant 
     ;; TODO - macro
     (if (simple-indexed-term-p col)
         (dolist (ass (do-simple-index-term-assertion-list col))
-          (declare (ignore ass))
           ;; 30237 likely (setf keys (simple-key-genl-mt-rule-index ass keys col sense mt))
-          (missing-larkc 30237))
+          ;; [Clyc] 2026-12-29: only a rule gives a key here; a term with
+          ;; none has no keys (the server answers NIL, apifort)
+          (when (rule-assertion? ass) (missing-larkc 30237)))
         (let ((next-level-subindex (get-genl-mt-rule-subindex col sense mt)))
           (when (intermediate-index-p next-level-subindex)
             (setf keys (intermediate-index-keys next-level-subindex)))))
@@ -551,9 +556,10 @@ CUTOFF: non-negative-integer-p; a number beyond which to stop counting relevant 
     ;; TODO - macro
     (if (simple-indexed-term-p func)
         (dolist (ass (do-simple-index-term-assertion-list func))
-          (declare (ignore ass))
           ;; 30236 likely (setf keys (simple-key-function-rule-index ass keys func mt))
-          (missing-larkc 30236))
+          ;; [Clyc] 2026-12-29: only a rule gives a key here; a term with
+          ;; none has no keys (the server answers NIL, apifort)
+          (when (rule-assertion? ass) (missing-larkc 30236)))
         (let ((next-level-subindex (get-function-rule-subindex func mt)))
           (when (intermediate-index-p next-level-subindex)
             (setf keys (intermediate-index-keys next-level-subindex)))))

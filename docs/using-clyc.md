@@ -1185,7 +1185,8 @@ kinds of term: 173 of 176; `defnfns` calls each of the 61 functions that decide
 those types on 23 kinds of object: 60 of 61. `defnall` does the same for all 137
 deciding functions the KB names that both systems have, on 48 kinds of object:
 133 of 137. `apipred` does it for 101 one-argument predicates of the API: 92 of
-101. `mergesweep1` merges 200 pairs of like terms: 155 of 200,
+101. `apifort` calls 104 one-argument accessors of the API (`min-isa`,
+`all-genls`, `arity`, the index counts) on 16 terms: 1607 of 1664. `mergesweep1` merges 200 pairs of like terms: 155 of 200,
 the open ground of this kind (`notes/kb-editing.md`, last section).
 
 **The API set**, `forms-test.sh api`, evaluates the 92 forms in

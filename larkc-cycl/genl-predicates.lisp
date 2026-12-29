@@ -85,7 +85,10 @@ and permission notice:
   "[Cyc] Returns all predicates having PRED as a genlPred
    (descending transitive closure; expensive)"
   (declare (type fort-p pred))
-  (sbhl-all-backward-true-nodes (get-sbhl-module #$genlPreds) pred mt tv))
+  ;; [Clyc] 2026-12-29 (apifort): NIL for what is no predicate, as the
+  ;; server answers; the search gave back the term itself.
+  (and (ignore-errors (predicate? pred))
+       (sbhl-all-backward-true-nodes (get-sbhl-module #$genlPreds) pred mt tv)))
 
 (defun all-spec-preds (pred &optional mt tv)
   "[Cyc] Alias for ALL-SPEC-PREDICATES."
