@@ -18,6 +18,27 @@
 (cyc-assert (list *p* (fifth *c*) '(#$YearFn 2031)) *m*)
 (cyc-kill (sixth *c*)) (cyc-kill (cyc-create-new-ephemeral "ClycDkGone"))
 (cyc-unassert (list *p* (third *c*) (fourth *c*)) *m*)
+;; More kinds of thing, for the caches a dump carries (dumpserver-test.sh asks
+;; the OpenCyc server about them): a function and its term, a collection used
+;; as an argument type, a backward rule, a spec predicate, a symmetric and a
+;; transitive predicate, disjoint collections.
+(flet ((new (name &rest facts) (let ((c (cyc-create-new-ephemeral name))) (dolist (f facts c) (cyc-assert (subst c :it f) #$UniversalVocabularyMt)))))
+  (let* ((col (new "ClycDkCol" '(#$isa :it #$Collection) '(#$genls :it #$Individual)))
+         (col2 (new "ClycDkCol2" '(#$isa :it #$Collection) '(#$genls :it #$Individual)))
+         (fn (new "ClycDkFn" '(#$isa :it #$UnaryFunction) '(#$isa :it #$ReifiableFunction) '(#$arg1Isa :it #$Thing) '(#$resultIsa :it #$Individual)))
+         (r (new "clycDkR" '(#$isa :it #$BinaryPredicate) (list #$arg1Isa :it col) '(#$arg2Isa :it #$Thing)))
+         (s (new "clycDkS" '(#$isa :it #$BinaryPredicate) '(#$arg1Isa :it #$Thing) '(#$arg2Isa :it #$Thing) (list #$genlPreds :it *p*)))
+         (tt (new "clycDkT" '(#$isa :it #$SymmetricBinaryPredicate) '(#$arg1Isa :it #$Thing) '(#$arg2Isa :it #$Thing)))
+         (u (new "clycDkU" '(#$isa :it #$TransitiveBinaryPredicate) '(#$arg1Isa :it #$Thing) '(#$arg2Isa :it #$Thing))))
+    (cyc-assert (list #$disjointWith col col2) #$UniversalVocabularyMt)
+    (cyc-assert (list #$isa (third *c*) col) *m*)
+    (cyc-assert (list #$isa (fourth *c*) col2) *m*)
+    (cyc-assert (list #$implies (list r '?X '?Y) (list *p* '?X '?Y)) *m* '(:direction :backward))
+    (cyc-assert (list r (third *c*) (fourth *c*)) *m*)
+    (cyc-assert (list s (fourth *c*) (first *c*)) *m*)
+    (cyc-assert (list tt (first *c*) (third *c*)) *m*)
+    (cyc-assert (list u (first *c*) (second *c*)) *m*) (cyc-assert (list u (second *c*) (third *c*)) *m*)
+    (cyc-assert (list *p* (second *c*) (list fn (second *c*))) *m*)))
 (load (merge-pathnames "dumpkb-report.lisp" *load-truename*))
 (dk-report :state)
 (print (list :dump (let ((r (dump-kb (format nil "~a/dump/" *dir*)))) (list (getf r :constants) (getf r :assertions) (getf r :deductions)))))
