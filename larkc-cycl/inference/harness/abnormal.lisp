@@ -118,9 +118,25 @@ in problem-store STORE under the assumptions of TRANSFORMATION-MT."
                                 (pragmatic-condition-to-ask (sublis substitution condition)))))
             (when (or (and instance
                            (not (ignore-errors (new-cyc-query instance mt (list :max-number 1)))))
+                      ;; 2026-12-29 (steps test pragfam): a negated
+                      ;; condition must be proved, as any negated literal
+                      ;; is: with (#$not (T ?X)) the rule is used only for
+                      ;; an ?X known not to be T, with (#$not (#$isa ?X C))
+                      ;; only for an instance of something disjoint with C.
+                      ;; (It was enough that the positive literal could not
+                      ;; be proved.) A predicate that is worked out and
+                      ;; never stored keeps the old reading, which is its
+                      ;; negation.
                       (some (lambda (other)
-                              (ignore-errors
-                               (new-cyc-query (sublis substitution other) mt (list :max-number 1))))
+                              (let ((instance (sublis substitution other)))
+                                (if (and (consp instance)
+                                         (fort-p (first instance))
+                                         (not (clyc-computed-only-predicate? (first instance)))
+                                         (not (eq (first instance) #$assertedMoreSpecifically)))
+                                    (not (ignore-errors
+                                          (new-cyc-query (list #$not instance) mt (list :max-number 1))))
+                                    (ignore-errors
+                                     (new-cyc-query instance mt (list :max-number 1))))))
                             others))
               (return t))))))))
 

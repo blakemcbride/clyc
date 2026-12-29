@@ -126,6 +126,26 @@ and permission notice:
 ;; asserted in the microtheory, and P names the rule's variables as the rule
 ;; itself does. The inference harness (abnormal.lisp) then drops a proof
 ;; that uses the rule for values it can prove abnormal.
+(defun clyc-disjunctive-condition? (sentence positive?)
+  "Whether SENTENCE, read as true when POSITIVE? and as false otherwise, has a
+disjunction among its logical operators: an #$or, an #$implies, an #$xor or
+an #$equiv where it is to hold, an #$and where it is not."
+  (and (consp sentence) (proper-list-p sentence)
+       (let ((operator (first sentence)))
+         (cond ((eq operator #$not)
+                (clyc-disjunctive-condition? (second sentence) (not positive?)))
+               ((eq operator #$and)
+                (or (and (not positive?) (cddr sentence) t)
+                    (some (lambda (part) (clyc-disjunctive-condition? part positive?))
+                          (rest sentence))))
+               ((eq operator #$or)
+                (or (and positive? (cddr sentence) t)
+                    (some (lambda (part) (clyc-disjunctive-condition? part positive?))
+                          (rest sentence))))
+               ((eq operator #$implies) positive?)
+               ((member operator (list #$xor #$equiv)) t)
+               (t nil)))))
+
 (defun exception-sentence-translation (sentence mt)
   "The #$abnormal sentence that SENTENCE, an #$exceptWhen or #$exceptFor,
 stands for; NIL for any other sentence or when its rule is not in MT."
@@ -317,6 +337,17 @@ stands for; NIL for any other sentence or when its rule is not in MT."
                                right-sentence
                                (lambda (part) (and (eq (first part) #$thereExistAtMost)
                                                    (eql (second part) 0))))
+                              nil)
+                             ;; [Clyc] 2026-12-29: refused, as on the server
+                             ;; (steps test pragfam): the condition of a
+                             ;; pragmatic requirement must not come to a
+                             ;; disjunction. (The stripped half of the
+                             ;; postcanonicalizer names the error
+                             ;; :disjunct-in-pragmatic-requirement.)
+                             ((and (consp right-sentence)
+                                   (eq (first right-sentence) #$pragmaticRequirement)
+                                   (proper-list-p right-sentence)
+                                   (clyc-disjunctive-condition? (second right-sentence) t))
                               nil)
                              (exception
                               (fi-assert-int exception right-mt strength direction))
