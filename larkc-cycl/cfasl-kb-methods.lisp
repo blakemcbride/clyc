@@ -487,8 +487,8 @@ and permission notice:
   ;; [Clyc] Body was stripped (32185). RECONSTRUCTED as the mirror of
   ;; CFASL-INPUT-SBHL-DIRECTED-LINK: the opcode and the two tables.
   (cfasl-raw-write-byte *cfasl-opcode-sbhl-directed-link* stream)
-  (cfasl-output (sbhl-directed-link-predicate-links object) stream)
-  (cfasl-output (sbhl-directed-link-inverse-links object) stream)
+  (cfasl-output-sbhl-mt-links (sbhl-directed-link-predicate-links object) stream)
+  (cfasl-output-sbhl-mt-links (sbhl-directed-link-inverse-links object) stream)
   object)
 
 ;; cfasl-output-sbhl-directed-link (link stream) — active, no body
@@ -523,7 +523,53 @@ and permission notice:
   "[Cyc] CFASL output method for SBHL undirected links."
   ;; [Clyc] Body was stripped (32186). RECONSTRUCTED as the mirror of the reader.
   (cfasl-raw-write-byte *cfasl-opcode-sbhl-undirected-link* stream)
-  (cfasl-output (sbhl-undirected-link-links object) stream)
+  (cfasl-output-sbhl-mt-links (sbhl-undirected-link-links object) stream)
+  object)
+
+;; [Clyc] RECONSTRUCTED from the bytes of the OpenCyc 4.0 dump: one side of a
+;; link is NIL or a dictionary from microtheory to a dictionary from truth
+;; value to the set (test EQUAL) of nodes. In this engine the nodes are a
+;; list (see SBHL-LINK-NODES-SETS-TO-LISTS), which is written as that set.
+(defun cfasl-output-sbhl-mt-links (mt-links stream)
+  (cond
+    ((not (hash-table-p mt-links)) (cfasl-output mt-links stream))
+    (t
+     (cfasl-raw-write-byte *cfasl-opcode-dictionary* stream)
+     (cfasl-output (hash-table-test mt-links) stream)
+     (cfasl-output (hash-table-count mt-links) stream)
+     (maphash
+      (lambda (mt tv-links)
+        (cfasl-output mt stream)
+        (cond
+          ((not (hash-table-p tv-links)) (cfasl-output tv-links stream))
+          (t
+           (cfasl-raw-write-byte *cfasl-opcode-dictionary* stream)
+           (cfasl-output (hash-table-test tv-links) stream)
+           (cfasl-output (hash-table-count tv-links) stream)
+           (maphash
+            (lambda (tv nodes)
+              (cfasl-output tv stream)
+              (let ((nodes (if (hash-table-p nodes) (hash-table-keys nodes) nodes)))
+                (cond
+                  ((listp nodes)
+                   (cfasl-raw-write-byte *cfasl-opcode-set* stream)
+                   (cfasl-output 'equal stream)
+                   (cfasl-output (length nodes) stream)
+                   (dolist (node nodes) (cfasl-output node stream)))
+                  (t (cfasl-output nodes stream)))))
+            tv-links))))
+      mt-links)))
+  mt-links)
+
+(defmethod cfasl-output-object ((object hl-start) stream)
+  ;; [Clyc] the mirror of CFASL-INPUT-HL-START
+  (cfasl-raw-write-byte *cfasl-opcode-hl-start* stream)
+  (cfasl-output (hl-start-temporal-thing object) stream)
+  object)
+
+(defmethod cfasl-output-object ((object hl-end) stream)
+  (cfasl-raw-write-byte *cfasl-opcode-hl-end* stream)
+  (cfasl-output (hl-end-temporal-thing object) stream)
   object)
 
 ;; cfasl-output-sbhl-undirected-link (link stream) — active, no body

@@ -144,6 +144,14 @@ and permission notice:
 
 (defparameter *dump-verbose* t)
 
+(defglobal *sbhl-loaded-graphs* nil
+  "[Clyc] For each graph of the dump this KB was loaded from, in the dump's
+order: (PREDICATE . GRAPH), GRAPH being NIL for a module this engine has and
+the table as read for one it lacks.")
+
+(defglobal *sbhl-cache-unported-objects* nil
+  "[Clyc] What sbhl-cache.cfasl held after the eight caches this engine uses.")
+
 (defglobal *kb-loaded-from-directory* nil
   "[Clyc] The dump directory the KB of this image was loaded from. Its files are
 still read (the lazy ones), so a dump must never be written into it.")
@@ -1187,6 +1195,7 @@ still read (the lazy ones), so a dump must never be written into it.")
                           (*cfasl-unread-byte* nil)
                           (*noting-progress-start-time* (get-universal-time)))
                      (noting-progress-preamble "Loading SBHL graphs...")
+                     (setf *sbhl-loaded-graphs* nil)
                      (initialize-sbhl-modules t)
                      (do ((n 0 (+ n 1)))
                          ((>= n graph-count))
@@ -1194,10 +1203,16 @@ still read (the lazy ones), so a dump must never be written into it.")
                          (let* ((predicate (cfasl-input stream-117))
                                 (graph (cfasl-input stream-117))
                                 (module (get-sbhl-module predicate)))
+                           ;; [Clyc] the order of the graphs, and the graphs
+                           ;; of modules this engine lacks (the time modules
+                           ;; of a newer dump), are kept for DUMP-KB
+                           (push (cons predicate (if (sbhl-module-p module) nil graph))
+                                 *sbhl-loaded-graphs*)
                            (when (and (valid-constant? predicate)
                                       (hash-table-p graph)
                                       (sbhl-module-p module))
                              (set-sbhl-module-property module :graph graph)))))
+                     (setf *sbhl-loaded-graphs* (nreverse *sbhl-loaded-graphs*))
                      (when (get-sbhl-modules)
                        (note-sbhl-modules-initialized))
                      (load-sbhl-miscellany stream-117)
@@ -1269,9 +1284,15 @@ still read (the lazy ones), so a dump must never be written into it.")
                    (setf *all-mts-genl-predicate-cache* (cfasl-input stream-119))
                    (setf *all-mts-genl-inverse-cache* (cfasl-input stream-119))
                    (note-sbhl-caches-initialized)
-                   (unless (eq (cfasl-input stream-119 nil :eof) :eof)
-                     (warn "~d bytes of unread stuff in ~S"
-                           (- total (get-file-position stream-119)) cfasl-file))
+                   ;; [Clyc] A newer dump (OpenCyc 4.0) has two more caches
+                   ;; here, which this engine does not use. They are kept so
+                   ;; that DUMP-KB can write them back, and no longer warned
+                   ;; about as unread bytes.
+                   (setf *sbhl-cache-unported-objects*
+                         (loop for object = (cfasl-input stream-119 nil :eof)
+                               until (eq object :eof)
+                               collect object))
+                   (ignore total)
                    (noting-progress-postamble))))
           (let ((*is-thread-performing-cleanup?* t))
             (when (streamp stream)
