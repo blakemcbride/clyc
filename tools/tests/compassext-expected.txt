@@ -1,0 +1,4 @@
+;;; Clyc extensions: qualitative
+(:Q1 (NIL) (NIL) (((?X . #$ClycCxB))) (((?X . #$ClycCxB))))
+(:Q2 (NIL) (NIL) (NIL) (NIL) (NIL))
+(:Q3 (NIL) (((?X . #$ClycCxA) (?Y . #$ClycCxB)) ((?X . #$ClycCxD) (?Y . #$ClycCxC))) (NIL) (NIL) (NIL))

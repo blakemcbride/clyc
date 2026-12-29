@@ -1,0 +1,4 @@
+;;; Clyc extensions: none
+(:Q1 NIL (NIL) (((?X . #$ClycCxB))) NIL)
+(:Q2 NIL (NIL) NIL (NIL) NIL)
+(:Q3 NIL (((?X . #$ClycCxA) (?Y . #$ClycCxB))) NIL NIL (NIL))

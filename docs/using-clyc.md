@@ -872,7 +872,11 @@ Allen's thirteen interval relations: from `(#$startsAfterEndingOf B A)` and
 and that `(#$not (#$temporallyIntersects C A))`. The same is done for place
 with the eight relations of RCC-8: from `(#$spatiallySubsumes A B)` and
 `(#$spatiallyDisjoint A C)` it follows that `(#$spatiallyDisjoint B C)`.
-Closed questions only so far.
+And for compass directions, read on a flat frame with two axes: north of
+something that is east of a third is northeast of it. With the group on,
+`#$southOf`, `#$westOf`, `#$southeastOf` and `#$southwestOf` are the converses
+of `#$northOf`, `#$eastOf`, `#$northwestOf` and `#$northeastOf`, which OpenCyc
+states in its comments but does not act on. Closed questions only so far.
 
 ## Checking Clyc against the server
 

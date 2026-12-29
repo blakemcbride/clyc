@@ -106,6 +106,24 @@ conditions as TIME-INTERVAL-RELATIONS has them.")
   "Predicate, the RCC-8 relations of its first argument to its second, and
 whether the predicate may be affirmed when the network leaves only those.")
 
+;; Compass directions, on two axes (see qualitative-network.lisp): north of
+;; is due north, northeast of anywhere in the quarter between north and east.
+;; South, west, southeast and southwest are the converses; the links that say
+;; so are facts of this group (kb-extensions/qualitative.lisp).
+;; #$fartherNorthThan is "farther north", whatever the place east-west.
+(defparameter *clyc-qualitative-compass-specs*
+  (list (list #$northOf '(:n) t)
+        (list #$southOf '(:s) t)
+        (list #$eastOf '(:e) t)
+        (list #$westOf '(:w) t)
+        (list #$northeastOf '(:ne) t)
+        (list #$northwestOf '(:nw) t)
+        (list #$southeastOf '(:se) t)
+        (list #$southwestOf '(:sw) t)
+        (list #$fartherNorthThan '(:n :ne :nw) t))
+  "Predicate, the compass relations of its first argument as seen from its
+second, and whether it may be affirmed when the network leaves only those.")
+
 (defstruct (clyc-qualitative-domain (:conc-name cqd-))
   name
   calculus-function        ; gives the calculus
@@ -125,6 +143,10 @@ whether the predicate may be affirmed when the network leaves only those.")
   (loop for (predicate names affirm?) in *clyc-qualitative-region-specs*
         collect (list predicate (qcalc-mask (rcc8-calculus) names) affirm?)))
 
+(defun clyc-qualitative-compass-own ()
+  (loop for (predicate names affirm?) in *clyc-qualitative-compass-specs*
+        collect (list predicate (qcalc-mask (compass-calculus) names) affirm?)))
+
 (defparameter *clyc-qualitative-domains*
   (list (make-clyc-qualitative-domain
          :name :time :calculus-function 'allen-calculus
@@ -138,6 +160,11 @@ whether the predicate may be affirmed when the network leaves only those.")
         (make-clyc-qualitative-domain
          :name :space :calculus-function 'rcc8-calculus
          :own-function 'clyc-qualitative-region-own
+         :alone-function (constantly nil)
+         :calendar? nil)
+        (make-clyc-qualitative-domain
+         :name :compass :calculus-function 'compass-calculus
+         :own-function 'clyc-qualitative-compass-own
          :alone-function (constantly nil)
          :calendar? nil)))
 
@@ -347,7 +374,8 @@ simply looked up is the lookup's, not this module's."
 
 (toplevel
   (dolist (predicate (append (mapcar #'first *clyc-event-date-relation-specs*)
-                             (mapcar #'first *clyc-qualitative-region-specs*)))
+                             (mapcar #'first *clyc-qualitative-region-specs*)
+                             (mapcar #'first *clyc-qualitative-compass-specs*)))
     (progn
       (inference-removal-module
        (intern (format nil "REMOVAL-CLYC-QUALITATIVE-~a-POS" (string-upcase (constant-name predicate))) :keyword)

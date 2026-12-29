@@ -245,6 +245,38 @@ R1; and no composition is empty."
 (defun rcc8-calculus ()
   (or *rcc8-calculus* (setf *rcc8-calculus* (make-rcc8-calculus))))
 
+;;; Compass directions between two points, worked out on two axes (the
+;;; projection-based directions of Frank, "Qualitative spatial reasoning
+;;; about cardinal directions", 1991): north is "the same place east-west and
+;;; farther north", northeast "farther north and farther east", and so on;
+;;; nine relations with :eq. A point is (X . Y), X growing eastwards and Y
+;;; northwards. It is an idealization: the frame is flat, so nothing is known
+;;; here of going east around the globe and arriving from the west.
+
+(defparameter *compass-relation-names* '(:n :ne :e :se :s :sw :w :nw :eq))
+
+(defun compass-relation (a b)
+  "Where the point A lies as seen from the point B."
+  (let ((dx (- (car a) (car b)))
+        (dy (- (cdr a) (cdr b))))
+    (cond ((and (zerop dx) (zerop dy)) :eq)
+          ((zerop dx) (if (plusp dy) :n :s))
+          ((zerop dy) (if (plusp dx) :e :w))
+          ((plusp dy) (if (plusp dx) :ne :nw))
+          (t (if (plusp dx) :se :sw)))))
+
+(defun make-compass-calculus ()
+  ;; three points have three places on each axis: a grid of four by four
+  (make-calculus-from-model
+   :compass *compass-relation-names*
+   (loop for x from 0 below 4 nconc (loop for y from 0 below 4 collect (cons x y)))
+   #'compass-relation))
+
+(defvar *compass-calculus* nil)
+
+(defun compass-calculus ()
+  (or *compass-calculus* (setf *compass-calculus* (make-compass-calculus))))
+
 ;;; Networks
 
 (defstruct (qualitative-network (:conc-name qnet-))
