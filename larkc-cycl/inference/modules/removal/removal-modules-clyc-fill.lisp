@@ -1096,7 +1096,11 @@ negated literal."
                       #$assertionJustificationAttribute #$salientAssertions
                       #$lengthOfList #$monthOfDate #$ist-Asserted
                       #$assertedArg1BinaryPreds #$siblingDisjointWith
-                      #$assertionAssertDate #$assertionArguments #$assertionSentence))
+                      #$assertionAssertDate #$assertionArguments #$assertionSentence
+                      ;; (answers test exactfam; #$checkSentence has no
+                      ;; answer on either system, and the server denies it)
+                      #$assertedArg1BinaryPreds-Count #$assertedArg1BinaryPreds-CountMin
+                      #$checkSentence))
     (inference-removal-module
      (intern (format nil "REMOVAL-NOT-WORKED-OUT-~:@(~a~)" (constant-name pred)) :keyword)
      (list :sense :neg
