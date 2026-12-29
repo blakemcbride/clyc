@@ -406,7 +406,56 @@ and permission notice:
          (missing-larkc 1314))
         ((eq predicate #$nearestGenlsOfType)
          (missing-larkc 1315))
-        (t (hl-justify-sbhl support))))))
+        (t (or (hl-justify-sbhl support)
+               (clyc-hl-justify-nat-genls support)))))))
+
+;; [Clyc] NEW 2026-12-29 (killcount-test.sh killfam; the name
+;; ANY-JUST-OF-NAT-GENL in genls.lisp has no body). A collection named by a
+;; function term has no asserted #$genls links of its own: what it is a spec
+;; of comes from the #$resultGenl of its function. The KB file justifies such
+;; a stored support by the #$resultGenl fact, the #$genls chain from there
+;; and the transitivity of #$genls, and this gives the same. Without it a
+;; stored support of this kind could not be justified anew when its
+;; justification went, and what rested on it was withdrawn (killing
+;; #$TransitiveBinaryPredicate took the #$arityMax and #$arityMin facts of
+;; three currency units with it; on the server it does not).
+(defun clyc-nat-genls-justification-via (functor col genl tv)
+  "The supports for a result of FUNCTOR being a spec of GENL by way of
+(#$resultGenl FUNCTOR COL), or NIL."
+  (let ((fact (find-gaf-any-mt (list #$resultGenl functor col))))
+    (cond ((null fact) nil)
+          ((eq col genl) (list fact))
+          ((ignore-errors (genl? col genl))
+           (let ((rest (ignore-errors
+                        (why-sbhl-relation? (get-sbhl-module #$genls) col genl
+                                            nil (support-tv-to-sbhl-tv tv) :assertion))))
+             (when rest
+               (remove-duplicates
+                (append (list fact)
+                        rest
+                        (list (make-hl-support
+                               :isa (list #$isa #$genls #$TransitiveBinaryPredicate)
+                               #$UniversalVocabularyMt :true-def)))
+                :test #'equal :from-end t)))))))
+
+(defun clyc-hl-justify-nat-genls (support)
+  (destructuring-bind (hl-module literal mt tv) support
+    (declare (ignore hl-module))
+    (when (and (el-formula-p literal)
+               (eq (literal-predicate literal) #$genls)
+               (length= literal 3))
+      (let* ((spec (second literal))
+             (genl (third literal))
+             (naut (cond ((nart-p spec) (ignore-errors (nart-el-formula spec)))
+                         ((consp spec) spec)))
+             (functor (and (consp naut) (car naut))))
+        (when (and (fort-p functor) (fort-p genl))
+          (with-inference-mt-relevance mt
+            (dolist (col (ignore-errors (pred-values-in-relevant-mts functor #$resultGenl nil)))
+              (when (fort-p col)
+                (let ((just (clyc-nat-genls-justification-via functor col genl tv)))
+                  (when just
+                    (return just)))))))))))
 
 (defun hl-forward-mt-combos-genls (support)
   (destructuring-bind (hl-module literal mt tv) support
