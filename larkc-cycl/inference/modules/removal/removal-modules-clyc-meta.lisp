@@ -908,9 +908,41 @@ deduction)."
       (if (and (member (formula-arg0 sentence) (list #$isa #$genls))
                (= (length sentence) 3))
           (clyc-asserted-more-specifically-proofs sentence)
-          (when (and (null (asserted-gafs-matching sentence))
-                     (removal-sentence-true? sentence))
+          (when (clyc-asserted-as-or-more-specifically? sentence)
             (list (list sentence)))))))
+
+;; [Clyc] 2026-12-29 (answers test amsfam, assertcount-test.sh isasweep1). For
+;; a predicate other than #$isa and #$genls the assumption had been "holds
+;; without being asserted itself". The server's answers say otherwise, as
+;; does the predicate's comment: there must be an asserted fact that is the
+;; sentence or a more specific one. (#$arg1Isa #$isa #$Thing), asserted as it
+;; stands, is true; (#$resultIsa #$JuvenileFn #$Thing) is true by the
+;; asserted (#$resultIsa #$JuvenileFn #$ExistingObjectType); and
+;; (#$resultIsa F #$Collection) for a new #$CollectionDenotingFunction F,
+;; which holds only through a #$relationAllInstance fact, is not. That last
+;; one matters: it is the pragmatic requirement of the forward rule that
+;; gives such a function its (#$resultIsa F #$Collection), which Clyc did
+;; not derive.
+(defun clyc-asserted-as-or-more-specifically? (sentence)
+  (let* ((pred (formula-arg0 sentence))
+         (args (formula-args sentence))
+         (arg1 (first args)))
+    (and (fort-p pred)
+         (or (fort-p arg1) (nart-p arg1))
+         (some (lambda (assertion)
+                 (and (valid-assertion assertion)
+                      (eq :true (assertion-truth assertion))
+                      (asserted-assertion? assertion)
+                      (let ((have (formula-args (gaf-formula assertion))))
+                        (and (= (length have) (length args))
+                             (every (lambda (mine theirs)
+                                      (or (equal mine theirs)
+                                          (and (fort-p mine) (fort-p theirs)
+                                               (ignore-errors (collection? mine))
+                                               (ignore-errors (collection? theirs))
+                                               (ignore-errors (genls? mine theirs *mt*)))))
+                                    (rest have) (rest args))))))
+               (ignore-errors (gather-gaf-arg-index arg1 1 pred))))))
 
 ;; [Clyc] For #$isa and #$genls the server gives one proof for each asserted
 ;; fact with a more specific second argument: the assertion and the #$genls
