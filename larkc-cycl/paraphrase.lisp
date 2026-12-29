@@ -462,3 +462,27 @@ predicate keeps its own name)."
 (toplevel
   (register-cyc-api-function 'query-results-to-xml-string '(sentence mt &optional properties format)
                              "The answers of a query as an XML string." nil '(stringp)))
+
+;; [Clyc] NEW 2026-12-29. The #$evaluationDefn of #$BestStringOfNLPhraseFn,
+;; one of the 24 evaluation functions the KB names that the OpenCyc 4.0
+;; server has and LarKC has not (found by asking both for FBOUNDP of all 290
+;; names). From the server's answers (answers test bestfam): the string of
+;; (#$TermParaphraseFn TERM) is the term's paraphrase, the string of
+;; (#$BestNLPhraseOfStringFn STRING) is STRING, and no other phrase is
+;; evaluated. A function term without a stored paraphrase gives nothing
+;; there ((#$JuvenileFn #$Dog), (#$Meter 5)), a date does.
+(defun best-string-of-nl-phrase-defn (phrase)
+  (let ((formula (if (nart-p phrase) (nart-hl-formula phrase) phrase)))
+    (cond ((and (consp formula)
+                (eq (car formula) #$BestNLPhraseOfStringFn)
+                (stringp (second formula))
+                (null (cddr formula)))
+           (second formula))
+          ((and (consp formula)
+                (eq (car formula) #$TermParaphraseFn)
+                (null (cddr formula)))
+           (let ((string (ignore-errors (generate-phrase (second formula)))))
+             (if (and (stringp string) (plusp (length string)))
+                 string
+                 (throw-unevaluatable))))
+          (t (throw-unevaluatable)))))
