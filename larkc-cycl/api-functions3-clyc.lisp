@@ -908,6 +908,13 @@ deduction from B's own (#$isa B #$UnaryPredicate) when A had that fact too).")
       (let* ((naut (ignore-errors (third (assertion-el-formula assertion))))
              (new-naut (and (consp naut)
                             (subst target-fort source-fort naut :test #'equal))))
+        ;; (in canonical form: the arguments of a commutative function in
+        ;; their order, as (#$UnitProductFn #$SquareInch KEPT))
+        (when new-naut
+          (let ((canonical (ignore-errors (nart-expand (let ((*clyc-czer-create-narts?* nil))
+                                                         (canonicalize-term new-naut))))))
+            (when (and (consp canonical) (equal (car canonical) (car new-naut)))
+              (setf new-naut canonical))))
         (when (and new-naut (not (equal new-naut naut)))
           ;; (with its forward inference run at once, while the kept term
           ;; is still what it was: left in the queue, the forward rule on
@@ -953,6 +960,32 @@ deduction from B's own (#$isa B #$UnaryPredicate) when A had that fact too).")
                              (member (car formula) (list #$comment #$quotedIsa #$rewriteOf))
                              (eq source-fort (second formula)))))
           (let ((new-formula (subst target-fort source-fort formula :test #'equal)))
+            ;; [Clyc] 2026-12-29 (mergesweep1, merge 22): a fact with
+            ;; variables in it (they are quoted there, as in
+            ;; (#$reformulatorEquals (#$PerFn ?X ?X) #$Unity)) is moved as it
+            ;; is stored. Asserted anew from its sentence, the variables
+            ;; would be read as a rule's when the kept predicate does not
+            ;; quote that argument, and the server has the moved fact as a
+            ;; fact: (#$expansion (#$PerFn ?X ?X) #$Unity).
+            (when (and *clyc-merging?*
+                       (not (equal new-formula formula))
+                       (gaf-assertion? assertion)
+                       (expression-find-if #'el-var? formula t)
+                       (not (expression-find-if #'nart-p (assertion-cnf assertion) t)))
+              (ignore-errors
+               (let ((*check-arg-types?* nil)
+                     (*at-check-arg-types?* nil)
+                     (*check-wff-semantics?* nil)
+                     (*check-wff-coherence?* nil)
+                     (*check-var-types?* nil)
+                     (*at-check-relator-constraints?* nil)
+                     (*at-check-arg-format?* nil)
+                     (*suspend-sbhl-type-checking?* t))
+                 (hl-add-argument (create-asserted-argument-spec strength)
+                                  (subst target-fort source-fort (assertion-cnf assertion)
+                                         :test #'equal)
+                                  mt direction)))
+              (setf new-formula formula))
             (unless (equal new-formula formula)
               ;; The server moves a fact without checking it against what
               ;; the target already is: an essay merged into a novel leaves
