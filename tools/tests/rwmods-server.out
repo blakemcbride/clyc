@@ -1,0 +1,8 @@
+(:SETUP T T T T T T T T T T T T T T T T T T T T T T T T T T T T)
+(:FACTS T T T T T T T)
+(:EVENTS 0 0 0 0 0 0 1 1 1 1 1 1 0 0 0 0 0 0 1 1 1)
+(:EVENTS-OPEN NIL ("((?X . #$ClycRwE3))") NIL ("((?X . #$ClycRwE4))") NIL NIL ("((?X . #$ClycRwE3))"))
+(:SITUATIONS 0 0 0 0 0 0 1 1 1 0 0 0 1 1 1 0 0 0)
+(:GROUPS 0 0 0 0 0 0 0 0 0 NIL NIL)
+(:REWRITE-ALLOWED 1 1 1 1 1 1 1 1 1 1 1 1 1 1 0 0 NIL ("((?X . #$ClycRwE3))") NIL)
+(:KILL T T T T T T T T T T T T T T T)
