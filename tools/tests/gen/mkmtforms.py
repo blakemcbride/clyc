@@ -2,8 +2,9 @@ import re,sys
 # mtforms: the ways a microtheory at a time can be written, what each is
 # stored as and what sees what: the parts in another order, #$MtSpace with one
 # part, a time dimension alone, two granularities, #$Null-TimeParameter, a
-# time dimension given twice, #$MtUnionFn of two; a #$genlMt between two
-# such terms; each also as the microtheory of a question.
+# time dimension given twice, one #$MtSpace inside another; each also as the
+# microtheory of a question. (No #$MtUnionFn: the order of its members follows
+# the new constants' random ids on both systems.)
 T='/home/blake/Backup/Cyc/clyc/tools/tests/'
 name='mtforms'
 terms=[('m','ClycMfMt'),('m2','ClycMfMtTwo'),('p','clycMfP')]+[(x,'ClycMf'+x.upper()) for x in 'a b c d e1 g h i1 j k'.split()]
@@ -38,7 +39,7 @@ Y='(#$YearFn 2000)'
 forms=[('a','(#$MtSpace m (#$MtTimeDimFn %s))'%Y),('b','(#$MtSpace (#$MtTimeDimFn %s) m)'%Y),('c','(#$MtSpace m)'),('d','(#$MtTimeDimFn %s)'%Y),
        ('e1','(#$MtSpace m (#$MtTimeWithGranularityDimFn %s #$Null-TimeParameter))'%Y),('g','(#$MtSpace m (#$MtTimeWithGranularityDimFn %s #$CalendarDay))'%Y),
        ('h','(#$MtSpace m (#$MtTimeWithGranularityDimFn %s #$TimePoint))'%Y),('i1','(#$MtSpace m (#$MtTimeDimFn %s) (#$MtTimeDimFn %s))'%(Y,Y)),
-       ('j','(#$MtUnionFn m m2)'),('k','(#$MtSpace (#$MtSpace m (#$MtTimeDimFn %s)))'%Y)]
+       ('k','(#$MtSpace (#$MtSpace m (#$MtTimeDimFn %s)))'%Y)]
 step('setup',A('(#$isa m #$Microtheory)',UV),A('(#$genlMt m #$BaseKB)',UV),A('(#$isa m2 #$Microtheory)',UV),A('(#$genlMt m2 #$BaseKB)',UV),A('(#$isa p #$UnaryPredicate)',UV),A('(#$arg1Isa p #$Thing)',UV),*[A('(#$isa %s #$Individual)'%x,UV) for x in 'a b c d e1 g h i1 j k'.split()])
 for x,f in forms: step('assert-'+x,A('(p %s)'%x,P(f)),QA('(#$ist-Asserted ?M (p %s))'%x,PSC))
 step('where',QA('(#$ist-Asserted ?M (p ?X))',PSC))

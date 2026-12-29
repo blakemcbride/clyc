@@ -896,15 +896,25 @@ found (or NIL), and whether the dimensions found have a time in common."
                       ;; two times given with #$TimePoint share a time given
                       ;; with it; when one of the two has no granularity the
                       ;; shared time has none either.
-                      ((and (proper-list-p dimension) (proper-list-p dim)
-                            (or (= 2 (length dimension)) (= 2 (length dim))
-                                (equal (third dimension) (third dim))))
-                       (let ((shared (forward-time-intersection (second dimension) (second dim))))
-                         (cond ((null shared) (setf ok? nil))
-                               ((and (eq (first dimension) #$MtTimeWithGranularityDimFn)
-                                     (eq (first dim) #$MtTimeWithGranularityDimFn))
-                                (setf dimension (list #$MtTimeWithGranularityDimFn shared (third dim))))
-                               (t (setf dimension (list #$MtTimeDimFn shared))))))
+                      ;; 2026-12-29 (steps test mtforms2): different
+                      ;; granularities. #$TimePoint with another gives the
+                      ;; other (#$CalendarDay); two others that differ
+                      ;; (#$CalendarDay and #$CalendarMonth) give none.
+                      ((and (proper-list-p dimension) (proper-list-p dim))
+                       (let ((shared (forward-time-intersection (second dimension) (second dim)))
+                             (granularity1 (and (eq (first dimension) #$MtTimeWithGranularityDimFn)
+                                                (third dimension)))
+                             (granularity2 (and (eq (first dim) #$MtTimeWithGranularityDimFn)
+                                                (third dim))))
+                         (let ((granularity (cond ((or (null granularity1) (null granularity2)) nil)
+                                                  ((equal granularity1 granularity2) granularity1)
+                                                  ((eq granularity1 #$TimePoint) granularity2)
+                                                  ((eq granularity2 #$TimePoint) granularity1)
+                                                  (t nil))))
+                           (cond ((null shared) (setf ok? nil))
+                                 (granularity
+                                  (setf dimension (list #$MtTimeWithGranularityDimFn shared granularity)))
+                                 (t (setf dimension (list #$MtTimeDimFn shared)))))))
                       (t (setf ok? nil))))))
           (push mt monads)))
     (values (nreverse monads) (or dimension always) ok?)))

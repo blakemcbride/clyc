@@ -505,9 +505,15 @@ least one of the two has dimensions."
                       ((eq assertion-granularity #$TimePoint)
                        (time-term-within? query-time assertion-time))
                       (t
+                       ;; and only from a time at least as long as the
+                       ;; granularity: a fact of the year 2000 given with
+                       ;; #$CalendarYear is not seen from May 2000, one with
+                       ;; #$CalendarMonth is, and not from a day in it
+                       ;; (steps test mtforms2).
                        (and (or (null query-granularity)
                                 (equal query-granularity assertion-granularity))
-                            (time-term-within? query-time assertion-time))))))))))
+                            (time-term-within? query-time assertion-time)
+                            (mt-time-as-long-as? query-time assertion-granularity))))))))))
 
 ;;; [Clyc] Calendar intervals by type. NEW, fitted to the server's answers
 ;;; (answers-test.sh evaluate4): the first or last month, day and so on of a
@@ -632,6 +638,25 @@ open at an end, or #$Always-TimeInterval."
              (let ((date (catch :unevaluatable (parse-date term))))
                (when (consp date)
                  (values (date-seconds date) (date-end-seconds date)))))))))
+
+;;; [Clyc] NEW 2026-12-29. The least length of the calendar unit a granularity
+;;; names, in seconds, for the test above.
+(defun mt-granularity-seconds (granularity)
+  (let ((day 86400))
+    (cdr (assoc granularity
+                (list (cons #$CalendarSecond 1) (cons #$CalendarMinute 60)
+                      (cons #$CalendarHour 3600) (cons #$CalendarDay day)
+                      (cons #$CalendarWeek (* 7 day)) (cons #$CalendarMonth (* 28 day))
+                      (cons #$CalendarQuarter (* 90 day)) (cons #$CalendarYear (* 365 day))
+                      (cons #$CalendarDecade (* 3652 day)) (cons #$CalendarCentury (* 36524 day)))))))
+
+(defun mt-time-as-long-as? (time granularity)
+  "Whether the time TIME is at least as long as the calendar unit GRANULARITY
+names; true when either is not known."
+  (let ((least (mt-granularity-seconds granularity)))
+    (multiple-value-bind (start end) (mt-time-bounds time)
+      (or (null least) (null start) (null end)
+          (>= (- end start) least)))))
 
 ;;; [Clyc] NEW 2026-12-29. The stretch of time a term stands for in the time
 ;;; dimension of a microtheory, as the server reckons it there (steps test
