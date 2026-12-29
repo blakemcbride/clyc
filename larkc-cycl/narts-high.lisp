@@ -469,8 +469,19 @@ Returns OBJECT itself if no substitutions can be made."
           always (or (not (fort-p arg))
                      ;; [Clyc] everything is a #$Thing, also a new term
                      ;; whose collection has no genls yet
-                     (every (lambda (col) (or (eq col #$Thing) (isa? arg col)))
-                            (argn-isa functor argnum))))))
+                     ;; [Clyc] 2026-12-29 (answers tests fnisa1, fngenls1:
+                     ;; the result types of a term of each of 2,493
+                     ;; functions): when the place has several types, one
+                     ;; of them is enough. The server types
+                     ;; (#$AboveGroundRegionFn #$OuterSpace), whose place
+                     ;; wants an #$Underground and a #$Place, and
+                     ;; (#$BroadcastOfSportsTeamEventFn
+                     ;; #$LosAngelesLakersFranchise), which wants a team and
+                     ;; a league. This asked for every type.
+                     (let ((cols (remove-if-not #'fort-p (argn-isa functor argnum))))
+                       (or (null cols)
+                           (some (lambda (col) (or (eq col #$Thing) (isa? arg col)))
+                                 cols)))))))
 
 (defun add-term-of-unit (argument assertion)
   (declare (ignore argument))

@@ -824,18 +824,24 @@ deduction)."
     (when (and (el-formula-p sentence)
                ;; [Clyc] strict, as #$admittedArgument is
                ;; [Clyc] 2026-12-29 (answers tests binadm1, binadm2,
-               ;; admgenl): but a sentence with a function term or a
-               ;; sentence among its arguments is judged on the server as an
-               ;; assert judges it: (#$admittedSentence
-               ;; (#$actualDurationOfTask #$Individual (#$DaysDuration 3)))
-               ;; is true though #$Individual is no known kind of
-               ;; #$PurposefulAction, which the place wants, and so with
-               ;; #$Event and #$Product, not with #$Dog, which is disjoint
-               ;; with it; with two constants the same place refuses
-               ;; #$Individual. And the strict check alone let pass what an
-               ;; assert refuses (an instance with a disjoint second type),
-               ;; which the server does not admit either.
-               (if (some #'consp (formula-args (nart-expand sentence)))
+               ;; admgenl): but a sentence with a sentence or a function
+               ;; term that is not reified (a quantity, a date, a list)
+               ;; among its arguments is judged on the server as an assert
+               ;; judges it: (#$admittedSentence (#$actualDurationOfTask
+               ;; #$Individual (#$DaysDuration 3))) is true though
+               ;; #$Individual is no known kind of #$PurposefulAction, which
+               ;; the place wants, and so with #$Event and #$Product, not
+               ;; with #$Dog, which is disjoint with it; with two constants
+               ;; the same place refuses #$Individual. A term of a
+               ;; reifiable function leaves the check strict (steps tests
+               ;; typefam2, typefam3). And the strict check alone let pass
+               ;; what an assert refuses (an instance with a disjoint second
+               ;; type), which the server does not admit either.
+               (if (some (lambda (arg)
+                           (and (consp arg)
+                                (not (and (fort-p (car arg))
+                                          (ignore-errors (reifiable-functor? (car arg)))))))
+                         (formula-args (nart-expand sentence)))
                    (ignore-errors (el-wff? sentence *mt*))
                    (and (ignore-errors (let ((*wff-mode* :strict))
                                          (el-wff? sentence *mt*)))
