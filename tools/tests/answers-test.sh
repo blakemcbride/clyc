@@ -22,7 +22,8 @@ if [ "$2" = --server ]; then
   # they are put back together, with \n for the break, before the lines
   # that are not answers are dropped. (Without this the answer line was cut
   # at the break, on each system at a different answer.)
-  timeout 1200 $C/opencyc-4.0/start.sh --isolated < $W/ask.subl > $W/server.out 2>&1
+  # capped: a server in its debugger at the end of input prints without end
+  timeout 1200 $C/opencyc-4.0/start.sh --isolated < $W/ask.subl 2>&1 | head -c 400000000 > $W/server.out
   awk '/^\(:A/ {rec=$0; inrec=1; if (rec ~ /\[Time: [0-9.]+ secs\] *$/) {print rec; inrec=0}; next}
        inrec {rec=rec "\\n" $0; if ($0 ~ /\[Time: [0-9.]+ secs\] *$/) {print rec; inrec=0}}' $W/server.out | sed 's/ *\[Time: [0-9.]* secs\] *$//' > $T/$n-server.txt
 fi
