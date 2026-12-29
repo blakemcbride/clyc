@@ -321,7 +321,22 @@ asserted VALUE gives. :TOO-MANY when a closure is over the limit."
         ;; (it may have 20,000) was compared pair by pair on every call, 80%
         ;; of a question that asked for it often (steps-test.sh macscen)
         (seen (make-hash-table :test #'equal))
-        (*tva-closure-follows-inverses?* (not (member pred (list #$genlInverse #$genlPreds)))))
+        ;; [Clyc] 2026-12-29 (answers test reqinv, assertcount-test.sh
+        ;; asrtmore2): nor for the two required-argument predicates, which
+        ;; name an argument place. (#$requiredArg2Pred #$Animal
+        ;; #$hungerLevelOf) with (#$genlInverse #$hungerLevelOf #$isa) made
+        ;; (#$requiredArg2Pred #$Animal #$isa) true here; the server says
+        ;; no, and a forward rule drew a (#$relationExistsAll #$isa #$Dog
+        ;; #$Dog) from it that the server does not have.
+        ;; Only the closed question: asked open, (#$requiredArg2Pred ?C
+        ;; #$isa) gives #$Animal on the server too, and a rule at depth 1
+        ;; uses that (answers test ruled1b). The two do not agree with
+        ;; each other there; both are copied, because a forward rule
+        ;; depends on the closed one.
+        (*tva-closure-follows-inverses?*
+          (not (or (member pred (list #$genlInverse #$genlPreds))
+                   (and (not *tva-unify?*)
+                        (member pred (list #$requiredArg1Pred #$requiredArg2Pred)))))))
     (setf (gethash value seen) t)
     (loop for (spec-argnum trans direction) in specs
           do (when (= spec-argnum argnum)
