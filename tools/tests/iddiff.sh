@@ -7,7 +7,8 @@
 # are the same on both systems; objects made by the earlier forms are not
 # compared). Prints up to SHOW (default 8) of each with Clyc's description
 # of the object before the Nth form. Starts the server (--isolated) once:
-# about two minutes. The way down from a line of killcount-test.sh or
+# about two minutes. Also lists the assertions the Nth form makes on one
+# system and not on the other (:NEW lines). The way down from a line of killcount-test.sh or
 # countforms-test.sh that differs.
 C=/home/blake/Backup/Cyc; T=$C/clyc/tools/tests; n=$1; N=$2; SHOW=${3:-8}
 W=$(mktemp -d /tmp/clyc-iddiff.XXXXXX)
@@ -16,15 +17,22 @@ head -$((N-1)) $W/forms > $W/pre; sed -n "${N}p" $W/forms > $W/nth
 [ -s $W/nth ] || { echo "no form $N"; exit 1; }
 $T/check-names.sh $W/forms || exit 1
 { while IFS= read -r q; do printf '(clet ((msg nil)) (catch-error-message (msg) %s))\n' "$q"; done < $W/pre
+  echo '(csetq *idd-old* nil)'
+  echo '(cdotimes (k 30000) (pif (find-assertion-by-id (+ k 1889842)) (cpush (+ k 1889842) *idd-old*) nil))'
   printf '(clet ((*print-length* nil) (d0 nil) (a0 nil) (gone nil) (agone nil) (msg nil)) (cdotimes (i 337085) (pif (null (find-deduction-by-id i)) (cpush i d0) nil)) (cdotimes (i 1889842) (pif (null (find-assertion-by-id i)) (cpush i a0) nil)) (catch-error-message (msg) %s) (cdotimes (i 337085) (pif (null (find-deduction-by-id i)) (cpush i gone) nil)) (cdotimes (i 1889842) (pif (null (find-assertion-by-id i)) (cpush i agone) nil)) (print (list :GONE (set-difference gone d0))) (print (list :AGONE (set-difference agone a0))))\n' "$(cat $W/nth)"
+  echo '(cdotimes (k 30000) (clet ((a (find-assertion-by-id (+ k 1889842)))) (pif (cand a (null (member (+ k 1889842) *idd-old*))) (print (list :NEW (assertion-formula a) (assertion-mt a) (asserted-assertion? a))) nil)))'
   echo '(halt-cyc-image)'; } > $W/ask.subl
-timeout 1500 $C/opencyc-4.0/start.sh --isolated < $W/ask.subl 2>&1 | grep -a '^(:GONE\|^(:AGONE' | sed 's/ *\[Time: [0-9.]* secs\] *$//' | awk '!s[substr($0,1,7)]++' > $W/srv
+timeout 1500 $C/opencyc-4.0/start.sh --isolated < $W/ask.subl > $W/srvout 2>&1
+grep -a '^(:GONE\|^(:AGONE' $W/srvout | sed 's/ *\[Time: [0-9.]* secs\] *$//' | awk '!s[substr($0,1,7)]++' > $W/srv
+grep -a '^(:NEW ' $W/srvout | sed 's/ *\[Time: [0-9.]* secs\] *$//; s/#<\((#\$[^>]*)\)>/\1/g; s/ *$//' | sort -u > $W/srvnew
 { echo '(in-package :clyc)'; echo '(setf *print-pretty* nil)'
   while IFS= read -r q; do printf '(ignore-errors %s)\n' "$q"; done < $W/pre
   cat <<LISP
 (defun idd-show (x) (cond ((assertion-p x) (if (valid-assertion x) (list (assertion-formula x) (assertion-mt x) (if (asserted-assertion? x) :asserted :deduced)) :dead)) ((hl-support-p x) x) ((kb-hl-support-p x) (list :kbhl (kb-hl-support-id x) (ignore-errors (kb-hl-support-hl-support x)))) (t (princ-to-string x))))
 (defparameter *idd-d* (make-hash-table))
 (defparameter *idd-a* (make-hash-table))
+(defparameter *idd-old* nil)
+(dotimes (k 30000) (when (find-assertion-by-id (+ k 1889842)) (push (+ k 1889842) *idd-old*)))
 (let ((d0 nil) (a0 nil) (gone nil) (agone nil))
   (dotimes (i 337085) (let ((d (find-deduction-by-id i))) (if d (setf (gethash i *idd-d*) (ignore-errors (list (idd-show (deduction-assertion d)) (mapcar #'idd-show (deduction-supports d))))) (push i d0))))
   (dotimes (i 1889842) (let ((a (find-assertion-by-id i))) (if a (setf (gethash i *idd-a*) a) (push i a0))))
@@ -32,7 +40,8 @@ timeout 1500 $C/opencyc-4.0/start.sh --isolated < $W/ask.subl 2>&1 | grep -a '^(
   (dotimes (i 337085) (unless (find-deduction-by-id i) (push i gone)))
   (dotimes (i 1889842) (unless (find-assertion-by-id i) (push i agone)))
   (print (list :GONE (set-difference gone d0)))
-  (print (list :AGONE (set-difference agone a0))))
+  (print (list :AGONE (set-difference agone a0)))
+  (dotimes (k 30000) (let ((a (find-assertion-by-id (+ k 1889842)))) (when (and a (not (member (+ k 1889842) *idd-old*))) (print (list :NEW (nart-expand (assertion-formula a)) (nart-expand (assertion-mt a)) (asserted-assertion? a)))))))
 LISP
 } > $W/ask.lisp
 # the descriptions of assertions are wanted only for the few that differ, and
@@ -46,7 +55,11 @@ def ids(tag):
 open(W+'/srvd','w').write(' '.join(map(str,sorted(ids('GONE')))))
 open(W+'/srva','w').write(' '.join(map(str,sorted(ids('AGONE')))))
 PY
-$C/clyc/tools/run-forms.sh $W/ask.lisp 1400 900000 2>&1 | grep -a '^(:GONE\|^(:AGONE' > $W/cly
+$C/clyc/tools/run-forms.sh $W/ask.lisp 1400 900000 > $W/clyout 2>&1
+grep -a '^(:GONE\|^(:AGONE' $W/clyout > $W/cly
+grep -a '^(:NEW ' $W/clyout | sed 's/ *$//' | sort -u > $W/clynew
+echo "NEW assertions: server $(wc -l < $W/srvnew) clyc $(wc -l < $W/clynew); < only server, > only clyc"
+diff $W/srvnew $W/clynew | grep '^[<>]' | head -$((SHOW*2)) | cut -c1-${IDDIFF_WIDTH:-600}
 python3 - $W <<'PY'
 import re,sys
 W=sys.argv[1]

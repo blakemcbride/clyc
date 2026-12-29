@@ -798,7 +798,18 @@ unless two of the supports are in negationMts of each other or something."
                    ;; each #$termOfUnit support's function term is well formed.
                    ;; NOT RECONSTRUCTED; the support's own microtheory is used,
                    ;; which for #$termOfUnit is #$BaseKB and so constrains nothing.
-                   (list (mapcar #'support-mt compute-where-wff-supports)))
+                   ;; [Clyc] 2026-12-29: but #$BaseKB among the
+                   ;; microtheories did constrain: with the other supports
+                   ;; in #$UniversalVocabularyMt the conclusion was placed
+                   ;; in #$BaseKB, where the server places it in
+                   ;; #$UniversalVocabularyMt ((#$subcollectionOfAndSubsetOf
+                   ;; <new term> ...) from the forward rule on #$termOfUnit
+                   ;; and #$functionCorrespondingPredicate-Canonical, both
+                   ;; in #$UniversalVocabularyMt). So when there are other
+                   ;; supports the #$termOfUnit ones add no microtheory.
+                   (list (if mts-from-assumed-wff-supports
+                             nil
+                             (mapcar #'support-mt compute-where-wff-supports))))
                  (answer-mts nil))
             (dolist (additional-mts additional-mt-combinations)
               (setf answer-mts (union answer-mts

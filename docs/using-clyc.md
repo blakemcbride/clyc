@@ -1173,6 +1173,9 @@ deductions withdrawn) and `unrule2` 300 backward rules: 251 of 251 and 300 of
 300. When a line differs, `iddiff.sh NAME N` replays the first N-1 forms on
 both systems and shows exactly which assertions and deductions the Nth
 removes on one and not on the other.
+`asrtsbhl1` asserts 400 new `#$isa` and `#$genls` facts between existing
+terms: 399 of 400. `mergesweep1` merges 200 pairs of like terms: 140 of 200,
+the open ground of this kind (`notes/kb-editing.md`, last section).
 
 **The API set**, `forms-test.sh api`, evaluates the 92 forms in
 `api-forms.txt` on Clyc and compares each value with `api-server.txt`: the

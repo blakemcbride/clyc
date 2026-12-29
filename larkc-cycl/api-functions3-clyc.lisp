@@ -843,11 +843,38 @@ deduction from B's own (#$isa B #$UnaryPredicate) when A had that fact too).")
                                (append assertions
                                        (with-every-mt-relevant (gather-index nart t)))))))
                    (setf frontier next)))))
-    (remove-duplicates assertions)))
+    ;; [Clyc] 2026-12-29: each assertion at its first place in the order
+    ;; (it was the last), so that the term's own facts, its #$termOfUnit
+    ;; facts first, come before those of the function terms that mention it.
+    (remove-duplicates assertions :from-end t)))
 
 (defun cyc-rewrite (source-fort target-fort)
   "[Cyc] 'moves' all asserted arguments from SOURCE-FORT to TARGET-FORT @return fort-p; TARGET-FORT"
   (dolist (assertion (clyc-rewrite-source-assertions source-fort))
+    ;; [Clyc] 2026-12-29 (countforms-test.sh mergesweep1, merge 3): in a
+    ;; merge the function term that names the kept term is made when the
+    ;; #$termOfUnit fact of the one naming the term that goes comes up, in
+    ;; its place in the order, not later when a moved fact first uses it.
+    ;; The server shows it: (#$IndirectlyCausalFn KEPT) gets no
+    ;; #$indirectlyCausalSpecializationPred fact (the hook of
+    ;; #$functionCorrespondingPredicate-Canonical wants KEPT to be a
+    ;; #$GenericCausationPredicate, which it becomes only when the #$isa
+    ;; facts have been moved, after the #$termOfUnit facts).
+    (when (and *clyc-merging?*
+               (valid-assertion? assertion)
+               (term-of-unit-assertion-p assertion))
+      (let* ((naut (ignore-errors (third (assertion-el-formula assertion))))
+             (new-naut (and (consp naut)
+                            (subst target-fort source-fort naut :test #'equal))))
+        (when (and new-naut (not (equal new-naut naut)))
+          ;; (with its forward inference run at once, while the kept term
+          ;; is still what it was: left in the queue, the forward rule on
+          ;; #$termOfUnit ran after the #$isa facts had been moved)
+          (unless (ignore-errors (find-nart new-naut))
+            (ignore-errors
+             (let ((*forward-inference-environment* (get-forward-inference-environment)))
+               (cyc-find-or-create-nart new-naut)
+               (perform-forward-inference)))))))
     (when (and (valid-assertion? assertion) (asserted-assertion? assertion)
                ;; (a function term that mentions the source gets its own
                ;; #$termOfUnit fact when it is made anew)

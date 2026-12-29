@@ -970,7 +970,10 @@ termOfUnit ASSERTION; ARGNUM 0 stands for the function-extent entry."
      (if (zerop argnum)
          (add-function-extent-index functor assertion)
          (add-nart-arg-index indexed-term argnum functor assertion)))
-   assertion term))
+   assertion term)
+  (dolist (deep (clyc-term-of-unit-deep-terms assertion))
+    (when (or (not term) (equal term deep))
+      (add-other-index deep assertion))))
 
 (defun rem-term-of-unit-indices (assertion &optional term)
   (map-term-of-unit-index-terms
@@ -978,7 +981,31 @@ termOfUnit ASSERTION; ARGNUM 0 stands for the function-extent entry."
      (if (zerop argnum)
          (rem-function-extent-index functor assertion)
          (rem-nart-arg-index indexed-term argnum functor assertion)))
-   assertion term))
+   assertion term)
+  (dolist (deep (clyc-term-of-unit-deep-terms assertion))
+    (when (or (not term) (equal term deep))
+      (rem-other-index deep assertion))))
+
+;; [Clyc] NEW 2026-12-29 (countforms-test.sh mergesweep1, merge 3). The terms
+;; nested inside an argument of the function term of a #$termOfUnit
+;; assertion, which are neither its function nor one of its arguments. The
+;; loaded KB has such an assertion in the "other" index of each of them (the
+;; #$termOfUnit fact of (#$CollectionSubsetFn #$LayingMines (#$TheSetOf ...
+;; (#$causes-SitProp ...))) is among the assertions of #$causes-SitProp), and
+;; the server files a new one the same way; a function term made by Clyc
+;; was not found under them.
+(defun clyc-term-of-unit-deep-terms (assertion)
+  (let ((formula (gaf-arg2 assertion))
+        (found nil))
+    (when (consp formula)
+      (let ((top (remove-if #'consp formula)))
+        (labels ((walk (x)
+                   (cond ((consp x) (walk (car x)) (walk (cdr x)))
+                         ((and x (fully-indexed-term-p x) (not (member x top)))
+                          (pushnew x found)))))
+          (dolist (arg (cdr formula))
+            (when (consp arg) (walk arg))))))
+    (nreverse found)))
 
 (defun add-rule-indices (assertion &optional term)
   (let ((cnf (assertion-cnf assertion))
