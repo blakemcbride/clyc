@@ -1,0 +1,7 @@
+(:SETUP T T T T T T T T T T T T T T T T T T T T)
+(:PLAIN ("((?X . #$ClycRsX))" "((?X . #$ClycRsY))") ("((?X . #$ClycRsX))" "((?X . #$ClycRsY))" "((?X . #$ClycRsZ))"))
+(:ALLOWED ("((?X . #$ClycRsX))") ("((?X . #$ClycRsY))") ("((?X . #$ClycRsX))" "((?X . #$ClycRsY))") ("((?X . #$ClycRsX))") ("((?X . #$ClycRsX))" "((?X . #$ClycRsZ))") NIL ("((?X . #$ClycRsY))"))
+(:FORBIDDEN NIL NIL NIL NIL NIL NIL)
+(:KEYWORDS 3 0 3 0)
+(:CLOSED NIL ("NIL") NIL ("NIL") ("((?X . #$ClycRsX))") ("((?X . #$ClycRsX))"))
+(:KILL T T T T T T T T)
