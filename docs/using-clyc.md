@@ -1127,6 +1127,30 @@ about 45 generic and ill-typed sentences for each of 98 predicates are
 asserted and, when accepted, removed again. A sentence may be refused; none
 may fail with an error or be left behind.
 
+**Sweeps over the whole KB** are query and form sets made by program, one
+question for every predicate or function, built from its declared argument
+types with a filler of each type. They show which predicates one system works
+out and the other does not, and where the type checkers part.
+
+| Names | What is asked | Same as the server |
+| --- | --- | --- |
+| `nofacts1` to `nofacts3`, `unary`, `tern1` to `tern3`, `quat1`, `quat2`, `valpreds` | every predicate with a typed argument, open in one place, without rules | 14,321 of 14,321 for the first three after the fixes; 99.9% of about 43,000 in all |
+| `binpos1`, `binpos2` | a closed, well-typed sentence for every binary predicate | 7,479 of 7,485 |
+| `binneg1`, `binneg2` | the same sentences negated | 7,373 of 7,485 (the rest are negations Clyc proves from `#$negationInverse` and the server does not) |
+| `wffbin1` to `wffbin3`, `wffmore1`, `wffmore2` | `el-wff?` of those sentences in two microtheories, and of sentences for the predicates of other arities | 10,433 of 10,438 |
+| `binadm1`, `binadm2`, `binarg1` to `binarg3` | `#$admittedSentence` and `#$admittedArgument` for both places of every binary predicate | 22,362 of 22,425 |
+| `ruled1`, `ruled1b` | the 184 predicates that rules conclude, at depth 1 | 1,103 of 1,156; with whole answer sets 37 of 44 |
+| `fnisa1`, `fngenls1` | the types and genls of a term of every function with typed arguments | 4,891 of 4,986 |
+| `termq1` to `termq3` | eleven taxonomy questions about 580 terms drawn at random, whole answer sets | 6,380 of 6,380 |
+
+`assertcount-test.sh NAME` asserts each sentence of `NAME-sentences.txt`,
+unasserts it, and compares what each call returned and how many assertions
+the KB gained and kept. That checks the type check of an assert, the
+`#$afterAdding` hooks and the KB's own forward rules together. `asrtsweep1`
+(a sentence for every fifteenth binary predicate): 495 of 496; `hookfam2` and
+`hookfam3` (the predicates that hand their facts on to `#$isa` or `#$genls`):
+19 of 19 and 178 of 178.
+
 **The API set**, `forms-test.sh api`, evaluates the 92 forms in
 `api-forms.txt` on Clyc and compares each value with `api-server.txt`: the
 plain accessors a client program calls, such as `(comment #$Dog)`,
