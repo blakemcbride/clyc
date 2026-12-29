@@ -1,0 +1,7 @@
+(:SETUP T T T T T T T T T T T T T T T T T T T T T T T T T T T T)
+(:ALLDIFF T 0 0 0 0 0 NIL 0 0 0 0 1 T NIL T 0)
+(:WRTARGS T T 0 0 NIL 0 0 1 0 NIL)
+(:NEGWRT T 0 0 T T 2 T T 2)
+(:SUBCOLS T 0 0 0 0 NIL 0 ("((?T #$CollectionDifferenceFn #$Thing #$PerceptualAgent))" "((?T #$CollectionDifferenceFn #$Thing #$Person))" "((?T #$CollectionUnionFn (#$TheSet #$Collection #$Predicate)))" "((?T #$CollectionUnionFn (#$TheSet #$Collection #$Set-Mathematical)))" "((?T #$CollectionUnionFn (#$TheSet #$Predicate #$SetOrCollection)))" "((?T #$CollectionUnionFn (#$TheSet #$TemporalThing #$Collection)))" "((?T . #$AbstractThing))" "((?T . #$AspatialThing))" "((?T . #$AtemporalThing))" "((?T . #$Collection))" "((?T . #$Intangible))" "((?T . #$MathematicalOrComputationalThing))" "((?T . #$MathematicalThing))" "((?T . #$PartiallyIntangible))" "((?T . #$SetOrCollection))" "((?T . #$Thing))") 1 1 0)
+(:OFF T 0 T 0 T 0)
+(:KILL T T T T T T T T T T T T T)
