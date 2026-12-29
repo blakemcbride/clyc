@@ -843,34 +843,38 @@ unless two of the supports are in negationMts of each other or something."
 (defun forward-time-intersection (time1 time2)
   "The time that TIME1 and TIME2 share, as a term: one of them when it lies
 inside the other, an interval from the later start to the earlier end when
-they overlap, NIL when they do not meet or one is not a known time."
-  (if (equal time1 time2)
-      time1
-      (multiple-value-bind (start1 end1) (time-term-seconds time1)
-        (multiple-value-bind (start2 end2) (time-term-seconds time2)
-          (flet ((start-term (time)
-                   (let ((term (nart-expand time)))
-                     (if (and (consp term) (eq (first term) #$TimeIntervalInclusiveFn) (= 3 (length term)))
-                         (second term)
-                         time)))
-                 (end-term (time)
-                   (let ((term (nart-expand time)))
-                     (if (and (consp term) (eq (first term) #$TimeIntervalInclusiveFn) (= 3 (length term)))
-                         (third term)
-                         time))))
-            (cond ((not (and start1 end1 start2 end2)) nil)
-                  ((and (>= start1 start2) (<= end1 end2)) time1)
-                  ((and (>= start2 start1) (<= end2 end1)) time2)
-                  ((or (> start1 end2) (> start2 end1)) nil)
-                  ((> start1 start2)
-                   (list #$TimeIntervalInclusiveFn (start-term time1) (end-term time2)))
-                  (t
-                   (list #$TimeIntervalInclusiveFn (start-term time2) (end-term time1)))))))))
+they overlap, NIL when they do not meet or one is not a known time. The term
+is written as the server writes it (MT-TIME-NORMAL-TERM: steps test timevis)."
+  (multiple-value-bind (start1 end1) (mt-time-bounds time1)
+    (multiple-value-bind (start2 end2) (mt-time-bounds time2)
+      (flet ((start-term (time)
+               (let ((term (nart-expand (mt-time-normal-term time))))
+                 (cond ((and (consp term) (eq (first term) #$TimeIntervalInclusiveFn) (= 3 (length term)))
+                        (second term))
+                       ((and (consp term) (eq (first term) #$IntervalStartedByFn-Inclusive) (= 2 (length term)))
+                        (second term))
+                       (t time))))
+             (end-term (time)
+               (let ((term (nart-expand (mt-time-normal-term time))))
+                 (cond ((and (consp term) (eq (first term) #$TimeIntervalInclusiveFn) (= 3 (length term)))
+                        (third term))
+                       ((and (consp term) (eq (first term) #$IntervalEndedByFn-Inclusive) (= 2 (length term)))
+                        (second term))
+                       (t time)))))
+        (cond ((not (and start1 end1 start2 end2))
+               (and (equal time1 time2) time1))
+              ((and (>= start1 start2) (<= end1 end2)) (mt-time-normal-term time1))
+              ((and (>= start2 start1) (<= end2 end1)) (mt-time-normal-term time2))
+              ((or (>= start1 end2) (>= start2 end1)) nil)
+              ((> start1 start2)
+               (list #$TimeIntervalInclusiveFn (start-term time1) (end-term time2)))
+              (t
+               (list #$TimeIntervalInclusiveFn (start-term time2) (end-term time1))))))))
 
 (defun forward-split-timed-mts (mts)
   "Three values: MTS with any time dimension taken off, the one dimension
 found (or NIL), and whether the dimensions found have a time in common."
-  (let ((dimension nil) (ok? t) (monads nil))
+  (let ((dimension nil) (ok? t) (monads nil) (always nil))
     (dolist (mt mts)
       (if (and (consp mt) (eq (first mt) #$MtSpace))
           (multiple-value-bind (monad time) (hlmt-parts mt)
@@ -881,7 +885,12 @@ found (or NIL), and whether the dimensions found have a time in common."
                                          (member (first part)
                                                  (list #$MtTimeDimFn #$MtTimeWithGranularityDimFn))))
                                   (rest mt))))
-                (cond ((null dimension) (setf dimension dim))
+                (cond ((and (eq (first dim) #$MtTimeDimFn) (= 2 (length dim))
+                            (eq (second dim) #$Always-TimeInterval))
+                       ;; all of time, with no granularity: narrows nothing
+                       ;; (kept when it is the only dimension there is)
+                       (setf always dim))
+                      ((null dimension) (setf dimension dim))
                       ((equal dimension dim))
                       ;; The same with a granularity (steps test fwdtime2):
                       ;; two times given with #$TimePoint share a time given
@@ -898,7 +907,7 @@ found (or NIL), and whether the dimensions found have a time in common."
                                (t (setf dimension (list #$MtTimeDimFn shared))))))
                       (t (setf ok? nil))))))
           (push mt monads)))
-    (values (nreverse monads) dimension ok?)))
+    (values (nreverse monads) (or dimension always) ok?)))
 
 (defun forward-mt-placements-from-support-mts (mts &optional require-from-list?)
   (when (within-forward-inference?)

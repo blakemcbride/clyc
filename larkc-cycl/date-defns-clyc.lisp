@@ -450,11 +450,19 @@ NIL when it is not a date, an interval of dates or #$Now."
 
 (defun time-term-within? (inner outer)
   "Whether the time INNER lies wholly inside the time OUTER."
-  (multiple-value-bind (inner-start inner-end) (time-term-seconds inner)
-    (multiple-value-bind (outer-start outer-end) (time-term-seconds outer)
+  (multiple-value-bind (inner-start inner-end) (mt-time-bounds inner)
+    (multiple-value-bind (outer-start outer-end) (mt-time-bounds outer)
       (and inner-start inner-end outer-start outer-end
            (>= inner-start outer-start)
            (<= inner-end outer-end)))))
+
+(defun mt-time-same? (time1 time2)
+  "Whether the two time terms are the same term or stand for the same stretch
+of time ((#$YearFn 2000) and an interval from 2000 to 2000)."
+  (or (equal time1 time2)
+      (multiple-value-bind (start1 end1) (mt-time-bounds time1)
+        (multiple-value-bind (start2 end2) (mt-time-bounds time2)
+          (and start1 end1 start2 end2 (= start1 start2) (= end1 end2))))))
 
 (defun relevant-time-qualified-mt? (query-mt assertion-mt)
   "Whether what is asserted in ASSERTION-MT is seen from QUERY-MT, when at
@@ -462,12 +470,17 @@ least one of the two has dimensions."
   (multiple-value-bind (query-monad query-time query-granularity) (hlmt-parts query-mt)
     (multiple-value-bind (assertion-monad assertion-time assertion-granularity)
         (hlmt-parts assertion-mt)
+      ;; 2026-12-29 (steps test timevis): what is asserted at
+      ;; #$Always-TimeInterval, with a granularity or without, is seen as
+      ;; what is asserted in the plain microtheory is.
+      (when (eq assertion-time #$Always-TimeInterval)
+        (setf assertion-time nil))
       (and (or (equal query-monad assertion-monad)
                (and (fort-p query-monad) (fort-p assertion-monad)
                     (relevant-monad-mt-is-genl-mt query-monad assertion-monad)))
            (or (null assertion-time)
                (and query-time
-                    (or (and (equal query-time assertion-time)
+                    (or (and (mt-time-same? query-time assertion-time)
                              ;; 2026-12-29: a fact with no granularity is not
                              ;; seen from the same time given with one: (P j)
                              ;; in (#$MtTimeDimFn (#$YearFn 2001)) is seen from
@@ -608,6 +621,76 @@ open at an end, or #$Always-TimeInterval."
              (let ((date (catch :unevaluatable (parse-date term))))
                (when (consp date)
                  (values (date-seconds date) (date-end-seconds date)))))))))
+
+;;; [Clyc] NEW 2026-12-29. The stretch of time a term stands for in the time
+;;; dimension of a microtheory, as the server reckons it there (steps test
+;;; timevis: which facts a time sees, and the time terms it writes for the
+;;; conclusions of forward rules). Two things differ from TIME-INTERVAL-BOUNDS:
+;;; (#$IntervalEndedByFn T) ends where T starts and (#$IntervalStartedByFn T)
+;;; starts where T ends (the server rewrites them as
+;;; (#$IntervalEndedByFn-Inclusive <the year before>) and
+;;; (#$IntervalStartedByFn-Inclusive <the year after>)), and the -Inclusive
+;;; forms take T in.
+(defun mt-time-bounds (term)
+  "The first second of the time TERM and the first second after it, or NIL."
+  (let ((term (nart-expand term)))
+    (flet ((unary? (function)
+             (and (consp term) (proper-list-p term) (= 2 (length term))
+                  (eq (first term) function))))
+      (cond ((unary? #$IntervalEndedByFn)
+             (let ((start (mt-time-bounds (second term))))
+               (and start (values (- *time-interval-infinity*) start))))
+            ((unary? #$IntervalStartedByFn)
+             (multiple-value-bind (start end) (mt-time-bounds (second term))
+               (declare (ignore start))
+               (and end (values end *time-interval-infinity*))))
+            ((unary? #$IntervalEndedByFn-Inclusive)
+             (multiple-value-bind (start end) (mt-time-bounds (second term))
+               (declare (ignore start))
+               (and end (values (- *time-interval-infinity*) end))))
+            ((unary? #$IntervalStartedByFn-Inclusive)
+             (let ((start (mt-time-bounds (second term))))
+               (and start (values start *time-interval-infinity*))))
+            ((and (consp term) (proper-list-p term) (= 3 (length term))
+                  (eq (first term) #$TimeIntervalInclusiveFn))
+             (let ((start (mt-time-bounds (second term))))
+               (multiple-value-bind (end-start end) (mt-time-bounds (third term))
+                 (declare (ignore end-start))
+                 (and start end (< start end) (values start end)))))
+            (t
+             (multiple-value-bind (start last) (time-term-seconds term)
+               (and start last (values start (1+ last)))))))))
+
+(defun mt-time-neighbour (term direction)
+  "The year or month after (DIRECTION 1) or before (-1) the year or month TERM."
+  (let ((date (catch :unevaluatable (parse-date (nart-expand term)))))
+    (when (consp date)
+      (case (length date)
+        (1 (date-term (list (+ (first date) direction))))
+        (2 (date-term (date-normalize (list (first date) (+ (second date) direction)))))
+        (t nil)))))
+
+(defun mt-time-normal-term (time)
+  "TIME as the server writes it when it has worked a shared time out: a decade
+or a century as an interval of years, an interval open at one end in its
+-Inclusive form; any other term as it is."
+  (let ((term (nart-expand time)))
+    (flet ((years (first-year last-year)
+             (list #$TimeIntervalInclusiveFn (list #$YearFn first-year) (list #$YearFn last-year)))
+           (unary? (function)
+             (and (consp term) (proper-list-p term) (= 2 (length term))
+                  (eq (first term) function))))
+      (cond ((and (unary? #$DecadeFn) (integerp (second term)))
+             (years (* 10 (second term)) (+ 9 (* 10 (second term)))))
+            ((and (unary? #$CenturyFn) (integerp (second term)))
+             (years (1+ (* 100 (1- (second term)))) (* 100 (second term))))
+            ((unary? #$IntervalEndedByFn)
+             (let ((before (mt-time-neighbour (second term) -1)))
+               (if before (list #$IntervalEndedByFn-Inclusive before) time)))
+            ((unary? #$IntervalStartedByFn)
+             (let ((after (mt-time-neighbour (second term) 1)))
+               (if after (list #$IntervalStartedByFn-Inclusive after) time)))
+            (t time)))))
 
 ;;; [Clyc] NEW 2026-12-27. #$CurrentIteratedCyclicIntervalFn and
 ;;; #$NextIteratedCyclicIntervalFn, whose functions the KB names

@@ -31,7 +31,9 @@ cols=['c0','c1','c2'] if X else []
 MTS=os.environ.get('TMS_MTS')=='y'   # three mts in a chain (mb sees ma sees m); each fact and rule in one of them, every question in each
 mts=['m','ma','mb'] if MTS else ['m']
 GM=os.environ.get('TMS_GM')=='y'   # with TMS_MTS: the #$genlMt links between the three mts come and go too
-TM=os.environ.get('TMS_TM') in ('y','g','d')   # (with d: times of mixed size, the year 2000, March 2000, the decade, a span from March 2000 to May 2001, a span from the year 1999 to June 2000)
+TM=os.environ.get('TMS_TM') in ('y','g','d','e')   # (with e: times with the granularity in mixed sizes, a quarter, and intervals open at one end; questions also at #$Now and #$Always-TimeInterval)
+TME=os.environ.get('TMS_TM')=='e'
+#   # (with d: times of mixed size, the year 2000, March 2000, the decade, a span from March 2000 to May 2001, a span from the year 1999 to June 2000)
 TMD=os.environ.get('TMS_TM')=='d'
 #   # (with g: the times of the facts and rules are given with the granularity #$TimePoint, as the KB's own are, which makes a fact hold at the times inside its own; the questions are asked at times with and without it)
 TMG=os.environ.get('TMS_TM')=='g'
@@ -50,6 +52,13 @@ if TMD:
     # no fact at a day: the server refuses to assert in a microtheory whose time is a #$DayFn or #$HourFn term (asked 2026-12-29; it asks there without complaint)
     TMX=['*m*',_tmt(_y),_tmt(_mar),_tmt(_dec),_tmt(_s1),_tmt(_s2)]
     TMASK=['*m*',_tmt(_y),_tmt(_mar),_tmt(_day),_tmt('(list #$YearFn 2001)'),_tmt(_dec),_tmt('(list #$MonthFn #$April (list #$YearFn 2000))'),_tmt(_s1)]
+if TME:
+    def _tmg2(t): return '(list #$MtSpace *m* (list #$MtTimeWithGranularityDimFn %s #$TimePoint))'%t
+    _y='(list #$YearFn 2000)'; _mar='(list #$MonthFn #$March (list #$YearFn 2000))'; _dec='(list #$DecadeFn 200)'
+    _q='(list #$QuarterFn 1 (list #$YearFn 2000))'; _from='(list #$IntervalStartedByFn (list #$YearFn 2001))'; _to='(list #$IntervalEndedByFn (list #$YearFn 2000))'
+    # no fact at a quarter: the server refuses to assert at a #$QuarterFn time (asked 2026-12-29)
+    TMX=['*m*',_tmg2(_y),_tmg2(_mar),_tmg2(_dec),_tmt(_dec),_tmt(_from),_tmg2(_to)]
+    TMASK=['*m*',_tmt(_y),_tmt(_mar),_tmg2(_mar),_tmt('(list #$YearFn 2005)'),_tmt('#$Now'),_tmt('#$Always-TimeInterval'),_tmg2(_q)]
 if TM and MTS:
     # with TMS_MTS as well: the three microtheories of the chain, each plain and at times
     def _tm3(mt,t,g=False): return ('(list #$MtSpace *%s* (list #$MtTimeWithGranularityDimFn %s #$TimePoint))' if g else '(list #$MtSpace *%s* (list #$MtTimeDimFn %s))')%(mt,t)
