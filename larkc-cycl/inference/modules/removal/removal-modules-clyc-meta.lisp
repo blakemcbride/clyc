@@ -823,8 +823,23 @@ deduction)."
   (let ((sentence (formula-arg asent 1)))
     (when (and (el-formula-p sentence)
                ;; [Clyc] strict, as #$admittedArgument is
-               (ignore-errors (let ((*wff-mode* :strict))
-                                (el-wff? sentence *mt*))))
+               ;; [Clyc] 2026-12-29 (answers tests binadm1, binadm2,
+               ;; admgenl): but a sentence with a function term or a
+               ;; sentence among its arguments is judged on the server as an
+               ;; assert judges it: (#$admittedSentence
+               ;; (#$actualDurationOfTask #$Individual (#$DaysDuration 3)))
+               ;; is true though #$Individual is no known kind of
+               ;; #$PurposefulAction, which the place wants, and so with
+               ;; #$Event and #$Product, not with #$Dog, which is disjoint
+               ;; with it; with two constants the same place refuses
+               ;; #$Individual. And the strict check alone let pass what an
+               ;; assert refuses (an instance with a disjoint second type),
+               ;; which the server does not admit either.
+               (if (some #'consp (formula-args (nart-expand sentence)))
+                   (ignore-errors (el-wff? sentence *mt*))
+                   (and (ignore-errors (let ((*wff-mode* :strict))
+                                         (el-wff? sentence *mt*)))
+                        (ignore-errors (el-wff? sentence *mt*)))))
       (list (list sentence)))))
 
 ;; ASSUMPTION: a sentence is consistent when it is well formed and its negation
