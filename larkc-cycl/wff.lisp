@@ -496,9 +496,29 @@ Returning NIL does not mean that SENTENCE is ill-formed."
     (when (and (sbhl-non-time-predicate-p pred)
                (el-fort-p arg2))
       (let ((module (get-sbhl-module pred)))
-        (if (sbhl-disjoins-module-p module)
-            (sbhl-false-predicate-relation-p module arg1 arg2 mt)
-            (sbhl-implied-false-predicate-relation-p module arg1 arg2 mt))))))
+        (or (if (sbhl-disjoins-module-p module)
+                (sbhl-false-predicate-relation-p module arg1 arg2 mt)
+                (sbhl-implied-false-predicate-relation-p module arg1 arg2 mt))
+            ;; [Clyc] 2026-12-28, steps test cachefam2: the server refuses
+            ;; (#$genls C B) when C already has a genl A that is disjoint
+            ;; with B as its sibling in a #$SiblingDisjointCollectionType
+            ;; (or a #$DisjointCollectionType). Sibling disjointness is not a
+            ;; link of the graph, so the search above does not see it.
+            (and (eq pred #$genls)
+                 (fort-p arg1)
+                 (clyc-genls-breaks-sibling-disjointness? arg1 arg2 mt)))))))
+
+(defun clyc-genls-breaks-sibling-disjointness? (spec genl mt)
+  "[Clyc] Has SPEC a proper genl, other than GENL, that is disjoint with GENL
+when sibling disjointness is counted?"
+  (let ((*ignoring-sdc?* nil))
+    (and (some (lambda (upper)
+                 (and (fort-p upper)
+                      (not (eq upper spec))
+                      (not (eq upper genl))
+                      (ignore-errors (disjoint-with? upper genl mt))))
+               (ignore-errors (all-genls spec mt)))
+         t)))
 
 (defun non-editable-skolem-reference? (object)
   "[Cyc] Return term or nil; term is object or a component of object that

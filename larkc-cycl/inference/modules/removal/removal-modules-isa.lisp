@@ -140,10 +140,62 @@ and permission notice:
 
 ;; (defun removal-not-isa-collection-check-cost (asent) ...) -- active declareFunction, no body
 ;; (defun removal-not-isa-collection-check-expand (asent) ...) -- active declareFunction, no body
-;; (defun removal-isa-naut-collection-check-pos-cost (asent &optional sense) ...) -- active declareFunction, no body
-;; (defun removal-isa-naut-collection-check-pos-expand (asent &optional sense) ...) -- active declareFunction, no body
-;; (defun removal-isa-naut-collection-lookup-pos-cost (asent &optional sense) ...) -- active declareFunction, no body
-;; (defun removal-isa-naut-collection-lookup-pos-expand (asent &optional sense) ...) -- active declareFunction, no body
+;; [Clyc] RECONSTRUCTED 2026-12-28 (steps test cachefam2): the four functions
+;; of the two modules for a collection that is a function term without a NART
+;; had no bodies, so a stored (#$isa Y (F X)) for a function F that is not
+;; reifiable was found only with the collection open. The server answers
+;; (#$isa Y (F X)) and (#$isa ?W (F X)) from the stored fact. Such facts are
+;; kept, by their first argument, in *ISA-ARG2-NAUT-TABLE*.
+(defun clyc-isa-naut-collection-assertions (naut &optional (object nil object?))
+  "[Clyc] The true #$isa facts in view whose collection is the function term
+NAUT; of OBJECT only, when one is given."
+  (let ((result nil))
+    (flet ((of-term (v-term)
+             (when (indexed-term-p v-term)
+               (dolist (assertion (ignore-errors (gather-gaf-arg-index v-term 1 #$isa)))
+                 (when (and (gaf-assertion? assertion)
+                            (assertion-has-truth assertion :true)
+                            (equal (gaf-arg2 assertion) naut)
+                            (relevant-mt? (assertion-mt assertion)))
+                   (pushnew assertion result))))))
+      (cond (object? (of-term object))
+            ((hash-table-p *isa-arg2-naut-table*)
+             (maphash (lambda (v-term tuples)
+                        (when (member naut tuples :key #'first :test #'equal)
+                          (of-term v-term)))
+                      *isa-arg2-naut-table*))))
+    (nreverse result)))
+
+(defun removal-isa-naut-collection-check-pos-cost (asent &optional sense)
+  (declare (ignore asent sense))
+  *hl-module-check-cost*)
+
+(defun removal-isa-naut-collection-check-pos-expand (asent &optional sense)
+  (declare (ignore sense))
+  (let ((assertion (first (clyc-isa-naut-collection-assertions (atomic-sentence-arg2 asent)
+                                                               (atomic-sentence-arg1 asent)))))
+    (when assertion
+      (removal-add-node assertion)))
+  nil)
+
+(defun removal-isa-naut-collection-lookup-pos-cost (asent &optional sense)
+  (declare (ignore sense))
+  (max 1 (length (clyc-isa-naut-collection-assertions (atomic-sentence-arg2 asent)))))
+
+(defun removal-isa-naut-collection-lookup-pos-expand (asent &optional sense)
+  (declare (ignore sense))
+  (let ((arg1 (atomic-sentence-arg1 asent))
+        (seen nil))
+    (dolist (assertion (clyc-isa-naut-collection-assertions (atomic-sentence-arg2 asent)))
+      (let ((object (gaf-arg1 assertion)))
+        (unless (member object seen :test #'equal)
+          (push object seen)
+          (multiple-value-bind (v-bindings unify-justification)
+              (term-unify arg1 object t t)
+            (when v-bindings
+              (removal-add-node assertion v-bindings unify-justification)))))))
+  nil)
+
 ;; [Clyc] The positive defn module's three functions had no bodies.
 ;; RECONSTRUCTED 2026-12-28 from the server's tactics (tacs-sweep.sh tqz,
 ;; eleven closed #$isa literals): it has this tactic wherever the collection

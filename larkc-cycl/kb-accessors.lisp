@@ -55,10 +55,25 @@ and permission notice:
 ;;; #$resultIsa collections of its function. ASSUMPTION: that is the only
 ;;; generator; #$resultGenl for #$genls and the argument-dependent result
 ;;; predicates are not handled.
+;;; [Clyc] 2026-12-28, steps test cachefam2: the server takes a term of a
+;;; #$CollectionDenotingFunction to be a #$Collection with no #$resultIsa
+;;; stated ((#$isa (F x) #$Collection) holds, (#$isa y (F x)) and
+;;; (#$genls (F x) C) can be asserted); #$CollectionDenotingFunction is among
+;;; the collections whose instances it caches. Not so for an
+;;; #$IndividualDenotingFunction: (#$isa (U 3) ?C) for a new #$UnitOfMeasure
+;;; U has no answer there.
+(defun clyc-functor-kind-collections (functor)
+  "[Clyc] What the kind of FUNCTOR alone says its terms are instances of."
+  (when (fort-p functor)
+    (let ((*relevant-mt-function* #'relevant-mt-is-everything)
+          (*mt* #$EverythingPSC))
+      (when (ignore-errors (isa? functor #$CollectionDenotingFunction))
+        (list #$Collection)))))
+
 (defun sbhl-naut-result-isa-links (naut)
   (let ((functor (nat-functor naut)))
     (and (fort-p functor)
-         (result-isa functor))))
+         (union (result-isa functor) (clyc-functor-kind-collections functor) :test #'eq))))
 
 (defun sbhl-module-relevant-naut-link-generators (module direction)
   (if (and (eq module (get-sbhl-module #$isa))
