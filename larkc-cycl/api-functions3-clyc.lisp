@@ -208,7 +208,11 @@
 
 (defun gt-cycles? (predicate fort &optional mt)
   "[Cyc] Returns whether FORT is accessible from itself by one or more PREDICATE gafs?"
-  (and (member fort (gt-all-superiors predicate fort mt) :test #'equal) t))
+  ;; [Clyc] 2026-12-29: by the links alone. Since GT-ALL-SUPERIORS has the
+  ;; node itself for a reflexive predicate this said T for every node of
+  ;; one (apipair lost three lines for a few hours).
+  (with-optional-mt-relevance (mt)
+    (and (member fort (gt-closure predicate fort :up) :test #'equal) t)))
 
 (defun gt-completes-cycle? (predicate fort1 fort2 &optional mt)
   "[Cyc] Returns whether a transitive path connect FORT2 to FORT1"

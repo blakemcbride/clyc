@@ -643,3 +643,4 @@ To read a step test's differences item by item: `./steps-test.sh NAME > out.txt;
 - 2026-12-29, 16:32: new forms test `apiobj` 858 of 858, added to `run-all.sh`.
 - 2026-12-29, 16:36: new forms test `defnsrv` 7 of 9, added to `run-all.sh`; six deciding functions defined. Quick group, `qtype`, `defnall`, `wffdefn`, `wffbin2` unchanged. Image SCRATCH `fz139.core`.
 - 2026-12-29, 16:39: `apipair` 559 of 590 (551): the sibling-disjointness justification. `api2`, `client` unchanged. Image SCRATCH `fz140.core`.
+- 2026-12-29, 16:40: `gt-cycles?` goes by the links alone again (it said T for every node of a reflexive predicate since the afternoon's change): `apipair` 562 of 590, `apigt` 171 of 180. Image SCRATCH `fz141.core`.
