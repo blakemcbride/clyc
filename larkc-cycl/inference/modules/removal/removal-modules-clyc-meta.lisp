@@ -158,11 +158,26 @@ returns and that unify with the literal."
 
 ;;; Formulas as objects
 
+;; [Clyc] 2026-12-29: the argument may be an assertion itself, bound by an
+;; earlier literal: (#$and (#$assertionMt ?X M) (#$assertionDirection ?X ?D))
+;; (answers test revfam). Its formula is given, and remembered with the
+;; assertion so that GAF-ASSERTIONS-WITH-FORMULA answers with that one
+;; assertion and not with every assertion of the same sentence.
+(defvar *clyc-formula-arg-assertion* nil
+  "(FORMULA . ASSERTION) for the last assertion REMOVAL-FORMULA-ARG was given.")
+
 (defun removal-formula-arg (asent n)
-  "Argument N of ASENT as a formula with its NARTs expanded, or NIL."
-  (let ((formula (nart-expand (formula-arg asent n))))
-    (and (consp formula) (listp (cdr (last formula))) (null (cdr (last formula)))
-         formula)))
+  "Argument N of ASENT as a formula with its NARTs expanded, or NIL. An
+assertion gives its formula."
+  (let ((arg (formula-arg asent n)))
+    (if (assertion-p arg)
+        (let ((formula (ignore-errors (assertion-formula arg))))
+          (when (consp formula)
+            (setf *clyc-formula-arg-assertion* (cons formula arg))
+            formula))
+        (let ((formula (nart-expand arg)))
+          (and (consp formula) (listp (cdr (last formula))) (null (cdr (last formula)))
+               formula)))))
 
 (define-tuple-removal-module :removal-arg-n #$argN (:anything :anything :fully-bound)
   "(#$argN <argument> <position> <formula>)"
@@ -505,6 +520,71 @@ returns and that unify with the literal."
                     (ignore-errors (find-object-by-hl-external-id-string string)))))
     (when term
       (list (list term string)))))
+
+;; [Clyc] NEW 2026-12-29 (sweep nofacts, answers test revfam): more
+;; predicates the server answers from the other side. The first place open
+;; and the second given:
+;;   (#$constantGUID ?X "bd58daa0-...")  the constant of that GUID
+;;   (#$means ?X T)                      (#$Quote T), for any T
+;;   (#$mtMonad ?X M)                    M itself, whatever M is
+;;   (#$openCycURI ?X T), (#$canonicalURI ?X T)
+;;       "http://sw.opencyc.org/concept/" and the compact external id of T
+;;       (a constant, a function term, a number); also closed
+;;   (#$assertionMt ?X M)                the assertions of microtheory M
+(define-tuple-removal-module :removal-constant-of-guid #$constantGUID (:not-fully-bound :string)
+  "(#$constantGUID <variable> <GUID string>)"
+  "(#$constantGUID ?X \"bd58daa0-9c29-11b1-9dad-c379636f7270\")"
+  (asent)
+  (let* ((string (formula-arg asent 2))
+         (constant (and (stringp string)
+                        (ignore-errors (find-constant-by-guid (string-to-guid string))))))
+    (when (and constant (valid-constant? constant) (variable-p (formula-arg asent 1)))
+      (list (list constant string)))))
+
+(define-tuple-removal-module :removal-means-of-term #$means (:not-fully-bound :fully-bound)
+  "(#$means <variable> <term>)"
+  "(#$means ?X #$Dog)"
+  (asent)
+  (let ((term (formula-arg asent 2)))
+    (when (variable-p (formula-arg asent 1))
+      (list (list (list #$Quote term) term)))))
+
+(define-tuple-removal-module :removal-mt-monad-reverse #$mtMonad (:not-fully-bound :fully-bound)
+  "(#$mtMonad <variable> <microtheory>)"
+  "(#$mtMonad ?X #$BaseKB)"
+  (asent)
+  (let ((mt (formula-arg asent 2)))
+    (when (and (variable-p (formula-arg asent 1)) (fort-p mt))
+      (list (list mt mt)))))
+
+(defun clyc-open-cyc-uri (term)
+  (let ((id (ignore-errors (compact-hl-external-id-string term))))
+    (and (stringp id)
+         (concatenate 'string "http://sw.opencyc.org/concept/" id))))
+
+(define-tuple-removal-module :removal-open-cyc-uri #$openCycURI (:anything :fully-bound)
+  "(#$openCycURI <URI string> <term>)"
+  "(#$openCycURI ?X #$Dog)"
+  (asent)
+  (let ((uri (clyc-open-cyc-uri (formula-arg asent 2))))
+    (when uri (list (list uri (formula-arg asent 2))))))
+
+(define-tuple-removal-module :removal-canonical-uri #$canonicalURI (:anything :fully-bound)
+  "(#$canonicalURI <URI string> <term>)"
+  "(#$canonicalURI ?X #$Dog)"
+  (asent)
+  (let ((uri (clyc-open-cyc-uri (formula-arg asent 2))))
+    (when uri (list (list uri (formula-arg asent 2))))))
+
+(define-tuple-removal-module :removal-assertions-of-mt #$assertionMt (:not-fully-bound :fort)
+  "(#$assertionMt <variable> <microtheory>)"
+  "(#$assertionMt ?X #$SimpleAstronomyDataMt)"
+  (asent)
+  (let ((mt (formula-arg asent 2)))
+    (when (and (variable-p (formula-arg asent 1))
+               (ignore-errors (isa-mt? mt)))
+      (mapcar (lambda (assertion) (list assertion mt))
+              (ignore-errors (gather-mt-index mt))))))
 
 (define-tuple-removal-module :removal-term-chosen #$termChosen (:fully-bound)
   "(#$termChosen <term>): true of any term that is given"
@@ -1873,6 +1953,11 @@ stated of every instance of a collection the term belongs to"
             (ignore-errors (hlmt-equal? (assertion-mt assertion) home)))))))
 
 (defun gaf-assertions-with-formula (sentence)
+  (when (and *clyc-formula-arg-assertion*
+             (eq sentence (car *clyc-formula-arg-assertion*)))
+    (return-from gaf-assertions-with-formula
+      (let ((assertion (cdr *clyc-formula-arg-assertion*)))
+        (and (valid-assertion? assertion) (list assertion)))))
   ;; [Clyc] a false assertion is named by its sentence with or without the
   ;; #$not (strenfam)
   (when (and (consp sentence) (eq (first sentence) #$not) (consp (second sentence)))

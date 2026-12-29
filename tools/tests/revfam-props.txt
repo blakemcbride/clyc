@@ -1,0 +1,1 @@
+(:max-time 20 :max-transformation-depth 0 :max-number 2000)
