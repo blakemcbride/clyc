@@ -110,7 +110,7 @@ and permission notice:
 
 ;; [Clyc] NEW 2026-12-29, from the server's tactics (steps test hlrules): for
 ;; two FORTs the server has one removal tactic, REMOVAL-EQUALS-FORT-CHECK,
-;; with cost 0 and INCOMPLETE, where LarKC's :removal-equals-unify is
+;; with productivity 50 and INCOMPLETE, where LarKC's :removal-equals-unify is
 ;; :complete. The difference shows with a rule that concludes #$equals and
 ;; :allow-hl-predicate-transformation?: a closed (#$equals A B) whose complete
 ;; check failed was given up, and the server goes on to the rule. The check
@@ -130,7 +130,8 @@ and permission notice:
           :predicate #$equals
           :required-pattern (list #$equals :fort :fort)
           :exclusive 'removal-equals-fort-check-exclusive
-          :cost-expression 0
+          ;; the server's productivity for it is 50 (tacs-sweep.sh tqx)
+          :cost-expression 0.5
           :completeness :incomplete
           :expand 'removal-equals-unify-expand
           :documentation "(#$equals <fort> <fort>)"

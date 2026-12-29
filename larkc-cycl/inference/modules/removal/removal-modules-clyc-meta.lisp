@@ -343,8 +343,16 @@ returns and that unify with the literal."
 ;; [Clyc] A collection given by a condition is a spec of a collection when
 ;; whatever meets the condition is an instance of it (asked by supposing, as
 ;; the server does).
+(defun clyc-thecollectionof-term? (object)
+  "[Clyc] Is OBJECT a (#$TheCollectionOf <variable> <sentence>) term?"
+  (let ((formula (if (nart-p object) (nart-el-formula object) object)))
+    (and (consp formula) (eq (first formula) #$TheCollectionOf) t)))
+
+;; 2026-12-29: only for such a term. With (:fully-bound :fort) the module
+;; made a tactic for every closed #$genls literal, which the server does not
+;; have (tacs-sweep.sh tqx).
 (define-tuple-removal-module :removal-genls-thecollectionof #$genls
-  (:fully-bound :fort)
+  ((list :test 'clyc-thecollectionof-term?) :fort)
   "(#$genls (#$TheCollectionOf <variable> <sentence>) <collection>)"
   "(#$genls (#$TheCollectionOf ?X (#$isa ?X #$GasGiant)) #$Planet)"
   (asent)
