@@ -1177,7 +1177,8 @@ removes on one and not on the other.
 terms: 400 of 400. `asrtsbhl2` asserts 600 random new facts of the other
 structural predicates (`#$genlPreds`, `#$genlMt`, `#$disjointWith`,
 `#$negationPreds`, `#$genlInverse`, argument types, `#$resultIsa`,
-`#$resultGenl`): 600 of 600. `mergesweep1` merges 200 pairs of like terms: 155 of 200,
+`#$resultGenl`): 600 of 600. `editsweep1` renames 150 terms,
+recreates 100 and kills 150 function terms: 400 of 400. `mergesweep1` merges 200 pairs of like terms: 155 of 200,
 the open ground of this kind (`notes/kb-editing.md`, last section).
 
 **The API set**, `forms-test.sh api`, evaluates the 92 forms in
