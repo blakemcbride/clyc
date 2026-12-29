@@ -279,8 +279,29 @@ but each of their args must be ok."
 ;; when F has no result type, or b is in a collection disjoint with the
 ;; argument type of F; (#$partitionedInto #$Dog (#$TheSet #$Dog)) is
 ;; accepted.
+;; [Clyc] NEW 2026-12-29 (forms test qtype: a new predicate for each of the 88
+;; collections the KB uses as a quoted argument type, asked with ten kinds of
+;; term). A function term that is not reified was never held to the quoted
+;; types of its place: (P (#$TheList 1 2)) passed where P wants a
+;; #$SubLString, a #$CycLVariable or a #$CycLSentence, and the server refuses
+;; it for 37 of the 88. The term is judged as the expression it is, by the
+;; collection's deciding functions; where no definition decides (none, or
+;; only a sufficient one) it is left open, as for a constant
+;; (CONSTANT-QUOTED-TYPE-LENIENT?).
+(defun clyc-naut-quoted-types-ok? (relation arg argnum mt)
+  (every (lambda (col)
+           (or (not (fort-p col))
+               (ignore-errors (quoted-has-type? arg col mt))
+               (not (or (ignore-errors (iff-defn col t))
+                        (ignore-errors (nec-defns col t))
+                        (ignore-errors (iff-defn col nil))
+                        (ignore-errors (nec-defns col nil))))))
+         (ignore-errors (argn-quoted-isa relation argnum mt))))
+
 (defun naut-arg-ok? (relation arg argnum mt)
   (and (naut-args-acceptable? arg mt)
+       (or (not *at-check-arg-quoted-isa?*)
+           (clyc-naut-quoted-types-ok? relation arg argnum mt))
        ;; Sibling disjointness is not held against the result types: the
        ;; server takes (#$Kilogram 5) where a #$Distance is wanted (#$Mass
        ;; and #$Distance are disjoint only as siblings), while for a
@@ -584,7 +605,18 @@ an instance of every applicable arg-type."
                       (let ((*at-check-arg-isa?* nil)
                             (*at-check-arg-genls?* nil)
                             (*at-check-arg-format?* nil))
-                        (setf quoted-isa-ok? (opaque-arg-types-ok? reln arg argnum mt))))))
+                        (setf quoted-isa-ok? (opaque-arg-types-ok? reln arg argnum mt)))))
+                ;; [Clyc] 2026-12-29 (forms test qtype): a reified function
+                ;; term too is judged as the expression it is: the server
+                ;; refuses (P (#$JuvenileFn #$Dog)) where P wants a
+                ;; #$CycLSentence, a #$CycLConstant or a #$SubLSymbol (21 of
+                ;; the 88 quoted types).
+                (when (and quoted-isa-ok?
+                           (nart-p arg)
+                           *at-check-arg-quoted-isa?*
+                           (not (clyc-naut-quoted-types-ok? reln arg argnum mt))
+                           (not (clyc-naut-quoted-types-ok? reln (nart-el-formula arg) argnum mt)))
+                  (setf quoted-isa-ok? nil)))
               (when (not (at-finished? (not (and isa-ok? quoted-isa-ok?))))
                 (when (not not-isa-ok?)
                   (setf not-isa-ok? (arg-test-ok? reln arg argnum :not-isa))))
