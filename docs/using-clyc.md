@@ -1398,8 +1398,8 @@ that were set aside as well and starts from the other literal.
 
 Which inference modules have their code is listed in
 [`hl-module-status.md`](hl-module-status.md), generated from the running
-system with `(write-hl-module-reference "docs/hl-module-status.md")`: 511 of
-the 602 registered modules name only functions that exist (139 of the 602
+system with `(write-hl-module-reference "docs/hl-module-status.md")`: 512 of
+the 603 registered modules name only functions that exist (139 of the 603
 are modules of the extensions; of the 463 that come from Cyc or the server, 372). The others are
 passed over by the planner.
 

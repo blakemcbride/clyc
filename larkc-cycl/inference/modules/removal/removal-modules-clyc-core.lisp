@@ -1124,6 +1124,42 @@ hierarchy link counts too."
            (removal-unify-and-add asent (list arg2) 1 :genlmt))))
   nil)
 
+;; [Clyc] NEW 2026-12-29. A microtheory with dimensions, an (#$MtSpace ...)
+;; term, is a #$genlMt of itself on the server, with a :GENLMT support, in
+;; all three shapes: both given, and either side open (steps test mtforms3).
+;; The stored links of such a term were answered already; itself was not.
+(defun genlmt-mt-space-term (term)
+  (and (consp term) (proper-list-p term)
+       (eq (first term) #$MtSpace)
+       (fully-bound-p term)
+       term))
+
+(defun removal-genlmt-mt-space-self-required (asent &optional sense)
+  (declare (ignore sense))
+  (and (or (genlmt-mt-space-term (atomic-sentence-arg1 asent))
+           (genlmt-mt-space-term (atomic-sentence-arg2 asent)))
+       t))
+
+(defun removal-genlmt-mt-space-self-expand (asent &optional sense)
+  (declare (ignore sense))
+  (let ((arg1 (atomic-sentence-arg1 asent))
+        (arg2 (atomic-sentence-arg2 asent)))
+    (cond ((genlmt-mt-space-term arg1)
+           (removal-unify-and-add asent (list arg1) 2 :genlmt))
+          ((genlmt-mt-space-term arg2)
+           (removal-unify-and-add asent (list arg2) 1 :genlmt))))
+  nil)
+
+(toplevel
+  (inference-removal-module :removal-genlmt-mt-space-self
+    (list :sense :pos
+          :predicate #$genlMt
+          :required 'removal-genlmt-mt-space-self-required
+          :cost-expression 1
+          :expand 'removal-genlmt-mt-space-self-expand
+          :documentation "(#$genlMt (#$MtSpace <mt> <dimension>) <anything>) and the other way round: the microtheory itself"
+          :example "(#$genlMt (#$MtSpace #$UniverseDataMt (#$MtTimeDimFn (#$YearFn 2000))) ?WHAT)")))
+
 (toplevel
   (inference-removal-module :removal-genlmt-union
     (list :sense :pos
