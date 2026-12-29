@@ -65,6 +65,24 @@ and permission notice:
 (defparameter *rewrite-of-unpropagated-predicates*
   (list #$termOfUnit #$rewriteOf #$comment #$quotedIsa))
 
+(defun clyc-rewrite-of-carried-from? (assertion formula)
+  "[Clyc] ASSERTION was itself carried over, by a #$rewriteOf fact, from a
+fact with FORMULA."
+  (some (lambda (argument)
+          (and (deduction-p argument)
+               (let ((supports (deduction-supports argument)))
+                 (and (some (lambda (x)
+                              (and (assertion-p x)
+                                   (gaf-assertion? x)
+                                   (eq #$rewriteOf (gaf-arg x 0))))
+                            supports)
+                      (some (lambda (x)
+                              (and (assertion-p x)
+                                   (gaf-assertion? x)
+                                   (equal formula (gaf-formula x))))
+                            supports)))))
+        (assertion-arguments assertion)))
+
 (defun propagate-assertion-via-rewrite-of (source-term target-term assertion rewrite-of-assertion)
   (when (and (valid-assertion assertion)
              (gaf-assertion? assertion)
@@ -81,9 +99,27 @@ and permission notice:
       ;; (#$rewriteOf d g) give a stored (r d d), and (r f f) with
       ;; (#$rewriteOf b f) gives (r b b) (steps test rwscen); such facts were
       ;; left out here before, on the ground that the KB has none.
-      (unless (equal new-formula formula)
+      ;; [Clyc] 2026-12-29 (asrtsweep2): nor is a fact carried back to the
+      ;; one it was carried over from. #$PerlFile and
+      ;; (#$ComputerFileFormatFn #$Perl-ProgrammingLanguage) are each the
+      ;; #$rewriteOf of the other, in two microtheories; a fact about the
+      ;; first, carried over to the second in #$ComputereseLexicalMt, came
+      ;; back there as a fifth assertion the server does not have.
+      (unless (or (equal new-formula formula)
+                  (clyc-rewrite-of-carried-from? assertion new-formula))
         (let ((supports (list assertion rewrite-of-assertion)))
-          (dolist (mt (ignore-errors (compute-mts-from-supports supports)))
+          ;; [Clyc] 2026-12-29 (assertcount-test.sh asrtsweep2, rwmts): the
+          ;; fact is carried over only into the microtheory of one of the
+          ;; two supports, the one that sees the other. With the fact and
+          ;; the #$rewriteOf in microtheories of which neither sees the
+          ;; other the server derives nothing; taking every microtheory
+          ;; that sees both gave 28 copies of
+          ;; (#$bAAHasID #$IARPA-BAA-09-05 "abc") in 14 microtheories.
+          (dolist (mt (remove-if-not
+                       (lambda (mt)
+                         (or (hlmt-equal mt (assertion-mt assertion))
+                             (hlmt-equal mt (assertion-mt rewrite-of-assertion))))
+                       (ignore-errors (compute-mts-from-supports supports))))
             (handler-case
                 ;; as a forward conclusion is added: canonicalized, checked
                 ;; and filed through the assertibles queue
