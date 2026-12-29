@@ -661,11 +661,30 @@ left out of the result."
 
 (defun removal-known-sentence-expand (asent &optional sense)
   (declare (ignore sense))
+  ;; 2026-12-29: one (:query <sentence>) support, as the server gives for a
+  ;; #$knownSentence literal (forms test sentsup); see
+  ;; REMOVAL-TRUE-SENTENCE-EXPAND.
   (dolist (result (removal-recursive-ask (atomic-sentence-arg1 asent) *mt*))
     (destructuring-bind (v-bindings supports) result
-      (removal-add-node (make-hl-support :opaque (subst-bindings v-bindings asent))
-                        v-bindings supports)))
+      (declare (ignore supports))
+      (removal-add-node (make-hl-support :query
+                                         (subst-bindings v-bindings (atomic-sentence-arg1 asent)))
+                        v-bindings)))
   nil)
+
+(defun known-sentence-delay-preference (asent bindable-vars strategic-context)
+  "[Clyc] An open #$knownSentence literal of a plain atomic sentence can be
+answered (dispreferred, as before); one of a quantified or compound sentence
+must wait until it is closed: taken first it found nothing and the
+conjunction was given up, (#$and (#$isa ?X COL) (#$knownSentence
+(#$thereExists ?Y (#$isa ?X ?Y)))) (forms test sentsup, 2026-12-29)."
+  (declare (ignore bindable-vars strategic-context))
+  (let ((sentence (atomic-sentence-arg1 asent)))
+    (if (and (consp sentence)
+             (fort-p (car sentence))
+             (not (removal-recursive-ask-compound? sentence)))
+        :dispreferred
+        :disallowed)))
 
 (defun removal-unknown-sentence-expand (asent &optional sense)
   (declare (ignore sense))
@@ -1030,7 +1049,7 @@ hierarchy link counts too."
     (list :sense :pos
           :predicate #$knownSentence
           :required-pattern (list #$knownSentence :not-fully-bound)
-          :preference-level :dispreferred)))
+          :preference 'known-sentence-delay-preference)))
 
 ;; [Clyc] #$genlMt of a union of microtheories, (#$MtUnionFn M1 M2 ...), as the
 ;; server answers it (asked: open, closed and from the other side).  The union
