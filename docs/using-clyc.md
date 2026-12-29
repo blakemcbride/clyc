@@ -1134,7 +1134,7 @@ out and the other does not, and where the type checkers part.
 
 | Names | What is asked | Same as the server |
 | --- | --- | --- |
-| `nofacts1` to `nofacts3`, `unary`, `tern1` to `tern3`, `quat1`, `quat2`, `valpreds` | every predicate with a typed argument, open in one place, without rules | 14,321 of 14,321 for the first three after the fixes; 99.9% of about 43,000 in all |
+| `nofacts1` to `nofacts3`, `unary`, `tern1` to `tern3`, `quat1`, `quat2`, `valpreds` | every predicate with a typed argument, open in one place, without rules | 14,307 of 14,321 for the first three; 99.9% of about 43,000 in all |
 | `binpos1`, `binpos2` | a closed, well-typed sentence for every binary predicate | 7,479 of 7,485 |
 | `binneg1`, `binneg2` | the same sentences negated | 7,373 of 7,485 (the rest are negations Clyc proves from `#$negationInverse` and the server does not) |
 | `wffbin1` to `wffbin3`, `wffmore1`, `wffmore2` | `el-wff?` of those sentences in two microtheories, and of sentences for the predicates of other arities | 10,433 of 10,438 |
