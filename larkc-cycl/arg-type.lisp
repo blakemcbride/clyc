@@ -288,14 +288,47 @@ but each of their args must be ok."
 ;; collection's deciding functions; where no definition decides (none, or
 ;; only a sufficient one) it is left open, as for a constant
 ;; (CONSTANT-QUOTED-TYPE-LENIENT?).
+;; [Clyc] NEW 2026-12-29 (forms test qtype, countforms test fwdrule1 rule
+;; 142). Each quoted type of a place is judged by itself. A collection with
+;; no deciding definition of its own leaves the term open, unless one of its
+;; genls has a quoted definition that refuses the term: the server refuses a
+;; constant for #$SubLVariable (a spec of #$SubLSymbol) and
+;; #$CycLSetExpression (of #$CycLClosedNonAtomicTerm), and a list for
+;; #$ConceptNetPredicate (of #$CycLConstant), and takes a predicate for
+;; #$HLPrototypicalTerm (whose genls up to #$CycLTerm all admit it) beside
+;; #$CycLIndexedTerm in the same place. One type with a definition used to
+;; make every type of the place strict.
+(defun clyc-defn-assertion-function (defn)
+  (let ((fn (cond ((symbolp defn) defn)
+                  ((assertion-p defn)
+                   (ignore-errors (second (third (assertion-formula defn))))))))
+    (and fn (symbolp fn) (fboundp fn) fn)))
+
+(defun clyc-quoted-type-open-for? (col arg mt)
+  "[Clyc] COL has no deciding definition, and no genl's quoted definition refuses ARG."
+  (and (not (or (ignore-errors (iff-defn col t))
+                (ignore-errors (nec-defns col t))
+                (ignore-errors (iff-defn col nil))
+                (ignore-errors (nec-defns col nil))))
+       (every (lambda (genl)
+                (or (not (fort-p genl))
+                    (eq genl col)
+                    (every (lambda (defn)
+                             (let ((fn (clyc-defn-assertion-function defn)))
+                               (or (null fn)
+                                   (multiple-value-bind (value err)
+                                       (ignore-errors (funcall fn arg))
+                                     (or value (and err t))))))
+                           (append (let ((iff (ignore-errors (iff-defn genl t))))
+                                     (and iff (list iff)))
+                                   (ignore-errors (nec-defns genl t))))))
+              (ignore-errors (all-genls col mt)))))
+
 (defun clyc-naut-quoted-types-ok? (relation arg argnum mt)
   (every (lambda (col)
            (or (not (fort-p col))
                (ignore-errors (quoted-has-type? arg col mt))
-               (not (or (ignore-errors (iff-defn col t))
-                        (ignore-errors (nec-defns col t))
-                        (ignore-errors (iff-defn col nil))
-                        (ignore-errors (nec-defns col nil))))))
+               (clyc-quoted-type-open-for? col arg mt)))
          (ignore-errors (argn-quoted-isa relation argnum mt))))
 
 (defun naut-arg-ok? (relation arg argnum mt)
@@ -522,13 +555,18 @@ an instance of every applicable arg-type."
 ;; #$quotedDefnIff or a #$quotedDefnNecessary (qdefscen).
 (defun constant-quoted-type-lenient? (reln arg argnum mt)
   (and (constant-p arg)
-       (notany (lambda (col)
-                 (and (fort-p col)
-                      (or (ignore-errors (iff-defn col t))
-                          (ignore-errors (nec-defns col t))
-                          (ignore-errors (iff-defn col nil))
-                          (ignore-errors (nec-defns col nil)))))
-               (ignore-errors (argn-quoted-isa reln argnum mt)))))
+       (let ((cols (ignore-errors (argn-quoted-isa reln argnum mt))))
+         (and (every (lambda (col)
+                       (or (not (fort-p col))
+                           (ignore-errors (quoted-has-type? arg col mt))
+                           (clyc-quoted-type-open-for? col arg mt)))
+                     cols)
+              ;; [Clyc] 2026-12-29: at least one type is open; where every
+              ;; type has a definition the strict test goes on as before.
+              (or (null cols)
+                  (some (lambda (col)
+                          (and (fort-p col) (clyc-quoted-type-open-for? col arg mt)))
+                        cols))))))
 
 (defun weak-fort-types-ok? (reln arg argnum &optional mt)
   (let ((isa-ok? (not *at-check-not-isa-disjoint?*))

@@ -1179,9 +1179,9 @@ structural predicates (`#$genlPreds`, `#$genlMt`, `#$disjointWith`,
 `#$negationPreds`, `#$genlInverse`, argument types, `#$resultIsa`,
 `#$resultGenl`): 600 of 600. `editsweep1` renames 150 terms,
 recreates 100 and kills 150 function terms: 400 of 400. `fwdrule1` asserts 200
-random forward rules between existing predicates: 196 of 200. The forms test
+random forward rules between existing predicates: 198 of 200. The forms test
 `qtype` asks every one of the 88 quoted argument types of the KB with ten
-kinds of term: 164 of 176; `defnfns` calls each of the 61 functions that decide
+kinds of term: 173 of 176; `defnfns` calls each of the 61 functions that decide
 those types on 23 kinds of object: 60 of 61. `defnall` does the same for all 137
 deciding functions the KB names that both systems have, on 48 kinds of object:
 133 of 137. `mergesweep1` merges 200 pairs of like terms: 155 of 200,
