@@ -626,7 +626,13 @@
 
 (defun constant-name-available (name)
   "[Cyc] Return T iff NAME is a valid constant name currently available for use."
-  (and (stringp name) (valid-constant-name-p name) (null (find-constant name)) t))
+  ;; [Clyc] 2026-12-29 (apistr): a name that differs from a constant's only
+  ;; in case is not available either ("dog" beside #$Dog), as on the server.
+  (and (stringp name)
+       (valid-constant-name-p name)
+       (null (find-constant name))
+       (null (ignore-errors (constant-name-case-collisions name)))
+       t))
 
 (defun uniquify-constant-name (name)
   "[Cyc] Return a unique, currently unused constant name based on NAME, which must be a valid constant name."

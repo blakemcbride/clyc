@@ -637,3 +637,4 @@ To read a step test's differences item by item: `./steps-test.sh NAME > out.txt;
 - 2026-12-29, 15:50: new forms tests `apipair` 547 of 590 (528) and `apigt` 166 of 180 (147), added to `run-all.sh` (`notes/modules.md`, last section). Quick group and `apifort` unchanged. Image SCRATCH `fz134.core`.
 - 2026-12-29, 15:53: new forms tests `apilist` 247 of 252 (241) and `colwt` 8 of 8 (6), added to `run-all.sh`; `apipair` 551 of 590. Image SCRATCH `fz135.core`.
 - 2026-12-29, 15:56: new forms test `apiform` 310 of 316 (283), added to `run-all.sh`. Quick group, `api2`, `client` unchanged. Image SCRATCH `fz136.core`.
+- 2026-12-29, 16:13: new forms test `apistr` 372 of 385 (359), added to `run-all.sh`. `api2`, `client` unchanged. Image SCRATCH `fz137.core`.

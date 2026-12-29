@@ -1102,9 +1102,13 @@ absolute value, lowest first."
   "The constants whose name starts with what STRING has before a final *; with
 no * the constant of that name. Case counts."
   (let ((star (position #\* string)))
+    ;; [Clyc] 2026-12-29 (forms test apistr): with no * the server also
+    ;; completes the name ("Poodle" gives #$Poodle and its three varieties);
+    ;; for some strings it gives many more ("Dog": 710, where 37 names begin
+    ;; so), which is not reproduced.
     (cond ((null star)
-           (let ((constant (find-constant string)))
-             (and constant (list constant))))
+           (and (plusp (length string))
+                (constant-complete string t)))
           ((and (= star (1- (length string))) (plusp star))
            (constant-complete (subseq string 0 star) t))
           (t nil))))

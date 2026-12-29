@@ -75,13 +75,15 @@ and permission notice:
 
 (defun constant-name-case-collisions (string)
   "[Cyc] Return a list of constants whose names differ from STRING only by case."
-  (declare (type (satisfies valid-constant-name-p) string))
+  ;; [Clyc] 2026-12-29 (apistr): NIL for what is no valid name, as on the
+  ;; server; it signalled a type error.
+  (unless (and (stringp string) (valid-constant-name-p string))
+    (return-from constant-name-case-collisions nil))
   (let ((uses (constant-complete string nil t)))
     (delete string uses :test #'equal :key #'constant-name)))
 
 (defun constant-name-case-collision (string)
   "[Cyc] Return a constant whose name differs from STRING only by case."
-  (declare (type (satisfies valid-constant-name-p) string))
   (first (constant-name-case-collisions string)))
 
 
