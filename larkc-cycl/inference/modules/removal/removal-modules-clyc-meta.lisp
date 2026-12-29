@@ -2170,6 +2170,91 @@ fort among its arguments or as its predicate."
                                         (ignore-errors (asserted-second-internal assertion)))
         when term collect (list (formula-arg asent 1) term)))
 
+;; [Clyc] NEW 2026-12-29 (sweep timepreds3, answers test assertdate). On the
+;; server the date may be any stretch of a day or longer (a day, a month, a
+;; year, a decade), and then the sentence may be open: (#$assertionAssertDate
+;; ?X (#$YearFn 2001)) lists the 30,581 assertions asserted in 2001, with
+;; (#$MonthFn #$March (#$YearFn 2001)) the 1,266 of that month, and a closed
+;; sentence is true of a year or month its assertion was asserted in. With
+;; both places open it answers nothing, here as there.
+(defun clyc-assert-date-prefix (date)
+  "(START END) in seconds for a stretch of the calendar that is a day or
+longer (a day, month, year, decade, an interval of such), else NIL."
+  (multiple-value-bind (start end) (ignore-errors (time-interval-bounds date))
+    (and (integerp start) (integerp end)
+         (< (abs start) *time-interval-infinity*) (< (abs end) *time-interval-infinity*)
+         (>= (- end start) 86400)
+         (list start end))))
+
+(defun clyc-asserted-in-prefix? (assertion prefix)
+  (let ((when (ignore-errors (asserted-when-internal assertion))))
+    (and (integerp when)
+         (let ((day (date-seconds (list (floor when 10000) (mod (floor when 100) 100) (mod when 100)))))
+           (and (>= day (first prefix))
+                (<= (+ day 86400) (second prefix)))))))
+
+;; Reading the assert date of every assertion takes six seconds, so the
+;; assertions are sorted by month once (a table from yyyymm to a list) and
+;; the ones made since, which have higher ids, are read each time.
+(defglobal *clyc-assert-month-table* nil)
+(defglobal *clyc-assert-month-table-next-id* 0)
+
+(defun clyc-assertions-asserted-in-month (prefix)
+  "The assertions asserted in the stretch PREFIX, (START END) in seconds."
+  (unless *clyc-assert-month-table*
+    (let ((table (make-hash-table)))
+      (setf *clyc-assert-month-table-next-id* (id-index-next-id *assertion-from-id*))
+      (do-assertions (assertion)
+        (let ((when (ignore-errors (asserted-when-internal assertion))))
+          (when (integerp when)
+            (push assertion (gethash (floor when 100) table)))))
+      (setf *clyc-assert-month-table* table)))
+  (let ((result nil))
+    (flet ((take (assertions)
+             (dolist (assertion assertions)
+               (when (and (valid-assertion? assertion)
+                          (clyc-asserted-in-prefix? assertion prefix))
+                 (push assertion result)))))
+      (destructuring-bind (year-1 month-1 &rest ignore-1) (date-from-seconds (first prefix) 6)
+        (declare (ignore ignore-1))
+        (destructuring-bind (year-2 month-2 &rest ignore-2) (date-from-seconds (1- (second prefix)) 6)
+          (declare (ignore ignore-2))
+          ;; only the months that have assertions are in the table
+          (let ((low (+ (* 100 year-1) month-1)) (high (+ (* 100 year-2) month-2)))
+            (maphash (lambda (month assertions)
+                       (when (<= low month high) (take assertions)))
+                     *clyc-assert-month-table*))))
+      (loop for id from *clyc-assert-month-table-next-id*
+              below (id-index-next-id *assertion-from-id*)
+            do (let ((assertion (ignore-errors (find-assertion-by-id id))))
+                 (when (and assertion (not (member assertion result)))
+                   (take (list assertion))))))
+    result))
+
+(define-tuple-removal-module :removal-assertion-assert-date-within #$assertionAssertDate
+  (:fully-bound :fully-bound)
+  "(#$assertionAssertDate <sentence> <year or month>)"
+  "(#$assertionAssertDate (#$isa #$Dog #$BiologicalSpecies) (#$YearFn 1996))"
+  (asent)
+  (let ((prefix (clyc-assert-date-prefix (formula-arg asent 2))))
+    (when (and prefix
+               (some (lambda (assertion) (clyc-asserted-in-prefix? assertion prefix))
+                     (gaf-assertions-with-formula (removal-formula-arg asent 1))))
+      (list (list (formula-arg asent 1) (formula-arg asent 2))))))
+
+(define-tuple-removal-module :removal-assertions-asserted-within #$assertionAssertDate
+  (:not-fully-bound :fully-bound)
+  "(#$assertionAssertDate <variable> <year or month>)"
+  "(#$assertionAssertDate ?A (#$MonthFn #$March (#$YearFn 2001)))"
+  (asent)
+  (let ((prefix (clyc-assert-date-prefix (formula-arg asent 2)))
+        (date (formula-arg asent 2))
+        (result nil))
+    (when (and prefix (variable-p (formula-arg asent 1)))
+      (dolist (assertion (clyc-assertions-asserted-in-month prefix))
+        (push (list assertion date) result)))
+    (nreverse result)))
+
 (define-tuple-removal-module :removal-my-creation-date #$myCreationDate (:fort :anything)
   "(#$myCreationDate <constant> <date>)"
   "(#$myCreationDate #$Dog ?T)"
