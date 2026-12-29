@@ -1378,9 +1378,9 @@ that were set aside as well and starts from the other literal.
 
 Which inference modules have their code is listed in
 [`hl-module-status.md`](hl-module-status.md), generated from the running
-system with `(write-hl-module-reference "docs/hl-module-status.md")`: 501 of
+system with `(write-hl-module-reference "docs/hl-module-status.md")`: 503 of
 the 600 registered modules name only functions that exist (139 of the 600
-are modules of the extensions; of the 461 that come from Cyc, 362). The others are
+are modules of the extensions; of the 461 that come from Cyc, 364). The others are
 passed over by the planner.
 
 - LarKC did not ship about 45 of the files that hold lookup modules. Clyc has
