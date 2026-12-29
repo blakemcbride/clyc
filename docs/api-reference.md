@@ -6374,7 +6374,7 @@ Function, *not defined*.
 
 1097 further names are registered as callable through the API without a
 signature (SubL primitives, iteration macros, and functions of the original
-engine). Clyc defines 946 of them. Where Clyc's own definition has a
+engine). Clyc defines 950 of them. Where Clyc's own definition has a
 documentation string, it is given.
 
 - `*`: Return the product of its arguments. With no args, returns 1.
@@ -6970,8 +6970,8 @@ documentation string, it is given.
 - `get-instances-as-renderings` (*not defined*)
 - `get-internal-real-time`: Return the real time ("wallclock time") since startup in the internal time format. (See INTERNAL-TIME-UNITS-PER-SECOND.)
 - `get-internal-run-time`: Return the run time used by the process in the internal time format. (See INTERNAL-TIME-UNITS-PER-SECOND.) This is useful for finding CPU usage. Includes both "system" and "user" time.
-- `get-machine-name` (*not defined*)
-- `get-network-name` (*not defined*)
+- `get-machine-name`: The name of the machine Clyc runs on, or DEFAULT.
+- `get-network-name`: The network name of the machine Clyc runs on, or DEFAULT.
 - `get-one-level-query-library-in-xml-from-default-mt` (*not defined*)
 - `get-original-string-for-query` (*not defined*)
 - `get-output-stream-string`
@@ -6989,7 +6989,7 @@ documentation string, it is given.
 - `get-time` (*not defined*)
 - `get-timezone`: Hours west of Greenwich.
 - `get-universal-time`: Return a single integer for the current time of day in universal time format.
-- `get-user-name` (*not defined*)
+- `get-user-name`: The name of the user Clyc runs as, or DEFAULT.
 - `get-variable-mappings-for-formulas-in-xml` (*not defined*)
 - `get-variable-mappings-for-queries-in-xml` (*not defined*)
 - `getf`: Search the property list stored in PLACE for an indicator EQ to INDICATOR.   If one is found, return the corresponding value, else return DEFAULT.
@@ -7334,7 +7334,7 @@ documentation string, it is given.
 - `sentencify-remotely` (*not defined*)
 - `sentencify-string`: [Clyc] STRING cut into its sentences: after a question or exclamation mark, and after a full stop that follows a word of two letters or more that is no title, when white space comes next. ASSUMPTION: the server's rule for the full stop was seen in six examples only.
 - `sequencep`
-- `server-summary` (*not defined*)
+- `server-summary`
 - `set-aref`
 - `set-char`: Put CHAR at INDEX of STRING; the string.
 - `set-consing-state` (*not defined*)
