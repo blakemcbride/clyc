@@ -254,8 +254,29 @@ but each of their args must be ok."
      ;; [Clyc] was (missing-larkc 23221), which per the docstring checked the
      ;; arguments of the function term. ASSUMPTION: accepted as it is; a rule
      ;; with a function term that has a variable in it could not be asserted.
-     t)
+     ;; [Clyc] 2026-12-29 (forms test openwff): but not when a type its
+     ;; function gives it is disjoint with a type the place requires. On
+     ;; the server (#$isa ?A (#$PlusFn ?A 0)), (#$genls (#$PlusFn ?A 0)
+     ;; #$Dog) and (#$resultGenlArg (#$CycLQueryOutputBindingsForVarFn ?V) 2)
+     ;; are not well formed, while (#$isa (#$PlusFn ?A 0) #$Dog) and
+     ;; (#$isa ?A (#$JuvenileFn ?B)) are.
+     (clyc-open-naut-result-types-ok? relation arg argnum mt))
     (t t)))
+
+(defun clyc-open-naut-result-types-ok? (relation arg argnum mt)
+  (let ((functor (and (consp arg) (car arg))))
+    (or (not (fort-p functor))
+        (let ((types (remove-if-not #'fort-p (ignore-errors (naut-all-isa arg mt)))))
+          (or (null types)
+              (let ((*ignoring-sdc?* t))
+                (every (lambda (constraint)
+                         (or (not (fort-p constraint))
+                             (eq constraint #$Thing)
+                             (member constraint types)
+                             (notany (lambda (type)
+                                       (ignore-errors (disjoint-with? type constraint mt)))
+                                     types)))
+                       (ignore-errors (clyc-argn-isa-with-inherited relation argnum mt)))))))))
 
 (defun weak-fort-arg-ok? (relation arg argnum &optional mt)
   (weak-fort-types-ok? relation arg argnum mt))

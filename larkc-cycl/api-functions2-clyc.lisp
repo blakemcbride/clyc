@@ -360,12 +360,14 @@
   "[Cyc] Return whether collection NOT-GENL is not a genl of COL."
   (declare (ignore tv))
   ;; [Clyc] As the server answers (sampled): also when the two are disjoint,
-  ;; and when NOT-GENL is a proper spec of COL.
+  ;; and when a spec of COL is disjoint with NOT-GENL (countforms test
+  ;; genlcyc2; a proper spec of COL as NOT-GENL is not enough by itself).
   (and (or (member not-genl (asserted-false-values col #$genls 1 2 mt))
            (and (fort-p col) (fort-p not-genl)
                 (not (genl? col not-genl mt))
                 (or (disjoint-with? col not-genl mt)
-                    (genl? not-genl col mt))))
+                    (clyc-some-spec-disjoint-with? col not-genl mt
+                                                   #$SiblingDisjointCollectionType))))
        t))
 
 (defun any-not-genl? (col not-genls &optional mt tv)

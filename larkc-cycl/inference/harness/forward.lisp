@@ -591,6 +591,22 @@ and a rule-assertion? as its arg2 (the forward rule being used).")
                            (not-assertible-collection? (third asent) mt)))))
         (push (list gaf-formula mt) *forward-non-wff-conclusions*)
         (return-from handle-forward-deduction-in-mt-as-assertible nil)))
+    ;; [Clyc] 2026-12-29 (countforms-test.sh fwdrule2, rule 40): nor a
+    ;; taxonomy fact with a variable for an argument. From (#$resultGenlArg
+    ;; #$TheCollectionOf 1) and the KB's rule that puts a function term under
+    ;; its Nth argument, Clyc stored (#$genls (#$TheCollectionOf ?X ...)
+    ;; ?var0), the first argument of such a term being its variable; the
+    ;; server does not. (A conclusion of another predicate may keep the
+    ;; variables of the fact it comes from: with (#$implies
+    ;; (#$reformulatorEquals ?X ?Y) (#$resultQuotedIsa ?Y ?X)) the server
+    ;; stores one for the KB's (#$reformulatorEquals (#$TheSetOf ?OBJ ...)
+    ;; ?X), rules 57, 129 and 136.)
+    (when (and (consp asent)
+               (fort-p (first asent))
+               (ignore-errors (sbhl-predicate-p (first asent)))
+               (some #'cyc-var? (rest asent)))
+      (push (list gaf-formula mt) *forward-non-wff-conclusions*)
+      (return-from handle-forward-deduction-in-mt-as-assertible nil))
     (if *assume-forward-deduction-is-wf?*
         (multiple-value-setq (canon-cnfs mt)
           (canonicalize-wf-assert-sentence gaf-formula mt)) ; [Clyc] was stripped (31067)

@@ -585,16 +585,18 @@ as the server judges it; see SBHL-LITERAL-CONFLICT?."
             (and (eq pred #$genls)
                  (fort-p arg1)
                  (clyc-genls-breaks-sibling-disjointness? arg1 arg2 mt))
-            ;; [Clyc] 2026-12-29 (countforms tests genlcyc and fwdisa): the
-            ;; server refuses (#$genls #$Dog #$Poodle), asserted or concluded
-            ;; by a forward rule: its NOT-GENL? is T when the second is a
-            ;; proper spec of the first. Clyc took it and closed a cycle.
+            ;; [Clyc] 2026-12-29 (countforms tests genlcyc, fwdisa and
+            ;; genlcyc2): the server refuses (#$genls #$Dog #$Poodle),
+            ;; asserted or concluded by a forward rule, because a spec of
+            ;; the first (#$Collie) is disjoint with the second. A cycle as
+            ;; such is accepted: (#$genls C C1) with C1 already under C and
+            ;; nothing disjoint is stored (genlcyc2, steps test typefam; for
+            ;; some hours every such cycle was refused here).
             (and (eq pred #$genls)
                  (fort-p arg1)
                  (fort-p arg2)
                  (not (eq arg1 arg2))
-                 (ignore-errors (genl? arg2 arg1 mt))
-                 (not (ignore-errors (genl? arg1 arg2 mt))))
+                 (clyc-some-spec-disjoint-with? arg1 arg2 mt #$DisjointCollectionType))
             ;; and, concluded by a forward rule, (#$genls #$Cat #$Dog),
             ;; (#$genls #$Collie #$Poodle) and (#$genls #$Cat #$Poodle): the
             ;; first would become a spec of its own sibling. (A term under
@@ -629,6 +631,50 @@ as the server judges it; see SBHL-LITERAL-CONFLICT?."
              (fort-p arg2)
              (ignore-errors (disjoint-with? arg1 arg2 mt))
              t))))
+
+(defun clyc-some-spec-disjoint-with? (col other mt type-kind)
+  "[Clyc] NEW, from the server's NOT-GENL? and what it refuses (genlcyc2). Has
+COL, which is not under OTHER, a proper spec that is disjoint with OTHER: one
+asserted #$disjointWith OTHER or a genl of OTHER, or a fellow instance, with
+OTHER or a genl of OTHER, of a collection type of TYPE-KIND
+(#$DisjointCollectionType for what an assert refuses,
+#$SiblingDisjointCollectionType for NOT-GENL?)."
+  (and (fort-p col)
+       (fort-p other)
+       (not (ignore-errors (genl? col other mt)))
+       (let ((specs (remove col (remove-if-not #'fort-p (ignore-errors (all-specs col mt))))))
+         (and specs
+              (let ((table (make-hash-table :test #'eq))
+                    (uppers (remove-duplicates
+                             (remove-if-not #'fort-p
+                                            (cons other (ignore-errors (all-genls other mt))))))
+                    (kind-cache (make-hash-table :test #'eq)))
+                (dolist (spec specs) (setf (gethash spec table) t))
+                (flet ((of-kind? (type)
+                         (multiple-value-bind (value found?) (gethash type kind-cache)
+                           (if found?
+                               value
+                               (setf (gethash type kind-cache)
+                                     (and (fort-p type)
+                                          (ignore-errors (isa? type type-kind mt))
+                                          t))))))
+                  (dolist (upper uppers nil)
+                    ;; a spec asserted disjoint with OTHER or a genl of it
+                    (dolist (argnums '((1 . 2) (2 . 1)))
+                      (dolist (y (ignore-errors
+                                  (pred-values-in-relevant-mts upper #$disjointWith mt
+                                                               (car argnums) (cdr argnums))))
+                        (when (gethash y table)
+                          (return-from clyc-some-spec-disjoint-with? t))))
+                    ;; a spec that is a sibling of OTHER or of a genl of it
+                    (dolist (type (ignore-errors (all-isa upper mt)))
+                      (when (of-kind? type)
+                        (dolist (x (ignore-errors (all-instances type mt)))
+                          (when (and (gethash x table)
+                                     (not (eq x upper))
+                                     (not (ignore-errors (genl? x upper mt)))
+                                     (not (ignore-errors (genl? upper x mt))))
+                            (return-from clyc-some-spec-disjoint-with? t))))))))))))
 
 (defun clyc-spec-of-own-sibling? (spec genl mt)
   "[Clyc] Is SPEC itself a sibling, in a #$SiblingDisjointCollectionType, of
