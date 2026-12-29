@@ -524,6 +524,13 @@ the original:
 CLYC_KB=/some/empty/directory/ CLYC_JOURNAL=/some/new-journal.lisp tools/clyc.sh
 ```
 
+The OpenCyc 4.0 server starts on such a dump too, and answers about what was
+changed in Clyc (`tools/tests/dumpserver-test.sh`). The server reads about
+twenty files that Clyc neither reads nor writes (language caches and the
+like), so its `units/5022` directory has to hold those from the original
+dump beside the files `dump-kb` wrote; the test shows how, with a directory
+of links.
+
 The directory must exist, its name must end in a slash, and it must not be
 the directory the KB was loaded from, whose files are still being read. Start
 from a dump with a new journal: the old one holds changes that the dump
@@ -1352,10 +1359,6 @@ system with `(write-hl-module-reference "docs/hl-module-status.md")`: 362 of
 the 461 registered modules name only functions that exist. The others are
 passed over by the planner.
 
-- A dump written by `dump-kb` has been loaded by Clyc only. Whether the
-  OpenCyc server accepts one has not been tried; it reads some twenty files
-  more than Clyc does (language caches, the time graphs), which `dump-kb`
-  does not write.
 - LarKC did not ship about 45 of the files that hold lookup modules. Clyc has
   written the ones listed under "Asking". A predicate whose module is missing
   is answered from assertions alone, so it can return fewer answers than the

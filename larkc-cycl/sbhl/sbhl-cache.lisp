@@ -435,11 +435,11 @@ and permission notice:
         (progn
           (remhash subnode nodes-cache)
           t)
-        ;; missing-larkc 12425 — likely removes MT from the cached-mts list
-        ;; (e.g. (delete mt cached-mts :test #'eq)) and updates the entry.
-        ;; Returns NIL since this was not the last MT.
+        ;; [Clyc] RECONSTRUCTED (missing-larkc 12425): take MT out of the
+        ;; list; other microtheories still hold the relation.
         (progn
-          (missing-larkc 12425)
+          (when nodes-cache
+            (setf (gethash subnode nodes-cache) (remove mt cached-mts :test #'eq)))
           nil))))
 
 (defun retract-from-sbhl-all-mts-cache (pred node subnode)

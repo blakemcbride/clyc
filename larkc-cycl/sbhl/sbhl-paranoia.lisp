@@ -93,7 +93,10 @@ and permission notice:
 This should be set to NIL during for types initialization.")
 
 (defun check-sbhl-caches? ()
-  (and *suspend-sbhl-cache-use?*
+  ;; [Clyc] The port had the first test without its NOT, so the caches were
+  ;; never consulted and never kept up on an assert (a dump of a changed KB
+  ;; then held stale caches, which the OpenCyc server trusts).
+  (and (not *suspend-sbhl-cache-use?*)
        (sbhl-caches-initialized-p)))
 
 
