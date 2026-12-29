@@ -391,6 +391,10 @@ its first argument is properly under its second."
         (round-to-power-of-ten number (- magnitude (1- digits))))))
 
 (define-evaluation-function cyc-significant-digits (digits quantity)
+  ;; 2026-12-29: the number of digits is a positive integer (#$arg1Isa); the
+  ;; server gives nothing for (#$SignificantDigitsFn 123.456 2), Clyc gave 2.0
+  ;; (answers test evalfns3)
+  (unless (and (integerp digits) (plusp digits)) (throw-unevaluatable))
   (multiple-value-bind (unit low high) (parse-quantity quantity)
     (make-quantity unit
                    (round-to-significant-digits low digits)
