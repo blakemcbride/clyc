@@ -945,7 +945,31 @@ negated literal."
          ;; #$admittedSentence is: the server does not deny a stored fact
          ;; whose argument has its type in a microtheory out of view,
          ;; though it does not admit the sentence there either.
-         (not (ignore-errors (el-wff? asent *mt*))))))
+         (or (not (ignore-errors (el-wff? asent *mt*)))
+             ;; [Clyc] 2026-12-29 (answers test negex): a term that is no
+             ;; sentence where the predicate wants a sentence is not
+             ;; admitted either: (#$not (#$assertedSentence #$Dog)),
+             ;; (#$not (#$kbSentence #$Dog)), (#$not (#$termFormulas
+             ;; #$Predicate #$Dog)). The lenient check let a constant pass.
+             ;; The type check lets anything pass as an argument of
+             ;; #$natFunction and #$natArgument (arg-type.lisp); the server
+             ;; affirms (#$not (#$natFunction #$Dog #$JuvenileFn)), (#$not
+             ;; (#$natFunction (#$TerritoryFn #$France) 5)) and (#$not
+             ;; (#$natArgument 5 1 #$Dog)).
+             (and (member pred (list #$natFunction #$natArgument))
+                  (let ((arg1 (atomic-sentence-arg1 asent))
+                        (arg2 (atomic-sentence-arg2 asent)))
+                    (or (not (or (nart-p arg1)
+                                 (and (consp arg1) (fort-p (car arg1)))))
+                        (and (eq pred #$natFunction)
+                             (not (and (fort-p arg2)
+                                       (ignore-errors
+                                        (fort-has-type-in-any-mt? arg2 #$Function-Denotational))))))))
+             (loop for arg in (atomic-sentence-args asent)
+                   for argnum from 1
+                   thereis (and (fort-p arg)
+                                (not (ignore-errors (isa-mt? arg)))
+                                (ignore-errors (sentence-arg? pred argnum *mt*))))))))
 
 (defun removal-not-admitted-neg-required (asent &optional sense)
   (declare (ignore sense))
@@ -1009,6 +1033,65 @@ negated literal."
            :expand 'removal-not-admitted-neg-expand
            :documentation "(#$not (<predicate> . <fully bound>)) when the sentence is not admitted"
            :example "(#$not (#$genls #$PlanetMars #$Dog))"))))
+
+;; [Clyc] 2026-12-29: the other predicates with modules of their own, probed
+;; now (answers tests negex and posex: the negation of every module's example
+;; sentence, and of the sentence with a number, a string and #$Dog put in).
+;; The server affirms the negation of a sentence that is not admitted for
+;; these as well: (#$not (#$assertedSentence 5)), (#$not (#$quotedIsa #$Dog
+;; "zz")), (#$not (#$integerBetween 1 #$Dog 3)), (#$not (#$yearOfDate 5
+;; (#$MonthFn #$March (#$YearFn 2012)))).
+(toplevel
+  (dolist (pred (list #$quotedIsa #$argN #$assertedMoreSpecifically #$assertedPredicateArg
+                      #$assertedSentence #$assertedTermSentences #$assertedTermSetSentences
+                      #$assertionSentence #$sentenceImplies #$dayNumberOfDate
+                      #$equalStrings-CaseInsensitive #$commonResidue #$exactlyAssertedSentence
+                      #$means #$formulaArity #$genlsDown #$hourNumberOfDate #$integerBetween
+                      #$kbSentence #$regexStringMatch #$strongestAssertedSentence
+                      #$termExternalIDString #$termFormulas #$unknownSentence #$yearOfDate))
+    (inference-removal-module
+     (intern (format nil "REMOVAL-NOT-ADMITTED-NEG-~:@(~a~)" (constant-name pred)) :keyword)
+     (list :sense :neg
+           :predicate pred
+           :required-pattern (cons pred :fully-bound)
+           :required 'removal-not-admitted-neg-required
+           :cost-expression '*typical-hl-module-check-cost*
+           :completeness :incomplete
+           :expand 'removal-not-admitted-neg-expand
+           :documentation "(#$not (<predicate> . <fully bound>)) when the sentence is not admitted"
+           :example "(#$not (#$assertedSentence 5))"))))
+
+;; [Clyc] NEW 2026-12-29 (answers tests negex and posex). Predicates whose
+;; last place holds a value that is worked out from the others: the server
+;; affirms the negation of a well-formed closed sentence with another value:
+;; (#$not (#$yearOfDate 5 (#$MonthFn #$March (#$YearFn 2012)))), (#$not
+;; (#$formulaArity (#$isa #$Dog #$Collection) 5)), (#$not (#$regexStringMatch
+;; "a.c" "zz")), (#$not (#$argN #$Dog 2 (#$isa #$Dog #$Collection))). Only for
+;; the predicates asked; #$natFunction and #$natArgument are not among them
+;; (the server leaves (#$not (#$natArgument (#$JuvenileFn #$Dog) 1 5)) open).
+(defun removal-not-worked-out-expand (asent &optional sense)
+  (declare (ignore sense))
+  (when (and (ignore-errors (hlmt-p *mt*))
+             (ignore-errors (el-wff? asent *mt*))
+             (multiple-value-bind (answers error)
+                 (ignore-errors (removal-recursive-ask asent *mt*))
+               (and (null answers) (not (typep error 'condition)))))
+    (removal-add-node (make-hl-support :opaque (make-negation asent))))
+  nil)
+
+(toplevel
+  (dolist (pred (list #$argN #$formulaArity #$regexStringMatch #$termExternalIDString #$means
+                      #$commonResidue #$dayNumberOfDate #$hourNumberOfDate #$yearOfDate))
+    (inference-removal-module
+     (intern (format nil "REMOVAL-NOT-WORKED-OUT-~:@(~a~)" (constant-name pred)) :keyword)
+     (list :sense :neg
+           :predicate pred
+           :required-pattern (cons pred :fully-bound)
+           :cost-expression '*typical-hl-module-check-cost*
+           :completeness :incomplete
+           :expand 'removal-not-worked-out-expand
+           :documentation "(#$not (<predicate> . <fully bound>)) when the value worked out is another"
+           :example "(#$not (#$formulaArity (#$isa #$Dog #$Collection) 5))"))))
 
 ;;; [Clyc] NEW: a closed question about a term that an #$equals fact in view
 ;;; makes equal to another is answered from what is known of the other. On

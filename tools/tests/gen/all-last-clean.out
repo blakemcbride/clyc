@@ -91,6 +91,7 @@ evalfns3   SAME 53 of 57
 modjoin3   SAME 44 of 45
 modnegjoin SAME 42 of 44
 modjoind1  SAME 45 of 45
+incmod     SAME 61 of 64
 gap3       SAME 957 of 957
 gap4       SAME 4235 of 4235
 gap5       SAME 80 of 80
@@ -151,6 +152,7 @@ and2sup    SAME 63 of 69
 askczer    SAME 396 of 398
 subcol     SAME 30 of 30
 unitbase   SAME 31 of 31
+sentsup    SAME 15 of 15
 assert     SAME 21 of 21
 nart       SAME 10 of 10
 hooks      SAME 6 of 6
@@ -227,6 +229,14 @@ hlrules    SAME 10 of 10
 scopefam   SAME 6 of 6
 wffcons    SAME 11 of 11
 wffcons2   SAME 10 of 10
+fwdhl      SAME 10 of 10
+selfinv    SAME 6 of 6
+fwdsent    SAME 12 of 12
+sentneg    SAME 7 of 7
+fwdmods    SAME 15 of 15
+rwmods     SAME 8 of 8
+fwdtime    SAME 12 of 12
+fwdtime2   SAME 13 of 13
 famscen    SAME 9 of 9
 geoscen    SAME 8 of 8
 defscen    SAME 8 of 8
@@ -284,7 +294,7 @@ elrt       SAME 42 of 42
 elrt2      SAME 74 of 74
 elrt3      SAME 72 of 72
 rkq        SAME 33 of 33
-rkq2       SAME 71 of 72
+rkq2       SAME 72 of 72
 rkqf       SAME 33 of 33
 rkqf2      SAME 71 of 72
 idxcnt     SAME 80 of 80
@@ -600,6 +610,77 @@ qualspace  SAME 156 of 158
 qualcompass SAME 152 of 158
 colfnscen  SAME 14 of 14
 isabcscen  SAME 10 of 10
+libscen    SAME 12 of 12
+projscen   SAME 13 of 13
+tok1       SAME 38 of 38
+tok2       SAME 38 of 38
+tok3       SAME 38 of 38
+tok4       SAME 38 of 38
+tok5       SAME 37 of 38
+tok6       SAME 38 of 38
+tol1       SAME 34 of 34
+tol2       SAME 34 of 34
+tol3       SAME 34 of 34
+tol4       SAME 34 of 34
+tol5       SAME 34 of 34
+tol6       SAME 34 of 34
+tom1       SAME 34 of 34
+tom2       SAME 34 of 34
+tom3       SAME 34 of 34
+tom4       SAME 34 of 34
+tom6       SAME 44 of 44
+top1       SAME 34 of 34
+top2       SAME 34 of 34
+top3       SAME 34 of 34
+top4       SAME 34 of 34
+top5       SAME 34 of 34
+top6       SAME 28 of 28
+toq1       SAME 34 of 34
+toq2       SAME 34 of 34
+toq3       SAME 34 of 34
+toq4       SAME 34 of 34
+toq5       SAME 34 of 34
+toq6       SAME 34 of 34
+tor1       SAME 38 of 38
+tor2       SAME 38 of 38
+tor3       SAME 38 of 38
+tor4       SAME 38 of 38
+tor5       SAME 38 of 38
+tor6       SAME 38 of 38
+tos1       SAME 34 of 34
+tos2       SAME 34 of 34
+tos3       SAME 34 of 34
+tos4       SAME 34 of 34
+tos5       SAME 34 of 34
+tos6       SAME 44 of 44
+tot1       SAME 34 of 34
+tot2       SAME 34 of 34
+tot3       SAME 34 of 34
+tot4       SAME 34 of 34
+tot5       SAME 44 of 44
+tou1       SAME 28 of 28
+tou2       SAME 28 of 28
+tou3       SAME 28 of 28
+tou4       SAME 28 of 28
+tou5       SAME 28 of 28
+tou6       SAME 28 of 28
+tou7       SAME 28 of 28
+tou8       SAME 28 of 28
+tou9       SAME 28 of 28
+tov1       SAME 28 of 28
+tov2       SAME 28 of 28
+tov3       SAME 28 of 28
+tov4       SAME 28 of 28
+tov5       SAME 28 of 28
+tov6       SAME 28 of 28
+tov7       SAME 28 of 28
+tov8       SAME 28 of 28
+tow1       SAME 28 of 28
+tow2       SAME 28 of 28
+tow3       SAME 28 of 28
+tow4       SAME 28 of 28
+tow5       SAME 28 of 28
+tow6       SAME 28 of 28
 paraphrase SAME 29 of 29
 cyclops    CYCLOPS OK left-behind few
 macros     SAME 29 of 29
@@ -692,6 +773,6 @@ JOURNAL replayed 340 failed 0
 JOURNAL replayed constants 188199 narts 48239 assertions 1890130 new 208
 JOURNAL only-in-first 0 only-in-replay 0
 ;;; world started: 188,172 constants, 48,238 NARTs, 1,890,025 assertions
-;;; journal /tmp/clyc-journal.YOWo38/j.lisp: 170 changes applied
+;;; journal /tmp/clyc-journal.nladaq/j.lisp: 170 changes applied
 JOURNAL from-world constants 188199 narts 48239 assertions 1890130 new 208
 JOURNAL world: only-in-first 0 only-from-world 0
