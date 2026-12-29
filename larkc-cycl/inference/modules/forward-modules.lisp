@@ -492,10 +492,76 @@ ADDITIONAL-SUPPORTS ; a list of support-p justifying why :
 ;; (defun forward-commutative-neg-rule-filter (asent rule) ...) -- active declareFunction, no body
 ;; (defun forward-commutative-neg-expand (asent rule) ...) -- active declareFunction, no body
 ;; (defun forward-commutative-neg-expand-int (asent rule &optional boolean?) ...) -- active declareFunction, no body
-;; (defun forward-genlpreds-gaf-rule-select (asent) ...) -- active declareFunction, no body
-;; (defun forward-genlpreds-gaf-rule-filter (asent rule) ...) -- active declareFunction, no body
-;; (defun forward-genlpreds-gaf-expand (asent rule) ...) -- active declareFunction, no body
-;; (defun forward-genlpreds-gaf-expand-int (asent rule &optional boolean?) ...) -- active declareFunction, no body
+;; [Clyc] RECONSTRUCTED 2026-12-29 (countforms-test.sh asrtsbhl2, and the
+;; server's supports): the four functions of the modules :forward-genlpreds-gaf
+;; and :forward-genlinverse-gaf had no body, so a new #$genlPreds or
+;; #$genlInverse fact set off only the rules that name its own second
+;; argument. On the server (#$genlPreds A T), where T has #$genls for a genl
+;; inverse, sets off (#$implies (#$genlInverse ?P #$genls) (#$afterAdding ?P
+;; ...)) for A, with the supports: the rule, the new fact,
+;; (:genlpreds (#$genlInverse T #$genls)) and (:genlpreds (#$genlInverse A
+;; #$genls)). So: a literal (#$genlPreds ?X G) or (#$genlInverse ?X G) of a
+;; rule is examined when the new fact's second argument has G as a proper
+;; genl predicate, or as a genl inverse, and the trigger is the sentence that
+;; follows for the new fact's first argument. The model is FORWARD-GENLS-EXPAND.
+(defun clyc-forward-genl-pred-gaf-examine-lits (asent rule)
+  "A list of (LITERAL TRIGGER-PREDICATE) for the literals of RULE that the
+#$genlPreds or #$genlInverse fact ASENT sets off through what its second
+argument is a spec predicate or spec inverse of."
+  (let* ((fact-pred (atomic-sentence-predicate asent))
+         (upper (atomic-sentence-arg2 asent))
+         (found nil))
+    (when (fort-p upper)
+      (let ((genl-preds (remove upper (ignore-errors (all-genl-preds upper))))
+            (genl-inverses (ignore-errors (all-genl-inverses upper))))
+        (dolist (lit (neg-lits (assertion-cnf rule)))
+          (let ((lit-pred (atomic-sentence-predicate lit)))
+            (when (and (member lit-pred (list #$genlPreds #$genlInverse))
+                       (= 3 (length lit))
+                       (fort-p (atomic-sentence-arg2 lit)))
+              (let ((rule-pred (atomic-sentence-arg2 lit)))
+                ;; The first argument's relation to RULE-PRED is the fact's
+                ;; relation followed by that of the fact's second argument
+                ;; to RULE-PRED: the same kind twice makes a genl predicate
+                ;; (also inverse of inverse), two kinds a genl inverse. The
+                ;; literal must ask for what comes out.
+                (when (if (eq lit-pred #$genlPreds)
+                          (member rule-pred (if (eq fact-pred #$genlPreds) genl-preds genl-inverses))
+                          (member rule-pred (if (eq fact-pred #$genlPreds) genl-inverses genl-preds)))
+                  (push (list lit lit-pred) found))))))))
+    (nreverse found)))
+
+(defun clyc-forward-genl-pred-gaf-rules (asent)
+  (let ((rules nil))
+    (dolist (pred (list #$genlPreds #$genlInverse))
+      (dolist (rule (all-antecedent-predicate-forward-rules pred))
+        (when (clyc-forward-genl-pred-gaf-examine-lits asent rule)
+          (pushnew rule rules))))
+    rules))
+
+(defun clyc-forward-genl-pred-gaf-expand (asent rule)
+  (let ((lower (atomic-sentence-arg1 asent))
+        (upper (atomic-sentence-arg2 asent))
+        (fact-pred (atomic-sentence-predicate asent)))
+    (let ((*type-filter-forward-dnf* t))
+      (dolist (entry (clyc-forward-genl-pred-gaf-examine-lits asent rule))
+        (destructuring-bind (examine-lit trigger-pred) entry
+          (let* ((rule-pred (atomic-sentence-arg2 examine-lit))
+                 (forward-asent (list trigger-pred lower rule-pred))
+                 ;; how the fact's second argument stands to RULE-PRED
+                 (upper-pred (if (eq fact-pred trigger-pred) #$genlPreds #$genlInverse))
+                 (more-supports
+                   (list (make-hl-support :genlpreds (list upper-pred upper rule-pred))
+                         (make-hl-support :genlpreds forward-asent))))
+            (forward-module-callback forward-asent :pos examine-lit :neg rule more-supports))))))
+  nil)
+
+(defun forward-genlpreds-gaf-rule-select (asent)
+  (clyc-forward-genl-pred-gaf-rules asent))
+(defun forward-genlpreds-gaf-rule-filter (asent rule)
+  (and (clyc-forward-genl-pred-gaf-examine-lits asent rule) t))
+(defun forward-genlpreds-gaf-expand (asent rule)
+  (clyc-forward-genl-pred-gaf-expand asent rule))
 ;; (defun forward-not-genlpreds-gaf-rule-select (asent) ...) -- active declareFunction, no body
 ;; (defun forward-not-genlpreds-gaf-rule-filter (asent rule) ...) -- active declareFunction, no body
 ;; (defun forward-not-genlpreds-gaf-expand (asent rule) ...) -- active declareFunction, no body
@@ -652,11 +718,20 @@ ADDITIONAL-SUPPORTS ; a list of support-p justifying why :
                         (when final-index-iterator
                           (destroy-final-index-iterator final-index-iterator))))))
                 (setf done-var (not valid))))))))
+    ;; [Clyc] 2026-12-29: the two searches above look in the rule index of
+    ;; one predicate for a literal of the other, and so find only rules
+    ;; that have both. That is how the server behaves: a new
+    ;; (#$genlInverse A T), where T is a spec predicate of #$isa, does not
+    ;; set off (#$implies (#$genlInverse ?P #$isa) (#$afterAdding ?P ...))
+    ;; for A (countforms-test.sh asrtsbhl2, lines 117 and 286), while a new
+    ;; #$genlPreds fact does set off the like rule. Left as ported.
     rules))
 
-;; (defun forward-genlinverse-gaf-rule-filter (asent rule) ...) -- active declareFunction, no body
-;; (defun forward-genlinverse-gaf-expand (asent rule) ...) -- active declareFunction, no body
-;; (defun forward-genlinverse-gaf-expand-int (asent rule &optional boolean?) ...) -- active declareFunction, no body
+;; [Clyc] RECONSTRUCTED 2026-12-29, see CLYC-FORWARD-GENL-PRED-GAF-EXAMINE-LITS.
+(defun forward-genlinverse-gaf-rule-filter (asent rule)
+  (and (clyc-forward-genl-pred-gaf-examine-lits asent rule) t))
+(defun forward-genlinverse-gaf-expand (asent rule)
+  (clyc-forward-genl-pred-gaf-expand asent rule))
 ;; (defun forward-not-genlinverse-gaf-rule-select (asent) ...) -- active declareFunction, no body
 ;; (defun forward-not-genlinverse-gaf-rule-filter (asent rule) ...) -- active declareFunction, no body
 ;; (defun forward-not-genlinverse-gaf-expand (asent rule) ...) -- active declareFunction, no body

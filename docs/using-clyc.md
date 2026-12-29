@@ -1174,7 +1174,10 @@ deductions withdrawn) and `unrule2` 300 backward rules: 251 of 251 and 300 of
 both systems and shows exactly which assertions and deductions the Nth
 removes on one and not on the other.
 `asrtsbhl1` asserts 400 new `#$isa` and `#$genls` facts between existing
-terms: 400 of 400. `mergesweep1` merges 200 pairs of like terms: 155 of 200,
+terms: 400 of 400. `asrtsbhl2` asserts 600 random new facts of the other
+structural predicates (`#$genlPreds`, `#$genlMt`, `#$disjointWith`,
+`#$negationPreds`, `#$genlInverse`, argument types, `#$resultIsa`,
+`#$resultGenl`): 600 of 600. `mergesweep1` merges 200 pairs of like terms: 155 of 200,
 the open ground of this kind (`notes/kb-editing.md`, last section).
 
 **The API set**, `forms-test.sh api`, evaluates the 92 forms in
@@ -1448,9 +1451,9 @@ that were set aside as well and starts from the other literal.
 
 Which inference modules have their code is listed in
 [`hl-module-status.md`](hl-module-status.md), generated from the running
-system with `(write-hl-module-reference "docs/hl-module-status.md")`: 590 of
+system with `(write-hl-module-reference "docs/hl-module-status.md")`: 592 of
 the 681 registered modules name only functions that exist (139 of the 681
-are modules of the extensions; of the 463 that come from Cyc or the server, 372). The others are
+are modules of the extensions; of the 463 that come from Cyc or the server, 374). The others are
 passed over by the planner.
 
 - LarKC did not ship about 45 of the files that hold lookup modules. Clyc has
