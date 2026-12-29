@@ -282,6 +282,37 @@ allow-escape-quote-when-quote-predicate + with-sbhl-resourced-marking-spaces dan
                       (clyc-argn-genl-with-inherited reln argnum *mt*))))
     (error () t)))
 
+;; [Clyc] 2026-12-29 (assertcount-test.sh asrtsweep3, 6, 9, 12). Within an
+;; assert the server does not hold an argument against sibling disjointness
+;; (a #$SiblingDisjointCollectionType): it asserts
+;; (#$molecularWeight #$Lamtidine #$AFewMonthsDuration), a time where a
+;; #$Mass is wanted, and its WHY-NOT-WFF-ASSERT is empty where WHY-NOT-WFF
+;; names the violation. It does hold it against the types of a
+;; #$DisjointCollectionType: #$EnglishSuffixationFn, a #$BinaryFunction, is
+;; refused where a #$UnaryFunction is wanted (#$FunctionTypeByArity). Clyc
+;; has both kinds behind one switch, so the second is tested here apart.
+(defun clyc-disjoint-collection-type-pair? (type col mt)
+  (and (fort-p type)
+       (fort-p col)
+       (not (eq type col))
+       (not (ignore-errors (genls? type col mt)))
+       (not (ignore-errors (genls? col type mt)))
+       (let ((col-types (ignore-errors (all-isa col mt))))
+         (some (lambda (dct)
+                 (and (member dct col-types)
+                      (ignore-errors (isa? dct #$DisjointCollectionType mt))))
+               (ignore-errors (all-isa type mt))))))
+
+(defun clyc-arg-isa-disjoint? (arg isa-collections arg-isa)
+  (if (and *within-assert* (not *ignoring-sdc?*))
+      (or (let ((*ignoring-sdc?* t))
+            (any-disjoint-with? isa-collections arg-isa))
+          (some (lambda (type) (clyc-disjoint-collection-type-pair? type arg-isa *mt*))
+                (remove-duplicates
+                 (append (and (fort-p arg) (ignore-errors (min-isa arg *mt*)))
+                         (remove-if-not #'fort-p isa-collections)))))
+      (any-disjoint-with? isa-collections arg-isa)))
+
 (defun mal-arg-not-isa-disjoint? (reln arg argnum)
   "[Cyc] Are any arg-isa collections applicable to arg number ARGNUM of relation RELN known to not include ARG?"
   (when *at-check-not-isa-disjoint?*
@@ -312,9 +343,9 @@ allow-escape-quote-when-quote-predicate + with-sbhl-resourced-marking-spaces dan
                                 ;; [Clyc] 2026-12-29: only while the argument
                                 ;; is known to fit its place, see CLYC-ARG-STRICTLY-TYPED?
                                 ((and (fort-p arg) (ignore-errors (isa? arg arg-isa))
-                                      (or (not (ignore-errors (any-disjoint-with? isa-collections arg-isa)))
+                                      (or (not (ignore-errors (clyc-arg-isa-disjoint? arg isa-collections arg-isa)))
                                           (clyc-arg-strictly-typed? reln arg argnum))))
-                                ((any-disjoint-with? isa-collections arg-isa)
+                                ((clyc-arg-isa-disjoint? arg isa-collections arg-isa)
                                  (when *noting-at-violations?*
                                    ;; missing-larkc 11268 likely notes arg-not-isa-disjoint violations
                                    (note-at-violations (arg-not-isa-disjoint-notes reln arg argnum arg-isa)))
@@ -356,9 +387,9 @@ allow-escape-quote-when-quote-predicate + with-sbhl-resourced-marking-spaces dan
                               ;; [Clyc] 2026-12-29: only while the argument
                               ;; is known to fit its place, see CLYC-ARG-STRICTLY-TYPED?
                               ((and (fort-p arg) (ignore-errors (isa? arg arg-isa))
-                                    (or (not (ignore-errors (any-disjoint-with? isa-collections arg-isa)))
+                                    (or (not (ignore-errors (clyc-arg-isa-disjoint? arg isa-collections arg-isa)))
                                         (clyc-arg-strictly-typed? reln arg argnum))))
-                              ((any-disjoint-with? isa-collections arg-isa)
+                              ((clyc-arg-isa-disjoint? arg isa-collections arg-isa)
                                (when *noting-at-violations?*
                                  ;; missing-larkc 11271 likely notes arg-not-isa-disjoint violations
                                  (note-at-violations (arg-not-isa-disjoint-notes reln arg argnum arg-isa)))

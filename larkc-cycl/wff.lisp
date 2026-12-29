@@ -460,6 +460,24 @@ Returning NIL does not mean that SENTENCE is ill-formed."
 (defvar *clyc-hook-derivation?* nil
   "[Clyc] T while a propagate hook checks the taxonomy fact it derives.")
 
+(defun clyc-near-sibling? (type col mt)
+  "[Clyc] TYPE and COL are disjoint as siblings and are themselves, both,
+instances of one sibling-disjoint collection type (ISA-COMMON-SDCT? also goes
+up the genls of the first)."
+  (and (fort-p type)
+       (fort-p col)
+       (not (eq type col))
+       (not (ignore-errors (genls? type col mt)))
+       (not (ignore-errors (genls? col type mt)))
+       (let ((col-types (ignore-errors (all-isa col mt))))
+         (some (lambda (sdct)
+                 (and (member sdct col-types)
+                      (ignore-errors (isa? sdct #$SiblingDisjointCollectionType mt))))
+               (ignore-errors (all-isa type mt))))
+       ;; and the full test agrees (exceptions)
+       (let ((*ignoring-sdc?* nil))
+         (ignore-errors (disjoint-with? type col mt)))))
+
 (defun clyc-isa-conflict? (term col mt)
   "[Clyc] Whether asserting (#$isa TERM COL) conflicts with what is known,
 as the server judges it; see SBHL-LITERAL-CONFLICT?."
@@ -467,22 +485,7 @@ as the server judges it; see SBHL-LITERAL-CONFLICT?."
         (sbhl-false? (list #$isa term col) mt))
       (and (not *clyc-hook-derivation?*)
            (not *ignoring-sdc?*)
-           (some (lambda (type)
-                   (and (fort-p type)
-                        (not (eq type col))
-                        (not (ignore-errors (genls? type col mt)))
-                        (not (ignore-errors (genls? col type mt)))
-                        ;; a sibling-disjoint type that both are instances
-                        ;; of themselves (ISA-COMMON-SDCT? also goes up the
-                        ;; genls of the first)
-                        (let ((col-types (ignore-errors (all-isa col mt))))
-                          (some (lambda (sdct)
-                                  (and (member sdct col-types)
-                                       (ignore-errors
-                                        (isa? sdct #$SiblingDisjointCollectionType mt))))
-                                (ignore-errors (all-isa type mt))))
-                        ;; and the full test agrees (exceptions)
-                        (ignore-errors (disjoint-with? type col mt))))
+           (some (lambda (type) (clyc-near-sibling? type col mt))
                  (ignore-errors (min-isa term mt))))))
 
 (defun sbhl-literal-conflict? (literal &optional mt)
