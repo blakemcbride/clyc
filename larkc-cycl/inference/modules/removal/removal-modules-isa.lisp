@@ -270,6 +270,21 @@ NAUT; of OBJECT only, when one is given."
             (removal-add-node (make-hl-support :isa formula)
                               v-bindings
                               unify-justification)))))
+    ;; [Clyc] 2026-12-28 (colfnscen): what lies directly above a function
+    ;; term without a NART through #$resultGenl: with (#$resultGenl F C) and
+    ;; (#$isa X (F A)) stored, the server's (#$isa X ?C) includes C (and not
+    ;; the genls of C).
+    (dolist (collection (copy-list collections))
+      (when (and (consp collection) (not (ignore-errors (find-nart collection))))
+        (dolist (genl (ignore-errors (naut-direct-genls collection)))
+          (when (and (fort-p genl) (not (member genl collections :test #'equal)))
+            (setf collections (append collections (list genl)))
+            (multiple-value-bind (v-bindings unify-justification)
+                (term-unify arg2 genl t t)
+              (when v-bindings
+                (removal-add-node
+                 (make-hl-support :isa (make-binary-formula predicate object genl))
+                 v-bindings unify-justification)))))))
     ;; [Clyc] NEW. A stored (#$isa OBJECT NAUT) whose function term has no
     ;; NART is not in the SBHL graph, so ALL-ISA leaves it out; the server
     ;; lists it: (#$isa #$Afghani-Afghanistan ?X) gives

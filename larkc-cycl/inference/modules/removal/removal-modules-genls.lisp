@@ -138,7 +138,10 @@ and permission notice:
   (declare (ignore sense))
   (let ((subset (atomic-sentence-arg1 asent))
         (arg2 (atomic-sentence-arg2 asent)))
-    (dolist (collection (naut-all-genls subset))
+    ;; [Clyc] 2026-12-28 (colfnscen): a function term that is not known to
+    ;; be a collection has no genls on the server, not even itself
+    (dolist (collection (and (ignore-errors (isa? subset #$Collection))
+                             (naut-all-genls subset)))
       (multiple-value-bind (v-bindings unify-justification)
           (term-unify arg2 collection t t)
         (when v-bindings

@@ -495,7 +495,8 @@ Returning NIL does not mean that SENTENCE is ill-formed."
         (arg2 (literal-arg2 asent)))
     (when (and (sbhl-non-time-predicate-p pred)
                (el-fort-p arg2))
-      (let ((module (get-sbhl-module pred)))
+      (when
+       (let ((module (get-sbhl-module pred)))
         (or (if (sbhl-disjoins-module-p module)
                 (sbhl-false-predicate-relation-p module arg1 arg2 mt)
                 (sbhl-implied-false-predicate-relation-p module arg1 arg2 mt))
@@ -506,7 +507,30 @@ Returning NIL does not mean that SENTENCE is ill-formed."
             ;; link of the graph, so the search above does not see it.
             (and (eq pred #$genls)
                  (fort-p arg1)
-                 (clyc-genls-breaks-sibling-disjointness? arg1 arg2 mt)))))))
+                 (clyc-genls-breaks-sibling-disjointness? arg1 arg2 mt))))
+        (return-from sbhl-false? t)))
+    ;; [Clyc] 2026-12-28, steps test colfnscen: a collection given as a
+    ;; function term with no NART is in no graph, so the test above does
+    ;; not apply to it. The server refuses (#$isa X (F A)) when X is known
+    ;; to be in a collection disjoint with a genl of (F A) (#$resultGenl),
+    ;; and (#$genls (F A) C) when a genl of (F A) is disjoint with C.
+    (or (and (eq pred #$isa)
+             (fort-p arg1)
+             (first-order-naut? arg2)
+             (not (ignore-errors (find-nart arg2)))
+             (some (lambda (genl)
+                     (and (fort-p genl)
+                          (ignore-errors
+                           (sbhl-implied-false-predicate-relation-p
+                            (get-sbhl-module #$isa) arg1 genl mt))))
+                   (ignore-errors (naut-all-genls arg2)))
+             t)
+        (and (eq pred #$genls)
+             (first-order-naut? arg1)
+             (not (ignore-errors (find-nart arg1)))
+             (fort-p arg2)
+             (ignore-errors (disjoint-with? arg1 arg2 mt))
+             t))))
 
 (defun clyc-genls-breaks-sibling-disjointness? (spec genl mt)
   "[Clyc] Has SPEC a proper genl, other than GENL, that is disjoint with GENL
