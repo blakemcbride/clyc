@@ -70,7 +70,7 @@ if [ -z "$NOWORLD" ]; then
   echo "JOURNAL world: only-in-first $(comm -23 $W/a2.txt $W/c2.txt | wc -l) only-from-world $(comm -13 $W/a2.txt $W/c2.txt | wc -l)"
   comm -23 $W/a2.txt $W/c2.txt | head -10 | cut -c1-230 | sed 's/^/FIRST  /'
   comm -13 $W/a2.txt $W/c2.txt | head -10 | cut -c1-230 | sed 's/^/WORLD  /'
-  rm -f "${W:?}"/world.core "${W:?}"/j.lisp "${W:?}"/three.lisp "${W:?}"/c.txt "${W:?}"/c2.txt "${W:?}"/save.log
+  rm -f "${W:?}"/world.core "${W:?}"/world.core.extensions "${W:?}"/j.lisp "${W:?}"/three.lisp "${W:?}"/c.txt "${W:?}"/c2.txt "${W:?}"/save.log
 fi
 [ -n "$KEEPJ" ] && cp $W/journal.lisp $W/a2.txt $W/b2.txt "$KEEPJ"/
 rm -f "${W:?}"/one.lisp "${W:?}"/two.lisp "${W:?}"/journal.lisp "${W:?}"/a.txt "${W:?}"/b.txt "${W:?}"/a2.txt "${W:?}"/b2.txt "${W:?}"/base.txt; rmdir "${W:?}"

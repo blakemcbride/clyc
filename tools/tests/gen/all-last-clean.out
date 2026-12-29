@@ -1,3 +1,4 @@
+== Clyc extensions: none
 timerel    SAME 2299 of 2299
 basic      SAME 93 of 95
 ruleq      SAME 5 of 6
@@ -79,6 +80,7 @@ conjmod2   SAME 11 of 12
 dupfn      SAME 22 of 22
 openpair   SAME 5 of 5
 openpair2  SAME 19 of 20
+sampand3   SAME 205 of 208
 modjoin2   SAME 45 of 45
 metajoin   SAME 17 of 18
 modjoin3   SAME 44 of 45
@@ -95,6 +97,7 @@ gap10      SAME 131 of 131
 gap11      SAME 57 of 57
 gap12      SAME 135 of 136
 gap13      SAME 55 of 55
+agentq     SAME 13 of 13
 genname    SAME 734 of 734
 denots     SAME 654 of 655
 denots2    SAME 936 of 937
@@ -140,6 +143,8 @@ negsup     SAME 80 of 80
 andnsup    SAME 77 of 79
 and2sup    SAME 63 of 69
 askczer    SAME 396 of 398
+subcol     SAME 30 of 30
+unitbase   SAME 31 of 31
 assert     SAME 21 of 21
 nart       SAME 10 of 10
 hooks      SAME 6 of 6
@@ -235,7 +240,7 @@ unitscen   SAME 20 of 20
 timescen   SAME 20 of 23
 negscen    SAME 22 of 22
 propscen   SAME 33 of 34
-abdscen    SAME 32 of 41
+abdscen    SAME 38 of 41
 ctlscen    SAME 47 of 47
 declscen   SAME 28 of 31
 hookscen   SAME 10 of 12
@@ -439,7 +444,7 @@ tmw7       SAME 34 of 34
 tmw8       SAME 25 of 28
 tmi1       SAME 34 of 34
 tmi2       SAME 28 of 28
-tmi3       SAME 34 of 34
+tmi3       SAME 33 of 34
 tmi4       SAME 34 of 34
 tmi5       SAME 28 of 28
 tmi6       SAME 19 of 28
@@ -565,10 +570,16 @@ sampnartfact SAME 98 of 100
 sampmergep SAME 54 of 80
 qargfam    SAME 6 of 6
 bexfam     SAME 26 of 26
+evdate     SAME 48 of 68
+qualtime   SAME 97 of 158
 paraphrase SAME 29 of 29
 cyclops    CYCLOPS OK left-behind few
 macros     SAME 29 of 29
-browser    29 of 28 checks ok
+browser    39 of 39 checks ok
+unitext    UNITEXT on: 232 of 232 UNITEXT off: 232 of 232 as without the extension (226 unanswered) 
+evdateext  EVDATE-CHECK questions 930, forced by the dates 690, answered 690, wrong 0, missed 0 EVDATEEXT 74 of 74 
+qualnet    QUALNET 28 of 28
+qualtimeext QUALTIME-CHECK questions 2448, forced by the facts 1233 (stored as facts 51), answered 1233, wrong 0, missed 0 QUALTIMEEXT 158 of 158 
 javaquery  SAME 12 of 12
 javaaccess SAME 180 of 185
 javaaccess2 SAME 86 of 91
@@ -610,7 +621,7 @@ LOST ((#$implies (#$and (?PRED . ?ARGS) (#$isa ?INDEP-INS ?INDEP-COL) (#$argN ?D
 LOST ((#$implies (#$and (?PRED . ?ARGS) (#$argGenl ?PRED ?N ?COL) (#$argN ?ARGN ?N (?PRED . ?ARGS))) (#$genls ?ARGN ?COL)) #$BaseKB (#$typeGenls #$CodeDeficiencyFacetingType #$ComputerCodeTypeByDefici
 LOST ((#$implies (#$and (?PRED . ?ARGS) (#$argGenl ?PRED ?N ?COL) (#$argN ?ARGN ?N (?PRED . ?ARGS))) (#$genls ?ARGN ?COL)) #$BaseKB (#$requiredActorSlots #$GradientAcrossBiologicalMembrane #$gradientA
 == module-sweep
-ASKED 5253 ERRKINDS 0
+ASKED 5808 ERRKINDS 0
 == eval-sweep
 ASKED 7938 ANSWERED 620 ERRKINDS 0
 FUNCTIONS 249
@@ -642,6 +653,7 @@ JOURNAL replayed 340 failed 0
 JOURNAL replayed constants 188199 narts 48239 assertions 1890130 new 208
 JOURNAL only-in-first 0 only-in-replay 0
 ;;; world started: 188,172 constants, 48,238 NARTs, 1,890,025 assertions
-;;; journal /tmp/clyc-journal.QfqnF7/j.lisp: 170 changes applied
+;;; journal /tmp/clyc-journal.PlYIXQ/j.lisp: 170 changes applied
 JOURNAL from-world constants 188199 narts 48239 assertions 1890130 new 208
 JOURNAL world: only-in-first 0 only-from-world 0
+rmdir: failed to remove '/tmp/clyc-journal.PlYIXQ': Directory not empty
