@@ -349,6 +349,15 @@ stands for; NIL for any other sentence or when its rule is not in MT."
                                    (proper-list-p right-sentence)
                                    (clyc-disjunctive-condition? (second right-sentence) t))
                               nil)
+                             ;; [Clyc] 2026-12-29: (#$exceptFor TERM RULE)
+                             ;; says something only of a rule with one
+                             ;; variable; for any other the server refuses
+                             ;; it (steps test excshapes). It was stored as
+                             ;; an ordinary fact.
+                             ((and (null exception)
+                                   (consp right-sentence)
+                                   (eq (first right-sentence) #$exceptFor))
+                              nil)
                              (exception
                               (fi-assert-int exception right-mt strength direction))
                              ;; [Clyc] 2026-12-28: no skolem function for a
