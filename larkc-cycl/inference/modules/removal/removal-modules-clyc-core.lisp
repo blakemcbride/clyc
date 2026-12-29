@@ -773,6 +773,45 @@ conjunction was given up, (#$and (#$isa ?X COL) (#$knownSentence
                                 (removal-recursive-ask conjunct mt))
                               conjuncts))))))
 
+;; [Clyc] 2026-12-29. The microtheory argument partly open, a microtheory at
+;; a time with a variable in it (steps test isttime, asked of the server):
+;; with the time given and the microtheory proper open,
+;; (#$ist (#$MtSpace ?M (#$MtTimeDimFn (#$YearFn 2000))) (P ?X)), the answers
+;; are what is seen from that time in the microtheory of each fact (also a
+;; fact with no time, and one whose time with a granularity holds 2000);
+;; with the time open and a granularity, a fact with no time answers as
+;; #$Always-TimeInterval with #$TimePoint. Otherwise the argument is unified
+;; with the fact's microtheory as before.
+(defun removal-ist-mt-pattern-match (mt-arg mt)
+  "Two values: the bindings that make MT-ARG name the microtheory MT of an
+answer, and the microtheory so named; NIL when it does not."
+  (let ((bindings (term-unify mt-arg mt t t)))
+    (cond (bindings (values bindings mt))
+          ((not (and (consp mt-arg) (proper-list-p mt-arg) (= 3 (length mt-arg))
+                     (eq (first mt-arg) #$MtSpace)
+                     (consp (third mt-arg)) (proper-list-p (third mt-arg))
+                     (member (first (third mt-arg))
+                             (list #$MtTimeDimFn #$MtTimeWithGranularityDimFn))))
+           nil)
+          (t
+           (let ((monad-pattern (second mt-arg))
+                 (dimension (third mt-arg)))
+             (multiple-value-bind (monad time) (hlmt-parts mt)
+               (cond ((and (fully-bound-p dimension) (not (fully-bound-p monad-pattern)))
+                      (let ((monad-bindings (term-unify monad-pattern monad t t))
+                            (named (list #$MtSpace monad dimension)))
+                        (when (and monad-bindings
+                                   (ignore-errors (relevant-time-qualified-mt? named mt)))
+                          (values monad-bindings named))))
+                     ((and (null time) (eq (first dimension) #$MtTimeWithGranularityDimFn))
+                      (let* ((named (list #$MtSpace monad
+                                          (list #$MtTimeWithGranularityDimFn
+                                                #$Always-TimeInterval #$TimePoint)))
+                             (named-bindings (term-unify mt-arg named t t)))
+                        (when named-bindings
+                          (values named-bindings named))))
+                     (t nil))))))))
+
 (defun removal-ist-expand (asent &optional sense)
   (declare (ignore sense))
   (let ((mt-arg (atomic-sentence-arg1 asent))
@@ -792,7 +831,7 @@ conjunction was given up, (#$and (#$isa ?X COL) (#$knownSentence
                                    (eq (formula-arg0 bound-sentence) #$and))
                               (removal-ist-conjunction-mts bound-sentence)
                               (removal-ist-support-mts bound-sentence supports)))
-                (let ((mt-bindings (term-unify mt-arg mt t t)))
+                (multiple-value-bind (mt-bindings mt) (removal-ist-mt-pattern-match mt-arg mt)
                   (when mt-bindings
                     ;; The (T . T) that stands for "true, nothing bound" must
                     ;; not ride along with a real binding: (#$ist ?M (P a))
