@@ -98,8 +98,15 @@ and permission notice:
                     (return-from perform-argumentation (argument-tv asserted-argument))))
                 (cond ((and (member? :true-def v-arguments #'eql #'argument-tv)
                             (member :false-def v-arguments :test #'eql :key #'argument-tv))
-                       ;; Likely resolves default contradiction — both TRUE-DEF and FALSE-DEF present
-                       (missing-larkc 35547))
+                       ;; [Clyc] was (missing-larkc 35547): a true and a false
+                       ;; default argument and none of them asserted. ASSUMPTION:
+                       ;; the truth the sentence had first stays (arguments are
+                       ;; added at the front, so the last one is the oldest). The
+                       ;; server could not be brought into this state from outside
+                       ;; (steps test argufam: a forward rule's negative conclusion
+                       ;; is not recorded there); here it is reached from the
+                       ;; #$rewriteOf hook, where the error ended the hook.
+                       (argument-tv (car (last v-arguments))))
                       ((member? :true-def v-arguments #'eql #'argument-tv)
                        :true-def)
                       ((member? :false-def v-arguments #'eql #'argument-tv)
