@@ -980,7 +980,10 @@ and a rule concluding to #$likesAsFriend")))
   "The spec-inverses of PREDICATE that some rule concludes, and the number of
 those rules."
   (let ((result nil) (count 0))
-    (dolist (spec-inverse (ignore-errors (inference-all-spec-inverses predicate)))
+    ;; 2026-12-29: not the predicate itself. With (#$genlInverse R R) the
+    ;; server does not turn round what a rule concludes of R (nor a stored
+    ;; fact of R); Clyc did the first (steps tests selfinv, toq4).
+    (dolist (spec-inverse (remove predicate (ignore-errors (inference-all-spec-inverses predicate))))
       (let ((n 0))
         (do-transformation-relevant-directions (direction)
           (do-predicate-rule-index (rule spec-inverse :sense :pos :direction direction)

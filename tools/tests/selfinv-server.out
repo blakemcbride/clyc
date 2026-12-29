@@ -1,0 +1,6 @@
+(:SETUP T T T T T T T T T T T T T T T)
+(:BEFORE T T ("((?X . #$ClycSvB) (?Y . #$ClycSvD))") ("((?X . #$ClycSvA) (?Y . #$ClycSvB))" "((?X . #$ClycSvB) (?Y . #$ClycSvD))") ("((?X . #$ClycSvA) (?Y . #$ClycSvD))"))
+(:SELFINVERSE T ("((?X . #$ClycSvB) (?Y . #$ClycSvD))") ("((?X . #$ClycSvA) (?Y . #$ClycSvB))" "((?X . #$ClycSvB) (?Y . #$ClycSvD))") 0 0 ("((?Y . #$ClycSvD))"))
+(:OTHERINVERSE T ("((?X . #$ClycSvA) (?Y . #$ClycSvB))" "((?X . #$ClycSvA) (?Y . #$ClycSvD))" "((?X . #$ClycSvB) (?Y . #$ClycSvD))" "((?X . #$ClycSvD) (?Y . #$ClycSvA))") 1 ("((?Y . #$ClycSvA))"))
+(:EXISTS T 2 6 2 2)
+(:KILL T T T T T T T)

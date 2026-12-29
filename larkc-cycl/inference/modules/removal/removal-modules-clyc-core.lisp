@@ -684,10 +684,20 @@ left out of the result."
 ;; an ?X with one such ?K.
 (defun removal-true-sentence-expand (asent &optional sense)
   (declare (ignore sense))
+  ;; 2026-12-29: the support is (:query <sentence> <mt>), as the server has
+  ;; it for such a literal (asked: (#$and (P ?X) (#$trueSentence
+  ;; (#$thereExistAtMost 1 ?Y (R ?X ?Y)))) gives the fact of P and
+  ;; (:QUERY (#$thereExistAtMost 1 ?Y (R A ?Y)) MT :TRUE-DEF)), where it was
+  ;; an :opaque support of the literal beside those of the sentence. A :query
+  ;; support can be justified again (HL-JUSTIFY-QUERY), so a forward
+  ;; conclusion that rests on it goes when a fact the sentence was answered
+  ;; from goes (steps test toq3).
   (dolist (result (removal-recursive-ask (atomic-sentence-arg1 asent) *mt*))
     (destructuring-bind (v-bindings supports) result
-      (removal-add-node (make-hl-support :opaque (subst-bindings v-bindings asent))
-                        v-bindings supports)))
+      (declare (ignore supports))
+      (removal-add-node (make-hl-support :query
+                                         (subst-bindings v-bindings (atomic-sentence-arg1 asent)))
+                        v-bindings)))
   nil)
 
 ;; (#$ist <mt> <sentence>) inside a larger query. With the microtheory given

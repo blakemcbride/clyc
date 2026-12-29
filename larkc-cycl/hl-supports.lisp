@@ -476,10 +476,29 @@ and permission notice:
 ;; (defun hl-justify-asserted-arg1-binary-preds (support) ...) -- present in original Cyc, not in LarKC
 ;; (defun hl-verify-shop-effect (support) ...) -- present in original Cyc, not in LarKC
 ;; (defun hl-justify-shop-effect (support) ...) -- present in original Cyc, not in LarKC
-;; (defun hl-verify-query (support) ...) -- present in original Cyc, not in LarKC
-;; (defun hl-justify-query (support) ...) -- present in original Cyc, not in LarKC
-;; (defun hl-justify-query-int (support sentence mt) ...) -- present in original Cyc, not in LarKC
-;; (defun hl-forward-mt-combos-of-query (support) ...) -- present in original Cyc, not in LarKC
+;; [Clyc] RECONSTRUCTED 2026-12-29 from the names and from what the server
+;; does: a (:query <sentence> <mt>) support stands for a sentence answered as
+;; a question of its own (a #$trueSentence literal); it is verified by asking
+;; again and justified by the supports of the first answer.
+(defun hl-justify-query-int (support sentence mt)
+  (declare (ignore support))
+  (let ((answers (ignore-errors
+                  (new-cyc-query sentence mt '(:return :supports :max-number 1)))))
+    (when (consp answers)
+      (copy-list (first answers)))))
+
+(defun hl-verify-query (support)
+  (destructuring-bind (hl-module sentence mt tv) support
+    (declare (ignore hl-module tv))
+    (and (ignore-errors (new-cyc-query sentence mt '(:max-number 1))) t)))
+
+(defun hl-justify-query (support)
+  (destructuring-bind (hl-module sentence mt tv) support
+    (declare (ignore hl-module tv))
+    (hl-justify-query-int support sentence mt)))
+
+(defun hl-forward-mt-combos-of-query (support)
+  (list support))
 ;; (defun hl-verify-matrix-of-reaction-type (support) ...) -- present in original Cyc, not in LarKC
 ;; (defun hl-justify-matrix-of-reaction-type (support) ...) -- present in original Cyc, not in LarKC
 ;; (defun hl-forward-mt-combos-matrix-of-reaction-type (support) ...) -- present in original Cyc, not in LarKC
