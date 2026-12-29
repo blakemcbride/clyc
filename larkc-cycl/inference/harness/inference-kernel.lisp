@@ -62,11 +62,11 @@ two and normalizing introduced no new variables; otherwise NIL."
   ;; swallowed, no answer). The server answers (#$not (p c a)) when the
   ;; negation of one conjunct of the expansion is known. Expanded here first.
   (when (and (consp sentence)
+             ;; (also a positive literal: (#$nand A B) is (#$not (#$and A B)))
              (tree-find-if (lambda (x)
-                             (and (consp x) (eq (car x) #$not)
-                                  (consp (cdr x)) (consp (cadr x))
-                                  (fort-p (car (cadr x)))
-                                  (ignore-errors (expandible-el-relation-expression? (cadr x) mt))))
+                             (and (consp x) (fort-p (car x))
+                                  (not (member (car x) (list #$or #$implies #$equiv #$xor #$and #$not)))
+                                  (ignore-errors (expandible-el-relation-expression? x mt))))
                            sentence))
     (let ((expanded (ignore-errors (precanonicalizations (copy-tree sentence) (or mt *mt*)))))
       (when (and (consp expanded) (not (equal expanded sentence)))

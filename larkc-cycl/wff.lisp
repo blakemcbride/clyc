@@ -700,8 +700,60 @@ a skolem as a functor."
               ((member pred (list #$exceptFor #$commutativeInArgs
                                   #$commutativeInArgsAndRest))
                t)
+              ((and (fort-p pred) (not (el-negation-p literal))
+                    (clyc-mixed-inter-arg-violation literal mt))
+               (note-wff-violation (clyc-mixed-inter-arg-violation literal mt))
+               nil)
               (t t)))
       t))
+
+;; [Clyc] NEW 2026-12-28 (steps test macfam2). The inter-argument constraints
+;; that mix #$isa and #$genls are not in the LarKC code at all, and the
+;; server enforces them on an assert and in #$admittedSentence:
+;;   (#$interArgIsaGenlI-D P IND DEP): when argument I is an instance of IND,
+;;     argument D must be a spec of DEP;
+;;   (#$interArgGenlIsaI-D P IND DEP): when argument I is a spec of IND,
+;;     argument D must be known to be an instance of DEP (a constant with no
+;;     such #$isa is refused).
+;; (It does not enforce #$interArgGenl1-2: every pair was accepted.)
+(defparameter *clyc-mixed-inter-arg-constraints*
+  (list (list #$interArgIsaGenl1-2 :isa-genl 1 2)
+        (list #$interArgIsaGenl2-1 :isa-genl 2 1)
+        (list #$interArgIsaGenl3-2 :isa-genl 3 2)
+        (list #$interArgIsaGenl2-3 :isa-genl 2 3)
+        (list #$interArgGenlIsa2-1 :genl-isa 2 1)))
+
+(defun clyc-mixed-inter-arg-violation (literal mt)
+  "[Clyc] NIL, or a note of the mixed inter-argument constraint LITERAL breaks."
+  (let ((pred (literal-predicate literal))
+        (args (formula-args literal)))
+    (when (and (fort-p pred)
+               ;; nearly no predicate has one: look only when a fact is there
+               (some (lambda (entry)
+                       (plusp (or (ignore-errors (num-gaf-arg-index pred 1 (first entry))) 0)))
+                     *clyc-mixed-inter-arg-constraints*))
+      (let* ((*mt* (update-inference-mt-relevance-mt mt))
+             (*relevant-mt-function* (update-inference-mt-relevance-function mt))
+             (*relevant-mts* (update-inference-mt-relevance-mt-list mt)))
+        (dolist (entry *clyc-mixed-inter-arg-constraints*)
+          (destructuring-bind (constraint kind ind-argnum dep-argnum) entry
+            (let ((ind (nth (1- ind-argnum) args))
+                  (dep (nth (1- dep-argnum) args)))
+              (when (and (fort-p ind) dep (not (el-var? dep)) (not (hl-variable-p dep)))
+                (dolist (assertion (ignore-errors (gather-gaf-arg-index pred 1 constraint)))
+                  (when (and (assertion-has-truth assertion :true)
+                             (relevant-mt? (assertion-mt assertion)))
+                    (let ((ind-col (gaf-arg2 assertion))
+                          (dep-col (gaf-arg3 assertion)))
+                      (when (and (fort-p ind-col) (fort-p dep-col)
+                                 (if (eq kind :isa-genl)
+                                     (and (ignore-errors (isa? ind ind-col))
+                                          (not (and (fort-p dep) (ignore-errors (genl? dep dep-col)))))
+                                     (and (ignore-errors (genl? ind ind-col))
+                                          (not (and (fort-p dep) (ignore-errors (isa? dep dep-col)))))))
+                        (return-from clyc-mixed-inter-arg-violation
+                          (list :mal-mixed-inter-arg pred constraint ind dep ind-col dep-col))))))))))))
+    nil))
 
 (defun semantically-wf-non-atomic-sentence? (nasent mt)
   (and (semantically-wf-sentence? nasent mt)
