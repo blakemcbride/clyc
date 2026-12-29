@@ -611,6 +611,49 @@ a sentential relation, i.e. a sentence, not a function term."
        (find-assertion-cycl (third arg) (second arg))
        (find-assertion-cycl arg mt))))
 
+;; [Clyc] NEW 2026-12-29 (steps test distfam). A sentence argument may come to
+;; more than one assertion: a conjunction (each part looked up by itself, and
+;; each may have its own #$ist), or a rule that is stored as two clauses. On
+;; the server
+;;   - a part that is not in the KB makes the whole sentence ill formed;
+;;   - a #$DistributingMetaKnowledgePredicate is then stored once for each
+;;     assertion, and an unassert of the same sentence takes them all away;
+;;   - any other predicate refuses a sentence that comes to more than one.
+;; (The stripped half of CANONICALIZE-META-CLAUSES, 9628 and 9630, did the
+;; distributing.)
+(defun clyc-find-assertions-for-argument (arg mt)
+  "The assertions the sentence ARG stands for, or :MISSING when some part of
+it is not in the KB."
+  (if (and (eq (car arg) #$and) (cdr arg))
+      (let ((all nil))
+        (dolist (part (cdr arg) (nreverse all))
+          (let ((found (if (clyc-el-sentence-argument? part)
+                           (clyc-find-assertions-for-argument part mt)
+                           :missing)))
+            (when (eq found :missing)
+              (return :missing))
+            (dolist (assertion found)
+              (pushnew assertion all)))))
+      (multiple-value-bind (inner inner-mt)
+          (if (and (eq (car arg) #$ist) (= (length arg) 3))
+              (values (third arg) (second arg))
+              (values arg mt))
+        (multiple-value-bind (found missing?)
+            (ignore-errors (find-assertions-cycl inner inner-mt))
+          (cond ((and found (not missing?)) (remove-duplicates found))
+                (t (let ((one (ignore-errors (find-assertion-cycl inner inner-mt))))
+                     (if (and one (not found)) (list one) :missing))))))))
+
+(defun clyc-distribute-assertion-arguments (pred alternatives)
+  "The sentences of PRED with one choice from each list of ALTERNATIVES."
+  (if (null alternatives)
+      (list (list pred))
+      (let ((rest (clyc-distribute-assertion-arguments pred (cdr alternatives)))
+            (result nil))
+        (dolist (choice (car alternatives) (nreverse result))
+          (dolist (tail rest)
+            (push (list* pred choice (cdr tail)) result))))))
+
 (defun clyc-reify-assertion-arguments (sentence mt &optional question?)
   "SENTENCE with each sentence that stands where an assertion is wanted
 replaced by that assertion, when it is in the KB. In a question (QUESTION?)
@@ -634,15 +677,29 @@ a predicate that has removal modules of its own is left alone: those modules
                         (or (ignore-errors (removal-modules-specific-for-sense (car sentence) :pos))
                             (ignore-errors (removal-modules-specific-for-sense (car sentence) :neg))))))
          (let* ((pred (car sentence))
-                (args (loop for arg in (cdr sentence)
-                            for argnum from 1
-                            collect (if (and (clyc-el-sentence-argument? arg)
-                                             (clyc-meta-argument-position? pred argnum))
-                                        (or (clyc-find-assertion-for-argument arg mt) arg)
-                                        arg))))
-           (if (every #'eq args (cdr sentence))
-               sentence
-               (cons pred args))))
+                (several? nil)
+                (alternatives
+                  (loop for arg in (cdr sentence)
+                        for argnum from 1
+                        collect (if (and (clyc-el-sentence-argument? arg)
+                                         (clyc-meta-argument-position? pred argnum))
+                                    (if question?
+                                        (list (or (clyc-find-assertion-for-argument arg mt) arg))
+                                        (let ((found (clyc-find-assertions-for-argument arg mt)))
+                                          (cond ((or (eq found :missing) (null found))
+                                                 (list arg))
+                                                ((null (cdr found)) found)
+                                                ((ignore-errors (distributing-meta-pred? pred))
+                                                 (setf several? t)
+                                                 found)
+                                                (t (list arg)))))
+                                    (list arg))))
+                (args (mapcar #'first alternatives)))
+           (cond (several?
+                  (cons #$and (clyc-distribute-assertion-arguments pred alternatives)))
+                 ((every #'eq args (cdr sentence))
+                  sentence)
+                 (t (cons pred args)))))
         (t sentence)))
 
 ;;; Setup phase

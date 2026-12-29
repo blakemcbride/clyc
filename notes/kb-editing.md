@@ -498,3 +498,13 @@ Steps test `pragfam`: `(#$pragmaticRequirement COND RULE)` on twelve backward an
 The same on both systems from the start: a requirement on a forward rule added after the conclusions were drawn takes none of them back and holds for later facts; two requirements on one rule must both be met; a variable the rule does not have is read as "for some".
 
 Steps test `excshapes` (2026-12-29) runs the same shapes for `#$exceptWhen` and adds `#$exceptFor`. Everything agreed (a disjunctive `#$exceptWhen` is accepted by both, unlike a disjunctive requirement) but one line: `(#$exceptFor TERM RULE)` on a rule with two variables is refused by the server, and Clyc stored it as an ordinary fact. Now refused (`cyc-assert`).
+
+## A sentence about several assertions (2026-12-29)
+
+Steps test `distfam`. Where a predicate wants an assertion (`#$argQuotedIsa ... #$CycLAssertion`; a plain `#$argIsa` makes every such sentence ill formed on both systems), the sentence written there may come to more than one: a conjunction, whose parts are looked up one by one and may each have an `#$ist`, or a rule stored as two clauses. The server:
+
+- refuses the sentence when any part is not in the KB;
+- for a `#$DistributingMetaKnowledgePredicate` (58 in the KB, `#$comment` among them) stores one fact for each assertion, and an unassert of the same sentence takes them all away;
+- for any other predicate refuses a sentence that comes to more than one assertion.
+
+Clyc took the first assertion found and stored one fact in every case. Now as above (`clyc-find-assertions-for-argument`, `clyc-distribute-assertion-arguments`, `czer-meta.lisp`; this is the part of `canonicalize-meta-clauses` that was stripped). A question keeps the old lookup. Removing an assertion removes the facts about it on both systems, as before.
