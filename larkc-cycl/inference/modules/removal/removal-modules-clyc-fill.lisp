@@ -1081,7 +1081,8 @@ negated literal."
 
 (toplevel
   (dolist (pred (list #$argN #$formulaArity #$regexStringMatch #$termExternalIDString #$means
-                      #$commonResidue #$dayNumberOfDate #$hourNumberOfDate #$yearOfDate))
+                      #$commonResidue #$dayNumberOfDate #$hourNumberOfDate #$yearOfDate
+                      #$startOffset))
     (inference-removal-module
      (intern (format nil "REMOVAL-NOT-WORKED-OUT-~:@(~a~)" (constant-name pred)) :keyword)
      (list :sense :neg

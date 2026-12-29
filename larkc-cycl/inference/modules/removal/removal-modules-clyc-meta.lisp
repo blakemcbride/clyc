@@ -836,11 +836,18 @@ deduction)."
   (let ((sentence (formula-arg asent 1)))
     (when (and (el-formula-p sentence)
                (fort-p (formula-arg0 sentence))
-               (ignore-errors (el-wff? sentence *mt*))
-               ;; [Clyc] a compound sentence is denied by asking its negation
-               (not (if (removal-recursive-ask-compound? sentence)
-                        (removal-recursive-ask-compound (list #$not sentence) *mt*)
-                        (ignore-errors (removal-ask sentence *mt* :false)))))
+               (or (and (ignore-errors (el-wff? sentence *mt*))
+                        ;; [Clyc] a compound sentence is denied by asking its negation
+                        (not (if (removal-recursive-ask-compound? sentence)
+                                 (removal-recursive-ask-compound (list #$not sentence) *mt*)
+                                 (ignore-errors (removal-ask sentence *mt* :false)))))
+                   ;; [Clyc] 2026-12-29 (sweep unary): or it is simply
+                   ;; true. With every microtheory in view (#$isa #$Dog
+                   ;; #$Collection) is not admitted on either system (a
+                   ;; constraint in a biology microtheory), and the server
+                   ;; still calls it consistent.
+                   (and (not (removal-recursive-ask-compound? sentence))
+                        (ignore-errors (removal-ask sentence *mt* :true)))))
       (list (list sentence)))))
 
 ;; [Clyc] NEW 2026-12-29 (steps test consfam: 37 sentences on new terms agree
@@ -1144,6 +1151,22 @@ with *WITHIN-FORWARD-INFERENCE?* off)."
           :expand 'removal-not-extent-cardinality-expand
           :documentation "(#$not (#$extentCardinality <collection> <number>))"
           :example "(#$not (#$extentCardinality #$GasGiant 99))")))
+
+;; [Clyc] 2026-12-29 (answers test emptyset): the empty set, as the server
+;; has it: no elements, a subset of every written-out set.
+(define-tuple-removal-module :removal-extent-cardinality-of-the-empty-set #$extentCardinality
+  (#$TheEmptySet :anything)
+  "(#$extentCardinality #$TheEmptySet <number>)"
+  "(#$extentCardinality #$TheEmptySet ?N)"
+  (asent)
+  (list (list (formula-arg asent 1) 0)))
+
+(define-tuple-removal-module :removal-the-empty-set-subset-of #$subsetOf
+  (#$TheEmptySet (cons #$TheSet :fully-bound))
+  "(#$subsetOf #$TheEmptySet (#$TheSet ...))"
+  "(#$subsetOf #$TheEmptySet (#$TheSet #$Dog))"
+  (asent)
+  (list (formula-args asent)))
 
 ;; [Clyc] With its collection open the literal can do nothing, and a join
 ;; must bind the collection first: (#$and (#$genls ?C COL)
@@ -2532,7 +2555,13 @@ sentences that have every one of the terms as an argument"
   (declare (ignore sense))
   (multiple-value-bind (value valid?) (removal-function-value asent)
     (when valid?
-      (let* ((tuple (append (butlast (formula-args asent)) (list value)))
+      (let* ((given (first (last (formula-args asent))))
+             ;; [Clyc] 2026-12-29: an empty set given as (#$TheSet) is the
+             ;; value #$TheEmptySet (the server says yes to both spellings)
+             (value (if (and (eq value #$TheEmptySet) (equal given (list #$TheSet)))
+                        given
+                        value))
+             (tuple (append (butlast (formula-args asent)) (list value)))
              (v-bindings (term-unify (formula-args asent) tuple t t)))
         (when v-bindings
           (removal-add-node (make-hl-support :opaque (subst-bindings v-bindings asent)
@@ -3151,9 +3180,16 @@ fact of it: of binary predicates, or with ANY-ARITY? of all."
   "(#$assertedArg1BinaryPreds-Count <collection> <binary predicate> <integer>)"
   "(#$assertedArg1BinaryPreds-Count #$Planet ?P ?N)"
   (asent)
-  (let ((col (formula-arg asent 1)))
-    (mapcar (lambda (entry) (list col (car entry) (cdr entry)))
-            (clyc-asserted-arg1-binary-pred-counts col))))
+  (let* ((col (formula-arg asent 1))
+         (pred (formula-arg asent 2))
+         (counts (clyc-asserted-arg1-binary-pred-counts col)))
+    ;; [Clyc] 2026-12-29 (answers test cntfam): a predicate that is given and
+    ;; that no instance has a fact of counts 0 on the server; it had no answer.
+    (if (and (fort-p pred) (not (assoc pred counts))
+             (ignore-errors (collection? col))
+             (ignore-errors (predicate? pred)))
+        (list (list col pred 0))
+        (mapcar (lambda (entry) (list col (car entry) (cdr entry))) counts))))
 
 ;; (#$assertedArg1BinaryPreds-CountMin COL PRED N): at least N instances have.
 ;; N must be given (the server answers nothing when it is open). As on the
@@ -3169,6 +3205,59 @@ fact of it: of binary predicates, or with ANY-ARITY? of all."
       (loop for entry in (clyc-asserted-arg1-binary-pred-counts col t)
             when (>= (cdr entry) n)
               collect (list col (car entry) n)))))
+
+;; [Clyc] NEW 2026-12-29 (sweeps unary and tern, answers test cntfam): three
+;; more predicates the server works out.
+;; (#$startOffset BIG LITTLE N): LITTLE is found N characters from the start
+;; of BIG, case counting; every place, and for the empty string every place
+;; up to the last character.
+(define-tuple-removal-module :removal-start-offset #$startOffset (:string :string :anything)
+  "(#$startOffset <string> <substring> <offset>)"
+  "(#$startOffset \"abcabc\" \"bc\" ?N)"
+  (asent)
+  (let ((big (formula-arg asent 1)) (little (formula-arg asent 2)))
+    (when (and (stringp big) (stringp little))
+      (if (zerop (length little))
+          (loop for n from 0 to (length big) collect (list big little n))
+          (loop for n from 0 to (- (length big) (length little))
+                when (string= little big :start2 n :end2 (+ n (length little)))
+                  collect (list big little n))))))
+
+;; (#$mtCardinalityForTerm MT TERM N): N assertions of MT itself mention
+;; TERM, a constant or a stored function term. The number must be open (the
+;; server answers nothing when it is given).
+(define-tuple-removal-module :removal-mt-cardinality-for-term #$mtCardinalityForTerm
+  (:fort :fully-bound :not-fully-bound)
+  "(#$mtCardinalityForTerm <microtheory> <term> <number of assertions>)"
+  "(#$mtCardinalityForTerm #$UniverseDataMt #$PlanetMars ?N)"
+  (asent)
+  (let* ((mt (formula-arg asent 1))
+         (term (formula-arg asent 2))
+         (fort (cond ((fort-p term) term)
+                     ((consp term) (ignore-errors (find-nart term))))))
+    (when (and fort (ignore-errors (isa-mt? mt)) (variable-p (formula-arg asent 3)))
+      (list (list mt term
+                  (count-if (lambda (assertion) (eq (assertion-mt assertion) mt))
+                            (ignore-errors (all-term-assertions fort))))))))
+
+;; (#$setOrCollectionIntersection2 RESULT SET1 SET2) for two written-out
+;; sets: what is in both, #$TheEmptySet when nothing is.
+(define-tuple-removal-module :removal-set-or-collection-intersection-2 #$setOrCollectionIntersection2
+  (:anything (cons #$TheSet :fully-bound) (cons #$TheSet :fully-bound))
+  "(#$setOrCollectionIntersection2 <set> (#$TheSet ...) (#$TheSet ...))"
+  "(#$setOrCollectionIntersection2 ?X (#$TheSet #$Dog #$Cat) (#$TheSet #$Dog #$PlanetMars))"
+  (asent)
+  (let* ((given (formula-arg asent 1))
+         (set-1 (formula-arg asent 2)) (set-2 (formula-arg asent 3))
+         (common (remove-duplicates
+                  (remove-if-not (lambda (x) (member x (rest set-2) :test #'equal)) (rest set-1))
+                  :test #'equal))
+         (result (if common (cons #$TheSet common) #$TheEmptySet)))
+    (list (list (if (and (consp given) (eq (first given) #$TheSet) (fully-bound-p given)
+                         (null (set-exclusive-or (rest given) common :test #'equal)))
+                    given
+                    result)
+                set-1 set-2))))
 
 ;; (#$setOfListWithSameMemberInPos SET N LISTS): a set of those of LISTS
 ;; that have the same member in place N.

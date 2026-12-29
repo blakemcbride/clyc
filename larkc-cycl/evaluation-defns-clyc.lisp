@@ -67,9 +67,9 @@ they arrived as one list of arguments and not as one argument that is a list."
   (if (stringp object) object (throw-unevaluatable)))
 
 (defun evaluation-set-items (object)
-  (if (and (consp object) (eq (car object) #$TheSet))
-      (cdr object)
-      (throw-unevaluatable)))
+  (cond ((and (consp object) (eq (car object) #$TheSet)) (cdr object))
+        ((eq object #$TheEmptySet) nil)   ; [Clyc] 2026-12-29
+        (t (throw-unevaluatable))))
 
 (defun evaluation-make-set (items)
   (cons #$TheSet (remove-duplicates items :test #'equal :from-end t)))
@@ -248,15 +248,20 @@ they arrived as one list of arguments and not as one argument that is a list."
 (define-evaluation-function cyc-set-union (&rest sets)
   (evaluation-make-set (loop for set in sets append (evaluation-set-items set))))
 
+;; [Clyc] 2026-12-29 (answers test emptyset): when nothing is left the
+;; server's value is #$TheEmptySet, not (#$TheSet).
+(defun evaluation-make-set-or-empty (items)
+  (if items (evaluation-make-set items) #$TheEmptySet))
+
 (define-evaluation-function cyc-set-intersection (a b)
   (let ((b-items (evaluation-set-items b)))
-    (evaluation-make-set (remove-if-not (lambda (item) (member item b-items :test #'equal))
-                                        (evaluation-set-items a)))))
+    (evaluation-make-set-or-empty (remove-if-not (lambda (item) (member item b-items :test #'equal))
+                                                 (evaluation-set-items a)))))
 
 (define-evaluation-function cyc-set-difference (a b)
   (let ((b-items (evaluation-set-items b)))
-    (evaluation-make-set (remove-if (lambda (item) (member item b-items :test #'equal))
-                                    (evaluation-set-items a)))))
+    (evaluation-make-set-or-empty (remove-if (lambda (item) (member item b-items :test #'equal))
+                                             (evaluation-set-items a)))))
 
 ;; The server returns the set itself for an explicit set, and the elements
 ;; found for a set given by a condition.
