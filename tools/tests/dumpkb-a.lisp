@@ -38,7 +38,13 @@
     (cyc-assert (list s (fourth *c*) (first *c*)) *m*)
     (cyc-assert (list tt (first *c*) (third *c*)) *m*)
     (cyc-assert (list u (first *c*) (second *c*)) *m*) (cyc-assert (list u (second *c*) (third *c*)) *m*)
-    (cyc-assert (list *p* (second *c*) (list fn (second *c*))) *m*)))
+    (cyc-assert (list *p* (second *c*) (list fn (second *c*))) *m*)
+    ;; things kept in the caches that the OpenCyc 4.0 dump has beyond the
+    ;; LarKC lists: a quoted instance of a cached collection, #$arg1Genl
+    (let ((g (new "clycDkG" '(#$isa :it #$BinaryPredicate) (list #$arg1Genl :it col) '(#$arg2Isa :it #$Thing)))
+          (col3 (new "ClycDkCol3" '(#$isa :it #$Collection) (list #$genls :it col))))
+      (cyc-assert (list #$quotedIsa (first *c*) #$IndeterminateTerm) *m*)
+      (cyc-assert (list g col3 (first *c*)) *m*))))
 (load (merge-pathnames "dumpkb-report.lisp" *load-truename*))
 (dk-report :state)
 (print (list :dump (let ((r (dump-kb (format nil "~a/dump/" *dir*)))) (list (getf r :constants) (getf r :assertions) (getf r :deductions)))))
