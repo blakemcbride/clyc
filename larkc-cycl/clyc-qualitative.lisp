@@ -49,6 +49,9 @@
 (defparameter *clyc-qualitative-term-cap* 200
   "The most things a network may have; a question whose network would be larger gets no answer.")
 
+(defparameter *clyc-qualitative-open-cost* 5
+  "The cost of the module for one open argument.")
+
 (defparameter *clyc-qualitative-module-cost* 3
   "Above the lookups and the calendar modules, so that those are tried first.")
 
@@ -371,6 +374,78 @@ simply looked up is the lookup's, not this module's."
     (when (eq value :false)
       (removal-add-node (make-hl-support :opaque (list #$not asent)) nil supports)))
   nil)
+
+;;; One open argument: (<relation> ?X THING) or (<relation> THING ?X). The
+;;; network around THING is collected, and every other thing in it whose
+;;; relation to THING is left inside the predicate's set is an answer. Things
+;;; that have no path of facts to THING are not in the network and are not
+;;; answers; nothing is known of them.
+
+(defun clyc-qualitative-open-answers (asent &optional (mt *mt*))
+  "A list of (BINDINGS SUPPORTS) for ASENT, which has a variable as one
+argument and a closed term as the other."
+  (declare (ignorable mt))
+  (multiple-value-bind (domain wanted affirm?)
+      (clyc-qualitative-question-domain (atomic-sentence-predicate asent))
+    (when (and domain affirm? (= 2 (length (atomic-sentence-args asent))))
+      (let* ((arg1 (atomic-sentence-arg1 asent))
+             (arg2 (atomic-sentence-arg2 asent))
+             (variable-first? (variable-p arg1))
+             (variable (if variable-first? arg1 arg2))
+             (bound (nart-expand (if variable-first? arg2 arg1))))
+        (when (and (variable-p variable)
+                   (fully-bound-p bound)
+                   (not (variable-p bound)))
+          (let ((network (clyc-qualitative-collect domain bound bound))
+                (result nil))
+            (when (and network (qnet-consistent? network))
+              (loop for thing across (qnet-things network)
+                    do (unless (equal thing bound)
+                         (multiple-value-bind (mask supports)
+                             (if variable-first?
+                                 (qnet-ask network thing bound)
+                                 (qnet-ask network bound thing))
+                           (when (and (plusp mask) (zerop (logandc2 mask wanted)))
+                             (let* ((term (or (and (consp thing) (find-nart thing)) thing))
+                                    (closed (if variable-first?
+                                                (list (atomic-sentence-predicate asent) thing bound)
+                                                (list (atomic-sentence-predicate asent) bound thing))))
+                               ;; not what the lookup finds by itself
+                               (when (equal supports (clyc-qualitative-supports-but supports closed))
+                                 (push (list (list (cons variable term)) supports closed) result))))))))
+            (nreverse result)))))))
+
+(defun removal-clyc-qualitative-open-required (asent &optional sense)
+  (declare (ignore sense))
+  (and (clyc-extension-enabled? :qualitative)
+       (let ((arg1 (atomic-sentence-arg1 asent))
+             (arg2 (atomic-sentence-arg2 asent)))
+         (or (and (variable-p arg1) (fully-bound-p arg2))
+             (and (variable-p arg2) (fully-bound-p arg1))))
+       t))
+
+(defun removal-clyc-qualitative-open-expand (asent &optional sense)
+  (declare (ignore sense))
+  (loop for (v-bindings supports closed) in (clyc-qualitative-open-answers asent)
+        do (removal-add-node (make-hl-support :opaque closed) v-bindings supports))
+  nil)
+
+(toplevel
+  (dolist (predicate (append (mapcar #'first *clyc-event-date-relation-specs*)
+                             (mapcar #'first (remove-if-not #'third *clyc-qualitative-region-specs*))
+                             (mapcar #'first *clyc-qualitative-compass-specs*)))
+    (inference-removal-module
+     (intern (format nil "REMOVAL-CLYC-QUALITATIVE-~a-UNIFY" (string-upcase (constant-name predicate))) :keyword)
+     (list :sense :pos :predicate predicate
+           :required-pattern (list :or
+                                   (list predicate :not-fully-bound :fully-bound)
+                                   (list predicate :fully-bound :not-fully-bound))
+           :required 'removal-clyc-qualitative-open-required
+           :cost-expression '*clyc-qualitative-open-cost*
+           :completeness :grossly-incomplete
+           :expand 'removal-clyc-qualitative-open-expand
+           :documentation "[Clyc] EXTENSION :qualitative. (<relation of time or place> <variable> <thing>) or the other way round: the things that the facts connect with the thing and that stand in the relation to it"
+           :example "(#$startsAfterEndingOf ?X A), given (#$startsAfterEndingOf B A) and (#$temporallySubsumes B C): B by lookup, and C"))))
 
 (toplevel
   (dolist (predicate (append (mapcar #'first *clyc-event-date-relation-specs*)
