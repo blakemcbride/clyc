@@ -688,8 +688,12 @@ conjunction was given up, (#$and (#$isa ?X COL) (#$knownSentence
 
 (defun removal-unknown-sentence-expand (asent &optional sense)
   (declare (ignore sense))
-  (unless (removal-recursive-ask (atomic-sentence-arg1 asent) *mt*)
-    (removal-add-node (make-hl-support :opaque asent)))
+  ;; [Clyc] 2026-12-29: only of a sentence. (#$unknownSentence #$Dog),
+  ;; (#$unknownSentence 5) are not answered by the server (answers test
+  ;; posex); here they were true.
+  (when (consp (atomic-sentence-arg1 asent))
+    (unless (removal-recursive-ask (atomic-sentence-arg1 asent) *mt*)
+      (removal-add-node (make-hl-support :opaque asent))))
   nil)
 
 ;; [Clyc] NEW, 2026-12-27. A #$trueSentence literal inside a larger question

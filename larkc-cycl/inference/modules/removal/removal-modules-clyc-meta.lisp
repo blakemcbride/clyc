@@ -50,6 +50,7 @@
         ((eq predicate #$admittedSentence) (list :admit nil :true-def))
         ((eq predicate #$consistent) (list :consistent nil :true-def))
         ((eq predicate #$quotedIsa) (list :isa nil :true-def))
+        ((eq predicate #$duration) (list :time #$UniversalVocabularyMt :true-def))
         (t nil)))
 
 (defun removal-add-tuples (asent tuples &optional (support-module :opaque))
@@ -1052,6 +1053,98 @@ with *WITHIN-FORWARD-INFERENCE?* off)."
          (formula (if (nart-p set) (nart-el-formula set) set)))
     (when (and (consp formula) (eq (first formula) #$TheCollectionOf))
       (list (list set (length (the-set-of-elements-by-query formula *mt*)))))))
+
+;;; [Clyc] NEW 2026-12-29. The length of a stretch of the calendar. The
+;;; server answers (#$duration <date> ?D) with a :TIME support in
+;;; #$UniversalVocabularyMt (its module is not in LarKC); Clyc answered
+;;; nothing. Written from 49 of its answers (answers test durfam):
+;;;   - a calendar term is one of its own unit: (#$YearFn 2001) is
+;;;     (#$YearsDuration 1), a month (#$MonthsDuration 1), and so for days,
+;;;     hours, minutes, seconds, quarters, decades and centuries;
+;;;   - (#$TimeIntervalInclusiveFn A B) of two terms of one unit counts from
+;;;     A to B with both, #$TimeIntervalBetweenFn what lies between them;
+;;;   - with the length given in another unit the sentence is true when it
+;;;     is the same exactly: 2001 is 365 days, 12 months and 8760 hours and
+;;;     not 52 weeks; February 2000 is 29 days; the number or the unit may be
+;;;     open;
+;;;   - an interval open at an end, #$Always-TimeInterval and #$Now have none.
+(defun clyc-duration-units ()
+  "((UNIT KIND SIZE) ...): KIND :seconds or :months, SIZE in that."
+  (list (list #$SecondsDuration :seconds 1) (list #$MinutesDuration :seconds 60)
+        (list #$HoursDuration :seconds 3600) (list #$DaysDuration :seconds 86400)
+        (list #$WeeksDuration :seconds 604800)
+        (list #$MonthsDuration :months 1) (list #$QuartersDuration :months 3)
+        (list #$YearsDuration :months 12) (list #$DecadesDuration :months 120)
+        (list #$CenturiesDuration :months 1200)))
+
+(defun clyc-duration-unit-of-function (functor)
+  (cond ((eq functor #$YearFn) #$YearsDuration) ((eq functor #$MonthFn) #$MonthsDuration)
+        ((eq functor #$DayFn) #$DaysDuration) ((eq functor #$HourFn) #$HoursDuration)
+        ((eq functor #$MinuteFn) #$MinutesDuration) ((eq functor #$SecondFn) #$SecondsDuration)
+        ((eq functor #$QuarterFn) #$QuartersDuration) ((eq functor #$DecadeFn) #$DecadesDuration)
+        ((eq functor #$CenturyFn) #$CenturiesDuration)))
+
+(defun clyc-duration-whole-months (start end)
+  "The number of calendar months from START to END, both in seconds, when both
+are the first second of a month; else NIL."
+  (flet ((month-index (seconds)
+           (destructuring-bind (year month day hour minute second) (date-from-seconds seconds 6)
+             (and (= day 1) (= hour 0) (= minute 0) (= second 0)
+                  (+ (* 12 year) month)))))
+    (let ((a (month-index start)) (b (month-index end)))
+      (and a b (- b a)))))
+
+(defun clyc-duration-in-unit (start end unit)
+  "The whole number of UNITs from START to END, or NIL when it is not whole."
+  (let ((entry (assoc unit (clyc-duration-units))))
+    (when entry
+      (destructuring-bind (kind size) (rest entry)
+        (let ((amount (if (eq kind :seconds)
+                          (- end start)
+                          (clyc-duration-whole-months start end))))
+          (when (and amount (plusp amount))
+            (multiple-value-bind (count rest) (floor amount size)
+              (and (zerop rest) (plusp count) count))))))))
+
+(defun clyc-duration-own-unit (term)
+  "The unit a calendar term is counted in: that of its function, or of both
+ends of an interval made from two terms of one function."
+  (let ((term (nart-expand term)))
+    (when (and (consp term) (proper-list-p term))
+      (if (and (member (first term) (list #$TimeIntervalInclusiveFn #$TimeIntervalBetweenFn))
+               (= 3 (length term)))
+          (let ((a (nart-expand (second term))) (b (nart-expand (third term))))
+            (and (consp a) (consp b) (eq (first a) (first b))
+                 (clyc-duration-unit-of-function (first a))))
+          (clyc-duration-unit-of-function (first term))))))
+
+(define-tuple-removal-module :removal-duration-of-calendar-interval #$duration
+  (:fully-bound :anything)
+  "(#$duration <date or interval of dates> <length>)"
+  "(#$duration (#$YearFn 2001) ?D)"
+  (asent)
+  (let ((date (formula-arg asent 1))
+        (length (nart-expand (formula-arg asent 2))))
+    (multiple-value-bind (start end) (ignore-errors (time-interval-bounds date))
+      (when (and (integerp start) (integerp end)
+                 (< (abs start) *time-interval-infinity*)
+                 (< (abs end) *time-interval-infinity*)
+                 (< start end))
+        (flet ((tuple (unit)
+                 (let ((count (and unit (clyc-duration-in-unit start end unit))))
+                   (and count (list (list date (list unit count)))))))
+          (cond ((not (consp length))
+                 ;; open: in the term's own unit
+                 (and (not (fully-bound-p length))
+                      (tuple (clyc-duration-own-unit date))))
+                ((and (proper-list-p length) (= 2 (length length)))
+                 (cond ((fort-p (first length)) (tuple (first length)))
+                       ((fully-bound-p (first length)) nil)
+                       ((fully-bound-p (second length))
+                        ;; the unit open, the number given
+                        (loop for entry in (clyc-duration-units)
+                              append (tuple (first entry))))
+                       (t (tuple (clyc-duration-own-unit date)))))))))))
 
 ;;; #$isa of a term that is not a constant or NART. A number or string is
 ;;; tested with the collection's defn function; a function term has the result
@@ -2953,7 +3046,7 @@ fact of it: of binary predicates, or with ANY-ARITY? of all."
   ;; and every predicate of a module made by DEFINE-TUPLE-REMOVAL-MODULE,
   ;; but the ones that have stored facts as well
   (dolist (predicate *clyc-tuple-module-predicates*)
-    (unless (member predicate (list #$conceptuallyRelated #$definingTimeUnit
+    (unless (member predicate (list #$conceptuallyRelated #$definingTimeUnit #$duration
                                     #$genlInverse #$genlMt #$genls #$isa #$negationInverse
                                     #$negationPreds #$quotedIsa #$subsetOf))
       (clyc-note-computed-only-predicate predicate))))
