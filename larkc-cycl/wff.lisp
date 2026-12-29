@@ -569,7 +569,28 @@ as the server judges it; see SBHL-LITERAL-CONFLICT?."
             ;; link of the graph, so the search above does not see it.
             (and (eq pred #$genls)
                  (fort-p arg1)
-                 (clyc-genls-breaks-sibling-disjointness? arg1 arg2 mt))))
+                 (clyc-genls-breaks-sibling-disjointness? arg1 arg2 mt))
+            ;; [Clyc] 2026-12-29 (countforms tests genlcyc and fwdisa): the
+            ;; server refuses (#$genls #$Dog #$Poodle), asserted or concluded
+            ;; by a forward rule: its NOT-GENL? is T when the second is a
+            ;; proper spec of the first. Clyc took it and closed a cycle.
+            (and (eq pred #$genls)
+                 (fort-p arg1)
+                 (fort-p arg2)
+                 (not (eq arg1 arg2))
+                 (ignore-errors (genl? arg2 arg1 mt))
+                 (not (ignore-errors (genl? arg1 arg2 mt))))
+            ;; and, concluded by a forward rule, (#$genls #$Cat #$Dog),
+            ;; (#$genls #$Collie #$Poodle) and (#$genls #$Cat #$Poodle): the
+            ;; first would become a spec of its own sibling. (A term under
+            ;; two siblings, as (#$PureFn #$NaturalGas) in the KB, is a
+            ;; different thing and is concluded: sampcount3 F19.)
+            (and (eq pred #$genls)
+                 (fort-p arg1)
+                 (fort-p arg2)
+                 (within-forward-inference?)
+                 (not *clyc-hook-derivation?*)
+                 (clyc-spec-of-own-sibling? arg1 arg2 mt))))
         (return-from sbhl-false? t)))
     ;; [Clyc] 2026-12-28, steps test colfnscen: a collection given as a
     ;; function term with no NART is in no graph, so the test above does
@@ -593,6 +614,25 @@ as the server judges it; see SBHL-LITERAL-CONFLICT?."
              (fort-p arg2)
              (ignore-errors (disjoint-with? arg1 arg2 mt))
              t))))
+
+(defun clyc-spec-of-own-sibling? (spec genl mt)
+  "[Clyc] Is SPEC itself a sibling, in a #$SiblingDisjointCollectionType, of
+GENL or of a genl of GENL?"
+  (and (not (ignore-errors (genl? spec genl mt)))
+       (some (lambda (type)
+               (and (fort-p type)
+                    (ignore-errors (isa? type #$SiblingDisjointCollectionType mt))
+                    (some (lambda (g)
+                            (and (fort-p g)
+                                 (not (eq g spec))
+                                 (ignore-errors (isa? g type mt))
+                                 (not (ignore-errors (genl? spec g mt)))
+                                 (not (ignore-errors (genl? g spec mt)))
+                                 (let ((*clyc-no-establishing-excuse?* t))
+                                   (ignore-errors (sdc? spec g mt)))))
+                          (cons genl (ignore-errors (all-genls genl mt))))))
+             (ignore-errors (all-isa spec mt)))
+       t))
 
 (defun clyc-genls-of-siblings? (literal mt)
   "[Clyc] Is LITERAL (#$genls A B) with A and B themselves sibling disjoint?"
