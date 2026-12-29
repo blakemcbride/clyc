@@ -1,0 +1,8 @@
+(:A 1 (:COLLIE 1 102 0 :DOGTYP2 1 33 117 :LIGHTER #$DogTypeByBreed-Pure #$DogTypeByBreed-Pure :SHALLOWER #$DogTypeByBreed-Pure #$DogTypeByBreed-Pure))
+(:A 2 (:MALE 152 38 15 :FEMALE2 143 1 2 :LIGHTER #$Male #$Male :SHALLOWER #$Female #$Female))
+(:A 3 (:DOG 265 101 1 :CAT2 22 99 0 :LIGHTER #$Cat #$Cat :SHALLOWER #$Cat #$Cat))
+(:A 4 (:DOG 265 101 1 :ANIMAL2 8020 70 27 :LIGHTER #$Dog #$Dog :SHALLOWER #$Animal #$Animal))
+(:A 5 (:POODLE 7 102 0 :COLLIE2 1 102 0 :LIGHTER #$Collie #$Collie :SHALLOWER #$Poodle #$Collie))
+(:A 6 (:EFFICI 1 33 10 :SUSTAI2 1 31 0 :LIGHTER #$Efficiency #$Sustainability :SHALLOWER #$Sustainability #$Sustainability))
+(:A 7 (:DOG 265 101 1 :BIOLOG2 18 30 1677 :LIGHTER #$BiologicalSpecies #$BiologicalSpecies :SHALLOWER #$BiologicalSpecies #$BiologicalSpecies))
+(:A 8 (:ANIMAL 8020 70 27 :PLANT2 3079 50 0 :LIGHTER #$Plant #$Plant :SHALLOWER #$Plant #$Plant))

@@ -170,12 +170,21 @@
 (defun min-col (cols &optional mt tv)
   "[Cyc] Returns the single minimally-general (the most specific) among reified collections COLS. Ties are broken by comparing the number of all-genls."
   (with-optional-mt-relevance (mt)
+    ;; [Clyc] 2026-12-29 (apilist): among the most specific, the lightest:
+    ;; #$Collie of #$Poodle, #$Collie and #$Dog on the server.
     (let ((candidates (minimal-collections cols)))
-      (first (sort (copy-list candidates) #'> :key (lambda (col) (length (all-genls col nil tv))))))))
+      (when candidates (reduce #'lighter-col candidates)))))
 
 (defun lighter-col (col-a col-b)
   "[Cyc] Return COL-B iff it has fewer specs than COL-A, else return COL-A"
-  (if (< (length (all-specs col-b)) (length (all-specs col-a))) col-b col-a))
+  ;; [Clyc] 2026-12-29 (forms tests apilist, colwt): by the stored spec
+  ;; cardinality, which counts over every microtheory, as the server does:
+  ;; it gives #$Male for #$Male and #$Female (199 against 249 there, though
+  ;; ALL-SPECS in the default microtheories has 152 and 143).
+  (flet ((weight (col)
+           (or (ignore-errors (spec-cardinality col))
+               (length (ignore-errors (all-specs col))))))
+    (if (< (weight col-b) (weight col-a)) col-b col-a)))
 
 (defun lightest-of-cols (cols)
   "[Cyc] Return the collection having the fewest specs given a list of collections."
@@ -603,6 +612,7 @@
 
 (defun min-ceiling-predicates (preds &optional candidates mt tv)
   "[Cyc] Returns the most-specific common generalizations (ceilings) of PREDS"
+  (unless preds (return-from min-ceiling-predicates nil)) ; [Clyc] as the server answers
   (with-optional-mt-relevance (mt)
     (let ((common (reduce #'intersection
                           (mapcar (lambda (pred) (adjoin pred (all-genl-predicates pred nil tv))) preds))))
@@ -611,6 +621,7 @@
 
 (defun max-floor-predicates (preds &optional candidates mt tv)
   "[Cyc] Returns the most-general common specializations (floors) of PREDS"
+  (unless preds (return-from max-floor-predicates nil)) ; [Clyc] as the server answers
   (with-optional-mt-relevance (mt)
     (let ((common (reduce #'intersection
                           (mapcar (lambda (pred) (adjoin pred (all-spec-predicates pred nil tv))) preds))))

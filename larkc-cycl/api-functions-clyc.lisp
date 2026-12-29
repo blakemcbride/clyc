@@ -236,6 +236,7 @@ are scanned; with 188,000 constants that takes a few hundredths of a second."
 (defun min-ceiling-cols (cols &optional candidates mt tv)
   "The most specific collections that are genls of every one of COLS, among
 CANDIDATES if given."
+  (unless cols (return-from min-ceiling-cols nil)) ; [Clyc] as the server answers
   (with-optional-mt-relevance (mt)
     (let ((common (reduce #'intersection
                           (mapcar (lambda (col) (adjoin col (all-genls col nil tv))) cols))))
@@ -246,6 +247,7 @@ CANDIDATES if given."
 (defun max-floor-cols (cols &optional candidates mt tv)
   "The most general collections that are specs of every one of COLS, among
 CANDIDATES if given."
+  (unless cols (return-from max-floor-cols nil)) ; [Clyc] as the server answers
   (with-optional-mt-relevance (mt)
     (let ((common (reduce #'intersection
                           (mapcar (lambda (col) (adjoin col (all-specs col nil tv))) cols))))

@@ -635,3 +635,4 @@ To read a step test's differences item by item: `./steps-test.sh NAME > out.txt;
 - 2026-12-29, 15:26: new forms test `apipred` 92 of 101 (76), added to `run-all.sh` (`notes/modules.md`, last section). Quick group unchanged against `all-last-clean.out`; `fwdisa2`, `unasrt1`, `killsweep1` unchanged. Image SCRATCH `fz132.core`.
 - 2026-12-29, 15:44: new forms test `apifort` 1607 of 1664, added to `run-all.sh` (`notes/modules.md`, last section). Quick group, `mtsweep1-2`, `apipred`, `defnall`, `metapreds`, `notgenlpreds`, `mtrules`, `sampmtb`, `sampmtc` unchanged. Image SCRATCH `fz133.core`.
 - 2026-12-29, 15:50: new forms tests `apipair` 547 of 590 (528) and `apigt` 166 of 180 (147), added to `run-all.sh` (`notes/modules.md`, last section). Quick group and `apifort` unchanged. Image SCRATCH `fz134.core`.
+- 2026-12-29, 15:53: new forms tests `apilist` 247 of 252 (241) and `colwt` 8 of 8 (6), added to `run-all.sh`; `apipair` 551 of 590. Image SCRATCH `fz135.core`.
