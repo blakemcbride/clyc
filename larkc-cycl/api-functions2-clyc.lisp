@@ -188,7 +188,11 @@
 (defun collections-intersect? (col-1 col-2 &optional mt)
   "[Cyc] Do collections COL-1 and COL-2 intersect? (uses only sbhl graphs)"
   (with-optional-mt-relevance (mt)
-    (and (intersection (adjoin col-1 (all-specs col-1)) (adjoin col-2 (all-specs col-2))) t)))
+    ;; [Clyc] NIL for what is no collection, as the server answers (apipair)
+    (and (fort-p col-1) (fort-p col-2)
+         (ignore-errors (collection? col-1))
+         (ignore-errors (collection? col-2))
+         (intersection (adjoin col-1 (all-specs col-1)) (adjoin col-2 (all-specs col-2))) t)))
 
 (defun any-disjoint-collection-pair? (cols &optional mt)
   "[Cyc] Are any two collections in COLS disjoint?"
@@ -381,8 +385,14 @@
 
 (defun all-not-spec? (col not-specs &optional mt tv)
   "[Cyc] Return whether every collection in NOT-SPECS is not a spec of COL."
+  ;; [Clyc] 2026-12-29 (apipair): by NOT-GENL?, as the server answers: T
+  ;; for #$Dog and (#$Animal #$Plant), one being a proper genl and the
+  ;; other disjoint. Only what is asserted false counted here.
   (let ((negated (all-not-specs col mt tv)))
-    (every (lambda (not-spec) (member not-spec negated)) not-specs)))
+    (every (lambda (not-spec)
+             (or (member not-spec negated)
+                 (ignore-errors (not-genl? not-spec col mt))))
+           not-specs)))
 
 ;; [Clyc] 2026-12-29 (forms test apifort). The server closes these over the
 ;; taxonomy: MAX-NOT-ISA of #$Collie is the eighteen other biological ranks

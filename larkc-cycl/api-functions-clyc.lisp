@@ -257,7 +257,10 @@ CANDIDATES if given."
   (and (disjoint-with? col-1 col-2 mt) t))
 
 (defun collections-coextensional? (col-1 col-2 &optional mt)
-  (and (genl? col-1 col-2 mt) (genl? col-2 col-1 mt) t))
+  ;; [Clyc] a term and itself: T on the server, collection or not (apipair)
+  (and (or (eq col-1 col-2)
+           (and (genl? col-1 col-2 mt) (genl? col-2 col-1 mt)))
+       t))
 
 ;;; Why
 

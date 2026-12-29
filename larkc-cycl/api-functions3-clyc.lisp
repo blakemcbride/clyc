@@ -169,13 +169,29 @@
   "[Cyc] Returns direct inferiors of FORT via transitive PREDICATE"
   (with-optional-mt-relevance (mt) (gt-step predicate fort :down)))
 
+;; [Clyc] 2026-12-29 (forms test apigt): with a reflexive predicate
+;; (#$genlFuncs, #$geographicalSubRegions) the node itself is among its
+;; superiors and inferiors on the server, and is its own root or leaf when
+;; it has none; with #$superTaxons, which is not reflexive, it is not.
+(defun clyc-gt-reflexive? (predicate)
+  (and (fort-p predicate)
+       (ignore-errors (isa? predicate #$ReflexiveBinaryPredicate #$EverythingPSC))
+       t))
+
+(defun clyc-gt-closure (predicate fort direction)
+  (let ((closure (gt-closure predicate fort direction)))
+    (if (and (clyc-gt-reflexive? predicate)
+             (not (member fort closure :test #'equal)))
+        (cons fort closure)
+        closure)))
+
 (defun gt-all-superiors (predicate fort &optional mt)
   "[Cyc] Returns all superiors of FORT via PREDICATE"
-  (with-optional-mt-relevance (mt) (gt-closure predicate fort :up)))
+  (with-optional-mt-relevance (mt) (clyc-gt-closure predicate fort :up)))
 
 (defun gt-all-inferiors (predicate fort &optional mt)
   "[Cyc] Returns all inferiors of FORT via PREDICATE"
-  (with-optional-mt-relevance (mt) (gt-closure predicate fort :down)))
+  (with-optional-mt-relevance (mt) (clyc-gt-closure predicate fort :down)))
 
 (defun gt-all-accessible (predicate fort &optional mt)
   "[Cyc] Returns all superiors and all inferiors of FORT via PREDICATE"
@@ -222,12 +238,12 @@
 (defun gt-roots (predicate fort &optional mt)
   "[Cyc] Returns maximal superiors (i.e., roots) of FORT via PREDICATE"
   (with-optional-mt-relevance (mt)
-    (remove-if (lambda (node) (gt-step predicate node :up)) (gt-closure predicate fort :up))))
+    (remove-if (lambda (node) (gt-step predicate node :up)) (clyc-gt-closure predicate fort :up))))
 
 (defun gt-leaves (predicate fort &optional mt)
   "[Cyc] Returns minimal inferiors (i.e., leaves) of FORT via PREDICATE"
   (with-optional-mt-relevance (mt)
-    (remove-if (lambda (node) (gt-step predicate node :down)) (gt-closure predicate fort :down))))
+    (remove-if (lambda (node) (gt-step predicate node :down)) (clyc-gt-closure predicate fort :down))))
 
 (defun gt-co-superiors (predicate fort &optional mt)
   "[Cyc] Returns sibling direct-superiors of direct-inferiors of FORT via PREDICATE, excluding FORT itself"
@@ -322,7 +338,7 @@
                           (t (let ((ups (gt-step predicate node :up)))
                                (and ups (every (lambda (up) (only-through-fort? up (cons node seen))) ups)))))))
            (only-through-fort? inferior nil)))
-       (gt-closure predicate fort :down)))))
+       (clyc-gt-closure predicate fort :down)))))
 
 (defun gt-max-inferiors-excluding (predicate inferior superior &optional mt)
   "[Cyc] Returns most-general inferiors of SUPERIOR ignoring INFERIOR"
