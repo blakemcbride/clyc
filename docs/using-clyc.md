@@ -1054,6 +1054,29 @@ assertions).
 `tools/tests/fnrules.sh` asserts two rules with a function term that has a
 variable in it and asks them closed, open and chained.
 
+Five checks compare what Clyc keeps beside the assertions with the
+assertions themselves. A KB dump carries, besides the facts, tables worked
+out from them, and the OpenCyc server trusts those tables when it loads a
+dump, so Clyc has to keep each one true through every change. Each check
+builds the table again from the facts and compares, first on the KB as
+loaded (there the table is the server's own work, so agreement shows that
+Clyc computes what Cyc does) and then after each of a run of asserts,
+unasserts and kills:
+
+- `tools/tests/sbhlcache-test.sh`: which terms are instances or specs of
+  the cached collections and predicates (95,373 questions);
+- `tools/tests/sbhlgraph-test.sh`: the taxonomy links (77,320 comparisons);
+- `tools/tests/somewhere-test.sh`: for some 190 predicates, the terms that
+  have a fact with the predicate (3,840 sets);
+- `tools/tests/atcache-test.sh`: the argument types of every relation
+  (416,427 entries);
+- `tools/tests/kbcaches-test.sh`: arities, the set of rules, definitions,
+  and `#$isa` facts about things that are not terms (146,169 entries).
+
+All five report no difference. `tools/tests/dumpserver-test.sh` is the
+check from the other side: it starts the OpenCyc server on a dump Clyc
+wrote and compares its answers with Clyc's.
+
 `tools/tests/module-sweep.sh` asks each of the 105 predicates that are
 answered by code of their own about forty generic questions, many of them
 ill-formed on purpose (a string where a sentence is wanted, a number where a
