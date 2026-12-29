@@ -526,6 +526,69 @@ and permission notice:
 ;; (defun compute-cached-predicates-from-all-mts-cache () ...) -- no body, commented declareFunction (0 0)
 ;; (defun compute-cached-inverses-from-all-mts-cache () ...) -- no body, commented declareFunction (0 0)
 
+;; [Clyc] RECONSTRUCTED. The functions below had no body in the LarKC release
+;; (the calls to them were missing-larkc 1752 to 1757). A link added or taken
+;; away changes the cached relations not only of its first argument, which
+;; POSSIBLY-ADD-TO-SBHL-CACHES and POSSIBLY-REMOVE-FROM-SBHL-CACHES see to,
+;; but of everything below it: the specs and instances of a collection, the
+;; spec predicates and spec inverses of a predicate. For each of those the
+;; cached relations are thrown away and found again by a search of the graph.
+
+(defun clear-sbhl-cached-relations-for-node (pred node)
+  "[Clyc] Take every cached (PRED NODE <cached node>) out of both caches of PRED."
+  (let ((all-mts-cache (get-sbhl-all-mts-cache-for-pred pred))
+        (v-cache (get-sbhl-cache-for-pred pred)))
+    (if (sbhl-pred-all-mts-cache-uses-id-index-p pred)
+        (when (sbhl-id-index-lookup all-mts-cache node)
+          (fort-id-index-remove all-mts-cache node))
+        (let ((emptied nil))
+          (maphash (lambda (cached-node subnodes)
+                     (when (and (set-p subnodes) (set-member? node subnodes))
+                       (set-remove node subnodes)
+                       (when (set-empty? subnodes) (push cached-node emptied))))
+                   all-mts-cache)
+          (dolist (cached-node emptied) (remhash cached-node all-mts-cache))))
+    (maphash (lambda (cached-node subnode-store)
+               (declare (ignore cached-node))
+               (when (hash-table-p subnode-store) (remhash node subnode-store)))
+             v-cache))
+  nil)
+
+(defun reset-cached-sbhl-relations-for-node (pred node &optional mt)
+  "[Clyc] Find the cached relations of NODE for PRED again from the graph."
+  (declare (ignore mt))
+  (when (and (fort-p node) (valid-fort? node))
+    (let ((*suspend-sbhl-cache-use?* t))
+      (clear-sbhl-cached-relations-for-node pred node)
+      (dolist (cached-node (sbhl-predicate-relation-to-which-cached-nodes pred node pred))
+        (add-to-sbhl-all-mts-cache pred cached-node node)
+        (dolist (floor-mt (sbhl-max-floor-mts-of-predicate-paths (get-sbhl-module pred) node cached-node))
+          (add-to-sbhl-cache pred cached-node node floor-mt)))))
+  nil)
+
+(defun reset-cached-genls-of-all-specs (col)
+  (let ((specs (let ((*suspend-sbhl-cache-use?* t)) (with-all-mts (all-specs col)))))
+    (dolist (spec (adjoin col specs))
+      (reset-cached-sbhl-relations-for-node #$genls spec)))
+  nil)
+
+(defun reset-cached-genls-relations (col)
+  (reset-cached-genls-of-all-specs col))
+
+(defun reset-sbhl-types-of-all-instances (col)
+  (let ((instances (let ((*suspend-sbhl-cache-use?* t)) (with-all-mts (all-instances col)))))
+    (dolist (instance instances)
+      (reset-cached-sbhl-relations-for-node #$isa instance)))
+  nil)
+
+(defun reset-cached-genl-pred-and-inverse-relations (pred)
+  (let ((preds (let ((*suspend-sbhl-cache-use?* t))
+                 (with-all-mts (append (all-spec-preds pred) (all-spec-inverses pred))))))
+    (dolist (spec (adjoin pred (remove-duplicates preds)))
+      (reset-cached-sbhl-relations-for-node #$genlPreds spec)
+      (reset-cached-sbhl-relations-for-node #$genlInverse spec)))
+  nil)
+
 (defun sbhl-genl-preds-cache-addition-maintainence (assertion)
   (let ((extended? nil))
     (let ((pred (gaf-predicate assertion)))
@@ -542,10 +605,9 @@ and permission notice:
                          (gaf-predicate assertion)))))
     (when extended?
       (let ((spec-pred (gaf-arg1 assertion)))
-        (declare (ignore spec-pred))
-        ;; missing-larkc 1754 — likely calls reset-cached-genl-pred-and-inverse-relations
-        ;; on spec-pred, updating the spec-preds/spec-inverses cache for the affected predicate
-        (missing-larkc 1754))))
+        (declare (ignorable spec-pred))
+        ;; [Clyc] RECONSTRUCTED (missing-larkc 1754)
+        (reset-cached-genl-pred-and-inverse-relations spec-pred))))
   nil)
 
 (defun sbhl-genl-preds-cache-removal-maintainence (assertion)
@@ -554,10 +616,9 @@ and permission notice:
          (retracted? (or genl-pred-retracted? genl-inverse-retracted?)))
     (when retracted?
       (let ((spec-pred (gaf-arg1 assertion)))
-        (declare (ignore spec-pred))
-        ;; missing-larkc 1755 — likely calls reset-cached-genl-pred-and-inverse-relations
-        ;; on spec-pred, updating the spec-preds/spec-inverses cache after removal
-        (missing-larkc 1755))))
+        (declare (ignorable spec-pred))
+        ;; [Clyc] RECONSTRUCTED (missing-larkc 1755)
+        (reset-cached-genl-pred-and-inverse-relations spec-pred))))
   nil)
 
 ;; (defun reset-cached-spec-preds-and-spec-inverses (pred) ...) -- no body, commented declareFunction (1 0)
@@ -571,17 +632,15 @@ and permission notice:
         (extended? nil))
     (setf extended? (possibly-add-to-sbhl-caches assertion #$genls #$genls))
     (when extended?
-      ;; missing-larkc 1752 — likely calls reset-cached-genls-relations on spec,
-      ;; updating the genls cache for all specs of the newly linked collection
-      (missing-larkc 1752))
+      ;; [Clyc] RECONSTRUCTED (missing-larkc 1752)
+      (reset-cached-genls-relations spec))
     (let ((new-cached-isas (sbhl-predicate-relation-to-which-cached-nodes #$genls spec #$isa))
           (old-cached-isas (sbhl-predicate-relation-to-which-cached-nodes-excluding-link-node
                             #$genls spec #$isa genl)))
       (let ((types-gained (set-difference new-cached-isas old-cached-isas :test #'eq)))
         (when types-gained
-          ;; missing-larkc 1756 — likely calls reset-sbhl-types-of-all-instances on spec,
-          ;; updating the isa cache for instances that gained new types via the genls link
-          (missing-larkc 1756)))))
+          ;; [Clyc] RECONSTRUCTED (missing-larkc 1756)
+          (reset-sbhl-types-of-all-instances spec)))))
   nil)
 
 (defun genls-cache-removal-maintainence (assertion)
@@ -590,16 +649,14 @@ and permission notice:
         (retracted? nil))
     (setf retracted? (possibly-remove-from-sbhl-caches #$genls assertion))
     (when retracted?
-      ;; missing-larkc 1753 — likely calls reset-cached-genls-relations on spec,
-      ;; updating the genls cache after removal of the genls link
-      (missing-larkc 1753))
+      ;; [Clyc] RECONSTRUCTED (missing-larkc 1753)
+      (reset-cached-genls-relations spec))
     (let ((new-cached-isas (sbhl-predicate-relation-to-which-cached-nodes #$genls spec #$isa))
           (old-cached-isas (sbhl-predicate-relation-to-which-cached-nodes #$genls genl #$isa)))
       (let ((types-lost (set-difference old-cached-isas new-cached-isas)))
         (when types-lost
-          ;; missing-larkc 1757 — likely calls reset-sbhl-types-of-all-instances on spec,
-          ;; updating the isa cache for instances that lost types via the genls unlink
-          (missing-larkc 1757)))))
+          ;; [Clyc] RECONSTRUCTED (missing-larkc 1757)
+          (reset-sbhl-types-of-all-instances spec)))))
   nil)
 
 ;; (defun reset-sbhl-types-of-all-instances (col) ...) -- no body, commented declareFunction (1 0)
