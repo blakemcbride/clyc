@@ -3,8 +3,9 @@
 ;; the arity tables (#$arity; #$arityMin and #$arityMax, which are filled on
 ;; demand, so a relation may lack an entry), the rule set, and the tables of
 ;; the defns cache that are keyed by collection (#$defnIff, #$defnSufficient,
-;; #$defnNecessary and the quoted three), and the three tables of #$isa
-;; facts whose instance or collection is not a fort. Each is compared as loaded and
+;; #$defnNecessary and the quoted three), the three tables of #$isa facts
+;; whose instance or collection is not a fort, and the sufficient-function
+;; caches. Each is compared as loaded and
 ;; after asserts, unasserts and kills. Prints a line per comparison and
 ;; (:TOTAL entries differences).
 (setf *print-pretty* nil)
@@ -117,4 +118,51 @@
   (nf-audit :removed)
   (cyc-kill a) (cyc-kill c) (cyc-kill m)
   (nf-audit :killed))
+;; the sufficient-function caches: for a collection, the #$resultIsa facts
+;; (quoted: #$resultQuotedIsa, #$evaluationResultQuotedIsa) about it or a spec
+(defun sf-kb (preds)
+  (let ((h (make-hash-table)))
+    (let ((*relevant-mt-function* #'relevant-mt-is-everything) (*mt* #$EverythingPSC))
+      (dolist (pred preds)
+        (kmu-do-index-iteration (gaf predicate-extent (pred) (:gaf :true nil))
+          (when (assertion-still-there? gaf :true)
+            (let ((col (gaf-arg2 gaf)))
+              (dolist (g (if (fort-p col) (adjoin col (with-all-mts (all-genls col))) (remove-if-not #'fort-p (ignore-errors (with-all-mts (all-genls col))))))
+                (push gaf (gethash g h))))))))
+    h))
+(defun sf-audit (tag)
+  (loop for (name table preds) in (list (list :suf-function *suf-function-cache* (list #$resultIsa)) (list :suf-quoted-function *suf-quoted-function-cache* (list #$resultQuotedIsa #$evaluationResultQuotedIsa)))
+        do (let ((kb (sf-kb preds)) (n 0) (bad 0) (shown 0))
+             (maphash (lambda (col v)
+                        (when (fort-p col) ; four entries of the dump are keyed by a function term
+                          (incf n)
+                          (let ((e (remove-duplicates (gethash col kb))))
+                            (unless (and (subsetp v e) (subsetp e v)) (incf bad)
+                              (when (< (incf shown) 4) (print (list :wrong tag name col :cached-only (set-difference v e) :kb-only (set-difference e v))))))))
+                      table)
+             (maphash (lambda (col e) (declare (ignore e)) (unless (gethash col table) (incf bad) (when (< (incf shown) 6) (print (list :wrong tag name col :no-entry))))) kb)
+             (incf *total* n) (incf *bad* bad)
+             (print (list :audit tag name :entries n :differ bad)))))
+(sf-audit :loaded)
+(let ((m (cyc-create-new-ephemeral "ClycSfM")) (a (cyc-create-new-ephemeral "ClycSfA")) (b (cyc-create-new-ephemeral "ClycSfB")) (c (cyc-create-new-ephemeral "ClycSfC"))
+      (f (cyc-create-new-ephemeral "ClycSfFn")) (g (cyc-create-new-ephemeral "ClycSfGn")))
+  (cyc-assert (list #$isa m #$Microtheory) #$UniversalVocabularyMt) (cyc-assert (list #$genlMt m #$BaseKB) #$UniversalVocabularyMt)
+  (dolist (x (list a b c)) (cyc-assert (list #$isa x #$Collection) #$UniversalVocabularyMt))
+  (dolist (x (list f g)) (cyc-assert (list #$isa x #$UnaryFunction) #$UniversalVocabularyMt) (cyc-assert (list #$arg1Isa x #$Thing) #$UniversalVocabularyMt))
+  (print (list :a5 (cyc-assert (list #$resultIsa f a) #$UniversalVocabularyMt) (cyc-assert (list #$resultIsa g b) m) (cyc-assert (list #$resultQuotedIsa g a) #$UniversalVocabularyMt)))
+  (sf-audit :functions)
+  (print (list :a6 (cyc-assert (list #$genls a b) #$UniversalVocabularyMt) (cyc-assert (list #$genls b c) m) (cyc-assert (list #$genls c #$Individual) #$UniversalVocabularyMt)))
+  (sf-audit :genls-added)
+  (print (list :a7 (cyc-assert (list #$genls a c) m)))
+  (sf-audit :second-path)
+  (print (list :a8 (cyc-unassert (list #$genls a b) #$UniversalVocabularyMt)))
+  (sf-audit :genls-removed-path-left)
+  (print (list :a9 (cyc-unassert (list #$genls a c) m)))
+  (sf-audit :genls-removed)
+  (print (list :a10 (cyc-unassert (list #$resultIsa g b) m)))
+  (sf-audit :function-removed)
+  (cyc-kill f) (cyc-kill b)
+  (sf-audit :killed)
+  (dolist (x (list a c g m)) (cyc-kill x))
+  (sf-audit :end))
 (print (list :total *total* *bad*))

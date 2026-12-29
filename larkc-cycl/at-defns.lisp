@@ -701,30 +701,66 @@ and returns NIL. This matches the Java source — likely a bug in the original."
 ;; (defun cache-suf-function-int (arg1 arg2 arg3 &optional arg4) ...) -- no body
 ;; (defun uncache-suf-function-int (arg1 arg2 arg3 &optional arg4) ...) -- no body
 
+;; [Clyc] RECONSTRUCTED. The two functions called when a #$genls link comes
+;; or goes ended in missing-larkc (5353, 1466, 5356), so the
+;; sufficient-function caches followed the #$resultIsa facts (the hooks
+;; ADD-SUF-FUNCTION and the like, written in defn-functions.lisp) but not the
+;; taxonomy. What the caches hold was read off the OpenCyc 4.0 dump: for a
+;; collection, every true fact (PRED FUNCTION COL) whose COL is that
+;; collection or a spec of it, in any microtheory (built again from the KB
+;; that way, the quoted cache equals the dump's in all its 126 entries and
+;; the other in all but four keyed by a function term).
+
+(defun clyc-suf-function-collections (col)
+  "[Clyc] COL and its genls in any microtheory: the collections whose
+sufficient-function entry a fact about COL belongs in."
+  (let ((*suspend-sbhl-cache-use?* t))
+    (cond ((fort-p col) (adjoin col (with-all-mts (all-genls col))))
+          (t (remove-if-not #'fort-p (ignore-errors (with-all-mts (all-genls col))))))))
+
 (define-defn-metered handle-added-genl-for-suf-functions (spec genl)
-  (declare (ignore genl))
-  (dolist (type '(:isa :quoted-isa))
-    (let ((function-assertions (suf-function-assertions spec type)))
-      (when function-assertions
-        (missing-larkc 5353))))
+  ;; [Clyc] was (missing-larkc 5353): what SPEC's entry holds now belongs in
+  ;; the entry of GENL and of everything above it.
+  (when (fort-p spec)
+    (dolist (type '(:isa :quoted-isa))
+      (let ((function-assertions (suf-function-assertions spec type)))
+        (when function-assertions
+          (let ((cache (suf-function-cache type)))
+            (dolist (col (clyc-suf-function-collections genl))
+              (setf (gethash col cache)
+                    (union (gethash col cache) function-assertions :test #'eq))))))))
   nil)
 
 (define-defn-metered handle-removed-genl-for-suf-functions (spec genl)
-  (let ((*relevant-mt-function* #'relevant-mt-is-everything)
-        (*mt* #$EverythingPSC))
-    (unless (genl? spec genl)
-      (dolist (type '(:isa :quoted-isa))
-        (let ((function-assertions (suf-function-assertions spec type)))
-          (when function-assertions
-            (let ((resourcing-p (resourcing-sbhl-marking-spaces-p)))
-              (let* ((*resourcing-sbhl-marking-spaces-p* nil)
-                     (*sbhl-table* (get-sbhl-marking-space)))
-                (unwind-protect
-                     (let ((*at-genls-space* *sbhl-table*)
-                           (*resourcing-sbhl-marking-spaces-p* resourcing-p))
-                       (missing-larkc 1466)
-                       (missing-larkc 5356))
-                  (free-sbhl-marking-space *sbhl-table*)))))))))
+  ;; [Clyc] was (missing-larkc 1466) and (missing-larkc 5356): of what SPEC's
+  ;; entry holds, a collection that was above SPEC through this link keeps
+  ;; only the facts whose collection is still below it.
+  (when (fort-p spec)
+    (let ((*relevant-mt-function* #'relevant-mt-is-everything)
+          (*mt* #$EverythingPSC)
+          (*suspend-sbhl-cache-use?* t))
+      (unless (genl? spec genl)
+        (dolist (type '(:isa :quoted-isa))
+          (let ((function-assertions (suf-function-assertions spec type)))
+            (when function-assertions
+              (let ((cache (suf-function-cache type)))
+                (dolist (col (clyc-suf-function-collections genl))
+                  (unless (genl? spec col)
+                    (let ((still-below (make-hash-table :test #'equal)))
+                      (flet ((below? (result-col)
+                               (multiple-value-bind (value known?) (gethash result-col still-below)
+                                 (if known?
+                                     value
+                                     (setf (gethash result-col still-below)
+                                           (or (eq result-col col)
+                                               (and (ignore-errors (genl? result-col col)) t)))))))
+                        (let ((left (remove-if (lambda (assertion)
+                                                 (and (member assertion function-assertions :test #'eq)
+                                                      (not (below? (gaf-arg2 assertion)))))
+                                               (gethash col cache))))
+                          (if left
+                              (setf (gethash col cache) left)
+                              (remhash col cache))))))))))))))
   nil)
 
 ;; (defun propagate-added-suf-function (arg1 arg2 arg3) ...) -- no body
