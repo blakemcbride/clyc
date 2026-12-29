@@ -144,6 +144,10 @@ and permission notice:
 
 (defparameter *dump-verbose* t)
 
+(defglobal *kb-loaded-from-directory* nil
+  "[Clyc] The dump directory the KB of this image was loaded from. Its files are
+still read (the lazy ones), so a dump must never be written into it.")
+
 (defun load-kb (directory-path)
   "[Cyc] Load the KB from the dump directory in DIRECTORY-PATH."
   (when *dump-verbose*
@@ -153,6 +157,7 @@ and permission notice:
     (let ((*save-asked-queries?* nil))
       (let ((time-var (get-internal-real-time)))
         (kb-load-from-directory directory-path)
+        (setf *kb-loaded-from-directory* directory-path) ; [Clyc] for DUMP-KB
         (load-kb-initializations)
         (cond
           ((force-monolithic-kb-assumption?)

@@ -512,9 +512,27 @@ Where a predicate takes an assertion as an argument, write the sentence in that 
 
 The fact is stored with the assertion itself as the argument and reads back with the `#$ist` form. The assert is refused when no such assertion is in the KB, and unasserting the sentence removes the facts about it. A question `(#$salientAssertions #$Dog ?A)` binds `?A` to the assertions.
 
+### Writing a KB dump
+
+`(dump-kb "/some/empty/directory/")` writes the running KB, changes included,
+as a dump directory of the kind Clyc loads: the same CFASL files, with their
+index files, that the OpenCyc dump has. It takes about 20 seconds and 300 MB
+for the OpenCyc 4.0 KB, and Clyc starts from it in the same second as from
+the original:
+
+```sh
+CLYC_KB=/some/empty/directory/ CLYC_JOURNAL=/some/new-journal.lisp tools/clyc.sh
+```
+
+The directory must exist, its name must end in a slash, and it must not be
+the directory the KB was loaded from, whose files are still being read. Start
+from a dump with a new journal: the old one holds changes that the dump
+already contains. Objects are renumbered in a dump (ids are dense there), so
+an id noted before is not the id after; names and GUIDs stay.
+
 ### The journal
 
-Clyc can load a KB dump but cannot yet write one. So that changes outlast the
+So that changes outlast the
 session, `tools/clyc.sh` keeps a journal: each successful top-level call of
 the four functions above is appended to `clyc-journal.lisp` as one form, and
 the file is replayed at the next start. The same is available from Lisp:
@@ -1334,8 +1352,10 @@ system with `(write-hl-module-reference "docs/hl-module-status.md")`: 362 of
 the 461 registered modules name only functions that exist. The others are
 passed over by the planner.
 
-- There is no writer for KB dumps in the OpenCyc binary format. State is
-  kept as a world and a journal, and `export-kb-text` writes the KB as text.
+- A dump written by `dump-kb` has been loaded by Clyc only. Whether the
+  OpenCyc server accepts one has not been tried; it reads some twenty files
+  more than Clyc does (language caches, the time graphs), which `dump-kb`
+  does not write.
 - LarKC did not ship about 45 of the files that hold lookup modules. Clyc has
   written the ones listed under "Asking". A predicate whose module is missing
   is answered from assertions alone, so it can return fewer answers than the

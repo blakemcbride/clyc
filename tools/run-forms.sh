@@ -8,7 +8,7 @@ cat > $dbg <<L
 (handler-bind ((warning #'muffle-warning))
  (setf *dump-verbose* nil *silent-progress?* t)
  (system-code-initializations)
- (handler-case (load-kb "/home/blake/Backup/Cyc/opencyc-4.0/server/cyc/run/units/5022/") (error (e) (format t "~&[load-kb stopped: ~a]~%" (remove #\Newline (subseq (princ-to-string e) 0 (min 90 (length (princ-to-string e))))))))
+ (handler-case (load-kb "${CLYC_KB:-/home/blake/Backup/Cyc/opencyc-4.0/server/cyc/run/units/5022/}") (error (e) (format t "~&[load-kb stopped: ~a]~%" (remove #\Newline (subseq (princ-to-string e) 0 (min 90 (length (princ-to-string e))))))))
  (format t "~&;;; Load of KB done~%") (setf *print-circle* nil)
  ;; extensions are off unless CLYC_EXTENSIONS names groups: a comparison with the server never has them
  (set-clyc-extensions "${CLYC_EXTENSIONS:-none}") (load-clyc-extension-facts) (clyc-extensions-report)

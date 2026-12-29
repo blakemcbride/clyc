@@ -654,6 +654,7 @@ and permission notice:
                                      (:file "hl-storage-module-declarations")
                                      (:file "bookkeeping-store")
                                      (:file "dumper")
+                                     (:file "kb-dump-writer") ; [Clyc] RECONSTRUCTED: the stripped dump side
                                      (:file "builder-utilities")
                                      ;; MISSING-LARKC (:file "gt-modules")
                                      (:file "task-processor")

@@ -100,6 +100,27 @@ and permission notice:
   (and *cfasl-externalized-constant-exceptions*
        (set-member? constant *cfasl-externalized-constant-exceptions*)))
 
+;; [Clyc] RECONSTRUCTED. While a KB dump is written the handles of KB objects
+;; are their dump ids, which are dense (the loader makes a shell for every id
+;; below the count), not their ids in this image, which have holes where
+;; objects were killed. The original kept a dump-id table for each kind
+;; (WITH-NART-DUMP-ID-TABLE and the like), whose users were stripped. Here one
+;; variable holds the tables: a property list of kind -> vector from id to
+;; dump id. NIL outside a dump: the handle is the id.
+(defparameter *cfasl-dump-id-tables* nil)
+(defparameter *cfasl-dump-dangling-count* 0
+  "[Clyc] How many handles written during a dump named an object that is not in the dump.")
+
+(defun cfasl-dump-id (kind id)
+  "[Clyc] The handle to write for the object of KIND with ID."
+  (if (null *cfasl-dump-id-tables*)
+      id
+      (let ((table (getf *cfasl-dump-id-tables* kind)))
+        (cond ((null table) id)
+              ((and (integerp id) (< -1 id (length table)) (aref table id)))
+              ;; an object that is gone: a handle that finds nothing
+              (t (incf *cfasl-dump-dangling-count*) -1)))))
+
 (defun cfasl-output-constant (constant stream)
   "[Cyc] Output CONSTANT to STREAM in CFASL format."
   (if (within-complete-cfasl-objects-p)
@@ -112,7 +133,7 @@ and permission notice:
         (if (within-cfasl-externalization-p)
             (cfasl-output-constant-recipe constant stream)
             ;; [Clyc] was stripped (32180): the internal handle
-            (cfasl-output (constant-suid constant) stream))))
+            (cfasl-output (cfasl-dump-id :constant (constant-suid constant)) stream))))
   constant)
 
 (defun cfasl-output-object-constant-method (object stream)
@@ -197,7 +218,7 @@ and permission notice:
   (cfasl-raw-write-byte *cfasl-opcode-nart* stream)
   (if (or (within-cfasl-externalization-p) (within-complete-cfasl-objects-p))
       (cfasl-output (nart-hl-formula object) stream)
-      (cfasl-output (nart-id object) stream))
+      (cfasl-output (cfasl-dump-id :nart (nart-id object)) stream))
   object)
 
 ;; cfasl-invalid-nart () — active, no body
@@ -249,7 +270,7 @@ and permission notice:
       (progn
         (cfasl-output (assertion-cnf object) stream)
         (cfasl-output (assertion-mt object) stream))
-      (cfasl-output (assertion-id object) stream))
+      (cfasl-output (cfasl-dump-id :assertion (assertion-id object)) stream))
   object)
 
 ;; cfasl-invalid-assertion () — active, no body
@@ -300,7 +321,7 @@ and permission notice:
   ;; [Clyc] Body was stripped (32182). Written by id only; this object has no
   ;; form for clients.
   (cfasl-raw-write-byte *cfasl-opcode-deduction* stream)
-  (cfasl-output (deduction-id object) stream)
+  (cfasl-output (cfasl-dump-id :deduction (deduction-id object)) stream)
   object)
 
 ;; cfasl-invalid-deduction () — active, no body
@@ -349,7 +370,7 @@ and permission notice:
   ;; [Clyc] Body was stripped (32183). Written by id only; this object has no
   ;; form for clients.
   (cfasl-raw-write-byte *cfasl-opcode-kb-hl-support* stream)
-  (cfasl-output (kb-hl-support-id object) stream)
+  (cfasl-output (cfasl-dump-id :kb-hl-support (kb-hl-support-id object)) stream)
   object)
 
 ;; cfasl-invalid-kb-hl-support () — active, no body
@@ -395,7 +416,7 @@ and permission notice:
   ;; [Clyc] Body was stripped (32179). Written by id only; this object has no
   ;; form for clients.
   (cfasl-raw-write-byte *cfasl-opcode-clause-struc* stream)
-  (cfasl-output (cls-id object) stream)
+  (cfasl-output (cfasl-dump-id :clause-struc (cls-id object)) stream)
   object)
 
 ;; cfasl-invalid-clause-struc () — active, no body
@@ -463,8 +484,12 @@ and permission notice:
 
 (defun cfasl-output-object-sbhl-directed-link-method (object stream)
   "[Cyc] CFASL output method for SBHL directed links."
-  (declare (ignore object stream))
-  (missing-larkc 32185))
+  ;; [Clyc] Body was stripped (32185). RECONSTRUCTED as the mirror of
+  ;; CFASL-INPUT-SBHL-DIRECTED-LINK: the opcode and the two tables.
+  (cfasl-raw-write-byte *cfasl-opcode-sbhl-directed-link* stream)
+  (cfasl-output (sbhl-directed-link-predicate-links object) stream)
+  (cfasl-output (sbhl-directed-link-inverse-links object) stream)
+  object)
 
 ;; cfasl-output-sbhl-directed-link (link stream) — active, no body
 
@@ -496,8 +521,10 @@ and permission notice:
 
 (defun cfasl-output-object-sbhl-undirected-link-method (object stream)
   "[Cyc] CFASL output method for SBHL undirected links."
-  (declare (ignore object stream))
-  (missing-larkc 32186))
+  ;; [Clyc] Body was stripped (32186). RECONSTRUCTED as the mirror of the reader.
+  (cfasl-raw-write-byte *cfasl-opcode-sbhl-undirected-link* stream)
+  (cfasl-output (sbhl-undirected-link-links object) stream)
+  object)
 
 ;; cfasl-output-sbhl-undirected-link (link stream) — active, no body
 

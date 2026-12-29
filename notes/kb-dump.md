@@ -1,6 +1,6 @@
 # The KB dump: what the loader expects (for a dump writer)
 
-Read from the loader (`larkc-cycl/dumper.lisp` and what it calls) and from the bytes of the OpenCyc 4.0 dump on 2026-12-28, for writing the dump writer that LarKC stripped (every `dump-*` function in `dumper.lisp:1432-1545` is a comment with no body). Nothing here has been proved by a round trip yet; correct it as the writer is built.
+Read from the loader (`larkc-cycl/dumper.lisp` and what it calls) and from the bytes of the OpenCyc 4.0 dump on 2026-12-28, for writing the dump writer that LarKC stripped (every `dump-*` function in `dumper.lisp:1432-1545` is a comment with no body). The writer is `larkc-cycl/kb-dump-writer.lisp` (`dump-kb`); see "State" at the end.
 
 ## General
 
@@ -64,3 +64,15 @@ Nart formulas, the non-fort isa/instance tables, the tva cache, the defns cache,
 - SBHL graph values in memory may be references, changed references or direct links; read them through `get-sbhl-graph-link`.
 - Whether every in-place change to an index or a content is marked, so that nothing changed is swapped out and lost before a dump.
 - The four time graphs and the 19 files Clyc does not read would have to be copied from the source dump for the OpenCyc server to accept the result.
+
+## State (2026-12-28)
+
+- `(dump-kb DIRECTORY)` writes 46 files (everything `load-kb` reads) in about 18 s, 301 MB against 293 MB for the same files of the OpenCyc dump; Clyc loads the result in the same 1.3 s. The `quick` group run on a KB loaded from a written dump gives the scores of the original, line for line.
+- Test `tools/tests/dumpkb-test.sh` (7 of 7, about 3 minutes): changes the KB (new terms, a forward rule with conclusions, a new string, kills and an unassert), dumps, loads the dump; the state report is the same line and the text export of all 1,889,878 assertions is the same file; then truth maintenance over a deduction that came from the dump, a second dump from the loaded KB, and that one loaded too.
+- How it is done: the missing CFASL writers (hash table as opcode 18, the two SBHL links, file-vector reference, fort-id-index) and a hook in the handle writers of `cfasl-kb-methods.lisp`, `*cfasl-dump-id-tables*`, that turns an id into a dense dump id while a dump is written. Everything else is read out of the image through the ordinary accessors, which fetch from the old dump files what was never touched.
+- Invalid handles: the OpenCyc dump itself holds 694 handles that name no object (685 assertions, 5 NARTs, 4 constants: they are read as the invalid sample object). They are written as handle -1 and counted in the result (`:invalid-handles`).
+- Every table is written as a hash table (opcode 18), also where the original has a set (60), a dictionary (61) or a keyhash (68), and SBHL link nodes as lists. Clyc reads all alike; the OpenCyc server may not.
+- Not written: the 19 files Clyc does not read, the four SBHL time graphs, rule-utility experience (count 0). The caching policies are read again from the source dump and written with the new handles.
+- Start from a dump with a new journal (the old one's changes are in the dump).
+- Next, if wanted: give a written dump to the OpenCyc server (copy the unread files beside it, write sets as sets, see what it says).
+
