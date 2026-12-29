@@ -1,0 +1,6 @@
+(:SETUP T T T T T T T T T T T T T T T T)
+(:CONCL T 0 0 1 0 0 1 0 0 0 0 0 1 T T)
+(:CONTRA T 0 0 1 0 0 0 0 0 1 T)
+(:GENLS T 0 0 1 0 0 1 T)
+(:MARKED T 1 0 T 1)
+(:KILL T T T T T T T T T)
