@@ -535,7 +535,15 @@ and permission notice:
         (if (and (non-empty-hl-justification-p justification)
                  (every (lambda (support)
                           (or (not (assertion-p support)) (valid-assertion support)))
-                        justification))
+                        justification)
+                 ;; [Clyc] 2026-12-29 (countforms-test.sh unrule1; the names
+                 ;; KB-HL-SUPPORT-USELESS? and POSSIBLY-DESTROY-KB-HL-SUPPORT
+                 ;; have no body). A queued support that nothing rests on
+                 ;; any more is not justified anew: it is dropped. The
+                 ;; server's deduction count shows it, lower by one for each
+                 ;; such support than with a new justification made.
+                 (not (set-contents-empty?
+                       (do-kb-hl-support-dependents-helper kb-hl-support))))
             (let ((deduction (create-deduction-for-hl-support
                               hl-support (canonicalize-supports justification t))))
               (kb-hl-support-content-set-argument content deduction)

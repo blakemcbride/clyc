@@ -1168,6 +1168,11 @@ number of deductions removed differs.
 argument-type predicates drawn at random and `unasrt2` 500 of all other
 predicates: 500 of 500 each (the same return value, and the same numbers of
 assertions and deductions gone: 881 assertions and 157 deductions in all).
+`unrule1` unasserts 251 forward rules (140,147 assertions and 188,327
+deductions withdrawn) and `unrule2` 300 backward rules: 251 of 251 and 300 of
+300. When a line differs, `iddiff.sh NAME N` replays the first N-1 forms on
+both systems and shows exactly which assertions and deductions the Nth
+removes on one and not on the other.
 
 **The API set**, `forms-test.sh api`, evaluates the 92 forms in
 `api-forms.txt` on Clyc and compares each value with `api-server.txt`: the

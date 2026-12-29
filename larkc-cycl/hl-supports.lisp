@@ -446,8 +446,13 @@ and permission notice:
                (length= literal 3))
       (let* ((spec (second literal))
              (genl (third literal))
-             (naut (cond ((nart-p spec) (ignore-errors (nart-el-formula spec)))
-                         ((consp spec) spec)))
+             ;; Only a term that is not reified. A reified one (a NART)
+             ;; has #$genls facts of its own, derived by the forward rule
+             ;; from #$natFunction and #$resultGenl, and the server
+             ;; justifies its stored supports by those alone: with that
+             ;; rule unasserted it withdraws what rested on them
+             ;; (countforms-test.sh unrule1).
+             (naut (and (consp spec) spec))
              (functor (and (consp naut) (car naut))))
         (when (and (fort-p functor) (fort-p genl))
           (with-inference-mt-relevance mt
