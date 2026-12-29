@@ -724,7 +724,24 @@ an instance of every applicable arg-type."
 ;; enforced. The server refuses a fact whose argument is an instance of a
 ;; collection the place forbids, says no to #$admittedSentence and
 ;; #$admittedArgument and affirms the negation (nargscen).
+;; [Clyc] 2026-12-29 (sweep binneg): the constraint comes down from the genl
+;; predicates too, and from a predicate RELN is the inverse of with the two
+;; places exchanged: (#$nearestArg3Isa #$isa #$Dog) is refused on the server by
+;; (#$arg1NotIsa #$arg3Isa #$BinaryRelation) (:VIA-GENL-PRED #$arg3Isa).
 (defun clyc-arg-not-isa-collections (reln argnum)
+  (let ((result (clyc-arg-not-isa-collections-1 reln argnum)))
+    (when (ignore-errors (predicate? reln))
+      (dolist (genl-pred (ignore-errors (all-genl-predicates reln)))
+        (unless (eq genl-pred reln)
+          (dolist (col (ignore-errors (clyc-arg-not-isa-collections-1 genl-pred argnum)))
+            (pushnew col result))))
+      (when (member argnum '(1 2))
+        (dolist (inverse (ignore-errors (all-genl-inverses reln)))
+          (dolist (col (ignore-errors (clyc-arg-not-isa-collections-1 inverse (- 3 argnum))))
+            (pushnew col result)))))
+    result))
+
+(defun clyc-arg-not-isa-collections-1 (reln argnum)
   (let ((result nil)
         (numbered (nth (1- argnum)
                        (list #$arg1NotIsa #$arg2NotIsa #$arg3NotIsa #$arg4NotIsa #$arg5NotIsa))))

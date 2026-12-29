@@ -79,9 +79,30 @@ and permission notice:
 (define-defn cycl-sentence? (object) (and (cycl-sentence-p object) t))
 (define-defn cycl-closed-sentence? (object) (and (cycl-sentence-p object) (defn-closed? object)))
 (define-defn cycl-open-sentence? (object) (and (cycl-sentence-p object) (not (defn-closed? object))))
-(define-defn cycl-propositional-sentence? (object) (and (cycl-sentence-p object) (defn-closed? object)))
+;; [Clyc] 2026-12-29 (sweep binneg, probe of 21 sentences in #$BaseKB): on the
+;; server a sentence in a place typed #$CycLSentence-Assertible or
+;; #$CycLPropositionalSentence must itself be well formed where it is
+;; checked: (#$biases A (#$isa #$Dog #$PlanetMars)), (#$beliefs A ...),
+;; (#$knownSentence ...), (#$holdsIn T ...), (#$sentenceImplies ... ...) and
+;; such a sentence under #$and or #$not or two deep are all refused, and
+;; their negations affirmed. Here any sentence passed. A place typed
+;; #$CycLSentence or #$CycLFormula takes an ill-formed one on the server too
+;; ((#$formulaArity (#$isa #$Dog #$PlanetMars) 2)).
+(defvar *clyc-defn-wff-depth* 0)
+
+(defun clyc-defn-sentence-wff? (object)
+  (or (>= *clyc-defn-wff-depth* 4)
+      (let ((*clyc-defn-wff-depth* (1+ *clyc-defn-wff-depth*)))
+        (handler-case (and (el-wff? object *mt*) t)
+          (error () t)))))
+
+;; An open sentence passes as propositional on the server ((#$biases A (#$isa
+;; #$Dog ?Y)) is well formed); it was required closed here.
+(define-defn cycl-propositional-sentence? (object)
+  (and (cycl-sentence-p object) (clyc-defn-sentence-wff? object)))
 (define-defn cycl-sentence-askable? (object) (and (cycl-sentence-p object) t))
-(define-defn cycl-sentence-assertible? (object) (and (cycl-sentence-p object) t))
+(define-defn cycl-sentence-assertible? (object)
+  (and (cycl-sentence-p object) (clyc-defn-sentence-wff? object)))
 (define-defn cycl-atomic-sentence? (object) (and (cycl-atomic-sentence-p object) t))
 (define-defn cycl-closed-atomic-sentence? (object)
   (and (cycl-atomic-sentence-p object) (defn-closed? object)))
@@ -125,7 +146,16 @@ and permission notice:
 
 ;;; Assertions
 
-(define-defn cycl-assertion? (object) (assertion-p object))
+;; [Clyc] 2026-12-29 (sweep binneg): where an assertion is wanted the server
+;; takes a sentence that is asserted in view ((#$assertionConfidence (#$isa
+;; #$Dog #$BiologicalSpecies) X) is well formed, with (#$isa #$Dog #$Planet)
+;; it is not).
+(define-defn cycl-assertion? (object)
+  (or (assertion-p object)
+      (and (consp object)
+           (fboundp 'gaf-assertions-with-formula)
+           (handler-case (and (funcall 'gaf-assertions-with-formula object) t)
+             (error () nil)))))
 (define-defn gaf? (object) (and (assertion-p object) (gaf-assertion? object) t))
 (define-defn cycl-gaf-assertion? (object) (and (assertion-p object) (gaf-assertion? object) t))
 (define-defn cycl-atomic-assertion? (object) (and (assertion-p object) (gaf-assertion? object) t))

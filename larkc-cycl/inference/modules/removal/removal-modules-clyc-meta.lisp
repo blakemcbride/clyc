@@ -3206,6 +3206,42 @@ fact of it: of binary predicates, or with ANY-ARITY? of all."
             when (>= (cdr entry) n)
               collect (list col (car entry) n)))))
 
+;; [Clyc] NEW 2026-12-29 (sweep valpreds, steps test cntset).
+;; (#$assertionCountForTermsInSet N (#$TheSet T ...)): the number of
+;; assertions that mention one of the terms. Found by adding one kind of
+;; assertion at a time to a new term on the server: each assertion in view
+;; that the term's index holds counts once (a fact in either place, the same
+;; fact in a second microtheory, a backward fact, a rule, a negated fact, a
+;; deduced fact, the #$termOfUnit of a function term it is an argument of),
+;; except those of #$comment and #$quotedIsa; with several terms an
+;; assertion that mentions two of them counts once. A term must be a
+;; constant or a stored function term: the server also counts for a number
+;; (41,204 for 1), which Clyc keeps no index of, so nothing is answered then.
+;; The number must be open: given, the server answers nothing.
+(define-tuple-removal-module :removal-assertion-count-for-terms-in-set #$assertionCountForTermsInSet
+  (:not-fully-bound (cons #$TheSet :fully-bound))
+  "(#$assertionCountForTermsInSet <number> (#$TheSet <term> ...))"
+  "(#$assertionCountForTermsInSet ?N (#$TheSet #$Dog #$Cat))"
+  (asent)
+  (let* ((set (formula-arg asent 2))
+         (terms (mapcar (lambda (term)
+                          (cond ((fort-p term) term)
+                                ((consp term) (ignore-errors (find-nart term)))))
+                        (rest set))))
+    (when (every #'identity terms)
+      (let ((seen (make-hash-table :test #'eq))
+            (count 0))
+        (dolist (term terms)
+          (dolist (assertion (ignore-errors (all-term-assertions term)))
+            (unless (gethash assertion seen)
+              (setf (gethash assertion seen) t)
+              (when (and (ignore-errors (relevant-mt? (assertion-mt assertion)))
+                         (not (and (gaf-assertion? assertion)
+                                   (member (gaf-predicate assertion)
+                                           (list #$comment #$quotedIsa)))))
+                (incf count)))))
+        (list (list count set))))))
+
 ;; [Clyc] NEW 2026-12-29 (sweep quat, answers test substfam).
 ;; (#$formulaSubstitutionFor NEW OLD RESULT FORMULA): RESULT is FORMULA with
 ;; NEW in every place of OLD, the operator and the inside of function terms

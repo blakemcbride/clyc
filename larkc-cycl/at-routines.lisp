@@ -388,6 +388,25 @@ allow-escape-quote-when-quote-predicate + with-sbhl-resourced-marking-spaces dan
 ;; (defun arg-quoted-isa-violations (reln arg argnum col) ...) -- no body, commented declareFunction
 ;; (defun arg-quoted-isa-violation (reln arg argnum col constraint-details) ...) -- no body, commented declareFunction
 
+;; [Clyc] 2026-12-29 (sweep binneg). A constant that has some #$quotedIsa of
+;; its own was held only to disjointness, so with every microtheory in view
+;; #$Dog passed where a formula, an assertion or a function term is wanted:
+;; (#$exampleSentences #$Dog #$Dog), (#$natArgumentsEqual #$Dog #$Dog). The
+;; server refuses it by the type's #$quotedDefnIff
+;; (:MAL-ARG-WRT-QUOTED-IFF-DEFN). Only a definition that is defined here
+;; refuses.
+(defun clyc-quoted-iff-defn-rejects? (col arg)
+  (and (constant-p arg)
+       (fort-p col)
+       (let* ((assertion (ignore-errors (iff-defn col t)))
+              (arg2 (and assertion (assertion-p assertion) (ignore-errors (gaf-arg2 assertion))))
+              (formula (if (nart-p arg2) (ignore-errors (nart-el-formula arg2)) arg2))
+              (function (cond ((and formula (symbolp formula)) formula)
+                              ((consp formula) (second formula)))))
+         (and function (symbolp function) (fboundp function)
+              (handler-case (not (funcall function arg))
+                (error () nil))))))
+
 (defun mal-arg-not-quoted-isa-disjoint? (reln arg argnum)
   "[Cyc] Are any arg-quoted-isa collections applicable to arg number ARGNUM of relation RELN known to not include ARG?"
   (when *at-check-not-quoted-isa-disjoint?*
@@ -480,8 +499,9 @@ allow-escape-quote-when-quote-predicate + with-sbhl-resourced-marking-spaces dan
                               ;; missing-larkc 5428 likely calls quoted-defns-reject?
                               ;; [Clyc] was (missing-larkc 5428), likely
                               ;; quoted-defns-reject?, which has no body
-                              ;; either: nothing is rejected on that ground.
-                              (nil
+                              ;; either. RECONSTRUCTED 2026-12-29 for a
+                              ;; constant, see CLYC-QUOTED-IFF-DEFN-REJECTS?.
+                              ((clyc-quoted-iff-defn-rejects? arg-quoted-isa arg)
                                (when *noting-at-violations?*
                                  ;; missing-larkc 11282 likely notes quoted-defn-reject violations
                                  (note-at-violation (list :mal-arg-not-quoted-isa-disjoint reln argnum arg))
@@ -633,7 +653,12 @@ allow-escape-quote-when-quote-predicate + with-sbhl-resourced-marking-spaces dan
                           (dolist (arg-genl *at-applicable-arg-types*)
                             (when done? (return))
                             (when (fort-p arg-genl)
-                              (when (any-disjoint-with? genl-collections arg-genl)
+                              ;; [Clyc] 2026-12-29 (sweep binneg): a kind of the required collection
+                              ;; is not refused for also having a genl disjoint with it (#$Bigfoot is
+                              ;; an #$Organism-Whole and a #$MythologicalThing with every microtheory
+                              ;; in view); the server takes it, as it does an instance.
+                              (when (and (not (and (fort-p arg) (ignore-errors (genls? arg arg-genl))))
+                                         (any-disjoint-with? genl-collections arg-genl))
                                 (when *noting-at-violations?*
                                   ;; missing-larkc 11286 likely notes arg-not-genl-disjoint violations
                                   (note-at-violation (list :mal-arg-not-genls-disjoint reln argnum arg)))
@@ -652,7 +677,12 @@ allow-escape-quote-when-quote-predicate + with-sbhl-resourced-marking-spaces dan
                         (dolist (arg-genl *at-applicable-arg-types*)
                           (when done? (return))
                           (when (fort-p arg-genl)
-                            (when (any-disjoint-with? genl-collections arg-genl)
+                            ;; [Clyc] 2026-12-29 (sweep binneg): a kind of the required collection
+                            ;; is not refused for also having a genl disjoint with it (#$Bigfoot is
+                            ;; an #$Organism-Whole and a #$MythologicalThing with every microtheory
+                            ;; in view); the server takes it, as it does an instance.
+                            (when (and (not (and (fort-p arg) (ignore-errors (genls? arg arg-genl))))
+                                       (any-disjoint-with? genl-collections arg-genl))
                               (when *noting-at-violations?*
                                 ;; missing-larkc 11287 likely notes arg-not-genl-disjoint violations
                                 (note-at-violation (list :mal-arg-not-genls-disjoint reln argnum arg)))
@@ -1126,10 +1156,35 @@ allow-escape-quote-when-quote-predicate + with-sbhl-resourced-marking-spaces dan
           (setf found-one? t))))
     found-one?))
 
+(defun clyc-inter-arg-different-via-inverse? (reln argnum-1 argnum-2)
+  (and (fort-p reln)
+       (member argnum-1 '(1 2)) (member argnum-2 '(1 2)) (not (eql argnum-1 argnum-2))
+       (ignore-errors (predicate? reln))
+       (some (lambda (inverse)
+               (and (fort-p inverse)
+                    (some-inter-arg-different-assertion-somewhere? inverse)
+                    (some (lambda (assertion)
+                            (and (eq :true (assertion-truth assertion))
+                                 (ignore-errors (relevant-mt? (assertion-mt assertion)))
+                                 (let ((n (gaf-arg2 assertion)) (m (gaf-arg3 assertion)))
+                                   (and (member n '(1 2)) (member m '(1 2)) (not (eql n m))))))
+                          (ignore-errors (gather-gaf-arg-index inverse 1 #$interArgDifferent)))))
+             (ignore-errors (all-genl-inverses reln)))))
+
 (defun mal-inter-arg-different? (reln ind-arg ind-argnum dep-arg dep-argnum)
   "[Cyc] Are there any inter-arg-different constraints that ARG violates for relation RELN?"
   (unless *at-check-inter-arg-different?*
     (return-from mal-inter-arg-different? nil))
+  ;; [Clyc] 2026-12-29 (sweep binneg): the constraint also comes down from a
+  ;; predicate that RELN is the inverse of. (#$collectionSalientSpec #$Dog
+  ;; #$Dog) is refused on the server with every microtheory in view
+  ;; (:MAL-ARG-WRT-INTER-ARG-DIFFERENT ... (:VIA-GENL-INVERSE #$genls)); only
+  ;; the genl predicates were looked at.
+  (when (and (equals? dep-arg ind-arg)
+             (clyc-inter-arg-different-via-inverse? reln ind-argnum dep-argnum))
+    (when *noting-at-violations?*
+      (note-at-violation (list :inter-arg-different reln ind-argnum ind-arg dep-argnum dep-arg)))
+    (return-from mal-inter-arg-different? t))
   (unless (some-inter-arg-different-constraint-somewhere? reln)
     (return-from mal-inter-arg-different? nil))
   (let ((result nil)
