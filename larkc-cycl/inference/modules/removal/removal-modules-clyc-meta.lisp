@@ -3206,6 +3206,29 @@ fact of it: of binary predicates, or with ANY-ARITY? of all."
             when (>= (cdr entry) n)
               collect (list col (car entry) n)))))
 
+;; [Clyc] NEW 2026-12-29 (sweep quat, answers test substfam).
+;; (#$formulaSubstitutionFor NEW OLD RESULT FORMULA): RESULT is FORMULA with
+;; NEW in every place of OLD, the operator and the inside of function terms
+;; included; a formula that is just OLD gives NEW. The result is the third
+;; argument, not the last, so the module for predicates of functions
+;; (:removal-function-value) does not serve it. The other places must be
+;; given, as on the server.
+(define-tuple-removal-module :removal-formula-substitution-for #$formulaSubstitutionFor
+  (:fully-bound :fully-bound :anything :fully-bound)
+  "(#$formulaSubstitutionFor <new term> <old term> <result> <formula>)"
+  "(#$formulaSubstitutionFor #$Cat #$Dog ?X (#$isa #$Dog #$Collection))"
+  (asent)
+  (let* ((new (formula-arg asent 1))
+         (old (nart-expand (formula-arg asent 2)))
+         (formula (nart-expand (formula-arg asent 4)))
+         (result (subst new old formula :test #'equal))
+         (given (formula-arg asent 3)))
+    (list (list new (formula-arg asent 2)
+                (if (and (fully-bound-p given) (equal (nart-expand given) result))
+                    given
+                    result)
+                (formula-arg asent 4)))))
+
 ;; [Clyc] NEW 2026-12-29 (sweeps unary and tern, answers test cntfam): three
 ;; more predicates the server works out.
 ;; (#$startOffset BIG LITTLE N): LITTLE is found N characters from the start

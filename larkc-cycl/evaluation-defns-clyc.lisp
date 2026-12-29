@@ -297,8 +297,12 @@ they arrived as one list of arguments and not as one argument that is a list."
 ;; The server's argument order: (#$SubstituteFormulaArgFn 2 #$Thing <formula>).
 (define-evaluation-function cyc-substitute-formula-arg (n new formula)
   (let ((formula (copy-list (nart-expand formula))))
-    (unless (and (integerp n) (<= 0 n) (< n (length formula))) (throw-unevaluatable))
-    (setf (nth n formula) new)
+    (unless (integerp n) (throw-unevaluatable))
+    ;; [Clyc] 2026-12-29 (sweep quat, answers test substfam): a place the
+    ;; formula does not have leaves it as it is on the server (5, -1); it
+    ;; was not evaluatable here.
+    (when (and (<= 0 n) (< n (length formula)))
+      (setf (nth n formula) new))
     formula))
 
 ;; CYC-DIFFERENT is in evaluation-defns.lisp.

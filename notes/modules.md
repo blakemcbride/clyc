@@ -438,3 +438,7 @@ Sweeps `unary` and `tern1`-`tern3` (2026-12-29; 14,149 questions): 315 unary and
 - `#$consistent` is true of a sentence that is simply true, admitted or not. Seen on the way and the same on both systems: with every microtheory in view `(#$isa #$Dog #$Collection)` is not admitted and its negation is affirmed, because of `(#$interArgIsa1-2 #$isa #$FirstOrderCollection #$SecondOrderCollection)` in `#$CytologicalProcessesRecommendedWFFCheckingMt`.
 
 Not written: `#$termPhrases-CaseInsensitive` and `-Lexical` (terms by a phrase; the lexicon).
+
+Sweep `quat1`, `quat2` (2026-12-29; 9,067 questions): the 1,299 predicates of four and five arguments with a typed argument. 9,061 agreed at once, 9,065 after the changes (the two left differ in which 30 answers come first). Written from it (answers test `substfam`, 33 of 33; 19 at first): `(#$formulaSubstitutionFor NEW OLD ?RESULT FORMULA)`, whose result is the third argument and not the last, so the module for predicates of functions did not serve it (the operator and the inside of function terms are substituted too; a formula that is just OLD gives NEW); and `#$SubstituteFormulaArgFn` / `#$substituteArgIn` with a place the formula does not have (5, -1) leave the formula as it is.
+
+With this every predicate of the KB that has a typed argument, of any arity, has been asked of both systems at depth 0: about 43,000 questions, 99.9% the same.
