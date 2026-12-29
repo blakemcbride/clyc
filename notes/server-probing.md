@@ -30,3 +30,15 @@ How to ask the 4.0 server safely, what makes a run hang, and where the server is
 - The server is no reference for the English of a sentence or of most function terms (2026-12-29, 40 `generate-phrase` calls, 7 the same): OpenCyc 4.0 gives `"#$isa holds of The Coordination Set Mars planet"` for `(#$isa #$PlanetMars #$Planet)`, `"juvenile ______ dog"` for `(#$JuvenileFn #$Dog)`, `"m 5"` for `(#$Meter 5)`, `"France are different symbols"` for a `#$capitalCity` sentence. Clyc's phrases ("Mars is a planet", "juvenile dog", "5 m") are not compared with it; only the names of constants are (`genname`).
 
 `(#$disjointWith C ?X)` with the collection given and the other place open is no reference (2026-12-29, sweep `termq`): for most collections the server gives no answer within 20 s (Clyc gives 100 to 230), and for `#$PlumbingFixture` it did not come back at all, so the run stopped there. Leave such questions out of a sweep. `(#$disjointWith #$Dog ?X)` with `:max-number 30` does answer.
+
+## The server's length and element-type collections are no reference (2026-12-29)
+
+`forms-test.sh listlen` asks `(#$isa X C)` for thirteen terms and twelve collections (2 of 12 lines the same; not in `run-all.sh`, kept as a record with `sentarg` and `sentarg2`). The server's answers for the collections made by a function with a parameter are not sound:
+
+- `(#$ListOfLengthFn 2)`, `(#$ListOfLengthFn 3)` and `(#$ListOfMinimumLengthFn 2)` each take every `#$TheList` term whatever its length (0, 1, 2, 3, 5) and also the sentence `(#$isa #$Dog #$Collection)`; `(#$ListOfMaximumLengthFn 2)` takes nothing.
+- `(#$StringOfLengthFn 2)`, `(#$StringOfMinimumLengthFn 2)` and `(#$StringOfMaximumLengthFn 2)` take no string, not even `"ab"`.
+- `(#$ListOfTypeFn #$Integer)` takes only the empty list, not `(#$TheList 1 2 3)`.
+
+Clyc reads the parameter and answers by it (a list of length 2 is in `(#$ListOfLengthFn 2)`, one of length 3 is not). These are recorded, not copied. What follows from them on the server and is also not copied: a sentence is taken as an instance of `#$AspatialInformationStore` (through a list collection that is a spec of it), so `(#$formulator (#$isa #$Dog #$Collection) A)` is well formed there; `(#$TheList 1 2 3)` is admitted where `(#$ListOfLengthFn 2)` is wanted. Those are the five lines left in `wffdefn` (32 of 37): lines 16 and 20 (list length), 30 to 32 (a sentence where an information store is wanted). One small thing where the server is right and Clyc not: `#$TheEmptyList` is in every `(#$ListOfTypeFn C)`.
+
+When a probe form uses `if`, the server drops into its debugger (SubL has `pif` and `fif`); `(null ...)` reads on both.
