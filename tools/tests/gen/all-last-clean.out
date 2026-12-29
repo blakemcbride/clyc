@@ -44,7 +44,7 @@ metapreds  SAME 196 of 198
 evalpreds  SAME 46 of 46
 istopen    SAME 18 of 18
 modex      SAME 137 of 138
-modex2     SAME 54 of 56
+modex2     SAME 55 of 56
 tvaopen    SAME 101 of 101
 fortdefn   SAME 33 of 33
 negeval    SAME 45 of 45
@@ -89,9 +89,11 @@ tqn        SAME 97 of 97
 tqh        SAME 182 of 185
 evalfns3   SAME 53 of 57
 modjoin3   SAME 44 of 45
-modnegjoin SAME 42 of 44
+modnegjoin SAME 44 of 44
 modjoind1  SAME 45 of 45
 incmod     SAME 61 of 64
+negex      SAME 653 of 676
+posex      SAME 668 of 676
 gap3       SAME 957 of 957
 gap4       SAME 4235 of 4235
 gap5       SAME 80 of 80
@@ -237,6 +239,26 @@ fwdmods    SAME 15 of 15
 rwmods     SAME 8 of 8
 fwdtime    SAME 12 of 12
 fwdtime2   SAME 13 of 13
+isttime    SAME 9 of 9
+timevis    SAME 22 of 22
+mtforms    SAME 22 of 22
+mtforms2   SAME 20 of 20
+mtforms3   SAME 7 of 7
+fnargs     SAME 6 of 6
+simpcnf    SAME 61 of 62
+pragfam    SAME 19 of 19
+excshapes  SAME 20 of 20
+distfam    SAME 11 of 11
+iargrule   SAME 6 of 6
+iargrule2  SAME 5 of 5
+qshapes    SAME 8 of 8
+fcpfam     SAME 8 of 10
+toufwd     SAME 12 of 16
+toures     SAME 12 of 16
+fwdatoms   SAME 12 of 14
+toumt      SAME 5 of 5
+consfam    SAME 9 of 9
+cardfam    SAME 5 of 5
 famscen    SAME 9 of 9
 geoscen    SAME 8 of 8
 defscen    SAME 8 of 8
@@ -681,6 +703,42 @@ tow3       SAME 28 of 28
 tow4       SAME 28 of 28
 tow5       SAME 28 of 28
 tow6       SAME 28 of 28
+tox1       SAME 28 of 28
+tox2       SAME 28 of 28
+tox3       SAME 28 of 28
+tox4       SAME 28 of 28
+tox5       SAME 28 of 28
+tox6       SAME 28 of 28
+toy1       SAME 28 of 28
+toy2       SAME 28 of 28
+toy3       SAME 28 of 28
+toy4       SAME 28 of 28
+toy5       SAME 28 of 28
+toy6       SAME 28 of 28
+toy7       SAME 28 of 28
+toy8       SAME 28 of 28
+toz1       SAME 28 of 28
+toz2       SAME 28 of 28
+toz3       SAME 28 of 28
+toz4       SAME 28 of 28
+tpa1       SAME 34 of 34
+tpa2       SAME 34 of 34
+tpa3       SAME 34 of 34
+tpa4       SAME 34 of 34
+tpa5       SAME 34 of 34
+tpa6       SAME 34 of 34
+tpb1       SAME 34 of 34
+tpb2       SAME 34 of 34
+tpb3       SAME 34 of 34
+tpb4       SAME 34 of 34
+tpb5       SAME 34 of 34
+tpb6       SAME 34 of 34
+tpc1       SAME 38 of 38
+tpc2       SAME 38 of 38
+tpc3       SAME 38 of 38
+tpc4       SAME 38 of 38
+tpc5       SAME 38 of 38
+tpc6       SAME 38 of 38
 paraphrase SAME 29 of 29
 cyclops    CYCLOPS OK left-behind few
 macros     SAME 29 of 29
@@ -741,7 +799,7 @@ LOST ((#$implies (#$and (?PRED . ?ARGS) (#$isa ?INDEP-INS ?INDEP-COL) (#$argN ?D
 LOST ((#$implies (#$and (?PRED . ?ARGS) (#$argGenl ?PRED ?N ?COL) (#$argN ?ARGN ?N (?PRED . ?ARGS))) (#$genls ?ARGN ?COL)) #$BaseKB (#$typeGenls #$CodeDeficiencyFacetingType #$ComputerCodeTypeByDefici
 LOST ((#$implies (#$and (?PRED . ?ARGS) (#$argGenl ?PRED ?N ?COL) (#$argN ?ARGN ?N (?PRED . ?ARGS))) (#$genls ?ARGN ?COL)) #$BaseKB (#$requiredActorSlots #$GradientAcrossBiologicalMembrane #$gradientA
 == module-sweep
-ASKED 5845 ERRKINDS 0
+ASKED 5882 ERRKINDS 0
 == eval-sweep
 ASKED 7938 ANSWERED 615 ERRKINDS 0
 FUNCTIONS 249
@@ -773,6 +831,6 @@ JOURNAL replayed 340 failed 0
 JOURNAL replayed constants 188199 narts 48239 assertions 1890130 new 208
 JOURNAL only-in-first 0 only-in-replay 0
 ;;; world started: 188,172 constants, 48,238 NARTs, 1,890,025 assertions
-;;; journal /tmp/clyc-journal.nladaq/j.lisp: 170 changes applied
+;;; journal /tmp/clyc-journal.vPDq5N/j.lisp: 170 changes applied
 JOURNAL from-world constants 188199 narts 48239 assertions 1890130 new 208
 JOURNAL world: only-in-first 0 only-from-world 0
