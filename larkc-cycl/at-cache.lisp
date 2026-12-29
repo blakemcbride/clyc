@@ -124,7 +124,15 @@ and permission notice:
 
 (defun at-cache-initialize-relation (relation)
   "[Cyc] Initialize the arg-type cache entry for RELATION."
-  (let* ((max-argnum (max-constrained-argnum relation))
+  ;; [Clyc] The highest constrained argument is looked for in every
+  ;; microtheory, as the tables are. It was looked for in the microtheories
+  ;; relevant at the moment of the call, so that an entry built again after a
+  ;; change lost the constraints stated elsewhere (with all microtheories the
+  ;; recomputation equals the entry of the OpenCyc 4.0 dump for each of its
+  ;; 27,761 relations; without, 1,367 differ).
+  (let* ((max-argnum (let ((*relevant-mt-function* 'relevant-mt-is-everything)
+                           (*mt* #$EverythingPSC))
+                       (max-constrained-argnum relation)))
          (argnum-table (at-cache-initialize-argnum-table relation max-argnum)))
     (at-cache-set-argnum-table relation argnum-table)
     argnum-table))
