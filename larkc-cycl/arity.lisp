@@ -69,7 +69,13 @@ and permission notice:
     ((kappa-predicate-p relation)
      (and (consp (second relation)) (length (second relation))))
     ((lambda-function-p relation)
-     (and (consp (second relation)) (length (second relation))))))
+     (and (consp (second relation)) (length (second relation))))
+    ;; [Clyc] 2026-12-28 (lamfam), ASSUMPTION: a (#$FunctionToArg N PRED)
+    ;; term takes one argument (the server has it as a #$UnaryFunction; its
+    ;; answer to an #$arity question is an unnamed #$RelationAllExistsFn term)
+    ((and (consp relation) (eq (car relation) #$FunctionToArg)
+          (proper-list-p relation) (= 3 (length relation)))
+     1)))
 
 ;; (defun arity-robust (relation) ...) -- commented declaration, no body
 ;; (defun initialize-all-arities () ...) -- commented declaration, no body

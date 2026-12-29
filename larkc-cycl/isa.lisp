@@ -130,6 +130,13 @@ and permission notice:
         (when (fort-p col)
           (dolist (genl (adjoin col (all-genls col mt tv)))
             (pushnew genl result))))
+      ;; [Clyc] 2026-12-28 (lamfam): (#$FunctionToArg N PRED) is a unary
+      ;; function on the server ((#$isa (#$FunctionToArg 2 P) ?C) includes
+      ;; #$UnaryFunction and what is above it); the KB states only
+      ;; (#$resultIsa #$FunctionToArg #$EvaluatableFunction).
+      (when (and (eq (car naut) #$FunctionToArg) (= 3 (length naut)))
+        (dolist (genl (adjoin #$UnaryFunction (all-genls #$UnaryFunction mt tv)))
+          (pushnew genl result)))
       ;; (#$resultIsaArg F N): an instance of its Nth argument
       (dolist (argnum (pred-values (car naut) #$resultIsaArg 1 2))
         (when (and (integerp argnum) (< 0 argnum (length naut)))

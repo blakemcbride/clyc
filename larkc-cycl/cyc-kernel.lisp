@@ -256,6 +256,28 @@ stands for; NIL for any other sentence or when its rule is not in MT."
                (setf ok nil)))
            ok))))
 
+;; [Clyc] 2026-12-28, steps test lamfam: the server takes an assert whose
+;; predicate is a #$Kappa expression, ((#$Kappa (?X ?Y) (q ?Y ?X)) d a) or
+;; such a literal inside a rule, and stores the sentence with the arguments
+;; put in: (q a d). The code that did it was stripped (SIMPLIFY-KAPPA-ASENT,
+;; 10687), and the grammar check refused the sentence before it. Done here
+;; at the door, for #$Kappa only: the server does not apply a #$Lambda term
+;; inside a sentence.
+(defun clyc-apply-kappa-literals (object)
+  (cond ((or (atom object) (not (proper-list-p object)))
+         object)
+        ((and (consp (car object))
+              (proper-list-p (car object))
+              (eq (caar object) #$Kappa)
+              (= 3 (length (car object)))
+              (listp (second (car object)))
+              (every #'el-var? (second (car object)))
+              (= (length (second (car object))) (length (cdr object))))
+         (clyc-apply-kappa-literals
+          (sublis (mapcar #'cons (second (car object)) (cdr object))
+                  (third (car object)))))
+        (t (mapcar #'clyc-apply-kappa-literals object))))
+
 (defun cyc-assert (sentence &optional mt properties)
   "[Cyc] Assert SENTENCE in the specified MT.
    properties; :strength el-strength-p (:default or :monotonic)
@@ -271,6 +293,7 @@ stands for; NIL for any other sentence or when its rule is not in MT."
          (direction (get-assert-property properties :direction)))
     (multiple-value-bind (right-sentence right-mt)
         (unwrap-if-ist sentence mt)
+      (setf right-sentence (clyc-apply-kappa-literals right-sentence))
       (when (term-of-unit-gaf-sentence? right-sentence)
         (return-from cyc-assert nil))
       ;; [Clyc] renaming is journalled as a rename
@@ -396,6 +419,7 @@ tautology: each of its clauses has some literal both ways, as in
           sentence (assertion-formula sentence)))
   (multiple-value-bind (right-sentence right-mt)
       (unwrap-if-ist sentence mt)
+    (setf right-sentence (clyc-apply-kappa-literals right-sentence))
     (when (term-of-unit-gaf-sentence? right-sentence)
       (return-from cyc-unassert nil))
     (let ((counting-and-absent? nil))

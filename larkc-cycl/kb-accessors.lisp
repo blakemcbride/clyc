@@ -73,7 +73,13 @@ and permission notice:
 (defun sbhl-naut-result-isa-links (naut)
   (let ((functor (nat-functor naut)))
     (and (fort-p functor)
-         (union (result-isa functor) (clyc-functor-kind-collections functor) :test #'eq))))
+         (union (result-isa functor)
+                (if (and (eq functor #$FunctionToArg) (proper-list-p naut) (= 3 (length naut)))
+                    ;; [Clyc] 2026-12-28 (lamfam): a unary function on the
+                    ;; server, though the KB does not say so
+                    (list #$UnaryFunction)
+                    (clyc-functor-kind-collections functor))
+                :test #'eq))))
 
 (defun sbhl-module-relevant-naut-link-generators (module direction)
   (if (and (eq module (get-sbhl-module #$isa))
