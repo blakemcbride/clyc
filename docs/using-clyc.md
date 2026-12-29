@@ -1174,7 +1174,7 @@ deductions withdrawn) and `unrule2` 300 backward rules: 251 of 251 and 300 of
 both systems and shows exactly which assertions and deductions the Nth
 removes on one and not on the other.
 `asrtsbhl1` asserts 400 new `#$isa` and `#$genls` facts between existing
-terms: 399 of 400. `mergesweep1` merges 200 pairs of like terms: 155 of 200,
+terms: 400 of 400. `mergesweep1` merges 200 pairs of like terms: 155 of 200,
 the open ground of this kind (`notes/kb-editing.md`, last section).
 
 **The API set**, `forms-test.sh api`, evaluates the 92 forms in

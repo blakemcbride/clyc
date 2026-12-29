@@ -418,9 +418,15 @@ and permission notice:
 ;; sdct-elements - commented-out declareFunction, (1 1) no body
 ;; cols-with-applicable-sdct - commented-out declareFunction, (1 1) no body
 
+;; [Clyc] NEW 2026-12-29: T while WFF asks whether the two collections of a
+;; #$genls sentence being asserted are themselves sibling disjoint
+;; (SBHL-LITERAL-CONFLICT?). The excuse below is not made then.
+(defvar *clyc-no-establishing-excuse?* nil)
+
 (defun establishing-superset? (c1 c2 &optional mt (assertion *added-assertion*))
   "[Cyc] don't claim sibling-disjoint when stating that c1 has superset c2"
   (cond
+    (*clyc-no-establishing-excuse?* nil)
     (assertion
      (let ((axiom (assertion-formula assertion))
            (truth (assertion-truth assertion))

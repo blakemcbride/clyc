@@ -517,8 +517,20 @@ as the server judges it; see SBHL-LITERAL-CONFLICT?."
                        (fort-p (second literal))
                        (fort-p (third literal)))
                   (clyc-isa-conflict? (second literal) (third literal) mt)
-                  (let ((*ignoring-sdc?* (or *clyc-hook-derivation?* *ignoring-sdc?*)))
-                    (sbhl-false? literal mt)))
+                  (or (let ((*ignoring-sdc?* (or *clyc-hook-derivation?* *ignoring-sdc?*)))
+                        (sbhl-false? literal mt))
+                      ;; [Clyc] 2026-12-29 (countforms-test.sh asrtsbhl1):
+                      ;; the server refuses (#$genls #$Dog #$Cat),
+                      ;; (#$genls #$Poodle #$Collie) and (#$genls
+                      ;; #$Bear-Animal #$LoggerheadSeaTurtle): the two
+                      ;; collections are themselves siblings in a
+                      ;; #$SiblingDisjointCollectionType. Clyc took them,
+                      ;; because ESTABLISHING-SUPERSET? excuses just that
+                      ;; pair while the sentence is being asserted. (A genl
+                      ;; of the first being a sibling of the second is
+                      ;; allowed by the server, see
+                      ;; CLYC-GENLS-BREAKS-SIBLING-DISJOINTNESS?.)
+                      (clyc-genls-of-siblings? literal mt)))
           ;; [Clyc] was stripped (8089); the note's shape is an assumption
           (note-wff-violation (list :conflict-asserting-true-sbhl literal mt))
           (setf conflict? t)))
@@ -581,6 +593,25 @@ as the server judges it; see SBHL-LITERAL-CONFLICT?."
              (fort-p arg2)
              (ignore-errors (disjoint-with? arg1 arg2 mt))
              t))))
+
+(defun clyc-genls-of-siblings? (literal mt)
+  "[Clyc] Is LITERAL (#$genls A B) with A and B themselves sibling disjoint?"
+  (and (not *clyc-hook-derivation?*)
+       (not *ignoring-sdc?*)
+       ;; a forward rule may conclude it: the KB has (#$PureFn #$NaturalGas)
+       ;; under two siblings by the rule of #$resultGenlArg, and the server
+       ;; concludes that again (steps test sampcount3, F19)
+       (not (within-forward-inference?))
+       (el-formula-with-operator-p literal #$genls)
+       (= 3 (length literal))
+       (fort-p (second literal))
+       (fort-p (third literal))
+       (not (eq (second literal) (third literal)))
+       (not (ignore-errors (genl? (second literal) (third literal) mt)))
+       (not (ignore-errors (genl? (third literal) (second literal) mt)))
+       (let ((*clyc-no-establishing-excuse?* t))
+         (ignore-errors (sdc? (second literal) (third literal) mt)))
+       t))
 
 (defun clyc-genls-breaks-sibling-disjointness? (spec genl mt)
   "[Clyc] Has SPEC a proper genl, other than GENL, that is disjoint with GENL
