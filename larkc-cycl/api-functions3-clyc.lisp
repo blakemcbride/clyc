@@ -564,9 +564,11 @@
 
 (defun el-negate (sentence)
   "The negation of SENTENCE; a negation loses its #$not."
-  (if (and (consp sentence) (eq (first sentence) #$not) (= 2 (length sentence)))
-      (second sentence)
-      (list #$not sentence)))
+  ;; [Clyc] 2026-12-29 (apiform): NIL for what is no formula, as on the server
+  (cond ((not (consp sentence)) nil)
+        ((and (eq (first sentence) #$not) (= 2 (length sentence)))
+         (second sentence))
+        (t (list #$not sentence))))
 
 (defun fort-el-formula (fort)
   "[Cyc] Return the EL formula for any FORT."
@@ -594,10 +596,16 @@
 (defun diagnose-el-formula (sentence &optional mt (io-mode :nl))
   "[Cyc] Identify how el sentence SENTENCE fails syntactic or semantic constraints"
   (declare (ignore io-mode))
-  (why-not-wff sentence (or mt *mt*)))
+  ;; [Clyc] 2026-12-29 (apiform): the server returns NIL whatever the
+  ;; sentence (it writes its diagnosis); the violations came back here.
+  ;; WHY-NOT-WFF gives them.
+  (why-not-wff sentence (or mt *mt*))
+  nil)
 
 (defun explanation-of-why-not-wff (sentence &optional mt)
-  (why-not-wff sentence (or mt *mt*)))
+  ;; [Clyc] 2026-12-29 (apiform): a string, as on the server; the list of
+  ;; violations (WHY-NOT-WFF) came back here.
+  (opencyc-explanation-of-why-not-wff sentence (or mt *mt*)))
 
 (defun explanation-of-why-not-wff-ask (sentence &optional mt)
   (why-not-wff-ask sentence (or mt *mt*)))

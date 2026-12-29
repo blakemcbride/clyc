@@ -1409,8 +1409,15 @@ the type of violation, and the rest provide additional information about the vio
           (format nil "Term ~a~%violates #$defnIff ~s~%of collection ~a.~%"
                   (clyc-wff-term-string (second why-not)) (string (fourth why-not))
                   (clyc-wff-term-string (third why-not))))
+         ;; [Clyc] 2026-12-29 (forms test apiform): the server's wording
          (:not-a-truth-function
-          (format nil "~a is not a truth function here.~%" (clyc-wff-term-string (second why-not))))
+          (format nil "Did not recognize ~a as a truth function (predicate, quantifier, or logical operator).~%"
+                  (clyc-wff-term-string (second why-not))))
+         (:not-an-el-formula
+          (format nil "~a is not an EL formula, and is not #$True, #$False, or an EL variable.~%"
+                  (if (stringp (second why-not))
+                      (second why-not)
+                      (clyc-wff-term-string (second why-not)))))
          (:clyc-tautology-by-literal
           (format nil "Formula simplifies to a tautology due to literal ~%~s being both a pos and neg lit."
                   (second why-not))))))))

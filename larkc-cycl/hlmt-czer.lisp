@@ -38,7 +38,10 @@ and permission notice:
 
 (defun canonicalize-hlmt (mt)
   "[Cyc] Returns the mt that MT denotes, in a canonical form. Will reify the monad if it is a closed nat. Returns NIL if MT is ill-formed."
-  (declare (type (satisfies possibly-mt-p) mt))
+  ;; [Clyc] 2026-12-29 (apiform): what cannot be a microtheory comes back
+  ;; as it is, as on the server; it signalled a type error.
+  (unless (possibly-mt-p mt)
+    (return-from canonicalize-hlmt mt))
   (multiple-value-bind (mt dummy-mt) (safe-precanonicalizations mt #$BaseKB)
     (declare (ignore dummy-mt))
     (when mt
