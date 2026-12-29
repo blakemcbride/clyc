@@ -2905,3 +2905,32 @@ fact of it: of binary predicates, or with ANY-ARITY? of all."
                                     #$genlInverse #$genlMt #$genls #$isa #$negationInverse
                                     #$negationPreds #$quotedIsa #$subsetOf))
       (clyc-note-computed-only-predicate predicate))))
+
+;; [Clyc] NEW 2026-12-29. A preference of the server's that came with the file
+;; LarKC did not ship (removal-modules-term-strings), read off the levels of
+;; its join-ordered tactics (tactic sets tqo, tqo2): a literal of
+;; #$termStrings or of any predicate under it (#$nameString, #$prettyString,
+;; #$givenNames, ... 31 asked, all the same) with both arguments open is
+;; grossly dispreferred as the place to start a join: the strings of a term
+;; are in part made on demand, so listing them all misses most. With either
+;; argument given it is preferred. #$termStrings and #$wordStrings themselves
+;; have no tactic at all when fully open on the server (disallowed).
+(defun term-strings-pos-preference (asent bindable-vars strategic-context)
+  (declare (ignore bindable-vars strategic-context))
+  (let ((predicate (atomic-sentence-predicate asent)))
+    (cond ((not (and (fort-p predicate)
+                     (el-binary-formula-p asent)
+                     (not (fully-bound-p (atomic-sentence-arg1 asent)))
+                     (not (fully-bound-p (atomic-sentence-arg2 asent)))))
+           nil)
+          ((or (eq predicate #$termStrings) (eq predicate #$wordStrings))
+           :disallowed)
+          ((ignore-errors (genl-predicate? predicate #$termStrings))
+           :grossly-dispreferred)
+          (t nil))))
+
+(toplevel
+  (inference-preference-module :term-strings-open-pos
+    (list :sense :pos
+          :required-pattern '(:fully-bound :not-fully-bound :not-fully-bound)
+          :preference 'term-strings-pos-preference)))

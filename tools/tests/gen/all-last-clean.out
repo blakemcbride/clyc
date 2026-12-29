@@ -84,6 +84,10 @@ sampand3   SAME 205 of 208
 modjoin2   SAME 45 of 45
 metajoin   SAME 17 of 18
 evalpreds2 SAME 43 of 48
+tqx        SAME 97 of 97
+tqn        SAME 97 of 97
+tqh        SAME 182 of 185
+evalfns3   SAME 53 of 57
 modjoin3   SAME 44 of 45
 modnegjoin SAME 42 of 44
 modjoind1  SAME 45 of 45
@@ -111,6 +115,7 @@ mts        SAME 176 of 179
 timemt     SAME 28 of 28
 mtunion    SAME 46 of 46
 qprops     SAME 62 of 65
+qprops2    SAME 25 of 26
 inbase     SAME 485 of 486
 inbase2    SAME 644 of 651
 inbio      SAME 485 of 486
@@ -212,6 +217,16 @@ lamfam     SAME 6 of 7
 macfam2    SAME 9 of 9
 onfam      SAME 10 of 10
 suppfam    SAME 7 of 7
+isabc      SAME 9 of 9
+rulesel    SAME 7 of 7
+transgate  SAME 5 of 5
+isaneg     SAME 6 of 6
+mtrule     SAME 4 of 4
+mtspec     SAME 6 of 6
+hlrules    SAME 10 of 10
+scopefam   SAME 6 of 6
+wffcons    SAME 11 of 11
+wffcons2   SAME 10 of 10
 famscen    SAME 9 of 9
 geoscen    SAME 8 of 8
 defscen    SAME 8 of 8
@@ -353,8 +368,8 @@ tmt1       SAME 34 of 34
 tmt2       SAME 34 of 34
 tmt3       SAME 34 of 34
 tmt4       SAME 34 of 34
-tmt5       SAME 33 of 34
-tmt6       SAME 33 of 34
+tmt5       SAME 34 of 34
+tmt6       SAME 34 of 34
 tmt7       SAME 28 of 28
 tmt8       SAME 28 of 28
 tmz1       SAME 20 of 24
@@ -369,8 +384,8 @@ tmk3       SAME 24 of 28
 tmk4       SAME 28 of 28
 tmk5       SAME 28 of 28
 tmk6       SAME 28 of 28
-tmk7       SAME 27 of 28
-tmk8       SAME 27 of 28
+tmk7       SAME 28 of 28
+tmk8       SAME 28 of 28
 tmg1       SAME 34 of 34
 tmg2       SAME 34 of 34
 tmg3       SAME 34 of 34
@@ -438,11 +453,11 @@ tmu8       SAME 28 of 28
 tmh1       SAME 34 of 34
 tmh2       SAME 34 of 34
 tmh3       SAME 34 of 34
-tmh4       SAME 33 of 34
+tmh4       SAME 34 of 34
 tmh5       SAME 27 of 28
 tmh6       SAME 28 of 28
-tmh7       SAME 27 of 28
-tmh8       SAME 27 of 28
+tmh7       SAME 28 of 28
+tmh8       SAME 28 of 28
 tmw1       SAME 34 of 34
 tmw2       SAME 34 of 34
 tmw3       SAME 34 of 34
@@ -453,7 +468,7 @@ tmw7       SAME 34 of 34
 tmw8       SAME 25 of 28
 tmi1       SAME 34 of 34
 tmi2       SAME 28 of 28
-tmi3       SAME 33 of 34
+tmi3       SAME 34 of 34
 tmi4       SAME 34 of 34
 tmi5       SAME 28 of 28
 tmi6       SAME 19 of 28
@@ -470,7 +485,7 @@ tmj8       SAME 44 of 44
 tmo1       SAME 44 of 44
 tmo2       SAME 44 of 44
 tmo3       SAME 44 of 44
-tmo4       SAME 33 of 34
+tmo4       SAME 34 of 34
 tmo5       SAME 34 of 34
 tmo6       SAME 34 of 34
 tmo7       SAME 34 of 34
@@ -480,7 +495,7 @@ tna2       SAME 44 of 44
 tna3       SAME 9 of 34
 tna4       SAME 34 of 34
 tna5       SAME 33 of 34
-tna6       SAME 33 of 34
+tna6       SAME 34 of 34
 tna7       SAME 33 of 34
 tna8       SAME 44 of 44
 tnd1       SAME 54 of 54
@@ -494,12 +509,12 @@ tne2       SAME 54 of 54
 tne3       SAME 54 of 54
 tne4       SAME 54 of 54
 tne5       SAME 54 of 54
-tne6       SAME 53 of 54
+tne6       SAME 54 of 54
 tnf1       SAME 54 of 54
 tnf2       SAME 54 of 54
 tnf3       SAME 54 of 54
 tnf4       SAME 54 of 54
-tnf5       SAME 53 of 54
+tnf5       SAME 54 of 54
 tnf6       SAME 54 of 54
 tng1       SAME 54 of 54
 tng2       SAME 54 of 54
@@ -534,7 +549,7 @@ tnb8       SAME 34 of 34
 rwscen     SAME 4 of 14
 tnc1       SAME 44 of 44
 tnc2       SAME 33 of 34
-tnc3       SAME 33 of 34
+tnc3       SAME 34 of 34
 tnc4       SAME 20 of 34
 tnc5       SAME 44 of 44
 tnc6       SAME 34 of 34
@@ -551,7 +566,7 @@ sampassert2 SAME 157 of 159
 sampassert3 SAME 158 of 159
 sampcount  SAME 162 of 164
 sampcount2 SAME 162 of 164
-sampcount3 SAME 163 of 164
+sampcount3 SAME 164 of 164
 sampcount4 SAME 163 of 164
 sampcount5 SAME 163 of 164
 sampassert4 SAME 157 of 159
@@ -584,6 +599,7 @@ qualtime   SAME 97 of 158
 qualspace  SAME 156 of 158
 qualcompass SAME 152 of 158
 colfnscen  SAME 14 of 14
+isabcscen  SAME 10 of 10
 paraphrase SAME 29 of 29
 cyclops    CYCLOPS OK left-behind few
 macros     SAME 29 of 29
@@ -644,9 +660,9 @@ LOST ((#$implies (#$and (?PRED . ?ARGS) (#$isa ?INDEP-INS ?INDEP-COL) (#$argN ?D
 LOST ((#$implies (#$and (?PRED . ?ARGS) (#$argGenl ?PRED ?N ?COL) (#$argN ?ARGN ?N (?PRED . ?ARGS))) (#$genls ?ARGN ?COL)) #$BaseKB (#$typeGenls #$CodeDeficiencyFacetingType #$ComputerCodeTypeByDefici
 LOST ((#$implies (#$and (?PRED . ?ARGS) (#$argGenl ?PRED ?N ?COL) (#$argN ?ARGN ?N (?PRED . ?ARGS))) (#$genls ?ARGN ?COL)) #$BaseKB (#$requiredActorSlots #$GradientAcrossBiologicalMembrane #$gradientA
 == module-sweep
-ASKED 5808 ERRKINDS 0
+ASKED 5845 ERRKINDS 0
 == eval-sweep
-ASKED 7938 ANSWERED 620 ERRKINDS 0
+ASKED 7938 ANSWERED 615 ERRKINDS 0
 FUNCTIONS 249
 == assert-sweep
 ASSERT preds 97 tried 4378 accepted 242 removed 242 errkinds 0 left-behind -3
@@ -676,6 +692,6 @@ JOURNAL replayed 340 failed 0
 JOURNAL replayed constants 188199 narts 48239 assertions 1890130 new 208
 JOURNAL only-in-first 0 only-in-replay 0
 ;;; world started: 188,172 constants, 48,238 NARTs, 1,890,025 assertions
-;;; journal /tmp/clyc-journal.7bD5A3/j.lisp: 170 changes applied
+;;; journal /tmp/clyc-journal.YOWo38/j.lisp: 170 changes applied
 JOURNAL from-world constants 188199 narts 48239 assertions 1890130 new 208
 JOURNAL world: only-in-first 0 only-from-world 0
