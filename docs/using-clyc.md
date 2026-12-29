@@ -876,7 +876,9 @@ And for compass directions, read on a flat frame with two axes: north of
 something that is east of a third is northeast of it. With the group on,
 `#$southOf`, `#$westOf`, `#$southeastOf` and `#$southwestOf` are the converses
 of `#$northOf`, `#$eastOf`, `#$northwestOf` and `#$northeastOf`, which OpenCyc
-states in its comments but does not act on. Closed questions only so far.
+states in its comments but does not act on. One argument may be a variable:
+`(#$startsAfterEndingOf ?X A)` gives the things the facts connect with A
+that are known to start after it ends.
 
 ## Checking Clyc against the server
 
