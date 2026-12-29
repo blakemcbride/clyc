@@ -72,7 +72,8 @@ def mt_of(s):
 NUM=os.environ.get('TMS_NUM')=='y'   # numbers as second arguments, rules with #$greaterThan, #$lessThan, #$evaluate and #$different
 CZ=os.environ.get('TMS_CZ') in ('y','s')   # rule shapes for the canonicalizer: #$or in the antecedent, #$and in the conclusion, #$equiv, a bare disjunction, #$forAll, nested #$implies, #$thereExists in the antecedent; with s also #$thereExists in the conclusion (skolems)
 SK=os.environ.get('TMS_CZ')=='s'
-EX=os.environ.get('TMS_EX')=='y'   # rules with #$exceptWhen and #$exceptFor
+EX=os.environ.get('TMS_EX') in ('y','p')   # rules with #$exceptWhen and #$exceptFor; with p also #$pragmaticRequirement, and conditions that are negated, unknown or a conjunction
+EXP=os.environ.get('TMS_EX')=='p'
 T3=os.environ.get('TMS_T3')=='y'   # a ternary predicate t0: facts, rules from and to it (a repeated variable, a constant in the middle, a join of two t0 literals), and it is asked open and with its second place given
 tri=['t0'] if T3 else []
 RV=os.environ.get('TMS_RV')=='y'   # repeated variables: rules from and to (r ?X ?X), a conclusion that repeats a variable, a condition that joins a predicate with itself turned round; (r ?X ?X) and (r ?X a) are asked as well
@@ -120,7 +121,7 @@ def AF(s):
     def one(x):
         props=([] if back else [':direction :forward'])+([':strength :monotonic'] if _mono(x) else [])
         return C('cyc-assert',E(x),mt_of(s),"(quote (%s))"%' '.join(props)) if props else C('cyc-assert',E(x),mt_of(s))
-    if s.startswith('(#$except'):
+    if s.startswith('(#$except') or s.startswith('(#$pragmaticRequirement'):
         # an exception is accepted only when its rule is there: the rule first, in the same mt and direction
         return one(s[s.index('(#$implies'):-1])+' '+one(s)
     return one(s)
@@ -145,6 +146,9 @@ def rule():
         if k==3: return '(#$implies (#$and (%s ?X) (r0 ?X ?N) (#$lessThan ?N %d)) (%s ?X))'%(p(),R.randrange(3,9),p())
         if k==4: return '(#$implies (#$and (r0 ?X ?N) (r0 ?Y ?M) (#$greaterThan ?N ?M)) (r1 ?X ?Y))'
         return '(#$implies (#$and (r1 ?X ?N) (#$evaluate ?M (#$TimesFn ?N 2)) (#$lessThan ?M 12)) (%s ?X))'%p()
+    if EXP and R.random()<0.4:
+        cond=R.choice(['(%s ?X)'%p(),'(#$not (%s ?X))'%p(),'(#$unknownSentence (%s ?X))'%p(),'(#$and (%s ?X) (%s ?X))'%(p(),p()),'(#$and (%s ?X) (#$not (%s ?X)))'%(p(),p()),'(%s ?X ?Z)'%r(),'(#$different ?X %s)'%R.choice(inds)])
+        return '(%s %s (#$implies (%s ?X) (%s ?X)))'%(R.choice(['#$pragmaticRequirement','#$pragmaticRequirement','#$exceptWhen']),cond,p(),p())
     if EX and R.random()<0.4:
         k=R.randrange(3)
         if k==0: return '(#$exceptWhen (%s ?X) (#$implies (%s ?X) (%s ?X)))'%(p(),p(),p())

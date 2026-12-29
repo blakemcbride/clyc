@@ -354,9 +354,14 @@ stands for; NIL for any other sentence or when its rule is not in MT."
                              ;; variable; for any other the server refuses
                              ;; it (steps test excshapes). It was stored as
                              ;; an ordinary fact.
+                             ;; The same for a #$pragmaticRequirement on a
+                             ;; rule that is not in the KB (network tpb6: a
+                             ;; rule that came to a tautology and was never
+                             ;; stored).
                              ((and (null exception)
                                    (consp right-sentence)
-                                   (eq (first right-sentence) #$exceptFor))
+                                   (member (first right-sentence)
+                                           (list #$exceptFor #$pragmaticRequirement)))
                               nil)
                              (exception
                               (fi-assert-int exception right-mt strength direction))
