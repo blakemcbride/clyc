@@ -101,11 +101,40 @@ and permission notice:
                                   (list #$equals :not-fully-bound :fully-bound)
                                   (list #$equals :fully-bound :not-fully-bound)
                                   (list #$equals :fully-bound :fully-bound))
+          :required 'removal-equals-unify-required
           :cost-expression '*default-equals-cost*
           :completeness :complete
           :expand 'removal-equals-unify-expand
           :documentation "(#$equals <term> <term>), where at most one side has variables"
           :example "(#$equals ?X #$Dog)")))
+
+;; [Clyc] NEW 2026-12-29, from the server's tactics (steps test hlrules): for
+;; two FORTs the server has one removal tactic, REMOVAL-EQUALS-FORT-CHECK,
+;; with cost 0 and INCOMPLETE, where LarKC's :removal-equals-unify is
+;; :complete. The difference shows with a rule that concludes #$equals and
+;; :allow-hl-predicate-transformation?: a closed (#$equals A B) whose complete
+;; check failed was given up, and the server goes on to the rule. The check
+;; itself is the one of the unify module.
+(defun removal-equals-unify-required (asent &optional sense)
+  (declare (ignore sense))
+  (not (and (fort-p (atomic-sentence-arg1 asent))
+            (fort-p (atomic-sentence-arg2 asent)))))
+
+(defun removal-equals-fort-check-exclusive (asent &optional sense)
+  (declare (ignore asent sense))
+  t)
+
+(toplevel
+  (inference-removal-module :removal-equals-fort-check
+    (list :sense :pos
+          :predicate #$equals
+          :required-pattern (list #$equals :fort :fort)
+          :exclusive 'removal-equals-fort-check-exclusive
+          :cost-expression 0
+          :completeness :incomplete
+          :expand 'removal-equals-unify-expand
+          :documentation "(#$equals <fort> <fort>)"
+          :example "(#$equals #$Dog #$Dog)")))
 
 ;; Two closed terms that do not unify are taken to be unequal, as the OpenCyc
 ;; 4.0 server does for (#$not (#$equals #$Dog #$Cat)). Terms that could still be

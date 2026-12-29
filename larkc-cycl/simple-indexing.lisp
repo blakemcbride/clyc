@@ -221,8 +221,17 @@ and permission notice:
            (literals (if (eq :pos sense)
                          (pos-lits cnf)
                          (neg-lits cnf))))
-      ;; TODO - missing-larkc test, so using a symbol instead of function to make compiler happier
       (find col literals :test 'matches-quoted-isa-rule-index-test))))
+
+(defun matches-quoted-isa-rule-index-test (col literal)
+  "[Clyc] RECONSTRUCTED on the pattern of MATCHES-ISA-RULE-INDEX-TEST; the
+function was named and had no body, so asserting a rule with a #$quotedIsa
+literal signalled an error (2026-12-29, steps test hlrules)."
+  (let ((predicate (literal-predicate literal)))
+    (when (eq #$quotedIsa predicate)
+      (let ((collection (literal-arg2 literal)))
+        (when (fort-p collection)
+          (eq col collection))))))
 
 (defun matches-genls-rule-index (assertion col &optional sense mt direction)
   (when (rule-assertion? assertion)

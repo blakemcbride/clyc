@@ -83,6 +83,7 @@ openpair2  SAME 19 of 20
 sampand3   SAME 205 of 208
 modjoin2   SAME 45 of 45
 metajoin   SAME 17 of 18
+evalpreds2 SAME 43 of 48
 modjoin3   SAME 44 of 45
 modnegjoin SAME 42 of 44
 modjoind1  SAME 45 of 45
@@ -203,6 +204,14 @@ fwdnegfam  SAME 15 of 15
 fifam      SAME 6 of 6
 edfam2     SAME 16 of 16
 hookfam3   SAME 8 of 8
+cachefam   SAME 28 of 31
+cachefam2  SAME 12 of 12
+argufam    SAME 11 of 11
+expfam     SAME 13 of 13
+lamfam     SAME 6 of 7
+macfam2    SAME 9 of 9
+onfam      SAME 10 of 10
+suppfam    SAME 7 of 7
 famscen    SAME 9 of 9
 geoscen    SAME 8 of 8
 defscen    SAME 8 of 8
@@ -542,7 +551,7 @@ sampassert2 SAME 157 of 159
 sampassert3 SAME 158 of 159
 sampcount  SAME 162 of 164
 sampcount2 SAME 162 of 164
-sampcount3 SAME 164 of 164
+sampcount3 SAME 163 of 164
 sampcount4 SAME 163 of 164
 sampcount5 SAME 163 of 164
 sampassert4 SAME 157 of 159
@@ -574,6 +583,7 @@ evdate     SAME 48 of 68
 qualtime   SAME 97 of 158
 qualspace  SAME 156 of 158
 qualcompass SAME 152 of 158
+colfnscen  SAME 14 of 14
 paraphrase SAME 29 of 29
 cyclops    CYCLOPS OK left-behind few
 macros     SAME 29 of 29
@@ -592,7 +602,7 @@ sbhlcache  SBHLCACHE 95373 questions, 0 differences
 sbhlgraph  SBHLGRAPH 77320 comparisons, 0 differences 
 somewhere  SOMEWHERE 3840 sets compared, 0 differences 
 atcache    ATCACHE 416427 entries compared, 0 differences 
-kbcaches   *** ERROR: This call was replaced for LarKC purposes. Originally a method was called. Refer to number 10594 2: (ERROR MISSING-LARKC-ERROR :ID 10594) 
+kbcaches   KBCACHES 177000 entries compared, 0 differences 
 javaquery  SAME 12 of 12
 javaaccess SAME 180 of 185
 javaaccess2 SAME 86 of 91
@@ -612,8 +622,8 @@ RULEFIND tried 917 found 893 missed 24 errors 0
 == rules-sweep
 RULES in-kb 917 tried 182 no-case 105 open-consequent 1 proved 69 not-proved 7 errors 0
 == clone
-CLONE terms 63 facts 809 accepted 809 rejected 0 errors 0 kill-failed 0 left-behind 0
-DERIVED facts 96 also-hold-of-the-copy 86
+CLONE terms 63 facts 809 accepted 685 rejected 124 errors 0 kill-failed 0 left-behind 0
+DERIVED facts 95 also-hold-of-the-copy 85
 UNDERIVED ((3 . #$prettyString) (3 . #$isa) (1 . #$afterAdding) (1 . #$afterRemoving))
 == joins-sweep
 JOINS asked 155 ok 153 missed 2 errors 0
@@ -666,6 +676,6 @@ JOURNAL replayed 340 failed 0
 JOURNAL replayed constants 188199 narts 48239 assertions 1890130 new 208
 JOURNAL only-in-first 0 only-in-replay 0
 ;;; world started: 188,172 constants, 48,238 NARTs, 1,890,025 assertions
-;;; journal /tmp/clyc-journal.DTANaz/j.lisp: 170 changes applied
+;;; journal /tmp/clyc-journal.7bD5A3/j.lisp: 170 changes applied
 JOURNAL from-world constants 188199 narts 48239 assertions 1890130 new 208
 JOURNAL world: only-in-first 0 only-from-world 0
