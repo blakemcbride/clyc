@@ -399,10 +399,17 @@ otherwise in the relevant ones."
     ;; Handle mt-designating literals
     (when (and (pos-atomic-cnf-p cnf)
                (mt-designating-literal? (atomic-cnf-asent cnf))
-               ;; missing-larkc 30481 likely extracts the designated mt from the literal
-               (hlmt-p (missing-larkc 30481)))
-      ;; missing-larkc 9633 likely calls find-assertions-from-mt-designating-literal
-      (let ((new-assertions (missing-larkc 9633)))
+               ;; [Clyc] stripped (30481, 9633). RECONSTRUCTED, ASSUMPTION
+               ;; 2026-12-29: the microtheory the literal designates, and
+               ;; the literal's assertion there. Without it the unassert of
+               ;; (#$approvalStatement M (#$isa #$Dog #$Collection)) ended
+               ;; in an error and left the assertion (asrtsweep4); the
+               ;; server removes it. The ordinary search below still runs.
+               (hlmt-p (ignore-errors (designated-mt (atomic-cnf-asent cnf)))))
+      (let ((new-assertions
+              (ignore-errors
+               (non-null-answer-to-singleton
+                (find-assertion cnf (designated-mt (atomic-cnf-asent cnf)))))))
         (setf assertions-for-cnf (nconc assertions-for-cnf new-assertions))))
     ;; Handle decontextualized literals
     (if (decontextualized-atomic-cnf? cnf)

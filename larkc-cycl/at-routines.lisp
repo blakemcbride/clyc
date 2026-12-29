@@ -670,6 +670,13 @@ allow-escape-quote-when-quote-predicate + with-sbhl-resourced-marking-spaces dan
         (setf data (append data (wff-violation-verbose-data))))
       (list* module arg reln argnum col mt (append data nil)))))
 
+;; [Clyc] 2026-12-29 (assertcount-test.sh asrtsweep1, asrtsweep4): in an assert
+;; the server does not count sibling disjointness against an #$argGenl type.
+;; (#$artificialOrganOfType #$ArtificialOrgan #$AorticValve) is asserted though
+;; #$AorticValve and the wanted #$Organ are disjoint as siblings, and its
+;; WHY-NOT-WFF-ASSERT is empty where WHY-NOT-WFF names the violation; #$Dog in
+;; the first place, disjoint with #$ArtificialOrgan by an asserted
+;; #$disjointWith, is refused in both.
 (defun mal-arg-not-genls-disjoint? (reln arg argnum)
   "[Cyc] Are any arg-isa collections applicable to arg number ARGNUM of relation RELN known to not include ARG?"
   (when *at-check-not-genls-disjoint?*
@@ -686,7 +693,7 @@ allow-escape-quote-when-quote-predicate + with-sbhl-resourced-marking-spaces dan
                   (applicable-arg-type-collections reln argnum :arg-genls)
                   (when *at-applicable-arg-types*
                     (let ((genl-collections (arg-collections arg :genls *at-arg-type* (mt-info))))
-                      (let ((*ignoring-sdc?* (not *at-check-not-sdc?*)))
+                      (let ((*ignoring-sdc?* (or *within-assert* (not *at-check-not-sdc?*))))
                         (unless done?
                           (dolist (arg-genl *at-applicable-arg-types*)
                             (when done? (return))
@@ -710,7 +717,7 @@ allow-escape-quote-when-quote-predicate + with-sbhl-resourced-marking-spaces dan
                 (applicable-arg-type-collections reln argnum :arg-genls)
                 (when *at-applicable-arg-types*
                   (let ((genl-collections (arg-collections arg :genls *at-arg-type* (mt-info))))
-                    (let ((*ignoring-sdc?* (not *at-check-not-sdc?*)))
+                    (let ((*ignoring-sdc?* (or *within-assert* (not *at-check-not-sdc?*))))
                       (unless done?
                         (dolist (arg-genl *at-applicable-arg-types*)
                           (when done? (return))
