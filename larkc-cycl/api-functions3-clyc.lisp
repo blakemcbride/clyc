@@ -872,9 +872,22 @@ deduction from B's own (#$isa B #$UnaryPredicate) when A had that fact too).")
           ;; #$termOfUnit ran after the #$isa facts had been moved)
           (unless (ignore-errors (find-nart new-naut))
             (ignore-errors
-             (let ((*forward-inference-environment* (get-forward-inference-environment)))
+             ;; (and with the type checks off, as for the moved facts
+             ;; below: the server gives (#$ThePartition KEPT KEPT) its
+             ;; #$resultIsa types, which a checked forward step refuses)
+             (let ((*forward-inference-environment* (get-forward-inference-environment))
+                   (*check-arg-types?* nil)
+                   (*at-check-arg-types?* nil)
+                   (*check-wff-semantics?* nil)
+                   (*check-wff-coherence?* nil)
+                   (*check-var-types?* nil)
+                   (*at-check-relator-constraints?* nil)
+                   (*at-check-arg-format?* nil)
+                   (*suspend-sbhl-type-checking?* t))
                (cyc-find-or-create-nart new-naut)
-               (perform-forward-inference)))))))
+               (perform-forward-inference)))
+            (ignore-errors
+             (clyc-move-term-of-unit-dependents assertion new-naut source-fort target-fort))))))
     (when (and (valid-assertion? assertion) (asserted-assertion? assertion)
                ;; (a function term that mentions the source gets its own
                ;; #$termOfUnit fact when it is made anew)
@@ -967,6 +980,55 @@ deduction from B's own (#$isa B #$UnaryPredicate) when A had that fact too).")
                                  (subst target-fort source-fort (assertion-cnf concluded))
                                  (assertion-mt concluded)
                                  (assertion-direction concluded))))))))))
+
+;; [Clyc] NEW 2026-12-29 (countforms-test.sh mergesweep1, merges 3, 4, 5 and
+;; 7, read with iddiff.sh). In a merge the #$termOfUnit fact of a function
+;; term that mentions the term that goes is treated as the other moved facts
+;; are: what was concluded from it is concluded again, with the same supports,
+;; for the function term that names the kept term, in the microtheory the old
+;; conclusion was in. The server shows it: merging #$CreditCardWithAnnualFee
+;; away leaves (#$isa (#$ThePartition KEPT KEPT) #$DisjointSetOrCollectionType)
+;; twice, in #$BaseKB from the forward step when the new term was made and in
+;; #$UniversalVocabularyMt where the old term had it, both from the same
+;; supports; and (#$IndirectlyCausalFn KEPT) is a #$CausationPredicate as the
+;; old term was, which the forward step alone does not conclude.
+(defun clyc-move-term-of-unit-dependents (old-tou new-naut source-fort target-fort)
+  (let* ((old-nart (second (assertion-formula old-tou)))
+         (new-nart (find-nart new-naut))
+         (new-tou (and (nart-p new-nart)
+                       (first (remove-if-not
+                               #'term-of-unit-assertion-p
+                               (with-every-mt-relevant
+                                 (gather-gaf-arg-index new-nart 1 #$termOfUnit nil nil)))))))
+    (when (and (nart-p old-nart) new-tou (not (eq old-nart new-nart)))
+      (flet ((moved (tree)
+               (subst new-nart old-nart
+                      (subst target-fort source-fort tree :test #'equal)
+                      :test #'eq)))
+        (dolist (deduction (copy-list (assertion-dependents old-tou)))
+          (let ((concluded (deduction-assertion deduction)))
+            (when (and (assertion-p concluded) (valid-assertion concluded))
+              (let* ((keep? t)
+                     (supports
+                       (mapcar (lambda (support)
+                                 (cond ((eq support old-tou) new-tou)
+                                       ((assertion-p support)
+                                        ;; another fact about the old term
+                                        ;; or the term that goes: not this
+                                        ;; deduction's business
+                                        (when (or (expression-find source-fort (assertion-formula support) t)
+                                                  (expression-find old-nart (assertion-formula support) t))
+                                          (setf keep? nil))
+                                        support)
+                                       (t (moved (if (kb-hl-support-p support)
+                                                     (kb-hl-support-hl-support support)
+                                                     support)))))
+                               (deduction-supports deduction))))
+                (when keep?
+                  (hl-add-argument (create-deduction-spec supports)
+                                   (moved (assertion-cnf concluded))
+                                   (assertion-mt concluded)
+                                   (assertion-direction concluded)))))))))))
 
 (defun cyc-merge (kill-fort keep-fort)
   "[Cyc] Move asserted assertions on KILL-TERM onto KEEP-TERM before killing KILL-TERM. @return fort-p; KEEP-FORT"
