@@ -155,6 +155,15 @@ and permission notice:
     (list :sense :neg
           :predicate #$equals
           :required-pattern (list #$equals :fully-bound :fully-bound)
+          ;; [Clyc] 2026-12-29: complete and alone, as the server's three
+          ;; modules for a negated #$equals are (REMOVAL-UNIQUE-NAMES,
+          ;; REMOVAL-NOT-EQUALS, REMOVAL-NOT-EQUALS-NON-ATOMIC, read with
+          ;; tacs-sweep.sh tqn). While it was incomplete a rule was tried
+          ;; after the check failed, and with rules on #$equals allowed
+          ;; (#$not (#$equals #$Dog #$Dog)) was proved from two
+          ;; contradictory facts of the KB (answers test tqh).
+          :exclusive 'removal-equals-fort-check-exclusive
+          :completeness :complete
           :cost-expression '*default-equals-cost*
           :expand 'removal-not-equals-expand
           :documentation "(#$not (#$equals <closed term> <closed term>))"

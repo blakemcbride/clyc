@@ -1,0 +1,1 @@
+(:max-transformation-depth 1 :allow-hl-predicate-transformation? t :max-time 20)
