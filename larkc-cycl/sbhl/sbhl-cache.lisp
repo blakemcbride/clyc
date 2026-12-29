@@ -713,8 +713,8 @@ the quoted instances of SPEC again."
       (let ((types-gained (set-difference new-cached-isas old-cached-isas :test #'eq)))
         (when types-gained
           ;; [Clyc] RECONSTRUCTED (missing-larkc 1756)
-          (reset-sbhl-types-of-all-instances spec)))))
-  (clyc-reset-quoted-isa-cache-below spec genl)
+          (reset-sbhl-types-of-all-instances spec))))
+    (clyc-reset-quoted-isa-cache-below spec genl))
   nil)
 
 (defun genls-cache-removal-maintainence (assertion)
@@ -730,8 +730,8 @@ the quoted instances of SPEC again."
       (let ((types-lost (set-difference old-cached-isas new-cached-isas)))
         (when types-lost
           ;; [Clyc] RECONSTRUCTED (missing-larkc 1757)
-          (reset-sbhl-types-of-all-instances spec)))))
-  (clyc-reset-quoted-isa-cache-below spec genl)
+          (reset-sbhl-types-of-all-instances spec))))
+    (clyc-reset-quoted-isa-cache-below spec genl))
   nil)
 
 ;; (defun reset-sbhl-types-of-all-instances (col) ...) -- no body, commented declareFunction (1 0)

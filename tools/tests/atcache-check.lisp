@@ -7,6 +7,8 @@
 ;; in several microtheories. Prints a line per step and (:TOTAL entries
 ;; differences).
 (setf *print-pretty* nil)
+;; an error in a hook (#$afterAdding, #$afterRemoving) is shown, not swallowed
+(setf *debug-after-addings?* t)
 (defparameter *total* 0) (defparameter *bad* 0)
 (defun at-norm (argnum-table)
   (mapcar (lambda (ct)

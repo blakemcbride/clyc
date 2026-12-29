@@ -6,6 +6,8 @@
 ;; again from the predicate's facts and compared with the cached set.
 ;; Prints a line per step and (:TOTAL sets differences).
 (setf *print-pretty* nil)
+;; an error in a hook (#$afterAdding, #$afterRemoving) is shown, not swallowed
+(setf *debug-after-addings?* t)
 (defparameter *total* 0) (defparameter *bad* 0)
 (defun sw-fresh-set (pred)
   (let ((set (new-set #'eq)))

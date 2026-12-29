@@ -10,6 +10,8 @@
 ;; Before that, the loaded caches against a recomputation, on a sample. Prints a line per step and (:TOTAL
 ;; questions differences).
 (setf *print-pretty* nil)
+;; an error in a hook (#$afterAdding, #$afterRemoving) is shown, not swallowed
+(setf *debug-after-addings?* t)
 (defparameter *total* 0) (defparameter *bad* 0)
 ;; First the caches as loaded: for every 37th constant the cached relations,
 ;; over all microtheories and by microtheory, are found again from the graph
@@ -63,7 +65,7 @@
                          (when (<= bad 4) (print (list :differs tag term node mt :function with :cache raw :search without))))))))))
     (incf *total* n) (incf *bad* bad)
     (print (list :step tag n :true yes :differ bad))))
-(defun sc-do (tag fn sentence mt) (funcall fn sentence mt) (sc-step tag))
+(defun sc-do (tag fn sentence mt) (unless (funcall fn sentence mt) (print (list :refused tag sentence))) (sc-step tag))
 (destructuring-bind (a b c d e f) *terms*
   (sc-step :start)
   (sc-do :mt #'cyc-assert (list #$isa *m* #$Microtheory) #$UniversalVocabularyMt)
@@ -86,7 +88,7 @@
   (sc-do :pred2-genl #'cyc-assert (list #$genlPreds f e) *m2*)
   ;; the fifth cache of the OpenCyc 4.0 dump, of quoted instances
   (sc-do :quoted #'cyc-assert (list #$quotedIsa d #$IndeterminateTerm) #$UniversalVocabularyMt)
-  (sc-do :quoted-col #'cyc-assert (list #$quotedIsa c b) *m2*)
+  (sc-do :quoted-col #'cyc-assert (list #$quotedIsa d b) #$BaseKB)
   (sc-do :quoted-genls #'cyc-assert (list #$genls b #$LogicalFieldIndexical) *m*)
   (sc-do :un-quoted-genls #'cyc-unassert (list #$genls b #$LogicalFieldIndexical) *m*)
   (sc-do :un-quoted #'cyc-unassert (list #$quotedIsa d #$IndeterminateTerm) #$UniversalVocabularyMt)

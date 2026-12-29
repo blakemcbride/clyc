@@ -8,6 +8,8 @@
 ;; after asserts, unasserts and kills. Prints a line per comparison and
 ;; (:TOTAL entries differences).
 (setf *print-pretty* nil)
+;; an error in a hook (#$afterAdding, #$afterRemoving) is shown, not swallowed
+(setf *debug-after-addings?* t)
 (defparameter *total* 0) (defparameter *bad* 0)
 (defun ar-kb (pred)
   "relation -> list of values asserted with PRED in any mt"

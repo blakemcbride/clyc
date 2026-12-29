@@ -9,6 +9,8 @@
 ;; unasserts and a kill. Prints a line per module or step and (:TOTAL
 ;; comparisons differences).
 (setf *print-pretty* nil)
+;; an error in a hook (#$afterAdding, #$afterRemoving) is shown, not swallowed
+(setf *debug-after-addings?* t)
 (defparameter *total* 0) (defparameter *bad* 0)
 (defparameter *module-preds* (list #$isa #$genls #$genlMt #$genlPreds #$genlInverse #$disjointWith #$quotedIsa #$negationPreds #$negationInverse #$negationMt))
 (defparameter *reflexive-module-preds* (list #$genls #$genlMt #$genlPreds))
