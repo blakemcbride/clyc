@@ -462,6 +462,22 @@ A rule need not be a plain `(#$implies <facts> <fact>)`.
   sentence removes the function, and so does killing a term the sentence
   mentions. The same sentence asserted twice makes one function; written
   with other variable names it makes a second.
+- **A rule about what a thing is.** A backward rule that concludes
+  `(#$isa ?X COL)` or `(#$genls ?C COL)` is not used by an ordinary
+  question, at any depth, as on the OpenCyc server: membership is looked up,
+  not derived. It is used when the question allows it,
+
+  ```lisp
+  (new-cyc-query '(#$isa ?X #$MyCollection) mt
+                 '(:max-transformation-depth 1 :allow-hl-predicate-transformation? t))
+  ```
+
+  or when the collection is marked: `(#$collectionBackchainEncouraged COL)`
+  for both predicates, `#$collectionIsaBackchainEncouraged` and
+  `#$collectionGenlsBackchainEncouraged` for one. With
+  `#$collectionBackchainRequired` (and its two forms) the rule is the only
+  way: a stored `(#$isa D COL)` is then not found without a rule step. A
+  forward rule needs none of this; its conclusions are stored.
 - **One of several things.** `(#$implies A (#$or B C))` is used to prove B
   when C is known to be false, and C when B is.
 - **A negation.** `(cyc-assert '(#$not (P a b)) mt)` stores a false fact,
@@ -1378,9 +1394,9 @@ that were set aside as well and starts from the other literal.
 
 Which inference modules have their code is listed in
 [`hl-module-status.md`](hl-module-status.md), generated from the running
-system with `(write-hl-module-reference "docs/hl-module-status.md")`: 503 of
+system with `(write-hl-module-reference "docs/hl-module-status.md")`: 505 of
 the 600 registered modules name only functions that exist (139 of the 600
-are modules of the extensions; of the 461 that come from Cyc, 364). The others are
+are modules of the extensions; of the 461 that come from Cyc, 366). The others are
 passed over by the planner.
 
 - LarKC did not ship about 45 of the files that hold lookup modules. Clyc has
