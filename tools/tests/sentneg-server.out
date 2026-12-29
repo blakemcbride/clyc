@@ -1,0 +1,7 @@
+(:SETUP T T T T T T T T T T T T T T T T T T T T T T T T T T T T T)
+(:CLOSED-NOT 0 0 0 0 0 0 0 0 0 0 0 0 1 1 0 0 0 0 1 1 1 1)
+(:CLOSED-NESTED 1 1 1 1 1 1 0 0 1 1 1 1 0 0 1 1 1 1)
+(:CLOSED-COMPOUND 1 1 1 1 1 1 1 1 1 1 1 1)
+(:OPEN NIL NIL ("((?X . #$ClycSnB))") ("((?X . #$ClycSnB))") ("((?X . #$ClycSnB))" "((?X . #$ClycSnD))") ("((?X . #$ClycSnB))") ("((?X . #$ClycSnB))" "((?X . #$ClycSnD))") ("((?X . #$ClycSnA))") ("((?X . #$ClycSnB))" "((?X . #$ClycSnD))") ("((?X . #$ClycSnA))") NIL ("((?M . #$ClycSnMt) (?X . #$ClycSnA))" "((?M . #$ClycSnMtTwo) (?X . #$ClycSnD))"))
+(:RULES T T T T NIL ("((?X . #$ClycSnB))") ("((?X . #$ClycSnB))" "((?X . #$ClycSnD))") ("((?X . #$ClycSnA))") 0 0 1 ("((?X . #$ClycSnB))"))
+(:KILL T T T T T T T T T T T T)
