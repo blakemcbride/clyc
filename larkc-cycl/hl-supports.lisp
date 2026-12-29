@@ -357,8 +357,19 @@ and permission notice:
       ((el-formula-p literal)
        (destructuring-bind (predicate arg1 arg2) literal
          (with-inference-mt-relevance mt
-           (why-sbhl-relation? (get-sbhl-module predicate) arg1 arg2
-                               nil (support-tv-to-sbhl-tv tv) :assertion)))))))
+           ;; [Clyc] 2026-12-29 (killcount-test.sh killsweep2, kill 85):
+           ;; nothing justifies a #$genls relation that no longer holds.
+           ;; A collection whose only type has been killed is no longer
+           ;; known to be a collection, and neither system then answers a
+           ;; #$genls question about it, though its #$genls facts are still
+           ;; stored; the chain of links was given all the same, so a stored
+           ;; support for such a relation was justified anew where the
+           ;; server withdraws it with what rests on it (625 deductions).
+           (unless (and (eq predicate #$genls)
+                        (fort-p arg1) (fort-p arg2)
+                        (not (ignore-errors (genl? arg1 arg2))))
+             (why-sbhl-relation? (get-sbhl-module predicate) arg1 arg2
+                                 nil (support-tv-to-sbhl-tv tv) :assertion))))))))
 
 ;; (defun hl-verify-isa (support) ...) -- present in original Cyc, not in LarKC
 ;; [Clyc] Not in LarKC. The SBHL justification is the same as for #$genls.
