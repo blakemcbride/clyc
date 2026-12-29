@@ -478,3 +478,10 @@ Read off steps test `timevis`: ten facts given at times of different kinds with 
 - A fact at `#$Always-TimeInterval`, with the granularity or without, is seen from everywhere, the plain microtheory included, as a plain fact is. A support at plain `(#$MtTimeDimFn #$Always-TimeInterval)` does not narrow a conclusion's time.
 - A fact at a time with no granularity is seen from another time term that stands for the same stretch: one at `(#$YearFn 2000)` from `(#$TimeIntervalInclusiveFn (#$YearFn 2000) (#$YearFn 2000))` (`mt-time-same?`).
 - The server refuses to assert at a time that is a `#$DayFn`, `#$HourFn` or `#$QuarterFn` term, with no reason given; it asks there. Clyc asserts there. Recorded, not copied.
+
+## Microtheory terms with dimensions: what is stored, and granularity (2026-12-29)
+
+Steps test `mtforms`: one fact asserted in each of ten spellings of a microtheory, read back with `#$ist-Asserted`, then asked from each spelling.
+
+- Stored form (the stripped half of `reduce-hlmt`, rebuilt as `clyc-reduce-mt-space`, `hlmt.lisp`): `(#$MtSpace M)` is M; an `#$MtSpace` inside another is opened up; a part given twice counts once; `(#$MtTimeWithGranularityDimFn T #$Null-TimeParameter)` is `(#$MtTimeDimFn T)`; plain `(#$MtTimeDimFn #$Always-TimeInterval)` is dropped; the microtheory proper comes first. A time dimension standing alone, `(#$MtTimeDimFn T)`, stays as it is, and what is asserted there is seen at that time from any microtheory (`hlmt-parts` gives it `#$BaseKB` as its microtheory proper). `(#$MtUnionFn M M2)` stays.
+- Granularity (`relevant-time-qualified-mt?`): a fact with none is seen from the same stretch of time asked with none; one given with `#$TimePoint` from every time inside its own, however asked; one given with another granularity (`#$CalendarDay`) from the times inside when they are asked with that same granularity or with none (not with `#$TimePoint`, not with `#$CalendarYear`).

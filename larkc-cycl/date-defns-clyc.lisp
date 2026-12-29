@@ -419,8 +419,17 @@ gives, or NIL, and the granularity of a #$MtTimeWithGranularityDimFn, or NIL."
                  (setf time (second part))
                  (setf granularity (third part)))
                 ((null monad) (setf monad part))))
-        (values (or monad mt) time granularity))
-      (values mt nil nil)))
+        (values (or monad mt) time
+                (and (not (eq granularity #$Null-TimeParameter)) granularity)))
+      ;; 2026-12-29: a time dimension standing alone, (#$MtTimeDimFn T), is
+      ;; a microtheory too: what is asserted there is seen at that time from
+      ;; any microtheory (steps test mtforms), as from #$BaseKB at that time.
+      (if (and (consp mt) (proper-list-p mt)
+               (member (first mt) (list #$MtTimeDimFn #$MtTimeWithGranularityDimFn))
+               (<= 2 (length mt) 3))
+          (values #$BaseKB (second mt)
+                  (and (not (eq (third mt) #$Null-TimeParameter)) (third mt)))
+          (values mt nil nil))))
 
 (defun time-term-seconds (term)
   "Two values, the first and the last second of the time TERM stands for, or
@@ -480,23 +489,25 @@ least one of the two has dimensions."
                     (relevant-monad-mt-is-genl-mt query-monad assertion-monad)))
            (or (null assertion-time)
                (and query-time
-                    (or (and (mt-time-same? query-time assertion-time)
-                             ;; 2026-12-29: a fact with no granularity is not
-                             ;; seen from the same time given with one: (P j)
-                             ;; in (#$MtTimeDimFn (#$YearFn 2001)) is seen from
-                             ;; that microtheory and not from
-                             ;; (#$MtTimeWithGranularityDimFn (#$YearFn 2001)
-                             ;; #$TimePoint) (steps test fwdtime2).
-                             (or assertion-granularity (null query-granularity)))
-                        ;; [Clyc] Only a fact given with a granularity
-                        ;; (#$MtTimeWithGranularityDimFn T #$TimePoint), as
-                        ;; nearly all the KB's are, holds at the times
-                        ;; inside T. One in a plain (#$MtTimeDimFn T) is seen
-                        ;; from that same time only: asserted for the year
-                        ;; 2000 it is not seen from May 2000, nor the other
-                        ;; way round (steps-test.sh timefam).
-                        (and assertion-granularity
-                             (time-term-within? query-time assertion-time)))))))))
+(cond
+                      ;; 2026-12-29, from steps tests fwdtime2 and mtforms.
+                      ;; A fact with no granularity holds of its whole time
+                      ;; only: it is seen from the same stretch of time
+                      ;; asked with no granularity. One given with
+                      ;; #$TimePoint holds at every time inside its own,
+                      ;; however that is asked. One given with another
+                      ;; granularity (#$CalendarDay) is seen from the times
+                      ;; inside when they are asked with the same
+                      ;; granularity or with none.
+                      ((null assertion-granularity)
+                       (and (null query-granularity)
+                            (mt-time-same? query-time assertion-time)))
+                      ((eq assertion-granularity #$TimePoint)
+                       (time-term-within? query-time assertion-time))
+                      (t
+                       (and (or (null query-granularity)
+                                (equal query-granularity assertion-granularity))
+                            (time-term-within? query-time assertion-time))))))))))
 
 ;;; [Clyc] Calendar intervals by type. NEW, fitted to the server's answers
 ;;; (answers-test.sh evaluate4): the first or last month, day and so on of a

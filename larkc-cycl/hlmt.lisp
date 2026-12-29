@@ -296,10 +296,48 @@ NOTE: Result is destructible."
         (return hlmt)))
     ;; [Clyc] The rest of this function, which dropped the dimensions of
     ;; HLMT that have their default values, was stripped (missing-larkc
-    ;; 12270 to 12337). A microtheory with dimensions is kept as it is given:
-    ;; the KB's own are stored without their defaults already. Left
-    ;; stripped, nothing could be asserted in such a microtheory.
-    hlmt))
+    ;; 12270 to 12337). Left stripped, nothing could be asserted in such a
+    ;; microtheory. RECONSTRUCTED 2026-12-29 from what the server stores
+    ;; (steps test mtforms): see CLYC-REDUCE-MT-SPACE.
+    (if (and (consp hlmt) (proper-list-p hlmt) (eq (first hlmt) #$MtSpace))
+        (clyc-reduce-mt-space hlmt)
+        hlmt)))
+
+;; [Clyc] What the server makes of an (#$MtSpace ...) term, asked by asserting
+;; in ten spellings and reading back where the fact is (steps test mtforms):
+;; an #$MtSpace inside another is opened up; a time given with the
+;; granularity #$Null-TimeParameter is the plain (#$MtTimeDimFn T); a part
+;; given twice counts once; the plain time dimension of
+;; #$Always-TimeInterval says nothing and is dropped (a fact asserted there
+;; is seen as one of the plain microtheory: steps test timevis); and when one
+;; part is left, the microtheory is that part ((#$MtSpace M) is M). The
+;; microtheory proper comes first.
+(defun clyc-reduce-mt-space (hlmt)
+  (let ((parts nil))
+    (labels ((dimension? (part)
+               (and (consp part) (proper-list-p part)
+                    (member (first part) (list #$MtTimeDimFn #$MtTimeWithGranularityDimFn))))
+             (collect (term)
+               (dolist (part (rest term))
+                 (cond ((and (consp part) (proper-list-p part) (eq (first part) #$MtSpace))
+                        (collect part))
+                       ((and (dimension? part) (= 3 (length part))
+                             (eq (first part) #$MtTimeWithGranularityDimFn)
+                             (eq (third part) #$Null-TimeParameter))
+                        (push (list #$MtTimeDimFn (second part)) parts))
+                       (t (push part parts))))))
+      (collect hlmt)
+      (setf parts (remove-if (lambda (part)
+                               (and (dimension? part) (= 2 (length part))
+                                    (eq (first part) #$MtTimeDimFn)
+                                    (eq (second part) #$Always-TimeInterval)))
+                             (nreverse parts)))
+      (setf parts (remove-duplicates parts :test #'equal :from-end t))
+      (setf parts (stable-sort parts (lambda (part1 part2)
+                                       (and (not (dimension? part1)) (dimension? part2)))))
+      (cond ((null parts) hlmt)
+            ((null (rest parts)) (first parts))
+            (t (cons #$MtSpace parts))))))
 
 (defun transform-mt-union-nauts (hlmt minimize-mt-union-mts?)
   (cond
