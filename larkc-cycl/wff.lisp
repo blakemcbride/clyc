@@ -457,6 +457,9 @@ Returning NIL does not mean that SENTENCE is ill-formed."
 ;; (defun meta-sentence-referencing-defn-gaf-in-mt? (literal mt) ...) -- commented declaration, no body
 ;; (defun definitional-pred? (pred &optional mt) ...) -- commented declaration, no body
 
+(defvar *clyc-hook-derivation?* nil
+  "[Clyc] T while a propagate hook checks the taxonomy fact it derives.")
+
 (defun sbhl-literal-conflict? (literal &optional mt)
   "[Cyc] Return T iff literal, if asserted, establishes a sbhl conflict."
   (let ((conflict? nil))
@@ -468,7 +471,12 @@ Returning NIL does not mean that SENTENCE is ill-formed."
           ;; [Clyc] was stripped (8088); the note's shape is an assumption
           (note-wff-violation (list :conflict-asserting-false-sbhl literal mt))
           (setf conflict? t))
-        (when (sbhl-false? literal mt)
+        ;; [Clyc] 2026-12-29: *CLYC-HOOK-DERIVATION?* is bound by the propagate
+        ;; hooks (after-adding-modules.lisp), whose derived taxonomy fact the
+        ;; server does not hold against sibling disjointness. A fact asserted
+        ;; directly is held against it (steps test sdcfam).
+        (when (let ((*ignoring-sdc?* (or *clyc-hook-derivation?* *ignoring-sdc?*)))
+                (sbhl-false? literal mt))
           ;; [Clyc] was stripped (8089); the note's shape is an assumption
           (note-wff-violation (list :conflict-asserting-true-sbhl literal mt))
           (setf conflict? t)))

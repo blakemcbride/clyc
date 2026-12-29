@@ -239,7 +239,14 @@ and permission notice:
         ;; 104 and six assertions left behind in ruleassert-sweep). So the
         ;; sentence is tested for well-formedness only, as within an assert
         ;; (that mode has the refusals this check is for).
-        (if (ignore-errors (let ((*within-assert* t))
+        ;; [Clyc] 2026-12-29 (asrtsweep7 to 13): but not held against
+        ;; sibling disjointness. (#$highAmountOf #$Sustainability
+        ;; #$Inefficient) gives (#$isa #$Inefficient #$Sustainability) on
+        ;; the server, which a direct assert of that sentence would not
+        ;; where the term has a sibling type (16 predicates of the sweep).
+        (if (ignore-errors (let ((*within-assert* t)
+                                 (*clyc-hook-derivation?* t))
+                             (declare (special *clyc-hook-derivation?*))
                              (el-wff? sentence mt)))
             (hl-add-argument (create-deduction-spec (list assertion link))
                              (make-gaf-cnf sentence)

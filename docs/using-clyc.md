@@ -1147,9 +1147,10 @@ out and the other does not, and where the type checkers part.
 unasserts it, and compares what each call returned and how many assertions
 the KB gained and kept. That checks the type check of an assert, the
 `#$afterAdding` hooks and the KB's own forward rules together. `asrtsweep1`
-(a sentence for every fifteenth binary predicate): 495 of 496; `hookfam2` and
-`hookfam3` (the predicates that hand their facts on to `#$isa` or `#$genls`):
-19 of 19 and 178 of 178.
+to `asrtsweep14` (a sentence for every binary and unary predicate, 8,155 in
+all): 8,143 the same; `hookfam2` and `hookfam3` (the predicates that hand
+their facts on to `#$isa` or `#$genls`): 19 of 19 and 178 of 178; `evalasrt`
+(evaluatable predicates): 45 of 45.
 
 **The API set**, `forms-test.sh api`, evaluates the 92 forms in
 `api-forms.txt` on Clyc and compares each value with `api-server.txt`: the
