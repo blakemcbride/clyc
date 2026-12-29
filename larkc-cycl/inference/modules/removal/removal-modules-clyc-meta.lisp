@@ -343,6 +343,33 @@ returns and that unify with the literal."
 ;; [Clyc] A collection given by a condition is a spec of a collection when
 ;; whatever meets the condition is an instance of it (asked by supposing, as
 ;; the server does).
+;; [Clyc] NEW 2026-12-29 (steps test wffcons2). (#$thresholdSpecs COL ?S) on
+;; the server gives what (#$genls ?S COL) gives, COL itself included (265
+;; for #$Dog, 6704 for #$Mammal, and nothing for #$Animal, where the open
+;; #$genls question gives nothing either), with an :opaque support; a closed
+;; sentence is the #$genls check; with the collection open there is no
+;; answer. So the module asks that #$genls question. #$nearNarrowSpecs, its
+;; neighbour, gives a part of the same list by a reckoning not worked out
+;; (144 of the 265 for #$Dog) and is not written.
+(define-tuple-removal-module :removal-threshold-specs #$thresholdSpecs
+  (:fort :anything)
+  "(#$thresholdSpecs <collection> <anything>)"
+  "(#$thresholdSpecs #$Planet ?SPEC)"
+  (asent)
+  (let ((collection (formula-arg asent 1))
+        (spec (formula-arg asent 2)))
+    (when (and (fort-p collection)
+               (collection? collection)
+               (< *removal-recursive-ask-depth* 4))
+      (let ((*removal-recursive-ask-depth* (1+ *removal-recursive-ask-depth*)))
+        (if (fully-bound-p spec)
+            (when (ignore-errors (new-cyc-query (list #$genls spec collection) *mt* nil))
+              (list (formula-args asent)))
+            (let ((variable (intern "?THRESHOLD-SPEC" :clyc)))
+              (mapcar (lambda (answer) (list collection (cdr (first answer))))
+                      (ignore-errors
+                       (new-cyc-query (list #$genls variable collection) *mt* nil)))))))))
+
 (defun clyc-thecollectionof-term? (object)
   "[Clyc] Is OBJECT a (#$TheCollectionOf <variable> <sentence>) term?"
   (let ((formula (if (nart-p object) (nart-el-formula object) object)))
