@@ -109,11 +109,17 @@ UV='#$UniversalVocabularyMt'
 def C(f,*args): return "(callf (quote %s) (list %s))"%(f,' '.join(args))
 body=['(csetq *%s* (cyc-create-new-ephemeral "%s"))'%(v,n) for v,n in terms]
 def step(tg,*forms): body.append('(pr (list :%s %s))'%(tg,' '.join(forms)))
-def A(s,mt=None): return C('cyc-assert',E(s),mt or mt_of(s))
+SG=os.environ.get('TMS_SG')=='y'   # strengths and negations: about a third of the facts and rules asserted :monotonic (the rest default), negated facts among the changes, (#$not (p ?X)) among the questions
+def _mono(s): return SG and sum(map(ord,s))%3==0
+def A(s,mt=None):
+    if mt is None and _mono(s): return C('cyc-assert',E(s),mt_of(s),"(quote (:strength :monotonic))")
+    return C('cyc-assert',E(s),mt or mt_of(s))
 MIX=os.environ.get('TMS_MIX')=='y'   # with b or xb: about half the rules forward, the rest backward
 def AF(s):
     back=B and not (MIX and sum(map(ord,s))%2==0)
-    one=lambda x: C('cyc-assert',E(x),mt_of(s)) if back else C('cyc-assert',E(x),mt_of(s),"(quote (:direction :forward))")
+    def one(x):
+        props=([] if back else [':direction :forward'])+([':strength :monotonic'] if _mono(x) else [])
+        return C('cyc-assert',E(x),mt_of(s),"(quote (%s))"%' '.join(props)) if props else C('cyc-assert',E(x),mt_of(s))
     if s.startswith('(#$except'):
         # an exception is accepted only when its rule is there: the rule first, in the same mt and direction
         return one(s[s.index('(#$implies'):-1])+' '+one(s)
@@ -300,6 +306,9 @@ CB=os.environ.get('TMS_CB')=='y'   # with x or xb: the collection backchaining m
 RM=os.environ.get('TMS_RM')=='y'   # with x or xb: rule macro facts among the changes: #$relationAllInstance, #$relationInstanceAll, #$relationAllExists, #$relationExistsAll on the binary predicates and the collections
 EQ=os.environ.get('TMS_EQ')=='y'   # equalities among the changes: #$equals, #$rewriteOf and #$different between the individuals
 def fact():
+    if SG and R.random()<0.25:
+        if R.random()<0.7: return '(#$not (%s %s))'%(R.choice(un),R.choice(inds))
+        return '(#$not (%s %s %s))'%(R.choice(bi),R.choice(inds),R.choice(inds))
     if EQ and R.random()<0.18:
         k=R.randrange(5)
         a,b=R.sample(inds,2)
@@ -401,6 +410,7 @@ def snap():
     if PV: qs+=['(?P %s ?X)'%inds[0],'(#$isa ?P k)','(lk ?P ?Q)']
     if T3: qs+=['(t0 ?X ?Y ?Z)','(t0 ?X %s ?Y)'%inds[1],'(t0 ?X ?X ?Y)']
     if X: qs+=['(#$isa ?X %s)'%c for c in cols]+['(#$not (%s ?X))'%p for p in un]
+    elif SG: qs+=['(#$not (%s ?X))'%p for p in un]
     if B and PROOFS: return [N(q,D1) for q in qs]+[N(q,D1,XP[PROOFS]) for q in qs]
     if B: return [N(q,D1) for q in qs]+[N(q,D2) for q in qs]
     return [N(q) for q in qs]+[N('(#$assertedSentence (%s ?X))'%p) for p in un]+["(- (assertion-count) *n0*)"]
