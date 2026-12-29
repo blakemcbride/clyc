@@ -459,6 +459,53 @@ returns and that unify with the literal."
                   (concatenate 'string "331E2B"
                                (string-upcase (remove #\- (guid-to-string (constant-guid constant))))))))))
 
+;; [Clyc] NEW 2026-12-29 (sweep valpreds): the other way round, and a function
+;; term. The server answers (#$constantID ?X 5) with the constant of that id,
+;; (#$assertionID ?X 5) with the assertion, and gives a stored function term
+;; its external id too.
+(define-tuple-removal-module :removal-constant-of-id #$constantID (:not-fully-bound :fully-bound)
+  "(#$constantID <variable> <internal id>)"
+  "(#$constantID ?X 5)"
+  (asent)
+  (let* ((id (formula-arg asent 2))
+         (constant (and (integerp id) (>= id 0) (ignore-errors (find-constant-by-internal-id id)))))
+    (when (and constant (valid-constant? constant))
+      (list (list constant id)))))
+
+(define-tuple-removal-module :removal-assertion-of-id #$assertionID (:not-fully-bound :fully-bound)
+  "(#$assertionID <variable> <id>)"
+  "(#$assertionID ?X 5)"
+  (asent)
+  (let* ((id (formula-arg asent 2))
+         (assertion (and (integerp id) (>= id 0) (ignore-errors (find-assertion-by-id id)))))
+    (when (and assertion (valid-assertion? assertion)
+               (variable-p (formula-arg asent 1)))
+      (list (list assertion id)))))
+
+(define-tuple-removal-module :removal-any-term-external-id-string #$termExternalIDString
+  (:fully-bound :anything)
+  "(#$termExternalIDString <function term, number or string> <string>)"
+  "(#$termExternalIDString (#$JuvenileFn #$Dog) ?X)"
+  (asent)
+  (let* ((term (formula-arg asent 1))
+         (string (and (not (constant-p term))   ; a constant has the module above
+                      (or (nart-p term) (consp term) (numberp term) (stringp term))
+                      (ignore-errors (hl-external-id-string term)))))
+    (when (stringp string)
+      (list (list term string)))))
+
+(define-tuple-removal-module :removal-term-of-external-id-string #$termExternalIDString
+  (:not-fully-bound :string)
+  "(#$termExternalIDString <variable> <string>)"
+  "(#$termExternalIDString ?X \"331E2BBD58DAA09C2911B19DADC379636F7270\")"
+  (asent)
+  (let* ((string (formula-arg asent 2))
+         (term (and (stringp string)
+                    (variable-p (formula-arg asent 1))
+                    (ignore-errors (find-object-by-hl-external-id-string string)))))
+    (when term
+      (list (list term string)))))
+
 (define-tuple-removal-module :removal-term-chosen #$termChosen (:fully-bound)
   "(#$termChosen <term>): true of any term that is given"
   "(#$termChosen #$Dog)"
