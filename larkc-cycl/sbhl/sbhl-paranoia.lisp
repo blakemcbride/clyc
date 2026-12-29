@@ -44,8 +44,12 @@ and permission notice:
 (defun* sbhl-object-type-checking-p () (:inline t)
   ;; TODO - the cyc comments use "accessor" when they mean "reader" which goes against the CLHS definition.
   "[Cyc] The boolean value of *SBHL-OBJECT-TYPE-CHECKING-P*."
-  (or *sbhl-object-type-checking-p*
-      (not (suspend-sbhl-type-checking?))))
+  ;; [Clyc] was (or ... (not ...)), which is true whatever the suspension says
+  ;; (the parameter is T), so that SUSPEND-SBHL-TYPE-CHECKING? did nothing:
+  ;; type checks ran, and could signal, on a term in the middle of its own
+  ;; removal. ASSUMPTION: the original is the conjunction.
+  (and *sbhl-object-type-checking-p*
+       (not (suspend-sbhl-type-checking?))))
 
 (defparameter *sbhl-type-error-action* :error
     "[Cyc] Parameter that guides error behavior.")
