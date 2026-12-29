@@ -49,6 +49,8 @@ step('rule-ante',A('(#$implies (p ?X ?Y) (s ?X))'),QT('(s ?X)'),QT('(s c)'),QT('
 step('rule-cons',A('(#$implies (t ?X ?Y) (p ?X ?Y))','m',FW),Q('(q ?A ?B)'),Q('(r ?A)'),Q('(p ?X ?Y)'),FG('(q d a)'),FG('(r a)'),FG('(r c)'))
 # negated and nested
 step('negated',A('(#$not (p b a))'),Q('(#$not (p b a))'),Q('(#$not (q b a))'),Q('(#$not (r a))'),A('(#$not (p b b))'),Q('(#$not (q b b))'))
+# a negated macro literal is a disjunction of negations: asked when one of them is stated
+step('neg-direct',A('(#$not (q c a))'),Q('(#$not (q c a))'),Q('(#$not (p c a))'),Q('(#$or (#$not (q c a)) (#$not (r a)))'),Q('(#$not (#$and (q c a) (r a)))'),Q('(#$not (p ?X a))'),Q('(#$and (r ?Y) (#$not (p c ?Y)))'),Q('(#$and (#$isa ?X #$Individual) (#$not (p ?X a)))'))
 # a unary macro and a reversing one
 step('others',A('(#$isa p3 #$ELRelation-OneWay)',UV),A('(#$expansion p3 (q :ARG1 :ARG1))',UV),A('(p3 b)'),FG('(q b b)'),Q('(p3 ?X)'),Q('(p3 b)'),
      A('(#$isa p2 #$ELRelation-Reversible)',UV),A('(#$expansion p2 (q :ARG2 :ARG1))',UV),A('(p2 d b)'),FG('(q b d)'),FG('(p2 d b)'),Q('(p2 ?X ?Y)'),Q('(p2 d b)'),Q('(p2 b c)'))

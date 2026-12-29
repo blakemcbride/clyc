@@ -55,6 +55,22 @@ new-cyc-trivial-query-int for trivial queries. Eventually should stay T.")
 (defun query-top-level-disjuncts (sentence mt)
   "The disjuncts of SENTENCE in disjunctive normal form, when there are at least
 two and normalizing introduced no new variables; otherwise NIL."
+  ;; [Clyc] 2026-12-28 (expfam): a negated literal of a macro predicate
+  ;; whose #$expansion is a conjunction is a disjunction once expanded, and
+  ;; the expansion came only in the canonicalizer, after this point: the
+  ;; problem then had two clauses and its tactics were stripped code (35213,
+  ;; swallowed, no answer). The server answers (#$not (p c a)) when the
+  ;; negation of one conjunct of the expansion is known. Expanded here first.
+  (when (and (consp sentence)
+             (tree-find-if (lambda (x)
+                             (and (consp x) (eq (car x) #$not)
+                                  (consp (cdr x)) (consp (cadr x))
+                                  (fort-p (car (cadr x)))
+                                  (ignore-errors (expandible-el-relation-expression? (cadr x) mt))))
+                           sentence))
+    (let ((expanded (ignore-errors (precanonicalizations (copy-tree sentence) (or mt *mt*)))))
+      (when (and (consp expanded) (not (equal expanded sentence)))
+        (setf sentence expanded))))
   (when (and (consp sentence)
              (or (tree-find-if (lambda (x) (member x (list #$or #$implies #$equiv #$xor)))
                                sentence)
