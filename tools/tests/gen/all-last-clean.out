@@ -121,6 +121,22 @@ ruled1     SAME 1103 of 1156
 asrtneg    SAME 51 of 52
 asrtpos    SAME 15 of 19
 denfam     SAME 20 of 21
+moreneg    SAME 2943 of 2953
+exactfam   SAME 24 of 29
+binadm1    SAME 3782 of 3800
+binadm2    SAME 3675 of 3685
+admgenl    SAME 26 of 31
+binarg1    SAME 4985 of 5000
+binarg2    SAME 4986 of 5000
+binarg3    SAME 4934 of 4940
+fnisa1     SAME 2410 of 2493
+fngenls1   SAME 2481 of 2493
+termq1     SAME 2200 of 2200
+termq2     SAME 2200 of 2200
+termq3     SAME 1980 of 1980
+ruled1b    SAME 37 of 44
+reflfam    SAME 34 of 39
+reqpred    SAME 15 of 15
 gap3       SAME 957 of 957
 gap4       SAME 4235 of 4235
 gap5       SAME 80 of 80
@@ -185,6 +201,8 @@ sentsup    SAME 15 of 15
 wffbin1    SAME 2500 of 2500
 wffbin2    SAME 2496 of 2500
 wffbin3    SAME 2484 of 2485
+wffmore1   SAME 2000 of 2000
+wffmore2   SAME 953 of 953
 assert     SAME 21 of 21
 nart       SAME 10 of 10
 hooks      SAME 6 of 6
@@ -275,7 +293,7 @@ mtforms    SAME 22 of 22
 mtforms2   SAME 20 of 20
 mtforms3   SAME 7 of 7
 fnargs     SAME 6 of 6
-simpcnf    SAME 61 of 62
+simpcnf    SAME 59 of 62
 pragfam    SAME 19 of 19
 excshapes  SAME 20 of 20
 distfam    SAME 11 of 11
@@ -291,6 +309,11 @@ consfam    SAME 9 of 9
 cardfam    SAME 5 of 5
 cntset     SAME 31 of 31
 djinst     SAME 11 of 11
+asrtsweep1 SAME 495 of 496
+asrtsweep2 SAME 497 of 497
+asrtsweep3 SAME 709 of 711
+hookfam2   SAME 19 of 19
+hookfam3   SAME 178 of 178
 famscen    SAME 9 of 9
 geoscen    SAME 8 of 8
 defscen    SAME 8 of 8
@@ -328,7 +351,7 @@ unitscen   SAME 20 of 20
 timescen   SAME 20 of 23
 negscen    SAME 22 of 22
 propscen   SAME 33 of 34
-abdscen    SAME 38 of 41
+abdscen    SAME 40 of 41
 ctlscen    SAME 47 of 47
 declscen   SAME 28 of 31
 hookscen   SAME 10 of 12
@@ -659,7 +682,7 @@ sampmergep SAME 54 of 80
 qargfam    SAME 6 of 6
 bexfam     SAME 26 of 26
 evdate     SAME 48 of 68
-qualtime   SAME 101 of 158
+qualtime   SAME 97 of 158
 qualspace  SAME 156 of 158
 qualcompass SAME 152 of 158
 colfnscen  SAME 14 of 14
@@ -831,7 +854,7 @@ LOST ((#$implies (#$and (?PRED . ?ARGS) (#$isa ?INDEP-INS ?INDEP-COL) (#$argN ?D
 LOST ((#$implies (#$and (?PRED . ?ARGS) (#$argGenl ?PRED ?N ?COL) (#$argN ?ARGN ?N (?PRED . ?ARGS))) (#$genls ?ARGN ?COL)) #$BaseKB (#$typeGenls #$CodeDeficiencyFacetingType #$ComputerCodeTypeByDefici
 LOST ((#$implies (#$and (?PRED . ?ARGS) (#$argGenl ?PRED ?N ?COL) (#$argN ?ARGN ?N (?PRED . ?ARGS))) (#$genls ?ARGN ?COL)) #$BaseKB (#$requiredActorSlots #$GradientAcrossBiologicalMembrane #$gradientA
 == module-sweep
-ASKED 6297 ERRKINDS 0
+ASKED 6325 ERRKINDS 0
 == eval-sweep
 ASKED 7938 ANSWERED 615 ERRKINDS 0
 FUNCTIONS 249
@@ -863,6 +886,6 @@ JOURNAL replayed 340 failed 0
 JOURNAL replayed constants 188199 narts 48239 assertions 1890130 new 208
 JOURNAL only-in-first 0 only-in-replay 0
 ;;; world started: 188,172 constants, 48,238 NARTs, 1,890,025 assertions
-;;; journal /tmp/clyc-journal.Z01598/j.lisp: 170 changes applied
+;;; journal /tmp/clyc-journal.k8rzhP/j.lisp: 170 changes applied
 JOURNAL from-world constants 188199 narts 48239 assertions 1890130 new 208
 JOURNAL world: only-in-first 0 only-from-world 0

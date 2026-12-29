@@ -303,9 +303,8 @@ and permission notice:
 (defun lookup-kb-hl-supports-mentioning-term (term)
   (let ((sentence-kb-hl-supports (lookup-kb-hl-supports-mentioning-term-in-sentence term))
         (mt-kb-hl-supports (lookup-kb-hl-supports-mentioning-term-in-mt term)))
-    ;; TODO - using set-contents APIs which should transition to just set-*
-    (set-contents-element-list (set-union (list sentence-kb-hl-supports mt-kb-hl-supports)
-                                          #'eq))))
+    ;; [Clyc] both are lists now (see the two functions below)
+    (union sentence-kb-hl-supports mt-kb-hl-supports :test #'eq)))
 
 (defun lookup-kb-hl-supports-mentioning-term-in-sentence (term)
   (if (kb-hl-support-index-indexed-term-p term)
@@ -318,10 +317,15 @@ and permission notice:
       (dohash (key mt-index *kb-hl-support-index*)
         (dohash (key tv-index mt-index)
           (dohash (key term-index tv-index)
+            ;; [Clyc] 2026-12-29 (killcount-test.sh killsweep2): the set is a
+            ;; set-contents, which for one element is the element itself.
+            ;; It was taken for a hash table, so killing a term that one
+            ;; stored support mentions ended in a type error after the
+            ;; term's assertions were gone, and the constant stayed.
             (when-let ((support-set (gethash term term-index)))
-              (unless (hash-table-empty-p support-set)
-                (push support-set support-sets)))))))
-    (set-union support-sets #'eq)))
+              (unless (set-contents-empty? support-set)
+                (push (set-contents-element-list support-set) support-sets)))))))
+    (remove-duplicates (apply #'append support-sets) :test #'eq)))
 
 (defun lookup-kb-hl-supports-mentioning-term-in-mt (term)
   (let ((support-sets nil))
@@ -331,8 +335,8 @@ and permission notice:
           (when (simple-tree-find-via-equal? term mt)
             (dohash (key term-index tv-index)
               (dohash (key support-set term-index)
-                (push support-set support-sets)))))))
-    (set-union support-sets #'eq)))
+                (push (set-contents-element-list support-set) support-sets)))))))
+    (remove-duplicates (apply #'append support-sets) :test #'eq)))
 
 (defun index-kb-hl-support (kb-hl-support hl-support)
   (destructuring-bind (module sentence mt tv) hl-support
@@ -363,7 +367,51 @@ and permission notice:
       (let ((hl-support (kb-hl-support-hl-support kb-hl-support)))
         (if (hl-support-p hl-support)
             (unindex-kb-hl-support-with-hl-support kb-hl-support hl-support)
-            (missing-larkc 11078)))))
+            ;; [Clyc] was (missing-larkc 11078)
+            (unindex-kb-hl-support-without-hl-support kb-hl-support)))))
+
+;; [Clyc] RECONSTRUCTED 2026-12-29 (the name is among the functions without a
+;; body; killcount-test.sh killsweep2). A stored support whose justifying
+;; deduction has gone already no longer says what it supports, so it cannot be
+;; found in the index by its sentence: the whole index is gone through. This
+;; happens when a term is killed that such a support mentions, after the
+;; term's assertions have been removed; the kill ended in an error there and
+;; the constant stayed.
+(defun unindex-kb-hl-support-without-hl-support (kb-hl-support)
+  (bt:with-recursive-lock-held (*kb-hl-support-index-lock*)
+    (let ((empty-modules nil))
+      (maphash
+       (lambda (module mt-index)
+         (let ((empty-mts nil))
+           (maphash
+            (lambda (mt tv-index)
+              (let ((empty-tvs nil))
+                (maphash
+                 (lambda (tv term-index)
+                   (let ((changes nil))
+                     (maphash (lambda (term support-set)
+                                (when (member kb-hl-support (set-contents-element-list support-set)
+                                              :test #'eq)
+                                  (push term changes)))
+                              term-index)
+                     (dolist (term changes)
+                       (let ((supports (set-contents-delete kb-hl-support (gethash term term-index) #'eq)))
+                         (if (set-contents-empty? supports)
+                             (remhash term term-index)
+                             (setf (gethash term term-index) supports))))
+                     (when (hash-table-empty-p term-index)
+                       (push tv empty-tvs))))
+                 tv-index)
+                (dolist (tv empty-tvs) (remhash tv tv-index))
+                (when (hash-table-empty-p tv-index)
+                  (push mt empty-mts))))
+            mt-index)
+           (dolist (mt empty-mts) (remhash mt mt-index))
+           (when (hash-table-empty-p mt-index)
+             (push module empty-modules))))
+       *kb-hl-support-index*)
+      (dolist (module empty-modules) (remhash module *kb-hl-support-index*))))
+  nil)
 
 (defun unindex-kb-hl-support-with-hl-support (kb-hl-support hl-support)
   (destructuring-bind (module sentence mt tv) hl-support
