@@ -61,17 +61,31 @@ and permission notice:
        (or (null length) (= length (length object)))
        (every #'digit-char-p object)))
 
+;; [Clyc] 2026-12-29: fourteen of the functions below were set by the
+;; server's own answers (forms-test.sh defnfns: each of the 61 deciding
+;; functions of the quoted argument types, called on 23 kinds of object).
+;; What they had wrong: a keyword passed as an assertible sentence or
+;; expression; any atom passed as a CycL atomic term (the server takes
+;; constants, strings, numbers, keywords and variables) or as a SubL atomic
+;; term (strings and numbers only); a constant passed as a SubL atom; strings
+;; and numbers as indexed terms; a NART was no formula; a function term given
+;; as a list was not "reified" though it has its NART.
+
 ;;; CycL expressions
 
 (define-defn cycl-expression? (object) (cycl-expression-p object))
 (define-defn cycl-closed-expression? (object) (and (cycl-expression-p object) (defn-closed? object)))
 (define-defn cycl-open-expression? (object) (and (cycl-expression-p object) (not (defn-closed? object))))
 (define-defn cycl-expression-askable? (object) (cycl-expression-p object))
-(define-defn cycl-expression-assertible? (object) (cycl-expression-p object))
-(define-defn cyc-ground-term (object) (defn-closed? object))
+(define-defn cycl-expression-assertible? (object) (and (cycl-expression-p object) (not (keywordp object))))
+(define-defn cyc-ground-term (object)
+  (and (defn-closed? object)
+       ;; not a bare list such as (1 2), which is no term
+       (not (and (consp object) (atom (car object)) (not (fort-p (car object)))))))
 
-(define-defn cycl-formula? (object) (and (cycl-formula-p object) t))
-(define-defn cycl-closed-formula? (object) (and (cycl-formula-p object) (defn-closed? object)))
+(define-defn cycl-formula? (object) (or (nart-p object) (and (cycl-formula-p object) t)))
+(define-defn cycl-closed-formula? (object)
+  (or (nart-p object) (and (cycl-formula-p object) (defn-closed? object))))
 (define-defn cycl-open-formula? (object) (and (cycl-formula-p object) (not (defn-closed? object))))
 (define-defn cycl-unbound-relation-formula-p (object)
   (and (el-formula-p object) (cyc-var? (formula-arg0 object)) t))
@@ -99,10 +113,10 @@ and permission notice:
 ;; An open sentence passes as propositional on the server ((#$biases A (#$isa
 ;; #$Dog ?Y)) is well formed); it was required closed here.
 (define-defn cycl-propositional-sentence? (object)
-  (and (cycl-sentence-p object) (clyc-defn-sentence-wff? object)))
+  (and (not (keywordp object)) (cycl-sentence-p object) (clyc-defn-sentence-wff? object)))
 (define-defn cycl-sentence-askable? (object) (and (cycl-sentence-p object) t))
 (define-defn cycl-sentence-assertible? (object)
-  (and (cycl-sentence-p object) (clyc-defn-sentence-wff? object)))
+  (and (not (keywordp object)) (cycl-sentence-p object) (clyc-defn-sentence-wff? object)))
 (define-defn cycl-atomic-sentence? (object) (and (cycl-atomic-sentence-p object) t))
 (define-defn cycl-closed-atomic-sentence? (object)
   (and (cycl-atomic-sentence-p object) (defn-closed? object)))
@@ -114,7 +128,10 @@ and permission notice:
 (define-defn cycl-open-non-atomic-term? (object) (and (cycl-nat-p object) (not (defn-closed? object))))
 (define-defn cycl-non-atomic-term-askable? (object) (and (cycl-nat-p object) t))
 (define-defn cycl-non-atomic-term-assertible? (object) (and (cycl-nat-p object) t))
-(define-defn cycl-non-atomic-reified-term? (object) (nart-p object))
+(define-defn cycl-non-atomic-reified-term? (object)
+  (or (nart-p object)
+      ;; a function term that has its NART, given as a list
+      (and (consp object) (ignore-errors (find-nart object)) t)))
 (define-defn cycl-reifiable-non-atomic-term? (object)
   (or (nart-p object)
       (and (possibly-naut-p object) (reifiable-naut? object) t)))
@@ -124,22 +141,25 @@ and permission notice:
   (and (cycl-denotational-term-p object) (defn-closed? object)))
 (define-defn cycl-open-denotational-term? (object)
   (and (cycl-denotational-term-p object) (not (defn-closed? object))))
-(define-defn cycl-reified-denotational-term? (object) (and (fort-p object) t))
+(define-defn cycl-reified-denotational-term? (object)
+  (or (and (fort-p object) t)
+      (and (consp object) (ignore-errors (find-nart object)) t)))
 (define-defn cycl-reifiable-denotational-term? (object)
   (or (and (fort-p object) t)
       (and (possibly-naut-p object) (reifiable-naut? object) t)))
 
 (define-defn cycl-represented-term? (object) (and (cycl-represented-term-p object) t))
 (define-defn cycl-represented-atomic-term-p (object)
-  (or (constant-p object) (and (cyc-var? object) t)))
+  (or (constant-p object) (keywordp object) (and (cyc-var? object) t)))
 (define-defn cycl-atomic-term-p (object)
-  (and (atom object) (not (nart-p object)) (not (assertion-p object))))
+  (or (constant-p object) (stringp object) (numberp object) (keywordp object)
+      (and (cyc-var? object) t)))
 (define-defn cycl-closed-atomic-term-p (object)
-  (and (atom object) (not (nart-p object)) (not (assertion-p object)) (not (cyc-var? object))))
+  (or (constant-p object) (stringp object) (numberp object)))
 ;; A closed function term that can be reified counts: it is indexed once it
 ;; has its NART, and the type check runs before that.
 (define-defn cycl-indexed-term? (object)
-  (or (and (indexed-term-p object) t)
+  (or (and (indexed-term-p object) (not (stringp object)) (not (numberp object)) t)
       (and (possibly-naut-p object) (reifiable-naut? object) t)))
 (define-defn cycl-var-list? (object)
   (and (listp object) (every #'cyc-var? object)))
@@ -177,8 +197,8 @@ and permission notice:
 
 (define-defn cyc-subl-expression (object) (declare (ignore object)) t)
 (define-defn cyc-subl-escape (object) (and (subl-escape-p object) t))
-(define-defn cyc-system-term-p (object) (declare (ignore object)) t)
-(define-defn cyc-system-atom (object) (atom object))
+(define-defn cyc-system-term-p (object) (or (stringp object) (numberp object)))
+(define-defn cyc-system-atom (object) (and (atom object) (not (fort-p object))))
 (define-defn cyc-system-character-p (object) (characterp object))
 (define-defn cyc-system-real-number-p (object) (realp object))
 (define-defn cyc-system-float (object) (floatp object))

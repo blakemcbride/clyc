@@ -1181,7 +1181,8 @@ structural predicates (`#$genlPreds`, `#$genlMt`, `#$disjointWith`,
 recreates 100 and kills 150 function terms: 400 of 400. `fwdrule1` asserts 200
 random forward rules between existing predicates: 196 of 200. The forms test
 `qtype` asks every one of the 88 quoted argument types of the KB with ten
-kinds of term: 157 of 176. `mergesweep1` merges 200 pairs of like terms: 155 of 200,
+kinds of term: 164 of 176; `defnfns` calls each of the 61 functions that decide
+those types on 23 kinds of object: 60 of 61. `mergesweep1` merges 200 pairs of like terms: 155 of 200,
 the open ground of this kind (`notes/kb-editing.md`, last section).
 
 **The API set**, `forms-test.sh api`, evaluates the 92 forms in
