@@ -477,7 +477,11 @@ A rule need not be a plain `(#$implies <facts> <fact>)`.
   `#$collectionGenlsBackchainEncouraged` for one. With
   `#$collectionBackchainRequired` (and its two forms) the rule is the only
   way: a stored `(#$isa D COL)` is then not found without a rule step. A
-  forward rule needs none of this; its conclusions are stored.
+  forward rule needs none of this; its conclusions are stored. The same
+  holds for a rule that concludes `(#$genlMt ?M MT)` (the query property
+  is needed), and for the negations: `(#$not (#$isa A COL))` is proved by a
+  rule that concludes it, or by a rule with `(#$isa ?X COL)` in its
+  antecedent whose conclusion is known to be false.
 - **One of several things.** `(#$implies A (#$or B C))` is used to prove B
   when C is known to be false, and C when B is.
 - **A negation.** `(cyc-assert '(#$not (P a b)) mt)` stores a false fact,
@@ -1394,9 +1398,9 @@ that were set aside as well and starts from the other literal.
 
 Which inference modules have their code is listed in
 [`hl-module-status.md`](hl-module-status.md), generated from the running
-system with `(write-hl-module-reference "docs/hl-module-status.md")`: 507 of
+system with `(write-hl-module-reference "docs/hl-module-status.md")`: 509 of
 the 600 registered modules name only functions that exist (139 of the 600
-are modules of the extensions; of the 461 that come from Cyc, 368). The others are
+are modules of the extensions; of the 461 that come from Cyc, 370). The others are
 passed over by the planner.
 
 - LarKC did not ship about 45 of the files that hold lookup modules. Clyc has

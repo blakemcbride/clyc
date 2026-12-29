@@ -1,0 +1,4 @@
+(:SETUP T T T T T T T T T T T T T T T T T)
+(:CONCL T 0 0 1 0 0 1 1 1 2 0 0 0 0 0 0 0)
+(:NEG 0 0 0 0 0 0 T 0 0 1)
+(:KILL T T T T T T T)
