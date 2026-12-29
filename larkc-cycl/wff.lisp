@@ -46,6 +46,10 @@ and permission notice:
   (check-type v-properties list)
   (do-plist (property _value v-properties)
     (check-type property (satisfies wff-property-p)))
+  ;; [Clyc] 2026-12-29 (forms test apipred): a bare variable is well formed
+  ;; and a keyword is not, on the server; both signalled an error here.
+  (cond ((keywordp sentence) (return-from el-wff? nil))
+        ((and (symbolp sentence) sentence (el-var? sentence)) (return-from el-wff? t)))
   (let ((wff? nil))
     (with-wff-formula sentence
       (with-wff-memoization-state
@@ -57,6 +61,8 @@ and permission notice:
 ;; (defun hl-wff? (formula &optional mt properties) ...) -- commented declaration, no body
 
 (defun wff? (formula &optional (type :elf) (mt *mt*))
+  (cond ((keywordp formula) (return-from wff? nil))
+        ((and (symbolp formula) formula (el-var? formula)) (return-from wff? t)))
   (case type
     (:elf (wff-elf? formula mt))
     (:cnf (missing-larkc 8101)) ;; wff-cnf?

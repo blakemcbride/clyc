@@ -309,10 +309,14 @@ function is reifiable and so stands for one."
 (defun cycl-naut-p (object)
   "Whether OBJECT is a function term that is not reified: a formula headed
 by a function, and not one CYCL-NART-P accepts."
+  ;; [Clyc] 2026-12-29 (apipred): not (#$Quote X); and a variable in the
+  ;; functor place counts, as on the server ((?X ?Y)).
   (and (consp object)
-       (fort-p (first object))
-       (function? (first object))
-       (not (cycl-nart-p object))))
+       (or (and (el-var? (first object)) t)
+           (and (fort-p (first object))
+                (not (eq (first object) #$Quote))
+                (function? (first object))
+                (not (cycl-nart-p object))))))
 
 (defun constant-namespace (constant)
   "[Cyc] Return the namespace to which the constant belongs."

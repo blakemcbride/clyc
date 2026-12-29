@@ -53,8 +53,7 @@ and permission notice:
                              collect `(defun ,name (object)
                                         (declare (ignore object))
                                         t)))))
-  (def-unchecked argument-p
-                 asserted-argument-spec-p
+  (def-unchecked asserted-argument-spec-p
                  assert-properties-p
                  cyc-test-kb-p
                  deduction-spec-p

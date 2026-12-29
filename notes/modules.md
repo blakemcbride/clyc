@@ -465,3 +465,12 @@ A cheap and complete check: take every function name the KB gives in `(#$SubLQuo
 ## Stored facts asked by microtheory (2026-12-29, forms tests `mtsweep1` to `mtsweep3`)
 
 1,500 facts drawn at random from the 1,024,468 of the KB whose microtheory is a constant and whose sentence has no string. Each is asked five ways at depth 0: in its own microtheory, in `#$BaseKB`, in the microtheory of another of the facts, as `(#$ist-Asserted ?M S)` with every microtheory in view, and as `(#$ist M S)` from `#$BaseKB`; the numbers of answers are compared. 500, 499 and 497 of 500 the same on the first run, with no change to Clyc. The four that differ are `#$disjointWith` facts between function-term collections written here in the order opposite to the stored one: the server's `#$ist-Asserted` gives nothing for them, Clyc gives the microtheories (1, 2 or 4). Recorded, not copied (the same as in `istopen`). Note that `forms-test.sh` compares a list value in any order and prints it sorted, so the five numbers of a line that differs are not in the order asked.
+
+## API predicates asked object by object (2026-12-29)
+
+`forms-test.sh apipred`: the 101 API functions with one required argument and a name ending in `-p` or `?` that both systems have (the type-deciding ones are in `defnall`), each called on the 48 objects of `defnall`. 92 of 101 (76 at first).
+
+- `argument-p` was one of the stripped predicates that accept everything (`stripped-predicates.lisp`), so the API function said T of a string. Now: an asserted-argument token or a deduction.
+- `individual?` on the server is T for whatever is not a collection or a set (strings, numbers, sentences, lists, `(#$YearFn 2001)`), NIL for `#$Dog`, `(#$JuvenileFn #$Dog)` and `(#$TheSet ...)`; Clyc said NIL for all but constants.
+- `hl-term-p` is T for everything on the server; `cycl-naut-p` is NIL for `(#$Quote X)` and T for a list headed by a variable; `el-wff?` and `wff?` take a bare variable and refuse a keyword (both signalled an error); `backward-assertion?`, `code-assertion?`, `assertion-has-meta-assertions?`, `empty-clause?` and `clause-p` answer NIL for the wrong kind of object where Clyc signalled an error.
+- Left, the server being no model: it answers T for `asserted-assertion?`, `kb-gaf-assertion?` and `assertion-has-dependents-p` of a constant (it reads the constant as if it were an assertion); it signals an error in `instances?` and `any-disjoint-collection-pair?` for every object, `#$Dog` included; `pph-precision-p` of `(1 2)` and `time-has-arrived?` of a twenty-digit number are T there.

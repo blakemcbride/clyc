@@ -264,8 +264,8 @@ Assumes that GAF-ASSERTION is a gaf and that equality can be tested with #'eq."
 
 (defun assertion-has-meta-assertions? (assertion)
   "[Cyc] Return T iff ASSERTION has some meta-assertions."
-  (declare (type assertion assertion))
-  (and (assertion-index assertion) t))
+  ;; [Clyc] NIL for what is no assertion, as the server answers (apipred)
+  (and (assertion-p assertion) (assertion-index assertion) t))
 
 ;; (defun all-meta-assertions (assertion)) -- commented declareFunction, no body (1 0)
 ;; (defun meta-assertion-list-for-editing (assertion)) -- commented declareFunction, no body (1 0)

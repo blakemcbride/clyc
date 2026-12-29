@@ -381,15 +381,16 @@
 
 (defun backward-assertion? (assertion)
   "[Cyc] Predicate returns T iff ASSERTION's direction is :BACKWARD."
-  (eq :backward (assertion-direction assertion)))
+  (and (assertion-p assertion) (eq :backward (assertion-direction assertion))))
 
 (defun code-assertion? (assertion)
   "[Cyc] Predicate returns T iff ASSERTION's direction is :CODE."
-  (eq :code (assertion-direction assertion)))
+  (and (assertion-p assertion) (eq :code (assertion-direction assertion))))
 
 (defun deduced-assertion? (assertion)
   "[Cyc] Return non-nil IFF assertion has some deduced argument"
-  (and (some (lambda (argument) (not (asserted-argument-p argument)))
+  (and (not (fort-p assertion))
+       (some (lambda (argument) (not (asserted-argument-p argument)))
              (assertion-arguments assertion))
        t))
 
@@ -557,9 +558,10 @@
 
 (defun hl-term-p (obj)
   "[Cyc] Returns T if the OBJ is a valid CycL HL term."
-  (or (fort-p obj) (assertion-p obj) (stringp obj) (numberp obj) (symbolp obj)
-      (and (consp obj) (listp (cdr (last obj))) (every #'hl-term-p obj))
-      nil))
+  ;; [Clyc] 2026-12-29 (apipred): the server answers T for all 48 kinds of
+  ;; object tried, a character and a dotted list among them.
+  (declare (ignore obj))
+  t)
 
 (defun el-query-ok? (formula &optional mt)
   "[Cyc] Is FORMULA a well-formed el query?"

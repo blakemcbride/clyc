@@ -138,8 +138,24 @@ are scanned; with 188,000 constants that takes a few hundredths of a second."
           (pushnew instance result))))
     (nreverse result)))
 
+;; [Clyc] 2026-12-29 (forms test apipred): the server answers T for whatever
+;; is not a collection or a set: strings, numbers, symbols, sentences, lists,
+;; (#$YearFn 2001), (#$Meter 3) and (#$TheList 1 2); NIL for #$Dog,
+;; (#$JuvenileFn #$Dog) reified or not, and (#$TheSet ...). It answered NIL
+;; here for everything but a constant known to be an #$Individual.
 (defun individual? (term)
-  (and (isa-in-any-mt? term #$Individual) t))
+  (cond ((fort-p term) (and (isa-in-any-mt? term #$Individual) t))
+        ((and (consp term) (fort-p (car term)) (ignore-errors (function? (car term))))
+         (let ((nart (ignore-errors (find-nart term))))
+           (if nart
+               (and (isa-in-any-mt? nart #$Individual) t)
+               (and (some (lambda (col)
+                            (and (fort-p col)
+                                 (or (eq col #$Individual)
+                                     (ignore-errors (genl? col #$Individual #$EverythingPSC)))))
+                          (ignore-errors (result-isa (car term) #$EverythingPSC)))
+                    t))))
+        (t t)))
 
 ;;; #$genls
 

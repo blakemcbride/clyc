@@ -65,7 +65,12 @@ and permission notice:
      (pwhen (asserted-argument-p ,argument)
        ,@body)))
 
-;; (defun argument-p (object) ...) -- active declaration, no body, Cyc API
+;; [Clyc] RECONSTRUCTED 2026-12-29 (forms test apipred). It was one of the
+;; predicates that accept everything (stripped-predicates.lisp), so the API
+;; function said T of a string; the server says NIL of all 48 objects tried.
+(defun argument-p (object)
+  "[Cyc] Return T iff OBJECT is an HL argument structure."
+  (and (or (asserted-argument-token-p object) (deduction-p object)) t))
 
 (defun valid-argument (argument &optional robust)
   "[Cyc] Return T if ARGUMENT is a valid argument. ROBUST requests more thorough checking."

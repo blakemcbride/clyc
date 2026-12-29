@@ -38,8 +38,10 @@ and permission notice:
 
 (defun clause-p (object)
   "[Cyc] Returns T iff OBJECT is either a CNF or DNF clause."
-  (and (listp object)
-       (= 2 (length object))
+  ;; [Clyc] 2026-12-29: a dotted list signalled an error in LENGTH
+  (and (consp object)
+       (consp (cdr object))
+       (null (cddr object))
        (listp (first object))
        (listp (second object))))
 
@@ -102,8 +104,9 @@ and permission notice:
 
 (defun empty-clause? (clause)
   "[Cyc] Return T iff CLAUSE is empty."
-  (declare (type (satisfies clause-p) clause))
-  (clause-equal clause *empty-clause*))
+  ;; [Clyc] NIL for what is no clause, as the server answers (apipred)
+  (and (clause-p clause)
+       (clause-equal clause *empty-clause*)))
 
 ;; (defun clause-literal (clause sense num) ...) -- active declaration, no body, Cyc API
 ;; (defun clause-without-literal (clause sense num) ...) -- active declaration, no body, Cyc API
