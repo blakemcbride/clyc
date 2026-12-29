@@ -20,13 +20,13 @@ Clyc now runs the whole OpenCyc 4.0 knowledge base.
 - **KB dumps.** `dump-kb` writes the running KB, changes included, in Cyc's own dump format. Clyc starts from such a dump, and so does the OpenCyc 4.0 server, which then gives the same answers about the changes as Clyc (`tools/tests/dumpserver-test.sh`). So knowledge built in Clyc can be handed to Cyc.
 - **The planner.** Large parts of the inference harness that Cycorp removed before the release (marked `missing-larkc` in the source) have been rebuilt from the server's observable behaviour. For any query the problems, tactics, costs and preference levels of both systems can be put side by side (`tools/tests/tacs-sweep.sh`), and the latest rebuilt parts, the meta-removal tactics and the cost of transitive lookups, come from that comparison.
 
-About 595 comparison tests and a dozen sweeps check Clyc against the server: fixed question sets over the real KB, scenarios on newly made terms, and generated networks of rules and facts in which every answer is compared after every change. Most give the same result line for line. Five self-checks need no server: they build again each cache and graph that a dump carries (taxonomy caches and links, argument types, arities, definitions) and compare it with what was loaded, which is the server's own computation, and then again after every change. The differences that remain are listed with their causes in [notes/tests.md](notes/tests.md) and [notes/status.md](notes/status.md).
+About 605 comparison tests and a dozen sweeps check Clyc against the server: fixed question sets over the real KB, scenarios on newly made terms, and generated networks of rules and facts in which every answer is compared after every change. Most give the same result line for line. Five self-checks need no server: they build again each cache and graph that a dump carries (taxonomy caches and links, argument types, arities, definitions) and compare it with what was loaded, which is the server's own computation, and then again after every change. The differences that remain are listed with their causes in [notes/tests.md](notes/tests.md) and [notes/status.md](notes/status.md).
 
 It is not finished. Known gaps include natural-language generation and parsing beyond simple templates, the SKSI external-source layer, many of the KB's cache-upkeep hooks, about 1,300 of the server's utility functions, and a number of join-order cases in which the server finds answers by a route Clyc does not take. A few things are left out on purpose because they would let a query or an asserted sentence run arbitrary code (`cyc-evaluate-subl`, `#$performSubL` and similar).
 
 ## Clyc compared with Cyc
 
-How far each part of Clyc is from the OpenCyc 4.0 server. The percentages are estimates from the comparison tests and from counts of what is defined, not measurements. This table is brought up to date with the work; last revised 28 December 2026.
+How far each part of Clyc is from the OpenCyc 4.0 server. The percentages are estimates from the comparison tests and from counts of what is defined, not measurements. This table is brought up to date with the work; last revised 29 December 2026.
 
 | Component | OpenCyc 4.0 | Clyc now | Estimate |
 |---|---|---|---|
@@ -36,7 +36,7 @@ How far each part of Clyc is from the OpenCyc 4.0 server. The percentages are es
 | Removal modules (answering single literals) | 461 registered | 364 complete; several of the server's modules replaced by Clyc's own | ~85% |
 | Planner (join order, rule depth, tactics) | complete | rebuilt from the server's behaviour, with tactics and costs compared query by query (for single literals 5 of 282 problems still differ); the tactics of conjunction modules are rebuilt for the seven the server uses on the tests (two that answer, four that prune, and the one that merges two literals of a strictly functional predicate), with the join orders that go with them; most answers agree, some join-order cases differ | ~87% |
 | Backward rules | complete | work with depth limits; a few order-dependent differences | ~90% |
-| Assert, unassert, kill, type checking | complete | work, compared step by step with the server | ~95% |
+| Assert, unassert, kill, type checking | complete | work, compared step by step with the server; collections named by function terms, `#$Kappa` predicates and the mixed inter-argument constraints included | ~95% |
 | Forward inference and truth maintenance | complete | work; random-network tests mostly agree line for line | ~93% |
 | Microtheories and time | complete | work | ~90% |
 | API servers (text and CFASL) | complete | both work; the Java client runs unchanged | ~90% |
