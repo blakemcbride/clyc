@@ -511,7 +511,16 @@ argument is a spec predicate or spec inverse of."
   (let* ((fact-pred (atomic-sentence-predicate asent))
          (upper (atomic-sentence-arg2 asent))
          (found nil))
-    (when (fort-p upper)
+    ;; [Clyc] 2026-12-29 (steps test sampgenlpreds lines 35, 68 and 75, found
+    ;; by full regression all91; countforms test gpmt): only for a first
+    ;; argument that is known to be a predicate. With a new constant of no
+    ;; type, (#$genlPreds C #$salesObjectStatus) is taken by the server and
+    ;; sets off nothing through #$isa above #$salesObjectStatus; with
+    ;; (#$isa C #$BinaryPredicate) asserted first it gives C the hook, in
+    ;; #$BaseKB, #$UniversalVocabularyMt and #$BiologyMt alike.
+    (when (and (fort-p upper)
+               (fort-p (atomic-sentence-arg1 asent))
+               (ignore-errors (isa? (atomic-sentence-arg1 asent) #$Predicate #$EverythingPSC)))
       (let ((genl-preds (remove upper (ignore-errors (all-genl-preds upper))))
             (genl-inverses (ignore-errors (all-genl-inverses upper))))
         (dolist (lit (neg-lits (assertion-cnf rule)))
