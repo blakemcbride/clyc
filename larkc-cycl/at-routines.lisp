@@ -252,6 +252,36 @@ allow-escape-quote-when-quote-predicate + with-sbhl-resourced-marking-spaces dan
         (list (list* :mal-arg-wrt-arg-not-isa-disjoint arg reln argnum col *mt*
                      (ignore-errors (wff-violation-verbose-data)))))))
 
+;; [Clyc] 2026-12-29 (steps test djinst, forms tests wffbin1-3, sweep
+;; binneg). When is an argument that is an instance of the required type, and
+;; also of a type disjoint with it, refused? Found on the server with new
+;; terms: never while the argument is known to fit every constraint of its
+;; place (the types, and the #$argGenl collections, the relation's own and
+;; those of its genl predicates and inverses). Once it is not known to fit
+;; one of them (a collection that is no known kind of the #$argGenl
+;; collection is enough), it is judged by disjointness alone, and then the
+;; disjoint type refuses it:
+;;   (R2 X), X an instance of C and of D, C and D disjoint, R2's place typed
+;;   C with #$argGenl G: refused when X is no known kind of G, taken when it
+;;   is, and taken by R1 whose place is only typed C.
+;; This is why with every microtheory in view the server took #$QueensGuard
+;; (a #$MilitaryOrganization and a #$TouristAttraction) as the first argument
+;; of #$policyOf and refused it for #$foundingAgent, and why
+;; #$SprainingSomething is refused only where the place also has an #$argGenl.
+(defun clyc-arg-strictly-typed? (reln arg argnum)
+  (handler-case
+      (or (not (fort-p arg))
+          (not (fort-p reln))
+          (and (every (lambda (col)
+                        (or (not (fort-p col))
+                            (isa? arg col)))
+                      (clyc-argn-isa-with-inherited reln argnum *mt*))
+               (every (lambda (col)
+                        (or (not (fort-p col))
+                            (genls? arg col)))
+                      (clyc-argn-genl-with-inherited reln argnum *mt*))))
+    (error () t)))
+
 (defun mal-arg-not-isa-disjoint? (reln arg argnum)
   "[Cyc] Are any arg-isa collections applicable to arg number ARGNUM of relation RELN known to not include ARG?"
   (when *at-check-not-isa-disjoint?*
@@ -279,7 +309,11 @@ allow-escape-quote-when-quote-predicate + with-sbhl-resourced-marking-spaces dan
                                 ;; also having a type disjoint with it (#$France is a #$GeographicalAgent
                                 ;; and a #$GeographicalRegion with every microtheory in view); the
                                 ;; server does not refuse it (fcp)
-                                ((and (fort-p arg) (ignore-errors (isa? arg arg-isa))))
+                                ;; [Clyc] 2026-12-29: only while the argument
+                                ;; is known to fit its place, see CLYC-ARG-STRICTLY-TYPED?
+                                ((and (fort-p arg) (ignore-errors (isa? arg arg-isa))
+                                      (or (not (ignore-errors (any-disjoint-with? isa-collections arg-isa)))
+                                          (clyc-arg-strictly-typed? reln arg argnum))))
                                 ((any-disjoint-with? isa-collections arg-isa)
                                  (when *noting-at-violations?*
                                    ;; missing-larkc 11268 likely notes arg-not-isa-disjoint violations
@@ -315,7 +349,11 @@ allow-escape-quote-when-quote-predicate + with-sbhl-resourced-marking-spaces dan
                               ;; also having a type disjoint with it (#$France is a #$GeographicalAgent
                               ;; and a #$GeographicalRegion with every microtheory in view); the
                               ;; server does not refuse it (fcp)
-                              ((and (fort-p arg) (ignore-errors (isa? arg arg-isa))))
+                              ;; [Clyc] 2026-12-29: only while the argument
+                              ;; is known to fit its place, see CLYC-ARG-STRICTLY-TYPED?
+                              ((and (fort-p arg) (ignore-errors (isa? arg arg-isa))
+                                    (or (not (ignore-errors (any-disjoint-with? isa-collections arg-isa)))
+                                        (clyc-arg-strictly-typed? reln arg argnum))))
                               ((any-disjoint-with? isa-collections arg-isa)
                                (when *noting-at-violations?*
                                  ;; missing-larkc 11271 likely notes arg-not-isa-disjoint violations

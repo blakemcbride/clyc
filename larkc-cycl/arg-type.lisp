@@ -315,7 +315,41 @@ but each of their args must be ok."
                                      (and (fort-p type)
                                           (ignore-errors (disjoint-with? type constraint mt))))
                                    types))))
-                (ignore-errors (argn-isa relation argnum mt)))))))
+                (clyc-argn-isa-with-inherited relation argnum mt))))))
+
+;; [Clyc] 2026-12-29 (forms tests wffbin1-3): a function term was held only
+;; to the types the relation itself gives the place, a constant also to those
+;; of the relation's genl predicates. The server holds both to both:
+;; (#$birthChild B (#$YearFn 2001)) is refused in #$BaseKB, a year being
+;; disjoint with #$PartiallyTangible, the type of the place in
+;; #$primaryObjectMoving (:VIA-GENL-PRED).
+(defun clyc-argn-isa-with-inherited (relation argnum mt)
+  (let ((result (copy-list (ignore-errors (argn-isa relation argnum mt)))))
+    (when (and (fort-p relation) (ignore-errors (predicate? relation)))
+      (dolist (genl-pred (ignore-errors (all-genl-predicates relation mt)))
+        (unless (eq genl-pred relation)
+          (dolist (col (ignore-errors (argn-isa genl-pred argnum mt)))
+            (pushnew col result))))
+      (when (member argnum '(1 2))
+        (dolist (inverse (ignore-errors (all-genl-inverses relation mt)))
+          (when (eql 2 (ignore-errors (arity inverse)))
+            (dolist (col (ignore-errors (argn-isa inverse (- 3 argnum) mt)))
+              (pushnew col result))))))
+    result))
+
+(defun clyc-argn-genl-with-inherited (relation argnum mt)
+  (let ((result (copy-list (ignore-errors (argn-genl relation argnum mt)))))
+    (when (and (fort-p relation) (ignore-errors (predicate? relation)))
+      (dolist (genl-pred (ignore-errors (all-genl-predicates relation mt)))
+        (unless (eq genl-pred relation)
+          (dolist (col (ignore-errors (argn-genl genl-pred argnum mt)))
+            (pushnew col result))))
+      (when (member argnum '(1 2))
+        (dolist (inverse (ignore-errors (all-genl-inverses relation mt)))
+          (when (eql 2 (ignore-errors (arity inverse)))
+            (dolist (col (ignore-errors (argn-genl inverse (- 3 argnum) mt)))
+              (pushnew col result))))))
+    result))
 
 (defun fort-provably-not-isa? (fort col mt)
   "[Clyc] FORT is in a collection disjoint with COL."
