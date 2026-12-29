@@ -733,7 +733,12 @@ value; an error counts as yes."
   (declare (type proof-p proof))
   (let ((store (proof-store proof)))
     (when (problem-store-allows-proof-processing? store)
-      (missing-larkc 35256)))
+      ;; [Clyc] was (missing-larkc 35256), by its name and the declared
+      ;; POSSIBLY-NOTE-PROOF-PROCESSED-INT and PROBLEM-STORE-NOTE-PROOF-
+      ;; PROCESSED the entry of the proof in the store's set of processed
+      ;; proofs. Reached by every answer of a query asked with
+      ;; :compute-answer-justifications? NIL (forms test qprops2).
+      (set-add proof (prob-store-processed-proofs store))))
   proof)
 
 (defparameter *process-motivated-transformation-link-proofs?* t
@@ -745,8 +750,11 @@ value; an error counts as yes."
   (let ((store (proof-store new-proof)))
     (when (problem-store-allows-proof-processing? store)
       (dolist (subproof (proof-direct-subproofs new-proof))
-        (when (missing-larkc 35413)
-          (missing-larkc 35023)
+        ;; [Clyc] were (missing-larkc 35413) and (missing-larkc 35023): by
+        ;; the function's name, a subproof noted as processed is taken out
+        ;; of the set again when a new proof comes to depend on it
+        (when (set-member? subproof (prob-store-processed-proofs store))
+          (set-remove subproof (prob-store-processed-proofs store))
           (consider-that-subproofs-may-be-unprocessed subproof)))))
   new-proof)
 
@@ -1047,11 +1055,54 @@ value; an error counts as yes."
 
 ;; (defun reject-proof-due-to-abnormality (proof) ...) -- active declareFunction, no body
 
+;; [Clyc] RECONSTRUCTED 2026-12-29 (forms test qprops2). The branch for a
+;; query with a :non-explanatory-sentence was stripped (35190), so every such
+;; query ended in a swallowed error with no answer. The server answers it as
+;; it answers the whole sentence and leaves the supports of the named part
+;; out of each justification. ASSUMPTION about how the part is recognized: a
+;; subproof is non-explanatory when the problem it proves is made only of
+;; literals of the non-explanatory subquery (a variable in either matches
+;; anything).
+(defun clyc-non-explanatory-match? (pattern object)
+  (cond ((or (hl-variable-p pattern) (hl-variable-p object)) t)
+        ((and (consp pattern) (consp object))
+         (and (clyc-non-explanatory-match? (car pattern) (car object))
+              (clyc-non-explanatory-match? (cdr pattern) (cdr object))))
+        (t (equal pattern object))))
+
+(defun clyc-query-literals (query)
+  "[Clyc] The (sense mt asent) triples of the HL query QUERY."
+  (let ((result nil))
+    (when (consp query)
+      (dolist (clause query)
+        (when (and (consp clause) (listp (first clause)) (listp (second clause)))
+          (dolist (lit (first clause))
+            (when (and (consp lit) (consp (cdr lit)))
+              (push (list :neg (first lit) (second lit)) result)))
+          (dolist (lit (second clause))
+            (when (and (consp lit) (consp (cdr lit)))
+              (push (list :pos (first lit) (second lit)) result))))))
+    result))
+
 (defun inference-proof-non-explanatory-subproofs (inference proof)
   (let ((answer-link (inference-root-link inference)))
     (if (answer-link-supporting-problem-wholly-explanatory? answer-link)
         (proof-non-explanatory-subproofs proof)
-        (missing-larkc 35190))))
+        (let ((patterns (clyc-query-literals (infrnc-non-explanatory-subquery inference)))
+              (result nil))
+          (when patterns
+            (dolist (subproof (all-proof-subproofs proof))
+              (let* ((problem (ignore-errors (proof-supported-problem subproof)))
+                     (literals (and problem (clyc-query-literals (problem-query problem)))))
+                (when (and literals
+                           (every (lambda (literal)
+                                    (some (lambda (pattern)
+                                            (and (eq (first pattern) (first literal))
+                                                 (clyc-non-explanatory-match? (third pattern) (third literal))))
+                                          patterns))
+                                  literals))
+                  (push subproof result)))))
+          result))))
 
 ;; (defun cached-inference-proof-non-explanatory-subproofs-internal (inference proof) ...) -- active declareFunction, no body
 ;; (defun cached-inference-proof-non-explanatory-subproofs (inference proof) ...) -- active declareFunction, no body

@@ -821,12 +821,19 @@ the reason it stopped, the inference and the metrics."
     (dolist (answer answers)
       (let* ((v-bindings (inference-answer-result-bindings answer))
              (result (inference-one-result-from-bindings-via-template v-bindings template)))
-        (if process-supports?
-            (dolist (justification (inference-answer-justifications answer))
-              (let* ((supports (inference-answer-justification-supports justification))
-                     (support-result (subst supports :supports result)))
-                (push support-result results)))
-            (push result results))))
+        (cond ((not process-supports?)
+               (push result results))
+              ;; [Clyc] 2026-12-29 (forms test qprops2): an answer of a query
+              ;; asked with :compute-answer-justifications? NIL has no
+              ;; justification; the server still returns it, with NIL for
+              ;; its supports
+              ((null (inference-answer-justifications answer))
+               (push (subst nil :supports result) results))
+              (t
+               (dolist (justification (inference-answer-justifications answer))
+                 (let* ((supports (inference-answer-justification-supports justification))
+                        (support-result (subst supports :supports result)))
+                   (push support-result results)))))))
     (nreverse results)))
 
 ;; (defun inference-result-from-binding-lists-via-template (binding-lists template) ...) -- active declareFunction, no body

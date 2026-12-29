@@ -1005,12 +1005,13 @@ consistent under FREE-EL-VARS-POLICY."
   (let ((store (inference-problem-store inference))
         (total-pruned 0))
     (when (problem-store-allows-proof-processing? store)
-      (when (or (testing-real-time-pruning?)
-                (and
-                 ;; Likely checks if the initial pruning threshold is met
-                 (missing-larkc 35559)
-                 ;; Likely checks if the variable pruning threshold is met
-                 (missing-larkc 35560)))
+      ;; [Clyc] 2026-12-29 (forms test qprops2): the two threshold tests
+      ;; were stripped (35559, 35560) and so is all the pruning below, so a
+      ;; query with :compute-answer-justifications? NIL (the only kind whose
+      ;; store allows proof processing) ended here in a swallowed error with
+      ;; no answer. Pruning proofs already processed saves memory in a long
+      ;; inference and changes no answer; it is not done.
+      (when (testing-real-time-pruning?)
         ;; Likely notes that pruning has occurred
         (missing-larkc 35790)
         (if (balancing-tactician-enabled?)
