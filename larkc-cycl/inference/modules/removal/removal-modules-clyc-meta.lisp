@@ -715,6 +715,32 @@ deduction)."
                         (ignore-errors (removal-ask sentence *mt* :false)))))
       (list (list sentence)))))
 
+;; [Clyc] NEW 2026-12-29 (steps test consfam: 37 sentences on new terms agree
+;; for #$consistent itself). (#$not (#$consistent S)) for a closed S is true
+;; on the server exactly where (#$consistent S) is not: a sentence known
+;; false, one against a #$disjointWith or an argument type. There was no
+;; module for it.
+(defun removal-not-consistent-expand (asent &optional sense)
+  (declare (ignore sense))
+  (let ((sentence (formula-arg asent 1)))
+    (when (and (el-formula-p sentence)
+               (fort-p (formula-arg0 sentence))
+               (not (and (ignore-errors (el-wff? sentence *mt*))
+                         (not (if (removal-recursive-ask-compound? sentence)
+                                  (removal-recursive-ask-compound (list #$not sentence) *mt*)
+                                  (ignore-errors (removal-ask sentence *mt* :false)))))))
+      (removal-add-node (make-hl-support :opaque (list #$not asent)))))
+  nil)
+
+(toplevel
+  (inference-removal-module :removal-not-consistent
+    (list :sense :neg :predicate #$consistent
+          :required-pattern (list #$consistent :fully-bound)
+          :cost-expression '*clyc-core-module-cost*
+          :expand 'removal-not-consistent-expand
+          :documentation "(#$not (#$consistent <sentence>))"
+          :example "(#$not (#$consistent (#$isa #$Dog #$Planet)))")))
+
 ;; ASSUMPTION: true of a sentence that holds without being asserted itself.
 (define-tuple-removal-module :removal-asserted-more-specifically #$assertedMoreSpecifically
   (:fully-bound)
