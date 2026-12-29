@@ -12,7 +12,7 @@ if [ -n "$1" ]; then list="$*"; else list=$(cd $T && ls *-clyc.lisp | sed 's/-cl
 for n in $list; do
   W=$(mktemp /tmp/clyc-hookerrs.XXXXXX.lisp)
   printf '(in-package :clyc)\n(setf *debug-after-addings?* t)\n(load "%s/%s-clyc.lisp")\n' "$T" "$n" > $W
-  out=$("$T/../run-forms.sh" $W 900 400 2>&1 | grep -a 'ERROR' | sed 's/#<[^>]*>/#<..>/g; s/[0-9][0-9][0-9][0-9]*/N/g' | sort | uniq -c | sort -rn | head -4)
+  out=$("$T/../run-forms.sh" $W 900 400 2>&1 | grep -a 'ERROR' | sed 's/#<[^>]*>/#<..>/g; s/:ID [0-9]*/:ID N/g' | sort | uniq -c | sort -rn | head -4)
   [ -n "$out" ] && printf '%s\n%s\n' "== $n" "$out"
   rm -f "${W:?}"
 done

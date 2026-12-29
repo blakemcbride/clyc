@@ -152,9 +152,10 @@ of the path-mts markings of NODE."
   (declare (ignore link-node))
   (if (or (fort-p node)
           (and (consp node)
-               ;; missing-larkc 10356 — likely naut-p or reifiable-nat? check,
-               ;; since this tests whether a cons-form node has a valid link mt
-               (missing-larkc 10356)))
+               ;; [Clyc] was (missing-larkc 10356), by its place a test that
+               ;; the list is a function term. Reached in the #$genls hooks
+               ;; for a fact about an unreified collection term (hookerrs.sh).
+               (possibly-naut-p node)))
       (get-sbhl-link-mt)
       nil))
 

@@ -451,17 +451,28 @@ Will delegate to the correct defns checks for quoted/non-quoted using QUOTED?"
 ;;; Genl-for-suf-defns handlers
 ;;; ======================================================================
 
+;; [Clyc] RECONSTRUCTED 2026-12-28. Both functions ended in stripped calls
+;; (10594, 10590), reached in the #$genls hooks whenever the spec has a
+;; sufficient definition at or below it; the error was swallowed there and
+;; the rest of the hook skipped (found with hookerrs.sh). What the two tables
+;; hold was read off the OpenCyc 4.0 dump: for a collection, the #$defnIff
+;; and #$defnSufficient facts of it and of its specs, and their number (the
+;; number equals that count for every collection of the dump).
+(defun clyc-suf-defn-tables (quoted?)
+  (if quoted?
+      (values *suf-quoted-defn-cache* *has-quoted-suf-defn-cache*)
+      (values *suf-defn-cache* *has-suf-defn-cache*)))
+
 (defun handle-added-genl-for-suf-defns-int (spec genl quoted?)
   "[Cyc] Handle an added genls link from SPEC to GENL, propagating suf-defn counts."
-  (let ((spec-suf-count (suf-defn-count spec quoted?)))
-    (when (and (integerp spec-suf-count) (> spec-suf-count 0))
-      (with-all-mts
-        ;; Walk all genls of GENL, incrementing suf-defn counts.
-        ;; This is an inline expansion of do-all-genls on #$genls module forward.
-        ;; Since sbhl modules are unported, we use all-genls instead.
-        (dolist (genl-col (all-genls genl))
-          ;; missing-larkc 10594 likely calls inc-suf-defn-count for genl-col
-          (missing-larkc 10594)))))
+  (multiple-value-bind (lists counts) (clyc-suf-defn-tables quoted?)
+    (when (and (fort-p spec) (hash-table-p lists) (hash-table-p counts))
+      (let ((defn-assertions (gethash spec lists)))
+        (when defn-assertions
+          (dolist (col (clyc-suf-function-collections genl))
+            (let ((new (union (gethash col lists) defn-assertions :test #'eq)))
+              (setf (gethash col lists) new
+                    (gethash col counts) (length new))))))))
   nil)
 
 (define-defn-metered new-handle-added-genl-for-suf-defns (spec genl)
@@ -472,15 +483,28 @@ Will delegate to the correct defns checks for quoted/non-quoted using QUOTED?"
 
 (defun handle-removed-genl-for-suf-defns-int (spec genl quoted?)
   "[Cyc] Handle a removed genls link from SPEC to GENL, updating suf-defn counts."
-  (with-all-mts
-    (unless (genl? spec genl)
-      (let ((spec-suf-count (suf-defn-count spec quoted?)))
-        (when (and (integerp spec-suf-count) (> spec-suf-count 0))
-          ;; Walk all genls of GENL, decrementing suf-defn counts.
-          ;; Since sbhl modules are unported, we use all-genls instead.
-          (dolist (genl-col (all-genls genl))
-            ;; missing-larkc 10590 likely calls dec-suf-defn-count for genl-col
-            (missing-larkc 10590))))))
+  (multiple-value-bind (lists counts) (clyc-suf-defn-tables quoted?)
+    (when (and (fort-p spec) (hash-table-p lists) (hash-table-p counts))
+      (let ((*relevant-mt-function* #'relevant-mt-is-everything)
+            (*mt* #$EverythingPSC)
+            (*suspend-sbhl-cache-use?* t))
+        (unless (genl? spec genl)
+          (let ((defn-assertions (gethash spec lists)))
+            (when defn-assertions
+              ;; a collection that was above SPEC through this link keeps of
+              ;; SPEC's definitions only those of collections still below it
+              (dolist (col (clyc-suf-function-collections genl))
+                (unless (genl? spec col)
+                  (let ((left (remove-if (lambda (assertion)
+                                           (and (member assertion defn-assertions :test #'eq)
+                                                (let ((defined (gaf-arg1 assertion)))
+                                                  (not (or (eq defined col)
+                                                           (ignore-errors (genl? defined col)))))))
+                                         (gethash col lists))))
+                    (if left
+                        (setf (gethash col lists) left
+                              (gethash col counts) (length left))
+                        (progn (remhash col lists) (remhash col counts))))))))))))
   nil)
 
 (define-defn-metered new-handle-removed-genl-for-suf-defns (spec genl)

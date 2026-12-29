@@ -312,7 +312,10 @@ and permission notice:
       (handle-added-genl-for-suf-defns spec genl)
       (handle-added-genl-for-suf-quoted-defns spec genl)
       (handle-added-genl-for-suf-functions spec genl)
-      (update-cardinality-estimates-wrt-genls spec genl))
+      ;; [Clyc] the estimates are kept for forts and microtheories only; a
+      ;; function term here was a type error inside the hook (hookerrs.sh)
+      (when (and (fort-or-chlmt-p spec) (fort-or-chlmt-p genl))
+        (update-cardinality-estimates-wrt-genls spec genl)))
     (handle-more-specific-genl spec genl))
   (genls-collection-intersection-after-adding-int assertion)
   (clear-genls-dependent-caches source assertion)
