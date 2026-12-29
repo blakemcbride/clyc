@@ -794,7 +794,7 @@ disturbed: with every group off, Clyc is the port and nothing else.
 |---|---|---|
 | `units` | conversion between units of length, mass, area, volume, speed, energy, power, force, pressure, frequency and angle; metric prefixes and `#$PerFn` worked out from the way the unit is written; temperature scales | on |
 | `event-dates` | the order of events and other dated things, from their `#$startingDate`, `#$endingDate` and `#$dateOfEvent` facts | on |
-| `qualitative` | time relations that follow from other time relations (if A is before B and B contains C, A is before C) | off: not finished |
+| `qualitative` | relations of time that follow from other relations of time (if A is before B and B contains C, A is before C), and of place from relations of place | off: not finished |
 
 ```sh
 tools/clyc.sh                              # the finished groups are on
@@ -869,8 +869,10 @@ With the group `qualitative` on, a time relation between two things is also
 found from the relations each has to other things, by narrowing a network of
 Allen's thirteen interval relations: from `(#$startsAfterEndingOf B A)` and
 `(#$temporallySubsumes B C)` it follows that `(#$startsAfterEndingOf C A)`,
-and that `(#$not (#$temporallyIntersects C A))`. Closed questions only so
-far.
+and that `(#$not (#$temporallyIntersects C A))`. The same is done for place
+with the eight relations of RCC-8: from `(#$spatiallySubsumes A B)` and
+`(#$spatiallyDisjoint A C)` it follows that `(#$spatiallyDisjoint B C)`.
+Closed questions only so far.
 
 ## Checking Clyc against the server
 

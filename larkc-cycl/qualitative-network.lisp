@@ -204,6 +204,47 @@ R1; and no composition is empty."
 (defun allen-calculus ()
   (or *allen-calculus* (setf *allen-calculus* (make-allen-calculus))))
 
+;;; RCC-8, the eight relations between two regions (Randell, Cui and Cohn,
+;;; "A spatial logic based on regions and connection", 1992):
+;;;   :dc    apart                         :ec    touching from outside
+;;;   :po    overlapping, neither in the other
+;;;   :tpp   inside, reaching the edge     :ntpp  inside, away from the edge
+;;;   :tppi, :ntppi  the converses         :eq    the same extent
+;;; The model the table is worked out from: a region is a set of cells of a
+;;; row of cells, closed, so that two regions with neighbouring cells touch.
+;;; A set of cells need not be in one piece, and that matters: with single
+;;; stretches only, two regions that each touch a third could never touch
+;;; each other, and the table would wrongly strike that out. The table that
+;;; comes out is compared with the published one in qualnet-test.lisp.
+;;; A region is an integer, bit I for cell I.
+
+(defparameter *rcc8-relation-names* '(:dc :ec :po :tpp :ntpp :tppi :ntppi :eq))
+
+(defun rcc8-reaches-edge? (inner outer)
+  "INNER being within OUTER: does a cell of INNER have a neighbour outside OUTER?"
+  (or (logbitp 0 inner)
+      (logtest (logior (ash inner 1) (ash inner -1)) (lognot outer))))
+
+(defun rcc8-relation (a b)
+  "The base relation of region A to region B."
+  (cond ((= a b) :eq)
+        ((not (logtest a b))
+         (if (logtest a (logior (ash b 1) (ash b -1))) :ec :dc))
+        ((zerop (logandc2 a b)) (if (rcc8-reaches-edge? a b) :tpp :ntpp))
+        ((zerop (logandc2 b a)) (if (rcc8-reaches-edge? b a) :tppi :ntppi))
+        (t :po)))
+
+(defun make-rcc8-calculus (&optional (cells 6))
+  (make-calculus-from-model
+   :rcc8 *rcc8-relation-names*
+   (loop for region from 1 below (ash 1 cells) collect region)
+   #'rcc8-relation))
+
+(defvar *rcc8-calculus* nil)
+
+(defun rcc8-calculus ()
+  (or *rcc8-calculus* (setf *rcc8-calculus* (make-rcc8-calculus))))
+
 ;;; Networks
 
 (defstruct (qualitative-network (:conc-name qnet-))

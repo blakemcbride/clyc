@@ -815,9 +815,38 @@ an instance of every applicable arg-type."
 ;; of the predicate types: an asymmetric predicate never holds both ways round
 ;; (so never of a thing and itself), an anti-symmetric one holds both ways only
 ;; of a thing and itself. Only an asserted converse is looked for.
+;; [Clyc] 2026-12-28: the converse also counts when it is asserted with a
+;; predicate below this one: with (#$geographicalSubRegions A B) there, the
+;; server does not admit (#$spatiallySubsumes B A) and so answers its
+;; negation (steps-test.sh qualspace, six lines). The predicates looked at
+;; are those the second argument has facts for, so the cost is small.
 (defun gaf-converse-asserted? (literal mt)
-  (let ((converse (list (literal-predicate literal) (literal-arg2 literal) (literal-arg1 literal))))
-    (and (find-accessible-gaf converse nil mt) t)))
+  (let* ((predicate (literal-predicate literal))
+         (arg1 (literal-arg1 literal))
+         (arg2 (literal-arg2 literal))
+         (converse (list predicate arg2 arg1)))
+    (or (and (find-accessible-gaf converse nil mt) t)
+        (and (fort-p predicate)
+             (or
+              ;; a spec-predicate with the arguments the other way round
+              (let ((term (or (and (consp arg2) (ignore-errors (find-nart arg2))) arg2)))
+                (and (indexed-term-p term)
+                     (some (lambda (other)
+                             (and (fort-p other)
+                                  (not (eq other predicate))
+                                  (ignore-errors (genl-predicate? other predicate mt))
+                                  (find-accessible-gaf (list other arg2 arg1) nil mt)))
+                           (ignore-errors (key-gaf-arg-index term 1)))
+                     t))
+              ;; a spec-inverse with the arguments this way round
+              (let ((term (or (and (consp arg1) (ignore-errors (find-nart arg1))) arg1)))
+                (and (indexed-term-p term)
+                     (some (lambda (other)
+                             (and (fort-p other)
+                                  (ignore-errors (genl-inverse? other predicate mt))
+                                  (find-accessible-gaf (list other arg1 arg2) nil mt)))
+                           (ignore-errors (key-gaf-arg-index term 1)))
+                     t)))))))
 
 (defun gaf-ok-wrt-asymmetric-pred? (literal &optional mt)
   (or (/= 2 (length (formula-args literal)))

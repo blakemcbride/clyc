@@ -12,3 +12,8 @@
 (:QN :unknown 13)
 (:QN :cycle T T NIL)
 (:QN :random :violations 0 :inconsistent 0 :pairs 10034 :narrowed 8338 :exact 4190)
+(:QN :rcc8-laws NIL)
+(:QN :rcc8-against-published NIL)
+(:QN :rcc8-inverse (:EC :TPPI :NTPPI))
+(:QN :rcc8-chain (:DC))
+(:QN :rcc8-random :violations 0 :inconsistent 0 :pairs 9696 :narrowed 6208)

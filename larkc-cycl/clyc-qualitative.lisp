@@ -21,8 +21,12 @@
 ;;; [Clyc] EXTENSION (group :qualitative). NEW; nothing here is ported, and
 ;;; nothing here answers unless the group is on (clyc-extensions.lisp).
 ;;;
-;;; Time relations worked out from other time relations. The engine is
-;;; qualitative-network.lisp; this file ties it to the knowledge base.
+;;; Relations of time worked out from other relations of time, and relations
+;;; of place from other relations of place. The engine is
+;;; qualitative-network.lisp; this file ties it to the knowledge base. There
+;;; is a domain for each calculus: time with Allen's intervals, space with
+;;; the regions of RCC-8. What follows describes time; space is the same with
+;;; other predicates and no calendar.
 ;;;
 ;;; Each of Cyc's time predicates between two things says that one of some
 ;;; of Allen's thirteen relations holds between them: #$startsAfterEndingOf
@@ -79,66 +83,128 @@ in a base relation and false for others in it is an error."
   "The predicates that place an end of a thing in a date, with their
 conditions as TIME-INTERVAL-RELATIONS has them.")
 
-(defvar *clyc-qualitative-predicate-masks* nil
-  "Predicate -> mask, for every predicate with a condition and every spec-predicate of one.")
+;; What each predicate of place says, in RCC-8, read from its #$comment:
+;;   #$spatiallySubsumes SUPER SUB: the extent of SUB lies within that of SUPER
+;;   #$spatiallyDisjoint: no region that both subsume (they may touch)
+;;   #$spatiallyIntersects: the extents overlap; the KB makes it the negation
+;;     of #$spatiallyDisjoint
+;;   #$cospatial: exactly the same extent
+;;   #$touches-Externally: directly touching, no spatial part in common
+;;     (#$bordersOn is below it)
+;;   #$properGeographicalSubRegions SUPER SUB: SUB wholly within SUPER and
+;;     different from it. Not affirmed from a network: it also says that both
+;;     are geographical regions.
+;; #$touches is left out: it takes in contact through something thin and the
+;; KB calls it reflexive, so it is no relation of RCC-8.
+(defparameter *clyc-qualitative-region-specs*
+  (list (list #$spatiallySubsumes '(:eq :tppi :ntppi) t)
+        (list #$spatiallyDisjoint '(:dc :ec) t)
+        (list #$spatiallyIntersects '(:po :tpp :ntpp :tppi :ntppi :eq) t)
+        (list #$cospatial '(:eq) t)
+        (list #$touches-Externally '(:ec) t)
+        (list #$properGeographicalSubRegions '(:tppi :ntppi) nil))
+  "Predicate, the RCC-8 relations of its first argument to its second, and
+whether the predicate may be affirmed when the network leaves only those.")
 
-(defun clyc-qualitative-own-masks ()
-  "An alist of (PREDICATE . MASK) for the predicates that have a condition of their own."
+(defstruct (clyc-qualitative-domain (:conc-name cqd-))
+  name
+  calculus-function        ; gives the calculus
+  own-function             ; gives a list of (PREDICATE MASK AFFIRM?)
+  alone-function           ; gives the predicates whose specs have their mask alone
+  calendar?                ; calendar intervals are related by the calendar
+  (masks nil)              ; predicate -> mask, specs included; made on first use
+  (own nil))               ; predicate -> (MASK AFFIRM?) for those with a set of their own
+
+(defun clyc-qualitative-time-own ()
   (append (loop for (predicate condition) in *clyc-event-date-relation-specs*
-                collect (cons predicate (clyc-allen-mask-for-condition condition)))
+                collect (list predicate (clyc-allen-mask-for-condition condition) t))
           (loop for (predicate condition) in *clyc-qualitative-date-conditions*
-                collect (cons predicate (clyc-allen-mask-for-condition condition)))))
+                collect (list predicate (clyc-allen-mask-for-condition condition) nil))))
 
-(defun clyc-qualitative-predicate-masks ()
-  "The table of predicate masks, made on first use (it needs the KB)."
-  (or *clyc-qualitative-predicate-masks*
-      (let ((table (make-hash-table :test #'eq))
-            (own (clyc-qualitative-own-masks))
-            (date-predicates (mapcar #'first *clyc-qualitative-date-conditions*))
-            (universal (qcalc-universal (allen-calculus))))
-        ;; a spec-predicate says at least what each predicate above it says
-        (loop for (predicate . mask) in own
-              do (dolist (spec (cons predicate
-                                     (ignore-errors (all-spec-predicates predicate #$EverythingPSC))))
-                   (when (fort-p spec)
-                     (setf (gethash spec table)
-                           (logand (gethash spec table universal) mask)))))
-        ;; a predicate with a condition of its own has exactly that. The
-        ;; date predicates and what is below them have the date conditions
-        ;; alone: the KB also puts #$startingDate under #$startsDuring, whose
-        ;; condition leaves out a thing that starts with the date's first
-        ;; second.
-        (loop for (predicate . mask) in own
-              do (setf (gethash predicate table) mask))
-        (let ((date-masks (make-hash-table :test #'eq)))
-          (dolist (date-predicate date-predicates)
-            (let ((mask (cdr (assoc date-predicate own))))
-              (dolist (spec (cons date-predicate
-                                  (ignore-errors (all-spec-predicates date-predicate #$EverythingPSC))))
-                (when (fort-p spec)
-                  (setf (gethash spec date-masks)
-                        (logand (gethash spec date-masks universal) mask))))))
-          (maphash (lambda (spec mask) (setf (gethash spec table) mask)) date-masks))
-        (setf *clyc-qualitative-predicate-masks* table))))
+(defun clyc-qualitative-region-own ()
+  (loop for (predicate names affirm?) in *clyc-qualitative-region-specs*
+        collect (list predicate (qcalc-mask (rcc8-calculus) names) affirm?)))
 
-(defun clyc-qualitative-predicate-mask (predicate)
+(defparameter *clyc-qualitative-domains*
+  (list (make-clyc-qualitative-domain
+         :name :time :calculus-function 'allen-calculus
+         :own-function 'clyc-qualitative-time-own
+         ;; the date predicates and what is below them have the date
+         ;; conditions alone: the KB also puts #$startingDate under
+         ;; #$startsDuring, whose condition leaves out a thing that starts
+         ;; with the date's first second
+         :alone-function (lambda () (mapcar #'first *clyc-qualitative-date-conditions*))
+         :calendar? t)
+        (make-clyc-qualitative-domain
+         :name :space :calculus-function 'rcc8-calculus
+         :own-function 'clyc-qualitative-region-own
+         :alone-function (constantly nil)
+         :calendar? nil)))
+
+(defun cqd-calculus (domain)
+  (funcall (cqd-calculus-function domain)))
+
+(defun clyc-qualitative-spread (calculus table predicate mask)
+  "Into TABLE: MASK for PREDICATE and every spec-predicate, its converse for every spec-inverse."
+  (let ((universal (qcalc-universal calculus))
+        (converse (qcalc-inverse calculus mask)))
+    (dolist (spec (cons predicate (ignore-errors (all-spec-predicates predicate #$EverythingPSC))))
+      (when (fort-p spec)
+        (setf (gethash spec table) (logand (gethash spec table universal) mask))))
+    (dolist (spec (ignore-errors (all-spec-inverses predicate #$EverythingPSC)))
+      (when (fort-p spec)
+        (setf (gethash spec table) (logand (gethash spec table universal) converse))))))
+
+(defun cqd-ensure-tables (domain)
+  "Make the tables of DOMAIN on first use (they need the KB)."
+  (unless (cqd-masks domain)
+    (let* ((calculus (cqd-calculus domain))
+           (table (make-hash-table :test #'eq))
+           (own-table (make-hash-table :test #'eq))
+           (own (funcall (cqd-own-function domain)))
+           (alone (funcall (cqd-alone-function domain))))
+      ;; a spec-predicate says at least what each predicate above it says
+      (loop for (predicate mask) in own
+            do (clyc-qualitative-spread calculus table predicate mask))
+      ;; a predicate with a set of its own has exactly that
+      (loop for (predicate mask affirm?) in own
+            do (setf (gethash predicate table) mask
+                     (gethash predicate own-table) (list mask affirm?)))
+      ;; and the specs of some have that predicate's set alone
+      (let ((alone-table (make-hash-table :test #'eq)))
+        (dolist (predicate alone)
+          (clyc-qualitative-spread calculus alone-table predicate (second (assoc predicate own))))
+        (maphash (lambda (spec mask) (setf (gethash spec table) mask)) alone-table))
+      (setf (cqd-own domain) own-table
+            (cqd-masks domain) table)))
+  domain)
+
+(defun clyc-qualitative-predicate-mask (domain predicate)
   (and (fort-p predicate)
-       (gethash predicate (clyc-qualitative-predicate-masks))))
+       (gethash predicate (cqd-masks (cqd-ensure-tables domain)))))
+
+(defun clyc-qualitative-question-domain (predicate)
+  "Three values for a predicate that can be asked about: its domain, its set
+of base relations, and whether it may be affirmed. NIL for any other."
+  (dolist (domain *clyc-qualitative-domains*)
+    (let ((entry (gethash predicate (cqd-own (cqd-ensure-tables domain)))))
+      (when entry
+        (return (values domain (first entry) (second entry)))))))
 
 ;;; Collecting the network
 
 (defun clyc-qualitative-calendar-term? (thing)
   (and (ignore-errors (time-interval-bounds thing)) t))
 
-(defun clyc-qualitative-facts (thing)
-  "The time facts of the relevant microtheories that have THING as first or
-second argument: a list of (ASSERTION ARG1 ARG2 MASK)."
+(defun clyc-qualitative-facts (domain thing)
+  "The facts of DOMAIN in the relevant microtheories that have THING as first
+or second argument: a list of (ASSERTION ARG1 ARG2 MASK)."
   (let ((result nil)
         (term (or (and (consp thing) (find-nart thing)) thing)))
     (when (indexed-term-p term)
       (dolist (argnum '(1 2))
         (dolist (predicate (ignore-errors (key-gaf-arg-index term argnum)))
-          (let ((mask (clyc-qualitative-predicate-mask predicate)))
+          (let ((mask (clyc-qualitative-predicate-mask domain predicate)))
             (when mask
               (dolist (assertion (ignore-errors (gather-gaf-arg-index term argnum predicate)))
                 (when (and (gaf-assertion? assertion)
@@ -150,10 +216,10 @@ second argument: a list of (ASSERTION ARG1 ARG2 MASK)."
                         result))))))))
     result))
 
-(defun clyc-qualitative-collect (thing-1 thing-2)
-  "The narrowed network around THING-1 and THING-2 from the facts of the
-relevant microtheories, or NIL when it would pass the cap."
-  (let* ((calculus (allen-calculus))
+(defun clyc-qualitative-collect (domain thing-1 thing-2)
+  "The narrowed network of DOMAIN around THING-1 and THING-2 from the facts of
+the relevant microtheories, or NIL when it would pass the cap."
+  (let* ((calculus (cqd-calculus domain))
          (network (new-qualitative-network calculus))
          (seen (make-hash-table :test #'equal))
          (frontier (list thing-1 thing-2))
@@ -167,10 +233,10 @@ relevant microtheories, or NIL when it would pass the cap."
                (incf count)
                (when (> count *clyc-qualitative-term-cap*)
                  (return-from clyc-qualitative-collect nil))
-               (if (clyc-qualitative-calendar-term? thing)
+               (if (and (cqd-calendar? domain) (clyc-qualitative-calendar-term? thing))
                    ;; a date is tied to the other dates and is not gone on from
                    (push thing calendar-terms)
-                   (loop for (assertion arg1 arg2 mask) in (clyc-qualitative-facts thing)
+                   (loop for (assertion arg1 arg2 mask) in (clyc-qualitative-facts domain thing)
                          do (unless (equal arg1 arg2)
                               (let ((i (qnet-thing-number network arg1))
                                     (j (qnet-thing-number network arg2)))
@@ -193,51 +259,51 @@ relevant microtheories, or NIL when it would pass the cap."
     network))
 
 (defvar *clyc-qualitative-answers* (make-hash-table :test #'eq :weakness :key)
-  "Problem store -> table of (THING-1 THING-2 MT) -> (MASK . SUPPORTS) or :NONE.")
+  "Problem store -> table of (DOMAIN-NAME THING-1 THING-2 MT) -> (MASK . SUPPORTS) or :NONE.")
 
-(defun clyc-qualitative-relation (thing-1 thing-2 &optional (mt *mt*))
-  "Two values: the mask of Allen's relations still possible between THING-1
-and THING-2, and the facts that narrowed it. NIL when there is no network
-for them (too large, or contradictory facts) or nothing is known."
+(defun clyc-qualitative-relation (domain thing-1 thing-2 &optional (mt *mt*))
+  "Two values: the mask of the base relations of DOMAIN still possible between
+THING-1 and THING-2, and the facts that narrowed it. NIL when there is no
+network for them (too large, or contradictory facts) or nothing is known."
   (let* ((store (ignore-errors (currently-active-problem-store)))
          (table (and store
                      (or (gethash store *clyc-qualitative-answers*)
                          (setf (gethash store *clyc-qualitative-answers*)
                                (make-hash-table :test #'equal)))))
-         (key (list thing-1 thing-2 mt))
+         (key (list (cqd-name domain) thing-1 thing-2 mt))
          (known (and table (gethash key table))))
     (cond ((eq known :none) nil)
           (known (values (car known) (cdr known)))
           (t
-           (let* ((network (clyc-qualitative-collect thing-1 thing-2))
+           (let* ((network (clyc-qualitative-collect domain thing-1 thing-2))
                   (result
                     (and network
                          (qnet-consistent? network)
                          (multiple-value-bind (mask supports) (qnet-ask network thing-1 thing-2)
-                           (and (/= mask (qcalc-universal (allen-calculus)))
+                           (and (/= mask (qcalc-universal (cqd-calculus domain)))
                                 (cons mask supports))))))
              (when table
                (setf (gethash key table) (or result :none)))
              (and result (values (car result) (cdr result))))))))
 
 (defun clyc-qualitative-relation-value (asent &optional (mt *mt*))
-  "Two values: :TRUE, :FALSE or :UNKNOWN for the time relation ASENT, and the
-facts that say so. NIL when the question is not of this kind."
-  (let ((condition (clyc-event-date-condition (atomic-sentence-predicate asent))))
-    (when (and condition (= 2 (length (atomic-sentence-args asent))))
+  "Two values: :TRUE, :FALSE or :UNKNOWN for the relation ASENT, and the facts
+that say so. NIL when the question is not of this kind."
+  (multiple-value-bind (domain wanted affirm?)
+      (clyc-qualitative-question-domain (atomic-sentence-predicate asent))
+    (when (and domain (= 2 (length (atomic-sentence-args asent))))
       (let ((thing-1 (nart-expand (atomic-sentence-arg1 asent)))
             (thing-2 (nart-expand (atomic-sentence-arg2 asent))))
         (unless (or (equal thing-1 thing-2)
-                    (and (clyc-qualitative-calendar-term? thing-1)
+                    (and (cqd-calendar? domain)
+                         (clyc-qualitative-calendar-term? thing-1)
                          (clyc-qualitative-calendar-term? thing-2)))
-          (multiple-value-bind (mask supports) (clyc-qualitative-relation thing-1 thing-2 mt)
+          (multiple-value-bind (mask supports) (clyc-qualitative-relation domain thing-1 thing-2 mt)
             (when mask
-              (let ((wanted (clyc-qualitative-predicate-mask (atomic-sentence-predicate asent))))
-                (values (cond ((null wanted) :unknown)
-                              ((zerop (logandc2 mask wanted)) :true)
-                              ((not (logtest mask wanted)) :false)
-                              (t :unknown))
-                        supports)))))))))
+              (values (cond ((and affirm? (zerop (logandc2 mask wanted))) :true)
+                            ((not (logtest mask wanted)) :false)
+                            (t :unknown))
+                      supports))))))))
 
 ;;; The modules
 
@@ -280,8 +346,9 @@ simply looked up is the lookup's, not this module's."
   nil)
 
 (toplevel
-  (dolist (spec *clyc-event-date-relation-specs*)
-    (let ((predicate (first spec)))
+  (dolist (predicate (append (mapcar #'first *clyc-event-date-relation-specs*)
+                             (mapcar #'first *clyc-qualitative-region-specs*)))
+    (progn
       (inference-removal-module
        (intern (format nil "REMOVAL-CLYC-QUALITATIVE-~a-POS" (string-upcase (constant-name predicate))) :keyword)
        (list :sense :pos :predicate predicate
@@ -290,7 +357,7 @@ simply looked up is the lookup's, not this module's."
              :cost-expression '*clyc-qualitative-module-cost*
              :completeness :grossly-incomplete
              :expand 'removal-clyc-qualitative-time-pos-expand
-             :documentation "[Clyc] EXTENSION :qualitative. (<time relation> <thing> <thing>), from the other time relations of the two and of what they are related to"
+             :documentation "[Clyc] EXTENSION :qualitative. (<relation of time or place> <thing> <thing>), from the other such relations of the two and of what they are related to"
              :example "(#$startsAfterEndingOf C A), given (#$startsAfterEndingOf B A) and (#$startsAfterEndingOf C B)"))
       (inference-removal-module
        (intern (format nil "REMOVAL-CLYC-QUALITATIVE-~a-NEG" (string-upcase (constant-name predicate))) :keyword)
@@ -300,5 +367,5 @@ simply looked up is the lookup's, not this module's."
              :cost-expression '*clyc-qualitative-module-cost*
              :completeness :grossly-incomplete
              :expand 'removal-clyc-qualitative-time-neg-expand
-             :documentation "[Clyc] EXTENSION :qualitative. (#$not (<time relation> <thing> <thing>)), from the other time relations"
+             :documentation "[Clyc] EXTENSION :qualitative. (#$not (<relation of time or place> <thing> <thing>)), from the other such relations"
              :example "(#$not (#$temporallyIntersects C A)), given (#$startsAfterEndingOf B A) and (#$startsAfterEndingOf C B)")))))
