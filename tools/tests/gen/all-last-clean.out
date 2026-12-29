@@ -11,7 +11,7 @@ fnvar      SAME 32 of 36
 equals     SAME 33 of 34
 negisa     SAME 30 of 30
 sentarg    SAME 42 of 44
-reflexive  SAME 32 of 36
+reflexive  SAME 33 of 36
 disjoint   SAME 24 of 24
 wide       SAME 358 of 358
 wide2      SAME 178 of 178
@@ -91,9 +91,36 @@ evalfns3   SAME 53 of 57
 modjoin3   SAME 44 of 45
 modnegjoin SAME 44 of 44
 modjoind1  SAME 45 of 45
-incmod     SAME 61 of 64
-negex      SAME 653 of 676
-posex      SAME 668 of 676
+incmod     SAME 62 of 64
+negex      SAME 658 of 676
+posex      SAME 672 of 676
+durfam     SAME 49 of 49
+timepreds3 SAME 1944 of 1950
+assertdate SAME 19 of 19
+valpreds   SAME 3291 of 3295
+idfam      SAME 30 of 31
+revfam     SAME 43 of 43
+nofacts1   SAME 4800 of 4800
+nofacts2   SAME 4791 of 4800
+nofacts3   SAME 4716 of 4721
+unary      SAME 617 of 630
+tern1      SAME 4994 of 5000
+tern2      SAME 4997 of 5000
+tern3      SAME 3515 of 3519
+cntfam     SAME 47 of 47
+emptyset   SAME 10 of 10
+quat1      SAME 4534 of 4534
+quat2      SAME 4531 of 4533
+substfam   SAME 33 of 33
+binpos1    SAME 4995 of 5000
+binpos2    SAME 2484 of 2485
+binneg1    SAME 4922 of 5000
+binneg2    SAME 2451 of 2485
+cntset2    SAME 18 of 21
+ruled1     SAME 1103 of 1156
+asrtneg    SAME 51 of 52
+asrtpos    SAME 15 of 19
+denfam     SAME 20 of 21
 gap3       SAME 957 of 957
 gap4       SAME 4235 of 4235
 gap5       SAME 80 of 80
@@ -155,6 +182,9 @@ askczer    SAME 396 of 398
 subcol     SAME 30 of 30
 unitbase   SAME 31 of 31
 sentsup    SAME 15 of 15
+wffbin1    SAME 2500 of 2500
+wffbin2    SAME 2496 of 2500
+wffbin3    SAME 2484 of 2485
 assert     SAME 21 of 21
 nart       SAME 10 of 10
 hooks      SAME 6 of 6
@@ -259,6 +289,8 @@ fwdatoms   SAME 12 of 14
 toumt      SAME 5 of 5
 consfam    SAME 9 of 9
 cardfam    SAME 5 of 5
+cntset     SAME 31 of 31
+djinst     SAME 11 of 11
 famscen    SAME 9 of 9
 geoscen    SAME 8 of 8
 defscen    SAME 8 of 8
@@ -500,7 +532,7 @@ tmw7       SAME 34 of 34
 tmw8       SAME 25 of 28
 tmi1       SAME 34 of 34
 tmi2       SAME 28 of 28
-tmi3       SAME 34 of 34
+tmi3       SAME 33 of 34
 tmi4       SAME 34 of 34
 tmi5       SAME 28 of 28
 tmi6       SAME 19 of 28
@@ -627,7 +659,7 @@ sampmergep SAME 54 of 80
 qargfam    SAME 6 of 6
 bexfam     SAME 26 of 26
 evdate     SAME 48 of 68
-qualtime   SAME 97 of 158
+qualtime   SAME 101 of 158
 qualspace  SAME 156 of 158
 qualcompass SAME 152 of 158
 colfnscen  SAME 14 of 14
@@ -799,12 +831,12 @@ LOST ((#$implies (#$and (?PRED . ?ARGS) (#$isa ?INDEP-INS ?INDEP-COL) (#$argN ?D
 LOST ((#$implies (#$and (?PRED . ?ARGS) (#$argGenl ?PRED ?N ?COL) (#$argN ?ARGN ?N (?PRED . ?ARGS))) (#$genls ?ARGN ?COL)) #$BaseKB (#$typeGenls #$CodeDeficiencyFacetingType #$ComputerCodeTypeByDefici
 LOST ((#$implies (#$and (?PRED . ?ARGS) (#$argGenl ?PRED ?N ?COL) (#$argN ?ARGN ?N (?PRED . ?ARGS))) (#$genls ?ARGN ?COL)) #$BaseKB (#$requiredActorSlots #$GradientAcrossBiologicalMembrane #$gradientA
 == module-sweep
-ASKED 5882 ERRKINDS 0
+ASKED 6297 ERRKINDS 0
 == eval-sweep
 ASKED 7938 ANSWERED 615 ERRKINDS 0
 FUNCTIONS 249
 == assert-sweep
-ASSERT preds 97 tried 4378 accepted 242 removed 242 errkinds 0 left-behind -3
+ASSERT preds 97 tried 4378 accepted 236 removed 236 errkinds 0 left-behind -3
 LOST 1 by (#$isa #$Collection #$Collection)
 == api-ill-sweep
 API terms 24 calls 4029 errors 63 kinds 63
@@ -831,6 +863,6 @@ JOURNAL replayed 340 failed 0
 JOURNAL replayed constants 188199 narts 48239 assertions 1890130 new 208
 JOURNAL only-in-first 0 only-in-replay 0
 ;;; world started: 188,172 constants, 48,238 NARTs, 1,890,025 assertions
-;;; journal /tmp/clyc-journal.vPDq5N/j.lisp: 170 changes applied
+;;; journal /tmp/clyc-journal.Z01598/j.lisp: 170 changes applied
 JOURNAL from-world constants 188199 narts 48239 assertions 1890130 new 208
 JOURNAL world: only-in-first 0 only-from-world 0
