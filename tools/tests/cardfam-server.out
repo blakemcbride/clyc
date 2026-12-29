@@ -1,0 +1,5 @@
+(:SETUP T T T T T T T T T T T T T T T T T T T T T T)
+(:FIRST ("((?N . 2))") ("((?N . 3))") ("((?N . 4))") ("((?N . 1))") ("((?N . 1))") ("((?N . 2))") ("((?N . 0))") ("((?N . 0))") ("((?N . 0))") 0 1 0 1 0 NIL NIL NIL ("((?N . 2))") ("((?N . 3))") ("((?N . 2))") NIL NIL NIL NIL 0 0 0 ("((?N . 3))") ("((?C . #$ClycCdC) (?N . 3))" "((?C . #$ClycCdCtwo) (?N . 1))"))
+(:CHANGE T T T T)
+(:SECOND ("((?N . 1))") ("((?N . 3))") ("((?N . 3))") ("((?N . 1))") ("((?N . 1))") ("((?N . 2))") ("((?N . 1))") ("((?N . 1))") ("((?N . 1))") 0 1 0 1 0 NIL NIL NIL ("((?N . 2))") ("((?N . 3))") ("((?N . 2))") NIL NIL NIL NIL 0 0 0 ("((?N . 3))") ("((?C . #$ClycCdC) (?N . 3))" "((?C . #$ClycCdCtwo) (?N . 1))"))
+(:KILL T T T T T T T T T T)

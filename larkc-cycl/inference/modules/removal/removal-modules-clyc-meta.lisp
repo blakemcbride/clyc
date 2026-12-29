@@ -991,6 +991,32 @@ with *WITHIN-FORWARD-INFERENCE?* off)."
                          (eq (first (nart-el-formula col)) #$TheCollectionOf))))
       (list (list col (length (all-instances col)))))))
 
+;; [Clyc] NEW 2026-12-29 (steps test cardfam, where the counts themselves
+;; agreed in three microtheories and after changes): the server answers
+;; (#$not (#$extentCardinality COL 99)) for a collection that has another
+;; number of instances.
+(defun removal-not-extent-cardinality-expand (asent &optional sense)
+  (declare (ignore sense))
+  (let ((col (formula-arg asent 1))
+        (number (formula-arg asent 2)))
+    (when (and (fort-p col)
+               (collection? col)
+               (integerp number)
+               (not (and (nart-p col)
+                         (eq (first (nart-el-formula col)) #$TheCollectionOf)))
+               (/= number (length (all-instances col))))
+      (removal-add-node (make-hl-support :opaque (list #$not asent)))))
+  nil)
+
+(toplevel
+  (inference-removal-module :removal-not-extent-cardinality
+    (list :sense :neg :predicate #$extentCardinality
+          :required-pattern (list #$extentCardinality :fort :fully-bound)
+          :cost-expression '*clyc-core-module-cost*
+          :expand 'removal-not-extent-cardinality-expand
+          :documentation "(#$not (#$extentCardinality <collection> <number>))"
+          :example "(#$not (#$extentCardinality #$GasGiant 99))")))
+
 ;; [Clyc] With its collection open the literal can do nothing, and a join
 ;; must bind the collection first: (#$and (#$genls ?C COL)
 ;; (#$extentCardinality ?C ?N)) gave nothing (steps-test.sh aggscen).
