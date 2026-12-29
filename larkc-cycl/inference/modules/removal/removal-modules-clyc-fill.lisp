@@ -1048,7 +1048,8 @@ negated literal."
                       #$equalStrings-CaseInsensitive #$commonResidue #$exactlyAssertedSentence
                       #$means #$formulaArity #$genlsDown #$hourNumberOfDate #$integerBetween
                       #$kbSentence #$regexStringMatch #$strongestAssertedSentence
-                      #$termExternalIDString #$termFormulas #$unknownSentence #$yearOfDate))
+                      #$termExternalIDString #$termFormulas #$unknownSentence #$yearOfDate
+                      #$natArgumentsEqual))
     (inference-removal-module
      (intern (format nil "REMOVAL-NOT-ADMITTED-NEG-~:@(~a~)" (constant-name pred)) :keyword)
      (list :sense :neg
@@ -1082,7 +1083,20 @@ negated literal."
 (toplevel
   (dolist (pred (list #$argN #$formulaArity #$regexStringMatch #$termExternalIDString #$means
                       #$commonResidue #$dayNumberOfDate #$hourNumberOfDate #$yearOfDate
-                      #$startOffset))
+                      #$startOffset
+                      ;; [Clyc] 2026-12-29 (sweep binneg, answers test
+                      ;; asrtneg): the attributes of an assertion named by
+                      ;; its sentence, and more values that are worked out.
+                      ;; The server affirms (#$not (#$assertionMt (#$isa
+                      ;; #$Dog #$BiologicalSpecies) #$BaseKB)), (#$not
+                      ;; (#$lengthOfList (#$TheList 1 2 3) 5)), (#$not
+                      ;; (#$ist-Asserted #$BaseKB (#$isa #$Dog #$Planet))).
+                      #$assertionMt #$assertionID #$assertionTruth #$assertionDirection
+                      #$assertionStrength #$assertionHLAssertedArgumentKeyword
+                      #$assertionJustificationAttribute #$salientAssertions
+                      #$lengthOfList #$monthOfDate #$ist-Asserted
+                      #$assertedArg1BinaryPreds #$siblingDisjointWith
+                      #$assertionAssertDate #$assertionArguments #$assertionSentence))
     (inference-removal-module
      (intern (format nil "REMOVAL-NOT-WORKED-OUT-~:@(~a~)" (constant-name pred)) :keyword)
      (list :sense :neg

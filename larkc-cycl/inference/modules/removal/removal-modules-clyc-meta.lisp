@@ -2874,6 +2874,24 @@ until K returns true."
                               (*relevant-mt-function* #'relevant-mt-is-everything))
                           (ignore-errors (find-visible-assertions-cycl arg)))))))
 
+;; [Clyc] 2026-12-29 (answers test asrtpos): with the assertion given, as its
+;; sentence or as an assertion an earlier literal bound, the sentence is its
+;; formula: (#$assertionSentence (#$isa #$Dog #$BiologicalSpecies) ?X),
+;; (#$and (#$assertionMt ?A M) (#$assertionSentence ?A ?S)). Only the form
+;; with the sentence given was answered.
+(define-tuple-removal-module :removal-assertion-sentence-of #$assertionSentence
+  (:fully-bound :anything)
+  "(#$assertionSentence <assertion or its sentence> <sentence>)"
+  "(#$assertionSentence (#$isa #$Dog #$BiologicalSpecies) ?X)"
+  (asent)
+  (let ((arg (formula-arg asent 1)))
+    (remove-duplicates
+     (mapcar (lambda (assertion)
+               (list arg (ignore-errors (assertion-formula assertion))))
+             (ignore-errors (clyc-assertions-of-sentence-arg
+                             (if (assertion-p arg) arg (removal-formula-arg asent 1)))))
+     :test #'equal)))
+
 (macrolet ((assertion-attribute-module (name predicate example value-form)
              `(define-tuple-removal-module ,name ,predicate (:fully-bound :anything)
                 ,(format nil "(~a <assertion> <value>)" predicate)
