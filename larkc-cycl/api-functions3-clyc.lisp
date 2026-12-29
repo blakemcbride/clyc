@@ -958,7 +958,15 @@ deduction from B's own (#$isa B #$UnaryPredicate) when A had that fact too).")
                              ;; function term, which would carry all that
                              ;; term's facts over to it)
                              (member (car formula) (list #$comment #$quotedIsa #$rewriteOf))
-                             (eq source-fort (second formula)))))
+                             (eq source-fort (second formula))))
+                   ;; [Clyc] 2026-12-29 (mergesweep1, merge 36): nor any
+                   ;; #$rewriteOf fact, wherever the term is in it. The
+                   ;; server leaves (#$rewriteOf #$SquareInch
+                   ;; (#$UnitProductFn #$Inch #$Inch)) behind when #$Inch
+                   ;; is merged away, and what rested on it goes.
+                   (not (and *clyc-merging?*
+                             (consp formula)
+                             (eq (car formula) #$rewriteOf))))
           (let ((new-formula (subst target-fort source-fort formula :test #'equal)))
             ;; [Clyc] 2026-12-29 (mergesweep1, merge 22): a fact with
             ;; variables in it (they are quoted there, as in

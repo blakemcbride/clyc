@@ -620,3 +620,4 @@ To read a step test's differences item by item: `./steps-test.sh NAME > out.txt;
 - 2026-12-29, 13:04: `mergesweep1` 151 of 200 (`clyc-move-term-of-unit-dependents`); twelve step tests that merge, edit or make function terms unchanged. Image SCRATCH `fz119.core`.
 - 2026-12-29, 13:12: `mergesweep1` 152 of 200; step tests `sampmerge` 76 of 80 (75), `sampmerge2` 76 of 80 (75), `sampmergep` 56 of 80 (54) since the merge fixes of this afternoon; `edscen`, `edit`, `kernfam`, `apifam`, `edfam2`, `argscen` unchanged. Image SCRATCH `fz120.core`.
 - 2026-12-29, 13:16: `mergesweep1` 153 of 200 (facts with variables moved as stored; new function term canonical). Image SCRATCH `fz121.core`.
+- 2026-12-29, 13:20: `mergesweep1` 155 of 200 (no `#$rewriteOf` fact moved); `sampmerge` 76, `sampmerge2` 76, `sampmergep` 56, `edscen` 18. Image SCRATCH `fz122.core` is the source of this commit.
