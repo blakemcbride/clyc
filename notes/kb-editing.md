@@ -508,3 +508,10 @@ Steps test `distfam`. Where a predicate wants an assertion (`#$argQuotedIsa ... 
 - for any other predicate refuses a sentence that comes to more than one assertion.
 
 Clyc took the first assertion found and stored one fact in every case. Now as above (`clyc-find-assertions-for-argument`, `clyc-distribute-assertion-arguments`, `czer-meta.lisp`; this is the part of `canonicalize-meta-clauses` that was stripped). A question keeps the old lookup. Removing an assertion removes the facts about it on both systems, as before.
+
+## Inter-argument constraints inside rules (2026-12-29)
+
+Steps test `iargrule`: `(#$interArgIsa1-2 P C D)` and `(#$interArgIsa2-1 P2 D2 C)`, nine facts and twenty-one rules. The server's reckoning, now Clyc's:
+
+- A fact `(P a e)` with a an instance of C and e an instance of something disjoint with D is refused; a term of no known type is let through (both systems already). A number or a string in the constrained place must be an instance, by a defn if no other way: `(P a 5)` is refused. Clyc let it through (`mal-inter-arg-not-isa-disjoint?`, `at-routines.lisp`).
+- In a rule, the type of a variable in the conclusion (from `(#$isa ?X C)` in the conditions or from an argument type) constrains a closed argument of the same literal: `(#$implies (#$isa ?X C) (P ?X e))` is refused. The test was stripped (3715) and nothing was refused; reconstructed in `cnf-var-constraint-implications-ok?` (`at-var-types.lisp`). Only for a term with a type disjoint with the constraint: the server accepts `(P ?X 5)` in a rule, though it refuses the fact. A literal in the conditions is not held to the constraint. Two variables with clashing types were refused already.

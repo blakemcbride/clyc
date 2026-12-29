@@ -979,6 +979,20 @@ allow-escape-quote-when-quote-predicate + with-sbhl-resourced-marking-spaces dan
                               (cond
                                 ((and (eq :naut *at-arg-type*)
                                       (formula-find-if #'variable-term-wrt-arg-type? dep-arg)))
+                                 ;; [Clyc] 2026-12-29 (steps test iargrule): a number or a
+                                 ;; string must be an instance, by a defn if no other way;
+                                 ;; the server refuses (P a 5) where the place wants an
+                                 ;; instance of a collection with no defn. A term is refused
+                                 ;; only for a type known to be disjoint.
+                                 ((and (atom dep-arg)
+                                       (not (fort-p dep-arg))
+                                       (not (variable-term-wrt-arg-type? dep-arg))
+                                       (not (ignore-errors (isa? dep-arg dep-arg-isa)))
+                                       (not (ignore-errors (defns-admit? dep-arg-isa dep-arg))))
+                                  (when *noting-at-violations?*
+                                    (note-at-violation (list :inter-arg-isa reln ind-argnum ind-arg dep-argnum dep-arg)))
+                                  (setf result t)
+                                  (setf done? (at-finished? result)))
                                 ((defns-reject? dep-arg-isa dep-arg)
                                  (when *noting-at-violations?*
                                    ;; missing-larkc 11299 likely notes defn-reject violations -- [Clyc] RECONSTRUCTED below
@@ -1012,6 +1026,20 @@ allow-escape-quote-when-quote-predicate + with-sbhl-resourced-marking-spaces dan
                             (cond
                               ((and (eq :naut *at-arg-type*)
                                     (formula-find-if #'variable-term-wrt-arg-type? dep-arg)))
+                               ;; [Clyc] 2026-12-29 (steps test iargrule): a number or a
+                               ;; string must be an instance, by a defn if no other way;
+                               ;; the server refuses (P a 5) where the place wants an
+                               ;; instance of a collection with no defn. A term is refused
+                               ;; only for a type known to be disjoint.
+                               ((and (atom dep-arg)
+                                     (not (fort-p dep-arg))
+                                     (not (variable-term-wrt-arg-type? dep-arg))
+                                     (not (ignore-errors (isa? dep-arg dep-arg-isa)))
+                                     (not (ignore-errors (defns-admit? dep-arg-isa dep-arg))))
+                                (when *noting-at-violations?*
+                                  (note-at-violation (list :inter-arg-isa reln ind-argnum ind-arg dep-argnum dep-arg)))
+                                (setf result t)
+                                (setf done? (at-finished? result)))
                               ((defns-reject? dep-arg-isa dep-arg)
                                (when *noting-at-violations?*
                                  ;; missing-larkc 11302 likely notes defn-reject violations -- [Clyc] RECONSTRUCTED below

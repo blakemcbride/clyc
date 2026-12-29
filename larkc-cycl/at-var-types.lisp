@@ -502,10 +502,21 @@ Returns NIL if a contradiction is found."
                                           (push item dep-constraints)))))
                                 ;; missing-larkc 3715 likely checks if the dep-arg violates
                                 ;; the dep-constraints (e.g., dep-arg is disjoint from all constraints).
-                                ;; [Clyc] NOT RECONSTRUCTED: the test is stripped, so an
-                                ;; inter-argument constraint from a variable's type to a
-                                ;; closed argument is never reported as violated.
-                                (when (and dep-constraints nil)
+                                                                ;; [Clyc] RECONSTRUCTED 2026-12-29 from the server
+                                ;; (steps test iargrule): with (#$interArgIsa1-2 P C
+                                ;; D) and E an instance of something disjoint with
+                                ;; D, the rule (#$implies (#$isa ?X C) (P ?X E)) is
+                                ;; refused, and so is one where ?X is a C by an
+                                ;; argument type. A term of no known type and a
+                                ;; number are let through there.
+                                (when (and dep-constraints
+                                           (fort-p dep-arg)
+                                           (let ((types (ignore-errors (min-isa dep-arg))))
+                                             (some (lambda (constraint)
+                                                     (and (fort-p constraint)
+                                                          (ignore-errors
+                                                           (any-disjoint-with? types constraint))))
+                                                   dep-constraints)))
                                   (setf bad? t))))))))))))))))
     (not bad?)))
 

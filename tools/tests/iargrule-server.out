@@ -1,0 +1,6 @@
+(:SETUP T T T T T T T T T T T T T T T T T T T T T T T T T T)
+(:FACTS T NIL T T NIL T T T T ("((?X . #$ClycIrA) (?Y . #$ClycIrB))" "((?X . #$ClycIrA) (?Y . #$ClycIrF))" "((?X . #$ClycIrF) (?Y . #$ClycIrE))") ("((?X . #$ClycIrA) (?Y . #$ClycIrE))" "((?X . #$ClycIrB) (?Y . #$ClycIrB))" "((?X . #$ClycIrB) (?Y . #$ClycIrE))" "((?X . #$ClycIrF) (?Y . #$ClycIrE))"))
+(:RULES-CLOSED T NIL T NIL T T T T T T T T)
+(:RULES-OPEN T NIL NIL T T T T T T)
+(:QUERIES 0 1 0 0 ("((?Y . #$ClycIrB))" "((?Y . #$ClycIrF))" "((?Y . #$ThePrototypicalClycIrD))" "((?Y . 5))"))
+(:KILL T T T T T T T T T T T T T T)
