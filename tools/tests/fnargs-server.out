@@ -1,0 +1,6 @@
+(:SETUP T T T T T T T T T T T T T T T T T T T T T T T T T T T T T T T)
+(:FACTS-F T NIL T NIL NIL NIL T NIL T T NIL NIL NIL NIL ("((?X #$ClycFaFn #$ClycFaA -3))" "((?X #$ClycFaFn #$ClycFaA 5))" "((?X #$ClycFaFn #$ClycFaD 5))" "((?X #$ClycFaFn #$Dog 5))" "((?X #$ClycFaFn (#$ClycFaFn #$ClycFaA 1) 2))"))
+(:RULES-F T NIL T T T NIL NIL T NIL T)
+(:FACTS-FU T NIL T NIL NIL NIL T NIL T T NIL NIL NIL NIL ("((?X #$ClycFaFn #$ClycFaA -3))" "((?X #$ClycFaFn #$ClycFaA 5))" "((?X #$ClycFaFn #$ClycFaD 5))" "((?X #$ClycFaFn #$Dog 5))" "((?X #$ClycFaFn (#$ClycFaFn #$ClycFaA 1) 2))" "((?X #$ClycFaUFn #$ClycFaA -3))" "((?X #$ClycFaUFn #$ClycFaA 5))" "((?X #$ClycFaUFn #$ClycFaD 5))" "((?X #$ClycFaUFn #$Dog 5))" "((?X #$ClycFaUFn (#$ClycFaUFn #$ClycFaA 1) 2))"))
+(:RULES-FU T NIL T T T NIL NIL T NIL T)
+(:KILL T T T T T T T T T T T T T)
