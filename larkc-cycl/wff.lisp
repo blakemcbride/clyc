@@ -792,6 +792,17 @@ of the non-atomic sentence NASENT are semantically well-formed."
              (argnum (quantified-sub-sentence-argnum nasent)))
          (unless (subsentence-semantically-wf? nasent subsentence argnum mt)
            (setf wff? nil))))
+      ;; [Clyc] 2026-12-29: a bounded existential quantifier that is not one
+      ;; of the three predefined ones, such as #$thereExistRange (steps test
+      ;; scopefam): the sentence it scopes is its last argument. The server
+      ;; finds such a sentence well formed; here it fell through to the error.
+      ((and (user-defined-bounded-existential-operator-p truth-function)
+            (consp (formula-args nasent :ignore)))
+       (let* ((args (formula-args nasent :ignore))
+              (argnum (length args))
+              (subsentence (car (last args))))
+         (unless (subsentence-semantically-wf? nasent subsentence argnum mt)
+           (setf wff? nil))))
       (t
        (error "Got an unexpected sentential relation ~s in ~s"
               truth-function nasent)))
