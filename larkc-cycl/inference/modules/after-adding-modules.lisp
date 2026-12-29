@@ -212,7 +212,17 @@ and permission notice:
            (link (make-hl-support :genlpreds
                                   (list (if inverse? #$genlInverse #$genlPreds) pred target-pred)
                                   mt)))
-      (unless (eq pred target-pred)
+      ;; [Clyc] 2026-12-29 (assertcount-test.sh hookfam2, hookfam3): the
+      ;; KB names these hooks also for 29 predicates that are no spec
+      ;; predicate (or inverse) of the target, #$typicalOdorOfType and
+      ;; #$objectShapeType among them, and for those the server derives
+      ;; nothing and refuses nothing: (#$typicalOdorOfType #$Dog #$NoOdor)
+      ;; adds one assertion, not also (#$genls #$Dog #$NoOdor). Predicates
+      ;; with a link through others (#$socialClass) do derive.
+      (when (and (not (eq pred target-pred))
+                 (ignore-errors (if inverse?
+                                    (genl-inverse? pred target-pred mt)
+                                    (genl-predicate? pred target-pred mt))))
         ;; [Clyc] From the server (2026-12-25, sampassert2 and 3): when the
         ;; derived sentence is one it refuses if asserted directly, such as
         ;; (#$genls #$Anaeroplasmataceae-Family #$Plant) from a #$superTaxons
@@ -235,7 +245,13 @@ and permission notice:
                              (make-gaf-cnf sentence)
                              mt
                              :forward)
-            (unless inverse?
+            ;; [Clyc] 2026-12-29 (hookfam3): the exchanged direction is
+            ;; refused in the same way when nothing has been derived from
+            ;; the fact yet: (#$specs #$Dog #$Planet), (#$nearestSpecs ...)
+            ;; and (#$somehood #$Dog #$PlanetMars) return NIL with the fact
+            ;; kept. The #$coExtensional case above is the other one: its
+            ;; first #$genls was derived before the second was refused.
+            (unless (and inverse? (assertion-dependents assertion))
               (signal-fi-error (fi-not-wff-assert-error sentence mt)))))))
   nil)
 
