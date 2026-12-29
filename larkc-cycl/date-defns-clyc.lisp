@@ -437,8 +437,16 @@ NIL when it is not a date, an interval of dates or #$Now."
                (and start end-end (values start end-end)))))
           (t
            (let ((date (catch :unevaluatable (parse-date term))))
-             (and (consp date)
-                  (values (date-seconds date) (1- (date-end-seconds date)))))))))
+             (if (consp date)
+                 (values (date-seconds date) (1- (date-end-seconds date)))
+                 ;; 2026-12-29: a decade, century or quarter, or an interval
+                 ;; open at one end, by the reckoning the time relations use.
+                 ;; A forward rule at (#$DecadeFn 200) and a fact in March
+                 ;; 2000 drew no conclusion (network toy2).
+                 (multiple-value-bind (start end)
+                     (ignore-errors (time-interval-bounds term))
+                   (and (realp start) (realp end)
+                        (values start (1- end))))))))))
 
 (defun time-term-within? (inner outer)
   "Whether the time INNER lies wholly inside the time OUTER."

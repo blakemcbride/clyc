@@ -31,7 +31,9 @@ cols=['c0','c1','c2'] if X else []
 MTS=os.environ.get('TMS_MTS')=='y'   # three mts in a chain (mb sees ma sees m); each fact and rule in one of them, every question in each
 mts=['m','ma','mb'] if MTS else ['m']
 GM=os.environ.get('TMS_GM')=='y'   # with TMS_MTS: the #$genlMt links between the three mts come and go too
-TM=os.environ.get('TMS_TM') in ('y','g')   # (with g: the times of the facts and rules are given with the granularity #$TimePoint, as the KB's own are, which makes a fact hold at the times inside its own; the questions are asked at times with and without it)
+TM=os.environ.get('TMS_TM') in ('y','g','d')   # (with d: times of mixed size, the year 2000, March 2000, the decade, a span from March 2000 to May 2001, a span from the year 1999 to June 2000)
+TMD=os.environ.get('TMS_TM')=='d'
+#   # (with g: the times of the facts and rules are given with the granularity #$TimePoint, as the KB's own are, which makes a fact hold at the times inside its own; the questions are asked at times with and without it)
 TMG=os.environ.get('TMS_TM')=='g'
 #   # time: each fact and rule in m itself or in m at a time (the year 2000, the year 2001, the years 2000 to 2003); every question asked in m, at each of those times and in March 2000
 def _tmt(t): return '(list #$MtSpace *m* (list #$MtTimeDimFn %s))'%t
@@ -41,6 +43,13 @@ if TMG:
     def _tmg(t): return '(list #$MtSpace *m* (list #$MtTimeWithGranularityDimFn %s #$TimePoint))'%t
     TMX=['*m*',_tmg('(list #$YearFn 2000)'),_tmg('(list #$YearFn 2001)'),_tmg('(list #$TimeIntervalInclusiveFn (list #$YearFn 2000) (list #$YearFn 2003))')]
     TMASK=['*m*',_tmt('(list #$YearFn 2000)'),_tmt('(list #$YearFn 2001)'),_tmg('(list #$YearFn 2001)'),_tmt('(list #$MonthFn #$March (list #$YearFn 2000))'),_tmg('(list #$TimeIntervalInclusiveFn (list #$YearFn 2000) (list #$YearFn 2003))')]
+if TMD:
+    _y='(list #$YearFn 2000)'; _mar='(list #$MonthFn #$March (list #$YearFn 2000))'; _day='(list #$DayFn 5 (list #$MonthFn #$March (list #$YearFn 2000)))'
+    _dec='(list #$DecadeFn 200)'; _s1='(list #$TimeIntervalInclusiveFn (list #$MonthFn #$March (list #$YearFn 2000)) (list #$MonthFn #$May (list #$YearFn 2001)))'
+    _s2='(list #$TimeIntervalInclusiveFn (list #$YearFn 1999) (list #$MonthFn #$June (list #$YearFn 2000)))'
+    # no fact at a day: the server refuses to assert in a microtheory whose time is a #$DayFn or #$HourFn term (asked 2026-12-29; it asks there without complaint)
+    TMX=['*m*',_tmt(_y),_tmt(_mar),_tmt(_dec),_tmt(_s1),_tmt(_s2)]
+    TMASK=['*m*',_tmt(_y),_tmt(_mar),_tmt(_day),_tmt('(list #$YearFn 2001)'),_tmt(_dec),_tmt('(list #$MonthFn #$April (list #$YearFn 2000))'),_tmt(_s1)]
 if TM and MTS:
     # with TMS_MTS as well: the three microtheories of the chain, each plain and at times
     def _tm3(mt,t,g=False): return ('(list #$MtSpace *%s* (list #$MtTimeWithGranularityDimFn %s #$TimePoint))' if g else '(list #$MtSpace *%s* (list #$MtTimeDimFn %s))')%(mt,t)
