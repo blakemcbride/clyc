@@ -460,6 +460,31 @@ Returning NIL does not mean that SENTENCE is ill-formed."
 (defvar *clyc-hook-derivation?* nil
   "[Clyc] T while a propagate hook checks the taxonomy fact it derives.")
 
+(defun clyc-isa-conflict? (term col mt)
+  "[Clyc] Whether asserting (#$isa TERM COL) conflicts with what is known,
+as the server judges it; see SBHL-LITERAL-CONFLICT?."
+  (or (let ((*ignoring-sdc?* t))
+        (sbhl-false? (list #$isa term col) mt))
+      (and (not *clyc-hook-derivation?*)
+           (not *ignoring-sdc?*)
+           (some (lambda (type)
+                   (and (fort-p type)
+                        (not (eq type col))
+                        (not (ignore-errors (genls? type col mt)))
+                        (not (ignore-errors (genls? col type mt)))
+                        ;; a sibling-disjoint type that both are instances
+                        ;; of themselves (ISA-COMMON-SDCT? also goes up the
+                        ;; genls of the first)
+                        (let ((col-types (ignore-errors (all-isa col mt))))
+                          (some (lambda (sdct)
+                                  (and (member sdct col-types)
+                                       (ignore-errors
+                                        (isa? sdct #$SiblingDisjointCollectionType mt))))
+                                (ignore-errors (all-isa type mt))))
+                        ;; and the full test agrees (exceptions)
+                        (ignore-errors (disjoint-with? type col mt))))
+                 (ignore-errors (min-isa term mt))))))
+
 (defun sbhl-literal-conflict? (literal &optional mt)
   "[Cyc] Return T iff literal, if asserted, establishes a sbhl conflict."
   (let ((conflict? nil))
@@ -475,8 +500,22 @@ Returning NIL does not mean that SENTENCE is ill-formed."
         ;; hooks (after-adding-modules.lisp), whose derived taxonomy fact the
         ;; server does not hold against sibling disjointness. A fact asserted
         ;; directly is held against it (steps test sdcfam).
-        (when (let ((*ignoring-sdc?* (or *clyc-hook-derivation?* *ignoring-sdc?*)))
-                (sbhl-false? literal mt))
+        ;; [Clyc] 2026-12-29 (assertcount-test.sh isasweep3): and for a
+        ;; directly asserted #$isa the sibling test is a near one. The
+        ;; server takes (#$isa #$mortgageScore #$UnaryRelation) for a
+        ;; #$BinaryPredicate, though #$BinaryRelation, a genl of that, and
+        ;; #$UnaryRelation are siblings and its own DISJOINT-WITH? says T;
+        ;; it refuses #$Cat for a #$Dog and #$Collie for a #$Poodle, where
+        ;; the term's own nearest type is the sibling. So: disjoint without
+        ;; sibling disjointness, or a nearest type of the term is itself a
+        ;; sibling of the collection.
+        (when (if (and (el-formula-with-operator-p literal #$isa)
+                       (= 3 (length literal))
+                       (fort-p (second literal))
+                       (fort-p (third literal)))
+                  (clyc-isa-conflict? (second literal) (third literal) mt)
+                  (let ((*ignoring-sdc?* (or *clyc-hook-derivation?* *ignoring-sdc?*)))
+                    (sbhl-false? literal mt)))
           ;; [Clyc] was stripped (8089); the note's shape is an assumption
           (note-wff-violation (list :conflict-asserting-true-sbhl literal mt))
           (setf conflict? t)))
