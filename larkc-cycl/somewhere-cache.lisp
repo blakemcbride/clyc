@@ -179,6 +179,35 @@ and permission notice:
                                              (#$sourceFixedSemanticValueForRelationArg . 3))
   "[Cyc] An alist, each entry of the form (PRED . ARGNUM) where PRED is the predicate to be cached and ARGNUM specifies the argnum in which to find the indexed terms to be cached. Currently a predicate CANNOT have more than one cached argnum.")
 
+;; [Clyc] The OpenCyc 4.0 dump caches 57 predicates more than this table of
+;; the LarKC release names (one of them a constant that no longer exists).
+;; Without them here their sets are loaded and then never kept up, and a dump
+;; written after a change hands the OpenCyc server stale sets, which it trusts
+;; (it would not look for the #$arg1Genl of a predicate made in Clyc). The
+;; argument place of the first group was found from the data: the cached set
+;; is exactly the terms in argument 1 of the predicate's facts. ASSUMPTION:
+;; the second group, whose sets are empty in that KB, is cached on argument 1
+;; too, like every other predicate of its families in the table.
+(deflexical *clyc-somewhere-cached-preds-of-opencyc-4*
+  '(
+    #$decontextualizedPredicate #$quotedArgument #$arg1Genl #$arg2Genl #$arg6Genl #$arg6Format
+    #$decontextualizedCollection #$singleEntryFormatInArgs #$arg3Genl #$arg5Format #$arg4Genl
+    #$arg5Genl #$predicateConventionMt #$arg1QuotedIsa #$arg4QuotedIsa #$arg5QuotedIsa
+    #$collectionConventionMt #$arg2QuotedIsa #$arg3QuotedIsa #$arg6QuotedIsa #$assertiveWFFRule
+    #$relationInstanceAll #$argsQuotedIsa #$argAndRestQuotedIsa #$arg1NotIsa #$argAndRestGenl
+    #$arg4Format #$arg3Format #$relationAllInstance #$arg1Format #$arg2Format #$backchainRequired
+    ;; empty in the OpenCyc 4.0 KB
+    #$wffConstraintMt #$genlRules #$interArgIsaGenl2-1 #$hypotheticalTerm
+    #$disallowMeaningSentencesForUnboundPredicates #$predNotAllowedInGeneralizedQueryForTheSetOf
+    #$dispreferredLexification #$interArgIsaGenl1-2 #$interArgGenlIsa2-1 #$interArgNotIsa4-5
+    #$interArgNotIsa3-5 #$interArgNotIsa3-4 #$interArgNotGenl1-2 #$interArgNotIsa1-5
+    #$interArgNotIsa2-3 #$interArgNotIsa2-4 #$interArgNotIsa2-5 #$interArgNotIsa1-3
+    #$interArgNotIsa1-4 #$arg3NotIsa #$arg2NotIsa #$arg5NotIsa #$arg4NotIsa #$interArgIsaGenl3-2
+    #$interArgIsaGenl2-3))
+(dolist (pred *clyc-somewhere-cached-preds-of-opencyc-4*)
+  (unless (assoc pred *somewhere-cached-preds-table* :test #'eq)
+    (setf *somewhere-cached-preds-table* (append *somewhere-cached-preds-table* (list (cons pred 1))))))
+
 (defglobal *some-pred-assertion-somewhere-cache* :uninitialized
   "[Cyc] Dictionary of PRED -> set where the set is the set of indexed terms that appear in the ARGNUMth position of some assertion with PRED as its predicate. ARGNUM is the value specified in the *somewhere-cached-preds-table* for PRED.")
 
