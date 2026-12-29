@@ -212,7 +212,9 @@
   "[Cyc] @see why-disjoint-with?"
   (with-optional-mt-relevance (mt)
     (when (disjoint-with? c1 c2)
-      (list (make-hl-support :disjointwith (list #$disjointWith c1 c2))))))
+      (or (ignore-errors (why-disjoint-collections c1 c2))
+          (ignore-errors (clyc-why-sibling-disjoint c1 c2))
+          (list (make-hl-support :disjointwith (list #$disjointWith c1 c2)))))))
 
 (defun set-or-collection? (term)
   "[Cyc] Return T iff TERM is a set or collection (i.e., *not* an individual)."
@@ -758,6 +760,42 @@ stored sentence that calls the two disjoint; NIL when there is none."
               (list (list sentence :true))
               (genls-chain-justification lower-b above-b)))))
 
+;; [Clyc] NEW 2026-12-29 (forms test apipair): the server's justification
+;; of sibling disjointness, e.g. for #$Dog and #$Cat: (#$isa #$Dog
+;; #$BiologicalSpecies), (#$isa #$Cat #$BiologicalSpecies), (#$isa
+;; #$BiologicalSpecies #$DisjointCollectionType) and (#$genls
+;; #$DisjointCollectionType #$SiblingDisjointCollectionType), with the
+;; #$genls links between where a type is reached through its genls. Clyc
+;; gave NIL (WHY-NOT-GENL?) or one :disjointwith support.
+(defun clyc-why-sibling-disjoint (c1 c2)
+  (when (and (fort-p c1) (fort-p c2))
+    (let* ((types2 (ignore-errors (all-isa c2)))
+           (shared (remove-if-not
+                    (lambda (type)
+                      (and (fort-p type)
+                           (member type types2)
+                           (ignore-errors (isa? type #$SiblingDisjointCollectionType))))
+                    (ignore-errors (all-isa c1))))
+           (type (first (minimal-collections shared))))
+      (when type
+        (flet ((isa-chain (col)
+                 (dolist (direct (ignore-errors (asserted-isa col)))
+                   (when (and (fort-p direct) (ignore-errors (genl? direct type)))
+                     (return (cons (list (list #$isa col direct) :true)
+                                   (and (not (eq direct type))
+                                        (genls-chain-justification direct type))))))))
+          (let ((meta (dolist (m (ignore-errors (asserted-isa type)))
+                        (when (and (fort-p m)
+                                   (ignore-errors (genl? m #$SiblingDisjointCollectionType)))
+                          (return m))))
+                (chain1 (isa-chain c1))
+                (chain2 (isa-chain c2)))
+            (and meta chain1 chain2
+                 (append chain1 chain2
+                         (list (list (list #$isa type meta) :true))
+                         (and (not (eq meta #$SiblingDisjointCollectionType))
+                              (genls-chain-justification meta #$SiblingDisjointCollectionType))))))))))
+
 (defun why-not-genl? (spec genl &optional mt tv behavior)
   "[Cyc] Justification of (not (genls SPEC GENL))"
   (declare (ignore behavior))
@@ -766,10 +804,11 @@ stored sentence that calls the two disjoint; NIL when there is none."
            (list (list (list #$not (list #$genls spec genl)) :true)))
           ((and (fort-p spec) (fort-p genl) (ignore-errors (disjoint-with? spec genl)))
            (let ((why (why-disjoint-collections spec genl)))
-             (and why
-                  (cons (make-hl-support :isa (list #$isa #$genls #$TransitiveBinaryPredicate)
-                                         #$UniversalVocabularyMt :true-def)
-                        why))))
+             (if why
+                 (cons (make-hl-support :isa (list #$isa #$genls #$TransitiveBinaryPredicate)
+                                        #$UniversalVocabularyMt :true-def)
+                       why)
+                 (clyc-why-sibling-disjoint spec genl))))
           ((not-genl? spec genl mt tv)
            (list (list (list #$not (list #$genls spec genl)) :true))))))
 

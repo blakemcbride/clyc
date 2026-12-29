@@ -1188,7 +1188,7 @@ deciding functions the KB names that both systems have, on 48 kinds of object:
 101. `apifort` calls 104 one-argument accessors of the API (`min-isa`,
 `all-genls`, `arity`, the index counts) on 16 terms: 1607 of 1664. `apipair` calls
 62 two-argument ones (`genl?`, `isa?`, `disjoint-with?`, the `why-` functions,
-`pred-values`) on pairs: 551 of 590; `apigt` the 15 transitive-predicate
+`pred-values`) on pairs: 559 of 590; `apigt` the 15 transitive-predicate
 functions (`gt-all-superiors` and the like): 166 of 180. `mergesweep1` merges 200 pairs of like terms: 155 of 200,
 the open ground of this kind (`notes/kb-editing.md`, last section).
 
