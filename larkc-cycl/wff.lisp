@@ -534,13 +534,26 @@ Returning NIL does not mean that SENTENCE is ill-formed."
 
 (defun clyc-genls-breaks-sibling-disjointness? (spec genl mt)
   "[Clyc] Has SPEC a proper genl, other than GENL, that is disjoint with GENL
-when sibling disjointness is counted?"
-  (let ((*ignoring-sdc?* nil))
+as a fellow instance of a #$DisjointCollectionType?"
+  ;; 2026-12-29: only for a #$DisjointCollectionType. With plain sibling
+  ;; disjointness the server accepts the second genl: #$Hydrocarbon and
+  ;; #$NaturalGas are disjoint there as siblings, and a new collection may
+  ;; still be put under both; the KB itself has (#$PureFn #$NaturalGas)
+  ;; under both, and the forward rule of #$resultGenlArg must be able to
+  ;; conclude that again (sampcount3 F19).
+  (flet ((disjoint-type-siblings? (upper)
+           (and (not (ignore-errors (genl? upper genl mt)))
+                (not (ignore-errors (genl? genl upper mt)))
+                (some (lambda (type)
+                        (and (fort-p type)
+                             (ignore-errors (isa? type #$DisjointCollectionType))
+                             (ignore-errors (isa? genl type mt))))
+                      (ignore-errors (all-isa upper mt))))))
     (and (some (lambda (upper)
                  (and (fort-p upper)
                       (not (eq upper spec))
                       (not (eq upper genl))
-                      (ignore-errors (disjoint-with? upper genl mt))))
+                      (disjoint-type-siblings? upper)))
                (ignore-errors (all-genls spec mt)))
          t)))
 
