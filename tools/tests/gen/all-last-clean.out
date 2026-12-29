@@ -215,6 +215,9 @@ wffdefn    SAME 29 of 37
 mtsweep1   SAME 500 of 500
 mtsweep2   SAME 499 of 500
 mtsweep3   SAME 497 of 500
+qtype      SAME 164 of 176
+defnfns    SAME 60 of 61
+defnall    SAME 133 of 137
 assert     SAME 21 of 21
 nart       SAME 10 of 10
 hooks      SAME 6 of 6
@@ -305,7 +308,7 @@ mtforms    SAME 22 of 22
 mtforms2   SAME 20 of 20
 mtforms3   SAME 7 of 7
 fnargs     SAME 6 of 6
-simpcnf    SAME 59 of 62
+simpcnf    SAME 61 of 62
 pragfam    SAME 19 of 19
 excshapes  SAME 20 of 20
 distfam    SAME 11 of 11
@@ -348,7 +351,17 @@ asrtmore2  SAME 600 of 600
 asrtmore3  SAME 600 of 600
 asrtmore4  SAME 486 of 486
 killsweep1 SAME 400 of 400
-killsweep2 SAME 142 of 150
+killsweep2 SAME 146 of 150
+killfam    SAME 6 of 8
+unasrt1    SAME 500 of 500
+unasrt2    SAME 500 of 500
+unrule1    SAME 251 of 251
+unrule2    SAME 300 of 300
+asrtsbhl1  SAME 400 of 400
+asrtsbhl2  SAME 600 of 600
+mergesweep1 SAME 155 of 200
+editsweep1 SAME 400 of 400
+fwdrule1   SAME 197 of 200
 famscen    SAME 9 of 9
 geoscen    SAME 8 of 8
 defscen    SAME 8 of 8
@@ -684,7 +697,7 @@ refltype   SAME 9 of 9
 sampedit   SAME 169 of 169
 sampedit2  SAME 164 of 164
 sampassert SAME 157 of 159
-sampassert2 SAME 157 of 159
+sampassert2 SAME 158 of 159
 sampassert3 SAME 158 of 159
 sampcount  SAME 162 of 164
 sampcount2 SAME 162 of 164
@@ -708,16 +721,16 @@ sampnartw2 SAME 97 of 100
 sampisa    SAME 100 of 100
 sampgenls  SAME 100 of 100
 sampgenlmt SAME 100 of 100
-sampgenlpreds SAME 100 of 100
-sampmerge  SAME 75 of 80
-sampmerge2 SAME 75 of 80
+sampgenlpreds SAME 97 of 100
+sampmerge  SAME 76 of 80
+sampmerge2 SAME 76 of 80
 sampkillnart SAME 100 of 100
 sampnartfact SAME 98 of 100
-sampmergep SAME 54 of 80
+sampmergep SAME 56 of 80
 qargfam    SAME 6 of 6
 bexfam     SAME 26 of 26
 evdate     SAME 48 of 68
-qualtime   SAME 97 of 158
+qualtime   SAME 101 of 158
 qualspace  SAME 156 of 158
 qualcompass SAME 152 of 158
 colfnscen  SAME 14 of 14
@@ -867,7 +880,7 @@ RULEFIND tried 917 found 893 missed 24 errors 0
 == rules-sweep
 RULES in-kb 917 tried 182 no-case 105 open-consequent 1 proved 69 not-proved 7 errors 0
 == clone
-CLONE terms 63 facts 809 accepted 685 rejected 124 errors 0 kill-failed 0 left-behind 0
+CLONE terms 63 facts 809 accepted 682 rejected 127 errors 0 kill-failed 0 left-behind 0
 DERIVED facts 95 also-hold-of-the-copy 85
 UNDERIVED ((3 . #$prettyString) (3 . #$isa) (1 . #$afterAdding) (1 . #$afterRemoving))
 == joins-sweep
@@ -879,9 +892,8 @@ KIND OR-NOT 1
 == api-sweep
 API terms 901 calls 48756 errors 0 kinds 0
 == forward-sweep
-FORWARD rules 63 cases 95 drawn-again 61 never-left 26 lost 8 errors 0 drift -702
+FORWARD rules 63 cases 95 drawn-again 62 never-left 26 lost 7 errors 0 drift -699
 LOST ((#$implies (#$argIsa ?RELN 1 ?COL) (#$arg1Isa ?RELN ?COL)) #$UniversalVocabularyMt (#$argIsa #$argAndRestIsa 1 #$Relation) #$LogicalTruthMt (#$arg1Isa #$argAndRestIsa #$Relation) #$UniversalVoca
-LOST ((#$implies (#$genlInverse ?SPEC-INVERSE #$genls) (#$afterAdding ?SPEC-INVERSE (#$SubLQuoteFn PROPAGATE-INVERSE-TO-GENLS))) #$BaseKB (#$genlPreds #$leftSideType #$leftOrRightSideType) #$Universal
 LOST ((#$implies (#$argQuotedIsa ?RELN 1 ?COL) (#$arg1QuotedIsa ?RELN ?COL)) #$UniversalVocabularyMt (#$argQuotedIsa #$thereExists 1 #$CycLVariable) #$LogicalTruthMt (#$arg1QuotedIsa #$thereExists #$C
 LOST ((#$implies (#$argQuotedIsa ?RELN 1 ?COL) (#$arg1QuotedIsa ?RELN ?COL)) #$UniversalVocabularyMt (#$argQuotedIsa #$forAll 1 #$CycLVariable) #$LogicalTruthMt (#$arg1QuotedIsa #$forAll #$CycLVariabl
 LOST ((#$implies (#$and (?PRED . ?ARGS) (#$isa ?INDEP-INS ?INDEP-COL) (#$argN ?DEP-INS ?DEP-ARGNUM (?PRED . ?ARGS)) (#$argN ?INDEP-INS ?INDEP-ARGNUM (?PRED . ?ARGS)) (#$interArgIsa ?PRED ?INDEP-ARGNUM
@@ -894,7 +906,7 @@ ASKED 6325 ERRKINDS 0
 ASKED 7938 ANSWERED 615 ERRKINDS 0
 FUNCTIONS 249
 == assert-sweep
-ASSERT preds 97 tried 4378 accepted 260 removed 260 errkinds 0 left-behind -3
+ASSERT preds 97 tried 4378 accepted 229 removed 229 errkinds 0 left-behind -3
 LOST 1 by (#$isa #$Collection #$Collection)
 == api-ill-sweep
 API terms 24 calls 4029 errors 63 kinds 63
@@ -921,6 +933,6 @@ JOURNAL replayed 340 failed 0
 JOURNAL replayed constants 188199 narts 48239 assertions 1890130 new 208
 JOURNAL only-in-first 0 only-in-replay 0
 ;;; world started: 188,172 constants, 48,238 NARTs, 1,890,025 assertions
-;;; journal /tmp/clyc-journal.pJjwoo/j.lisp: 170 changes applied
+;;; journal /tmp/clyc-journal.As7VYh/j.lisp: 170 changes applied
 JOURNAL from-world constants 188199 narts 48239 assertions 1890130 new 208
 JOURNAL world: only-in-first 0 only-from-world 0

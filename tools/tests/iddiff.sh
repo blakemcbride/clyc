@@ -19,12 +19,18 @@ $T/check-names.sh $W/forms || exit 1
 { while IFS= read -r q; do printf '(clet ((msg nil)) (catch-error-message (msg) %s))\n' "$q"; done < $W/pre
   echo '(csetq *idd-old* nil)'
   echo '(cdotimes (k 30000) (pif (find-assertion-by-id (+ k 1889842)) (cpush (+ k 1889842) *idd-old*) nil))'
+  echo '(csetq *idd-oldd* nil)'
+  echo '(cdotimes (k 60000) (pif (find-deduction-by-id (+ k 337085)) (cpush (+ k 337085) *idd-oldd*) nil))'
   printf '(clet ((*print-length* nil) (d0 nil) (a0 nil) (gone nil) (agone nil) (msg nil)) (cdotimes (i 337085) (pif (null (find-deduction-by-id i)) (cpush i d0) nil)) (cdotimes (i 1889842) (pif (null (find-assertion-by-id i)) (cpush i a0) nil)) (catch-error-message (msg) %s) (cdotimes (i 337085) (pif (null (find-deduction-by-id i)) (cpush i gone) nil)) (cdotimes (i 1889842) (pif (null (find-assertion-by-id i)) (cpush i agone) nil)) (print (list :GONE (set-difference gone d0))) (print (list :AGONE (set-difference agone a0))))\n' "$(cat $W/nth)"
-  echo '(cdotimes (k 30000) (clet ((a (find-assertion-by-id (+ k 1889842)))) (pif (cand a (null (member (+ k 1889842) *idd-old*))) (print (list :NEW (assertion-formula a) (assertion-mt a) (asserted-assertion? a))) nil)))'
+  echo '(cdotimes (k 30000) (clet ((a (find-assertion-by-id (+ k 1889842)))) (pif (cand a (null (member (+ k 1889842) *idd-old*))) (print (list :NEW (assertion-formula a) (assertion-mt a) (asserted-assertion? a) (length (assertion-arguments a)))) nil)))'
+  echo '(cdotimes (k 60000) (clet ((d (find-deduction-by-id (+ k 337085)))) (pif (cand d (null (member (+ k 337085) *idd-oldd*))) (print (list :NEWDED (assertion-formula (deduction-assertion d)) (assertion-mt (deduction-assertion d)))) nil)))'
   echo '(halt-cyc-image)'; } > $W/ask.subl
 timeout 1500 $C/opencyc-4.0/start.sh --isolated < $W/ask.subl > $W/srvout 2>&1
 grep -a '^(:GONE\|^(:AGONE' $W/srvout | sed 's/ *\[Time: [0-9.]* secs\] *$//' | awk '!s[substr($0,1,7)]++' > $W/srv
 grep -a '^(:NEW ' $W/srvout | sed 's/ *\[Time: [0-9.]* secs\] *$//; s/#<\((#\$[^>]*)\)>/\1/g; s/ *$//' | sort -u > $W/srvnew
+# a new deduction is listed once for each time it is printed: the server echoes
+# every value, so its lines are halved by keeping every second one
+grep -a '^(:NEWDED ' $W/srvout | grep -a -v 'Time: ' | sed 's/#<\((#\$[^>]*)\)>/\1/g; s/ *$//' | sort > $W/srvnewd
 { echo '(in-package :clyc)'; echo '(setf *print-pretty* nil)'
   while IFS= read -r q; do printf '(ignore-errors %s)\n' "$q"; done < $W/pre
   cat <<LISP
@@ -33,6 +39,8 @@ grep -a '^(:NEW ' $W/srvout | sed 's/ *\[Time: [0-9.]* secs\] *$//; s/#<\((#\$[^
 (defparameter *idd-a* (make-hash-table))
 (defparameter *idd-old* nil)
 (dotimes (k 30000) (when (find-assertion-by-id (+ k 1889842)) (push (+ k 1889842) *idd-old*)))
+(defparameter *idd-oldd* nil)
+(dotimes (k 60000) (when (find-deduction-by-id (+ k 337085)) (push (+ k 337085) *idd-oldd*)))
 (let ((d0 nil) (a0 nil) (gone nil) (agone nil))
   (dotimes (i 337085) (let ((d (find-deduction-by-id i))) (if d (setf (gethash i *idd-d*) (ignore-errors (list (idd-show (deduction-assertion d)) (mapcar #'idd-show (deduction-supports d))))) (push i d0))))
   (dotimes (i 1889842) (let ((a (find-assertion-by-id i))) (if a (setf (gethash i *idd-a*) a) (push i a0))))
@@ -41,7 +49,8 @@ grep -a '^(:NEW ' $W/srvout | sed 's/ *\[Time: [0-9.]* secs\] *$//; s/#<\((#\$[^
   (dotimes (i 1889842) (unless (find-assertion-by-id i) (push i agone)))
   (print (list :GONE (set-difference gone d0)))
   (print (list :AGONE (set-difference agone a0)))
-  (dotimes (k 30000) (let ((a (find-assertion-by-id (+ k 1889842)))) (when (and a (not (member (+ k 1889842) *idd-old*))) (print (list :NEW (nart-expand (assertion-formula a)) (nart-expand (assertion-mt a)) (asserted-assertion? a)))))))
+  (dotimes (k 30000) (let ((a (find-assertion-by-id (+ k 1889842)))) (when (and a (not (member (+ k 1889842) *idd-old*))) (print (list :NEW (nart-expand (assertion-formula a)) (nart-expand (assertion-mt a)) (asserted-assertion? a) (length (assertion-arguments a))))))))
+(dotimes (k 60000) (let ((d (find-deduction-by-id (+ k 337085)))) (when (and d (not (member (+ k 337085) *idd-oldd*))) (print (list :NEWDED (nart-expand (assertion-formula (deduction-assertion d))) (nart-expand (assertion-mt (deduction-assertion d))))))))
 LISP
 } > $W/ask.lisp
 # the descriptions of assertions are wanted only for the few that differ, and
@@ -58,8 +67,11 @@ PY
 $C/clyc/tools/run-forms.sh $W/ask.lisp 1400 900000 > $W/clyout 2>&1
 grep -a '^(:GONE\|^(:AGONE' $W/clyout > $W/cly
 grep -a '^(:NEW ' $W/clyout | sed 's/ *$//' | sort -u > $W/clynew
+grep -a '^(:NEWDED ' $W/clyout | sed 's/ *$//' | sort > $W/clynewd
 echo "NEW assertions: server $(wc -l < $W/srvnew) clyc $(wc -l < $W/clynew); < only server, > only clyc"
 diff $W/srvnew $W/clynew | grep '^[<>]' | head -$((SHOW*2)) | cut -c1-${IDDIFF_WIDTH:-600}
+echo "NEW deductions: server $(wc -l < $W/srvnewd) clyc $(wc -l < $W/clynewd); < only server, > only clyc"
+diff $W/srvnewd $W/clynewd | grep '^[<>]' | head -$((SHOW*2)) | cut -c1-${IDDIFF_WIDTH:-600}
 python3 - $W <<'PY'
 import re,sys
 W=sys.argv[1]
