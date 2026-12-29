@@ -1163,6 +1163,12 @@ random): 400 of 400. `killsweep2` (150 heavily used terms, which take 79,468
 assertions and 2,689 function terms with them): 145 of 150; in the five the
 number of deductions removed differs.
 
+`countforms-test.sh NAME` does the same for any form, one to a line in
+`NAME-cforms.txt`. `unasrt1` unasserts 500 stored facts of the hierarchy and
+argument-type predicates drawn at random and `unasrt2` 500 of all other
+predicates: 500 of 500 each (the same return value, and the same numbers of
+assertions and deductions gone: 881 assertions and 157 deductions in all).
+
 **The API set**, `forms-test.sh api`, evaluates the 92 forms in
 `api-forms.txt` on Clyc and compares each value with `api-server.txt`: the
 plain accessors a client program calls, such as `(comment #$Dog)`,
