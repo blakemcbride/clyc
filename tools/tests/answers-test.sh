@@ -9,6 +9,8 @@
 # constant must exist in the KB, or the server stops in its debugger).
 # The order of the answers does not count. Prints each query whose answers
 # differ (S server, C Clyc) and a count.
+# CLYC_SET in the environment is a Lisp form evaluated before the queries
+# (a switch to try, such as (setf *clyc-count-costly-tactics-in-lookahead?* nil)).
 C=/home/blake/Backup/Cyc; T=$C/clyc/tools/tests; n=$1
 W=$(mktemp -d /tmp/clyc-answers.XXXXXX)
 props=nil; [ -f $T/$n-props.txt ] && props="(quote $(cat $T/$n-props.txt))"
@@ -27,6 +29,7 @@ fi
 { echo '(in-package :clyc)'
   echo "(setf *print-pretty* nil *print-circle* nil *read-default-float-format* 'double-float)"
   echo '(defun one-line (string) (with-output-to-string (out) (loop for char across string do (if (char= char #\Newline) (write-string "\\n" out) (write-char char out)))))'
+  [ -n "$CLYC_SET" ] && echo "$CLYC_SET"
   while IFS= read -r q; do
     printf '(handler-case (format t "~%%~a~%%" (one-line (format nil "(:A ~s ~s)" (quote %s) (new-cyc-query (quote %s) %s %s)))) (error (e) (format t "~%%(:A ~s :ERROR ~a)~%%" (quote %s) (remove #\\Newline (princ-to-string e)))))\n' "$q" "$q" "$mt" "$props" "$q"
   done < $T/$n-queries.txt; } > $W/ask.lisp

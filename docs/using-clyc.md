@@ -976,7 +976,7 @@ answers differ from `NAME-server.txt`.
 | `lookup` | 181 queries: one asserted fact from each of 92 binary predicates, asked with each argument open | 181 |
 | `rules1` | the same 181 with rules, depth 1 | 181 |
 | `rules2` | the same 181 with rules, depth 2 | 180 |
-| `joins` | 181 two-literal conjunctions built from the same facts | 99 |
+| `joins` | 181 two-literal conjunctions built from the same facts | 100 (the 81 others are joins with a wide-open literal such as `(#$comment ?X ?C)`, which the server gives up and Clyc answers; with that difference switched off, 181) |
 | `triples` | 130 three-literal conjunctions: 70 chains and 60 with one shared variable | 113 |
 | `mtrules` | 102 `(#$ist MT ...)` questions in 62 microtheories, with one rule step | 98 |
 | `negjoins` | 120 joins of a literal with `#$unknownSentence`, `#$not` or `#$different` of a second one | 117 |
