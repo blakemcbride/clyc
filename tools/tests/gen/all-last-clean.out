@@ -572,6 +572,8 @@ qargfam    SAME 6 of 6
 bexfam     SAME 26 of 26
 evdate     SAME 48 of 68
 qualtime   SAME 97 of 158
+qualspace  SAME 156 of 158
+qualcompass SAME 152 of 158
 paraphrase SAME 29 of 29
 cyclops    CYCLOPS OK left-behind few
 macros     SAME 29 of 29
@@ -580,6 +582,17 @@ unitext    UNITEXT on: 232 of 232 UNITEXT off: 232 of 232 as without the extensi
 evdateext  EVDATE-CHECK questions 930, forced by the dates 690, answered 690, wrong 0, missed 0 EVDATEEXT 74 of 74 
 qualnet    QUALNET 28 of 28
 qualtimeext QUALTIME-CHECK questions 2448, forced by the facts 1233 (stored as facts 51), answered 1233, wrong 0, missed 0 QUALTIMEEXT 158 of 158 
+qualspaceext QUALSPACE-CHECK questions 864, forced by the facts 424, answered 429, wrong 0, missed 1 (and 6 answers of the port, given with the extensions off too, that a placing contradicts) QUALSPACEEXT 158 of 158 
+qualcompassext QUALCOMPASS-CHECK questions 1296, forced by the facts 948, answered 948, wrong 0, missed 0 (and 0 answers of the port, given with the extensions off too, that a placing contradicts) QUALCOMPASSEXT 158 of 158 
+compassext COMPASSEXT on 4 of 4, off 4 of 4
+qualopen   QUALOPEN 3 of 3
+planrows   PLANROWS 11 of 11
+dumpkb     DUMPKB 7 of 7 (280M written) 
+sbhlcache  SBHLCACHE 95373 questions, 0 differences 
+sbhlgraph  SBHLGRAPH 77320 comparisons, 0 differences 
+somewhere  SOMEWHERE 3840 sets compared, 0 differences 
+atcache    ATCACHE 416427 entries compared, 0 differences 
+kbcaches   *** ERROR: This call was replaced for LarKC purposes. Originally a method was called. Refer to number 10594 2: (ERROR MISSING-LARKC-ERROR :ID 10594) 
 javaquery  SAME 12 of 12
 javaaccess SAME 180 of 185
 javaaccess2 SAME 86 of 91
@@ -653,7 +666,6 @@ JOURNAL replayed 340 failed 0
 JOURNAL replayed constants 188199 narts 48239 assertions 1890130 new 208
 JOURNAL only-in-first 0 only-in-replay 0
 ;;; world started: 188,172 constants, 48,238 NARTs, 1,890,025 assertions
-;;; journal /tmp/clyc-journal.PlYIXQ/j.lisp: 170 changes applied
+;;; journal /tmp/clyc-journal.DTANaz/j.lisp: 170 changes applied
 JOURNAL from-world constants 188199 narts 48239 assertions 1890130 new 208
 JOURNAL world: only-in-first 0 only-from-world 0
-rmdir: failed to remove '/tmp/clyc-journal.PlYIXQ': Directory not empty
