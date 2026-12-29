@@ -41,6 +41,12 @@ if TMG:
     def _tmg(t): return '(list #$MtSpace *m* (list #$MtTimeWithGranularityDimFn %s #$TimePoint))'%t
     TMX=['*m*',_tmg('(list #$YearFn 2000)'),_tmg('(list #$YearFn 2001)'),_tmg('(list #$TimeIntervalInclusiveFn (list #$YearFn 2000) (list #$YearFn 2003))')]
     TMASK=['*m*',_tmt('(list #$YearFn 2000)'),_tmt('(list #$YearFn 2001)'),_tmg('(list #$YearFn 2001)'),_tmt('(list #$MonthFn #$March (list #$YearFn 2000))'),_tmg('(list #$TimeIntervalInclusiveFn (list #$YearFn 2000) (list #$YearFn 2003))')]
+if TM and MTS:
+    # with TMS_MTS as well: the three microtheories of the chain, each plain and at times
+    def _tm3(mt,t,g=False): return ('(list #$MtSpace *%s* (list #$MtTimeWithGranularityDimFn %s #$TimePoint))' if g else '(list #$MtSpace *%s* (list #$MtTimeDimFn %s))')%(mt,t)
+    _y0='(list #$YearFn 2000)'; _sp='(list #$TimeIntervalInclusiveFn (list #$YearFn 2000) (list #$YearFn 2003))'
+    TMX=['*m*','*ma*','*mb*',_tm3('m',_y0,TMG),_tm3('ma',_y0,TMG),_tm3('m',_sp,TMG),_tm3('ma',_sp,TMG),_tm3('mb',_sp,TMG)]
+    TMASK=['*m*','*mb*',_tm3('m',_y0),_tm3('ma',_y0),_tm3('mb',_y0),_tm3('mb',_sp),_tm3('mb',_y0,True)]
 def mt_of(s):
     if s.startswith('(#$genlMt'): return '#$UniversalVocabularyMt'
     if TM: return TMX[sum(map(ord,s))%len(TMX)]
