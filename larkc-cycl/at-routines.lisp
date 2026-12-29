@@ -322,7 +322,11 @@ allow-escape-quote-when-quote-predicate + with-sbhl-resourced-marking-spaces dan
                                  (setf done? (at-finished? result)))
                                 ((and (eq :naut *at-arg-type*)
                                       (formula-find-if #'variable-term-wrt-arg-type? arg)))
-                                ((defns-reject? arg-isa arg)
+                                ;; [Clyc] 2026-12-29: not for a constant and a function the
+                                 ;; server lacks, see *CLYC-DEFNS-THE-SERVER-LACKS*
+                                 ((and (not (and (fort-p arg)
+                                                 (clyc-defn-the-server-lacks? arg-isa)))
+                                       (defns-reject? arg-isa arg))
                                  (when *noting-at-violations?*
                                    ;; missing-larkc 11269 likely notes defn-reject violations
                                    (note-at-violation (list :mal-arg-not-isa-disjoint reln argnum arg))
@@ -362,7 +366,11 @@ allow-escape-quote-when-quote-predicate + with-sbhl-resourced-marking-spaces dan
                                (setf done? (at-finished? result)))
                               ((and (eq :naut *at-arg-type*)
                                     (formula-find-if #'variable-term-wrt-arg-type? arg)))
-                              ((defns-reject? arg-isa arg)
+                              ;; [Clyc] 2026-12-29: not for a constant and a function the
+                                 ;; server lacks, see *CLYC-DEFNS-THE-SERVER-LACKS*
+                                 ((and (not (and (fort-p arg)
+                                                 (clyc-defn-the-server-lacks? arg-isa)))
+                                       (defns-reject? arg-isa arg))
                                (when *noting-at-violations?*
                                  ;; missing-larkc 11272 likely notes defn-reject violations
                                  (note-at-violation (list :mal-arg-not-isa-disjoint reln argnum arg))

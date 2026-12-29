@@ -362,6 +362,27 @@ but each of their args must be ok."
                       (ignore-errors (disjoint-with? type col mt))))
                (ignore-errors (min-isa fort mt))))))
 
+;; [Clyc] 2026-12-29 (forms test wffdefn). Of the 155 functions the KB names
+;; in #$defnIff, #$defnSufficient, #$defnNecessary and their quoted forms, the
+;; OpenCyc 4.0 server lacks these seven, which Clyc has. For a number or a
+;; string Clyc's answer with them is the fuller one and is kept. For a
+;; constant they are no test at all: #$TheCurrentKBNumber, which the KB
+;; declares an #$IDString, is no Lisp string, and the rule below refused
+;; (#$investmentSymbol X #$TheCurrentKBNumber), which the server takes. So a
+;; constant is not held to these; the lenient check (not known to be in a
+;; disjoint collection) decides, as on the server.
+(defparameter *clyc-defns-the-server-lacks*
+  '(cycl-string-w/o-control-chars? cycl-string-w/o-control-chars cycl-string-p
+    cyc-c-program-identifier function-symbol-p hlmt? uri-p))
+
+(defun clyc-defn-the-server-lacks? (col)
+  (let ((iff-defn (ignore-errors (iff-defn col nil))))
+    (and iff-defn
+         (ignore-errors (valid-assertion iff-defn))
+         (member (ignore-errors (cycl-subl-symbol-symbol (gaf-arg2 iff-defn)))
+                 *clyc-defns-the-server-lacks*)
+         t)))
+
 (defun defn-decided-type-rejects? (col arg mt)
   "[Clyc] NEW, from server probes (steps-test.sh partscen). COL is decided by
 a #$defnIff test (#$Integer, a string type) and ARG does not pass it. Such a
@@ -371,6 +392,7 @@ argument of a function term."
   (and (fort-p col)
        (not (eq col #$Thing))
        (ignore-errors (iff-defn col nil))
+       (not (and (fort-p arg) (clyc-defn-the-server-lacks? col)))
        (not (ignore-errors (defns-admit? col arg)))
        (not (and (or (fort-p arg) (nart-p arg))
                  (ignore-errors (isa? arg col mt))))))
