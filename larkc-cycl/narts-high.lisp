@@ -468,7 +468,22 @@ Returns OBJECT itself if no substitutions can be made."
         (*mt* #$EverythingPSC))
     (loop for arg in (cdr formula)
           for argnum from 1
-          always (or (not (fort-p arg))
+          always (or (and (not (fort-p arg))
+                          ;; [Clyc] 2026-12-30 (countforms test strarg):
+                          ;; a string is not known to be of a type. The
+                          ;; server draws nothing that is not
+                          ;; decontextualized for a new
+                          ;; (#$CityNamedFn "Zzzq" #$Sudan), whose first
+                          ;; place wants a #$ProperNameString, nor for
+                          ;; (#$LinkGrammarLinkFn "Zq") (a
+                          ;; #$CharacterString); the 5,365 stored
+                          ;; #$CityNamedFn terms have no
+                          ;; #$cityWithNameInGeoEntity fact. A number
+                          ;; passes ((#$StringOfLengthFn 77): 13
+                          ;; deductions on both).
+                          (or (not (stringp arg))
+                              (let ((cols (remove-if-not #'fort-p (argn-isa functor argnum))))
+                                (or (null cols) (member #$Thing cols)))))
                      ;; [Clyc] everything is a #$Thing, also a new term
                      ;; whose collection has no genls yet
                      ;; [Clyc] 2026-12-29 (answers tests fnisa1, fngenls1:
