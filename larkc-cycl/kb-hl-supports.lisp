@@ -544,8 +544,15 @@ and permission notice:
                  ;; such support than with a new justification made.
                  (not (set-contents-empty?
                        (do-kb-hl-support-dependents-helper kb-hl-support))))
+            ;; [Clyc] 2026-12-29 (steps test sampcount2, line F92): no new
+            ;; stored support is made here. On the server the new
+            ;; justification of (:tva (#$resultIsa #$ThePartition
+            ;; #$SetOrCollectionType)) is the fact, the #$transitiveViaArg
+            ;; assertion and (:genls (#$genls #$DisjointSetOrCollectionType
+            ;; #$SetOrCollectionType)) as a plain HL support, with no
+            ;; deduction of its own; one that is stored already is used.
             (let ((deduction (create-deduction-for-hl-support
-                              hl-support (canonicalize-supports justification t))))
+                              hl-support (canonicalize-supports justification nil))))
               (kb-hl-support-content-set-argument content deduction)
               ;; [Clyc] 2026-12-29 (killcount-test.sh killfam): the content
               ;; is paged in from the KB file, and a change that is not

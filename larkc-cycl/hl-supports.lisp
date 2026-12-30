@@ -292,11 +292,65 @@ and permission notice:
     (let ((answer (let ((*clyc-czer-create-narts?* nil))
                     (declare (special *clyc-czer-create-narts?*))
                     (first (ignore-errors (removal-recursive-ask sentence mt))))))
-      (remove-if (lambda (other)
-                   (or (and (hl-support-p other)
-                            (equal (hl-support-sentence other) sentence))
-                       (and (assertion-p other) (not (valid-assertion other)))))
-                 (second answer)))))
+      (clyc-tva-full-justification
+       sentence
+       (remove-if (lambda (other)
+                    (or (and (hl-support-p other)
+                             (equal (hl-support-sentence other) sentence))
+                        (and (assertion-p other) (not (valid-assertion other)))))
+                  (second answer))))))
+
+;; [Clyc] NEW 2026-12-29 (countforms test fwdjoin1, tools/tests/deds.sh): the
+;; server's stored justification of
+;; (:tva (#$requiredArg2Pred #$PathSystem #$componentOfPathSystem)) names
+;; three supports: the assertion (#$transitiveViaArg #$requiredArg2Pred
+;; #$genlPreds 2), the fact (#$requiredArg2Pred #$PathSystem #$nodeInSystem)
+;; and (:genlpreds (#$genlPreds #$nodeInSystem #$componentOfPathSystem)),
+;; which then has a deduction of its own. When JUSTIFICATION is one stored
+;; fact of the same predicate that differs from SENTENCE in one argument, and
+;; a #$transitiveViaArg or #$transitiveViaArgInverse assertion with an SBHL
+;; predicate covers that argument, the three are returned; otherwise
+;; JUSTIFICATION as it is.
+(defun clyc-tva-full-justification (sentence justification)
+  (or
+   (ignore-errors
+    (when (and justification (null (rest justification))
+               (assertion-p (first justification))
+               (gaf-assertion? (first justification)))
+      (let* ((fact (first justification))
+             (formula (gaf-formula fact))
+             (pred (first sentence)))
+        (when (and (eq pred (first formula))
+                   (= (length formula) (length sentence)))
+          (let ((argnum nil) (count 0))
+            (loop for n from 1 below (length sentence)
+                  unless (equal (nth n sentence) (nth n formula))
+                    do (setf argnum n) (incf count))
+            (when (= count 1)
+              (let ((from (nth argnum formula))
+                    (to (nth argnum sentence)))
+                (dolist (via (list #$transitiveViaArg #$transitiveViaArgInverse))
+                  (dolist (assertion (gather-gaf-arg-index pred 1 via))
+                    (when (and (gaf-assertion? assertion)
+                               (relevant-mt? (assertion-mt assertion))
+                               (eql argnum (gaf-arg assertion 3)))
+                      (let* ((link-pred (gaf-arg assertion 2))
+                             (module (cond ((eq link-pred #$genlPreds) :genlpreds)
+                                           ((eq link-pred #$genls) :genls)
+                                           ((eq link-pred #$isa) :isa)
+                                           ((eq link-pred #$genlMt) :genlmt)))
+                             (x (if (eq via #$transitiveViaArg) from to))
+                             (y (if (eq via #$transitiveViaArg) to from)))
+                        (when (and module
+                                   (case module
+                                     (:genlpreds (genl-predicate? x y))
+                                     (:genls (genl? x y))
+                                     (:isa (isa? x y))
+                                     (:genlmt (genl-mt? x y))))
+                          (return-from clyc-tva-full-justification
+                            (list assertion fact
+                                  (make-hl-support module (list link-pred x y))))))))))))))))
+   justification))
 ;; [Clyc] Not in LarKC. NEW. As for :genlpreds (HL-FORWARD-MT-COMBOS-GENLPREDS):
 ;; a :tva support of a forward conclusion kept #$InferencePSC, the stored one
 ;; is in the microtheory of the fact it rests on, so it was not found again
@@ -309,7 +363,13 @@ and permission notice:
     (declare (ignore mt))
     (let ((mts (remove-duplicates
                 (mapcar #'assertion-mt
-                        (remove-if-not #'assertion-p (ignore-errors (hl-justify-tva support))))
+                        ;; the stored fact, not the #$transitiveViaArg
+                        ;; assertion beside it
+                        (remove-if-not (lambda (x)
+                                         (and (assertion-p x)
+                                              (gaf-assertion? x)
+                                              (eq (gaf-predicate x) (first sentence))))
+                                       (ignore-errors (hl-justify-tva support))))
                 :test #'equal)))
       (if (and mts (null (rest mts)))
           (list (make-hl-support hl-module sentence (first mts) tv))
@@ -321,8 +381,49 @@ and permission notice:
 ;; (defun hl-verify-consistent (support) ...) -- present in original Cyc, not in LarKC
 ;; (defun hl-justify-consistent (support) ...) -- present in original Cyc, not in LarKC
 ;; (defun hl-verify-conceptually-related (support) ...) -- present in original Cyc, not in LarKC
-;; (defun hl-justify-conceptually-related (support) ...) -- present in original Cyc, not in LarKC
-;; (defun hl-forward-mt-combos-conceptually-related (support) ...) -- present in original Cyc, not in LarKC
+;; [Clyc] Not in LarKC. RECONSTRUCTED 2026-12-29 from the server's stored
+;; supports (countforms test fwdjoin1): a forward conclusion resting on
+;; (:conceptually-related (#$conceptuallyRelated #$SubLQuoteFn #$ExpandSubLFn))
+;; has that support stored in the microtheory of the fact,
+;; #$UniversalVocabularyMt, with a deduction of its own whose one support is
+;; the fact. ASSUMPTION for an inherited answer: the fact about the collection
+;; and an :isa or :genls support for the step up to it.
+(defun hl-justify-conceptually-related (support)
+  (let* ((sentence (hl-support-sentence support))
+         (a (second sentence))
+         (b (third sentence))
+         (found nil))
+    (when (and (consp sentence) (= 3 (length sentence)) (fort-p a))
+      (dolist (upper (cons a (remove a (union (ignore-errors (all-isa a))
+                                              (and (ignore-errors (collection? a))
+                                                   (ignore-errors (all-genls a)))))))
+        (when (and (fort-p upper) (null found))
+          (dolist (assertion (ignore-errors (gather-gaf-arg-index upper 1)))
+            (when (and (null found)
+                       (gaf-assertion? assertion)
+                       (relevant-mt? (assertion-mt assertion))
+                       (= 3 (length (gaf-formula assertion)))
+                       (equal b (gaf-arg assertion 2))
+                       (or (eq (gaf-predicate assertion) #$conceptuallyRelated)
+                           (and (fort-p (gaf-predicate assertion))
+                                (ignore-errors (genl-predicate? (gaf-predicate assertion)
+                                                                #$conceptuallyRelated)))))
+              (setf found
+                    (if (eq upper a)
+                        (list assertion)
+                        (list assertion
+                              (if (ignore-errors (isa? a upper))
+                                  (make-hl-support :isa (list #$isa a upper))
+                                  (make-hl-support :genls (list #$genls a upper)))))))))))
+    found))
+
+(defun hl-forward-mt-combos-conceptually-related (support)
+  (destructuring-bind (hl-module sentence mt tv) support
+    (declare (ignore mt))
+    (let ((justification (ignore-errors (hl-justify-conceptually-related support))))
+      (if (and justification (null (rest justification)) (assertion-p (first justification)))
+          (list (make-hl-support hl-module sentence (assertion-mt (first justification)) tv))
+          (list support)))))
 ;; (defun hl-verify-admit (support) ...) -- present in original Cyc, not in LarKC
 ;; (defun hl-forward-mt-combos-admit (support) ...) -- present in original Cyc, not in LarKC
 

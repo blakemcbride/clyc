@@ -1,0 +1,7 @@
+(new-cyc-query '(#$conceptuallyRelated ?X #$ExpandSubLFn) #$BaseKB '(:return :bindings-and-supports :result-uniqueness :proof))
+(new-cyc-query '(#$conceptuallyRelated #$SubLQuoteFn ?Y) #$BaseKB '(:return :bindings-and-supports :result-uniqueness :proof))
+(new-cyc-query '(#$conceptuallyRelated #$SubLQuoteFn #$ExpandSubLFn) #$BaseKB '(:return :bindings-and-supports :result-uniqueness :proof))
+(new-cyc-query '(#$and (#$conceptuallyRelated ?X ?Y) (#$resultQuotedIsa ?Y ?Z)) #$BaseKB '(:return :bindings-and-supports :result-uniqueness :proof))
+(new-cyc-query '(#$and (#$resultQuotedIsa ?Y #$SExpression) (#$conceptuallyRelated ?X ?Y)) #$BaseKB '(:return :bindings-and-supports :result-uniqueness :proof))
+(new-cyc-query '(#$negationPreds #$mother ?X) #$BaseKB '(:return :bindings-and-supports :result-uniqueness :proof))
+(new-cyc-query '(#$genlInverse ?X #$spouse) #$BaseKB '(:return :bindings-and-supports :result-uniqueness :proof))

@@ -767,10 +767,22 @@ before the lookup, where the server has the modules of one predicate.")
             (push tactic-spec tactic-specs)))))
     tactic-specs))
 
+;; [Clyc] 2026-12-29 (forms tests hlpred and crel, countforms test fwdjoin1):
+;; T while the modules are chosen for a positive literal, with no term among
+;; its arguments, of a predicate noted with
+;; CLYC-NOTE-OWN-MODULES-POSITIVE-PREDICATE. Such a literal gets no general
+;; module: (#$conceptuallyRelated ?X ?Y) has no answer on the server, while
+;; (#$conceptuallyRelated #$SubLQuoteFn ?Y) is looked up there like any fact.
+(defvar *clyc-open-own-modules-literal?* nil)
+
 (defun literal-simple-removal-candidate-hl-modules (asent sense)
   (let ((predicate (atomic-sentence-predicate asent)))
     (if (fort-p predicate)
-        (literal-removal-candidate-hl-modules-for-predicate-with-sense predicate sense)
+        (let ((*clyc-open-own-modules-literal?*
+                (and (eq sense :pos)
+                     (clyc-own-modules-positive-predicate? predicate)
+                     (notany #'fort-p (atomic-sentence-args asent)))))
+          (literal-removal-candidate-hl-modules-for-predicate-with-sense predicate sense))
         (generic-removal-modules-for-sense sense))))
 
 (defun literal-removal-candidate-hl-modules-for-predicate-with-sense (predicate sense)
@@ -779,11 +791,13 @@ before the lookup, where the server has the modules of one predicate.")
                (inference-problem-store-private? inference))
       (let ((allowed-modules-spec (inference-allowed-modules inference)))
         (return-from literal-removal-candidate-hl-modules-for-predicate-with-sense
-          (literal-removal-candidate-hl-modules-for-predicate-with-sense-int predicate sense allowed-modules-spec)))))
-  (literal-removal-candidate-hl-modules-for-predicate-with-sense-int predicate sense :all))
+          (literal-removal-candidate-hl-modules-for-predicate-with-sense-int
+           predicate sense allowed-modules-spec *clyc-open-own-modules-literal?*)))))
+  (literal-removal-candidate-hl-modules-for-predicate-with-sense-int
+   predicate sense :all *clyc-open-own-modules-literal?*))
 
 (defun-memoized literal-removal-candidate-hl-modules-for-predicate-with-sense-int
-    (predicate sense allowed-modules-spec)
+    (predicate sense allowed-modules-spec open-own-modules-literal?)
     (:test eq)
   (let* ((predicate-specific-removal-modules (removal-modules-specific-for-sense predicate sense))
          (universal-removal-modules (removal-modules-universal-for-predicate-and-sense predicate sense))
@@ -793,7 +807,7 @@ before the lookup, where the server has the modules of one predicate.")
             ;; module for the positive literal
             (and (eq sense :pos)
                  (or (clyc-computed-only-predicate? predicate)
-                     (clyc-own-modules-positive-predicate? predicate))))
+                     open-own-modules-literal?)))
         (setf v-modules (nconc predicate-specific-removal-modules universal-removal-modules))
         (setf v-modules (nconc predicate-specific-removal-modules
                                (generic-removal-modules-for-sense sense)
