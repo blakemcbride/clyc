@@ -29,3 +29,14 @@ Reconstructions that are guesses, marked RECONSTRUCTED or ASSUMPTION in the sour
 `cfasl-sexpr.lisp` is not in the `.asd`. Load it by hand after the system, then call `(cfasl-kb-to-sexpr "/kb/dir/" "out.lisp")` to turn a CFASL KB directory into `ke-assert` forms. `bootstrap-tiny.lisp` (8899 assertions) is that output for cyc-tiny. Nothing loads it automatically.
 
 - The OpenCyc Java client's query worker works against Clyc since 2026-12-25 (`executeQuery`, inference workers with partial results); see `tests.md`, `java-query-test.sh`. `inference-interrupt` and `inference-abort` exist; nothing interrupts a running query from another request, because requests are evaluated one at a time.
+
+## SubL primitives through the API are Common Lisp's (2026-12-30, recorded)
+
+A request to the API is evaluated by Lisp's `eval` (`cyc-api-eval`), so a SubL primitive in it has Common Lisp's meaning. 46 lines of such calls were compared with the server (the test was not kept; 29 the same). Where they differ:
+
+- Numbers: SubL has no ratios, `(/ 1 2)` is 0.5 and `(expt 2 -1)` 0.5 (here 1/2); `(sqrt 16)` is 4 and `(sqrt 2)`, `(float 1)`, `(exp 1)` are double floats (here single floats).
+- A test or key is a positional argument in SubL: `(member "a" L (function equal))`, `(sort L (function <) (function -))`. Here that is an error; they are keyword arguments.
+- `remove-duplicates` and `delete-duplicates` keep the first of each on the server, the last here; `union` and `putf` build their results in another order.
+- `(string/= "a" "b")` is T (here the index 0); `(vectorp "a")` is NIL; `type-of` gives `*DTP-FIXNUM*` and the like; a float prints as `1.0E10`.
+
+The OpenCyc Java client sends few primitives (`boolean`, `remove-duplicates`, `clet`, `first`, `cpush`, `fif`), and its tests pass. Giving requests SubL's meaning would take a rewriting of each request before it is evaluated; not done.
