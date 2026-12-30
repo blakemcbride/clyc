@@ -582,6 +582,8 @@ and the rule that says whether the rule's requirement fails there.")
                                         (ignore-errors (disjoint-with? arg col))))
                                  (ignore-errors (argn-genl functor argnum))))))))
 
+;; [Clyc] 2026-12-30, later: no longer bound by the merge, which exempts only
+;; the kept term (*CLYC-TYPE-TEST-EXEMPT-TERM* in narts-high.lisp).
 ;; [Clyc] 2026-12-30 (countforms test nartmerge2): bound to T while a
 ;; constant is merged into a function term. The server then draws the
 ;; conclusions of the new terms that have the kept one as an argument

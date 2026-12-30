@@ -462,13 +462,23 @@ Returns OBJECT itself if no substitutions can be made."
 ;; function's argument types, judged with every microtheory in view:
 ;; (#$TerritoryFn #$PlanetMars) gets none, because #$PlanetMars is not a
 ;; #$GeographicalAgent anywhere. Only #$argIsa on FORT arguments is checked.
+;; [Clyc] 2026-12-30 (nartmerge2): the function term a constant is being
+;; merged into. As an argument of a new term it passes the type test (the
+;; server draws (#$milkTypeOfMammalType K (#$MilkFn K)) for K =
+;; (#$MilkFn #$Cow) with #$Echidna merged into it); the other arguments
+;; are tested as ever (no #$cityWithNameInGeoEntity for
+;; (#$CityNamedFn "Juba" K), merges 56 and 78).
+(defvar *clyc-type-test-exempt-term* nil)
+
 (defun naut-args-well-typed-anywhere? (formula)
   (let ((functor (car formula))
         (*relevant-mt-function* #'relevant-mt-is-everything)
         (*mt* #$EverythingPSC))
     (loop for arg in (cdr formula)
           for argnum from 1
-          always (or (and (not (fort-p arg))
+          always (or (and *clyc-type-test-exempt-term*
+                          (eq arg *clyc-type-test-exempt-term*))
+                     (and (not (fort-p arg))
                           ;; [Clyc] 2026-12-30 (countforms test strarg):
                           ;; a string is not known to be of a type. The
                           ;; server draws nothing that is not
