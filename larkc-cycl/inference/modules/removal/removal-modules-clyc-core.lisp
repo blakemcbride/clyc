@@ -131,37 +131,13 @@
   (declare (ignore asent sense))
   t)
 
-(defun inherited-negation-preds (pred)
-  (let ((values nil))
-    (dolist (genl (adjoin pred (all-genl-predicates pred)))
-      (dolist (value (append (pred-values genl #$negationPreds 1 2)
-                             (pred-values genl #$negationPreds 2 1)))
-        (pushnew value values)))
-    (remove-if (lambda (value)
-                 (some (lambda (other)
-                         (and (not (eq other value))
-                              (fort-p value)
-                              (genl-predicate? value other)))
-                       values))
-               (reverse values))))
+;; [Clyc] 2026-12-30: INHERITED-NEGATION-PREDS was defined here and again, later in the load
+;; order, in removal-modules-clyc-meta.lisp, whose definition is the one in
+;; effect. The dead one is taken out.
 
-(defun removal-negation-preds-inherited-expand (asent &optional sense)
-  (declare (ignore sense))
-  (let* ((arg1 (atomic-sentence-arg1 asent))
-         (arg2 (atomic-sentence-arg2 asent)))
-    (cond ((and (fort-p arg1) (fort-p arg2))
-           ;; Both given: true when general predicates of the two are linked.
-           (when (some (lambda (genl)
-                         (some (lambda (value) (genl-predicate? arg2 value))
-                               (append (pred-values genl #$negationPreds 1 2)
-                                       (pred-values genl #$negationPreds 2 1))))
-                       (adjoin arg1 (all-genl-predicates arg1)))
-             (removal-add-node (make-hl-support :negationpreds (clyc-support-sentence-in-order :negationpreds asent)))))
-          ((fort-p arg1)
-           (removal-unify-and-add asent (inherited-negation-preds arg1) 2 :negationpreds))
-          ((fort-p arg2)
-           (removal-unify-and-add asent (inherited-negation-preds arg2) 1 :negationpreds))))
-  nil)
+;; [Clyc] 2026-12-30: REMOVAL-NEGATION-PREDS-INHERITED-EXPAND was defined here and again, later in the load
+;; order, in removal-modules-clyc-meta.lisp, whose definition is the one in
+;; effect. The dead one is taken out.
 
 ;;; #$natFunction with the function given. The module is declared in
 ;;; removal-modules-natfunction.lisp; its two functions were stripped.

@@ -1195,7 +1195,7 @@ the second, not when it merely closes a cycle. The forms test
 kinds of term: 173 of 176; `defnfns` calls each of the 61 functions that decide
 those types on 23 kinds of object: 60 of 61. `defnall` does the same for all 137
 deciding functions the KB names that both systems have, on 48 kinds of object:
-133 of 137. `apipred` does it for 101 one-argument predicates of the API: 92 of
+133 of 137. `apipred` does it for 101 one-argument predicates of the API: 95 of
 101. `apifort` calls 104 one-argument accessors of the API (`min-isa`,
 `all-genls`, `arity`, the index counts) on 16 terms: 1607 of 1664. `apipair` calls
 62 two-argument ones (`genl?`, `isa?`, `disjoint-with?`, the `why-` functions,
