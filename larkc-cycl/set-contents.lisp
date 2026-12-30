@@ -137,8 +137,17 @@ and permission notice:
   (new-list-iterator (set-contents-element-list set-contents)))
 
 (defun cfasl-input-set-contents (stream set-contents size)
-  (dotimes (i size)
-    (setf set-contents (set-contents-add (cfasl-input stream) set-contents)))
+  ;; [Clyc] 2026-12-30 (forms tests fpv2, apipair): the elements go in last
+  ;; one first. An index leaf is visited newest element first, so this makes
+  ;; a leaf read from the dump come out in the order the dump has it, which
+  ;; is the order the server visits it in (`fpred-value` of #$spouse and
+  ;; #$genlPreds gave the first fact of the leaf where the server gives the
+  ;; last; nine of seventeen such questions differed).
+  (let ((elements nil))
+    (dotimes (i size)
+      (push (cfasl-input stream) elements))
+    (dolist (element elements)
+      (setf set-contents (set-contents-add element set-contents))))
   set-contents)
 
 (defun set-contents-element-list (set-contents)
