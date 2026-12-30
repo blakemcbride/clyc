@@ -182,3 +182,7 @@ Calls every registered API function that only reads (1,559 names in the tables; 
 - On the image before the repair it reports the five entries through `fi-kill-int` whose `return-from` named a block that was gone (`notes/port-bugs.md`).
 - Its two timeouts were a fault: `(cyc-merge 5 :foo)` and `(cyc-rewrite 5 :foo)` took 14 seconds because they copied every fact that mentions 5 (about 3,500) with `:foo` in its place. The server answers NIL for a merge of things that are not terms and signals an error for the rewrite; Clyc now does the same (forms test `illops`, 8 of 8).
 - Now: 0 faults, 0 timeouts.
+
+## `fault-signals.sh` (2026-12-30)
+
+`tools/tests/fault-signals.sh FILE...` evaluates the forms of each file with `*break-on-signals*` set for undefined functions, unbound variables and uncompilable forms, and a debugger hook that records the signal and goes on. So it sees such a fault also when a handler inside Clyc catches it (the evaluation functions turn any error into "cannot be evaluated", inference into no answer, a hook into nothing). Run over `evalall` and 25 API forms tests (6,949 forms): the only signals are the forms' own calls of names that neither system defines. Not in `run-all.sh`; run it on a new forms test when many functions were written.
