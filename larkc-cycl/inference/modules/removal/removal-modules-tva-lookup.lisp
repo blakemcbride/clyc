@@ -224,6 +224,27 @@ by anything below it."
                                              (pred-values current pred 2 1))))
                            (unless (member value seen :test #'equal)
                              (push value seen)
+                             (push value next))))
+                       ;; [Clyc] 2026-12-29 (countforms test fwdjoin1, line
+                       ;; 68): a symmetric spec predicate is read from the
+                       ;; other place too. After a forward rule concluded
+                       ;; (#$coExtensional #$PurposefulAction
+                       ;; #$CycLSentence-Assertible), the server's walk
+                       ;; above #$CycLAssertion by #$subsetOf goes on from
+                       ;; #$CycLSentence-Assertible to #$PurposefulAction
+                       ;; and its 34 coverings.
+                       (dolist (pred (remove-if-not
+                                      (lambda (p)
+                                        (and (member p preds)
+                                             (ignore-errors (symmetric-predicate? p))))
+                                      (ignore-errors
+                                       (key-gaf-arg-index current (if (eq direction :up) 2 1)))))
+                         (dolist (value (ignore-errors
+                                         (if (eq direction :up)
+                                             (pred-values current pred 2 1)
+                                             (pred-values current pred 1 2))))
+                           (unless (member value seen :test #'equal)
+                             (push value seen)
                              (push value next))))))
                    (setf frontier next)))
         (setf entry (cons key seen))
