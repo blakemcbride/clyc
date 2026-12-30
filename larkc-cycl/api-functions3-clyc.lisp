@@ -1155,9 +1155,11 @@ deduction from B's own (#$isa B #$UnaryPredicate) when A had that fact too).")
                    ;; behind. Not so for the other quoting predicates: with
                    ;; every quoted place treated so, eight merges and four
                    ;; lines of sampmergep were lost.)
+                   ;; (2026-12-30, mergesweep3 merges 11 and 90: and its
+                   ;; #$quotedIsa facts.)
                    (not (and *clyc-merging?*
                              (consp formula)
-                             (eq (car formula) #$comment)
+                             (member (car formula) (list #$comment #$quotedIsa))
                              (consp (second formula))
                              (expression-find source-fort (second formula) t))))
           (let ((new-formula (subst target-fort source-fort formula :test #'equal))
@@ -1171,10 +1173,19 @@ deduction from B's own (#$isa B #$UnaryPredicate) when A had that fact too).")
                 ;; (Not when the going term is the function of a term in
                 ;; the microtheory: with #$EndFn merged away the server
                 ;; leaves the three facts in such microtheories, merge 138.)
-                (new-mt (if (and *clyc-merging?* (consp mt)
-                                 (not (ignore-errors (non-predicate-function? source-fort))))
-                            (subst target-fort source-fort mt :test #'equal)
-                            mt)))
+                ;; (And a microtheory that is itself a function term that
+                ;; mentions it: the facts in (#$MappingMtFn <going term>) are
+                ;; in (#$MappingMtFn KEPT) on the server, mergesweep3 merge
+                ;; 125.)
+                (new-mt (cond ((and *clyc-merging?* (consp mt)
+                                    (not (ignore-errors (non-predicate-function? source-fort))))
+                               (subst target-fort source-fort mt :test #'equal))
+                              ((and *clyc-merging?* (nart-p mt)
+                                    (expression-find source-fort (nart-expand mt) t))
+                               (let ((moved (catch :clyc-merge-no-term
+                                              (clyc-merge-moved-tree mt source-fort target-fort))))
+                                 (if (nart-p moved) moved mt)))
+                              (t mt))))
             ;; [Clyc] 2026-12-29 (mergesweep1, merge 22): a fact with
             ;; variables in it (they are quoted there, as in
             ;; (#$reformulatorEquals (#$PerFn ?X ?X) #$Unity)) is moved as it
