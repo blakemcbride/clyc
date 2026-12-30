@@ -1,0 +1,4 @@
+(cyc-assert '(#$isa (#$SoftwareVersionFn #$PragmaSystemsTelnetServer-TheProgram "9.9") #$Individual) #$ComputerSoftwareDataMt)
+(cyc-assert '(#$isa (#$SoftwareVersionFn #$PragmaSystemsTelnetServer-TheProgram "9.8") #$Individual) #$UniversalVocabularyMt)
+(cyc-assert '(#$isa (#$SoftwareVersionFn #$Cron-TheProgram "9.7") #$TelnetServerProgram) #$ComputerSoftwareDataMt)
+(cyc-assert '(#$isa (#$SoftwareVersionFn #$Dog "9.6") #$Individual) #$ComputerSoftwareDataMt)

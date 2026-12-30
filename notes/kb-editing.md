@@ -753,3 +753,12 @@ More on the merge, same day (`mergesweep1` 175 of 200; `sampmergep` 56 to 79 of 
 - The comment of a function term that mentions the going term stays behind (merge 57). The other quoting predicates do not follow that: treating every quoted argument of a function term so lost eight merges.
 - Still open in `mergesweep1` (16): 80, 156 and 200 (the `#$DayFn` defect, Clyc right), 121 (`#$xor`), 40, 53, 55, 103, 113, 116, 134, 146, 150, 161, 181, 193.
 - **A fact in a microtheory that names the going term is moved to the same microtheory of the kept term** (merge 103: `(#$MtSpace #$FranceGeographyMt (#$MtTimeWithGranularityDimFn <century> #$TimePoint))`), unless the going term is the function of a term in the microtheory (merge 138, `#$EndFn`). `mergesweep1` 185 of 200.
+
+## A new function term with a string argument gets no result type on the server (2026-12-30)
+
+Recorded, not copied: Clyc's conclusions are true. Countforms tests `svfn` (1 of 4), `fnmt2` (35 of 37), `fnmt3` (42 of 42), all in `run-all.sh`.
+
+- Making `(#$SoftwareVersionFn #$PragmaSystemsTelnetServer-TheProgram "9.9")` on the server gives the `#$termOfUnit` fact and nothing else: no `(#$isa <term> #$VersionedSoftwareObject)` from `#$resultIsa`, no `#$versionOfSoftwareDenotedBy` fact from `#$functionCorrespondingPredicate-Canonical`. Clyc draws three conclusions.
+- With fresh terms (`fnmt2`): a function whose second argument must be a `#$CharacterString` gets no result type for `(G X "9.9")`, quoted or not. It is the string against `#$CharacterString` and nothing else: the same term with `#$Thing` required gets its result type, and so do a number against `#$Integer`, `(#$YearFn 2004)` and `(#$MonthFn ...)` against `#$Date`, and a function term against `#$Collection` (`fnmt3`); an argument whose type is known only in a lower microtheory, or through a `#$genls` step, is no obstacle either. Both systems say `(#$admittedArgument "9.9" 2 #$SoftwareVersionFn)`.
+- This is what is left of the merges of programs: `sampmerge` :M24, :M30 and :M55 and `sampmergep` :M35 make a new `#$SoftwareVersionFn` term, and Clyc has two conclusions more for it. `sampmerge` :M49 and `sampmerge2` :M40 are the `#$DayFn` defect in the same way.
+- Tried and taken out: judging a term's argument types in the microtheory of the conclusion instead of anywhere. It gave `svfn` 4 of 4 and lost `nart`, `fnfam`, `rga2`, `rga3`: the fresh-term probe shows the server concludes the result type in `#$BaseKB` for an argument typed only in a microtheory below.
