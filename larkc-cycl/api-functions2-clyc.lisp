@@ -86,8 +86,9 @@
 (defun any-genl-isa (col isa &optional mt tv)
   "[Cyc] Return some genl of COL that isa instance of ISA (if any such genl exists)"
   (with-optional-mt-relevance (mt)
+    ;; [Clyc] 2026-12-30 (apizero1): the collection itself comes first
     (find-if (lambda (genl) (and (fort-p genl) (isa? genl isa nil tv)))
-             (all-genls col nil tv))))
+             (cons col (remove col (all-genls col nil tv))))))
 
 (defun map-all-genls (fn col &optional mt tv)
   "[Cyc] Applies FN to every (all) genls of COL"
@@ -743,8 +744,39 @@
 (defun why-genl-predicate? (spec genl &optional mt tv behavior)
   "[Cyc] A justification of (genlPreds SPEC GENL)"
   (declare (ignore behavior))
-  (when (genl-predicate? spec genl mt tv)
-    (list (make-genl-preds-support spec genl))))
+  ;; [Clyc] 2026-12-30 (apizero1): as WHY-GENL? does it, the asserted links
+  ;; of a shortest chain and the transitivity of #$genlPreds, which is what
+  ;; the server gives; the one HL support where there is no such chain.
+  (when (and (not (eq spec genl)) (genl-predicate? spec genl mt tv))
+    (let ((path (ignore-errors (clyc-asserted-pred-path spec genl #$genlPreds))))
+      (if (cdr path)
+          (append (loop for (lower upper) on path
+                        while upper
+                        collect (list (list #$genlPreds lower upper) :true))
+                  (when (cddr path)
+                    (list (make-hl-support :isa
+                                           (list #$isa #$genlPreds #$TransitiveBinaryPredicate)
+                                           #$UniversalVocabularyMt :true-def))))
+          (list (make-genl-preds-support spec genl))))))
+
+(defun clyc-asserted-pred-path (from to pred)
+  "The terms on a shortest chain of asserted PRED links from FROM to TO, both included, or NIL."
+  (let ((previous (make-hash-table :test #'eq))
+        (frontier (list from)))
+    (setf (gethash from previous) from)
+    (loop while (and frontier (not (gethash to previous)))
+          do (let ((next nil))
+               (dolist (node frontier)
+                 (dolist (up (with-every-mt-relevant (pred-values node pred 1 2)))
+                   (when (and (fort-p up) (not (gethash up previous)))
+                     (setf (gethash up previous) node)
+                     (push up next))))
+               (setf frontier (nreverse next))))
+    (when (gethash to previous)
+      (let ((path (list to)))
+        (loop until (eq (first path) from)
+              do (push (gethash (first path) previous) path))
+        path))))
 
 (defun why-genl-inverse? (pred genl-inverse &optional mt tv behavior)
   "[Cyc] A justification of (genlInverse PRED GENL-INVERSE)"
@@ -884,7 +916,15 @@ stored sentence that calls the two disjoint; NIL when there is none."
   "[Cyc] Justification of why asserting (genls SPEC GENL) is not consistent"
   (with-optional-mt-relevance (mt)
     (cond ((disjoint-with? spec genl)
-           (list (make-hl-support :disjointwith (list #$disjointWith spec genl))))
+           ;; [Clyc] 2026-12-30 (apizero1): the chains and the disjointness
+           ;; fact, as WHY-NOT-GENL? gives them and the server does
+           (let ((why (and (fort-p spec) (fort-p genl)
+                           (ignore-errors (why-disjoint-collections spec genl)))))
+             (if why
+                 (cons (make-hl-support :isa (list #$isa #$genls #$TransitiveBinaryPredicate)
+                                        #$UniversalVocabularyMt :true-def)
+                       why)
+                 (list (make-hl-support :disjointwith (list #$disjointWith spec genl))))))
           ((not-genl? spec genl)
            (list (list (list #$not (list #$genls spec genl)) :true))))))
 

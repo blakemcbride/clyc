@@ -119,7 +119,10 @@ and permission notice:
         unique-nodes
         (cond
           ((eq direction :up)
-           (missing-larkc 4445))
+           ;; [Clyc] was (missing-larkc 4445), the search upward. The
+           ;; answer is the same set either way (apizero1); the downward
+           ;; search finds it.
+           (gt-max-nodes-down unique-nodes mt))
           ((eq direction :down)
            (gt-max-nodes-down unique-nodes mt))))))
 

@@ -344,14 +344,25 @@
            (only-through-fort? inferior nil)))
        (clyc-gt-closure predicate fort :down)))))
 
-(defun gt-max-inferiors-excluding (predicate inferior superior &optional mt)
+;; [Clyc] 2026-12-30 (apizero1): the first takes the superior before the
+;; inferior (the reference's signature; the two were the other way round),
+;; and both work over everything below or above, not the direct links only:
+;; (gt-min-superiors-excluding #$genls #$Dog #$CanisGenus) is
+;; (#$CanineAnimal) on the server.
+(defun gt-max-inferiors-excluding (predicate superior inferior &optional mt)
   "[Cyc] Returns most-general inferiors of SUPERIOR ignoring INFERIOR"
-  (gt-nodes-without (remove inferior (gt-inferiors predicate superior mt) :test #'equal)
+  (gt-nodes-without (remove superior
+                            (remove inferior (gt-all-inferiors predicate superior mt) :test #'equal)
+                            :test #'equal)
                     (lambda (other node) (gt-has-superior? predicate node other mt))))
 
 (defun gt-min-superiors-excluding (predicate inferior superior &optional mt)
   "[Cyc] Returns least-general superiors of INFERIOR ignoring SUPERIOR"
-  (gt-min-nodes predicate (remove superior (gt-superiors predicate inferior mt) :test #'equal) mt))
+  (gt-min-nodes predicate
+                (remove inferior
+                        (remove superior (gt-all-superiors predicate inferior mt) :test #'equal)
+                        :test #'equal)
+                mt))
 
 (defun gt-compose-fn-all-superiors (predicate fort fn &optional (combine-fn #'cons) mt)
   "[Cyc] Apply fn to each superior of FORT; fn takes a fort as its only arg"
@@ -564,7 +575,10 @@
 (defun dnf-formula-from-clauses (dnf-clauses)
   "[Cyc] Return a readable formula from a list of DNF-CLAUSES."
   (let ((formulas (mapcar #'dnf-formula dnf-clauses)))
-    (if (cdr formulas) (cons #$or formulas) (first formulas))))
+    ;; [Clyc] 2026-12-30: no clause is the empty disjunction, as on the server
+    (cond ((null formulas) (list #$or))
+          ((cdr formulas) (cons #$or formulas))
+          (t (first formulas)))))
 
 (defun el-negate (sentence)
   "The negation of SENTENCE; a negation loses its #$not."
@@ -633,7 +647,8 @@
 
 (defun valid-constant-name-char (char)
   "[Cyc] Deprecated in favor of valid-constant-name-char-p Return T iff CHAR is a character which is allowed in a valid constant name."
-  (valid-constant-name-char-p char))
+  ;; [Clyc] 2026-12-30: T or NIL, as on the server (the character came back)
+  (and (valid-constant-name-char-p char) t))
 
 (defun constant-name-available (name)
   "[Cyc] Return T iff NAME is a valid constant name currently available for use."

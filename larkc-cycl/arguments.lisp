@@ -140,7 +140,10 @@ Hardcodes the type hierarchy:
   (declare (type argument-p argument))
   (if (belief-p argument)
       ;; TODO - belief-strength
-      (missing-larkc 31879)
+      ;; [Clyc] was (missing-larkc 31879). RECONSTRUCTED 2026-12-30: the
+      ;; strength of the belief's truth value ((argument-strength
+      ;; (get-asserted-argument A)) is :MONOTONIC or :DEFAULT on the server).
+      (tv-strength (asserted-argument-tv argument))
       (deduction-strength argument)))
 
 (defun remove-argument (argument assertion)

@@ -420,9 +420,27 @@ predicate keeps its own name)."
                     (let ((head (rename (car tree) table counter)))
                       (cons head (rename (cdr tree) table counter))))
                    (t tree))))
-    (and (equal (rename object1 (list nil) (list 0))
-                (rename object2 (list nil) (list 0)))
-         t)))
+    ;; [Clyc] 2026-12-30 (apizero1): also the same when they are the same
+    ;; once put in canonical form, as on the server: a function term of the
+    ;; KB and its formula, (#$different ?X ?Y) and (#$different ?Y ?X), a
+    ;; conjunction and its conjuncts in another order.
+    (flet ((plain (object) (ignore-errors (inference-answer-hl-to-el object)))
+           (canonical (object)
+             (and (consp object)
+                  (ignore-errors (canonicalize-cycl object (or mt #$BaseKB))))))
+      (let ((plain1 (or (plain object1) object1))
+            (plain2 (or (plain object2) object2)))
+        (and (or (equal (rename plain1 (list nil) (list 0))
+                        (rename plain2 (list nil) (list 0)))
+                 (let ((canonical1 (canonical plain1))
+                       (canonical2 (canonical plain2)))
+                   ;; (the clauses of a conjunction come in the order
+                   ;; written)
+                   (and (consp canonical1) (consp canonical2)
+                        (= (length canonical1) (length canonical2))
+                        (subsetp canonical1 canonical2 :test #'equal)
+                        (subsetp canonical2 canonical1 :test #'equal))))
+             t)))))
 
 (toplevel
   (register-api-predefined-macro 'with-precise-paraphrase-off)
