@@ -437,6 +437,21 @@ inference.  Don't forget to @xref destroy-problem-store when you're done.
   ;; [Clyc] A counting quantifier is asked as #$thereExists, and a compound
   ;; sentence under #$ist with a given microtheory is asked in that
   ;; microtheory; both as the server can be seen to do.
+  ;; [Clyc] 2026-12-30 (forms test illq): a :max-time that is no number and a
+  ;; :problem-store that is no store are passed over, as on the server; each
+  ;; was an error that came back as no answer and no halt reason.
+  (when (and (proper-list-p query-properties) (evenp (length query-properties)))
+    (let ((time (getf query-properties :max-time))
+          (store (getf query-properties :problem-store)))
+      (when (or (and time (not (realp time)))
+                (and store (not (problem-store-p store))))
+        (return-from new-cyc-query
+          (new-cyc-query sentence mt
+                         (loop for (property value) on query-properties by #'cddr
+                               unless (or (and (eq property :max-time) (not (realp value)))
+                                          (and (eq property :problem-store)
+                                               (not (problem-store-p value))))
+                                 append (list property value)))))))
   ;; [Clyc] "no limit" may be written either way for any limit
   (let ((normal (query-properties-with-plain-limits query-properties)))
     (unless (eq normal query-properties)

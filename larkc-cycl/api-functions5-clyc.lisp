@@ -1994,3 +1994,34 @@ else as it is. From the server."
   (if (variable-p object)
       (intern (format nil "?var~d" (variable-id object)) :clyc)
       object))
+
+;;; [Clyc] 2026-12-30, NEW (forms test illq). An inference, a proof, a
+;;; strategy and an answer had no print function, and the default one for a
+;;; structure follows every slot: printing the inference object that a
+;;; :continuable? question returns ran until the stack was gone and took the
+;;; image down. Each is printed short now, as the server prints
+;;; #<INFERENCE 0 in #<PROBLEM-STORE 7 ...>>.
+(macrolet ((short (type &optional suid-function)
+             `(defmethod print-object ((object ,type) stream)
+                (print-unreadable-object (object stream :type t :identity ,(not suid-function))
+                  ,@(when suid-function
+                      `((format stream "~a" (ignore-errors (,suid-function object)))))))))
+  (short inference inference-suid)
+  (short inference-answer inference-answer-suid)
+  (short proof proof-suid)
+  (short strategy strategy-suid)
+  (short inference-answer-justification)
+  (short problem-store-janitor)
+  (short problem-strategic-properties)
+  (short tactic-strategic-properties)
+  (short balanced-strategy-data)
+  (short balancing-tactician-data)
+  (short new-root-strategy-data)
+  (short removal-strategy-data)
+  (short transformation-strategy-data)
+  (short join-ordered-link-data)
+  (short removal-link-data)
+  (short restriction-link-data)
+  (short restriction-listening-link-data)
+  (short rewrite-link-data)
+  (short transformation-link-data))
