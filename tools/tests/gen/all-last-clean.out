@@ -231,6 +231,12 @@ defnsrv    SAME 7 of 9
 openwff    SAME 50 of 50
 fwdcode    SAME 12 of 12
 hlpred     SAME 57 of 57
+crel       SAME 35 of 35
+crel2      SAME 7 of 7
+reflarg    SAME 28 of 28
+tvainv     SAME 15 of 17
+sentarg1   SAME 25 of 30
+sentarg2   SAME 14 of 23
 openwff2   SAME 18 of 26
 assert     SAME 21 of 21
 nart       SAME 10 of 10
@@ -392,6 +398,8 @@ fwdcode8   SAME 47 of 47
 fwdcode9   SAME 52 of 52
 fwdcode10  SAME 44 of 44
 rtgenlarg  SAME 16 of 16
+fwdjoin1   SAME 111 of 114
+fwdjoin2   SAME 62 of 70
 famscen    SAME 9 of 9
 geoscen    SAME 8 of 8
 defscen    SAME 8 of 8
@@ -711,7 +719,8 @@ tnb5       SAME 44 of 44
 tnb6       SAME 44 of 44
 tnb7       SAME 34 of 34
 tnb8       SAME 34 of 34
-rwscen     SAME 10 of 14
+rwscen     SAME 13 of 14
+rwscen2    SAME 12 of 12
 tnc1       SAME 44 of 44
 tnc2       SAME 33 of 34
 tnc3       SAME 34 of 34
@@ -963,6 +972,6 @@ JOURNAL replayed 340 failed 0
 JOURNAL replayed constants 188199 narts 48239 assertions 1890130 new 208
 JOURNAL only-in-first 0 only-in-replay 0
 ;;; world started: 188,172 constants, 48,238 NARTs, 1,890,025 assertions
-;;; journal /tmp/clyc-journal.mDVnt8/j.lisp: 170 changes applied
+;;; journal /tmp/clyc-journal.OCCeIk/j.lisp: 170 changes applied
 JOURNAL from-world constants 188199 narts 48239 assertions 1890130 new 208
 JOURNAL world: only-in-first 0 only-from-world 0

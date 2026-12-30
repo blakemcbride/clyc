@@ -583,9 +583,15 @@ as the server judges it; see SBHL-LITERAL-CONFLICT?."
                 ;; #$Hydrogen)) again, the two being instances of one
                 ;; #$SiblingDisjointCollectionType. Siblings in a
                 ;; #$DisjointCollectionType are still refused, below.
+                ;; [Clyc] 2026-12-29, later (countforms test sibg): nor is
+                ;; an asserted one. The server accepts (#$genls
+                ;; #$AorticValve #$Pericardium) and (#$genls
+                ;; #$InferiorEpigastricArtery #$Thymus), each pair instances
+                ;; of #$AnimalBodyPartType and nothing more; what it refuses
+                ;; ((#$genls #$Thymus #$Navel)) must fail one of the tests
+                ;; below.
                 (let ((*ignoring-sdc?* (or *ignoring-sdc?*
                                            (and (eq pred #$genls)
-                                                (within-forward-inference?)
                                                 (not *clyc-hook-derivation?*)))))
                   (sbhl-implied-false-predicate-relation-p module arg1 arg2 mt)))
             ;; [Clyc] 2026-12-28, steps test cachefam2: the server refuses
