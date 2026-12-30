@@ -1136,6 +1136,14 @@ deduction from B's own (#$isa B #$UnaryPredicate) when A had that fact too).")
                                                          (canonicalize-term new-naut))))))
             (when (and (consp canonical) (equal (car canonical) (car new-naut)))
               (setf new-naut canonical))))
+        ;; [Clyc] 2026-12-30 (mergesweep2, merge 83): no term of a kept
+        ;; function that is an #$UnreifiableFunction. The server makes none
+        ;; when the reifiable #$RelativeGenericValueFn is merged into
+        ;; #$NumericLikelihoodFn; the eight terms and their facts are gone.
+        (when (and new-naut
+                   (eq (car new-naut) target-fort)
+                   (ignore-errors (isa-in-any-mt? target-fort #$UnreifiableFunction)))
+          (setf new-naut nil))
         (when (and new-naut (not (equal new-naut naut)))
           ;; (with its forward inference run at once, while the kept term
           ;; is still what it was: left in the queue, the forward rule on
@@ -1304,6 +1312,9 @@ deduction from B's own (#$isa B #$UnaryPredicate) when A had that fact too).")
                          ;; would be binary #$argFormat ones are gone on
                          ;; the server, merge 154)
                          (not (and (consp new-formula) (eq (first new-formula) target-fort)))
+                         ;; (nor when the kept term is an unreifiable
+                         ;; function: its terms have no facts, merge 83)
+                         (not (ignore-errors (isa-in-any-mt? target-fort #$UnreifiableFunction)))
                          (ignore-errors
                           (let ((cnf (catch :clyc-merge-no-term
                                        (clyc-merge-moved-tree (assertion-cnf assertion)

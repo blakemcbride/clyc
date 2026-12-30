@@ -849,3 +849,5 @@ Two things, both found by following the first merges of `mergesweep2`, whose eff
 - Whether the requirement ought to go with the rewritten rule is another matter: the server loses it, and so does Clyc.
 
 Later the same day, `mergesweep2` 186: the two rules above have a limit. When the kept term is the fact's own predicate the server does not keep what does not fit it: 96 `#$arg4Format` facts merged into the ternary `#$argFormat` are gone (merge 154), and so are twenty ternary `#$reformulationPrecondition` facts with variables merged into a unary predicate (merge 126), which Clyc's rule for facts with variables (stored as they stand, `mergesweep1` merge 22) had kept. Left in `mergesweep2`: merges 1, 8, 13, 36, 75, 76, 83, 96, 115, 146, 158, 162, 167, 181, each off by a few assertions or deductions.
+
+And 187: when the kept function is an `#$UnreifiableFunction` the server makes no terms of it and the facts about the old terms go (merge 83, the reifiable `#$RelativeGenericValueFn` into `#$NumericLikelihoodFn`: eight terms and 160 assertions fewer). Clyc made the terms anew; it no longer does, nor keeps refused facts about them.
