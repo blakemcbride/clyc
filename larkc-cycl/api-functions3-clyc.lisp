@@ -1095,15 +1095,23 @@ deduction from B's own (#$isa B #$UnaryPredicate) when A had that fact too).")
            ;; deduced from it and #$resultIsa, is moved by the server).
            (source-tou (nart-term-of-unit-assertion-of source-fort))
            (target-tou (and source-tou (nart-term-of-unit-assertion-of target-fort)))
-           (kept (and (not (equal formula new-formula))
+           ;; [Clyc] 2026-12-30 (nartmerge2, merge 8): a deduced fact
+           ;; stored in a going microtheory is moved to the kept one, and
+           ;; so are its supports there.
+           (new-mt (if (eq (assertion-mt assertion) source-fort)
+                       target-fort
+                       (assertion-mt assertion)))
+           (changed? (or (not (equal formula new-formula))
+                         (not (eq new-mt (assertion-mt assertion)))))
+           (kept (and changed?
                       (not (expression-find source-fort new-formula t))
-                      (ignore-errors (find-assertion-cycl new-formula (assertion-mt assertion))))))
+                      (ignore-errors (find-assertion-cycl new-formula new-mt)))))
       ;; [Clyc] 2026-12-30 (mergesweep3, merge 86): and when every support
       ;; has its counterpart the kept term's fact gets the deduction too,
       ;; and is made if it is not there. The server's moved facts have each
       ;; deduction the old ones had ((#$arg1Format P #$IntervalEntry) with
       ;; two where Clyc had one).
-      (when (and (not (equal formula new-formula))
+      (when (and changed?
                  (not (expression-find source-fort new-formula t))
                  (not (eq kept assertion))
                  (or (null kept) (valid-assertion kept)))
@@ -1124,7 +1132,8 @@ deduction from B's own (#$isa B #$UnaryPredicate) when A had that fact too).")
                                       (unless (and target-tou (valid-assertion target-tou))
                                         (setf ok? nil))
                                       target-tou)
-                                     ((not (expression-find source-fort (assertion-formula support) t))
+                                     ((and (not (expression-find source-fort (assertion-formula support) t))
+                                           (not (eq (assertion-mt support) source-fort)))
                                       support)
                                      ((gethash support done)
                                       (let ((moved (and (gaf-assertion? support)
@@ -1135,7 +1144,9 @@ deduction from B's own (#$isa B #$UnaryPredicate) when A had that fact too).")
                                                                   (assertion-el-formula support)
                                                                   source-fort)
                                                                  :test #'equal)
-                                                          (assertion-mt support))))))
+                                                          (if (eq (assertion-mt support) source-fort)
+                                                              target-fort
+                                                              (assertion-mt support)))))))
                                         (unless (and moved (valid-assertion moved))
                                           (setf ok? nil))
                                         moved))
@@ -1154,7 +1165,7 @@ deduction from B's own (#$isa B #$UnaryPredicate) when A had that fact too).")
                        (unless (eq moved-cnf :none)
                          (hl-add-argument (create-deduction-spec supports)
                                           moved-cnf
-                                          (assertion-mt assertion)
+                                          new-mt
                                           (assertion-direction assertion)))))))))))))
 
 (defvar *clyc-merge-moves-deductions?* t)
@@ -1232,7 +1243,7 @@ deduction from B's own (#$isa B #$UnaryPredicate) when A had that fact too).")
             (mt (assertion-mt assertion))
             (strength (assertion-strength assertion))
             (direction (assertion-direction assertion)))
-        (when (and formula (not (eq mt source-fort))
+        (when (and formula (or *clyc-merging?* (not (eq mt source-fort)))
                    (not (clyc-merge-inside-other-nart? assertion source-fort))
                    ;; [Clyc] 2026-12-26: a merge leaves the comments of the
                    ;; term that goes behind, whether or not the kept term
@@ -1296,7 +1307,13 @@ deduction from B's own (#$isa B #$UnaryPredicate) when A had that fact too).")
                 ;; mentions it: the facts in (#$MappingMtFn <going term>) are
                 ;; in (#$MappingMtFn KEPT) on the server, mergesweep3 merge
                 ;; 125.)
-                (new-mt (cond ((and *clyc-merging?* (consp mt)
+                (new-mt (cond ((and *clyc-merging?* (eq mt source-fort))
+                               ;; [Clyc] 2026-12-30 (nartmerge2, merge 8):
+                               ;; the facts stored in a going microtheory
+                               ;; are moved to the kept one (the server:
+                               ;; 1,498 of them).
+                               target-fort)
+                              ((and *clyc-merging?* (consp mt)
                                     (not (ignore-errors (non-predicate-function? source-fort))))
                                (subst target-fort source-fort mt :test #'equal))
                               ((and *clyc-merging?* (nart-p mt)

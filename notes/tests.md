@@ -714,3 +714,4 @@ To read a step test's differences item by item: `./steps-test.sh NAME > out.txt;
 - 2026-12-30, 04:03: new countforms test `rulesweep2` 190 of 200 (stored rules asserted in another microtheory), in `run-all.sh`; the open lines are in `notes/kb-editing.md`, last section.
 - 2026-12-30, 04:11: new countforms test `nartmerge1` 97 of 100 (6 before the merge handled a going function term; `notes/kb-editing.md`, last section), in `run-all.sh`.
 - 2026-12-30, 04:44: new countforms test `nartmerge2` 69 of 80 (53; merges between a function term and a constant), in `run-all.sh`.
+- 2026-12-30, 04:54: a merge moves the facts stored in a going microtheory (`nartmerge2` merge 8: 1,476 lost assertions down to 25 against the server's 1; `mergesweep2` 190). Image SCRATCH `fzy.core`.
