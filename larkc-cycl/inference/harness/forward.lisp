@@ -538,6 +538,44 @@ and the rule that says whether the rule's requirement fails there.")
 ;; fails the strict check there is a term with no #$isa in view at all.
 (defvar *clyc-forward-conclusions-strict?* nil)
 
+;; [Clyc] 2026-12-30. Two cases, by what set the rule off.
+;; - The term's own #$termOfUnit fact (a new term): refused when an argument
+;;   is not known to be of the required type (steps tests nart, fwdtyp).
+;; - Anything else (a new #$resultGenl or #$resultGenlArg fact, say, with the
+;;   term found through #$natFunction): refused only when an argument is
+;;   provably of the wrong type. The server draws (#$genls (#$MoleculeFn
+;;   #$FattyAcid) ...) and (#$genls (#$ChemicalSubstanceFn
+;;   #$O2MoleculeWithOxygen18Atom) #$Molecule) (editsweep1 line 100), whose
+;;   arguments are not known to be of the type, and not the one for
+;;   (#$CrudeFn #$Uranium). On the 75 terms of the KB sweep of 2026-12-29
+;;   (notes/kb-editing.md) this is wrong on 10 where the one rule for both
+;;   cases was wrong on 17; the server's own rule is not known.
+(defvar *clyc-forward-ill-typed-by-trigger?* t)
+
+(defun clyc-naut-args-provably-ill-typed? (formula)
+  (let ((functor (car formula))
+        (*relevant-mt-function* #'relevant-mt-is-everything)
+        (*mt* #$EverythingPSC))
+    (loop for arg in (cdr formula)
+          for argnum from 1
+          thereis (and (fort-p arg)
+                       (or (let ((cols (remove-if-not #'fort-p (ignore-errors (argn-isa functor argnum)))))
+                             (and cols
+                                  (every (lambda (col)
+                                           ;; (not when it is also known
+                                           ;; to be one: #$IodineMolecule
+                                           ;; and #$ExistingObjectType)
+                                           (and (not (eq col #$Thing))
+                                                (not (ignore-errors (isa? arg col)))
+                                                (ignore-errors (not-isa? arg col))))
+                                         cols)))
+                           (some (lambda (col)
+                                   (and (fort-p col)
+                                        (ignore-errors (collection? arg))
+                                        (not (ignore-errors (genl? arg col)))
+                                        (ignore-errors (disjoint-with? arg col))))
+                                 (ignore-errors (argn-genl functor argnum))))))))
+
 (defun clyc-forward-supports-have-ill-typed-nart? (supports)
   (some (lambda (support)
           (and (assertion-p support)
@@ -546,7 +584,10 @@ and the rule that says whether the rule's requirement fails there.")
                (let ((formula (gaf-arg2 support)))
                  (and (consp formula)
                       (fort-p (car formula))
-                      (not (naut-args-well-typed-anywhere? formula))))))
+                      (if (or (not *clyc-forward-ill-typed-by-trigger?*)
+                              (eq support *forward-inference-gaf*))
+                          (not (naut-args-well-typed-anywhere? formula))
+                          (clyc-naut-args-provably-ill-typed? formula))))))
         supports))
 
 (defun clyc-forward-conclusion-unjudged-in-mt? (gaf-formula mt)
