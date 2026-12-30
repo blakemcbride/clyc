@@ -40,6 +40,6 @@ $C/clyc/tools/run-forms.sh $W/ask.lisp ${FORMS_TIMEOUT:-600} 100000000 | grep '^
 # A skolem function's name ends in a random number on both systems; an
 # abduced term names the number of its problem store and its own number in
 # the session.
-norm() { sed 's/SKF-[0-9]*/SKF-N/g; s/CycProblemStoreFn [0-9]*/CycProblemStoreFn N/g; s/\(AbducedTermFn (#\$CycProblemStoreFn N) [^ ]* \)[0-9]*/\1N/g'; }
+norm() { sed 's/SKF-[0-9]*/SKF-N/g; s/CycProblemStoreFn [0-9][0-9]*/CycProblemStoreFn N/g; s/\(AbducedTermFn (#\$CycProblemStoreFn N) [^ ]* \)[0-9]*/\1N/g'; }
 paste -d'\n' <(norm < $T/$n-server.txt | $T/sort-answers.py) <(norm < $W/clyc.txt | $T/sort-answers.py) | awk -v forms=$T/$n-forms.txt 'BEGIN{while ((getline line < forms) > 0) f[++k]=line} NR%2==1{s=$0;next}{ c=$0; if (s ~ /^\(:A [0-9]+ :ERROR\)$/) sub(/ :ERROR.*/, " :ERROR)", c); if (s==c) m++; else {print "F " f[NR/2]; print "S " s; print "C " $0} } END{print "SAME " m+0 " of " NR/2}'
 rm -f "${W:?}"/ask.subl "${W:?}"/ask.lisp "${W:?}"/clyc.txt; rmdir "${W:?}"

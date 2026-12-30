@@ -20,12 +20,16 @@ def split(text):
             if depth == 0:
                 start = i
         elif c == '(':
-            if depth == 0:
+            # (a token already begun, "#<", belongs to the item: a stored
+            # function term prints as #<(...)>)
+            if depth == 0 and start is None:
                 start = i
             depth += 1
         elif c == ')':
             depth -= 1
             if depth == 0:
+                if text[i + 1:i + 2] == '>':
+                    i += 1
                 items.append(text[start:i + 1]); start = None
         elif depth == 0:
             if c.isspace():
