@@ -868,6 +868,8 @@ So **an argument is of the type when it meets the place's `#$argIsa` constraint 
 
 Scores with it: `objt` 96 of 96 (70), `nartsweep1` 240 of 240 (236), `nartsweep2` 240 of 240, `rga2` 16 of 16 (12), `rga3` 11 of 11 and `rtgenlarg` 16 of 16 again, `rga` 18 of 24, `samprule` 65 of 70 (64), `mergesweep2` 189 of 200 (187), `editsweep3` 198 of 200; `nart`, `fwdtyp`, `fnfam`, `partscen`, `fwdgenls`, `commkinds`, `mergesweep1`, `mergesweep3` unchanged. Tried with it and taken out: also refusing an argument that is provably of the wrong type though it meets one of the two (two lines of `nartsweep1` and one of `mergesweep3` lost, one of `editsweep3` gained).
 
+Also tried and taken out: refusing a term with an argument that is provably no spec of an `#$argGenl` of its place (`rga` 18 to 20: the `#$CrudeFn #$Uranium` pair; but `nartsweep1` 240 to 238, `mergesweep3` 126 to 125, `mergesweep2` 189 to 188).
+
 Left: `rga` lines 13 to 20 (Clyc draws for `(#$CrudeFn #$Uranium)`, and for terms of `#$CollectionIntersection2Fn` and `#$AttackTypeByTargetTypeFn` whose argument is itself a function term, where the server draws nothing), and `editsweep3` line 100 (113 conclusions against 112).
 
 ## The order in which a predicate's hooks run (2026-12-30)
