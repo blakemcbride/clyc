@@ -75,9 +75,10 @@ and permission notice:
 ;; (#$ContextOfPCWFn #$TheAURABiologyOntology), not the path the #$genls
 ;; hierarchy would name. So the path is found here by a breadth-first walk
 ;; of the stored facts (a symmetric spec predicate read from either place).
-(defun clyc-gt-shortest-path (predicate arg1 arg2)
+(defun clyc-gt-shortest-path (predicate arg1 arg2 &optional only-mt)
   "The assertions of a shortest chain of stored facts of PREDICATE and its
-spec predicates from ARG1 to ARG2 in the microtheories in view, or NIL."
+spec predicates from ARG1 to ARG2 in the microtheories in view, or NIL. With
+ONLY-MT, only the assertions of that very microtheory are walked."
   (let ((preds (adjoin predicate (ignore-errors (all-spec-predicates predicate))))
         (parent (make-hash-table :test #'equal))
         (frontier (list arg1))
@@ -102,7 +103,9 @@ spec predicates from ARG1 to ARG2 in the microtheories in view, or NIL."
                            (when (and (gaf-assertion? assertion)
                                       (eq :true (assertion-truth assertion))
                                       (= 3 (length (gaf-formula assertion)))
-                                      (relevant-mt? (assertion-mt assertion)))
+                                      (if only-mt
+                                          (equal only-mt (assertion-mt assertion))
+                                          (relevant-mt? (assertion-mt assertion))))
                              (let ((value (gaf-arg assertion (if (= place 1) 2 1))))
                                (unless (gethash value parent)
                                  (setf (gethash value parent) (cons assertion current))

@@ -321,6 +321,19 @@ and permission notice:
 (defun hl-justify-tva (support)
   (destructuring-bind (hl-module sentence mt tv) support
     (declare (ignore hl-module tv))
+    ;; [Clyc] 2026-12-29: of the facts that give the sentence, the one whose
+    ;; microtheory is the support's (see HL-FORWARD-MT-COMBOS-TVA)
+    (unless (eq mt #$InferencePSC)
+      (dolist (justification (ignore-errors (clyc-tva-all-justifications sentence)))
+        (when (member mt (ignore-errors (clyc-tva-justification-placements justification))
+                      :test #'equal)
+          (return-from hl-justify-tva
+            (mapcar (lambda (x)
+                      (if (hl-support-p x)
+                          (make-hl-support (hl-support-module x) (hl-support-sentence x)
+                                           mt (hl-support-tv x))
+                          x))
+                    justification)))))
     (let ((answer (let ((*clyc-czer-create-narts?* nil))
                     (declare (special *clyc-czer-create-narts?*))
                     (first (ignore-errors (removal-recursive-ask sentence mt))))))
@@ -437,113 +450,155 @@ assertion of PRED for that place and the HL support of the link from FROM
 ;; deduction (steps tests sampcount2, 4 and 5, the #$interArgIsa2-1 lines).
 ;; The microtheory is that of the stored fact HL-JUSTIFY-TVA finds, when
 ;; there is just one.
+(defun clyc-tva-justification-placements (justification)
+  "[Clyc] The microtheories a :tva support with JUSTIFICATION is stored in."
+  ;; [Clyc] 2026-12-29 (countforms test fwdjoin1, line 68): the
+  ;; microtheory is the one that sees every assertion the support rests
+  ;; on, those under its link too. The server stores
+  ;; (:tva (#$covering #$CycLAssertion ...)) in #$BaseKB when the
+  ;; #$collectionUnion fact is there and the rest in
+  ;; #$UniversalVocabularyMt, and in #$CycAPIMt when a #$genls assertion
+  ;; on the #$subsetOf path is there. It was the stored fact's alone.
+  (let* ((assertions (remove-if-not #'assertion-p justification))
+       ;; a list of alternatives, each a list of microtheories
+       (alternatives (list (mapcar #'assertion-mt assertions)))
+       (ok? (and assertions (every #'valid-assertion assertions))))
+  ;; The link: a hierarchy support counts with the microtheory its own
+  ;; function gives it (the most general one where the relation holds:
+  ;; #$UniversalVocabularyMt for (#$genls #$BranchOfMilitaryService
+  ;; #$Organization), though a direct link is stored in
+  ;; #$DBPediaOntologyMappingMt; line 87), a :transitivity support with
+  ;; the microtheories of its shortest path over every microtheory
+  ;; (line 20: the path above #$Organism-Whole starts in
+  ;; (#$ContextOfPCWFn #$TheAURABiologyOntology), which the rule's
+  ;; microtheory does not see, so the server concludes nothing there).
+  ;; A link that holds in several such microtheories gives the support
+  ;; once for each: the server stores (:tva (#$requiredActorSlots
+  ;; (#$BuyingFn #$HumanResidence) #$prospectiveBuyer)) in #$BaseKB and
+  ;; in #$UniversalVocabularyMt (fwdjoin2 line 4).
+  (dolist (other justification)
+    (when (hl-support-p other)
+      (let ((anywhere (make-hl-support (hl-support-module other)
+                                       (hl-support-sentence other)
+                                       #$InferencePSC
+                                       (hl-support-tv other))))
+        (case (hl-support-module other)
+          ((:genls :isa :genlpreds :genlmt)
+           (let ((link-mts (remove #$InferencePSC
+                                   (mapcar #'hl-support-mt
+                                           (ignore-errors (hl-forward-mt-combos anywhere))))))
+             ;; A #$genlPreds link asserted in #$BaseKB counts for
+             ;; #$UniversalVocabularyMt as well: the server stores
+             ;; (:genlpreds (#$genlPreds #$buyer #$prospectiveBuyer))
+             ;; in both, each justified by the one assertion in
+             ;; #$BaseKB, and so the :tva support twice (fwdjoin2 line
+             ;; 4). A fact in #$BaseKB with the rest in
+             ;; #$UniversalVocabularyMt gives one support, in #$BaseKB
+             ;; (fwdjoin1 line 68).
+             ;; 2026-12-29, later: a :genls link too, when it does not
+             ;; hold by the assertions of #$UniversalVocabularyMt
+             ;; alone ((#$genls (#$BuyingFn #$RealEstate)
+             ;; #$BuyingAnObject), on the path above (#$BuyingFn
+             ;; #$HumanResidence), is in #$BaseKB only); a link with a
+             ;; path wholly in #$UniversalVocabularyMt counts for that
+             ;; one (#$EnzymeMolecule under #$LinearObject, fwdjoin1
+             ;; line 87).
+             (when (and (or (member #$BaseKB link-mts)
+                            (member #$UniversalVocabularyMt link-mts))
+                        (let ((sentence (hl-support-sentence other)))
+                          (and (consp sentence) (= 3 (length sentence))
+                               ;; a walk of the facts stored in
+                               ;; that microtheory itself: the
+                               ;; hierarchy functions take the two
+                               ;; core microtheories as one
+                               ;; Both, too, when the link holds by
+                               ;; #$BaseKB's own facts alone:
+                               ;; (#$genlPreds #$buyer
+                               ;; #$prospectiveBuyer) is asserted in
+                               ;; each of the two.
+                               (member (hl-support-module other) '(:genlpreds :genls))
+                               (or (not (ignore-errors
+                                         (clyc-gt-shortest-path
+                                          (first sentence) (second sentence) (third sentence)
+                                          #$UniversalVocabularyMt)))
+                                   (ignore-errors
+                                    (clyc-gt-shortest-path
+                                     (first sentence) (second sentence) (third sentence)
+                                     #$BaseKB))))))
+               (setf link-mts (union link-mts
+                                     (list #$BaseKB #$UniversalVocabularyMt))))
+             (if link-mts
+                 (setf alternatives
+                       (loop for alternative in alternatives
+                             append (loop for link-mt in link-mts
+                                          collect (cons link-mt alternative))))
+                 (setf ok? nil))))
+          (:transitivity
+           (let ((path (remove-if-not #'assertion-p
+                                      (ignore-errors (hl-support-justify anywhere)))))
+             (if path
+                 (setf alternatives
+                       (loop for alternative in alternatives
+                             collect (append (mapcar #'assertion-mt path) alternative)))
+                 (setf ok? nil))))))))
+  (let ((placements nil))
+    (when (and ok? (<= (length alternatives) 16))
+      (dolist (alternative alternatives)
+        (let ((found (ignore-errors
+                      (forward-mt-placements-from-support-mts
+                       (remove-duplicates alternative :test #'equal)
+                       (symbol-value '*require-cached-gaf-mt-from-supports*)))))
+          (when (and found (null (rest found)))
+            (pushnew (first found) placements :test #'equal)))))
+    placements)))
+
+(defun clyc-tva-all-justifications (sentence)
+  "[Clyc] A full justification of the :tva SENTENCE for each stored fact that
+gives it, with every microtheory in view (at most 40)."
+  (with-inference-mt-relevance #$InferencePSC
+    (let ((facts nil))
+      (ignore-errors
+       (loop for (case-asent specs) in (tva-cases sentence)
+             do (dolist (assertion (tva-candidate-assertions case-asent specs))
+                  (when (and (assertion-p assertion)
+                             (valid-assertion assertion)
+                             (not (equal (gaf-formula assertion) sentence)))
+                    (pushnew assertion facts)))))
+      (setf facts (nreverse facts))
+      (when (> (length facts) 40) (setf facts (subseq facts 0 40)))
+      (remove nil
+              (mapcar (lambda (fact)
+                        (let ((full (clyc-tva-full-justification sentence (list fact)
+                                                                 #$InferencePSC)))
+                          ;; only one that names its links
+                          (and (rest full) full)))
+                      facts)))))
+
+;; [Clyc] 2026-12-29 (fwdjoin2 line 56): every stored fact that gives the
+;; sentence counts, each with its own links, and the support is stored once
+;; for each microtheory any of them gives. The server has
+;; (:tva (#$requiredActorSlots #$InformationBearingPerformance #$performedBy))
+;; in #$UniversalVocabularyMt and in #$WebSearchEnhancementMt, the second from
+;; the fact about #$Event-Organized, which is above the collection only
+;; through a #$genls assertion of that microtheory; Clyc looked at the first
+;; fact found alone.
 (defun hl-forward-mt-combos-tva (support)
   (destructuring-bind (hl-module sentence mt tv) support
     (declare (ignore mt))
-    ;; [Clyc] 2026-12-29 (countforms test fwdjoin1, line 68): the
-    ;; microtheory is the one that sees every assertion the support rests
-    ;; on, those under its link too. The server stores
-    ;; (:tva (#$covering #$CycLAssertion ...)) in #$BaseKB when the
-    ;; #$collectionUnion fact is there and the rest in
-    ;; #$UniversalVocabularyMt, and in #$CycAPIMt when a #$genls assertion
-    ;; on the #$subsetOf path is there. It was the stored fact's alone.
-    (let* ((justification
-             ;; with every microtheory in view: the link may hold in one
-             ;; the rule's does not see ((#$genls #$Person #$Ape) in
-             ;; #$AllPeopleAreHumanMt; fwdjoin2 line 11)
-             (ignore-errors
-              (with-inference-mt-relevance #$InferencePSC
-                (hl-justify-tva (make-hl-support hl-module sentence #$InferencePSC tv)))))
-           (assertions (remove-if-not #'assertion-p justification))
-           ;; a list of alternatives, each a list of microtheories
-           (alternatives (list (mapcar #'assertion-mt assertions)))
-           (ok? (and assertions (every #'valid-assertion assertions))))
-      ;; The link: a hierarchy support counts with the microtheory its own
-      ;; function gives it (the most general one where the relation holds:
-      ;; #$UniversalVocabularyMt for (#$genls #$BranchOfMilitaryService
-      ;; #$Organization), though a direct link is stored in
-      ;; #$DBPediaOntologyMappingMt; line 87), a :transitivity support with
-      ;; the microtheories of its shortest path over every microtheory
-      ;; (line 20: the path above #$Organism-Whole starts in
-      ;; (#$ContextOfPCWFn #$TheAURABiologyOntology), which the rule's
-      ;; microtheory does not see, so the server concludes nothing there).
-      ;; A link that holds in several such microtheories gives the support
-      ;; once for each: the server stores (:tva (#$requiredActorSlots
-      ;; (#$BuyingFn #$HumanResidence) #$prospectiveBuyer)) in #$BaseKB and
-      ;; in #$UniversalVocabularyMt (fwdjoin2 line 4).
-      (dolist (other justification)
-        (when (hl-support-p other)
-          (let ((anywhere (make-hl-support (hl-support-module other)
-                                           (hl-support-sentence other)
-                                           #$InferencePSC
-                                           (hl-support-tv other))))
-            (case (hl-support-module other)
-              ((:genls :isa :genlpreds :genlmt)
-               (let ((link-mts (remove #$InferencePSC
-                                       (mapcar #'hl-support-mt
-                                               (ignore-errors (hl-forward-mt-combos anywhere))))))
-                 ;; A #$genlPreds link asserted in #$BaseKB counts for
-                 ;; #$UniversalVocabularyMt as well: the server stores
-                 ;; (:genlpreds (#$genlPreds #$buyer #$prospectiveBuyer))
-                 ;; in both, each justified by the one assertion in
-                 ;; #$BaseKB, and so the :tva support twice (fwdjoin2 line
-                 ;; 4). A fact in #$BaseKB with the rest in
-                 ;; #$UniversalVocabularyMt gives one support, in #$BaseKB
-                 ;; (fwdjoin1 line 68).
-                 ;; 2026-12-29, later: a :genls link too, when it does not
-                 ;; hold by the assertions of #$UniversalVocabularyMt
-                 ;; alone ((#$genls (#$BuyingFn #$RealEstate)
-                 ;; #$BuyingAnObject), on the path above (#$BuyingFn
-                 ;; #$HumanResidence), is in #$BaseKB only); a link with a
-                 ;; path wholly in #$UniversalVocabularyMt counts for that
-                 ;; one (#$EnzymeMolecule under #$LinearObject, fwdjoin1
-                 ;; line 87).
-                 (when (and (or (member #$BaseKB link-mts)
-                                (member #$UniversalVocabularyMt link-mts))
-                            (let ((sentence (hl-support-sentence other)))
-                              (and (consp sentence) (= 3 (length sentence))
-                                   (not (let ((*mt* #$UniversalVocabularyMt)
-                                              (*relevant-mt-function* #'relevant-mt-is-eq))
-                                          ;; a walk of the stored facts:
-                                          ;; the hierarchy functions take
-                                          ;; the two core microtheories
-                                          ;; as one
-                                          (ignore-errors
-                                           (case (hl-support-module other)
-                                             ((:genlpreds :genls)
-                                              (clyc-gt-shortest-path
-                                               (first sentence) (second sentence) (third sentence)))
-                                             (t t))))))))
-                   (setf link-mts (union link-mts
-                                         (list #$BaseKB #$UniversalVocabularyMt))))
-                 (if link-mts
-                     (setf alternatives
-                           (loop for alternative in alternatives
-                                 append (loop for link-mt in link-mts
-                                              collect (cons link-mt alternative))))
-                     (setf ok? nil))))
-              (:transitivity
-               (let ((path (remove-if-not #'assertion-p
-                                          (ignore-errors (hl-support-justify anywhere)))))
-                 (if path
-                     (setf alternatives
-                           (loop for alternative in alternatives
-                                 collect (append (mapcar #'assertion-mt path) alternative)))
-                     (setf ok? nil))))))))
-      (let ((placements nil))
-        (when (and ok? (<= (length alternatives) 16))
-          (dolist (alternative alternatives)
-            (let ((found (ignore-errors
-                          (forward-mt-placements-from-support-mts
-                           (remove-duplicates alternative :test #'equal)
-                           (symbol-value '*require-cached-gaf-mt-from-supports*)))))
-              (when (and found (null (rest found)))
-                (pushnew (first found) placements :test #'equal)))))
-        (if placements
-            (mapcar (lambda (placement)
-                      (make-hl-support hl-module sentence placement tv))
-                    (nreverse placements))
-            (list support))))))
+    (let ((placements nil))
+      (dolist (justification
+               (or (ignore-errors (clyc-tva-all-justifications sentence))
+                   (list (ignore-errors
+                          (with-inference-mt-relevance #$InferencePSC
+                            (hl-justify-tva
+                             (make-hl-support hl-module sentence #$InferencePSC tv)))))))
+        (dolist (placement (ignore-errors (clyc-tva-justification-placements justification)))
+          (pushnew placement placements :test #'equal)))
+      (if placements
+          (mapcar (lambda (placement)
+                    (make-hl-support hl-module sentence placement tv))
+                  (nreverse placements))
+          (list support)))))
 ;; (defun hl-verify-rtv (support) ...) -- present in original Cyc, not in LarKC
 ;; (defun hl-justify-rtv (support) ...) -- present in original Cyc, not in LarKC
 ;; (defun hl-forward-mt-combos-rtv (support) ...) -- present in original Cyc, not in LarKC
