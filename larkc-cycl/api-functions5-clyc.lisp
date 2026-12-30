@@ -1809,3 +1809,48 @@ has; (OTHERWISE VALUE) for none. Chosen when the form is expanded."
                   punless-feature pif-feature assert-type assert-type-if-present assert-list-type
                   assert-plist-type assert-must))
   (register-api-predefined-macro symbol))
+
+;;; [Clyc] 2026-12-30 (forms test tall). The server's twenty-nine ALL-<temporal
+;;; relation> functions, asked on four new events with eighteen temporal facts
+;;; asserted among them, take no notice of the facts: each gives NIL, or the
+;;; term alone (the reflexive relations), or signals an error, whatever is
+;;; asserted (OpenCyc 4.0 has no stored fact of these predicates and, it
+;;; seems, no working time module behind the names). They are defined here to
+;;; answer as the server does, no more.
+(defmacro define-clyc-idle-temporal-closure (name kind)
+  `(defun ,name (term &optional mt tv)
+     (declare (ignorable term mt tv))
+     ,(ecase kind
+        (:nil nil)
+        (:self '(list term))
+        (:error `(error "~S: the temporal relation module is not available" ',name)))))
+
+(define-clyc-idle-temporal-closure all-contiguous-after :nil)
+(define-clyc-idle-temporal-closure all-contiguous-after-inverse :nil)
+(define-clyc-idle-temporal-closure all-cotemporal :self)
+(define-clyc-idle-temporal-closure all-ends-after-ending-of :error)
+(define-clyc-idle-temporal-closure all-ends-after-ending-of-inverse :nil)
+(define-clyc-idle-temporal-closure all-ends-after-starting-of :error)
+(define-clyc-idle-temporal-closure all-ends-after-starting-of-inverse :nil)
+(define-clyc-idle-temporal-closure all-ends-during :error)
+(define-clyc-idle-temporal-closure all-ends-during-inverse :nil)
+(define-clyc-idle-temporal-closure all-overlaps-start :nil)
+(define-clyc-idle-temporal-closure all-overlaps-start-inverse :error)
+(define-clyc-idle-temporal-closure all-starts-after-ending-of :error)
+(define-clyc-idle-temporal-closure all-starts-after-ending-of-inverse :nil)
+(define-clyc-idle-temporal-closure all-starts-after-starting-of :error)
+(define-clyc-idle-temporal-closure all-starts-after-starting-of-inverse :nil)
+(define-clyc-idle-temporal-closure all-starts-during :error)
+(define-clyc-idle-temporal-closure all-starts-during-inverse :nil)
+(define-clyc-idle-temporal-closure all-temporal-bounds-contain :nil)
+(define-clyc-idle-temporal-closure all-temporal-bounds-contain-inverse :error)
+(define-clyc-idle-temporal-closure all-temporal-bounds-identical :self)
+(define-clyc-idle-temporal-closure all-temporal-bounds-intersect :error)
+(define-clyc-idle-temporal-closure all-temporally-cooriginating :self)
+(define-clyc-idle-temporal-closure all-temporally-coterminal :self)
+(define-clyc-idle-temporal-closure all-temporally-finished-by :nil)
+(define-clyc-idle-temporal-closure all-temporally-finished-by-inverse :error)
+(define-clyc-idle-temporal-closure all-temporally-started-by :error)
+(define-clyc-idle-temporal-closure all-temporally-started-by-inverse :nil)
+(define-clyc-idle-temporal-closure all-temporally-subsumes :self)
+(define-clyc-idle-temporal-closure all-temporally-subsumes-inverse :error)
