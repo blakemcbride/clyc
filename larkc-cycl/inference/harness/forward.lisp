@@ -619,6 +619,20 @@ and the rule that says whether the rule's requirement fails there.")
                (some #'cyc-var? (rest asent)))
       (push (list gaf-formula mt) *forward-non-wff-conclusions*)
       (return-from handle-forward-deduction-in-mt-as-assertible nil))
+    ;; [Clyc] 2026-12-30 (countforms test mergesweep2, merge 6): nor
+    ;; (#$genls X (#$TheSet ...)) or (#$isa X (#$TheSet ...)), a set where a
+    ;; collection belongs, also when the checks are off as they are in a
+    ;; merge. With (#$resultGenlArg F 1) moved to #$CollectionIntersectionFn
+    ;; the server draws none of the 237 conclusions (#$genls
+    ;; (#$CollectionIntersectionFn (#$TheSet A B)) (#$TheSet A B)); Clyc
+    ;; stored them all. (Running every forward step of a merge with the
+    ;; checks on was tried first and lost thirteen merges of mergesweep1.)
+    (when (and (consp asent)
+               (member (first asent) (list #$genls #$isa))
+               (consp (third asent))
+               (member (first (third asent)) (list #$TheSet #$TheList #$TheSetOf)))
+      (push (list gaf-formula mt) *forward-non-wff-conclusions*)
+      (return-from handle-forward-deduction-in-mt-as-assertible nil))
     (if *assume-forward-deduction-is-wf?*
         (multiple-value-setq (canon-cnfs mt)
           (canonicalize-wf-assert-sentence gaf-formula mt)) ; [Clyc] was stripped (31067)
