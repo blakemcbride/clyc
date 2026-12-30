@@ -737,3 +737,4 @@ To read a step test's differences item by item: `./steps-test.sh NAME > out.txt;
 - 2026-12-30, 06:25: the KB browser's edit page has rename and merge forms; `browser-test.sh` 46 of 46 (six checks added; the journal of the run has 9 entries, a merge being recorded as the asserts of the moved facts and a kill).
 - 2026-12-30, 06:26: KB browser page `/journal` (the changes recorded in the journal); `browser-test.sh` 47 of 47.
 - 2026-12-30, 06:34: the journal knows every KB-changing operation and writes a merge as one entry (`notes/kb-editing.md`, last section); `ke-assert` at the Lisp prompt asserts. `journal-test.sh`: 341 entries (340, one operation more is recorded), replay and world the same as made. `browser-test.sh` 47 of 47. Quick group and eleven kernel tests unchanged. `sampmerge` 79 of 80 (76).
+- 2026-12-30, 06:37: new self-check `journal-ops-test.sh` (JOURNALOPS ok, 51 entries of eight kinds), in the quick group.
