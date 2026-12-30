@@ -26,7 +26,7 @@ prules     SAME 74 of 78
 setfns     SAME 44 of 44
 timepreds  SAME 175 of 175
 timepreds2 SAME 33 of 33
-evaluate   SAME 246 of 250
+evaluate   SAME 247 of 250
 evaluate2  SAME 123 of 123
 evaluate3  SAME 43 of 43
 evaluate4  SAME 21 of 21
@@ -227,7 +227,7 @@ colwt      SAME 8 of 8
 apiform    SAME 314 of 316
 apistr     SAME 379 of 385
 apiobj     SAME 858 of 858
-defnsrv    SAME 7 of 9
+defnsrv    SAME 8 of 9
 openwff    SAME 50 of 50
 fwdcode    SAME 12 of 12
 hlpred     SAME 57 of 57
@@ -249,10 +249,18 @@ itd2       SAME 20 of 20
 itd3       SAME 12 of 16
 openwff2   SAME 18 of 26
 tall       SAME 142 of 142
-gap14      SAME 56 of 70
-postops    SAME 273 of 273
+gap14      SAME 60 of 70
+postops    SAME 272 of 273
 postops2   SAME 670 of 676
 qprops3    SAME 787 of 808
+bookkeep   SAME 43 of 44
+unifeval   SAME 125 of 125
+apizero1   SAME 133 of 148
+apizero2   SAME 45 of 46
+evalall    SAME 514 of 562
+apizero3   SAME 45 of 49
+diffuna    SAME 32 of 35
+illops     SAME 8 of 8
 assert     SAME 21 of 21
 nart       SAME 10 of 10
 hooks      SAME 6 of 6
@@ -699,7 +707,7 @@ tmw7       SAME 34 of 34
 tmw8       SAME 25 of 28
 tmi1       SAME 34 of 34
 tmi2       SAME 28 of 28
-tmi3       SAME 33 of 34
+tmi3       SAME 34 of 34
 tmi4       SAME 34 of 34
 tmi5       SAME 28 of 28
 tmi6       SAME 19 of 28
@@ -962,6 +970,7 @@ CACHESOPS sbhlcache  95363 compared, 0 differences
 CACHESOPS NEWFACTS tried 4160 found 4160 missed 0 unindexed 0
 CACHESOPS TMSCHK assertions 1883340 without-arguments 5 dead-supports 0 dead-dependents 0
 apijournal APIJOURNAL 6 of 6 (12:  1 :ADD-ARGUMENT 5 :ASSERT 3 :CREATE 1 :MERGE 1 :REMOVE-ALL 1 :RENAME  journal entries) 
+errkind    ERRKIND-TIMEOUT gt-min-superiors-excluding ERRKIND-TIMEOUT gt-redundant-inferiors ERRKIND-TIMEOUT gt-redundant-superiors 
 sbhlcache  SBHLCACHE 95373 questions, 0 differences 
 sbhlgraph  SBHLGRAPH 77320 comparisons, 0 differences 
 somewhere  SOMEWHERE 3840 sets compared, 0 differences 
@@ -1009,7 +1018,7 @@ LOST ((#$implies (#$and (?PRED . ?ARGS) (#$argGenl ?PRED ?N ?COL) (#$argN ?ARGN 
 == module-sweep
 ASKED 6325 ERRKINDS 0
 == eval-sweep
-ASKED 7938 ANSWERED 614 ERRKINDS 0
+ASKED 7938 ANSWERED 632 ERRKINDS 0
 FUNCTIONS 249
 == assert-sweep
 ASSERT preds 97 tried 4378 accepted 229 removed 229 errkinds 0 left-behind -3
@@ -1039,6 +1048,6 @@ JOURNAL replayed 341 failed 0
 JOURNAL replayed constants 188199 narts 48239 assertions 1890130 new 208
 JOURNAL only-in-first 0 only-in-replay 0
 ;;; world started: 188,172 constants, 48,238 NARTs, 1,890,025 assertions
-;;; journal /tmp/clyc-journal.kaESYU/j.lisp: 171 changes applied
+;;; journal /tmp/clyc-journal.CtQTGm/j.lisp: 171 changes applied
 JOURNAL from-world constants 188199 narts 48239 assertions 1890130 new 208
 JOURNAL world: only-in-first 0 only-from-world 0
