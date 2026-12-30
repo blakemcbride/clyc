@@ -1206,7 +1206,7 @@ accessors of stored assertions, deductions and constants found by id: 858 of
 variable are well formed (50 of 50; such a term is judged by its function's
 result types), `openwff2` what `why-not-wff` reports for them (18 of 26), and
 `hlpred` the open questions of the predicates that only their own modules
-answer, such as `(#$conceptuallyRelated ?X ?Y)` (57 of 57). `mergesweep1` merges 200 pairs of like terms: 188 of 200 (`mergesweep2`, 200 more: 156; `mergesweep3`, 127 of ordinary terms: 125),
+answer, such as `(#$conceptuallyRelated ?X ?Y)` (57 of 57). `mergesweep1` merges 200 pairs of like terms: 189 of 200 (`mergesweep2`, 200 more: 158; `mergesweep3`, 127 of ordinary terms: 126),
 the open ground of this kind (`notes/kb-editing.md`, last section).
 
 **The API set**, `forms-test.sh api`, evaluates the 92 forms in

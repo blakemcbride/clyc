@@ -1017,7 +1017,15 @@ deduction from B's own (#$isa B #$UnaryPredicate) when A had that fact too).")
            (kept (and (not (equal formula new-formula))
                       (not (expression-find source-fort new-formula t))
                       (ignore-errors (find-assertion-cycl new-formula (assertion-mt assertion))))))
-      (when (and kept (valid-assertion kept) (not (eq kept assertion)))
+      ;; [Clyc] 2026-12-30 (mergesweep3, merge 86): and when every support
+      ;; has its counterpart the kept term's fact gets the deduction too,
+      ;; and is made if it is not there. The server's moved facts have each
+      ;; deduction the old ones had ((#$arg1Format P #$IntervalEntry) with
+      ;; two where Clyc had one).
+      (when (and (not (equal formula new-formula))
+                 (not (expression-find source-fort new-formula t))
+                 (not (eq kept assertion))
+                 (or (null kept) (valid-assertion kept)))
         (dolist (deduction (copy-list (assertion-arguments assertion)))
           (when (deduction-p deduction)
             (let* ((left-behind? nil)
@@ -1047,11 +1055,22 @@ deduction from B's own (#$isa B #$UnaryPredicate) when A had that fact too).")
                                      (t (setf left-behind? t)
                                         support)))
                              (deduction-supports deduction))))
-              (when (and ok? left-behind?)
-                (hl-add-argument (create-deduction-spec supports)
-                                 (assertion-cnf kept)
-                                 (assertion-mt kept)
-                                 (assertion-direction kept))))))))))
+              (cond ((and ok? kept (or left-behind? *clyc-merge-moves-deductions?*))
+                     (hl-add-argument (create-deduction-spec supports)
+                                      (assertion-cnf kept)
+                                      (assertion-mt kept)
+                                      (assertion-direction kept)))
+                    ((and ok? (not left-behind?) *clyc-merge-moves-deductions?*)
+                     (let ((moved-cnf (catch :clyc-merge-no-term
+                                        (clyc-merge-moved-tree (assertion-cnf assertion)
+                                                               source-fort target-fort))))
+                       (unless (eq moved-cnf :none)
+                         (hl-add-argument (create-deduction-spec supports)
+                                          moved-cnf
+                                          (assertion-mt assertion)
+                                          (assertion-direction assertion)))))))))))))
+
+(defvar *clyc-merge-moves-deductions?* t)
 
 (defvar *clyc-merge-done* nil "The facts of the going term a merge has come to so far.")
 
@@ -1270,6 +1289,20 @@ deduction from B's own (#$isa B #$UnaryPredicate) when A had that fact too).")
                (clyc-merge-moved-tree (cdr tree) source-fort target-fort)))
         (t tree)))
 
+(defun clyc-merge-counterpart (assertion source-fort target-fort)
+  "[Clyc] The kept term's assertion that ASSERTION, a fact about the going term, has become, or NIL."
+  (ignore-errors
+   (and *clyc-merge-maps-other-supports?*
+        (gaf-assertion? assertion)
+        (let* ((formula (assertion-el-formula assertion))
+               (new-formula (subst target-fort source-fort formula :test #'equal))
+               (moved (and (not (equal formula new-formula))
+                           (not (expression-find source-fort new-formula t))
+                           (find-assertion-cycl new-formula (assertion-mt assertion)))))
+          (and moved (valid-assertion moved) (not (eq moved assertion)) moved)))))
+
+(defvar *clyc-merge-maps-other-supports?* t)
+
 (defun clyc-move-dependents (old-assertion old-formula new-formula mt source-fort target-fort)
   (let ((new-assertion (find-assertion-cycl new-formula mt)))
     (when (and new-assertion (not (eq new-assertion old-assertion)))
@@ -1315,9 +1348,20 @@ deduction from B's own (#$isa B #$UnaryPredicate) when A had that fact too).")
                      (mapcar (lambda (support)
                                (cond ((eq support old-assertion) new-assertion)
                                      ((assertion-p support)
-                                      (when (expression-find source-fort (assertion-formula support) t)
-                                        (setf keep? nil))
-                                      support)
+                                      ;; [Clyc] 2026-12-30 (mergesweep3,
+                                      ;; merge 86): another fact about the
+                                      ;; going term is replaced by the kept
+                                      ;; term's, when that is there already.
+                                      ;; The server's moved facts have each
+                                      ;; deduction the old ones had
+                                      ;; ((#$arg1Format P #$IntervalEntry)
+                                      ;; with two, Clyc one).
+                                      (if (expression-find source-fort (assertion-formula support) t)
+                                          (let ((moved (clyc-merge-counterpart
+                                                        support source-fort target-fort)))
+                                            (cond (moved moved)
+                                                  (t (setf keep? nil) support)))
+                                          support))
                                      (t
                                       (let ((hl (if (kb-hl-support-p support)
                                                     (kb-hl-support-hl-support support)
