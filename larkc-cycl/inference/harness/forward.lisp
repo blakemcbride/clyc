@@ -545,12 +545,18 @@ and the rule that says whether the rule's requirement fails there.")
 ;;   term found through #$natFunction): refused only when an argument is
 ;;   provably of the wrong type. The server draws (#$genls (#$MoleculeFn
 ;;   #$FattyAcid) ...) and (#$genls (#$ChemicalSubstanceFn
-;;   #$O2MoleculeWithOxygen18Atom) #$Molecule) (editsweep1 line 100), whose
+;;   #$O2MoleculeWithOxygen18Atom) #$Molecule) (editsweep3 line 100), whose
 ;;   arguments are not known to be of the type, and not the one for
 ;;   (#$CrudeFn #$Uranium). On the 75 terms of the KB sweep of 2026-12-29
 ;;   (notes/kb-editing.md) this is wrong on 10 where the one rule for both
 ;;   cases was wrong on 17; the server's own rule is not known.
-(defvar *clyc-forward-ill-typed-by-trigger?* t)
+;; [Clyc] 2026-12-30, later: the split is off again. With the type test of a
+;; function term put right (an argument is of the type when it meets the
+;; place's #$argIsa or its #$argGenl constraints: NAUT-ARGS-WELL-TYPED-ANYWHERE?,
+;; from countforms test objt) one rule serves both cases: refused when an
+;; argument is not known to be of the type.
+;; rga2 12 to 16 of 16, rga3 and rtgenlarg whole again, rga 18 of 24.
+(defvar *clyc-forward-ill-typed-by-trigger?* nil)
 
 (defun clyc-naut-args-provably-ill-typed? (formula)
   (let ((functor (car formula))
@@ -586,6 +592,10 @@ and the rule that says whether the rule's requirement fails there.")
                       (fort-p (car formula))
                       (if (or (not *clyc-forward-ill-typed-by-trigger?*)
                               (eq support *forward-inference-gaf*))
+                          ;; (one rule again, see above. Tried with it:
+                          ;; "or provably of the wrong type", which cost
+                          ;; two lines of nartsweep1 and one of
+                          ;; mergesweep3 and gained one of editsweep3)
                           (not (naut-args-well-typed-anywhere? formula))
                           (clyc-naut-args-provably-ill-typed? formula))))))
         supports))

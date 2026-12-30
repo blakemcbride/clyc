@@ -180,8 +180,44 @@ and permission notice:
             (let* ((gaf-after-adding (cycl-subl-symbol-symbol gaf-after-adding))
                    (item-var (cons gaf-after-adding (assertion-mt ass))))
               (unless (member item-var (gethash pred *gaf-after-addings-hash*))
-                (push item-var (gethash pred *gaf-after-addings-hash*)))))))))
+                (push (cons item-var ass) (gethash pred *gaf-after-addings-hash*)))))))))
+  (clyc-order-hook-table *gaf-after-addings-hash*)
   nil)
+
+;; [Clyc] 2026-12-30. The hooks of a predicate run in the order this table
+;; has them, and the table is filled from the index. When the leaves of an
+;; index came to be read from the dump in the dump's own order
+;; (set-contents.lisp) the hooks of #$coExtensional ran the other way round
+;; and an assert the server takes, (#$coExtensional #$CycLExpression #$List),
+;; was refused (steps test sampassert2). The order the hooks had before is
+;; kept here: microtheory by microtheory, last one first; in each the hooks
+;; that came with the dump in the dump's order, then those added since in
+;; the order they were added.
+(defvar *clyc-hook-loaded-id-limit* nil
+  "The assertion id below which an assertion came with the dump.")
+
+(defun clyc-order-hook-table (table)
+  (unless *clyc-hook-loaded-id-limit*
+    (setf *clyc-hook-loaded-id-limit* (ignore-errors (id-index-next-id *assertion-from-id*))))
+  (let ((limit (or *clyc-hook-loaded-id-limit* most-positive-fixnum)))
+    (maphash
+     (lambda (pred entries)
+       ;; ENTRIES: ((ITEM . ASSERTION) ...), last one visited first
+       (let ((runs nil))
+         (dolist (entry (reverse entries))
+           (if (and runs (hlmt-equal (cdr (car entry)) (cdr (car (first (first runs))))))
+               (push entry (first runs))
+               (push (list entry) runs)))
+         ;; RUNS: last microtheory first, each run last visited first
+         (setf (gethash pred table)
+               (loop for run in runs
+                     for in-order = (reverse run)
+                     append (append
+                             (loop for (item . ass) in in-order
+                                   when (< (assertion-id ass) limit) collect item)
+                             (loop for (item . ass) in run
+                                   unless (< (assertion-id ass) limit) collect item))))))
+     table)))
 
 (defun initialize-gaf-after-removings-hash ()
   (if (not (hash-table-p *gaf-after-removings-hash*))
@@ -196,7 +232,8 @@ and permission notice:
             (let* ((gaf-after-removing (cycl-subl-symbol-symbol gaf-after-removing))
                    (item-var (cons gaf-after-removing (assertion-mt ass))))
               (unless (member item-var (gethash pred *gaf-after-removings-hash*))
-                (push item-var (gethash pred *gaf-after-removings-hash*)))))))))
+                (push (cons item-var ass) (gethash pred *gaf-after-removings-hash*)))))))))
+  (clyc-order-hook-table *gaf-after-removings-hash*)
   nil)
 
 ;; Orphan constants for stripped functions:

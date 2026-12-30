@@ -482,6 +482,20 @@ Returns OBJECT itself if no substitutions can be made."
                      ;; a league. This asked for every type.
                      (let ((cols (remove-if-not #'fort-p (argn-isa functor argnum))))
                        (or (null cols)
+                           ;; [Clyc] 2026-12-30 (countforms test objt, 48
+                           ;; new terms of #$MobFn and #$ElectronicFn on
+                           ;; collections of eight kinds): or the place has
+                           ;; #$argGenl constraints and the argument meets
+                           ;; them. The server gives (#$MobFn C) its result
+                           ;; types for every C under #$TemporalThing, the
+                           ;; function's #$arg1Genl, whether or not C is
+                           ;; known to be an #$ObjectType, its #$arg1Isa;
+                           ;; and (#$ElectronicFn C) for a C that is an
+                           ;; #$ExistingObjectType or is under
+                           ;; #$InformationStore.
+                           (let ((genl-cols (remove-if-not #'fort-p (ignore-errors (argn-genl functor argnum)))))
+                             (and genl-cols
+                                  (every (lambda (col) (ignore-errors (genl? arg col))) genl-cols)))
                            (some (lambda (col)
                                    (or (eq col #$Thing)
                                        (isa? arg col)

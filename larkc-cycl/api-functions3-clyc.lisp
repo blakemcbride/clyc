@@ -834,7 +834,7 @@ letter the capital before the small one."
                                 (ignore-errors
                                  (list :strength (assertion-strength assertion)
                                        :direction (assertion-direction assertion)))))))
-    ;; [Clyc] 2026-12-30 (countforms test editsweep1, 200 edits of stored
+    ;; [Clyc] 2026-12-30 (countforms test editsweep3, 200 edits of stored
     ;; facts): the new sentence is asserted while the old one is still
     ;; there, and the old one is taken away only when that worked. The
     ;; server refuses (#$isa #$TheGiftGiving #$Person) for the old (#$isa
