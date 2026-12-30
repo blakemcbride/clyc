@@ -160,7 +160,15 @@ and permission notice:
                (when-let ((mt-subindex (get-gaf-arg-subindex term argnum pred)))
                  (setf num (relevant-mt-subindex-count mt-subindex)))
                ;; the argument place or the predicate is not given
-               (setf num (length (gather-gaf-arg-index term argnum pred)))))))
+               ;; [Clyc] 2026-12-30 (apifort 1444 and 1445): facts of either
+               ;; truth are counted, and a fact with the term in two places
+               ;; counts for each, as the server's count does (24 for
+               ;; #$mother and 29 for #$likesAsFriend in #$BaseKB, where
+               ;; this gave 23 for both).
+               (setf num (if argnum
+                             (length (gather-gaf-arg-index term argnum pred nil nil))
+                             (loop for n in (key-gaf-arg-index term)
+                                   sum (length (gather-gaf-arg-index term n pred nil nil)))))))))
     num))
 
 (defun relevant-num-gaf-arg-index-with-cutoff (term cutoff &optional argnum pred)
