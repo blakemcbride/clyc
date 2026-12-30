@@ -203,3 +203,4 @@ Replays a journal of six good entries into which a line of garbage, a stray pare
 ## `api-parallel-test.sh` (2026-12-30)
 
 Six clients at once on the text API port (base port 3760). First each asks the same 45 questions at the same time, and each must get what one client alone got. Then each makes 12 terms of its own, asserts two facts of each, asks a question that needs the taxonomy of the new term, and kills every fourth term, all at the same time; afterwards the KB must have exactly 54 constants and 108 assertions more and 64 planets, every question must be answered and no request may fail. In the `misc` group as `apipar`. It passed the first time it was run: nothing was found.
+- 2026-12-30: the API journal test with `kill -9` in place of the plain kill between the two starts (a scratch copy): 6 of 6, the twelve changes are in the journal and come back. Each entry is on disk when its request is answered.
