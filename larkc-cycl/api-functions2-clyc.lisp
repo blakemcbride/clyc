@@ -405,6 +405,10 @@
   ;; [Clyc] 2026-12-29 (apipair): by NOT-GENL?, as the server answers: T
   ;; for #$Dog and (#$Animal #$Plant), one being a proper genl and the
   ;; other disjoint. Only what is asserted false counted here.
+  ;; [Clyc] 2026-12-30 (apipair 590): T when COL is no collection (nothing
+  ;; is a spec of #$PlanetMars), as the server answers.
+  (when (and (fort-p col) (not (ignore-errors (isa-in-any-mt? col #$Collection))))
+    (return-from all-not-spec? t))
   (let ((negated (all-not-specs col mt tv)))
     (every (lambda (not-spec)
              (or (member not-spec negated)

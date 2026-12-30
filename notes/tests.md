@@ -724,3 +724,4 @@ To read a step test's differences item by item: `./steps-test.sh NAME > out.txt;
 - 2026-12-30, 05:37: `apipred` 95 of 101 (the tool file's `cnf-p` no longer replaces the engine's; `notes/port-bugs.md`, last section). Quick group on that image: no change against the last clean run.
 - 2026-12-30, 05:38: `apiform` 314 of 316 (`el-to-hl` of a lone variable).
 - 2026-12-30, 05:44: `apifort` 1613 of 1664 (`comment` without a microtheory looks from `#$BaseKB`, as the server does; `comment-in-any-mt` is the old behaviour). `swallowed.sh` on the 46 step and scenario tests added since 2026-12-29 02:22: no swallowed error. Quick group: no change.
+- 2026-12-30, 05:45: `apipair` 571 of 590 (`all-not-spec?` of what is no collection).
