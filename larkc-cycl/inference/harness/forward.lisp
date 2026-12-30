@@ -654,6 +654,21 @@ and the rule that says whether the rule's requirement fails there.")
           ;; (#$isa <term> #$Collection) and (#$isa <term> #$Individual),
           ;; which are decontextualized, and not (#$isa <term> R) for the
           ;; function's own #$resultIsa R)
+          ;; [Clyc] 2026-12-29, open (countforms tests rga, rga2, rga3): this
+          ;; is not the whole rule. With (#$resultGenlArg #$MoleculeFn 1) or
+          ;; a #$resultGenl fact asserted, the server draws the conclusion
+          ;; for (#$MoleculeFn #$FattyAcid), (#$MoleculeFn #$Thiol) and two
+          ;; more, whose argument is not known to be a
+          ;; #$ChemicalSubstanceType, and does not draw it for
+          ;; (#$LeftObjectOfPairFn #$InferiorEpigastricArtery), whose
+          ;; argument is not known to be a #$SymmetricAnatomicalPartType
+          ;; (it does once that type is asserted). Neither argument is
+          ;; admitted and for neither is the type provably false, on either
+          ;; system. Two rules were tried and taken out again: "only when
+          ;; the term's own #$termOfUnit fact set the rule off" (right for
+          ;; #$MoleculeFn, wrong for #$LeftObjectOfPairFn) and "no
+          ;; conclusion whose argument is a function-term argument of a
+          ;; supporting term" (refuted by rtgenlarg).
           (when (and checked-cnfs
                      (not *clyc-forward-conclusions-strict?*)
                      (not (ignore-errors (decontextualized-literal? asent)))
