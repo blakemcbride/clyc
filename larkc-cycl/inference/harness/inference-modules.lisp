@@ -770,6 +770,17 @@ generic removal modules, then register this property."
 (defun clyc-computed-only-predicate? (predicate)
   (values (gethash predicate *clyc-computed-only-predicates*)))
 
+;; [Clyc] NEW 2026-12-29: predicates whose positive literal only their own
+;; modules answer, while a negated one still gets the general modules (see
+;; removal-modules-clyc-meta.lisp, after #$subsetOf).
+(defglobal *clyc-own-modules-positive-predicates* (make-hash-table :test #'eq))
+
+(defun clyc-note-own-modules-positive-predicate (predicate)
+  (setf (gethash predicate *clyc-own-modules-positive-predicates*) t))
+
+(defun clyc-own-modules-positive-predicate? (predicate)
+  (values (gethash predicate *clyc-own-modules-positive-predicates*)))
+
 (defun inference-removal-module (name plist)
   "[Cyc] Declare an inference removal module named NAME with properties in PLIST."
   (let* ((strengthened-plist (strengthen-removal-module-properties name plist))

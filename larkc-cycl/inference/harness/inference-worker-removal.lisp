@@ -791,7 +791,9 @@ before the lookup, where the server has the modules of one predicate.")
     (if (or (solely-specific-removal-module-predicate? predicate)
             ;; [Clyc] a predicate answered by computation alone: no generic
             ;; module for the positive literal
-            (and (eq sense :pos) (clyc-computed-only-predicate? predicate)))
+            (and (eq sense :pos)
+                 (or (clyc-computed-only-predicate? predicate)
+                     (clyc-own-modules-positive-predicate? predicate))))
         (setf v-modules (nconc predicate-specific-removal-modules universal-removal-modules))
         (setf v-modules (nconc predicate-specific-removal-modules
                                (generic-removal-modules-for-sense sense)

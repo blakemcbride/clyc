@@ -319,12 +319,15 @@ assertion gives its formula."
 ;; lookup gave them, and a forward rule on #$conceptuallyRelated drew 201
 ;; conclusions the server does not draw. Their module files were not in
 ;; LarKC, and the registrations went with them.
+;; Only for the positive literal: registered as solely specific they also
+;; lost the general modules for a negated one, and eleven tests of negated
+;; questions lost a line or two each (negex, modex, inbase, sampandn ...).
 (toplevel
-  (register-solely-specific-removal-module-predicate #$genlInverse)
-  (register-solely-specific-removal-module-predicate #$negationPreds)
-  (register-solely-specific-removal-module-predicate #$negationInverse)
-  (register-solely-specific-removal-module-predicate #$conceptuallyRelated)
-  (register-solely-specific-removal-module-predicate #$equals))
+  (clyc-note-own-modules-positive-predicate #$genlInverse)
+  (clyc-note-own-modules-positive-predicate #$negationPreds)
+  (clyc-note-own-modules-positive-predicate #$negationInverse)
+  (clyc-note-own-modules-positive-predicate #$conceptuallyRelated)
+  (clyc-note-own-modules-positive-predicate #$equals))
 
 (define-tuple-removal-module :removal-subset-of-sets #$subsetOf (:fully-bound :fully-bound)
   "(#$subsetOf (#$TheSet ...) (#$TheSet ...))"
