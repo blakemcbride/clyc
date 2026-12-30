@@ -700,3 +700,4 @@ To read a step test's differences item by item: `./steps-test.sh NAME > out.txt;
 - 2026-12-30, 02:11: new countforms test `argsweep1` (100 trials of `cyc-add-argument` and its removal, `gen/mkargsweep.py`) 200 of 200 (121 at first), in `run-all.sh`; `argscen` 18, `edfam2` 16, `kernfam` 6 unchanged. Image SCRATCH `fzw.core`.
 - 2026-12-30, 02:13: `argsweep2` 150 of 150 (148 at first), in `run-all.sh`.
 - 2026-12-30, 02:16: new countforms test `reassertsweep1` 190 of 192 (188) and forms test `czernart` 60 of 60 (34), both in `run-all.sh`: NART arguments of a commutative relation are ordered by id. `askczer` 396, `czerfam` 283, `argsweep2` 150 unchanged. Image SCRATCH `fzw.core`.
+- 2026-12-30, 02:18: new countforms test `assertsweep1` 300 of 300 (298), in `run-all.sh`: an asserted type counts in the near-sibling test of an `#$isa`. Image SCRATCH `fzw.core`.

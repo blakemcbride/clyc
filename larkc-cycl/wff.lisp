@@ -500,8 +500,18 @@ as the server judges it; see SBHL-LITERAL-CONFLICT?."
         (sbhl-false? (list #$isa term col) mt))
       (and (not *clyc-hook-derivation?*)
            (not *ignoring-sdc?*)
+           ;; [Clyc] 2026-12-30 (countforms test assertsweep1 line 77):
+           ;; a type the term is asserted to have counts as a nearest one
+           ;; too. The server refuses (#$isa #$LasVegasSilverBandits
+           ;; #$BaseballTeam): the team is asserted to be a
+           ;; #$BasketballTeam, a sibling of #$BaseballTeam, and also a
+           ;; #$ProfessionalBasketballTeam, which alone is its nearest type.
            (some (lambda (type) (clyc-near-sibling? type col mt))
-                 (ignore-errors (min-isa term mt))))))
+                 (union (ignore-errors (min-isa term mt))
+                        (remove-if-not #'fort-p
+                                       (ignore-errors
+                                        (with-inference-mt-relevance mt
+                                          (pred-values-in-relevant-mts term #$isa nil 1 2)))))))))
 
 (defun sbhl-literal-conflict? (literal &optional mt)
   "[Cyc] Return T iff literal, if asserted, establishes a sbhl conflict."
