@@ -54,6 +54,13 @@ if [ -n "$rebuild" ] || [ ! -f "$core" ]; then
   echo ";;; building Clyc ..." >&2
   "$here/build-core.sh" "$core" > /tmp/clyc-build.$USER.log 2>&1 || { tail -20 /tmp/clyc-build.$USER.log; exit 1; }
 fi
+# A world that does not start (cut short, overwritten by something else) is
+# set aside: the KB dump and the whole journal give the same KB. The trial
+# start takes a tenth of a second.
+if [ -f "$world" ] && ! (ulimit -c 0; sbcl --core "$world" --noinform --non-interactive --no-sysinit --no-userinit --eval '(sb-ext:exit :code 0 :abort t)' > /dev/null 2>&1) 2> /dev/null; then
+  echo ";;; the world $world is damaged and does not start; it is set aside as $world.damaged and Clyc starts from the KB dump and the journal" >&2
+  mv -f "$world" "$world.damaged"; rm -f "${world:?}.extensions"
+fi
 # A world older than the compiled code holds stale code.
 if [ -f "$world" ] && [ "$core" -nt "$world" ]; then
   echo ";;; the world is older than the compiled code; discarding it" >&2

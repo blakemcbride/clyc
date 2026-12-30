@@ -68,6 +68,7 @@ if want misc; then
   printf '%-10s %s\n' browserill "$("$T/browser-ill-test.sh" 2>&1 | grep -a BROWSERILL | cut -c1-200 | tr '\n' ' ')"
   printf '%-10s %s\n' cfaslfuzz "$("$T/cfasl-fuzz-test.sh" 2>&1 | grep -a CFASLFUZZ | cut -c1-200 | tr '\n' ' ')"
   printf '%-10s %s\n' dumpdamaged "$("$T/dump-damaged-test.sh" 2>&1 | cut -c1-200 | tr '\n' ' ')"
+  printf '%-10s %s\n' worlddamaged "$("$T/world-damaged-test.sh" 2>&1 | cut -c1-200 | tr '\n' ' ')"
   for c in sbhlcache sbhlgraph somewhere atcache kbcaches; do printf '%-10s %s\n' $c "$("$T/$c-test.sh" | tr '\n' ' ')"; done
   printf '%-10s %s\n' javaquery "$("$T/java-query-test.sh" | tail -1)"
   printf '%-10s %s\n' javaaccess "$("$T/java-access-test.sh" | tail -1)"

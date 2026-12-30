@@ -621,6 +621,10 @@ shortened. Two things follow:
   KB dump. Save a new world afterwards.
 - KB content that has not been touched is still read on demand from the dump
   files, so a world needs the dump directory it was loaded from, unchanged.
+- A world file that does not start (cut short by a full disk, overwritten) is
+  set aside as `clyc-world.core.damaged`, with a line that says so, and Clyc
+  starts from the KB dump and the whole journal: nothing is lost, because the
+  journal is the record. Save a new world afterwards.
 
 ## The API servers
 
