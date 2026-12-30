@@ -51,7 +51,8 @@ and permission notice:
 ;; CL version uses handler-case directly instead of SubL's ccatch+with-error-handler.
 (defmacro catch-error-message ((var) &body body)
   `(setf ,var (handler-case (progn ,@body nil)
-                (error (c) (princ-to-string c)))))
+                ;; [Clyc] 2026-12-30: also a stack or heap that ran out
+                ((or error storage-condition) (c) (princ-to-string c)))))
 
 ;; SubL runtime variable; set by the error system when an error occurs.
 ;; Referenced by catch-error-message-handler. Defined in Errors.java as $error_message$.

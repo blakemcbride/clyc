@@ -61,6 +61,7 @@ if want misc; then
   "$T/caches-after-ops-test.sh"
   printf '%-10s %s\n' apijournal "$("$T/api-journal-test.sh" | grep -a APIJOURNAL | tr '\n' ' ')"
   printf '%-10s %s\n' errkind "$("$T/api-errkind-sweep.sh" | tail -3 | tr '\n' ' ')"
+  printf '%-10s %s\n' apiill "$("$T/api-ill-requests-test.sh" 2>&1 | grep -a APIILL | tr '\n' ' ')"
   for c in sbhlcache sbhlgraph somewhere atcache kbcaches; do printf '%-10s %s\n' $c "$("$T/$c-test.sh" | tr '\n' ' ')"; done
   printf '%-10s %s\n' javaquery "$("$T/java-query-test.sh" | tail -1)"
   printf '%-10s %s\n' javaaccess "$("$T/java-access-test.sh" | tail -1)"

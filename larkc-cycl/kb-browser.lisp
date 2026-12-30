@@ -186,7 +186,9 @@
                                (browser-page "Bad request"
                                              (format nil "<p class=err>~a</p>"
                                                      (browser-escape (princ-to-string e))))))
-                     (error (e)
+                     ;; [Clyc] 2026-12-30: also a stack that ran out (a
+                     ;; query text of deeply nested parentheses)
+                     ((or error storage-condition) (e)
                        (values "500 Internal Server Error"
                                (browser-page "Error"
                                              (format nil "<p class=err>~a</p>"

@@ -186,3 +186,9 @@ Calls every registered API function that only reads (1,559 names in the tables; 
 ## `fault-signals.sh` (2026-12-30)
 
 `tools/tests/fault-signals.sh FILE...` evaluates the forms of each file with `*break-on-signals*` set for undefined functions, unbound variables and uncompilable forms, and a debugger hook that records the signal and goes on. So it sees such a fault also when a handler inside Clyc catches it (the evaluation functions turn any error into "cannot be evaluated", inference into no answer, a hook into nothing). Run over `evalall` and 25 API forms tests (6,949 forms): the only signals are the forms' own calls of names that neither system defines. Not in `run-all.sh`; run it on a new forms test when many functions were written.
+
+## `api-ill-requests-test.sh` (2026-12-30)
+
+Starts Clyc with the API servers (base port 3740, scratch journal) and sends 25 requests that are not well formed to the text port, each on a connection of its own, and after each a plain `(+ 1 2)`, which must be answered `200 3`: unbalanced parentheses, bare words, an undefined function, an unterminated string, `#.` (must not be evaluated, and is not), an error, a throw to nowhere, `(quit)` and `(exit)` (refused: no API function), an empty line, bytes that are no text, results that are an inference object or the table of assertions. In the `misc` group as `apiill`. 25 of 25.
+
+- At first 13 of 25: **a request of 20,000 nested parentheses ended the whole image.** The reader ran out of stack, and the request handler (`setf-error`), the connection wrapper (`tcp.lisp`) and the browser's handler caught errors only; a stack that ran out is a `storage-condition`. All three now catch it: the request is answered `500 "Control stack exhausted ..."` and the server goes on.

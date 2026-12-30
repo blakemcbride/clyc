@@ -598,8 +598,12 @@ GET-INTERNAL-REAL-TIME, so this reports elapsed real time as user time."
 
 (defmacro setf-error (place &body body)
   "If an error is raised in running BODY, store it in PLACE and return."
+  ;; [Clyc] 2026-12-30: a stack or heap that ran out is caught too. The API
+  ;; servers run each request under this macro, and a request of 20,000
+  ;; nested parentheses (the reader runs out of stack) ended the whole image
+  ;; (tools/tests/api-ill-requests-test.sh).
   `(handler-case (progn ,@body)
-     (error (e) (setf ,place e))))
+     ((or error storage-condition) (e) (setf ,place e))))
 
 (declaim (inline get-process-id))
 (defun get-process-id ()

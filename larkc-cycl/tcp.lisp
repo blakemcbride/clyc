@@ -65,7 +65,10 @@ keep it by setting *RETAIN-CLIENT-SOCKET?*, as the Java API's passive socket doe
   (let ((*retain-client-socket?* nil)
         (stream (usocket:socket-stream connection)))
     (unwind-protect
-         (ignore-errors (funcall handler stream stream))
+         ;; [Clyc] 2026-12-30: a stack or heap that ran out while one
+         ;; connection was served ends that connection, not the image
+         (handler-case (funcall handler stream stream)
+           ((or error storage-condition) () nil))
       (unless *retain-client-socket?*
         (ignore-errors (usocket:socket-close connection))))))
 
