@@ -726,3 +726,4 @@ To read a step test's differences item by item: `./steps-test.sh NAME > out.txt;
 - 2026-12-30, 05:44: `apifort` 1613 of 1664 (`comment` without a microtheory looks from `#$BaseKB`, as the server does; `comment-in-any-mt` is the old behaviour). `swallowed.sh` on the 46 step and scenario tests added since 2026-12-29 02:22: no swallowed error. Quick group: no change.
 - 2026-12-30, 05:45: `apipair` 571 of 590 (`all-not-spec?` of what is no collection).
 - 2026-12-30, 05:45: `apipair` 573 of 590 (`shallower-col` by the stored genl cardinality).
+- 2026-12-30, 05:46: `apilist` 252 of 252 (`min-col`: the one with the most genls, the last of several with as many).

@@ -172,8 +172,17 @@
   (with-optional-mt-relevance (mt)
     ;; [Clyc] 2026-12-29 (apilist): among the most specific, the lightest:
     ;; #$Collie of #$Poodle, #$Collie and #$Dog on the server.
-    (let ((candidates (minimal-collections cols)))
-      (when candidates (reduce #'lighter-col candidates)))))
+    ;; [Clyc] 2026-12-30 (apilist 25 to 36, all twelve): the one with the
+    ;; most genls, and of several with as many the last: #$Dog of #$Dog and
+    ;; #$Cat (101 genls against 99), #$Collie of #$Poodle and #$Collie,
+    ;; #$relatives of #$mother and #$relatives and #$BaseKB of #$BiologyMt
+    ;; and #$BaseKB (no genls, the last). "Among the most specific, the
+    ;; lightest" had five of the twelve wrong.
+    (let ((best nil) (best-depth -1))
+      (dolist (col cols best)
+        (let ((depth (length (ignore-errors (all-genls col)))))
+          (when (>= depth best-depth)
+            (setf best col best-depth depth)))))))
 
 (defun lighter-col (col-a col-b)
   "[Cyc] Return COL-B iff it has fewer specs than COL-A, else return COL-A"
