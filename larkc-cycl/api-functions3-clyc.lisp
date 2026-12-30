@@ -1250,6 +1250,15 @@ deduction from B's own (#$isa B #$UnaryPredicate) when A had that fact too).")
                        (gaf-assertion? assertion)
                        (expression-find-if #'el-var? formula t)
                        (not (expression-find-if #'nart-p (assertion-cnf assertion) t)))
+              ;; [Clyc] 2026-12-30 (mergesweep2, merge 126): not when the
+              ;; kept term is the fact's predicate and takes another number
+              ;; of arguments. Twenty ternary #$reformulationPrecondition
+              ;; facts merged into a unary predicate are gone on the server.
+              (unless (and (consp new-formula)
+                           (eq (first new-formula) target-fort)
+                           (let ((arity (ignore-errors (arity target-fort))))
+                             (and (integerp arity)
+                                  (/= arity (length (rest new-formula))))))
               (ignore-errors
                (let ((*check-arg-types?* nil)
                      (*at-check-arg-types?* nil)
@@ -1262,7 +1271,7 @@ deduction from B's own (#$isa B #$UnaryPredicate) when A had that fact too).")
                  (hl-add-argument (create-asserted-argument-spec strength)
                                   (subst target-fort source-fort (assertion-cnf assertion)
                                          :test #'equal)
-                                  mt direction)))
+                                  mt direction))))
               (setf new-formula formula))
             (unless (and (equal new-formula formula) (equal new-mt mt))
               ;; The server moves a fact without checking it against what
@@ -1290,6 +1299,11 @@ deduction from B's own (#$isa B #$UnaryPredicate) when A had that fact too).")
                     (and *clyc-merging?*
                          *clyc-merge-stores-refused-facts?*
                          (gaf-assertion? assertion)
+                         ;; (not when the kept term is the fact's own
+                         ;; predicate: the 96 #$arg4Format facts that
+                         ;; would be binary #$argFormat ones are gone on
+                         ;; the server, merge 154)
+                         (not (and (consp new-formula) (eq (first new-formula) target-fort)))
                          (ignore-errors
                           (let ((cnf (catch :clyc-merge-no-term
                                        (clyc-merge-moved-tree (assertion-cnf assertion)
