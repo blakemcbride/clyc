@@ -815,3 +815,10 @@ Scores: `rga` 12 to 18 of 24, `editsweep1` 198 to 199 of 200, `rga3` 11 to 9 of 
 The supports are assertion objects (or HL supports); a list of sentences is refused by both.
 
 `argsweep2` (50 trials of three forms: an argument given to a fact that is in the KB, the fact unasserted, then the argument removed or its support unasserted): 148 of 150 at first, 150 now. The one fault: a stored fact of a commutative predicate with its arguments in the other order than Clyc's canonicalizer gives (a `#$disjointWith` between two function terms) got a second assertion beside it; the argument now goes to the stored fact (`clyc-swapped-commutative-gaf-cnf`, as the unassert already did).
+
+## Asserting what the KB already holds (`reassertsweep1`, 2026-12-30)
+
+192 stored facts picked at random, each asserted again as it stands (`gen/mkfactsweep.py cyc-assert 81 300`, strings left out): 188 of 192 at first, 190 now.
+
+- **Two reified function terms as arguments of a commutative relation go by their NART ids, the older first** (`order-commutative-terms` in `czer-main.lisp`; forms test `czernart`, the canonical form of 60 stored `#$disjointWith` facts between function terms: 34 of 60 before, 60 now). The comparison of the two formulas, put in on 2026-12-26 from `askczer`, is right for the order of literals and stays there. With the wrong order a re-assert made a second assertion beside the stored one where the server found it, and found it where the server makes a second one: the stored order of such a fact is not always the canonical one (the id order fits all 60 canonical forms, but line 129 of the sweep is a stored fact in the other order, which the server duplicates on a re-assert; Clyc now does the same).
+- The two left (lines 36 and 90) are asserts into a microtheory with a time whose date has a `#$DayFn`: the server refuses them (its `#$DayFn` defect, see "string-argument defect" above and `dayfn`); the third such microtheory, with a `#$YearFn` only, is accepted by both. Recorded, not copied.

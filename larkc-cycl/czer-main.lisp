@@ -902,7 +902,17 @@ Also finds the nart version of a non-atomic mt before returning it, if one exist
 
 (defun order-commutative-terms (terms)
   "[Cyc] Sort TERMS into canonical commutative order."
-  (sort terms #'commutative-terms-in-order-p))
+  ;; [Clyc] 2026-12-30 (forms test czernart, 60 stored #$disjointWith facts
+  ;; between two function terms; 34 the same at first): two reified function
+  ;; terms that are arguments of a commutative relation go by their ids, the
+  ;; older one first: (#$IsotopeFn #$Oxygen 18) before (#$IsotopeFn #$Oxygen
+  ;; 16) on the server. The comparison of their formulas (in
+  ;; OLD-COMMUTATIVE-ATOMS-IN-ORDER-P, from forms test askczer) is right for
+  ;; the order of literals, where it stays.
+  (sort terms (lambda (term1 term2)
+                (if (and (nart-p term1) (nart-p term2))
+                    (< (nart-id term1) (nart-id term2))
+                    (commutative-terms-in-order-p term1 term2)))))
 
 (defun canonicalize-terms-commutative-terms-without-reordering (terms dont-reorder-argnums)
   "[Cyc] Puts each term in the list TERMS in canonical form wrt commutativity except the ones at argnum
