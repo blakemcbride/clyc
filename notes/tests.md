@@ -774,3 +774,4 @@ To read a step test's differences item by item: `./steps-test.sh NAME > out.txt;
 - 2026-12-30, 16:19: new self-check `cfasl-fuzz-test.sh` 2,984 of 2,984 (`cfaslfuzz` in the `misc` group): the binary port under damaged requests; nothing found.
 - 2026-12-30, 16:27: new self-check `dump-damaged-test.sh` 63 of 63 (`dumpdamaged` in the `misc` group; `notes/self-checks.md`, last section): an incomplete dump was loaded in silence and answered nothing; `load-kb` now checks the directory first. `dumpkb` 7 of 7.
 - 2026-12-30, 16:29: new self-check `world-damaged-test.sh` 8 of 8 (`worlddamaged` in the `misc` group): a damaged world file is set aside and Clyc starts from the dump and the journal.
+- 2026-12-30, 16:32: new self-check `api-text-fuzz-test.sh` 1,295 of 1,295 (`textfuzz` in the `misc` group): nothing found.
