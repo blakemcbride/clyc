@@ -205,6 +205,10 @@
 
 (defun any-disjoint-collection-pair? (cols &optional mt)
   "[Cyc] Are any two collections in COLS disjoint?"
+  ;; [Clyc] 2026-12-30 (apipred 3): what is no list is an error, as on the
+  ;; server.
+  (unless (listp cols)
+    (error "~S is not a list of collections" cols))
   (loop for (col . rest) on cols
         thereis (some (lambda (other) (disjoint-with? col other mt)) rest)))
 

@@ -117,7 +117,10 @@ and permission notice:
 
 (defun cnf-p (object)
   "[Cyc] Returns T iff OBJECT is a canonicalized CycL formula in conjunctive normal form."
-  (clause-p object))
+  ;; [Clyc] 2026-12-30 (apipred 19 and 48): NIL for a dotted list, where
+  ;; CLAUSE-P signalled an error.
+  (and (or (atom object) (non-dotted-list-p object))
+       (clause-p object)))
 
 (defun dnf-p (object)
   "[Cyc] Returns T iff OBJECT is a canonicalized CycL formula in disjunctive normal form."
@@ -125,7 +128,8 @@ and permission notice:
 
 (defun gaf-cnf? (cnf)
   "[Cyc] Return T iff CNF is a cnf representation of a gaf formula."
-  (and (pos-atomic-cnf-p cnf)
+  (and (or (atom cnf) (non-dotted-list-p cnf))
+       (pos-atomic-cnf-p cnf)
        (ground-clause-p cnf)))
 
 ;; (defun clauses-p (object) ...) -- active declaration, no body

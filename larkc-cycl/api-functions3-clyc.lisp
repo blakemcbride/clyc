@@ -569,7 +569,10 @@
 (defun el-negate (sentence)
   "The negation of SENTENCE; a negation loses its #$not."
   ;; [Clyc] 2026-12-29 (apiform): NIL for what is no formula, as on the server
-  (cond ((not (consp sentence)) nil)
+  ;; (2026-12-30, apiform 91: a variable stands for a sentence and gets
+  ;; its #$not.)
+  (cond ((el-var? sentence) (list #$not sentence))
+        ((not (consp sentence)) nil)
         ((and (eq (first sentence) #$not) (= 2 (length sentence)))
          (second sentence))
         (t (list #$not sentence))))

@@ -1782,7 +1782,15 @@ keyword stands for one."
   "OBJECT as an EL expression: an assertion as its #$ist sentence, a formula
 with the function terms inside it written out. A function term alone, and
 a list that is not a formula, stay as they are."
+  ;; [Clyc] 2026-12-30 (apiform 161 and 163): as on the server a variable
+  ;; alone becomes (#$trueSentence VAR) and a double negation is dropped.
   (cond ((assertion-p object) (assertion-el-ist-formula object))
+        ((el-var? object) (list #$trueSentence object))
+        ((and (consp object) (eq (car object) #$not)
+              (consp (cdr object)) (null (cddr object))
+              (consp (second object)) (eq (car (second object)) #$not)
+              (consp (cdr (second object))) (null (cddr (second object))))
+         (el-version (second (second object))))
         ((and (consp object) (constant-p (car object))) (nart-expand object))
         (t object)))
 
