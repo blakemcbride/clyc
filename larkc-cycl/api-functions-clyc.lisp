@@ -123,9 +123,10 @@ are scanned; with 188,000 constants that takes a few hundredths of a second."
 (defun max-not-isa (v-term &optional mt tv)
   "The most general collections V-TERM is asserted not to be an instance of."
   (declare (ignore tv))
-  ;; [Clyc] 2026-12-29: closed over disjointness, see CLYC-NOT-ISA-ROOTS
+  ;; [Clyc] 2026-12-29: closed over disjointness; 2026-12-30: the most
+  ;; general of ALL-NOT-ISA, which has the server's lists now
   (with-optional-mt-relevance (mt)
-    (maximal-collections (clyc-not-isa-roots v-term nil))))
+    (maximal-collections (remove-if-not #'fort-p (all-not-isa v-term nil)))))
 
 (defun instances (col &optional mt tv)
   "The terms asserted to be instances of COL."

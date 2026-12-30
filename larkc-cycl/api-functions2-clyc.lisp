@@ -496,11 +496,26 @@
 (defun all-not-isa (term &optional mt tv)
   "[Cyc] Returns all collections that do not include TERM"
   (declare (ignore tv))
-  (let ((result nil))
-    (dolist (root (clyc-not-isa-roots term mt))
-      (dolist (spec (ignore-errors (all-specs root mt)))
-        (pushnew spec result)))
-    result))
+  ;; [Clyc] 2026-12-30 (apifort, all seven lines that differed): by ALL-SDC
+  ;; of each collection the term is in, the pair test deciding which
+  ;; siblings count (CLYC-NOT-ISA-ROOTS took the instances of each type that
+  ;; are neither above nor below, and missed #$FixedArityCodingFunction for
+  ;; every predicate and three quarters of the 516 for #$Inefficient), with
+  ;; what is asserted not to hold the term and its specs.
+  (let ((table (make-hash-table :test #'eq))
+        (result nil))
+    (flet ((add (x)
+             (unless (gethash x table)
+               (setf (gethash x table) t)
+               (push x result))))
+      (dolist (col (asserted-false-values term #$isa 1 2 mt))
+        (when (fort-p col)
+          (add col)
+          (dolist (spec (ignore-errors (all-specs col mt))) (add spec))))
+      (dolist (col (ignore-errors (all-isa term mt)))
+        (when (fort-p col)
+          (dolist (other (ignore-errors (all-sdc col mt))) (add other)))))
+    (nreverse result)))
 
 (defun all-not-instances (col &optional mt tv)
   "[Cyc] Returns all terms that are not members of col (by assertion)"
