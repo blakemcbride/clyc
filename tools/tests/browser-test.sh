@@ -49,8 +49,14 @@ post "ill-formed assert is refused" "did not accept" --data-urlencode "token=$to
 post "a refused assert says why" "Because:" --data-urlencode "token=$token" --data-urlencode action=assert --data-urlencode 'sentence=(#$genls #$BrowserTestThing #$Planet)' --data-urlencode mt=UniverseDataMt
 check "the new fact is on the term's page" "UniverseDataMt" "$U/term?c=BrowserTestThing"
 post "unassert" "Unasserted" --data-urlencode "token=$token" --data-urlencode action=unassert --data-urlencode 'sentence=(#$isa #$BrowserTestThing #$Planet)' --data-urlencode mt=UniverseDataMt
-post "kill" "Killed" --data-urlencode "token=$token" --data-urlencode action=kill --data-urlencode name=BrowserTestThing
-[ "$(grep -c . $W/journal.lisp)" = 4 ] && echo "ok   journal has the 4 changes" || echo "FAIL journal: $(grep -c . $W/journal.lisp) lines"
+post "rename" "Renamed" --data-urlencode "token=$token" --data-urlencode action=rename --data-urlencode name=BrowserTestThing --data-urlencode newname=BrowserTestThing2
+post "create a second" "Created" --data-urlencode "token=$token" --data-urlencode action=create --data-urlencode name=BrowserTestThing
+post "assert about the second" "Asserted" --data-urlencode "token=$token" --data-urlencode action=assert --data-urlencode 'sentence=(#$isa #$BrowserTestThing #$Planet)' --data-urlencode mt=UniverseDataMt
+post "merge" "Merged" --data-urlencode "token=$token" --data-urlencode action=merge --data-urlencode name=BrowserTestThing --data-urlencode newname=BrowserTestThing2
+check "the kept constant has the moved fact" "Planet" "$U/term?c=BrowserTestThing2"
+post "merge with an unknown constant is refused" "There is no constant named" --data-urlencode "token=$token" --data-urlencode action=merge --data-urlencode name=BrowserTestThing --data-urlencode newname=BrowserTestThing2
+post "kill" "Killed" --data-urlencode "token=$token" --data-urlencode action=kill --data-urlencode name=BrowserTestThing2
+[ "$(grep -c . $W/journal.lisp)" = 9 ] && echo "ok   journal has the 9 changes" || echo "FAIL journal: $(grep -c . $W/journal.lisp) lines"
 addr=$(hostname -I 2>/dev/null | awk '{print $1}')
 [ -n "$addr" ] && code "not reachable on the network address" 000 http://$addr:$port/
 # Stop the one process this script started: the one listening on its port.

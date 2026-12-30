@@ -978,6 +978,27 @@ that paging through it scans the KB once.")
                (cyc-kill constant)
                (format nil "<p class=ok>Killed ~a and every assertion that mentioned it.</p>"
                        (browser-escape name))))
+            ;; [Clyc] 2026-12-30: rename and merge, as the Cyc browser has
+            ;; them; CYC-RENAME and CYC-MERGE do the work.
+            ((equal action "rename")
+             (let ((constant (or (and name (find-constant name))
+                                 (error "There is no constant named ~a." name)))
+                   (new-name (browser-parameter "newname" parameters)))
+               (unless (and new-name (valid-constant-name-p new-name)) (error "Not a valid constant name."))
+               (when (find-constant new-name) (error "~a exists already." new-name))
+               (cyc-rename constant new-name)
+               (format nil "<p class=ok>Renamed ~a to <span class=cycl>~a</span>.</p>"
+                       (browser-escape name) (browser-term-html constant))))
+            ((equal action "merge")
+             (let* ((new-name (browser-parameter "newname" parameters))
+                    (going (or (and name (find-constant name))
+                               (error "There is no constant named ~a." name)))
+                    (kept (or (and new-name (find-constant new-name))
+                              (error "There is no constant named ~a." new-name))))
+               (when (eq going kept) (error "The two are the same constant."))
+               (cyc-merge going kept)
+               (format nil "<p class=ok>Merged ~a into <span class=cycl>~a</span>.</p>"
+                       (browser-escape name) (browser-term-html kept))))
             ((member action '("assert" "unassert") :test #'equal)
              (unless (and sentence-text mt-text) (error "Give a sentence and a microtheory."))
              (let* ((sentence (browser-read-cycl sentence-text))
@@ -1017,8 +1038,17 @@ that paging through it scans the KB once.")
                   <h2>Kill a constant</h2><form method=post action=\"/edit\">~
                   <input type=hidden name=token value=\"~a\"><input type=hidden name=action value=kill>~
                   <p><label>Name <input type=text name=name size=30></label> <input type=submit value=Kill> ~
-                  <span class=mt>removes it and every assertion that mentions it</span></p></form>"
+                  <span class=mt>removes it and every assertion that mentions it</span></p></form>~
+                  <h2>Rename a constant</h2><form method=post action=\"/edit\">~
+                  <input type=hidden name=token value=\"~a\"><input type=hidden name=action value=rename>~
+                  <p><label>Name <input type=text name=name size=30></label> ~
+                  <label>New name <input type=text name=newname size=30></label> <input type=submit value=Rename></p></form>~
+                  <h2>Merge one constant into another</h2><form method=post action=\"/edit\">~
+                  <input type=hidden name=token value=\"~a\"><input type=hidden name=action value=merge>~
+                  <p><label>The one that goes <input type=text name=name size=30></label> ~
+                  <label>The one that is kept <input type=text name=newname size=30></label> <input type=submit value=Merge> ~
+                  <span class=mt>moves the facts of the first to the second and removes the first</span></p></form>"
              result token
              (browser-escape (or (browser-parameter "sentence" parameters) ""))
              (browser-escape (or (browser-parameter "mt" parameters) "BaseKB"))
-             token token))))
+             token token token token))))

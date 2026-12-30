@@ -779,7 +779,11 @@ Requests take the same lock as API requests, one at a time.
 
 `tools/tests/browser-test.sh` starts a browser on port 3702, fetches each
 kind of page, runs the edit forms against a scratch journal and prints a line
-for each of its 28 checks.
+for each of its 46 checks.
+
+The edit page (`/edit`) has forms to assert and unassert a sentence, to create,
+kill and rename a constant, and to merge one constant into another. When the
+KB does not accept a sentence the page lists why (what `why-not-wff` finds).
 
 ## English
 
