@@ -187,7 +187,17 @@ and permission notice:
 ;; (defun hl-validate-equality (support mt) ...) -- present in original Cyc, not in LarKC
 ;; (defun hl-validate-default (support mt) ...) -- present in original Cyc, not in LarKC
 ;; (defun hl-validate-literal-minimal (support mt) ...) -- present in original Cyc, not in LarKC
-;; (defun hl-justify-equality (support) ...) -- present in original Cyc, not in LarKC
+;; [Clyc] 2026-12-30 (apizero3), not in LarKC: a thing equal to itself is so
+;; by reflexivity, as on the server; anything else is its own justification.
+(defun hl-justify-equality (support)
+  (destructuring-bind (hl-module literal mt tv) support
+    (declare (ignore hl-module))
+    (let ((sentence (literal-atomic-sentence literal)))
+      (when (and (not (negated? literal))
+                 (eq (literal-predicate literal) #$equals)
+                 (= 3 (length sentence))
+                 (equal (second sentence) (third sentence)))
+        (list (list :reflexive literal mt tv))))))
 ;; (defun hl-verify-eval (support) ...) -- present in original Cyc, not in LarKC
 
 (defun hl-justify-eval (support)
@@ -201,9 +211,10 @@ and permission notice:
                (expression (literal-arg2 literal)))
            (if (not (negated? literal))
                (with-inference-mt-relevance mt
-                 (setf justification ; [Clyc] was (missing-larkc 30327): the evaluation's own
-                       ;; justification. Given as the literal itself, unexplained.
-                       (list (make-hl-support :opaque (literal-atomic-sentence literal) mt))))
+                 ;; [Clyc] was (missing-larkc 30327): the evaluation's own
+                 ;; justification. The server gives the support itself
+                 ;; (apizero3, 2026-12-30); an :opaque copy was given here.
+                 (setf justification (list support)))
                (with-inference-mt-relevance mt
                  (multiple-value-bind (answer valid?)
                      (cyc-evaluate expression)
@@ -831,7 +842,21 @@ gives it, with every microtheory in view (at most 40)."
 
 ;; (defun hl-verify-disjointwith (support) ...) -- present in original Cyc, not in LarKC
 (defun hl-justify-disjointwith (support) ; [Clyc] not in LarKC
-  (hl-justify-sbhl support))
+  ;; [Clyc] 2026-12-30 (forms test apizero3): the SBHL search for the
+  ;; justification of a disjointness reaches stripped code (missing-larkc
+  ;; 1442). Then the facts are found another way, as the server gives them:
+  ;; the #$genls chain from each side up to the two collections asserted
+  ;; disjoint, and that fact.
+  (or (ignore-errors (hl-justify-sbhl support))
+      (ignore-errors
+       (destructuring-bind (hl-module literal mt tv) support
+         (declare (ignore hl-module tv))
+         (unless (negated? literal)
+           (let ((sentence (literal-atomic-sentence literal)))
+             (with-inference-mt-relevance mt
+               (loop for (fact) in (why-disjoint-collections (second sentence) (third sentence))
+                     for assertion = (or (find-assertion-cycl fact) (find-gaf-any-mt fact))
+                     when assertion collect assertion))))))))
 ;; (defun hl-forward-mt-combos-disjointwith (support) ...) -- present in original Cyc, not in LarKC
 ;; (defun hl-verify-genlmt (support) ...) -- present in original Cyc, not in LarKC
 (defun hl-justify-genlmt (support) ; [Clyc] not in LarKC

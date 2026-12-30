@@ -78,7 +78,9 @@ and permission notice:
   (namestring (translate-logical-pathname pathname)))
 
 (defun* member? (item list &optional (test #'eql) (key #'identity)) (:inline t)
-  (member item list :test test :key key))
+  ;; [Clyc] 2026-12-30 (apizero3): T or NIL, as on the server; the tail of
+  ;; the list came back
+  (and (member item list :test test :key key) t))
 
 ;; PERFORMANCE - do we assume fixnum for subl-level code?
 (defun* positive-integer-p (obj)

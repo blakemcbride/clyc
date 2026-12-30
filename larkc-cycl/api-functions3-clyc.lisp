@@ -646,7 +646,10 @@ the call, #$BaseKB and what it sees when nothing else is said."
   (opencyc-explanation-of-why-not-wff sentence (or mt *mt*)))
 
 (defun explanation-of-why-not-wff-ask (sentence &optional mt)
-  (why-not-wff-ask sentence (or mt *mt*)))
+  ;; [Clyc] 2026-12-30 (apizero3): a string here too, as on the server, when
+  ;; the sentence is not well formed as a question; the list came back
+  (and (why-not-wff-ask sentence (or mt *mt*))
+       (opencyc-explanation-of-why-not-wff sentence (or mt *mt*))))
 
 ;;; Constants and their names
 
