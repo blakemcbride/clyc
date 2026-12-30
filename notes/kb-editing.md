@@ -875,3 +875,14 @@ Left: `rga` lines 13 to 20 (Clyc draws for `(#$CrudeFn #$Uranium)`, and for term
 ## The order in which a predicate's hooks run (2026-12-30)
 
 `get-gaf-after-addings` gives the `#$afterAdding` functions of a predicate in the order its table has them, and the table is filled from the index. Reading index leaves in the dump's order (`notes/port-bugs.md`, last section) turned that order round: `#$coExtensional` has `propagate-to-genls`, `propagate-inverse-to-genls` and `add-tva-cache-value`, and with them the other way round `(#$coExtensional #$CycLExpression #$List)`, a stored fact asserted again in a new microtheory, was refused where the server takes it (steps tests `sampassert2`, `sampassert3`, `sampassert4`, each one line down; found by the steps group, not by the quick one). `clyc-order-hook-table` (`inference/harness/after-adding.lisp`) now keeps the order the hooks had: microtheory by microtheory, last first; in each the hooks of the dump in the dump's order, then those added since in the order of adding.
+
+## Stored rules asserted in another microtheory (`rulesweep2`, 2026-12-30)
+
+100 stored rules (36 of them forward), each asserted in one of eight other microtheories with its strength and direction and then unasserted: 190 of 200. A forward rule of the vocabulary asserted so draws thousands of conclusions (`(#$implies (#$argGenl ?R 3 ?C) (#$arg3Genl ?R ?C))` in another microtheory: 1,868 assertions and 3,747 deductions), each filed in the lowest microtheory that sees its supports, and the two systems agree to within one or two. The five pairs that differ:
+
+- lines 11 and 77 (`#$argGenl` and `#$arg3Genl`): Clyc one assertion and one deduction more;
+- line 85 (`#$argSometimesIsa ... 4`): the same 3,117 assertions, 6,266 deductions against 6,244. Asked alone the two make 2,999 deductions each, 43 of them different ones: the second step `(#$arg4SometimesIsa R C)` to `(#$argSometimesIsa R 4 C)` is made by the server for 42 predicates whose `#$argIsa` fact is `:default` and by Clyc for 42 whose fact is `:monotonic`;
+- line 129 (`#$argSometimesIsa ... 3` in `#$NaivePhysicsMt`): 11,019 assertions and 40,192 deductions against 9,891 and 19,808. The server gives each conclusion one argument more (4 where Clyc has 3) and has 1,128 conclusions Clyc lacks; not followed further (`deds.sh` shows 2,999 deductions at most);
+- line 189 (a rule with `#$decontextualizedPredicate`): 15 deductions against 13.
+
+These rules fire here only because the copy has no pragmatic requirement (see "Second merge sweep: 158 to 184").
