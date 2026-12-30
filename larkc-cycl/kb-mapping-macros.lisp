@@ -1812,7 +1812,16 @@ If FINAL-INDEX-SPEC is complex, then get the list from the other side. This list
   (destructuring-bind (term . keys) final-index-spec
     (when-let ((final-index (get-subindex term keys)))
       (check-type final-index #'final-index-p)
-      (let* ((raw-iterator (new-set-iterator final-index))
+      ;; [Clyc] 2026-12-30 (answers test nofacts1, (#$assertionMt ?X
+      ;; #$LogicalTruthMt) with a limit on the number of answers): the
+      ;; microtheory index is the one leaf the server visits the other way
+      ;; round, so it is turned here, the sets of an index being read from
+      ;; the dump last element first (set-contents.lisp).
+      (let* ((raw-iterator (if (and (eq (first keys) :ist)
+                                    (null (rest keys))
+                                    (hash-table-p final-index))
+                               (new-list-iterator (nreverse (alexandria:hash-table-keys final-index)))
+                               (new-set-iterator final-index)))
              (filtered-iterator (new-filter-iterator-without-values
                                  raw-iterator
                                  #'assertion-matches-type-truth-and-direction?
