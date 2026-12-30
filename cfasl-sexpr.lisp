@@ -187,7 +187,7 @@
 ;;;; CNF → EL conversion
 ;;;; ----------------------------------------------------------------
 
-(defun cnf-p (form)
+(defun cfasl-sexpr-cnf-p (form)
   "Is FORM a CNF clause (neg-lits pos-lits)?"
   (and (consp form)
        (= 2 (length form))
@@ -383,8 +383,8 @@ Constants print as #$Name via the constant print-object method."
                      (*variable-names* (getf plist 'variable-names))
                      (gaf? (oddp flags))
                      (formula (cond
-                                ((and gaf? (not (cnf-p fd))) fd)
-                                ((cnf-p fd)
+                                ((and gaf? (not (cfasl-sexpr-cnf-p fd))) fd)
+                                ((cfasl-sexpr-cnf-p fd)
                                  (cnf-to-el (car fd) (cadr fd)))
                                 (t fd))))
                 (when (and formula (< id (length *assertion-formulas*)))
@@ -422,12 +422,12 @@ Constants print as #$Name via the constant print-object method."
                        ;; written as the bare fact, so the text asserted
                        ;; the opposite (found 2026-12-26 by the forms test
                        ;; sampas; 4.0 has such facts).
-                       ((and gaf? (not (cnf-p formula-data))
+                       ((and gaf? (not (cfasl-sexpr-cnf-p formula-data))
                              (member (ldb (byte 3 3) flags) '(3 4)))
                         (list #$not formula-data))
-                       ((and gaf? (not (cnf-p formula-data)))
+                       ((and gaf? (not (cfasl-sexpr-cnf-p formula-data)))
                         formula-data)
-                       ((cnf-p formula-data)
+                       ((cfasl-sexpr-cnf-p formula-data)
                         (cnf-to-el (car formula-data) (cadr formula-data)))
                        (t formula-data))))
         (when formula

@@ -115,11 +115,16 @@ and permission notice:
   "[Cyc] Construct an xnf (either cnf or dnf) clause from NEG-LITS and POS-LITS, each of which are lists of literals."
   (make-clause neg-lits pos-lits))
 
+;; [Clyc] 2026-12-30: no error on a dotted list (DOTTED-LIST-P signals one).
+(defun clyc-proper-list-p (object)
+  (loop while (consp object) do (setf object (cdr object)))
+  (null object))
+
 (defun cnf-p (object)
   "[Cyc] Returns T iff OBJECT is a canonicalized CycL formula in conjunctive normal form."
   ;; [Clyc] 2026-12-30 (apipred 19 and 48): NIL for a dotted list, where
   ;; CLAUSE-P signalled an error.
-  (and (or (atom object) (non-dotted-list-p object))
+  (and (or (atom object) (clyc-proper-list-p object))
        (clause-p object)))
 
 (defun dnf-p (object)
@@ -128,7 +133,7 @@ and permission notice:
 
 (defun gaf-cnf? (cnf)
   "[Cyc] Return T iff CNF is a cnf representation of a gaf formula."
-  (and (or (atom cnf) (non-dotted-list-p cnf))
+  (and (or (atom cnf) (clyc-proper-list-p cnf))
        (pos-atomic-cnf-p cnf)
        (ground-clause-p cnf)))
 
@@ -137,7 +142,7 @@ and permission notice:
 (defun dnf-clauses-p (object)
   "[Cyc] @return boolean; t iff OBJECT is a non-empty list of DNF clauses."
   ;; [Clyc] LISTP first: the canonicalizer can hand over :ILL-FORMED.
-  (when (and (listp object) (non-dotted-list-p object))
+  (when (and (listp object) (clyc-proper-list-p object))
     (dolist (clause object t)
       (unless (dnf-p clause)
         (return nil)))))
