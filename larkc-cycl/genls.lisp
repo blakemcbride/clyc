@@ -214,8 +214,10 @@ and permission notice:
 
 (defun any-spec? (genl specs &optional mt tv)
   "[Cyc] Returns T iff (spec? genl spec) for some spec in SPECS"
-  (declare (type el-fort-p genl)
-           (type list specs))
+  (declare (type list specs))
+  ;; [Clyc] 2026-12-30 (forms test apiill3): NIL for a GENL that is no term,
+  ;; as the server answers; the type declaration signalled.
+  (unless (el-fort-p genl) (return-from any-spec? nil))
   (let ((result nil))
     (let ((*sbhl-justification-search-p* nil)
           (*sbhl-apply-unwind-function-p* nil)

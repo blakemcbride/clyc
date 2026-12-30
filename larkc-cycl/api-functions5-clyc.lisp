@@ -2046,6 +2046,19 @@ else as it is. From the server."
 ;;; and some gave the argument back in a list. The functions as the API calls
 ;;; them now answer NIL for such an argument; calls inside Clyc that the
 ;;; compiler bound directly are as they were.
+;; [Clyc] 2026-12-30: a function wrapped below is a new function object and
+;; would lose its documentation string (docs/api-reference.md lost 57 of
+;; them); the strings are noted here and put back after the last wrapper.
+(defvar *clyc-wrapped-function-documentation* (make-hash-table :test #'eq))
+
+(do-symbols (name :clyc)
+  (when (and (eq (symbol-package name) (find-package :clyc))
+             (fboundp name)
+             (not (macro-function name)))
+    (let ((string (documentation name 'function)))
+      (when string
+        (setf (gethash name *clyc-wrapped-function-documentation*) string)))))
+
 (defun clyc-term-like? (object)
   (or (fort-p object)
       (and (consp object) (fort-p (car object)))))
@@ -2117,9 +2130,9 @@ else as it is. From the server."
 
 ;; [Clyc] 2026-12-30 (apiill2): NIL likewise from the tests and explanations
 ;; over two collections or predicates when one is no term, and from the
-;; instance tests when the collection is none. (GENL?, SPEC?, ISA? and
-;; QUOTED-ISA? are left as they are, an error: everything inside Clyc calls
-;; them.)
+;; instance tests when the collection is none. (GENL?, SPEC?, ISA?,
+;; QUOTED-ISA?, GENL-PREDICATE? and ANY-SPEC?, which everything inside Clyc
+;; calls, answer NIL by a test of their own and are not wrapped.)
 (dolist (name '(spec-predicate? spec-inverse? collections-coextensional?
                 tacit-coextensional? hierarchical-collections? why-genl?
                 lighter-col shallower-col))
@@ -2138,3 +2151,75 @@ else as it is. From the server."
             (lambda (&rest args)
               (and (clyc-term-like? (second args))
                    (apply original args)))))))
+
+
+;; the documentation strings of the wrapped functions, see above
+(maphash (lambda (name string)
+           (unless (equal string (documentation name 'function))
+             (setf (documentation name 'function) string)))
+         *clyc-wrapped-function-documentation*)
+(clrhash *clyc-wrapped-function-documentation*)
+
+;;; [Clyc] RECONSTRUCTED 2026-12-30: SDC and ALL-SDC (sdc.lisp has them
+;;; without bodies). The server has SDC and not ALL-SDC by name; its
+;;; (sdc #$Planet) is 27 collections and (sdc #$Dog) 177, which these give
+;;; (forms test notspecs). SBHL-ALL-IMPLIED-DISJOINS calls ALL-SDC.
+(defun sdc (col &optional mt)
+  "[Cyc] The maximal collections that are sibling-disjoint with COL: the
+instances of a sibling-disjoint collection type that a genl of COL is an
+instance of, as far as SDC? holds of them."
+  (when (and (fort-p col) (collection? col))
+    (let* ((*sdc-all-isa-cache* (make-hash-table :test #'eq))
+           (c1-genls (sdc-genls-including-self col mt nil))
+           (seen (make-hash-table :test #'eq))
+           (types-done (make-hash-table :test #'eq))
+           (accepted nil))
+      (dolist (genl c1-genls) (setf (gethash genl seen) t))
+      ;; the most general genls first: their siblings are the widest, and
+      ;; what lies under an accepted sibling is not maximal and need not be
+      ;; tried (for #$Dog 983 pair tests where there are thousands of
+      ;; instances)
+      (dolist (g1 (mapcar #'cdr
+                          (sort (mapcar (lambda (genl)
+                                          (cons (length (all-genls genl mt)) genl))
+                                        c1-genls)
+                                #'< :key #'car)))
+        (dolist (type (sdc-all-isa g1 mt nil))
+          (unless (gethash type types-done)
+            (setf (gethash type types-done) t)
+            (when (isa? type #$SiblingDisjointCollectionType mt)
+              (dolist (g2 (all-instances type mt))
+                (unless (gethash g2 seen)
+                  (setf (gethash g2 seen) t)
+                  (when (and (fort-p g2) (sdc? col g2 mt))
+                    (push g2 accepted)
+                    (dolist (spec (all-specs g2 mt))
+                      (setf (gethash spec seen) t)))))))))
+      ;; the maximal ones. First drop each that has another accepted one
+      ;; properly above it (one walk upward each); MAXIMAL-COLLECTIONS, which
+      ;; compares every pair, then has little left (it took nine tenths of
+      ;; the time when given all 866 for #$Dog).
+      (let ((accepted? (make-hash-table :test #'eq))
+            (kept nil))
+        (dolist (sibling accepted) (setf (gethash sibling accepted?) t))
+        (dolist (sibling accepted)
+          (unless (some (lambda (genl)
+                          (and (not (eq genl sibling))
+                               (gethash genl accepted?)
+                               (not (genl? genl sibling mt))))
+                        (all-genls sibling mt))
+            (push sibling kept)))
+        (with-optional-mt-relevance (mt)
+          (maximal-collections kept))))))
+
+(defun all-sdc (col &optional mt)
+  "[Cyc] Every collection that is sibling-disjoint with COL: the maximal ones
+and all their specs."
+  (let ((table (make-hash-table :test #'eq))
+        (result nil))
+    (dolist (sibling (sdc col mt))
+      (dolist (spec (cons sibling (all-specs sibling mt)))
+        (unless (gethash spec table)
+          (setf (gethash spec table) t)
+          (push spec result))))
+    (nreverse result)))

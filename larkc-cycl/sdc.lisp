@@ -77,6 +77,20 @@ and permission notice:
 (defun sdc-genls-including-self (col mt tv)
   (adjoin col (all-genls col mt tv)))
 
+;; [Clyc] 2026-12-30: SDC asks the pair test for thousands of candidates that
+;; share most of their genls; for the length of one such call what ALL-ISA
+;; gave for a collection is kept.
+(defvar *sdc-all-isa-cache* nil
+  "[Clyc] A hash table of ALL-ISA values while SDC runs, else NIL.")
+
+(defun sdc-all-isa (col mt tv)
+  (if *sdc-all-isa-cache*
+      (multiple-value-bind (value found?) (gethash col *sdc-all-isa-cache*)
+        (if found?
+            value
+            (setf (gethash col *sdc-all-isa-cache*) (all-isa col mt tv))))
+      (all-isa col mt tv)))
+
 (defun any-isa-common-sdct-given-genls (c1-genls c2 mt tv)
   (let* ((c2-genls (sdc-genls-including-self c2 mt tv))
          (c1-only (set-difference c1-genls c2-genls))
@@ -91,7 +105,7 @@ and permission notice:
                      (setf (gethash col sdct?)
                            (and (isa? col #$SiblingDisjointCollectionType mt tv) t))))))
         (dolist (g1 c1-only)
-          (dolist (type (all-isa g1 mt tv))
+          (dolist (type (sdc-all-isa g1 mt tv))
             (when (sdct? type)
               (push g1 (gethash type c1-sdcts)))))
         (when (plusp (hash-table-count c1-sdcts))
@@ -103,7 +117,7 @@ and permission notice:
             ;; it is excepted from #$PolyDimensionalThing, but it is still
             ;; a sibling of #$ThreeDimensionalThing.
             (let ((exceptions (direct-sdc-exceptions g2 mt)))
-              (dolist (type (all-isa g2 mt tv))
+              (dolist (type (sdc-all-isa g2 mt tv))
                 (when (some (lambda (g1) (not (member g1 exceptions)))
                             (gethash type c1-sdcts))
                   (return-from any-isa-common-sdct-given-genls type))))))))

@@ -66,7 +66,9 @@ and permission notice:
 (defun all-genl-predicates (pred &optional mt tv)
   "[Cyc] Returns all genlPreds of predicate PRED
    (ascending transitive closure; inexpensive)"
-  (declare (type fort-p pred))
+  ;; [Clyc] 2026-12-30 (forms tests apiill3, apiill4): NIL for what is no
+  ;; term, as the server answers; the type declaration signalled.
+  (unless (fort-p pred) (return-from all-genl-predicates nil))
   (sbhl-all-forward-true-nodes (get-sbhl-module #$genlPreds) pred mt tv))
 
 ;; (defun all-genl-predicates-and-inverses (pred &optional mt tv) ...) -- commented declareFunction (1 2)
@@ -78,7 +80,9 @@ and permission notice:
 (defun all-genl-inverses (pred &optional mt tv)
   "[Cyc] Returns all genlPreds of predicate PRED
    (ascending transitive closure; inexpensive)"
-  (declare (type fort-p pred))
+  ;; [Clyc] 2026-12-30 (forms tests apiill3, apiill4): NIL for what is no
+  ;; term, as the server answers; the type declaration signalled.
+  (unless (fort-p pred) (return-from all-genl-inverses nil))
   (sbhl-all-forward-true-nodes (get-sbhl-module #$genlInverse) pred mt tv))
 
 (defun all-spec-predicates (pred &optional mt tv)
@@ -186,8 +190,9 @@ and permission notice:
 (defun genl-predicate? (spec genl &optional mt tv)
   "[Cyc] Is GENL a genlPred of SPEC?
    (ascending transitive search; inexpensive)"
-  (declare (type fort-p spec)
-           (type fort-p genl))
+  ;; [Clyc] 2026-12-30 (forms tests apiill3, apiill4): NIL for what is no
+  ;; term, as the server answers; the type declaration signalled.
+  (unless (and (fort-p spec) (fort-p genl)) (return-from genl-predicate? nil))
   (when (or (eq spec genl)
             (some-spec-predicate-or-inverse-somewhere? genl))
     (sbhl-predicate-relation-p (get-sbhl-module #$genlPreds) spec genl mt tv)))

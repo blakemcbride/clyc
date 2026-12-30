@@ -424,8 +424,31 @@
 
 (defun all-not-specs (col &optional mt tv)
   "[Cyc] Returns all negated specs of collection COL"
-  (declare (ignore tv))
-  (asserted-false-values col #$genls 2 1 mt))
+  ;; [Clyc] RECONSTRUCTED 2026-12-30 from the server's answers (forms test
+  ;; notspecs; its counts for nine collections, 2 for #$Thing to 72,880 for
+  ;; #$Integer, are met exactly). A collection is known not to be a spec of
+  ;; COL when it is disjoint with COL, by assertion or as a sibling
+  ;; (SBHL-ALL-IMPLIED-DISJOINS, which needs ALL-SDC), and when it is a genl
+  ;; of an A for which (#$not (#$genls A B)) is asserted, B being COL or a
+  ;; genl of COL: were it a spec of COL, A would be a spec of B. Before,
+  ;; only the A asserted for COL itself were given.
+  (let ((table (make-hash-table :test #'eq))
+        (result nil))
+    (flet ((add (x)
+             (unless (gethash x table)
+               (setf (gethash x table) t)
+               (push x result))))
+      (when (fort-p col)
+        (dolist (x (ignore-errors
+                    (sbhl-all-implied-disjoins (get-sbhl-module #$disjointWith) col mt tv)))
+          (add x)))
+      (dolist (b (cons col (and (fort-p col) (ignore-errors (all-genls col mt tv)))))
+        (dolist (a (asserted-false-values b #$genls 2 1 mt))
+          (add a)
+          (when (fort-p a)
+            (dolist (genl (ignore-errors (all-genls a mt tv)))
+              (add genl))))))
+    (nreverse result)))
 
 (defun all-not-spec? (col not-specs &optional mt tv)
   "[Cyc] Return whether every collection in NOT-SPECS is not a spec of COL."
@@ -711,13 +734,54 @@
   "[Cyc] Returns all negated genlInverses of predicate PRED"
   (not-genl-inverses pred mt tv))
 
+;; [Clyc] 2026-12-30 (forms test notspecs): with what the negation links
+;; imply, as the server gives it: for #$genls 113 predicates by
+;; #$negationPreds and 517 by #$negationInverse, where only what is
+;; asserted false had been given (nothing).
+(defun clyc-implied-negation-preds (pred module-pred mt tv)
+  (and (fort-p pred)
+       (ignore-errors
+        (sbhl-all-implied-disjoins (get-sbhl-module module-pred) pred mt tv))))
+
+;; And what follows from an asserted (#$not (#$genlPreds A B)) or
+;; (#$not (#$genlInverse A B)) when B is above PRED: whatever is above A
+;; cannot be below PRED, or A would be below B. "Above" is by #$genlPreds
+;; or by #$genlInverse, and the two mix: with B a genl inverse of PRED, or
+;; the fact one of #$genlInverse, the other reading of A's genls is meant.
+;; (The server's 277 and 873 for #$biologicalMother, where the links alone
+;; give 271 and 867: the KB says #$coCellMembers is no spec of #$awareOf.)
+(defun clyc-false-link-not-spec-preds (pred mt tv inverse?)
+  (let ((result nil))
+    (when (fort-p pred)
+      (flet ((above (a same-direction?)
+               ;; same-direction?: A is below what is added as a predicate
+               (dolist (r (if same-direction?
+                              (cons a (ignore-errors (all-genl-predicates a mt tv)))
+                              (ignore-errors (all-genl-inverses a mt tv))))
+                 (pushnew r result))))
+        (dolist (b (adjoin pred (ignore-errors (all-genl-predicates pred mt tv))))
+          (dolist (a (asserted-false-values b #$genlPreds 2 1 mt))
+            (when (fort-p a) (above a (not inverse?))))
+          (dolist (a (asserted-false-values b #$genlInverse 2 1 mt))
+            (when (fort-p a) (above a inverse?))))
+        (dolist (b (ignore-errors (all-genl-inverses pred mt tv)))
+          (dolist (a (asserted-false-values b #$genlPreds 2 1 mt))
+            (when (fort-p a) (above a inverse?)))
+          (dolist (a (asserted-false-values b #$genlInverse 2 1 mt))
+            (when (fort-p a) (above a (not inverse?)))))))
+    result))
+
 (defun all-not-spec-predicates (pred &optional mt tv)
   "[Cyc] Returns all negated specPreds of predicate PRED"
-  (not-spec-predicates pred mt tv))
+  (union (union (not-spec-predicates pred mt tv)
+                (clyc-implied-negation-preds pred #$negationPreds mt tv))
+         (clyc-false-link-not-spec-preds pred mt tv nil)))
 
 (defun all-not-spec-inverses (pred &optional mt tv)
   "[Cyc] Returns all predicates having PRED as a negated genlInverse"
-  (not-spec-inverses pred mt tv))
+  (union (union (not-spec-inverses pred mt tv)
+                (clyc-implied-negation-preds pred #$negationInverse mt tv))
+         (clyc-false-link-not-spec-preds pred mt tv t)))
 
 (defun not-genl-predicate? (spec not-genl &optional mt tv)
   "[Cyc] Is NOT-GENL known to be not a genlPred of SPEC?"
@@ -757,6 +821,11 @@
   ;; [Clyc] 2026-12-30 (apizero1): as WHY-GENL? does it, the asserted links
   ;; of a shortest chain and the transitivity of #$genlPreds, which is what
   ;; the server gives; the one HL support where there is no such chain.
+  ;; [Clyc] 2026-12-30 (apiill3): a term and itself, the server's reflexive
+  ;; support, as WHY-GENL? gives it
+  (when (and (eq spec genl) (fort-p spec))
+    (return-from why-genl-predicate?
+      (list (make-hl-support :reflexive (list #$genlPreds spec genl) #$BaseKB :true-def))))
   (when (and (not (eq spec genl)) (genl-predicate? spec genl mt tv))
     (let ((path (ignore-errors (clyc-asserted-pred-path spec genl #$genlPreds))))
       (if (cdr path)
@@ -911,6 +980,9 @@ stored sentence that calls the two disjoint; NIL when there is none."
   "A collection that is a spec of both, as (SENTENCE :TRUE) pairs, when they intersect."
   ;; [Clyc] 2026-12-30 (apipair 337 to 339): when one is a genl of the
   ;; other the server gives the justification of that.
+  ;; (2026-12-30, apiill4: and for a collection and itself.)
+  (when (and (fort-p c1) (eq c1 c2))
+    (return-from why-collections-intersect? (why-genl? c1 c2 mt)))
   (when (and (fort-p c1) (fort-p c2) (not (eq c1 c2)))
     (cond ((ignore-errors (genl? c1 c2 mt))
            (return-from why-collections-intersect? (why-genl? c1 c2 mt)))

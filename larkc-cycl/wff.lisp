@@ -68,7 +68,9 @@ and permission notice:
     (:cnf (missing-larkc 8101)) ;; wff-cnf?
     (:dnf (missing-larkc 8103)) ;; wff-dnf?
     (:naf (missing-larkc 8106)) ;; wff-naf?
-    (otherwise (missing-larkc 8105))))
+    ;; [Clyc] 2026-12-30 (forms test apiill4): a TYPE that is none of the
+    ;; four is no kind of well-formedness, and the server answers NIL
+    (otherwise (if (keywordp type) (missing-larkc 8105) nil))))
 
 ;; (defun wff-in-any-mt? (formula type) ...) -- commented declaration, no body
 
