@@ -686,3 +686,4 @@ To read a step test's differences item by item: `./steps-test.sh NAME > out.txt;
 - 2026-12-30, 01:01: `tmi3` varies between 33 and 34 of 34 from run to run while another job loads the machine (its queries have a time limit); three runs in a row on the current image gave 34. Not a loss.
 - 2026-12-30, 01:09: merge moves deductions: `mergesweep1` 189 of 200, `mergesweep2` 158, `mergesweep3` 126 of 127, `sampmerge2` 79 of 80, `sampmerge` 76, `sampmergep` 79. Image SCRATCH `fz194.core`.
 - 2026-12-30, 01:11: new countforms test `killsweep5` (300 kills of constants picked by `gen/mkopsweep.py cyc-kill 5 300`): 300 of 300 at the first run; in `run-all.sh`.
+- 2026-12-30, 01:14: three more sweeps in `run-all.sh`: `recreatesweep1` 200 of 200, `rmallsweep1` 298 of 298, `reconsweep1` 289 of 300 (the eleven are recorded as the server's: `notes/kb-editing.md`, last section). Generators `gen/mkopsweep.py` and `gen/mkfactsweep.py`.

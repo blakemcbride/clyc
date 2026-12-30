@@ -779,3 +779,13 @@ Countforms test `restr` (7 of 7; 5 before). A fact that is `:monotonic` asserted
 ## Merge: deductions are moved (2026-12-30)
 
 The stripped `substitute-deduction` in full, as far as the tests show it: each deduction of a deduced fact of the going term is given to the kept term's fact, every support that is a fact about the going term replaced by the kept term's fact, and the kept term's fact is made if it is not there (`clyc-merge-deduced-fact`, `clyc-merge-counterpart`; switches `*clyc-merge-moves-deductions?*` and `*clyc-merge-maps-other-supports?*`, both T). A support not yet come to in the order is left as it is and the deduction goes with the kill (above). `mergesweep1` 189 of 200, `mergesweep2` 158, `mergesweep3` 126 of 127, `sampmerge2` 79 of 80. Open in `mergesweep3`: merge 86 (`#$SingleEntry` into `#$IntervalEntry`, 359 deductions more on the server and 223 on Clyc).
+
+## Sweeps of the other kernel operations (2026-12-30)
+
+`tools/tests/gen/mkopsweep.py OP SEED N OUT` makes N forms `(OP #$Constant)` and `mkfactsweep.py OP SEED N OUT` N forms `(OP 'SENTENCE 'MT)` on stored facts picked at random, for `countforms-test.sh`. First runs, all in `run-all.sh`:
+
+- `killsweep5`, 300 kills: 300 of 300.
+- `recreatesweep1`, 200 `cyc-recreate`: 200 of 200.
+- `rmallsweep1`, 298 `cyc-remove-all-arguments` on stored facts: 298 of 298.
+- `reconsweep1`, 300 `cyc-tms-reconsider-sentence` on stored facts: 289 of 300. Recorded, not copied. In ten of the eleven the server withdraws a fact that Clyc keeps: `(#$isa <function term> <type>)` concluded by the KB's rule from `#$natFunction` and `#$resultIsa`, whose deduction has a `:code` support (the rule that gives `#$natFunction` from `#$termOfUnit`). Reconsidering, the server cannot verify a `:code` support and drops the deduction, though it makes the same deduction itself when such a term is made. The facts are true and justified. The eleventh (line 18, `(#$genls #$LifeCycleTypeByPloidy #$FirstOrderCollection)`, with an `:opaque` support) makes 20 assertions and 4 constants on the server: it runs the forward rules for the fact again and they draw what the stored KB lacks. Clyc's reconsider does not queue the fact again.
+- `cyc-rewrite` has no reference: the server answers "cyc-rewrite is not implemented yet" (`notes/server-probing.md`).
