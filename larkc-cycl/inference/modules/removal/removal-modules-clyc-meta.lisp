@@ -311,6 +311,21 @@ assertion gives its formula."
 (toplevel
   (register-solely-specific-removal-module-predicate #$subsetOf))
 
+;; [Clyc] 2026-12-29 (forms test hlpred, countforms test fwdrule2 rules 53 and
+;; 128): five more predicates that only their own modules answer. On the
+;; server the open questions (#$genlInverse ?X ?Y), (#$negationPreds ?X ?Y),
+;; (#$negationInverse ?X ?Y), (#$conceptuallyRelated ?X ?Y) and (#$equals ?X
+;; ?Y) have no answer, though facts of each are stored; here the general
+;; lookup gave them, and a forward rule on #$conceptuallyRelated drew 201
+;; conclusions the server does not draw. Their module files were not in
+;; LarKC, and the registrations went with them.
+(toplevel
+  (register-solely-specific-removal-module-predicate #$genlInverse)
+  (register-solely-specific-removal-module-predicate #$negationPreds)
+  (register-solely-specific-removal-module-predicate #$negationInverse)
+  (register-solely-specific-removal-module-predicate #$conceptuallyRelated)
+  (register-solely-specific-removal-module-predicate #$equals))
+
 (define-tuple-removal-module :removal-subset-of-sets #$subsetOf (:fully-bound :fully-bound)
   "(#$subsetOf (#$TheSet ...) (#$TheSet ...))"
   "(#$subsetOf (#$TheSet 1 2) (#$TheSet 1 2 3))"
@@ -977,7 +992,12 @@ with *WITHIN-FORWARD-INFERENCE?* off)."
                    ;; server's query does count the fact (probe), yet its
                    ;; rule fires; in which microtheory it asks is not known.
                    (when (and (fort-p mt) (fort-p query-mt) (not (eq mt query-mt))
-                              (not (clyc-in-forward-rule?))
+                              (or (not (clyc-in-forward-rule?))
+                                  ;; 2026-12-29: it is asked in the
+                                  ;; microtheory of the conclusion
+                                  ;; (*CLYC-REQUIREMENT-CONCRETE-MT?*)
+                                  (and (boundp '*clyc-requirement-concrete-mt?*)
+                                       (symbol-value '*clyc-requirement-concrete-mt?*)))
                               (ignore-errors (genl-mt? query-mt mt))
                               (not (ignore-errors (genl-mt? mt query-mt))))
                      (push (list 'clyc-proof (list sentence)

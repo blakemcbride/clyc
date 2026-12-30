@@ -352,6 +352,41 @@ but each of their args must be ok."
                (clyc-quoted-type-open-for? col arg mt)))
          (ignore-errors (argn-quoted-isa relation argnum mt))))
 
+;; [Clyc] 2026-12-29 (forms tests openwff, openwff2): EVERY over the
+;; constraints of an argument place, and, when violations are being noted, a
+;; note for each one a function term fails, in the server's shape
+;; (:MAL-ARG-WRT-ARG-NOT-ISA-DISJOINT term relation argnum collection mt ...).
+;; WHY-NOT-WFF gave nothing for (#$isa #$Dog (#$PlusFn 1 0)).
+(defun clyc-every-constraint-noting (relation arg argnum mt test constraints)
+  (if (not *noting-at-violations?*)
+      (every test constraints)
+      (let ((failed (remove-if test constraints)))
+        (dolist (col failed)
+          (ignore-errors
+           (note-at-violations (clyc-naut-disjoint-notes relation arg argnum col (or mt *mt*)))))
+        (null failed))))
+
+(defun clyc-naut-disjoint-notes (relation arg argnum col mt)
+  "[Clyc] One note for each stored constraint that names COL for the place,
+the relation's own first and then those of its genl predicates."
+  (let ((pred (ignore-errors (arg-isa-pred argnum)))
+        (notes nil))
+    (when (and pred (fort-p relation))
+      (dolist (rel (cons relation
+                         (and (ignore-errors (predicate? relation))
+                              (remove relation (ignore-errors (all-genl-predicates relation mt))))))
+        (let ((gaf (ignore-errors (find-gaf-any-mt (list pred rel col)))))
+          (when gaf
+            (push (list* :mal-arg-wrt-arg-not-isa-disjoint arg relation argnum col mt
+                         (append (list (list :at-constraint-gaf gaf))
+                                 (unless (eq rel relation)
+                                   (list (list :via-genl-pred rel)))
+                                 (ignore-errors (wff-violation-verbose-data))))
+                  notes)))))
+    (or (nreverse notes)
+        (list (list* :mal-arg-wrt-arg-not-isa-disjoint arg relation argnum col mt
+                     (ignore-errors (wff-violation-verbose-data)))))))
+
 (defun naut-arg-ok? (relation arg argnum mt)
   (and (naut-args-acceptable? arg mt)
        (or (not *at-check-arg-quoted-isa?*)
@@ -372,7 +407,8 @@ but each of their args must be ok."
                                          (cons functor-nart (cdr arg))
                                          arg))
                                    mt))))
-         (every (lambda (constraint)
+         (clyc-every-constraint-noting relation arg argnum mt
+                (lambda (constraint)
                   (or (not (fort-p constraint))
                       (eq constraint #$Thing)
                       (member constraint types)

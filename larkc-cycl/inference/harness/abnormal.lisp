@@ -113,7 +113,23 @@ in problem-store STORE under the assumptions of TRANSFORMATION-MT."
                    (ignore-errors
                     (with-inference-mt-relevance mt
                       (relevant-mt? (assertion-mt requirement)))))
-          (let* ((substitution (mapcar #'cons variables bound-values))
+          (let* ((substitution
+                   ;; [Clyc] 2026-12-29 (countforms test fwdrule2, rule 105):
+                   ;; a value that is a function term with a NART stands for
+                   ;; that NART. Forward inference hands over (#$PartTypeFn A
+                   ;; B) as it was bound, and (#$assertedMoreSpecifically
+                   ;; (#$genls N (#$PartTypeFn A B))) then found no assertion,
+                   ;; so the KB's rule that puts a function term under its
+                   ;; #$resultGenlArg argument drew 6,600 conclusions that
+                   ;; were already asserted; the server draws none of them.
+                   (mapcar (lambda (variable value)
+                             (cons variable
+                                   (if (and (consp value) (fort-p (first value)))
+                                       (or (ignore-errors (find-nart value))
+                                           (ignore-errors (nart-substitute value))
+                                           value)
+                                       value)))
+                           variables bound-values))
                  (instance (and condition
                                 (pragmatic-condition-to-ask (sublis substitution condition)))))
             (when (or (and instance
@@ -216,6 +232,31 @@ just returns a nice, simple boolean."
   nil)
 
 ;; (defun signal-abnormal (rule bound-values-to-check) ...) -- active declareFunction, no body
+
+;; [Clyc] NEW 2026-12-29 (countforms test fwdrule2, rule 105). A forward
+;; rule's pragmatic requirement is asked again in the microtheory its
+;; conclusion goes to. The check above asks it in the propagation
+;; microtheory, which is #$InferencePSC, and there "the conclusion is
+;; already asserted" cannot be told from "it is being concluded where it
+;; stands" (see CLYC-ASSERTED-MORE-SPECIFICALLY-PROOFS). The KB's rule that
+;; puts a function term under its #$resultGenlArg argument has the
+;; requirement "unless (#$assertedMoreSpecifically (#$genls ?NAT ?COL))":
+;; when a copy of (#$resultGenlArg F 1) was concluded in a lower microtheory
+;; the server drew the #$genls of the 30 terms of 6,600 that had none, and
+;; Clyc drew all of them again.
+(defvar *clyc-requirement-concrete-mt?* nil
+  "[Clyc] T while a forward rule's requirement is asked in the microtheory of its conclusion.")
+
+(defun clyc-forward-requirement-unmet-in-mt? (mt rule trigger-bindings inference-bindings)
+  (and *abnormality-checking-enabled*
+       (rule-has-exceptions? rule)
+       (let* ((rule-variables (sort (copy-list (expression-gather (assertion-cnf rule) #'variable-p nil #'eq))
+                                    #'< :key #'variable-id))
+              (bound-values (sublis inference-bindings (sublis trigger-bindings rule-variables))))
+         (and (fully-bound-p bound-values)
+              (let ((*within-forward-inference?* nil)
+                    (*clyc-requirement-concrete-mt?* t))
+                (ignore-errors (pragmatic-requirement-unmet? rule bound-values mt)))))))
 
 
 ;; [Clyc] The #$afterRemoving hook of #$except, named by the KB and not in

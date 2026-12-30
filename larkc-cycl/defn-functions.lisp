@@ -560,7 +560,12 @@ and permission notice:
   (and (some (lambda (admitting)
                (or (eq admitting collection)
                    (genl? admitting collection mt)))
-             (defn-collections-admitting term))
+             ;; [Clyc] 2026-12-29: without noting violations. Each test
+             ;; tried here that did not admit the term was noted, so
+             ;; WHY-NOT-WFF gave some 170 :iff-defn-rejects for collections
+             ;; that had nothing to do with the sentence.
+             (progv '(*noting-at-violations?*) '(nil)
+               (defn-collections-admitting term)))
        t))
 
 ;;; [Clyc] The hooks that keep the defn tables in step with the KB. LarKC has

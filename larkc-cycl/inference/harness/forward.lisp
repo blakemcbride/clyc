@@ -462,12 +462,21 @@ and a rule-assertion? as its arg2 (the forward rule being used).")
 
 ;; (defun trivial-forward-inference-query-properties (pragmatic-dnf &optional overriding-query-properties) ...) -- active declareFunction, no body
 
+(defvar *clyc-forward-requirement-check* nil
+  "[Clyc] While a forward conclusion is filed: a function of the microtheory
+and the rule that says whether the rule's requirement fails there.")
+
 (defun add-forward-propagation-result (target-asent target-truth propagation-mt trigger-bindings rule trigger-supports forward-result)
   (destructuring-bind (inference-bindings inference-supports) forward-result
     (let ((concluded-asent (apply-bindings inference-bindings target-asent)))
       (when (hl-ground-tree-p concluded-asent)
         (unless (forward-bindings-abnormal? propagation-mt rule trigger-bindings inference-bindings)
-          (let ((concluded-supports (new-forward-concluded-supports rule trigger-supports inference-supports)))
+          (let ((concluded-supports (new-forward-concluded-supports rule trigger-supports inference-supports))
+                ;; [Clyc] see CLYC-FORWARD-REQUIREMENT-UNMET-IN-MT?
+                (*clyc-forward-requirement-check*
+                  (lambda (mt concluding-rule)
+                    (and (eq concluding-rule rule)
+                         (clyc-forward-requirement-unmet-in-mt? mt rule trigger-bindings inference-bindings)))))
             (add-forward-deductions-from-supports propagation-mt concluded-asent target-truth concluded-supports))))))
   nil)
 
@@ -499,8 +508,11 @@ and a rule-assertion? as its arg2 (the forward rule being used).")
   nil)
 
 (defun handle-forward-deduction-in-mt (asent truth mt supports)
-  (unless (and (abnormality-except-support-enabled?)
-               (supports-contain-excepted-assertion-in-mt? supports mt))
+  (unless (or (and (abnormality-except-support-enabled?)
+                   (supports-contain-excepted-assertion-in-mt? supports mt))
+              (and *clyc-forward-requirement-check*
+                   (not (equal mt #$InferencePSC))
+                   (funcall *clyc-forward-requirement-check* mt (first supports))))
     (destructuring-bind (rule &rest other-supports) supports
       (declare (ignore other-supports))
       (if (constraint-rule? rule mt)

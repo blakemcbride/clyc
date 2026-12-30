@@ -20,7 +20,7 @@ Clyc now runs the whole OpenCyc 4.0 knowledge base.
 - **KB dumps.** `dump-kb` writes the running KB, changes included, in Cyc's own dump format. Clyc starts from such a dump, and so does the OpenCyc 4.0 server, which then gives the same answers about the changes as Clyc (`tools/tests/dumpserver-test.sh`). So knowledge built in Clyc can be handed to Cyc.
 - **The planner.** Large parts of the inference harness that Cycorp removed before the release (marked `missing-larkc` in the source) have been rebuilt from the server's observable behaviour. For any query the problems, tactics, costs and preference levels of both systems can be put side by side (`tools/tests/tacs-sweep.sh`), and the latest rebuilt parts, the meta-removal tactics and the cost of transitive lookups, come from that comparison.
 
-About 886 comparison tests and a dozen sweeps check Clyc against the server: fixed question sets over the real KB, scenarios on newly made terms, and generated networks of rules and facts in which every answer is compared after every change. Most give the same result line for line. Five self-checks need no server: they build again each cache and graph that a dump carries (taxonomy caches and links, argument types, arities, definitions) and compare it with what was loaded, which is the server's own computation, and then again after every change. The differences that remain are listed with their causes in [notes/tests.md](notes/tests.md) and [notes/status.md](notes/status.md).
+About 892 comparison tests and a dozen sweeps check Clyc against the server: fixed question sets over the real KB, scenarios on newly made terms, and generated networks of rules and facts in which every answer is compared after every change. Most give the same result line for line. Five self-checks need no server: they build again each cache and graph that a dump carries (taxonomy caches and links, argument types, arities, definitions) and compare it with what was loaded, which is the server's own computation, and then again after every change. The differences that remain are listed with their causes in [notes/tests.md](notes/tests.md) and [notes/status.md](notes/status.md).
 
 It is not finished. Known gaps include natural-language generation and parsing beyond simple templates, the SKSI external-source layer, many of the KB's cache-upkeep hooks, about 1,300 of the server's utility functions, and a number of join-order cases in which the server finds answers by a route Clyc does not take. A few things are left out on purpose because they would let a query or an asserted sentence run arbitrary code (`cyc-evaluate-subl`, `#$performSubL` and similar).
 
@@ -79,7 +79,7 @@ See `notes/extensions.md` and the section "Beyond Cyc" of `docs/using-clyc.md`.
 
 ## Activity
 
-This is a very active repository. The fork began on 21 December 2026 and had about 600 commits in its first eight days, on top of the 27 of the original project. Work goes on daily: a fault is found by comparing with the server, followed down to its cause, fixed, and the test that showed it is added to the regression set. Expect frequent changes to the engine, the tests and the notes.
+This is a very active repository. The fork began on 21 December 2026 and had about 750 commits in its first nine days, on top of the 27 of the original project. Work goes on daily: a fault is found by comparing with the server, followed down to its cause, fixed, and the test that showed it is added to the regression set. Expect frequent changes to the engine, the tests and the notes.
 
 ## Where to start
 
