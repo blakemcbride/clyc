@@ -541,23 +541,46 @@ it has any other than itself."
   (let ((mt (or mt *mt*))
         (direction (getf properties :direction :forward))
         (added? nil))
+    ;; [Clyc] 2026-12-30 (countforms test argsweep1, 100 arguments given to
+    ;; new sentences on stored facts; 121 of 200 at first). As on the server:
+    ;; - the sentence is checked as an assert checks it: (#$genls #$Asphalt
+    ;;   #$Liquid-StateOfMatter) and (#$isa #$RotationOfEarth #$Air) are
+    ;;   refused whatever supports them (this stored anything);
+    ;; - forward inference then runs for the new fact, as after an assert
+    ;;   (a new #$arg1Genl fact got none of what follows from it).
     (when (and cycl-supports (every #'support-p cycl-supports))
-      (let ((canonical (canonicalize-cycl-sentence sentence mt)))
+      (multiple-value-bind (canonical canon-mt)
+          (ignore-errors (canonicalize-assert-sentence sentence mt))
         (when (consp canonical)
-          (dolist (pair canonical)
-            (destructuring-bind (clause &optional variable-map) pair
-              (when (hl-add-argument (create-deduction-spec cycl-supports) clause mt direction variable-map)
-                (setf added? t)))))))
+          (let* ((canon-mt (or canon-mt mt))
+                 (mt-var (with-inference-mt-relevance-validate canon-mt)))
+            (let* ((*mt* (update-inference-mt-relevance-mt mt-var))
+                   (*relevant-mt-function* (update-inference-mt-relevance-function mt-var))
+                   (*relevant-mts* (update-inference-mt-relevance-mt-list mt-var))
+                   (*within-fi-operation?* t))
+              (dolist (pair canonical)
+                (destructuring-bind (clause &optional variable-map &rest more) pair
+                  (declare (ignore more))
+                  (when (hl-add-argument (create-deduction-spec cycl-supports) clause canon-mt direction variable-map)
+                    (setf added? t)))))
+            (when added?
+              (perform-forward-inference))))))
     added?))
 
 (defun cyc-remove-argument (sentence cycl-supports &optional mt)
   "[Cyc] Remove the argument for SENTENCE specified by CYCL-SUPPORTS."
+  ;; [Clyc] 2026-12-30 (argsweep1): T also when the sentence is not in the
+  ;; KB, as the server answers (and as an unassert of an absent sentence
+  ;; does).
   (let ((assertion (find-assertion-cycl sentence (or mt *mt*))))
-    (when assertion
-      (let ((deduction (find-deduction assertion cycl-supports)))
-        (when deduction
-          (tms-remove-argument deduction assertion)
-          t)))))
+    (if (null assertion)
+        ;; (with supports that are supports: a list of sentences is NIL,
+        ;; as it is for the server: argscen, edfam2, kernfam)
+        (and cycl-supports (every #'support-p cycl-supports) t)
+        (let ((deduction (find-deduction assertion cycl-supports)))
+          (when deduction
+            (tms-remove-argument deduction assertion)
+            t)))))
 
 (defun tms-reconsider-assertion-arguments (assertion)
   "Remove each argument of ASSERTION that rests on something no longer in

@@ -803,3 +803,13 @@ The code now has two cases (`clyc-forward-supports-have-ill-typed-nart?`, switch
 - anything else set it off: refused only when an argument is provably of the wrong type (`not-isa?` for every required type and `isa?` for none, or a collection disjoint with an `#$argGenl` and no spec of it). `#$IodineMolecule` is both an `#$ExistingObjectType` and provably none in this KB, hence the second condition.
 
 Scores: `rga` 12 to 18 of 24, `editsweep1` 198 to 199 of 200, `rga3` 11 to 9 of 11, `rtgenlarg` 16 to 15 of 16; `rga2` 12, `rga4` 26, `fwdrule1` 200, `fwdrule2` 198, `fwdjoin2` 66, `fwdtern1` 101, `nart` 10, `fwdtyp` 8, `fwdgenls` 21, `partscen` 10, `samprule` 64, `fnfam` 8, `commkinds` 9 unchanged. The three lines lost are one case, `(#$LeftObjectOfPairFn #$InferiorEpigastricArtery)`: the server draws nothing for it until `#$InferiorEpigastricArtery` is asserted to be a `#$SymmetricAnatomicalPartType`. It is still not the server's rule (on the 75 terms of the KB sweep it is wrong on 10 where the single rule was wrong on 17), but it is nearer. Left on `editsweep1` line 100: Clyc gives `(#$genls (#$ChemicalSubstanceFn #$NickelousIon) #$Molecule)` a deduction the server does not show, in the context of the earlier lines only.
+
+## Sweep of `cyc-add-argument` and `cyc-remove-argument` (2026-12-30)
+
+`tools/tests/gen/mkargsweep.py SEED N OUT`: a sentence that is not in the KB (made as in `mkeditsweep.py`) is given an argument resting on a stored fact picked at random, `(cyc-add-argument 'NEW (list (find-assertion-cycl 'B 'MTB)) 'MT)`, and loses it again, by `cyc-remove-argument` or by an unassert of the stored fact in turn. Countforms test `argsweep1`, 100 trials: 121 of 200 at first, 200 now. What the server does and Clyc did not:
+
+- the sentence is checked as an assert checks it; one that is refused as an assert is refused here whatever supports it (22 of the 100). Clyc stored anything;
+- forward inference runs for the new fact, as after an assert;
+- `cyc-remove-argument` answers T when the sentence is not in the KB (and NIL, as before, when the supports given are not supports).
+
+The supports are assertion objects (or HL supports); a list of sentences is refused by both.
