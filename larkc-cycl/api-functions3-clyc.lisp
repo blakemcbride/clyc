@@ -885,6 +885,24 @@ deduction from B's own (#$isa B #$UnaryPredicate) when A had that fact too).")
 ;; its place (the original has MERGE-DEPENDENT-NARTS, stripped; on the
 ;; server the union term (#$CollectionUnionFn (#$TheSet ... A)) is made anew
 ;; with B and keeps its facts; steps test sampmerge).
+(defun clyc-tree-has? (tree item)
+  (cond ((eq tree item) t)
+        ((consp tree) (or (clyc-tree-has? (car tree) item)
+                          (clyc-tree-has? (cdr tree) item)))
+        (t nil)))
+
+(defun clyc-nart-mentions-through-nart? (nart source-fort)
+  "[Clyc] Does the function term NART mention SOURCE-FORT only inside a function term it holds?
+(One that also names it directly is made anew: merge 55 has (#$CollectionUnionFn
+(#$TheSet <it> (#$SolutionFn <it> #$SulfurTrioxide))) for the kept term.)"
+  (and (nart-p nart)
+       (not (clyc-tree-has? (nart-hl-formula nart) source-fort))
+       (some (lambda (arg)
+               (expression-find-if
+                (lambda (x) (and (nart-p x) (expression-find source-fort (nart-expand x) t)))
+                arg nil))
+             (rest (nart-hl-formula nart)))))
+
 (defvar *clyc-merge-nested-terms?* nil
   "[Clyc] Does a merge make anew the function terms that mention the going term only through another function term?")
 
@@ -942,6 +960,20 @@ deduction from B's own (#$isa B #$UnaryPredicate) when A had that fact too).")
     ;; [Clyc] 2026-12-29: each assertion at its first place in the order
     ;; (it was the last), so that the term's own facts, its #$termOfUnit
     ;; facts first, come before those of the function terms that mention it.
+    ;; [Clyc] 2026-12-30 (mergesweep1, merges 82 and 178): and a fact that
+    ;; names such a nested term is not moved either: (#$genls (F <it>)
+    ;; (#$CollectionUnionFn (#$TheSet (F <it>) ...))) goes with the term, and
+    ;; the server makes no union term for the kept one.
+    (when (and *clyc-merging?* (not *clyc-merge-nested-terms?*))
+      (setf assertions
+            (remove-if (lambda (assertion)
+                         (ignore-errors
+                          (expression-find-if
+                           (lambda (x)
+                             (and (nart-p x)
+                                  (clyc-nart-mentions-through-nart? x source-fort)))
+                           (assertion-cnf assertion) nil)))
+                       assertions)))
     (remove-duplicates assertions :from-end t)))
 
 ;; [Clyc] NEW 2026-12-29 (countforms-test.sh mergesweep1, merges 12 and 39,
