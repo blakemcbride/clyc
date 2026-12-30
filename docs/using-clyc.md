@@ -1140,7 +1140,7 @@ out and the other does not, and where the type checkers part.
 | `wffbin1` to `wffbin3`, `wffmore1`, `wffmore2` | `el-wff?` of those sentences in two microtheories, and of sentences for the predicates of other arities | 10,433 of 10,438 |
 | `binadm1`, `binadm2`, `binarg1` to `binarg3` | `#$admittedSentence` and `#$admittedArgument` for both places of every binary predicate | 22,362 of 22,425 |
 | `ruled1`, `ruled1b` | the 184 predicates that rules conclude, at depth 1 | 1,103 of 1,156; with whole answer sets 37 of 44 |
-| `fnisa1`, `fngenls1` | the types and genls of a term of every function with typed arguments | 4,891 of 4,986 |
+| `fnisa1`, `fngenls1` | the types and genls of a term of every function with typed arguments | 4,969 of 4,986 |
 | `termq1` to `termq3` | eleven taxonomy questions about 580 terms drawn at random, whole answer sets | 6,380 of 6,380 |
 | `mtsweep1` to `mtsweep3` | 1,500 stored facts drawn at random, each asked in its own microtheory, in `#$BaseKB`, in another microtheory, by `#$ist-Asserted` and by `#$ist` | 1,496 of 1,500 (the four: `#$ist-Asserted` of a `#$disjointWith` fact given in the other order, which only Clyc finds) |
 | `colq1` to `colq3` | eight questions about each of 420 collections drawn at random (instances, specs, the predicates and functions typed with it), whole answer sets | 3,356 of 3,360 (the four are sets cut at the limit of 3,000) |
