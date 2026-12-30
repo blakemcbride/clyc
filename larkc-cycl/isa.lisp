@@ -245,7 +245,11 @@ and permission notice:
 @note This function does _not_ use defns to determine membership in COLLECTION.
 @see has-type?
 @see quiet-has-type?"
-  (declare (type el-fort-p collection))
+  ;; [Clyc] 2026-12-30 (forms test apiill2): the server answers NIL when an
+  ;; argument is no term at all (a number, a string, NIL); the type
+  ;; declarations here signalled an error instead.
+  (unless (el-fort-p collection)
+    (return-from isa? nil))
   (when (sbhl-non-justifying-predicate-relation-p
          (get-sbhl-module #$isa) v-term collection mt tv)
     (return-from isa? t))
@@ -438,7 +442,11 @@ and permission notice:
 @note This function does _not_ use defns to determine membership in COLLECTION.
 @see has-type?
 @see quiet-has-type?"
-  (declare (type el-fort-p collection))
+  ;; [Clyc] 2026-12-30 (forms test apiill2): the server answers NIL when an
+  ;; argument is no term at all (a number, a string, NIL); the type
+  ;; declarations here signalled an error instead.
+  (unless (el-fort-p collection)
+    (return-from quoted-isa? nil))
   (or (sbhl-non-justifying-predicate-relation-p
        (get-sbhl-module #$quotedIsa) v-term collection mt tv)
       ;; Parallel to isa? logic: if v-term is a stored quoted-isa NAUT,

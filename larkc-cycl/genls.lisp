@@ -155,8 +155,12 @@ and permission notice:
 (defun genl? (spec genl &optional mt tv)
   "[Cyc] Returns whether (#$genls SPEC GENL) can be inferred.
    (ascending transitive search; inexpensive)"
-  (declare (type el-fort-p spec)
-           (type el-fort-p genl))
+  ;; [Clyc] 2026-12-30 (forms test apiill2): the server answers NIL when an
+  ;; argument is no term at all (a number, a string, NIL); the type
+  ;; declarations here signalled an error instead.
+  ;; (EL-FORT-P takes NIL; the server denies (genl? nil nil) too.)
+  (unless (and spec genl (el-fort-p spec) (el-fort-p genl))
+    (return-from genl? nil))
   ;; [Clyc] 2026-12-26: a function term that has a NART is that NART, and a
   ;; NART has the links stored for it and no others: the server denies
   ;; (genl? (#$StockInFn #$BerkshireHathaway-Corporation) #$Individual) in
@@ -196,8 +200,7 @@ and permission notice:
 (defun spec? (genl spec &optional mt tv)
   "[Cyc] Returns whether (#$genls SPEC GENL) can be inferred.
    (ascending transitive search; inexpensive)"
-  (declare (type el-fort-p genl)
-           (type el-fort-p spec))
+  ;; [Clyc] 2026-12-30: no type declarations, see GENL?
   (genl? spec genl mt tv))
 
 ;; (defun nat-genl? (spec genl &optional mt) ...) -- commented declareFunction (2 1)
