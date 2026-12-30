@@ -237,6 +237,9 @@ reflarg    SAME 28 of 28
 tvainv     SAME 15 of 17
 sentarg1   SAME 25 of 30
 sentarg2   SAME 14 of 23
+argsome    SAME 12 of 15
+admfn      SAME 20 of 20
+admfn2     SAME 19 of 19
 openwff2   SAME 18 of 26
 assert     SAME 21 of 21
 nart       SAME 10 of 10
@@ -379,7 +382,7 @@ unrule1    SAME 251 of 251
 unrule2    SAME 300 of 300
 asrtsbhl1  SAME 400 of 400
 asrtsbhl2  SAME 600 of 600
-mergesweep1 SAME 155 of 200
+mergesweep1 SAME 158 of 200
 editsweep1 SAME 400 of 400
 fwdrule1   SAME 200 of 200
 fwdisa     SAME 45 of 45
@@ -387,7 +390,7 @@ genlcyc    SAME 10 of 10
 fwdisa2    SAME 35 of 36
 nearsib    SAME 5 of 5
 gpmt       SAME 24 of 24
-fwdrule2   SAME 197 of 200
+fwdrule2   SAME 198 of 200
 genlcyc2   SAME 103 of 103
 fwdcode2   SAME 43 of 43
 fwdcode3   SAME 72 of 72
@@ -399,7 +402,12 @@ fwdcode9   SAME 52 of 52
 fwdcode10  SAME 44 of 44
 rtgenlarg  SAME 16 of 16
 fwdjoin1   SAME 111 of 114
-fwdjoin2   SAME 62 of 70
+fwdjoin2   SAME 66 of 70
+fwdtern1   SAME 101 of 102
+rga        SAME 12 of 24
+rga2       SAME 12 of 16
+rga3       SAME 11 of 11
+sibg       SAME 9 of 22
 famscen    SAME 9 of 9
 geoscen    SAME 8 of 8
 defscen    SAME 8 of 8
@@ -739,7 +747,7 @@ sampassert SAME 157 of 159
 sampassert2 SAME 158 of 159
 sampassert3 SAME 158 of 159
 sampcount  SAME 163 of 164
-sampcount2 SAME 163 of 164
+sampcount2 SAME 164 of 164
 sampcount3 SAME 164 of 164
 sampcount4 SAME 164 of 164
 sampcount5 SAME 163 of 164
@@ -762,10 +770,10 @@ sampgenls  SAME 100 of 100
 sampgenlmt SAME 100 of 100
 sampgenlpreds SAME 100 of 100
 sampmerge  SAME 76 of 80
-sampmerge2 SAME 76 of 80
+sampmerge2 SAME 77 of 80
 sampkillnart SAME 100 of 100
 sampnartfact SAME 98 of 100
-sampmergep SAME 56 of 80
+sampmergep SAME 59 of 80
 qargfam    SAME 6 of 6
 bexfam     SAME 26 of 26
 evdate     SAME 48 of 68
@@ -972,6 +980,6 @@ JOURNAL replayed 340 failed 0
 JOURNAL replayed constants 188199 narts 48239 assertions 1890130 new 208
 JOURNAL only-in-first 0 only-in-replay 0
 ;;; world started: 188,172 constants, 48,238 NARTs, 1,890,025 assertions
-;;; journal /tmp/clyc-journal.OCCeIk/j.lisp: 170 changes applied
+;;; journal /tmp/clyc-journal.qP5PpV/j.lisp: 170 changes applied
 JOURNAL from-world constants 188199 narts 48239 assertions 1890130 new 208
 JOURNAL world: only-in-first 0 only-from-world 0
