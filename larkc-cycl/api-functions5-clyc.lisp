@@ -2223,3 +2223,10 @@ and all their specs."
           (setf (gethash spec table) t)
           (push spec result))))
     (nreverse result)))
+
+;; [Clyc] ASSUMPTION: MAX-SDC (no body in sdc.lisp, not on the server by
+;; name) is what SDC gives, the maximal ones; SBHL-MAX-SIBLING-DISJOINT-NODES
+;; calls it.
+(defun max-sdc (col &optional mt)
+  "[Cyc] The maximal collections that are sibling-disjoint with COL."
+  (sdc col mt))
