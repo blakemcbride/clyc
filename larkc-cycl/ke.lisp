@@ -417,9 +417,12 @@ FORMULA is assumed to be WFF.
 
 ;; commented declareFunction, but body present in Java -- ported for reference
 (defun do-edit-op (form)
-  (if *use-local-queue?*
-      (add-to-local-queue form t)
-      (eval form)))
+  ;; [Clyc] 2026-12-30: always done at once. With *USE-LOCAL-QUEUE?* T (the
+  ;; default outside the API servers) the operation was put on the local
+  ;; queue, which nothing in Clyc ever runs (RUN-ONE-LOCAL-OP is stripped and
+  ;; there is no agenda): KE-ASSERT at the Lisp prompt answered T and
+  ;; asserted nothing.
+  (eval form))
 
 ;; (defun find-assertions-via-tl (formula mt) ...) -- no body, commented declareFunction
 ;; (defun ke-assertion-edit-formula (assertion) ...) -- no body, commented declareFunction

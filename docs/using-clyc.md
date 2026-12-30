@@ -560,9 +560,14 @@ an id noted before is not the id after; names and GUIDs stay.
 ### The journal
 
 So that changes outlast the
-session, `tools/clyc.sh` keeps a journal: each successful top-level call of
-the four functions above is appended to `clyc-journal.lisp` as one form, and
-the file is replayed at the next start. The same is available from Lisp:
+session, `tools/clyc.sh` keeps a journal: each successful top-level change
+is appended to `clyc-journal.lisp` as one form, and the file is replayed at
+the next start. Every function that changes the KB is covered: the four
+above, `cyc-rename`, `cyc-recreate`, `cyc-merge` (one entry for the whole
+merge), `cyc-rewrite`, `cyc-remove-all-arguments`, `cyc-add-argument` and
+`cyc-remove-argument` (the supports are written as sentences and found again
+on replay), and the older `fi-` and `ke-` forms of assert, unassert, kill,
+create and rename. The same is available from Lisp:
 
 ```lisp
 (open-kb-journal "my-journal.lisp")     ; record from now on

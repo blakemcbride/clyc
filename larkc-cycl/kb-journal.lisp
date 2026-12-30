@@ -39,6 +39,11 @@
 ;;;   (:unassert <sentence> <mt>)
 ;;;   (:kill <term>)
 ;;;   (:rename "OldName" "NewName")
+;;;   (:merge <term that goes> <term that is kept>)
+;;;   (:rewrite <term> <term>)
+;;;   (:remove-all <sentence> <mt>)
+;;;   (:add-argument <sentence> ((<sentence> <mt>) ...) <mt> <properties>)
+;;;   (:remove-argument <sentence> ((<sentence> <mt>) ...) <mt>)
 
 (defvar *kb-journal-file* nil
   "The pathname the journal is appended to, or NIL when no journal is open.")
@@ -97,7 +102,9 @@ operation and RESULT-VAR ends up true, write FORM-WHEN-SUCCESSFUL."
                 (zerop *kb-journal-depth*)
                 *kb-journal-file*
                 (not *kb-journal-replaying?*))
-       (handler-case (kb-journal-write ,form-when-successful)
+       (handler-case (let ((form ,form-when-successful))
+                       ;; (no entry when the form is NIL)
+                       (when form (kb-journal-write form)))
          (error (e)
            (warn "KB change not written to the journal: ~a" e))))
      ,result-var))
@@ -143,6 +150,35 @@ Returns the number applied and the number that failed."
          (let ((constant (find-constant old-name)))
            (or (and (null constant) (find-constant new-name))
                (and constant (cyc-rename constant new-name))))))
+      (:merge
+       (destructuring-bind (going kept) args
+         (let ((going-fort (if (consp going) (find-nart going) going))
+               (kept-fort (if (consp kept) (find-nart kept) kept)))
+           (and going-fort kept-fort
+                (fort-p going-fort) (fort-p kept-fort)
+                (valid-fort? going-fort) (valid-fort? kept-fort)
+                (cyc-merge going-fort kept-fort)))))
+      (:rewrite
+       (destructuring-bind (from to) args
+         (let ((from-fort (if (consp from) (find-nart from) from))
+               (to-fort (if (consp to) (find-nart to) to)))
+           (and from-fort to-fort (fort-p from-fort) (fort-p to-fort)
+                (cyc-rewrite from-fort to-fort)))))
+      (:remove-all
+       (destructuring-bind (sentence mt) args
+         (cyc-remove-all-arguments sentence mt)))
+      (:add-argument
+       (destructuring-bind (sentence supports mt properties) args
+         (let ((assertions (mapcar (lambda (pair) (find-assertion-cycl (first pair) (second pair)))
+                                   supports)))
+           (and (every #'assertion-p assertions)
+                (cyc-add-argument sentence assertions mt properties)))))
+      (:remove-argument
+       (destructuring-bind (sentence supports mt) args
+         (let ((assertions (mapcar (lambda (pair) (find-assertion-cycl (first pair) (second pair)))
+                                   supports)))
+           (and (every #'assertion-p assertions)
+                (cyc-remove-argument sentence assertions mt)))))
       (:recreate
        (destructuring-bind (name) args
          (let ((constant (find-constant name)))

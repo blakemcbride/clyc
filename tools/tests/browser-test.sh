@@ -57,7 +57,7 @@ check "the kept constant has the moved fact" "Planet" "$U/term?c=BrowserTestThin
 post "merge with an unknown constant is refused" "There is no constant named" --data-urlencode "token=$token" --data-urlencode action=merge --data-urlencode name=BrowserTestThing --data-urlencode newname=BrowserTestThing2
 check "changes page lists the journal" "BrowserTestThing2" "$U/journal"
 post "kill" "Killed" --data-urlencode "token=$token" --data-urlencode action=kill --data-urlencode name=BrowserTestThing2
-[ "$(grep -c . $W/journal.lisp)" = 9 ] && echo "ok   journal has the 9 changes" || echo "FAIL journal: $(grep -c . $W/journal.lisp) lines"
+[ "$(grep -c . $W/journal.lisp)" = 8 ] && echo "ok   journal has the 8 changes" || echo "FAIL journal: $(grep -c . $W/journal.lisp) lines"
 addr=$(hostname -I 2>/dev/null | awk '{print $1}')
 [ -n "$addr" ] && code "not reachable on the network address" 000 http://$addr:$port/
 # Stop the one process this script started: the one listening on its port.

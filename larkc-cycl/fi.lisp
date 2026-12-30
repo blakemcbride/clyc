@@ -183,7 +183,7 @@ NIL means that the current second is to be used.")
 ;; (defun fi-complete-int (prefix &optional case-sensitive?) ...) -- no body, commented declareFunction
 ;; (defun fi-create (name &optional external-id) ...) -- no body, commented declareFunction
 
-(defun fi-create-int (name &optional external-id)
+(defun fi-create-int-unjournalled (name &optional external-id)
   (reset-fi-error-state)
   (unless (eq name :unnamed)
     (unless (stringp name)
@@ -286,7 +286,7 @@ NIL means that the current second is to be used.")
 ;; (defun get-merge-fort-assertion-mapping (old-assertion) ...) -- no body, commented declareFunction
 ;; (defun fi-kill (fort) ...) -- no body, commented declareFunction
 
-(defun fi-kill-int (fort)
+(defun fi-kill-int-unjournalled (fort)
   (reset-fi-error-state)
   (setf fort (fi-convert-to-fort fort))
   (when (fi-error-signaled?)
@@ -311,7 +311,7 @@ NIL means that the current second is to be used.")
 
 ;; (defun fi-rename (constant name) ...) -- no body, commented declareFunction
 
-(defun fi-rename-int (constant name)
+(defun fi-rename-int-unjournalled (constant name)
   (reset-fi-error-state)
   (unless (constant-p constant)
     (signal-fi-error (list :arg-error "Expected a constant, got ~S" constant))
@@ -403,7 +403,7 @@ satisfies TEST, or NIL."
              (clyc-positive-counting-quantifier (third sentence) test positive?))
             (t nil)))))
 
-(defun fi-assert-int (formula mt &optional (strength :default) direction)
+(defun fi-assert-int-unjournalled (formula mt &optional (strength :default) direction)
   (reset-fi-error-state)
   (unless (el-formula-p formula)
     (signal-fi-error (list :arg-error "Expected a cons, got ~S" formula))
@@ -565,7 +565,7 @@ commutative binary predicate; else NIL."
                  (not (equal (second literal) (third literal))))
         (make-gaf-cnf (list (first literal) (third literal) (second literal)))))))
 
-(defun fi-unassert-int (sentence mt)
+(defun fi-unassert-int-unjournalled (sentence mt)
   (reset-fi-error-state)
   (unless (el-formula-p sentence)
     (signal-fi-error (list :arg-error "Expected a cons, got ~S" sentence))
@@ -1099,3 +1099,35 @@ Return T if the operation succeeded, NIL if there was an error."
 
 (toplevel
   (note-globally-cached-function 'cached-fi-canonicalize-gaf))
+
+;;; [Clyc] 2026-12-30. The five functions above carried their old names and
+;;; wrote nothing to the journal, so a change made through FI-ASSERT,
+;;; KE-ASSERT, FI-KILL and the like (the journal knew only the CYC- kernel
+;;; functions) was not there after a restart from the journal. Each now has
+;;; its journal entry; inside a kernel function the entry of that function is
+;;; the one written (only the outermost operation is).
+
+(defun fi-assert-int (formula mt &optional (strength :default) direction)
+  (with-kb-journal-entry (result (list :assert (kb-journal-term formula) (kb-journal-term mt)
+                                       strength direction))
+    (setf result (fi-assert-int-unjournalled formula mt strength direction))))
+
+(defun fi-unassert-int (sentence mt)
+  (with-kb-journal-entry (result (list :unassert (kb-journal-term sentence) (kb-journal-term mt)))
+    (setf result (fi-unassert-int-unjournalled sentence mt))))
+
+(defun fi-kill-int (fort)
+  (let ((journal-term (ignore-errors (kb-journal-term fort))))
+    (with-kb-journal-entry (result (list :kill journal-term))
+      (setf result (fi-kill-int-unjournalled fort)))))
+
+(defun fi-create-int (name &optional external-id)
+  (with-kb-journal-entry (result (list :create
+                                       (constant-name result)
+                                       (guid-to-string (constant-external-id result))))
+    (setf result (fi-create-int-unjournalled name external-id))))
+
+(defun fi-rename-int (constant name)
+  (let ((old-name (and (constant-p constant) (constant-name constant))))
+    (with-kb-journal-entry (result (list :rename old-name (constant-name constant)))
+      (setf result (fi-rename-int-unjournalled constant name)))))

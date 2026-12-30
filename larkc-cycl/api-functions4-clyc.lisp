@@ -535,7 +535,7 @@ it has any other than itself."
       (expand support))
     (nreverse result)))
 
-(defun cyc-add-argument (sentence cycl-supports &optional mt properties verify-supports)
+(defun cyc-add-argument-unjournalled (sentence cycl-supports &optional mt properties verify-supports)
   "[Cyc] Tell Cyc to conclude SENTENCE (optionally in MT) based on the list of CYCL-SUPPORTS which should themselves be assertions or otherwise valid for support-p."
   (declare (ignore verify-supports))
   (let ((mt (or mt *mt*))
@@ -575,7 +575,7 @@ it has any other than itself."
               (perform-forward-inference))))))
     added?))
 
-(defun cyc-remove-argument (sentence cycl-supports &optional mt)
+(defun cyc-remove-argument-unjournalled (sentence cycl-supports &optional mt)
   "[Cyc] Remove the argument for SENTENCE specified by CYCL-SUPPORTS."
   ;; [Clyc] 2026-12-30 (argsweep1): T also when the sentence is not in the
   ;; KB, as the server answers (and as an unassert of an absent sentence
@@ -2030,3 +2030,36 @@ is an error."
 (defun server-summary (&optional stream)
   (declare (ignore stream))
   nil)
+
+;;; [Clyc] 2026-12-30. CYC-ADD-ARGUMENT and CYC-REMOVE-ARGUMENT with their
+;;; journal entries. The supports are written as (SENTENCE MT) pairs and found
+;;; again on replay; an argument with a support that is no assertion is not
+;;; written (and a warning says so). Before this the deduction was not in the
+;;; journal at all, and what forward inference concluded from it was written
+;;; as so many asserts.
+
+(defun clyc-journal-supports (cycl-supports)
+  (if (every #'assertion-p cycl-supports)
+      (mapcar (lambda (support)
+                (list (kb-journal-term (assertion-el-formula support))
+                      (kb-journal-term (assertion-mt support))))
+              cycl-supports)
+      (error "An argument with a support that is no assertion cannot be written to the journal")))
+
+(defun cyc-add-argument (sentence cycl-supports &optional mt properties verify-supports)
+  "[Cyc] Tell Cyc to conclude SENTENCE (optionally in MT) based on the list of CYCL-SUPPORTS which should themselves be assertions or otherwise valid for support-p."
+  (let ((journal-mt (ignore-errors (kb-journal-term (or mt *mt*)))))
+    (with-kb-journal-entry (result (list :add-argument (kb-journal-term sentence)
+                                         (clyc-journal-supports cycl-supports)
+                                         journal-mt properties))
+      (setf result (cyc-add-argument-unjournalled sentence cycl-supports mt properties verify-supports)))))
+
+(defun cyc-remove-argument (sentence cycl-supports &optional mt)
+  "[Cyc] Remove the argument for SENTENCE specified by CYCL-SUPPORTS."
+  (let ((journal-mt (ignore-errors (kb-journal-term (or mt *mt*))))
+        (journal-supports (ignore-errors (clyc-journal-supports cycl-supports)))
+        (there? (ignore-errors (find-assertion-cycl sentence (or mt *mt*)))))
+    (with-kb-journal-entry (result (and there? journal-supports
+                                        (list :remove-argument (kb-journal-term sentence)
+                                              journal-supports journal-mt)))
+      (setf result (cyc-remove-argument-unjournalled sentence cycl-supports mt)))))

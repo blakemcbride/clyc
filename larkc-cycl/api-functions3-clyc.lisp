@@ -1176,7 +1176,7 @@ deduction from B's own (#$isa B #$UnaryPredicate) when A had that fact too).")
 
 (defvar *clyc-merge-done* nil "The facts of the going term a merge has come to so far.")
 
-(defun cyc-rewrite (source-fort target-fort)
+(defun cyc-rewrite-unjournalled (source-fort target-fort)
   "[Cyc] 'moves' all asserted arguments from SOURCE-FORT to TARGET-FORT @return fort-p; TARGET-FORT"
   (dolist (assertion (clyc-rewrite-source-assertions source-fort))
     (when (and *clyc-merging?* *clyc-merge-done* (valid-assertion? assertion))
@@ -1632,24 +1632,46 @@ deduction from B's own (#$isa B #$UnaryPredicate) when A had that fact too).")
          (when (and ok? justification)
            (create-kb-hl-support new (nreverse justification))))))))
 
+;; [Clyc] 2026-12-30: journalled as (:rewrite FROM TO) when called by itself.
+(defun cyc-rewrite (source-fort target-fort)
+  "[Cyc] 'moves' all asserted arguments from SOURCE-FORT to TARGET-FORT @return fort-p; TARGET-FORT"
+  (let ((journal-from (ignore-errors (kb-journal-term source-fort)))
+        (journal-to (ignore-errors (kb-journal-term target-fort))))
+    (with-kb-journal-entry (result (list :rewrite journal-from journal-to))
+      (setf result (cyc-rewrite-unjournalled source-fort target-fort)))))
+
 (defun cyc-merge (kill-fort keep-fort)
   "[Cyc] Move asserted assertions on KILL-TERM onto KEEP-TERM before killing KILL-TERM. @return fort-p; KEEP-FORT"
-  (let ((*clyc-merging?* t)
-        (*clyc-type-test-exempt-term* (and (nart-p keep-fort) (not (nart-p kill-fort)) keep-fort))
-        (*clyc-merge-done* (make-hash-table :test #'eq)))
-    (cyc-rewrite kill-fort keep-fort)
-    (merge-dependent-kb-hl-supports kill-fort keep-fort))
-  (cyc-kill kill-fort)
-  keep-fort)
+  ;; [Clyc] 2026-12-30: one journal entry for the whole merge. Its parts were
+  ;; written one by one (the asserts of the moved facts, the kill), and a
+  ;; replay then put each moved fact through the checks of an ordinary
+  ;; assert, which a merge does not make: of 1,815 entries from 23 merges 56
+  ;; failed, and the replayed KB had 115 assertions fewer.
+  (let ((journal-going (ignore-errors (kb-journal-term kill-fort)))
+        (journal-kept (ignore-errors (kb-journal-term keep-fort))))
+    (with-kb-journal-entry (result (list :merge journal-going journal-kept))
+      (let ((*clyc-merging?* t)
+            (*clyc-type-test-exempt-term* (and (nart-p keep-fort) (not (nart-p kill-fort)) keep-fort))
+            (*clyc-merge-done* (make-hash-table :test #'eq)))
+        (cyc-rewrite kill-fort keep-fort)
+        (merge-dependent-kb-hl-supports kill-fort keep-fort))
+      (cyc-kill kill-fort)
+      (setf result keep-fort))))
 
 (defun fi-merge (kill-fort keep-fort)
   (cyc-merge kill-fort keep-fort))
 
 (defun cyc-remove-all-arguments (sentence &optional mt)
   "[Cyc] Remove all arguments for SENTENCE within MT, including both those arguments resulting the direct assertion of SENTENCE, and those arguments supporting SENTENCE which were derived through inference."
+  ;; [Clyc] 2026-12-30: journalled, as (:remove-all SENTENCE MT), when there
+  ;; was something to remove.
   (let ((assertion (find-assertion-cycl sentence (or mt *mt*))))
     (when assertion
-      (tms-remove-assertion assertion))
+      (let ((journal-sentence (ignore-errors (kb-journal-term sentence)))
+            (journal-mt (ignore-errors (kb-journal-term (or mt *mt*)))))
+        (with-kb-journal-entry (result (list :remove-all journal-sentence journal-mt))
+          (tms-remove-assertion assertion)
+          (setf result t))))
     ;; [Clyc] T also when there is nothing to remove, as on the server
     t))
 

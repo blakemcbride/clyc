@@ -566,10 +566,12 @@ and permission notice:
                                      (:file "inference/collection-intersection")
                                      (:file "inference/harness/inference-abduction-utilities")
                                      ;; MISSING-LARKC (:file "abduction")
+                                     ;; [Clyc] new file: a journal of KB changes
+                                     ;; (before fi, whose entry points write
+                                     ;; to it since 2026-12-30)
+                                     (:file "kb-journal")
                                      (:file "fi")
                                      (:file "cyc-bookkeeping")
-                                     ;; [Clyc] new file: a journal of KB changes
-                                     (:file "kb-journal")
                                      ;; [Clyc] new file: saving the running system as an image
                                      (:file "world")
                                      ;; [Clyc] new file: Cyc API accessors that had no body
