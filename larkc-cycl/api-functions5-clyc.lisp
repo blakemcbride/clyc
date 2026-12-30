@@ -2025,3 +2025,17 @@ else as it is. From the server."
   (short restriction-listening-link-data)
   (short rewrite-link-data)
   (short transformation-link-data))
+
+;;; [Clyc] 2026-12-30, NEW. The containers likewise: a cache is circular
+;;; (printing one ran out of stack) and the table of assertions by id printed
+;;; as 66 MB.
+(macrolet ((short (&rest types)
+             `(progn
+                ,@(loop for type in types
+                        collect `(when (find-class ',type nil)
+                                   (defmethod print-object ((object ,type) stream)
+                                     (print-unreadable-object (object stream :type t :identity t))))))))
+  (short cache cache-entry metered-cache id-index fort-id-index kb-object-manager
+         trie avl-tree avl-tree-node btree bag backed-map file-backed-cache
+         caching-state tva-cache value-table lazy-priority-queue
+         task-process-pool secure-id-database))
