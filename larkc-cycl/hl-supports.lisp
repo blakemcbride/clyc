@@ -254,7 +254,39 @@ and permission notice:
           (list* isa-support arg1-support arg2-support
                  (when equals-support (list equals-support))))))))
 
-;; (defun hl-forward-mt-combos-reflexive (support) ...) -- present in original Cyc, not in LarKC
+;; [Clyc] Not in LarKC. RECONSTRUCTED 2026-12-29 from the server (countforms
+;; test fwdjoin1 line 101, forms test reflarg; the stripped names beside it
+;; are MAX-FLOOR-MTS-WHERE-REFLEXIVE and
+;; MAX-FLOOR-MTS-WHERE-ARG-CONSTRAINTS-MET). A query answers
+;; (#$genlFuncs #$AgeFn ?X) with #$AgeFn by reflexivity, but a forward rule
+;; draws no conclusion from that: #$AgeFn is no #$CollectionDenotingFunction,
+;; so it is not admitted as an argument of #$genlFuncs and there is no
+;; microtheory for the support. Of 263 functions with a #$resultQuotedIsa
+;; fact the server concludes for the 26 that are admitted. Where the
+;; arguments are admitted the stored support is in #$BaseKB on the server;
+;; ASSUMPTION: when they are admitted only in some other microtheory the
+;; support is kept as it is.
+(defun hl-forward-mt-combos-reflexive (support)
+  (destructuring-bind (hl-module literal mt tv) support
+    (declare (ignore mt))
+    (let ((atomic-sentence (literal-atomic-sentence literal)))
+      (if (and (consp atomic-sentence) (= 3 (length atomic-sentence)))
+          (destructuring-bind (pred arg1 arg2) atomic-sentence
+            (flet ((admitted-in? (in-mt)
+                     (let ((*clyc-czer-create-narts?* nil))
+                       (declare (special *clyc-czer-create-narts?*))
+                       (and (ignore-errors
+                             (removal-recursive-ask
+                              (list #$admittedArgument arg1 1 pred) in-mt))
+                            (ignore-errors
+                             (removal-recursive-ask
+                              (list #$admittedArgument arg2 2 pred) in-mt))))))
+              (cond ((admitted-in? #$BaseKB)
+                     (list (make-hl-support hl-module literal #$BaseKB tv)))
+                    ((admitted-in? #$InferencePSC)
+                     (list support))
+                    (t nil))))
+          (list support)))))
 ;; (defun inference-semantically-valid-irreflexive-literal? (literal &optional mt) ...) -- present in original Cyc, not in LarKC
 ;; (defun max-floor-mts-where-reflexive (pred &optional mt) ...) -- present in original Cyc, not in LarKC
 ;; (defun max-floor-mts-where-arg-constraints-met-internal (arg argnum &optional pred) ...) -- present in original Cyc, not in LarKC
