@@ -67,24 +67,68 @@ and permission notice:
 ;; of (:transitivity (#$subsetOf #$BookkeepingPredicate (#$CollectionUnionFn
 ;; (#$TheSet #$Collection #$Predicate)))) is two #$genls assertions, that
 ;; support and (:isa (#$isa #$subsetOf #$TransitiveBinaryPredicate)).
+;; [Clyc] 2026-12-29, second form, after asking the server for
+;; (hl-justify (:transitivity (#$subsetOf #$Organism-Whole
+;; #$TemporallyExistingThing) #$InferencePSC)): its path is the shortest one
+;; over the stored facts of the predicate and its spec predicates in the
+;; microtheories in view, three #$genls assertions of which the first is in
+;; (#$ContextOfPCWFn #$TheAURABiologyOntology), not the path the #$genls
+;; hierarchy would name. So the path is found here by a breadth-first walk
+;; of the stored facts (a symmetric spec predicate read from either place).
+(defun clyc-gt-shortest-path (predicate arg1 arg2)
+  "The assertions of a shortest chain of stored facts of PREDICATE and its
+spec predicates from ARG1 to ARG2 in the microtheories in view, or NIL."
+  (let ((preds (adjoin predicate (ignore-errors (all-spec-predicates predicate))))
+        (parent (make-hash-table :test #'equal))
+        (frontier (list arg1))
+        (count 0))
+    (setf (gethash arg1 parent) :start)
+    (loop while (and frontier (< count 20000))
+          do (let ((next nil))
+               (dolist (current (reverse frontier))
+                 (when (indexed-term-p current)
+                   (dolist (place '(1 2))
+                     (dolist (pred (ignore-errors (key-gaf-arg-index current place)))
+                       (when (and (member pred preds)
+                                  (or (= place 1)
+                                      (ignore-errors (symmetric-predicate? pred))))
+                         ;; newest assertion first: of the eight orders
+                         ;; (assertions, frontier, predicates) this one
+                         ;; gives the server's path in the three cases
+                         ;; known (above #$Organism-Whole through the AURA
+                         ;; microtheory, above #$Event through #$Situation,
+                         ;; above #$CycLAssertion through #$CycAPIMt)
+                         (dolist (assertion (reverse (ignore-errors (gather-gaf-arg-index current place pred))))
+                           (when (and (gaf-assertion? assertion)
+                                      (eq :true (assertion-truth assertion))
+                                      (= 3 (length (gaf-formula assertion)))
+                                      (relevant-mt? (assertion-mt assertion)))
+                             (let ((value (gaf-arg assertion (if (= place 1) 2 1))))
+                               (unless (gethash value parent)
+                                 (setf (gethash value parent) (cons assertion current))
+                                 (incf count)
+                                 (when (equal value arg2)
+                                   (let ((path nil) (node value))
+                                     (loop for entry = (gethash node parent)
+                                           while (consp entry)
+                                           do (push (car entry) path)
+                                              (setf node (cdr entry)))
+                                     (return-from clyc-gt-shortest-path path)))
+                                 (push value next))))))))))
+               (setf frontier next)))
+    nil))
+
 (defun clyc-why-gt-predicate-relation (predicate arg1 arg2 mt tv)
+  (declare (ignore tv))
   (with-inference-mt-relevance mt
-    (let ((fact (ignore-errors (find-assertion-cycl (list predicate arg1 arg2)))))
-      (cond ((and fact (assertion-p fact))
-             (list fact))
-            ((and (fort-p predicate)
-                  (not (eq predicate #$genls))
-                  (fort-p arg1) (fort-p arg2)
-                  (ignore-errors (genl-predicate? #$genls predicate))
-                  (ignore-errors (genl? arg1 arg2)))
-             (let ((path (ignore-errors
-                          (why-sbhl-relation? (get-sbhl-module #$genls) arg1 arg2
-                                              nil (support-tv-to-sbhl-tv tv) :assertion))))
-               (when path
-                 (append path
-                         (list (make-hl-support :genlpreds
-                                                (list #$genlPreds #$genls predicate)
-                                                mt))))))))))
+    (let ((path (and (fort-p predicate)
+                     (ignore-errors (clyc-gt-shortest-path predicate arg1 arg2)))))
+      (when path
+        (append path
+                (mapcar (lambda (pred)
+                          (make-hl-support :genlpreds (list #$genlPreds pred predicate) mt))
+                        (remove predicate
+                                (remove-duplicates (mapcar #'gaf-predicate path)))))))))
 
 (defun inference-transitivity-justify (predicate arg1 arg2 &optional mt (tv :true-def))
   (let ((trans-support (make-transitivity-support predicate mt tv))

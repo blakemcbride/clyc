@@ -432,37 +432,44 @@ and permission notice:
     ;; #$UniversalVocabularyMt, and in #$CycAPIMt when a #$genls assertion
     ;; on the #$subsetOf path is there. It was the stored fact's alone.
     (let* ((justification (ignore-errors (hl-justify-tva support)))
-           (assertions (remove-if-not #'assertion-p justification)))
+           (assertions (remove-if-not #'assertion-p justification))
+           (mts (mapcar #'assertion-mt assertions))
+           (ok? (and assertions (every #'valid-assertion assertions))))
+      ;; The link: a hierarchy support counts with the microtheory its own
+      ;; function gives it (the most general one where the relation holds:
+      ;; #$UniversalVocabularyMt for (#$genls #$BranchOfMilitaryService
+      ;; #$Organization), though a direct link is stored in
+      ;; #$DBPediaOntologyMappingMt; line 87), a :transitivity support with
+      ;; the microtheories of its shortest path over every microtheory
+      ;; (line 20: the path above #$Organism-Whole starts in
+      ;; (#$ContextOfPCWFn #$TheAURABiologyOntology), which the rule's
+      ;; microtheory does not see, so the server concludes nothing there).
       (dolist (other justification)
-        (when (and (hl-support-p other)
-                   (member (hl-support-module other) '(:transitivity :genls :isa :genlmt)))
-          ;; the link is looked for first in what the stored fact's
-          ;; microtheory sees, then anywhere: a #$genls path through
-          ;; #$UniversalVocabularyMt is the server's, not a direct link
-          ;; stored in #$DBPediaOntologyMappingMt (line 87)
-          (let ((fact (find-if (lambda (x)
-                                 (and (assertion-p x) (gaf-assertion? x)
-                                      (not (member (gaf-predicate x)
-                                                   (list #$transitiveViaArg
-                                                         #$transitiveViaArgInverse)))))
-                               justification)))
-            (flet ((link-assertions (in-mt)
-                     (remove-if-not
-                      #'assertion-p
-                      (ignore-errors
-                       (hl-support-justify
-                        (make-hl-support (hl-support-module other)
-                                         (hl-support-sentence other)
-                                         in-mt
-                                         (hl-support-tv other)))))))
-              (dolist (x (or (and fact (link-assertions (assertion-mt fact)))
-                             (link-assertions #$InferencePSC)))
-                (pushnew x assertions))))))
-      (let ((mts (and assertions
-                      (every #'valid-assertion assertions)
-                      (ignore-errors (compute-mts-from-supports assertions)))))
-        (if (and mts (null (rest mts)))
-            (list (make-hl-support hl-module sentence (first mts) tv))
+        (when (hl-support-p other)
+          (let ((anywhere (make-hl-support (hl-support-module other)
+                                           (hl-support-sentence other)
+                                           #$InferencePSC
+                                           (hl-support-tv other))))
+            (case (hl-support-module other)
+              ((:genls :isa :genlpreds :genlmt)
+               (let ((combos (ignore-errors (hl-forward-mt-combos anywhere))))
+                 (if (and combos (null (rest combos))
+                          (not (eq (hl-support-mt (first combos)) #$InferencePSC)))
+                     (push (hl-support-mt (first combos)) mts)
+                     (setf ok? nil))))
+              (:transitivity
+               (let ((path (remove-if-not #'assertion-p
+                                          (ignore-errors (hl-support-justify anywhere)))))
+                 (if path
+                     (dolist (x path) (push (assertion-mt x) mts))
+                     (setf ok? nil))))))))
+      (let ((placements (and ok?
+                             (ignore-errors
+                              (forward-mt-placements-from-support-mts
+                               (remove-duplicates mts :test #'equal)
+                               (symbol-value '*require-cached-gaf-mt-from-supports*))))))
+        (if (and placements (null (rest placements)))
+            (list (make-hl-support hl-module sentence (first placements) tv))
             (list support))))))
 ;; (defun hl-verify-rtv (support) ...) -- present in original Cyc, not in LarKC
 ;; (defun hl-justify-rtv (support) ...) -- present in original Cyc, not in LarKC
