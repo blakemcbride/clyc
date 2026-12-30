@@ -169,3 +169,7 @@ The five cache checks (`kbcaches`, `atcache`, `somewhere`, `sbhlgraph`, `sbhlcac
 `caches-after-ops-test.sh` also runs `newfacts-check.lisp` after the same operations: each of the 4,160 assertions they made is found by its own formula and is in the index of each of its terms, and over the whole KB no assertion is left without an argument (but the 5 `#$termOfUnit` facts that have none in the dump), no deduction has a dead support or a dead conclusion.
 
 By hand the same day, as `dumpserver-test.sh` does it: a dump written by Clyc after those 130 operations was loaded by the OpenCyc server (scratch tree, no network). Both report 188,060 constants, 48,190 function terms and 335,664 deductions; the server has its usual three assertions more (1,883,343 against 1,883,340); six questions about merged terms and an assert on the loaded KB answer alike.
+
+## `api-journal-test.sh` (2026-12-30)
+
+Changes made by a client of the text API server (create, assert, `ke-assert`, an added argument, rename, merge, remove-all-arguments), then a restart on the same journal: the six questions asked before and after answer the same, and the 12 journal entries all replay (APIJOURNAL 6 of 6). It starts Clyc itself on base port 3720 with a scratch journal and world. In the quick group.

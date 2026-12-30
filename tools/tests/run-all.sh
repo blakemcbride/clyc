@@ -59,6 +59,7 @@ if want misc; then
   printf '%-10s %s\n' dumpkb "$("$T/dumpkb-test.sh" | tr '\n' ' ')"
   printf '%-10s %s\n' journalops "$("$T/journal-ops-test.sh" | tr '\n' ' ')"
   "$T/caches-after-ops-test.sh"
+  printf '%-10s %s\n' apijournal "$("$T/api-journal-test.sh" | grep -a APIJOURNAL | tr '\n' ' ')"
   for c in sbhlcache sbhlgraph somewhere atcache kbcaches; do printf '%-10s %s\n' $c "$("$T/$c-test.sh" | tr '\n' ' ')"; done
   printf '%-10s %s\n' javaquery "$("$T/java-query-test.sh" | tail -1)"
   printf '%-10s %s\n' javaaccess "$("$T/java-access-test.sh" | tail -1)"

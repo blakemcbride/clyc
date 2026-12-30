@@ -739,3 +739,4 @@ To read a step test's differences item by item: `./steps-test.sh NAME > out.txt;
 - 2026-12-30, 06:34: the journal knows every KB-changing operation and writes a merge as one entry (`notes/kb-editing.md`, last section); `ke-assert` at the Lisp prompt asserts. `journal-test.sh`: 341 entries (340, one operation more is recorded), replay and world the same as made. `browser-test.sh` 47 of 47. Quick group and eleven kernel tests unchanged. `sampmerge` 79 of 80 (76).
 - 2026-12-30, 06:37: new self-check `journal-ops-test.sh` (JOURNALOPS ok, 51 entries of eight kinds), in the quick group.
 - 2026-12-30, 06:44: new self-check `caches-after-ops-test.sh` (five cache checks after 130 merges, renames, edits and kills): all 0 differences after one fix in `at-cache.lisp` (`notes/self-checks.md`, last section). `atcache-test.sh` 416,427 entries, 0 differences.
+- 2026-12-30, 06:53: new self-check `api-journal-test.sh` (APIJOURNAL 6 of 6, 12 entries), in the quick group.
