@@ -2039,3 +2039,56 @@ else as it is. From the server."
          trie avl-tree avl-tree-node btree bag backed-map file-backed-cache
          caching-state tva-cache value-table lazy-priority-queue
          task-process-pool secure-id-database))
+
+;;; [Clyc] 2026-12-30, NEW (forms test apiill1). The server answers NIL when
+;;; one of the hierarchy functions is given what is no term (a number, a
+;;; string, a keyword, a list of numbers); here most signalled a type error
+;;; and some gave the argument back in a list. The functions as the API calls
+;;; them now answer NIL for such an argument; calls inside Clyc that the
+;;; compiler bound directly are as they were.
+(defun clyc-term-like? (object)
+  (or (fort-p object)
+      (and (consp object) (fort-p (car object)))))
+
+(dolist (name '(all-fort-instances-in-all-mts all-genls all-genls-in-any-mt
+                all-instances all-instances-in-all-mts all-quoted-instances
+                all-spec-inverses all-spec-mts all-spec-predicates all-specs
+                all-sufficient-defns collection-leaves))
+  (when (fboundp name)
+    (let ((original (symbol-function name)))
+      (setf (symbol-function name)
+            (lambda (&rest args)
+              (and (clyc-term-like? (first args))
+                   (apply original args)))))))
+
+(dolist (name '(union-all-genls union-all-instances union-all-specs
+                max-floor-cols max-floor-predicates min-ceiling-predicates))
+  (when (fboundp name)
+    (let ((original (symbol-function name)))
+      (setf (symbol-function name)
+            (lambda (&rest args)
+              ;; (what is no list at all stays an error, as on the server)
+              (if (and (consp (first args))
+                       (ignore-errors (notevery #'clyc-term-like? (first args))))
+                  nil
+                  (apply original args)))))))
+
+;; no name names nothing
+(dolist (name '(find-constant find-constant-by-name kb-lookup-constant-by-name
+                constant-complete-exact))
+  (when (fboundp name)
+    (let ((original (symbol-function name)))
+      (setf (symbol-function name)
+            (lambda (&rest args)
+              ;; (NIL only: a number or a keyword stays an error, as on the server)
+              (and (first args)
+                   (apply original args)))))))
+
+;; what is no stored function term is its own formula, as on the server
+(when (fboundp 'nart-el-formula)
+  (let ((original (symbol-function 'nart-el-formula)))
+    (setf (symbol-function 'nart-el-formula)
+          (lambda (&rest args)
+            (if (nart-p (first args))
+                (apply original args)
+                (first args))))))

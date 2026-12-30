@@ -761,3 +761,4 @@ To read a step test's differences item by item: `./steps-test.sh NAME > out.txt;
 - 2026-12-30, 13:39: `api-ill-requests-test.sh` also sends ill bytes to the binary port and the browser: 40 of 40.
 - 2026-12-30, 13:41: new self-check `journal-bad-test.sh` (`journalbad` in the `misc` group; `notes/self-checks.md`, last section): the journal was read with `*read-eval*` on, and one unreadable line ended the replay. `journal-ops-test.sh` ok.
 - 2026-12-30, 13:46: new self-check `api-parallel-test.sh` (`apipar` in the `misc` group): six clients at once, reading and changing; ok at once.
+- 2026-12-30, 13:54: new forms test `apiill1` 738 of 754 (`notes/modules.md`, last section). `apifort` 1613, `apilist` 252, `apistr` 379, `apiobj` 858, `apipred` 95, `apipair` 573, `apigt` 171 and the quick group unchanged. In the `forms` list.
