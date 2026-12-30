@@ -1,17 +1,17 @@
 == Clyc extensions: none
 timerel    SAME 2299 of 2299
 basic      SAME 93 of 95
-ruleq      SAME 5 of 6
+ruleq      SAME 6 of 6
 forall     SAME 23 of 28
 quoted     SAME 22 of 22
 fcp        SAME 49 of 49
 notadm     SAME 36 of 38
 typing     SAME 24 of 24
 fnvar      SAME 32 of 36
-equals     SAME 33 of 34
+equals     SAME 34 of 34
 negisa     SAME 30 of 30
 sentarg    SAME 42 of 44
-reflexive  SAME 33 of 36
+reflexive  SAME 34 of 36
 disjoint   SAME 24 of 24
 wide       SAME 358 of 358
 wide2      SAME 178 of 178
@@ -64,8 +64,8 @@ d1neg      SAME 17 of 18
 d1neg2     SAME 8 of 8
 sampnegnat SAME 804 of 806
 sampr      SAME 3386 of 3386
-sampand    SAME 621 of 628
-sampand2   SAME 537 of 548
+sampand    SAME 624 of 628
+sampand2   SAME 541 of 548
 sampandn   SAME 935 of 951
 sampandn2  SAME 945 of 951
 sampmtb    SAME 1008 of 1015
@@ -123,11 +123,11 @@ asrtpos    SAME 15 of 19
 denfam     SAME 20 of 21
 moreneg    SAME 2944 of 2953
 exactfam   SAME 26 of 29
-binadm1    SAME 3783 of 3800
+binadm1    SAME 3784 of 3800
 binadm2    SAME 3675 of 3685
 admgenl    SAME 26 of 31
 binarg1    SAME 4986 of 5000
-binarg2    SAME 4987 of 5000
+binarg2    SAME 4988 of 5000
 binarg3    SAME 4934 of 4940
 fnisa1     SAME 2410 of 2493
 fngenls1   SAME 2481 of 2493
@@ -201,23 +201,37 @@ supd1      SAME 9 of 10
 andsup     SAME 72 of 79
 negsup     SAME 80 of 80
 andnsup    SAME 77 of 79
-and2sup    SAME 63 of 69
+and2sup    SAME 64 of 69
 askczer    SAME 396 of 398
 subcol     SAME 30 of 30
 unitbase   SAME 31 of 31
 sentsup    SAME 15 of 15
 wffbin1    SAME 2500 of 2500
-wffbin2    SAME 2497 of 2500
+wffbin2    SAME 2498 of 2500
 wffbin3    SAME 2484 of 2485
 wffmore1   SAME 2000 of 2000
 wffmore2   SAME 953 of 953
-wffdefn    SAME 29 of 37
+wffdefn    SAME 32 of 37
 mtsweep1   SAME 500 of 500
 mtsweep2   SAME 499 of 500
 mtsweep3   SAME 497 of 500
-qtype      SAME 164 of 176
+qtype      SAME 173 of 176
 defnfns    SAME 60 of 61
 defnall    SAME 133 of 137
+apipred    SAME 92 of 101
+apifort    SAME 1607 of 1664
+apipair    SAME 562 of 590
+apigt      SAME 171 of 180
+apilist    SAME 247 of 252
+colwt      SAME 8 of 8
+apiform    SAME 310 of 316
+apistr     SAME 373 of 385
+apiobj     SAME 858 of 858
+defnsrv    SAME 7 of 9
+openwff    SAME 50 of 50
+fwdcode    SAME 12 of 12
+hlpred     SAME 57 of 57
+openwff2   SAME 18 of 26
 assert     SAME 21 of 21
 nart       SAME 10 of 10
 hooks      SAME 6 of 6
@@ -276,7 +290,7 @@ fwdnegfam  SAME 15 of 15
 fifam      SAME 6 of 6
 edfam2     SAME 16 of 16
 hookfam3   SAME 8 of 8
-cachefam   SAME 28 of 31
+cachefam   SAME 29 of 31
 cachefam2  SAME 12 of 12
 argufam    SAME 11 of 11
 expfam     SAME 13 of 13
@@ -339,7 +353,7 @@ asrtsweep4 SAME 650 of 650
 asrtsweep5 SAME 516 of 517
 asrtsweep6 SAME 650 of 650
 asrtsweep7 SAME 650 of 650
-asrtsweep8 SAME 648 of 650
+asrtsweep8 SAME 649 of 650
 asrtsweep9 SAME 649 of 650
 asrtsweep10 SAME 650 of 650
 asrtsweep11 SAME 649 of 650
@@ -361,7 +375,23 @@ asrtsbhl1  SAME 400 of 400
 asrtsbhl2  SAME 600 of 600
 mergesweep1 SAME 155 of 200
 editsweep1 SAME 400 of 400
-fwdrule1   SAME 197 of 200
+fwdrule1   SAME 200 of 200
+fwdisa     SAME 45 of 45
+genlcyc    SAME 10 of 10
+fwdisa2    SAME 35 of 36
+nearsib    SAME 5 of 5
+gpmt       SAME 24 of 24
+fwdrule2   SAME 197 of 200
+genlcyc2   SAME 103 of 103
+fwdcode2   SAME 43 of 43
+fwdcode3   SAME 72 of 72
+fwdcode4   SAME 45 of 45
+fwdcode6   SAME 31 of 31
+fwdcode7   SAME 41 of 41
+fwdcode8   SAME 47 of 47
+fwdcode9   SAME 52 of 52
+fwdcode10  SAME 44 of 44
+rtgenlarg  SAME 16 of 16
 famscen    SAME 9 of 9
 geoscen    SAME 8 of 8
 defscen    SAME 8 of 8
@@ -392,8 +422,8 @@ retscen    SAME 48 of 48
 aggscen    SAME 39 of 39
 colscen    SAME 31 of 31
 hypscen    SAME 39 of 47
-eqscen     SAME 33 of 39
-typscen    SAME 13 of 16
+eqscen     SAME 39 of 39
+typscen    SAME 14 of 16
 funscen    SAME 32 of 35
 unitscen   SAME 20 of 20
 timescen   SAME 20 of 23
@@ -675,13 +705,13 @@ tnk3       SAME 28 of 28
 tnk4       SAME 28 of 28
 tnb1       SAME 44 of 44
 tnb2       SAME 44 of 44
-tnb3       SAME 8 of 34
+tnb3       SAME 34 of 34
 tnb4       SAME 34 of 34
-tnb5       SAME 43 of 44
+tnb5       SAME 44 of 44
 tnb6       SAME 44 of 44
 tnb7       SAME 34 of 34
 tnb8       SAME 34 of 34
-rwscen     SAME 4 of 14
+rwscen     SAME 10 of 14
 tnc1       SAME 44 of 44
 tnc2       SAME 33 of 34
 tnc3       SAME 34 of 34
@@ -699,16 +729,16 @@ sampedit2  SAME 164 of 164
 sampassert SAME 157 of 159
 sampassert2 SAME 158 of 159
 sampassert3 SAME 158 of 159
-sampcount  SAME 162 of 164
-sampcount2 SAME 162 of 164
+sampcount  SAME 163 of 164
+sampcount2 SAME 163 of 164
 sampcount3 SAME 164 of 164
-sampcount4 SAME 163 of 164
+sampcount4 SAME 164 of 164
 sampcount5 SAME 163 of 164
 sampassert4 SAME 157 of 159
 sampkill   SAME 120 of 120
 sampkill2  SAME 120 of 120
 sampkill3  SAME 120 of 120
-samprule   SAME 62 of 70
+samprule   SAME 64 of 70
 sampcount6 SAME 164 of 164
 fwdgenl    SAME 16 of 16
 fwdnat     SAME 19 of 19
@@ -721,7 +751,7 @@ sampnartw2 SAME 97 of 100
 sampisa    SAME 100 of 100
 sampgenls  SAME 100 of 100
 sampgenlmt SAME 100 of 100
-sampgenlpreds SAME 97 of 100
+sampgenlpreds SAME 100 of 100
 sampmerge  SAME 76 of 80
 sampmerge2 SAME 76 of 80
 sampkillnart SAME 100 of 100
@@ -871,7 +901,7 @@ javaexamples EXAMPLES SAME 59 of 59
 SWEEP preds 126 gafs 525 asked 1102 missed 25 errors 0
 CLOSED preds 133 asked 713 not-true 1 errors 0
 == roundtrip
-ROUND preds 102 tried 226 ok 210 drift 19
+ROUND preds 102 tried 226 ok 212 drift 15
 CONCLUSIONS 497 drawn-again 497
 == refind
 REFIND tried 19483 (gafs 19471 rules 12) found 19479 missed-gafs 4 missed-rules 0 errors 0
@@ -892,7 +922,7 @@ KIND OR-NOT 1
 == api-sweep
 API terms 901 calls 48756 errors 0 kinds 0
 == forward-sweep
-FORWARD rules 63 cases 95 drawn-again 62 never-left 26 lost 7 errors 0 drift -699
+FORWARD rules 63 cases 95 drawn-again 62 never-left 26 lost 7 errors 0 drift -728
 LOST ((#$implies (#$argIsa ?RELN 1 ?COL) (#$arg1Isa ?RELN ?COL)) #$UniversalVocabularyMt (#$argIsa #$argAndRestIsa 1 #$Relation) #$LogicalTruthMt (#$arg1Isa #$argAndRestIsa #$Relation) #$UniversalVoca
 LOST ((#$implies (#$argQuotedIsa ?RELN 1 ?COL) (#$arg1QuotedIsa ?RELN ?COL)) #$UniversalVocabularyMt (#$argQuotedIsa #$thereExists 1 #$CycLVariable) #$LogicalTruthMt (#$arg1QuotedIsa #$thereExists #$C
 LOST ((#$implies (#$argQuotedIsa ?RELN 1 ?COL) (#$arg1QuotedIsa ?RELN ?COL)) #$UniversalVocabularyMt (#$argQuotedIsa #$forAll 1 #$CycLVariable) #$LogicalTruthMt (#$arg1QuotedIsa #$forAll #$CycLVariabl
@@ -918,7 +948,7 @@ KIND XOR-BOTH 2
 KIND NOT-OR 2
 KIND IST-NOT 2
 == ruleassert-sweep
-RULEASSERT preds 70 tried 2208 accepted 637 asked 637 answered 572 removed 637 errkinds 0 left-behind 4 constants 0
+RULEASSERT preds 70 tried 2208 accepted 621 asked 621 answered 549 removed 621 errkinds 0 left-behind 4 constants 0
   => 1 :EXHAUST-TOTAL (((?W #$JuvenileFn #$Poodle)))
   => 1 :EXHAUST-TOTAL (NIL)
   => 0 :EXHAUST-TOTAL NIL
@@ -933,6 +963,6 @@ JOURNAL replayed 340 failed 0
 JOURNAL replayed constants 188199 narts 48239 assertions 1890130 new 208
 JOURNAL only-in-first 0 only-in-replay 0
 ;;; world started: 188,172 constants, 48,238 NARTs, 1,890,025 assertions
-;;; journal /tmp/clyc-journal.As7VYh/j.lisp: 170 changes applied
+;;; journal /tmp/clyc-journal.mDVnt8/j.lisp: 170 changes applied
 JOURNAL from-world constants 188199 narts 48239 assertions 1890130 new 208
 JOURNAL world: only-in-first 0 only-from-world 0

@@ -344,6 +344,47 @@ and permission notice:
 ;; a #$transitiveViaArg or #$transitiveViaArgInverse assertion with an SBHL
 ;; predicate covers that argument, the three are returned; otherwise
 ;; JUSTIFICATION as it is.
+(defun clyc-tva-link-for-arg (pred fact argnum from to mt)
+  "[Clyc] For one argument place in which the stored FACT differs from the
+sentence: a list of the #$transitiveViaArg or #$transitiveViaArgInverse
+assertion of PRED for that place and the HL support of the link from FROM
+(the fact's argument) to TO (the sentence's), or NIL."
+  (dolist (via (list #$transitiveViaArg #$transitiveViaArgInverse))
+    ;; of two copies of the assertion the one in the fact's microtheory is
+    ;; named (fwdjoin1 line 87)
+    (dolist (assertion (stable-sort
+                        (copy-list (gather-gaf-arg-index pred 1 via))
+                        (lambda (a b)
+                          (and (equal (assertion-mt a) (assertion-mt fact))
+                               (not (equal (assertion-mt b) (assertion-mt fact)))))))
+      (when (and (gaf-assertion? assertion)
+                 (relevant-mt? (assertion-mt assertion))
+                 (eql argnum (gaf-arg assertion 3)))
+        (let* ((link-pred (gaf-arg assertion 2))
+               (module (cond ((eq link-pred #$genlPreds) :genlpreds)
+                             ((eq link-pred #$genls) :genls)
+                             ((eq link-pred #$isa) :isa)
+                             ((eq link-pred #$genlMt) :genlmt)
+                             ;; any other link predicate: the server names a
+                             ;; :transitivity support, (#$subsetOf C U)
+                             (t :transitivity)))
+               (x (if (eq via #$transitiveViaArg) from to))
+               (y (if (eq via #$transitiveViaArg) to from)))
+          (when (case module
+                  (:genlpreds (genl-predicate? x y))
+                  (:genls (genl? x y))
+                  (:isa (isa? x y))
+                  (:genlmt (genl-mt? x y))
+                  (:transitivity
+                   (and (fort-p link-pred)
+                        ;; by transitivity, as the :transitivity support
+                        ;; says: (#$subsetOf C U) has no answer as a query
+                        ;; on either system
+                        (inference-transitivity-check-strict link-pred x y))))
+            (return-from clyc-tva-link-for-arg
+              (list assertion (make-hl-support module (list link-pred x y) mt))))))))
+  nil)
+
 (defun clyc-tva-full-justification (sentence justification &optional (mt *mt*))
   (or
    (ignore-errors
@@ -367,52 +408,27 @@ and permission notice:
                                                      mt)))))
           (when (and (or (eq pred fact-pred) pred-support)
                      (= (length formula) (length sentence)))
-            (let ((argnum nil) (count 0))
+            ;; [Clyc] 2026-12-29 (fwdjoin2 line 4): the fact may differ in
+            ;; more than one place. The server's justification of
+            ;; (:tva (#$requiredActorSlots (#$BuyingFn #$HumanResidence)
+            ;; #$prospectiveBuyer)) is the fact about
+            ;; #$MonetaryExchangeOfUserRights and #$buyer, both
+            ;; via-argument assertions and both links.
+            (let ((vias nil) (links nil) (differ 0) (ok? t))
               (loop for n from 1 below (length sentence)
                     unless (equal (nth n sentence) (nth n formula))
-                      do (setf argnum n) (incf count))
-              (when (= count 1)
-                (let ((from (nth argnum formula))
-                      (to (nth argnum sentence)))
-                  (dolist (via (list #$transitiveViaArg #$transitiveViaArgInverse))
-                    ;; of two copies of the assertion the one in the
-                    ;; fact's microtheory is named (line 87)
-                    (dolist (assertion (stable-sort
-                                        (copy-list (gather-gaf-arg-index pred 1 via))
-                                        (lambda (a b)
-                                          (and (equal (assertion-mt a) (assertion-mt fact))
-                                               (not (equal (assertion-mt b) (assertion-mt fact)))))))
-                      (when (and (gaf-assertion? assertion)
-                                 (relevant-mt? (assertion-mt assertion))
-                                 (eql argnum (gaf-arg assertion 3)))
-                        (let* ((link-pred (gaf-arg assertion 2))
-                               (module (cond ((eq link-pred #$genlPreds) :genlpreds)
-                                             ((eq link-pred #$genls) :genls)
-                                             ((eq link-pred #$isa) :isa)
-                                             ((eq link-pred #$genlMt) :genlmt)
-                                             ;; any other link predicate: the
-                                             ;; server names a :transitivity
-                                             ;; support, (#$subsetOf C U)
-                                             (t :transitivity)))
-                               (x (if (eq via #$transitiveViaArg) from to))
-                               (y (if (eq via #$transitiveViaArg) to from)))
-                          (when (case module
-                                  (:genlpreds (genl-predicate? x y))
-                                  (:genls (genl? x y))
-                                  (:isa (isa? x y))
-                                  (:genlmt (genl-mt? x y))
-                                  (:transitivity
-                                   (and (fort-p link-pred)
-                                        ;; by transitivity, as the
-                                        ;; :transitivity support says:
-                                        ;; (#$subsetOf C U) has no answer
-                                        ;; as a query on either system
-                                        (inference-transitivity-check-strict
-                                         link-pred x y))))
-                            (return-from clyc-tva-full-justification
-                              (append (list assertion fact)
-                                      (and pred-support (list pred-support))
-                                      (list (make-hl-support module (list link-pred x y) mt)))))))))))))))))
+                      do (incf differ)
+                         (let ((found (clyc-tva-link-for-arg pred fact n (nth n formula)
+                                                             (nth n sentence) mt)))
+                           (if found
+                               (progn (push (first found) vias)
+                                      (push (second found) links))
+                               (setf ok? nil))))
+              (when (and ok? (plusp differ))
+                (append (reverse vias)
+                        (list fact)
+                        (and pred-support (list pred-support))
+                        (reverse links)))))))))
    justification))
 ;; [Clyc] Not in LarKC. NEW. As for :genlpreds (HL-FORWARD-MT-COMBOS-GENLPREDS):
 ;; a :tva support of a forward conclusion kept #$InferencePSC, the stored one
@@ -433,7 +449,8 @@ and permission notice:
     ;; on the #$subsetOf path is there. It was the stored fact's alone.
     (let* ((justification (ignore-errors (hl-justify-tva support)))
            (assertions (remove-if-not #'assertion-p justification))
-           (mts (mapcar #'assertion-mt assertions))
+           ;; a list of alternatives, each a list of microtheories
+           (alternatives (list (mapcar #'assertion-mt assertions)))
            (ok? (and assertions (every #'valid-assertion assertions))))
       ;; The link: a hierarchy support counts with the microtheory its own
       ;; function gives it (the most general one where the relation holds:
@@ -444,6 +461,10 @@ and permission notice:
       ;; (line 20: the path above #$Organism-Whole starts in
       ;; (#$ContextOfPCWFn #$TheAURABiologyOntology), which the rule's
       ;; microtheory does not see, so the server concludes nothing there).
+      ;; A link that holds in several such microtheories gives the support
+      ;; once for each: the server stores (:tva (#$requiredActorSlots
+      ;; (#$BuyingFn #$HumanResidence) #$prospectiveBuyer)) in #$BaseKB and
+      ;; in #$UniversalVocabularyMt (fwdjoin2 line 4).
       (dolist (other justification)
         (when (hl-support-p other)
           (let ((anywhere (make-hl-support (hl-support-module other)
@@ -452,24 +473,70 @@ and permission notice:
                                            (hl-support-tv other))))
             (case (hl-support-module other)
               ((:genls :isa :genlpreds :genlmt)
-               (let ((combos (ignore-errors (hl-forward-mt-combos anywhere))))
-                 (if (and combos (null (rest combos))
-                          (not (eq (hl-support-mt (first combos)) #$InferencePSC)))
-                     (push (hl-support-mt (first combos)) mts)
+               (let ((link-mts (remove #$InferencePSC
+                                       (mapcar #'hl-support-mt
+                                               (ignore-errors (hl-forward-mt-combos anywhere))))))
+                 ;; A #$genlPreds link asserted in #$BaseKB counts for
+                 ;; #$UniversalVocabularyMt as well: the server stores
+                 ;; (:genlpreds (#$genlPreds #$buyer #$prospectiveBuyer))
+                 ;; in both, each justified by the one assertion in
+                 ;; #$BaseKB, and so the :tva support twice (fwdjoin2 line
+                 ;; 4). A fact in #$BaseKB with the rest in
+                 ;; #$UniversalVocabularyMt gives one support, in #$BaseKB
+                 ;; (fwdjoin1 line 68).
+                 ;; 2026-12-29, later: a :genls link too, when it does not
+                 ;; hold by the assertions of #$UniversalVocabularyMt
+                 ;; alone ((#$genls (#$BuyingFn #$RealEstate)
+                 ;; #$BuyingAnObject), on the path above (#$BuyingFn
+                 ;; #$HumanResidence), is in #$BaseKB only); a link with a
+                 ;; path wholly in #$UniversalVocabularyMt counts for that
+                 ;; one (#$EnzymeMolecule under #$LinearObject, fwdjoin1
+                 ;; line 87).
+                 (when (and (or (member #$BaseKB link-mts)
+                                (member #$UniversalVocabularyMt link-mts))
+                            (let ((sentence (hl-support-sentence other)))
+                              (and (consp sentence) (= 3 (length sentence))
+                                   (not (let ((*mt* #$UniversalVocabularyMt)
+                                              (*relevant-mt-function* #'relevant-mt-is-eq))
+                                          ;; a walk of the stored facts:
+                                          ;; the hierarchy functions take
+                                          ;; the two core microtheories
+                                          ;; as one
+                                          (ignore-errors
+                                           (case (hl-support-module other)
+                                             ((:genlpreds :genls)
+                                              (clyc-gt-shortest-path
+                                               (first sentence) (second sentence) (third sentence)))
+                                             (t t))))))))
+                   (setf link-mts (union link-mts
+                                         (list #$BaseKB #$UniversalVocabularyMt))))
+                 (if link-mts
+                     (setf alternatives
+                           (loop for alternative in alternatives
+                                 append (loop for link-mt in link-mts
+                                              collect (cons link-mt alternative))))
                      (setf ok? nil))))
               (:transitivity
                (let ((path (remove-if-not #'assertion-p
                                           (ignore-errors (hl-support-justify anywhere)))))
                  (if path
-                     (dolist (x path) (push (assertion-mt x) mts))
+                     (setf alternatives
+                           (loop for alternative in alternatives
+                                 collect (append (mapcar #'assertion-mt path) alternative)))
                      (setf ok? nil))))))))
-      (let ((placements (and ok?
-                             (ignore-errors
-                              (forward-mt-placements-from-support-mts
-                               (remove-duplicates mts :test #'equal)
-                               (symbol-value '*require-cached-gaf-mt-from-supports*))))))
-        (if (and placements (null (rest placements)))
-            (list (make-hl-support hl-module sentence (first placements) tv))
+      (let ((placements nil))
+        (when (and ok? (<= (length alternatives) 16))
+          (dolist (alternative alternatives)
+            (let ((found (ignore-errors
+                          (forward-mt-placements-from-support-mts
+                           (remove-duplicates alternative :test #'equal)
+                           (symbol-value '*require-cached-gaf-mt-from-supports*)))))
+              (when (and found (null (rest found)))
+                (pushnew (first found) placements :test #'equal)))))
+        (if placements
+            (mapcar (lambda (placement)
+                      (make-hl-support hl-module sentence placement tv))
+                    (nreverse placements))
             (list support))))))
 ;; (defun hl-verify-rtv (support) ...) -- present in original Cyc, not in LarKC
 ;; (defun hl-justify-rtv (support) ...) -- present in original Cyc, not in LarKC
