@@ -30,10 +30,10 @@ $T/check-names.sh $W/forms || exit 1
 # minutes, 2026-12-29).
 timeout 1500 $C/opencyc-4.0/start.sh --isolated < $W/ask.subl 2>&1 | head -c 400000000 > $W/srvout
 grep -a '^(:GONE\|^(:AGONE' $W/srvout | sed 's/ *\[Time: [0-9.]* secs\] *$//' | awk '!s[substr($0,1,7)]++' > $W/srv
-grep -a '^(:NEW ' $W/srvout | sed 's/ *\[Time: [0-9.]* secs\] *$//; s/#<\((#\$[^>]*)\)>/\1/g; s/ *$//' | sort -u > $W/srvnew
+grep -a '^(:NEW ' $W/srvout | sed 's/ *\[Time: [0-9.]* secs\] *$//; :a; s/#<\((#\$[^<>]*)\)>/\1/; ta; s/ *$//' | sort -u > $W/srvnew
 # a new deduction is listed once for each time it is printed: the server echoes
 # every value, so its lines are halved by keeping every second one
-grep -a '^(:NEWDED ' $W/srvout | grep -a -v 'Time: ' | sed 's/#<\((#\$[^>]*)\)>/\1/g; s/ *$//' | sort > $W/srvnewd
+grep -a '^(:NEWDED ' $W/srvout | grep -a -v 'Time: ' | sed ':a; s/#<\((#\$[^<>]*)\)>/\1/; ta; s/ *$//' | sort > $W/srvnewd
 { echo '(in-package :clyc)'; echo '(setf *print-pretty* nil)'
   while IFS= read -r q; do printf '(ignore-errors %s)\n' "$q"; done < $W/pre
   cat <<LISP

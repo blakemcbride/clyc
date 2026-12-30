@@ -1179,7 +1179,16 @@ structural predicates (`#$genlPreds`, `#$genlMt`, `#$disjointWith`,
 `#$negationPreds`, `#$genlInverse`, argument types, `#$resultIsa`,
 `#$resultGenl`): 600 of 600. `editsweep1` renames 150 terms,
 recreates 100 and kills 150 function terms: 400 of 400. `fwdrule1` asserts 200
-random forward rules between existing predicates: 199 of 200. The forms test
+random forward rules between existing predicates: 199 of 200; `fwdrule2` does
+it again from 76 source predicates: 196 of 200. Six small tests on new terms
+hold what that sweep showed about forward rules (`fwdcode2` 43 of 43, `fwdcode3`
+66 of 72, `fwdcode4` 43 of 45, `fwdcode6` 31 of 31, `fwdcode7` 41 of 41,
+`fwdcode8` 47 of 47, `fwdcode9` 52 of 52): which facts trigger a rule (not one
+of direction `:code` or `:backward`), conclusions into a predicate that quotes
+its arguments, and conclusions that are already true in a more general
+microtheory (they are stored all the same). `genlcyc2` (103 of 103) holds when
+a `#$genls` is refused: when a spec of the first collection is disjoint with
+the second, not when it merely closes a cycle. The forms test
 `qtype` asks every one of the 88 quoted argument types of the KB with ten
 kinds of term: 173 of 176; `defnfns` calls each of the 61 functions that decide
 those types on 23 kinds of object: 60 of 61. `defnall` does the same for all 137
@@ -1189,7 +1198,13 @@ deciding functions the KB names that both systems have, on 48 kinds of object:
 `all-genls`, `arity`, the index counts) on 16 terms: 1607 of 1664. `apipair` calls
 62 two-argument ones (`genl?`, `isa?`, `disjoint-with?`, the `why-` functions,
 `pred-values`) on pairs: 562 of 590; `apigt` the 15 transitive-predicate
-functions (`gt-all-superiors` and the like): 171 of 180. `mergesweep1` merges 200 pairs of like terms: 155 of 200,
+functions (`gt-all-superiors` and the like): 171 of 180. `apiobj` calls 53
+accessors of stored assertions, deductions and constants found by id: 858 of
+858. `openwff` asks whether sentences with a function term that holds a
+variable are well formed (50 of 50; such a term is judged by its function's
+result types), `openwff2` what `why-not-wff` reports for them (18 of 26), and
+`hlpred` the open questions of the predicates that only their own modules
+answer, such as `(#$conceptuallyRelated ?X ?Y)` (57 of 57). `mergesweep1` merges 200 pairs of like terms: 155 of 200,
 the open ground of this kind (`notes/kb-editing.md`, last section).
 
 **The API set**, `forms-test.sh api`, evaluates the 92 forms in
