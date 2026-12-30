@@ -273,6 +273,7 @@ NIL means that the current second is to be used.")
 ;; (defun merge-fort-recursive (kill-fort keep-fort) ...) -- no body, commented declareFunction
 ;; (defun merge-dependent-narts (kill-fort keep-fort) ...) -- no body, commented declareFunction
 ;; (defun merge-dependent-kb-hl-supports (kill-fort keep-fort) ...) -- no body, commented declareFunction
+;; [Clyc] reconstructed in api-functions3-clyc.lisp
 ;; (defun substitute-assertion (assertion kill-fort keep-fort mt) ...) -- no body, commented declareFunction
 ;; (defun substitute-asserted-argument (assertion kill-fort keep-fort mt) ...) -- no body, commented declareFunction
 ;; (defun substitute-deduction (deduction kill-fort keep-fort mt assertion-mapping assertion) ...) -- no body, commented declareFunction

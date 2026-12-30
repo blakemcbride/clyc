@@ -1149,10 +1149,58 @@ deduction from B's own (#$isa B #$UnaryPredicate) when A had that fact too).")
                                    (assertion-mt concluded)
                                    (assertion-direction concluded)))))))))))
 
+;; [Clyc] RECONSTRUCTED 2026-12-29 (countforms-test.sh mergesweep1, merges 3
+;; and 25, read with deds.sh). Stripped in LarKC (fi.lisp names it, no body).
+;; A stored HL support that mentions the term that goes is made again for
+;; the kept term, with the same justification, each fact in it replaced by
+;; the moved fact. The server shows it: #$causes-SitProp has the stored
+;; support (:isa (#$isa #$causes-SitProp #$BinaryRelation)), and after it is
+;; merged into #$hopedProp there is a new deduction from (#$genls
+;; #$BinaryPredicate #$BinaryRelation) and (#$isa #$hopedProp
+;; #$BinaryPredicate), though nothing new rests on that support.
+(defun merge-dependent-kb-hl-supports (kill-fort keep-fort)
+  (dolist (kb-hl-support (copy-list (find-kb-hl-supports-mentioning-term kill-fort)))
+    (ignore-errors
+     (let* ((old (kb-hl-support-hl-support kb-hl-support))
+            (new (subst keep-fort kill-fort old :test #'equal))
+            (argument (kb-hl-support-content-get-argument (kb-hl-support-content kb-hl-support)))
+            (ok? (and (hl-support-p old)
+                      (hl-support-p new)
+                      (not (equal old new))
+                      (not (expression-find kill-fort new t))
+                      (deduction-p argument)
+                      (not (find-kb-hl-support new))))
+            (justification nil))
+       (when ok?
+         (dolist (support (deduction-supports argument))
+           (cond ((assertion-p support)
+                  (if (expression-find kill-fort (assertion-formula support) t)
+                      (let ((moved (and (gaf-assertion? support)
+                                        (find-assertion-cycl
+                                         (subst keep-fort kill-fort (assertion-el-formula support)
+                                                :test #'equal)
+                                         (assertion-mt support)))))
+                        (if (and moved (valid-assertion moved))
+                            (push moved justification)
+                            (setf ok? nil)))
+                      (push support justification)))
+                 (t
+                  (let ((moved (subst keep-fort kill-fort
+                                      (if (kb-hl-support-p support)
+                                          (kb-hl-support-hl-support support)
+                                          support)
+                                      :test #'equal)))
+                    (if (expression-find kill-fort moved t)
+                        (setf ok? nil)
+                        (push moved justification))))))
+         (when (and ok? justification)
+           (create-kb-hl-support new (nreverse justification))))))))
+
 (defun cyc-merge (kill-fort keep-fort)
   "[Cyc] Move asserted assertions on KILL-TERM onto KEEP-TERM before killing KILL-TERM. @return fort-p; KEEP-FORT"
   (let ((*clyc-merging?* t))
-    (cyc-rewrite kill-fort keep-fort))
+    (cyc-rewrite kill-fort keep-fort)
+    (merge-dependent-kb-hl-supports kill-fort keep-fort))
   (cyc-kill kill-fort)
   keep-fort)
 
