@@ -2092,3 +2092,49 @@ else as it is. From the server."
             (if (nart-p (first args))
                 (apply original args)
                 (first args))))))
+
+;; [Clyc] 2026-12-30 (forms test apiill2): the GT- functions answer NIL when
+;; what is given as the predicate is no term, as on the server.
+;; (gt-max-inferiors nil #$Dog) did not come back.
+(eval-when (:compile-toplevel :load-toplevel :execute)
+  (require :sb-introspect))
+
+(do-symbols (name :clyc)
+  (when (and (eq (symbol-package name) (find-package :clyc))
+             (> (length (symbol-name name)) 3)
+             (string= "GT-" (symbol-name name) :end2 3)
+             (fboundp name)
+             (not (macro-function name))
+             (or (gethash name *api-predefined-function-table*)
+                 (member name *api-symbols*))
+             (member (first (ignore-errors (sb-introspect:function-lambda-list name)))
+                     '(predicate pred)))
+    (let ((original (symbol-function name)))
+      (setf (symbol-function name)
+            (lambda (&rest args)
+              (and (fort-p (first args))
+                   (apply original args)))))))
+
+;; [Clyc] 2026-12-30 (apiill2): NIL likewise from the tests and explanations
+;; over two collections or predicates when one is no term, and from the
+;; instance tests when the collection is none. (GENL?, SPEC?, ISA? and
+;; QUOTED-ISA? are left as they are, an error: everything inside Clyc calls
+;; them.)
+(dolist (name '(spec-predicate? spec-inverse? collections-coextensional?
+                tacit-coextensional? hierarchical-collections? why-genl?
+                lighter-col shallower-col))
+  (when (fboundp name)
+    (let ((original (symbol-function name)))
+      (setf (symbol-function name)
+            (lambda (&rest args)
+              (and (clyc-term-like? (first args))
+                   (clyc-term-like? (second args))
+                   (apply original args)))))))
+
+(dolist (name '(isa-in-any-mt? quoted-isa-in-any-mt? why-isa?))
+  (when (fboundp name)
+    (let ((original (symbol-function name)))
+      (setf (symbol-function name)
+            (lambda (&rest args)
+              (and (clyc-term-like? (second args))
+                   (apply original args)))))))

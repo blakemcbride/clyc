@@ -62,10 +62,13 @@
 
 (defun errkind-required-count (function)
   (let ((lambda-list (ignore-errors (sb-introspect:function-lambda-list function))))
-    (if (eq lambda-list :unknown) 0
+    (cond ((eq lambda-list :unknown) 0)
+          ;; a function wrapped at the end of api-functions5-clyc.lisp
+          ((eq (first lambda-list) '&rest) 2)
+          (t
         (loop for parameter in lambda-list
               until (member parameter lambda-list-keywords)
-              count t))))
+              count t)))))
 
 (let ((names nil) (called 0) (faults 0) (timeouts 0))
   (maphash (lambda (symbol value) (declare (ignore value)) (pushnew symbol names))
