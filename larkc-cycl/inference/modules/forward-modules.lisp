@@ -584,7 +584,16 @@ argument is a spec predicate or spec inverse of."
 ;; Full Cyc declares more HL predicates than the list LarKC has
 ;; (DECLARE-HL-PREDICATE is stripped), and the module's pattern leaves an HL
 ;; predicate out; #$argIsa is presumably one of them.
-(defparameter *forward-genlpreds-untriggering-predicates* (list #$argIsa))
+;; [Clyc] 2026-12-30: the list is empty now. What keeps an #$argIsa fact from
+;; setting off (#$implies (#$argSometimesIsa ?R 2 ?C) (#$arg2SometimesIsa ?R
+;; ?C)) and its like is the KB itself: each of those rules has the pragmatic
+;; requirement (#$assertedSentence (#$argSometimesIsa ?R 2 ?C)), which a fact
+;; reached through #$genlPreds does not meet. Seen when a merge rewrote one
+;; of the rules and the copy came out without the requirement (countforms
+;; test ms8, mergesweep2 merge 8): the server then draws
+;; (#$arg3SometimesIsa P #$Dog) from a new (#$arg2Isa P #$Dog), with the
+;; support (:GENLPREDS (#$genlPreds #$argIsa #$argSometimesIsa)).
+(defparameter *forward-genlpreds-untriggering-predicates* nil)
 
 (defun forward-genlpreds-pos-rule-select (asent)
   (let ((pred (atomic-sentence-predicate asent))

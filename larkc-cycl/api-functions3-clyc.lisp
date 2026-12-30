@@ -1279,7 +1279,25 @@ deduction from B's own (#$isa B #$UnaryPredicate) when A had that fact too).")
                     (*at-check-relator-constraints?* nil)
                     (*at-check-arg-format?* nil)
                     (*suspend-sbhl-type-checking?* t))
-                (cyc-assert new-formula new-mt (list :strength strength :direction direction)))
+                (or (cyc-assert new-formula new-mt (list :strength strength :direction direction))
+                    ;; [Clyc] 2026-12-30 (mergesweep2, merge 6): a fact
+                    ;; the assert refuses even so is stored as it stands.
+                    ;; A binary function merged into a unary one leaves
+                    ;; terms of the unary function with two arguments, and
+                    ;; the server has the facts about them, asserted:
+                    ;; (#$genls (#$CollectionIntersectionFn #$FusionEvent
+                    ;; (#$TheSet #$HeatProductionProcess)) #$FusionEvent).
+                    (and *clyc-merging?*
+                         *clyc-merge-stores-refused-facts?*
+                         (gaf-assertion? assertion)
+                         (ignore-errors
+                          (let ((cnf (catch :clyc-merge-no-term
+                                       (clyc-merge-moved-tree (assertion-cnf assertion)
+                                                              source-fort target-fort))))
+                            (and (consp cnf)
+                                 (not (expression-find source-fort cnf t))
+                                 (hl-add-argument (create-asserted-argument-spec strength)
+                                                  cnf new-mt direction)))))))
               (when (and *clyc-merging?* (or *clyc-merge-moves-dependents-of-old-facts?* (not clyc-there-before?)))
                 (ignore-errors
                  (clyc-move-dependents assertion formula new-formula new-mt source-fort target-fort))))))))))
@@ -1335,6 +1353,7 @@ deduction from B's own (#$isa B #$UnaryPredicate) when A had that fact too).")
           (and moved (valid-assertion moved) (not (eq moved assertion)) moved)))))
 
 (defvar *clyc-merge-maps-other-supports?* t)
+(defvar *clyc-merge-stores-refused-facts?* t)
 
 (defun clyc-move-dependents (old-assertion old-formula new-formula mt source-fort target-fort)
   (let ((new-assertion (find-assertion-cycl new-formula mt)))

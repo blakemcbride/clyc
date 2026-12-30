@@ -1,0 +1,7 @@
+(cyc-merge #$arg2SometimesIsa #$arg3SometimesIsa)
+(cyc-create-new-ephemeral "ClycMs8P")
+(cyc-assert (list #$isa (find-constant "ClycMs8P") #$TernaryPredicate) #$UniversalVocabularyMt)
+(cyc-assert (list #$arg2Isa (find-constant "ClycMs8P") #$Dog) #$UniversalVocabularyMt)
+(cyc-assert (list #$arg3Isa (find-constant "ClycMs8P") #$Cat) #$UniversalVocabularyMt)
+(cyc-assert (list #$arg1Isa (find-constant "ClycMs8P") #$Thing) #$UniversalVocabularyMt)
+(cyc-kill (find-constant "ClycMs8P"))
