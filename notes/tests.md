@@ -683,3 +683,4 @@ To read a step test's differences item by item: `./steps-test.sh NAME > out.txt;
 - 2026-12-30, 00:49: `mergesweep1` 186 of 200, `mergesweep2` 156 of 200 (a fact with the going term as an argument inside a term is moved). Merge step tests unchanged. Image SCRATCH `fz190.core`.
 - 2026-12-30, 00:55: new countforms test `mergesweep3` (127 merges of ordinary terms) 124 of 127 (121 at first), in `run-all.sh`; `mergesweep1` 187, `mergesweep2` 156; merge step tests unchanged. Image SCRATCH `fz191.core`.
 - 2026-12-30, 00:59: new countforms test `restr` 7 of 7 (a fact asserted again with another strength changes nothing else), in `run-all.sh`; `mergesweep1` 188, `mergesweep3` 125 of 127, `mergesweep2` 156. Image SCRATCH `fz192.core`.
+- 2026-12-30, 01:01: `tmi3` varies between 33 and 34 of 34 from run to run while another job loads the machine (its queries have a time limit); three runs in a row on the current image gave 34. Not a loss.

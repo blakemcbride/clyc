@@ -231,7 +231,11 @@ Return T if the supported assertion was removed, or it was invalid, else NIL."
 ;; the hooks and the forward rules again and drew what the stored KB happens
 ;; to lack ((#$decontextualizedCollection #$4ByteRealDatatype)).
 (defun tms-change-asserted-argument-tv (assertion argument tv)
-  (when (eq (tv-truth (cyc-assertion-tv assertion)) (tv-truth tv))
+  ;; (The truth of the asserted argument, not of the assertion: an assertion
+  ;; concluded true and asserted false has the one and not the other, steps
+  ;; test tmi3.)
+  (when (and (eq (tv-truth (argument-tv argument)) (tv-truth tv))
+             (eq (tv-truth (cyc-assertion-tv assertion)) (tv-truth tv)))
     (kb-remove-asserted-argument assertion argument)
     (let ((new-argument (kb-create-asserted-argument-with-tv assertion tv)))
       (let ((new-tv (compute-assertion-tv assertion)))
