@@ -488,6 +488,10 @@ microtheory among those that pass."
 
 (defun max-floor-mts-of-genl-inverse-paths (spec genl-inverse &optional tv)
   "[Cyc] In what (most-genl) mts is GENL-INVERSE a genlInverse of SPEC?"
+  ;; [Clyc] 2026-12-30 (apigood3): a term and itself, #$BaseKB, as the
+  ;; server answers (for whatever term, as with the genls paths above)
+  (when (and (eq spec genl-inverse) (fort-p spec))
+    (return-from max-floor-mts-of-genl-inverse-paths (list #$BaseKB)))
   (let* ((preds (append (list spec)
                         (with-every-mt-relevant (all-genl-predicates spec))
                         (with-every-mt-relevant (all-genl-inverses spec))))

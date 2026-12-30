@@ -339,11 +339,15 @@
 
 (defun all-quoted-instances (col &optional mt tv)
   "[Cyc] Returns all instances of COLLECTION (expensive)"
+  ;; [Clyc] 2026-12-30 (forms test apigood3): terms only, as the server's
+  ;; list has them (the KB says a string, "198.198.6.282", is a quoted
+  ;; instance of a collection; the server's 11,514 quoted instances of
+  ;; #$Individual seen from #$UniverseDataMt were 11,515 here).
   (with-optional-mt-relevance (mt)
     (remove-duplicates
      (loop for spec in (adjoin col (all-specs col nil tv))
            when (fort-p spec)
-             append (pred-values spec #$quotedIsa 2 1)))))
+             append (remove-if-not #'fort-p (pred-values spec #$quotedIsa 2 1))))))
 
 (defun count-all-quoted-instances (collection &optional mt tv)
   "[Cyc] Counts the number of quoted instances in COLLECTION and then returns the count."
