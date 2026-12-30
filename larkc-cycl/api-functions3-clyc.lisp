@@ -879,8 +879,13 @@ letter the capital before the small one."
   ;; number, and renaming a constant to the name it has returns NIL.
   (when (and (constant-p constant) (valid-constant-name-p name)
              (not (equal name (constant-name constant))))
-    (let ((old-name (constant-name constant))
-          (name (uniquify-constant-name name)))
+    (let* ((old-name (constant-name constant))
+           ;; [Clyc] 2026-12-30 (forms test postops, line 61): a name that
+           ;; differs from the constant's own only in case is taken as it
+           ;; is; the server renames #$ClycRn3X to #$clycrn3x, where the
+           ;; name was made unique against the constant itself
+           ;; ("clycrn3x-9").
+           (name (if (string-equal name old-name) name (uniquify-constant-name name))))
       (with-kb-journal-entry (result (list :rename old-name name))
         (rename-constant constant name)
         (setf result constant)))))
