@@ -135,6 +135,9 @@ and permission notice:
                            (ignore-errors (isa? type #$NonAbducibleCollection mt))
                            (ignore-errors (genl? type #$SetOrCollection mt)))
                    (return-from abduction-variable-type nil))
+                 ;; [Clyc] 2026-12-30 (forms test qprops3): where the place
+                 ;; takes anything the server abduces an individual
+                 (when (eq type #$Thing) (setf type #$Individual))
                  (unless result (setf result type))))
     result))
 

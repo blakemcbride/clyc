@@ -620,7 +620,13 @@ left out of the result."
                     (list (remove-if (lambda (binding) (member (car binding) fresh-variables))
                                      v-bindings)
                           supports)))
-                (ignore-errors (removal-ask sentence mt)))))))
+                ;; [Clyc] 2026-12-30 (forms test qprops3): asked apart from
+                ;; the inference around it, so nothing is abduced here when
+                ;; that one allows abduction. (#$unknownSentence (P B B)) was
+                ;; false with :abduction-allowed? t, (P B B) being assumed.
+                (let ((*currently-active-problem* nil)
+                      (*currently-executing-tactic* nil))
+                  (ignore-errors (removal-ask sentence mt))))))))
 
 ;; [Clyc] A sentence that is not atomic (#$and, #$or, #$not, #$implies, a
 ;; quantifier) is asked as a whole query of its own. The variables of the
