@@ -926,9 +926,73 @@ deduction from B's own (#$isa B #$UnaryPredicate) when A had that fact too).")
     ;; facts first, come before those of the function terms that mention it.
     (remove-duplicates assertions :from-end t)))
 
+;; [Clyc] NEW 2026-12-29 (countforms-test.sh mergesweep1, merges 12 and 39,
+;; read with iddiff.sh; probe circ). A deduced fact of the term that goes,
+;; whose sentence the kept term already has, gives the kept term's fact the
+;; same deduction; a support that is a fact of the going term not yet come
+;; to in the order stays as it is, and the deduction goes when that fact is
+;; killed. The server shows it where both terms have the pair (#$arg1Isa F C)
+;; and (#$argIsa F 1 C) each deduced from the other and nothing else:
+;; #$ReadDirFn merged into #$LockFileFn takes the three such pairs of
+;; #$LockFileFn away. Losing an argument makes the truth maintenance look
+;; at the pair, and it finds that nothing holds it up (as it does when an
+;; asserted argument is put on one of the two and taken off again, on both
+;; systems). The stripped SUBSTITUTE-DEDUCTION takes a map from old to new
+;; assertions, which fits: a support with no entry yet is left alone.
+(defun clyc-merge-deduced-fact (assertion source-fort target-fort done)
+  (when (and (gaf-assertion? assertion)
+             (not (asserted-assertion? assertion))
+             (not (term-of-unit-assertion-p assertion)))
+    (let* ((formula (assertion-el-formula assertion))
+           (new-formula (subst target-fort source-fort formula :test #'equal))
+           (kept (and (not (equal formula new-formula))
+                      (not (expression-find source-fort new-formula t))
+                      (ignore-errors (find-assertion-cycl new-formula (assertion-mt assertion))))))
+      (when (and kept (valid-assertion kept) (not (eq kept assertion)))
+        (dolist (deduction (copy-list (assertion-arguments assertion)))
+          (when (deduction-p deduction)
+            (let* ((left-behind? nil)
+                   (ok? t)
+                   (supports
+                     (mapcar (lambda (support)
+                               (cond ((not (assertion-p support))
+                                      (let ((hl (if (kb-hl-support-p support)
+                                                    (kb-hl-support-hl-support support)
+                                                    support)))
+                                        (when (expression-find source-fort hl t)
+                                          (setf ok? nil))
+                                        hl))
+                                     ((not (expression-find source-fort (assertion-formula support) t))
+                                      support)
+                                     ((gethash support done)
+                                      (let ((moved (and (gaf-assertion? support)
+                                                        (ignore-errors
+                                                         (find-assertion-cycl
+                                                          (subst target-fort source-fort
+                                                                 (assertion-el-formula support)
+                                                                 :test #'equal)
+                                                          (assertion-mt support))))))
+                                        (unless (and moved (valid-assertion moved))
+                                          (setf ok? nil))
+                                        moved))
+                                     (t (setf left-behind? t)
+                                        support)))
+                             (deduction-supports deduction))))
+              (when (and ok? left-behind?)
+                (hl-add-argument (create-deduction-spec supports)
+                                 (assertion-cnf kept)
+                                 (assertion-mt kept)
+                                 (assertion-direction kept))))))))))
+
+(defvar *clyc-merge-done* nil "The facts of the going term a merge has come to so far.")
+
 (defun cyc-rewrite (source-fort target-fort)
   "[Cyc] 'moves' all asserted arguments from SOURCE-FORT to TARGET-FORT @return fort-p; TARGET-FORT"
   (dolist (assertion (clyc-rewrite-source-assertions source-fort))
+    (when (and *clyc-merging?* *clyc-merge-done* (valid-assertion? assertion))
+      (ignore-errors
+       (clyc-merge-deduced-fact assertion source-fort target-fort *clyc-merge-done*))
+      (setf (gethash assertion *clyc-merge-done*) t))
     ;; [Clyc] 2026-12-29 (countforms-test.sh mergesweep1, merge 3): in a
     ;; merge the function term that names the kept term is made when the
     ;; #$termOfUnit fact of the one naming the term that goes comes up, in
@@ -1198,7 +1262,8 @@ deduction from B's own (#$isa B #$UnaryPredicate) when A had that fact too).")
 
 (defun cyc-merge (kill-fort keep-fort)
   "[Cyc] Move asserted assertions on KILL-TERM onto KEEP-TERM before killing KILL-TERM. @return fort-p; KEEP-FORT"
-  (let ((*clyc-merging?* t))
+  (let ((*clyc-merging?* t)
+        (*clyc-merge-done* (make-hash-table :test #'eq)))
     (cyc-rewrite kill-fort keep-fort)
     (merge-dependent-kb-hl-supports kill-fort keep-fort))
   (cyc-kill kill-fort)

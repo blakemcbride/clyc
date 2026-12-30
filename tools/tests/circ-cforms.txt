@@ -1,0 +1,8 @@
+(cyc-assert '(#$arg1Isa #$LockFileFn #$NonNegativeInteger) #$ComputerGMt)
+(cyc-unassert '(#$arg1Isa #$LockFileFn #$NonNegativeInteger) #$ComputerGMt)
+(cyc-unassert '(#$arg1Isa #$LockFileFn #$ComputerDataStorageLocation) #$ComputerSoftwareMt)
+(cyc-kill #$ReadDirFn)
+(cyc-unassert '(#$arg1Isa #$thereExistExactly #$NonNegativeIntegerRange) #$UniversalVocabularyMt)
+(cyc-assert '(#$argIsa #$thereExistAtLeast 1 #$NonNegativeIntegerRange) #$UniversalVocabularyMt)
+(cyc-unassert '(#$argIsa #$thereExistAtLeast 1 #$NonNegativeIntegerRange) #$UniversalVocabularyMt)
+(cyc-kill #$thereExistAtLeast)
