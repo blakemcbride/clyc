@@ -689,3 +689,4 @@ To read a step test's differences item by item: `./steps-test.sh NAME > out.txt;
 - 2026-12-30, 01:14: three more sweeps in `run-all.sh`: `recreatesweep1` 200 of 200, `rmallsweep1` 298 of 298, `reconsweep1` 289 of 300 (the eleven are recorded as the server's: `notes/kb-editing.md`, last section). Generators `gen/mkopsweep.py` and `gen/mkfactsweep.py`.
 - 2026-12-30, 01:18: `killsweep6` 200 of 200 and `editsweep1` 198 of 200 (179 before `cyc-edit` asserted the new sentence first), both in `run-all.sh`; `edfam2` 16, `edscen` 18, `edit` 8, `kernfam` 6, `apifam` 8 unchanged. Image SCRATCH `fz195.core`.
 - 2026-12-30, 01:22: `editsweep2` 80 of 81 and `decon` 21 of 21, in `run-all.sh`.
+- 2026-12-30, 01:23: `unassertsweep3` (320 unasserts of stored facts of any kind, `gen/mkfactsweep.py cyc-unassert 51 320`) 320 of 320, in `run-all.sh`.
