@@ -246,7 +246,7 @@ input,textarea,select{background:#22262a;color:#ddd;border:1px solid #555}}")
                <header><a href=\"/\">Clyc</a>~
                <form action=\"/search\"><input type=text name=q size=28 placeholder=\"constant name\" aria-label=\"Constant name\">~
                <input type=submit value=Find></form>~
-               <a href=\"/query\">Query</a><a href=\"/edit\">Edit</a></header>~
+               <a href=\"/query\">Query</a><a href=\"/edit\">Edit</a><a href=\"/journal\">Changes</a></header>~
                <main>~a</main></body></html>"
           (browser-escape title) *browser-style* body))
 
@@ -339,6 +339,7 @@ input,textarea,select{background:#22262a;color:#ddd;border:1px solid #555}}")
          (values "200 OK" (with-browser-kb (browser-assertion-page parameters))))
         ((string= path "/search") (browser-search parameters))
         ((string= path "/query") (values "200 OK" (browser-query-page parameters)))
+        ((string= path "/journal") (values "200 OK" (browser-journal-page)))
         ((string= path "/edit")
          (cond ((string= http-method "POST")
                 (unless (equal (browser-parameter "token" parameters) *browser-token*)
@@ -943,6 +944,40 @@ that paging through it scans the KB once.")
                               (write-string "</tr>" body))
                      (write-string "</table>" body))))))))
     (browser-page "Query" (get-output-stream-string body))))
+
+;; [Clyc] 2026-12-30: the changes made to the KB, newest first, read as text
+;; from the journal file (nothing in it is evaluated or read as Lisp).
+(defparameter *browser-journal-lines* 300
+  "How many of the journal's last entries the Changes page shows.")
+
+(defun browser-journal-page ()
+  (let ((file *kb-journal-file*)
+        (body (make-string-output-stream)))
+    (write-string "<h1>Changes to the KB</h1>" body)
+    (cond ((null file)
+           (write-string "<p>No journal is open, so changes are not being recorded.</p>" body))
+          ((not (probe-file file))
+           (write-string "<p>The journal is open and has no entries yet.</p>" body))
+          (t
+           (let ((lines nil) (count 0))
+             (with-open-file (in file :direction :input :external-format :utf-8)
+               (loop for line = (read-line in nil nil)
+                     while line
+                     do (when (plusp (length line))
+                          (incf count)
+                          (push line lines)
+                          (when (> (length lines) (* 2 *browser-journal-lines*))
+                            (setf lines (subseq lines 0 *browser-journal-lines*))))))
+             (format body "<p>~:d change~:p recorded~:[~;; the last ~:d are shown, newest first~].</p><ol reversed class=cycl>"
+                     count (> count *browser-journal-lines*) *browser-journal-lines*)
+             (loop for line in lines
+                   repeat *browser-journal-lines*
+                   do (format body "<li>~a</li>"
+                              (browser-escape (if (> (length line) 600)
+                                                  (concatenate 'string (subseq line 0 600) " ...")
+                                                  line))))
+             (write-string "</ol>" body))))
+    (browser-page "Changes" (get-output-stream-string body))))
 
 (defun browser-refusal-html (sentence mt)
   "A list of the reasons the KB gives for not accepting SENTENCE in MT, or the empty string."

@@ -41,7 +41,7 @@ How far each part of Clyc is from the OpenCyc 4.0 server. The percentages are es
 | Microtheories and time | complete | work: rules and facts at different times, granularities, open-ended intervals, the stored form of a microtheory with dimensions (random-network tests agree line for line) | ~95% |
 | API servers (text and CFASL) | complete | both work; the Java client runs unchanged | ~90% |
 | API functions | about 3,000 names | about 1,300 of the server's utility functions still missing | ~60% |
-| KB browser | full web browser | simpler browser: terms (also as seen from one microtheory), assertions, microtheories, hierarchy and full lists of what is above and below, search, query, edit forms (assert, unassert, create, kill, rename, merge; a refused assert says why) | ~55% |
+| KB browser | full web browser | simpler browser: terms (also as seen from one microtheory), assertions, microtheories, hierarchy and full lists of what is above and below, search, query, edit forms (assert, unassert, create, kill, rename, merge; a refused assert says why), the list of changes made | ~55% |
 | Journal, saved worlds, dumps, text export | transcripts, dumps | journal, worlds, `ke-assert` export, and a writer of KB dumps that Clyc and the OpenCyc server both load, changes included | ~92% |
 | KB hooks (`#$afterAdding`, `#$afterRemoving`) | 263 function names in the KB, of which the server itself defines 148 | 76 of those 148 defined; the 72 others nearly all keep caches Clyc does not have (lexicon, generation templates, SKSI, TVA keys), and the ones with a visible effect match the server in the tests | ~55% |
 | Beyond Cyc (extensions, switchable) | not there | units of measure, the order of events from dates, time relations from time relations; see below | - |
