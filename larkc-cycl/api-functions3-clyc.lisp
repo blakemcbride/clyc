@@ -1087,7 +1087,17 @@ deduction from B's own (#$isa B #$UnaryPredicate) when A had that fact too).")
                                    for argnum from 1
                                    thereis (and (eq arg source-fort)
                                                 (ignore-errors
-                                                 (quoted-argument? (car formula) argnum)))))))
+                                                 (quoted-argument? (car formula) argnum))))))
+                   ;; (and the comment of a function term that mentions it:
+                   ;; merge 57 leaves the comment of (#$JobFn <going term>)
+                   ;; behind. Not so for the other quoting predicates: with
+                   ;; every quoted place treated so, eight merges and four
+                   ;; lines of sampmergep were lost.)
+                   (not (and *clyc-merging?*
+                             (consp formula)
+                             (eq (car formula) #$comment)
+                             (consp (second formula))
+                             (expression-find source-fort (second formula) t))))
           (let ((new-formula (subst target-fort source-fort formula :test #'equal)))
             ;; [Clyc] 2026-12-29 (mergesweep1, merge 22): a fact with
             ;; variables in it (they are quoted there, as in
