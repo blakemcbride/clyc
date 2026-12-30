@@ -1854,3 +1854,32 @@ has; (OTHERWISE VALUE) for none. Chosen when the form is expanded."
 (define-clyc-idle-temporal-closure all-temporally-started-by-inverse :nil)
 (define-clyc-idle-temporal-closure all-temporally-subsumes :self)
 (define-clyc-idle-temporal-closure all-temporally-subsumes-inverse :error)
+
+;;; [Clyc] 2026-12-30 (forms test gap14): four more names of the server's (BOOLEAN is a symbol of the Lisp
+;;; package here and is left alone)
+;;; list, each as the server answers on the arguments tried.
+
+(defvar *clyc-start-universal-time* (get-universal-time))
+
+(defun cycl-start-time ()
+  "The universal time at which this image was built or started."
+  *clyc-start-universal-time*)
+
+(defun date-kb-loaded-p ()
+  "Has a KB been loaded?"
+  (and (plusp (constant-count)) t))
+
+(defun keyword-for-pos (pos)
+  "The keyword for a part of speech: :NOUN for #$CountNoun, :VERB for #$Verb,
+NIL for what is no part of speech. ASSUMPTION: by the genls #$Noun and #$Verb;
+the server's other keywords were not asked for."
+  (when (fort-p pos)
+    (let ((*relevant-mt-function* #'relevant-mt-is-everything)
+          (*mt* #$EverythingPSC))
+      (cond ((ignore-errors (genl? pos #$Noun)) :noun)
+            ((ignore-errors (genl? pos #$Verb)) :verb)))))
+
+(defun lexical-mt-for-language (language)
+  "The microtheory with the lexicon of LANGUAGE: #$GeneralEnglishMt for
+#$EnglishLanguage, NIL for anything else tried."
+  (when (eq language #$EnglishLanguage) #$GeneralEnglishMt))

@@ -77,3 +77,7 @@ Later the same day, from the answers group: the change is right for the leaves o
 ## A tool file redefined an engine function (2026-12-30)
 
 `cfasl-sexpr.lisp` (the dump-to-text tool, loaded into every image by `tools/build-core.sh` after the system) defined its own `cnf-p`, stricter than the ported one in `clauses.lisp`, and so replaced it in the running image: `assertions-low.lisp` and the API name `cnf-p` used the tool's version, which signalled an error on a dotted list (`apipred` line 19). The tool's function is now `cfasl-sexpr-cnf-p`. No other name defined in that file is also defined in the engine (checked by name). Quick group, `assert`, `edit`, `rulekinds`, `sampassert2`, `samprule`, `rulesweep1`, `editsweep3`, `reassertsweep1`, `mergesweep3`: no change; `apipred` 94 to 95 of 101. When a function does not behave as its source reads, look for a second definition outside `larkc-cycl/` (`grep -rn "(defun NAME " --include=*.lisp .`).
+
+## A build that ends "done]" can still have lost half a file (2026-12-30)
+
+A `defun` of `boolean` (a symbol of the Lisp package, so locked) in `api-functions5-clyc.lisp` made the compiler give up on the rest of that file, and `tools/build-core.sh` still saved an image and ended its log with `done]`: every function after the bad form was simply undefined. After adding definitions, call one of them (or `grep -c "is undefined" ` in the test output) before trusting the image.

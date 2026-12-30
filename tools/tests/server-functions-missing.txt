@@ -575,7 +575,6 @@ cyc-load-kb
 cycl-problem-decode
 cycl-problem-store-decode
 cycl-reformulator-rule?
-cycl-start-time
 cycl-terms-to-nl
 cycl-terms-to-nl-strings
 cycl-term-to-nl
@@ -605,7 +604,6 @@ cyc-unique-ws
 cyc-url-source
 cyc-word-strings
 cyc-xml-value-string
-date-kb-loaded-p
 date-relative-guid-p
 debug
 debug-process
@@ -790,14 +788,12 @@ ke-compose
 ke-edit-assertion-preserving-all-meta-assertions
 ke-review
 ke-review-handler
-keyword-for-pos
 kill-processes-with-substring
 launch-asynchronous-kb-mini-dump
 legacy-binding-verify
 legacy-b-verify
 legacy-verify-not
 lexical-context-p
-lexical-mt-for-language
 lexify-term-with-id
 list-of-all-errors
 load-all-cyc-tests
