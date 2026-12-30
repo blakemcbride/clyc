@@ -1677,8 +1677,9 @@ deduction from B's own (#$isa B #$UnaryPredicate) when A had that fact too).")
   ;; rewritten. (cyc-rewrite 5 :foo) copied every fact that mentions 5, about
   ;; 3,500 of them, with :foo in its place; the server signals an error.
   (unless (and (fort-p source-fort) (valid-fort? source-fort)
-               (fort-p target-fort) (valid-fort? target-fort))
-    (error "CYC-REWRITE: ~s and ~s are not both terms of the KB" source-fort target-fort))
+               (fort-p target-fort) (valid-fort? target-fort)
+               (not (eq source-fort target-fort)))
+    (error "CYC-REWRITE: ~s and ~s are not two terms of the KB" source-fort target-fort))
   (let ((journal-from (ignore-errors (kb-journal-term source-fort)))
         (journal-to (ignore-errors (kb-journal-term target-fort))))
     (with-kb-journal-entry (result (list :rewrite journal-from journal-to))
@@ -1694,8 +1695,14 @@ deduction from B's own (#$isa B #$UnaryPredicate) when A had that fact too).")
   ;; [Clyc] 2026-12-30 (api-errkind-sweep.sh): NIL, and nothing done, unless
   ;; both are terms of the KB, as on the server. (cyc-merge 5 :foo) rewrote
   ;; every fact that mentions 5.
+  ;; (illops3) A function term written out is its stored term, as on the
+  ;; server. A term merged into itself is NIL there and nothing happens: here
+  ;; it was killed.
+  (when (consp kill-fort) (setf kill-fort (ignore-errors (find-nart kill-fort))))
+  (when (consp keep-fort) (setf keep-fort (ignore-errors (find-nart keep-fort))))
   (unless (and (fort-p kill-fort) (valid-fort? kill-fort)
-               (fort-p keep-fort) (valid-fort? keep-fort))
+               (fort-p keep-fort) (valid-fort? keep-fort)
+               (not (eq kill-fort keep-fort)))
     (return-from cyc-merge nil))
   (let ((journal-going (ignore-errors (kb-journal-term kill-fort)))
         (journal-kept (ignore-errors (kb-journal-term keep-fort))))
@@ -1715,6 +1722,10 @@ deduction from B's own (#$isa B #$UnaryPredicate) when A had that fact too).")
   "[Cyc] Remove all arguments for SENTENCE within MT, including both those arguments resulting the direct assertion of SENTENCE, and those arguments supporting SENTENCE which were derived through inference."
   ;; [Clyc] 2026-12-30: journalled, as (:remove-all SENTENCE MT), when there
   ;; was something to remove.
+  ;; [Clyc] 2026-12-30 (illops3): NIL for what is no sentence, as on the
+  ;; server (T came back)
+  (unless (or (assertion-p sentence) (consp sentence))
+    (return-from cyc-remove-all-arguments nil))
   (let ((assertion (find-assertion-cycl sentence (or mt *mt*))))
     (when assertion
       (let ((journal-sentence (ignore-errors (kb-journal-term sentence)))

@@ -938,3 +938,13 @@ Checked after: quick group, `edit`, `kernfam`, `edfam2`, `argscen`, `argsweep1`,
 ## A refused edit that the server half does (2026-12-30, recorded, not copied)
 
 `(cyc-edit '(#$elInverse #$greaterThanOrEqualTo #$lessThanOrEqualTo) '(#$elInverse #$greaterThanOrEqualTo #$lessThan) #$BaseKB #$BaseKB ...)` answers NIL on both. On the server the new fact is in the KB afterwards beside the old one (`(#$elInverse #$greaterThanOrEqualTo ?X)` has both); in Clyc nothing has changed. A plain `cyc-assert` of the new fact is refused by both, before or after the old one is taken away, so the server's edit stores a fact its own assert refuses. Six lines of `postops2` (356 to 361).
+
+## The KB-changing functions with ill arguments (2026-12-30, forms tests `illops`, `illops2`, `illops3`)
+
+62 calls of `cyc-kill`, `cyc-rename`, `cyc-create`, `cyc-create-new-ephemeral`, `cyc-assert`, `cyc-unassert`, `cyc-edit`, `cyc-recreate`, `cyc-remove-all-arguments`, `cyc-add-argument`, `cyc-remove-argument`, `cyc-merge`, `cyc-rewrite` and the `fi-…-int` forms with numbers, strings, NIL, keywords, written-out function terms and a term twice. 8 of 8, 19 of 19 and 33 of 35 (11 of the first 20 at first). What was wrong in Clyc:
+
+- `(cyc-merge 5 :foo)` and `(cyc-rewrite 5 :foo)` copied every fact that mentions 5 with `:foo` in its place; `(cyc-merge T T)` of one term killed it. A merge now answers NIL and does nothing unless it has two different terms of the KB, a rewrite signals an error, as on the server.
+- A function term written out is its stored term in `cyc-kill` and `cyc-merge` (the kill reached stripped code).
+- NIL where a type error was signalled: `cyc-create-new-ephemeral` of what is no name, `cyc-assert` and `cyc-unassert` of what is no sentence, `cyc-unassert` in what is no microtheory, `cyc-add-argument` with supports that are no list, `cyc-remove-all-arguments` of a number. `(cyc-recreate 5)` is 5.
+
+The server stops (its debugger) on ten of the calls first written, which are not in the tests: `cyc-rename` to an empty name, to a name with a space, and of a function term; `cyc-assert` with a number, NIL or a non-microtheory as microtheory, with a number as properties, with a strength or direction that is none; `cyc-unassert` of a sentence that is not there. Clyc answers NIL or signals an error for each. Left: `(cyc-edit nil nil nil)` and `(cyc-remove-all-arguments nil)` are errors on the server and NIL here; `(fi-create-int "Dog")` makes `#$Dog-5` on the server (a number picked at random) and gives the existing `#$Dog` here; `cyc-edit` of a sentence that is not there (the server's `cyc-edit` does nothing without both properties, noted above).

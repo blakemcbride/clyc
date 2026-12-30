@@ -45,7 +45,10 @@ and permission notice:
    no effort to synchronize its external ID with
    other Cyc images.  This is intended for constants
    that will not be transmitted to other Cyc images."
-  (declare (type (satisfies new-constant-name-spec-p) name))
+  ;; [Clyc] 2026-12-30 (illops2): NIL for what is no name, as on the server;
+  ;; it was a type error.
+  (unless (new-constant-name-spec-p name)
+    (return-from cyc-create-new-ephemeral nil))
   (cyc-create name (make-constant-external-id)))
 
 (defun cyc-create (name external-id)
@@ -100,6 +103,12 @@ and permission notice:
   ;; [Clyc] nothing to kill (a name that FIND-CONSTANT did not find) is NIL
   ;; on the server, not an error
   (when (null fort) (return-from cyc-kill nil))
+  ;; [Clyc] 2026-12-30 (forms test illops2): a function term written out is
+  ;; its stored term, as on the server ((cyc-kill '(#$JuvenileFn #$Dog)) is
+  ;; T there); it reached stripped code (missing-larkc 10341).
+  (when (consp fort)
+    (setf fort (ignore-errors (find-nart fort)))
+    (when (null fort) (return-from cyc-kill nil)))
   (check-type fort (satisfies fort-p))
   (let ((journal-term (ignore-errors (kb-journal-term fort))))
     (with-kb-journal-entry (result (list :kill journal-term))
@@ -306,9 +315,12 @@ stands for; NIL for any other sentence or when its rule is not in MT."
    assertion direction defaults to :backward.
    @return booleanp; t iff the assert succeeded.  If the assertion
    already existed, it is considered a success."
-  (declare (type (satisfies possibly-sentence-p) sentence)
-           (type (or null (satisfies possibly-mt-p)) mt)
+  (declare (type (or null (satisfies possibly-mt-p)) mt)
            (type (satisfies assert-properties-p) properties))
+  ;; [Clyc] 2026-12-30 (illops2): NIL for what is no sentence (a number, a
+  ;; string, NIL), as on the server; it was a type error.
+  (unless (possibly-sentence-p sentence)
+    (return-from cyc-assert nil))
   (let* ((strength (get-assert-property properties :strength :default))
          (direction (get-assert-property properties :direction)))
     (multiple-value-bind (right-sentence right-mt)
@@ -451,8 +463,11 @@ tautology: each of its clauses has some literal both ways, as in
 (defun cyc-unassert (sentence &optional mt)
   "[Cyc] Remove the assertions canonicalized from FORMULA in the microtheory MT.
    Return T if the operation succeeded, otherwise return NIL."
-  (declare (type (or assertion (satisfies possibly-sentence-p)) sentence)
-           (type (or null (satisfies possibly-mt-p)) mt))
+  ;; [Clyc] 2026-12-30 (illops2, illops3): NIL for what is no sentence or no
+  ;; microtheory, as on the server; each was a type error.
+  (unless (and (or (assertion-p sentence) (possibly-sentence-p sentence))
+               (or (null mt) (possibly-mt-p mt)))
+    (return-from cyc-unassert nil))
   ;; [Clyc] An assertion in place of a sentence is taken as its formula in
   ;; its own microtheory: the Java client's unassertMtContents sends the
   ;; assertions it was given. (The server takes it without an error and

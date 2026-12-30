@@ -365,6 +365,10 @@ NIL when there is none."
   ;; [Clyc] As seen on the server (steps-test.sh kernfam): the constant stays,
   ;; with its name, and everything said about it or with it is gone, its
   ;; #$isa too.
+  ;; [Clyc] 2026-12-30 (illops3): what is no constant comes back as it is,
+  ;; as on the server ((cyc-recreate 5) is 5)
+  (unless (and (constant-p constant) (valid-constant? constant))
+    (return-from cyc-recreate constant))
   (when (and (constant-p constant) (valid-constant? constant))
     (with-kb-journal-entry (result (list :recreate (constant-name constant)))
       (dolist (assertion (all-term-assertions constant t))
@@ -2048,6 +2052,9 @@ is an error."
 
 (defun cyc-add-argument (sentence cycl-supports &optional mt properties verify-supports)
   "[Cyc] Tell Cyc to conclude SENTENCE (optionally in MT) based on the list of CYCL-SUPPORTS which should themselves be assertions or otherwise valid for support-p."
+  ;; [Clyc] 2026-12-30 (illops3): NIL when the supports are no list
+  (unless (listp cycl-supports)
+    (return-from cyc-add-argument nil))
   (let ((journal-mt (ignore-errors (kb-journal-term (or mt *mt*)))))
     (with-kb-journal-entry (result (list :add-argument (kb-journal-term sentence)
                                          (clyc-journal-supports cycl-supports)
