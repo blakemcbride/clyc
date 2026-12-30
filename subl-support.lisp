@@ -27,7 +27,9 @@
            cl:defconstant
            cl:sxhash
            cl:variable
-           cl:remf))
+           cl:remf
+           ;; [Clyc] 2026-12-30: SubL has a function BOOLEAN (below)
+           cl:boolean))
 
 (in-package :clyc)
 
@@ -463,6 +465,15 @@ either a function object or a symbol naming a bound function."
                   (setf (car (cdr cell)) value)
                   plist))
       (cons indicator (cons value plist))))
+
+;; [Clyc] 2026-12-30, NEW. SubL's BOOLEAN: T for anything but NIL
+;; ((boolean 0) and (boolean "") are T on the server). The OpenCyc Java
+;; client wraps its yes-or-no requests in it. In Common Lisp the name is only
+;; a type, so the package shadows it and keeps the type under the new name.
+(deftype boolean () 'cl:boolean)
+
+(defun boolean (object)
+  (and object t))
 
 (defun remf (plist indicator)
   "Destructively returns a plist without the given key/indicator."

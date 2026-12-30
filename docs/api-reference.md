@@ -1186,7 +1186,7 @@ Function.
 (cnf-p object) => (booleanp)
 ```
 
-Is FORM a CNF clause (neg-lits pos-lits)?
+[Cyc] Returns T iff OBJECT is a canonicalized CycL formula in conjunctive normal form.
 
 ### `code-assertion?`
 
@@ -1244,7 +1244,7 @@ Function.
 (comment (fort fort-p) &optional mt) => (stringp)
 ```
 
-The comment string for TERM: in MT if given, otherwise from any microtheory.
+The comment string for TERM as seen from MT, or from #$BaseKB when no MT is given.
 
 ### `commutative-function?`
 
@@ -2894,7 +2894,7 @@ Function.
 (gentemp-constant (start-name stringp) &optional (prefix makestring ("TMP"))) => (constant-p)
 ```
 
-A constant name based on NAME that is not in use.
+A new constant named PREFIX-START-NAME, or with a number after it when that name is taken.
 
 ### `get-api-user-variable`
 
@@ -6376,7 +6376,7 @@ Function, *not defined*.
 
 1097 further names are registered as callable through the API without a
 signature (SubL primitives, iteration macros, and functions of the original
-engine). Clyc defines 954 of them. Where Clyc's own definition has a
+engine). Clyc defines 955 of them. Where Clyc's own definition has a
 documentation string, it is given.
 
 - `*`: Return the product of its arguments. With no args, returns 1.
@@ -6453,7 +6453,7 @@ documentation string, it is given.
 - `bignump`: Whether OBJECT is an integer that is not a fixnum of the server, which has 24 bits for them.
 - `blue-fetch-uia-blue-event` (*not defined*)
 - `boole`: Bit-wise boolean function on two integers. Function chosen by OP:         0       BOOLE-CLR         1       BOOLE-SET         2       BOOLE-1         3       BOOLE-2         4       BOOLE-C1         5       BOOLE-C2         6       BOOLE-AND         7       BOOLE-IOR         8       BOOLE-XOR         9       BOOLE-EQV         10      BOOLE-NAND         11      BOOLE-NOR         12      BOOLE-ANDC1         13      BOOLE-ANDC2         14      BOOLE-ORC1         15      BOOLE-ORC2
-- `boolean` (*not defined*)
+- `boolean`
 - `booleanp`
 - `both-case-p`: The argument must be a character object. BOTH-CASE-P returns T if the argument is an alphabetic character and if the character exists in both upper and lower case. For ASCII, this is the same as ALPHA-CHAR-P.
 - `bq-append`
