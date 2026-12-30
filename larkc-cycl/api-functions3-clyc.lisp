@@ -824,12 +824,35 @@ letter the capital before the small one."
                                 (ignore-errors
                                  (list :strength (assertion-strength assertion)
                                        :direction (assertion-direction assertion)))))))
-    (and (cyc-unassert old-sentence old-mt)
-         (or (cyc-assert new-sentence new-mt properties)
-             (progn
-               (when old-assertions
-                 (ignore-errors (cyc-assert old-sentence old-mt old-properties)))
-               nil)))))
+    ;; [Clyc] 2026-12-30 (countforms test editsweep1, 200 edits of stored
+    ;; facts): the new sentence is asserted while the old one is still
+    ;; there, and the old one is taken away only when that worked. The
+    ;; server refuses (#$isa #$TheGiftGiving #$Person) for the old (#$isa
+    ;; #$TheGiftGiving #$GiftGiving), and (#$genls #$BloodTypeONegative
+    ;; #$BloodTypeB) for #$BloodTypeO: the new sentence conflicts with the
+    ;; old. Clyc took the old one away first and then saw no conflict
+    ;; (fourteen of the 200), or lost what rested on the old one when it had
+    ;; to put it back (three).
+    (if *clyc-edit-asserts-first?*
+        (let ((same? (and (equal old-sentence new-sentence) (equal old-mt new-mt))))
+          (cond (same?
+                 (and (cyc-unassert old-sentence old-mt)
+                      (cyc-assert new-sentence new-mt properties)))
+                ((null old-assertions)
+                 (and (cyc-unassert old-sentence old-mt)
+                      (cyc-assert new-sentence new-mt properties)))
+                ((cyc-assert new-sentence new-mt properties)
+                 (cyc-unassert old-sentence old-mt)
+                 t)
+                (t nil)))
+        (and (cyc-unassert old-sentence old-mt)
+             (or (cyc-assert new-sentence new-mt properties)
+                 (progn
+                   (when old-assertions
+                     (ignore-errors (cyc-assert old-sentence old-mt old-properties)))
+                   nil))))))
+
+(defvar *clyc-edit-asserts-first?* t)
 
 (defun fi-edit (old-formula new-formula &optional old-mt (new-mt old-mt) (strength :default) direction)
   "[Cyc] Unassert the assertions canonicalized from OLD-FORMULA in the microtheory OLD-MT, and assert NEW-FORMULA in NEW-MT."
