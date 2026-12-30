@@ -1141,7 +1141,21 @@ deduction from B's own (#$isa B #$UnaryPredicate) when A had that fact too).")
                              (eq (car formula) #$comment)
                              (consp (second formula))
                              (expression-find source-fort (second formula) t))))
-          (let ((new-formula (subst target-fort source-fort formula :test #'equal)))
+          (let ((new-formula (subst target-fort source-fort formula :test #'equal))
+                ;; [Clyc] 2026-12-30 (mergesweep1, merge 103): a fact in a
+                ;; microtheory that names the going term is moved to the
+                ;; same microtheory of the kept term. The server has
+                ;; (#$broaderTerm #$EiffelTower #$France) in (#$MtSpace
+                ;; #$FranceGeographyMt (#$MtTimeWithGranularityDimFn
+                ;; #$TheTwentyFirstCenturyCE #$TimePoint)) after the
+                ;; twentieth century is merged into the twenty-first.
+                ;; (Not when the going term is the function of a term in
+                ;; the microtheory: with #$EndFn merged away the server
+                ;; leaves the three facts in such microtheories, merge 138.)
+                (new-mt (if (and *clyc-merging?* (consp mt)
+                                 (not (ignore-errors (non-predicate-function? source-fort))))
+                            (subst target-fort source-fort mt :test #'equal)
+                            mt)))
             ;; [Clyc] 2026-12-29 (mergesweep1, merge 22): a fact with
             ;; variables in it (they are quoted there, as in
             ;; (#$reformulatorEquals (#$PerFn ?X ?X) #$Unity)) is moved as it
@@ -1168,13 +1182,13 @@ deduction from B's own (#$isa B #$UnaryPredicate) when A had that fact too).")
                                          :test #'equal)
                                   mt direction)))
               (setf new-formula formula))
-            (unless (equal new-formula formula)
+            (unless (and (equal new-formula formula) (equal new-mt mt))
               ;; The server moves a fact without checking it against what
               ;; the target already is: an essay merged into a novel leaves
               ;; a term of both, disjoint, types (steps-test.sh edscen).
               ;; The checks are off as they are in fi-kill-int.
 (let ((clyc-there-before? (and *clyc-merging?*
-                                              (ignore-errors (find-assertion-cycl new-formula mt)))))
+                                              (ignore-errors (find-assertion-cycl new-formula new-mt)))))
                             (let ((*check-arg-types?* nil)
                     (*at-check-arg-types?* nil)
                     (*check-wff-semantics?* nil)
@@ -1183,10 +1197,10 @@ deduction from B's own (#$isa B #$UnaryPredicate) when A had that fact too).")
                     (*at-check-relator-constraints?* nil)
                     (*at-check-arg-format?* nil)
                     (*suspend-sbhl-type-checking?* t))
-                (cyc-assert new-formula mt (list :strength strength :direction direction)))
+                (cyc-assert new-formula new-mt (list :strength strength :direction direction)))
               (when (and *clyc-merging?* (or *clyc-merge-moves-dependents-of-old-facts?* (not clyc-there-before?)))
                 (ignore-errors
-                 (clyc-move-dependents assertion formula new-formula mt source-fort target-fort))))))))))
+                 (clyc-move-dependents assertion formula new-formula new-mt source-fort target-fort))))))))))
   target-fort)
 
 ;; [Clyc] 2026-12-26: in a merge the conclusions that rest on a moved fact
