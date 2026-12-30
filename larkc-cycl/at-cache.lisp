@@ -184,7 +184,14 @@ and permission notice:
   (let ((max-argnum nil))
     (dolist (constraint-pred *arg-type-cache-preds-reversed*)
       (do-gaf-arg-index (ass relation :predicate constraint-pred :done max-argnum)
-        (setf max-argnum (constrained-argnum constraint-pred))))
+        ;; [Clyc] 2026-12-30: only a fact that is still there counts, as in
+        ;; the collection table below. A kill or a merge calls the removal
+        ;; hook while the going fact is still in the index, and the entry was
+        ;; left with an empty place for its argument (found by running
+        ;; atcache-check.lisp after a run of merges and kills: 4 entries of
+        ;; 27,761 with a trailing NIL).
+        (when (assertion-still-there? ass :true)
+          (setf max-argnum (constrained-argnum constraint-pred)))))
     (or max-argnum 0)))
 
 (defun constrained-argnum (constraint-pred)

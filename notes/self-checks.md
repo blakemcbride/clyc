@@ -161,3 +161,7 @@ Two more batches of `tools/tests/server-functions-missing.txt` (1,243 names left
 ## `journal-ops-test.sh` (2026-12-30)
 
 The journal over the operations beyond assert and kill: merges (two function terms, a function term and a constant), renames, edits, added and removed arguments, remove-all-arguments, a `ke-assert`, made with a journal open and replayed on a fresh KB. Passes when no entry fails and the four counts are the same (51 entries of eight kinds). It is what found that a merge was journalled as its parts and that five operations were not journalled at all (`notes/kb-editing.md`, "The journal and the operations it did not know"). In the quick group of `run-all.sh`. A dump written after the same operations (and six microtheory kills) loads to the same counts and the same text export, checked by hand the same day.
+
+## `caches-after-ops-test.sh` (2026-12-30)
+
+The five cache checks (`kbcaches`, `atcache`, `somewhere`, `sbhlgraph`, `sbhlcache`) run again after a prelude of about 130 of the wider operations (merges of function terms and constants, renames, edits, added arguments, kills of microtheories and constants, recreates) taken from the sweeps. All five show 0 differences. At its first run `atcache` showed 4 entries of 27,761 with an empty last place: `max-constrained-argnum` counted a constraint fact that was on its way out (a kill or a merge calls the removal hook while the fact is still in the index); it now counts only facts that are still there (`at-cache.lisp`). In the quick group (about 5 minutes more).
