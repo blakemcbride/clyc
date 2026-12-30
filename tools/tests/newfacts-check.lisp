@@ -1,0 +1,41 @@
+;;; newfacts-check.lisp: run after a prelude of operations that begins by setting
+;;; *first-new-id*. Every assertion made since must be found by its own formula and
+;;; be in the index of each of its terms; and in the whole KB no assertion may be
+;;; left without an argument (beyond the 5 of the dump), no deduction with a dead
+;;; support or a dead conclusion. Used by caches-after-ops-test.sh.
+(setf *print-pretty* nil)
+(let ((n 0) (ok 0) (miss 0) (unindexed 0) (samples nil))
+  (loop for id from *first-new-id* below (id-index-next-id *assertion-from-id*)
+        for a = (find-assertion-by-id id)
+        when (and a (valid-assertion? a))
+          do (incf n)
+             (handler-case
+                 (let* ((formula (assertion-el-formula a))
+                        (found (and formula (find-kb-assertions formula (assertion-mt a)))))
+                   (if (member a found) (incf ok)
+                       (progn (incf miss) (when (< (length samples) 12) (push (list :miss formula (assertion-mt a)) samples))))
+                   (when (gaf-assertion? a)
+                     (loop for arg in (cdr (gaf-formula a)) for argnum from 1
+                           do (when (and (fort-p arg) (valid-fort? arg)
+                                         (not (member a (with-every-mt-relevant (gather-gaf-arg-index arg argnum (gaf-arg a 0) nil nil)))))
+                                (incf unindexed)
+                                (when (< (length samples) 12) (push (list :unindexed argnum formula (assertion-mt a)) samples))))))
+               (error (e) (incf miss) (when (< (length samples) 12) (push (list :error (princ-to-string e)) samples)))))
+  (format t "~%NEWFACTS tried ~d found ~d missed ~d unindexed ~d~%" n ok miss unindexed)
+  (dolist (m (reverse samples)) (format t "~%SAMPLE ~a" (let ((s (prin1-to-string m))) (subseq s 0 (min 330 (length s)))))))
+(let ((noargs 0) (badsup 0) (baddep 0) (n 0) (samples nil))
+  (do-id-index (id a (do-assertions-table))
+    (when (and a (valid-assertion? a))
+      (incf n)
+      (when (null (assertion-arguments a))
+        (incf noargs) (when (< (length samples) 6) (push (list :noargs (ignore-errors (assertion-el-formula a)) (assertion-mt a)) samples)))
+      (dolist (arg (assertion-arguments a))
+        (when (deduction-p arg)
+          (dolist (s (ignore-errors (deduction-supports arg)))
+            (when (and (assertion-p s) (not (valid-assertion? s)))
+              (incf badsup) (when (< (length samples) 12) (push (list :badsup (ignore-errors (assertion-el-formula a)) (assertion-mt a)) samples))))))
+      (dolist (d (ignore-errors (assertion-dependents a)))
+        (when (and (deduction-p d) (let ((c (ignore-errors (deduction-assertion d)))) (and (assertion-p c) (not (valid-assertion? c)))))
+          (incf baddep)))))
+  (format t "~%TMSCHK assertions ~d without-arguments ~d dead-supports ~d dead-dependents ~d~%" n noargs badsup baddep)
+  (dolist (m (reverse samples)) (format t "~%SAMPLE ~a" (let ((s (prin1-to-string m))) (subseq s 0 (min 300 (length s)))))))

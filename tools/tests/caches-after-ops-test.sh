@@ -6,9 +6,13 @@
 # kills of microtheories and constants, recreates. Each check compares a cache
 # with what it stands for, so it shows whether those operations keep the
 # caches up. Needs no server. Prints one line a check; 0 differences is the
-# pass. About 5 minutes.
+# pass. Then newfacts-check.lisp: every assertion the operations made is found
+# by its formula and indexed under its terms, and the KB has no assertion
+# without an argument (beyond the 5 of the dump) and no dead support. About 6
+# minutes.
 T=$(cd "$(dirname "$0")" && pwd); W=$(mktemp -d /tmp/clyc-cachesops.XXXXXX)
 { echo '(in-package :clyc)'
+  echo '(defparameter *first-new-id* (id-index-next-id *assertion-from-id*))'
   head -30 $T/nartmerge1-cforms.txt; sed -n '1,5p;7,16p' $T/nartmerge2-cforms.txt
   head -10 $T/renamesweep1-cforms.txt; head -10 $T/editsweep3-cforms.txt
   head -8 $T/argsweep1-cforms.txt; head -12 $T/mtkill1-cforms.txt
@@ -22,4 +26,6 @@ for c in kbcaches atcache somewhere sbhlgraph sbhlcache; do
   echo "$out" | grep -a -v '^(:TOTAL' | head -6
   printf 'CACHESOPS %-10s %s\n' $c "${total:-no result}"
 done
+cat $W/prelude.lisp $T/newfacts-check.lisp > $W/run.lisp
+$T/../run-forms.sh $W/run.lisp 1500 100000 2>&1 | grep -a '^NEWFACTS\|^TMSCHK\|^SAMPLE (:\(MISS\|UNINDEXED\|ERROR\|BADSUP\)' | cut -c1-300 | sed 's/^/CACHESOPS /'
 rm -f "${W:?}"/prelude.lisp "${W:?}"/run.lisp; rmdir "${W:?}"

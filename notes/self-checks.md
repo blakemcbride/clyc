@@ -165,3 +165,5 @@ The journal over the operations beyond assert and kill: merges (two function ter
 ## `caches-after-ops-test.sh` (2026-12-30)
 
 The five cache checks (`kbcaches`, `atcache`, `somewhere`, `sbhlgraph`, `sbhlcache`) run again after a prelude of about 130 of the wider operations (merges of function terms and constants, renames, edits, added arguments, kills of microtheories and constants, recreates) taken from the sweeps. All five show 0 differences. At its first run `atcache` showed 4 entries of 27,761 with an empty last place: `max-constrained-argnum` counted a constraint fact that was on its way out (a kill or a merge calls the removal hook while the fact is still in the index); it now counts only facts that are still there (`at-cache.lisp`). In the quick group (about 5 minutes more).
+
+`caches-after-ops-test.sh` also runs `newfacts-check.lisp` after the same operations: each of the 4,160 assertions they made is found by its own formula and is in the index of each of its terms, and over the whole KB no assertion is left without an argument (but the 5 `#$termOfUnit` facts that have none in the dump), no deduction has a dead support or a dead conclusion.
