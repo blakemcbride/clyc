@@ -1976,3 +1976,16 @@ the server's other keywords were not asked for."
        (fort-p (first query))
        (not (member (first query)
                     (list #$and #$or #$not #$implies #$thereExists #$forAll #$ist)))))
+
+;; [Clyc] 2026-12-30, two names the server has (forms test apizero3). NEW.
+(unless (macro-function 'cpushnew)
+  (defmacro cpushnew (item place &optional (test '#'eql) (key '#'identity))
+    "[Clyc] SubL's PUSHNEW, with the test and the key as plain arguments."
+    `(pushnew ,item ,place :test ,test :key ,key)))
+
+(defun tl-var-to-el (object)
+  "[Clyc] The EL variable for an HL variable (?var0 for the first); anything
+else as it is. From the server."
+  (if (variable-p object)
+      (intern (format nil "?var~d" (variable-id object)) :clyc)
+      object))

@@ -46,3 +46,4 @@
 (:A 46 "The #$arity of #$isa is 2.
 (:A 47 (T NIL T T T T))
 (:A 48 :ERROR)
+(:A 49 (3 1 2))

@@ -46,3 +46,4 @@
 (explanation-of-why-not-wff '(#$isa #$Dog) #$BaseKB)
 (list (boolean 5) (boolean nil) (boolean '(1)) (boolean "") (boolean 0) (boolean t))
 (list (date-relative-guid-p (constant-guid #$Dog)) (date-relative-guid-p 5) (date-relative-guid-p "bd58c1b9-9c29-11b1-9dad-c379636f7270") (date-relative-guid-p (new-guid)))
+(clet ((l (list 1 2))) (cpushnew 2 l) (cpushnew 3 l) l)
