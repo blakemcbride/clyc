@@ -482,7 +482,21 @@ Returns OBJECT itself if no substitutions can be made."
                      ;; a league. This asked for every type.
                      (let ((cols (remove-if-not #'fort-p (argn-isa functor argnum))))
                        (or (null cols)
-                           (some (lambda (col) (or (eq col #$Thing) (isa? arg col)))
+                           (some (lambda (col)
+                                   (or (eq col #$Thing)
+                                       (isa? arg col)
+                                       ;; [Clyc] 2026-12-30 (countforms test
+                                       ;; nartsweep2 line 123): what has a
+                                       ;; #$genls is a #$Collection, said or
+                                       ;; not. The server gives
+                                       ;; (#$CollectionIntersection2Fn
+                                       ;; #$AcuteHeartFailure
+                                       ;; #$Right-Non-coronaryCommissuroplasty)
+                                       ;; its result types; the second
+                                       ;; argument has three #$genls facts
+                                       ;; and no (#$isa ... #$Collection).
+                                       (and (eq col #$Collection)
+                                            (ignore-errors (pred-values arg #$genls 1 2)))))
                                  cols)))))))
 
 (defun add-term-of-unit (argument assertion)
