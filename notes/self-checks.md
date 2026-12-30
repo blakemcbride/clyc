@@ -199,3 +199,7 @@ Replays a journal of six good entries into which a line of garbage, a stray pare
 
 - **The journal was read with `*read-eval*` on**, so a `#.` form in the file ran when Clyc started. It is off now, there and in `kb-journal-entry-count` (`world.lisp`), and at three smaller places that read text (the object counts of a dump, `/proc/cpuinfo`, the number at the end of a variable's name). Every `read` and `read-from-string` in the source was looked at; the rest had it off already.
 - **One unreadable line ended the whole replay** (the reader's error went up to the caller), and with it the start of Clyc on that journal: a journal whose last line was cut off when the image died could not be used. An entry that cannot be read is now counted as failed, the rest of its line is passed over and the replay goes on; `kb-journal-entry-count` counts the same way (one reader, `kb-journal-read-entry`), so a saved world skips the right entries.
+
+## `api-parallel-test.sh` (2026-12-30)
+
+Six clients at once on the text API port (base port 3760). First each asks the same 45 questions at the same time, and each must get what one client alone got. Then each makes 12 terms of its own, asserts two facts of each, asks a question that needs the taxonomy of the new term, and kills every fourth term, all at the same time; afterwards the KB must have exactly 54 constants and 108 assertions more and 64 planets, every question must be answered and no request may fail. In the `misc` group as `apipar`. It passed the first time it was run: nothing was found.
