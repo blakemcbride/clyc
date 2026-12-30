@@ -728,3 +728,4 @@ To read a step test's differences item by item: `./steps-test.sh NAME > out.txt;
 - 2026-12-30, 05:45: `apipair` 573 of 590 (`shallower-col` by the stored genl cardinality).
 - 2026-12-30, 05:46: `apilist` 252 of 252 (`min-col`: the one with the most genls, the last of several with as many).
 - 2026-12-30, 05:53: `fnisa1` 2486 of 2493 (2410 at the last full regression): the string rule of `strarg`, with strings let through where the place wants a `#$SubLString`.
+- 2026-12-30, 06:01: new countforms test `objt2` 628 of 630 at the first run: for 40 functions with one `#$arg1Isa` and an `#$arg1Genl`, new terms on collections that meet both (79), the isa type only (77, of which the server refuses 34 at the assert), the genl type only (79, refused 3) and neither (80, refused 66). It bears out the rule of `objt` (isa or genl is enough). In `run-all.sh`.
