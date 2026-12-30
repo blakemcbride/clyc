@@ -16,7 +16,7 @@ timeout 200 $C/opencyc-4.0/start.sh --isolated < $D/s.subl 2>&1 | grep -a '^(:D'
 { echo '(in-package :clyc)'; echo '(setf *print-pretty* nil)'
   echo '(defvar *d0* (deduction-count))'
   echo "(print (list :R $form))"
-  echo '(dotimes (k 3000) (let ((d (ignore-errors (find-deduction-by-id (+ k *d0* -3))))) (when d (ignore-errors (format t "~&(:D (~{~a~^ ~}))~%" (mapcar (lambda (x) (cond ((assertion-p x) (format nil "~s:~s" (assertion-formula x) (assertion-mt x))) ((kb-hl-support-p x) (format nil "~s" (kb-hl-support-hl-support x))) (t (format nil "~s" x)))) (deduction-supports d)))))))'; } > $D/c.lisp
+  echo '(dotimes (k 3000) (let ((d (ignore-errors (find-deduction-by-id (+ k *d0* -3))))) (when d (ignore-errors (format t "~&(:D (~{~a~^ ~}))~%" (mapcar (lambda (x) (cond ((assertion-p x) (format nil "~s:~s" (nart-expand (assertion-formula x)) (assertion-mt x))) ((kb-hl-support-p x) (format nil "~s" (nart-expand (kb-hl-support-hl-support x)))) (t (format nil "~s" (nart-expand x))))) (deduction-supports d)))))))'; } > $D/c.lisp
 CLYC_JOURNAL=$D/j.lisp CLYC_WORLD=$D/w.core $C/clyc/tools/run-forms.sh $D/c.lisp 300 100000 2>&1 | grep -a '^(:D' | sed 's/ *$//' | sort > $D/c.out
 norm() { python3 $T/deds-norm.py < "$1" | sort; }
 norm $D/s.out > $D/s.n; norm $D/c.out > $D/c.n

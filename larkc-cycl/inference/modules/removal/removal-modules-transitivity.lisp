@@ -58,9 +58,39 @@ and permission notice:
   "[Cyc] Like @xref INFERENCE-TRANSITIVITY-CHECK but requires at least one actual transitive step."
   (gt-predicate-relation-p predicate arg1 arg2 mt tv nil))
 
+;; [Clyc] WHY-GT-PREDICATE-RELATION-P is stripped (7102), so this gave no
+;; justification at all. NEW 2026-12-29, for the two cases the server's stored
+;; supports show (countforms test fwdjoin1 line 68): the stored fact itself,
+;; or, when #$genls is a spec predicate of PREDICATE and ARG1 is a spec of
+;; ARG2, the chain of #$genls assertions and
+;; (:genlpreds (#$genlPreds #$genls PREDICATE)); the server's justification
+;; of (:transitivity (#$subsetOf #$BookkeepingPredicate (#$CollectionUnionFn
+;; (#$TheSet #$Collection #$Predicate)))) is two #$genls assertions, that
+;; support and (:isa (#$isa #$subsetOf #$TransitiveBinaryPredicate)).
+(defun clyc-why-gt-predicate-relation (predicate arg1 arg2 mt tv)
+  (with-inference-mt-relevance mt
+    (let ((fact (ignore-errors (find-assertion-cycl (list predicate arg1 arg2)))))
+      (cond ((and fact (assertion-p fact))
+             (list fact))
+            ((and (fort-p predicate)
+                  (not (eq predicate #$genls))
+                  (fort-p arg1) (fort-p arg2)
+                  (ignore-errors (genl-predicate? #$genls predicate))
+                  (ignore-errors (genl? arg1 arg2)))
+             (let ((path (ignore-errors
+                          (why-sbhl-relation? (get-sbhl-module #$genls) arg1 arg2
+                                              nil (support-tv-to-sbhl-tv tv) :assertion))))
+               (when path
+                 (append path
+                         (list (make-hl-support :genlpreds
+                                                (list #$genlPreds #$genls predicate)
+                                                mt))))))))))
+
 (defun inference-transitivity-justify (predicate arg1 arg2 &optional mt (tv :true-def))
   (let ((trans-support (make-transitivity-support predicate mt tv))
-        (justification (why-gt-predicate-relation-p predicate arg1 arg2 mt tv)))
+        (justification (or (ignore-errors
+                            (why-gt-predicate-relation-p predicate arg1 arg2 mt tv))
+                           (clyc-why-gt-predicate-relation predicate arg1 arg2 mt tv))))
     (when justification
       (cons trans-support justification))))
 
