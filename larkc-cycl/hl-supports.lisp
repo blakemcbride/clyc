@@ -447,7 +447,13 @@ assertion of PRED for that place and the HL support of the link from FROM
     ;; #$collectionUnion fact is there and the rest in
     ;; #$UniversalVocabularyMt, and in #$CycAPIMt when a #$genls assertion
     ;; on the #$subsetOf path is there. It was the stored fact's alone.
-    (let* ((justification (ignore-errors (hl-justify-tva support)))
+    (let* ((justification
+             ;; with every microtheory in view: the link may hold in one
+             ;; the rule's does not see ((#$genls #$Person #$Ape) in
+             ;; #$AllPeopleAreHumanMt; fwdjoin2 line 11)
+             (ignore-errors
+              (with-inference-mt-relevance #$InferencePSC
+                (hl-justify-tva (make-hl-support hl-module sentence #$InferencePSC tv)))))
            (assertions (remove-if-not #'assertion-p justification))
            ;; a list of alternatives, each a list of microtheories
            (alternatives (list (mapcar #'assertion-mt assertions)))
