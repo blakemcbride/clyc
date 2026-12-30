@@ -65,6 +65,17 @@ and permission notice:
 (defparameter *rewrite-of-unpropagated-predicates*
   (list #$termOfUnit #$rewriteOf #$comment #$quotedIsa))
 
+(defun clyc-carried-over-rewrite-of? (assertion)
+  "[Clyc] Has ASSERTION a deduction with a #$rewriteOf fact among its supports?"
+  (some (lambda (argument)
+          (and (deduction-p argument)
+               (some (lambda (x)
+                       (and (assertion-p x)
+                            (gaf-assertion? x)
+                            (eq #$rewriteOf (gaf-arg x 0))))
+                     (deduction-supports argument))))
+        (assertion-arguments assertion)))
+
 (defun clyc-rewrite-of-carried-from? (assertion formula)
   "[Clyc] ASSERTION was itself carried over, by a #$rewriteOf fact, from a
 fact with FORMULA."

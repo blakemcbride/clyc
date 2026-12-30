@@ -280,7 +280,16 @@ Return T if ASSERTION should be removed, else NIL"
       ;; by the carried rule alone, (R B K), each with one deduction. (What
       ;; is already there when the #$rewriteOf is asserted is carried,
       ;; concluded or not: REWRITE-OF-AFTER-ADDING.)
-      (when (ignore-errors (asserted-assertion? assertion))
+      ;; A false assertion is carried over however it came about: with
+      ;; (#$rewriteOf D G), (#$rewriteOf C D), (#$rewriteOf I A) and
+      ;; (#$rewriteOf J I), asserting (#$not (R G A)) leaves nine false
+      ;; facts on the server, G, D or C with A, I or J, those reached two
+      ;; ways with two deductions; a true (R G H) goes to D only (steps
+      ;; tests rwscen, rwscen2). ASSUMPTION as to why: a concluded false
+      ;; assertion changes its truth value as it is made, and that is what
+      ;; calls the propagation; a concluded true one does not.
+      (when (or (ignore-errors (asserted-assertion? assertion))
+                (eq :false (ignore-errors (assertion-truth assertion))))
         (perform-rewrite-of-propagation assertion))
       (when (eq (assertion-direction assertion) :forward)
         (queue-forward-assertion assertion)))
