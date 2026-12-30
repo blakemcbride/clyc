@@ -641,11 +641,18 @@
 (defun uniquify-constant-name (name)
   "[Cyc] Return a unique, currently unused constant name based on NAME, which must be a valid constant name."
   ;; As on the server, the name gets a dash and a number picked at random.
-  (if (null (find-constant name))
+  ;; [Clyc] 2026-12-30 (apistr 110 and 113): also for a name that differs
+  ;; from a constant's only in case ("dog" beside #$Dog gives "dog-7" on the
+  ;; server) and for the empty name ("-9").
+  (if (and (null (find-constant name))
+           (plusp (length name))
+           (null (ignore-errors (constant-name-case-collisions name))))
       name
       (loop for range = 10 then (* range 2)
             for candidate = (format nil "~a-~d" name (1+ (random range)))
-            unless (find-constant candidate) return candidate)))
+            unless (or (find-constant candidate)
+                       (ignore-errors (constant-name-case-collisions candidate)))
+              return candidate)))
 
 (defun gentemp-constant (&optional (name "Temp"))
   "A constant name based on NAME that is not in use."

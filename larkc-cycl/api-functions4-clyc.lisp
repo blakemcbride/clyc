@@ -1106,9 +1106,18 @@ no * the constant of that name. Case counts."
     ;; completes the name ("Poodle" gives #$Poodle and its three varieties);
     ;; for some strings it gives many more ("Dog": 710, where 37 names begin
     ;; so), which is not reproduced.
+    ;; [Clyc] 2026-12-30: it is reproduced now. With no * the server takes
+    ;; the last character off as if it were one and completes what is left:
+    ;; "Dog" gives the 710 names that begin with "Do", "Dog-" the 37 that
+    ;; begin with "Dog", "PlanetM" the 26 that begin with "Planet", "Fn" the
+    ;; 4,564 that begin with "F", and "" every constant.
     (cond ((null star)
-           (and (plusp (length string))
-                (constant-complete string t)))
+           (let ((prefix (if (plusp (length string))
+                             (subseq string 0 (1- (length string)))
+                             "")))
+             (if (plusp (length prefix))
+                 (constant-complete prefix t)
+                 (ignore-errors (all-constants-by-name)))))
           ((and (= star (1- (length string))) (plusp star))
            (constant-complete (subseq string 0 star) t))
           (t nil))))
