@@ -1941,7 +1941,10 @@ the server's other keywords were not asked for."
       ;; not do
       (let ((*inhibit-skolem-asserts?* nil))
         (ignore-errors
-         (if (every #'assertion-p supports)
+         ;; written to the journal when it can be read back: not with a
+         ;; skolem term, whose name is made anew at each replay
+         (if (and (every #'assertion-p supports)
+                  (not (formula-find-if #'fast-reified-skolem? el-sentence t)))
              (cyc-add-argument el-sentence supports mt)
              (cyc-add-argument-unjournalled el-sentence supports mt nil nil)))))))
 
