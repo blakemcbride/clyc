@@ -365,8 +365,17 @@ assertion of PRED for that place and the HL support of the link from FROM
   (dolist (via (list #$transitiveViaArg #$transitiveViaArgInverse))
     ;; of two copies of the assertion the one in the fact's microtheory is
     ;; named (fwdjoin1 line 87)
+    ;; [Clyc] 2026-12-29 (fwdtern1 line 102): the via-argument assertion
+    ;; may be that of the fact's own, more specific predicate. The server
+    ;; justifies (:tva (#$argSometimesIsa #$affixRuleResultPOS 2
+    ;; #$Collection)) by the #$argIsa fact about #$SpeechPart with
+    ;; (#$transitiveViaArg #$argIsa #$genls 3).
     (dolist (assertion (stable-sort
-                        (copy-list (gather-gaf-arg-index pred 1 via))
+                        (append (copy-list (gather-gaf-arg-index pred 1 via))
+                                (and (gaf-assertion? fact)
+                                     (not (eq pred (gaf-predicate fact)))
+                                     (copy-list (gather-gaf-arg-index
+                                                 (gaf-predicate fact) 1 via))))
                         (lambda (a b)
                           (and (equal (assertion-mt a) (assertion-mt fact))
                                (not (equal (assertion-mt b) (assertion-mt fact)))))))
