@@ -96,11 +96,12 @@ A third argument gives query properties as a property list:
 | `:metrics` | A template of metric names; the fourth value of `new-cyc-query` is the template with each name replaced by its value. `:answer-count`, `:total-steps`, `:steps-to-first-answer`, `:steps-to-last-answer`, `:steps-per-answer`, `:problem-count`, `:proof-count`, `:link-count`, `:tactic-count`, `:executed-tactic-count`, `:possible-tactic-count`, `:discarded-tactic-count`, the times. As on the server, a simple question asked without `:total-steps` is answered without a problem store, and the counts of problems, proofs, links and tactics are then NIL. |
 | `:rewrite-allowed?` | T to let a closed literal of one of three pairs of equivalent forms be answered from the other: `(#$subSituationTypes A B)` and `(#$relationAllExists #$subSituations A B)`, `(#$subEventTypes A B)` and `(#$relationAllExists #$subEvents A B)`, `(#$groupTypeMemberType A B)` and `(#$relationAllInstance #$groupMemberType A B)`. The supports are the stored fact and `(:code RULE #$BaseKB :TRUE-DEF)`. |
 | `:abduction-allowed?` | T to let a literal that is not known be assumed. A closed literal is then true with the support `(:abduction SENTENCE MT :TRUE-DEF)`; an open one gets, for each variable, a term `(#$AbducedTermFn (#$CycProblemStoreFn ID) TYPE N)` whose TYPE is the argument's constraint. Not assumed: a literal known false, one whose argument is of a collection disjoint with the argument's constraint, one of a `#$NonAbduciblePredicate` or an evaluatable predicate, a variable in an argument with `#$notAbducibleForArg` or of a `#$NonAbducibleCollection`. A rule marked `#$nonAbducibleRule` takes no assumed literal. |
+| `:cache-inference-results?` | T to store what rules conclude. When the question is one atomic sentence, each conclusion a rule gives from an antecedent proved without a rule is put in the KB, in the question's microtheory, as a deduction from the rule and the facts used. Later questions find it without rules, and it goes when one of those facts is unasserted. Nothing is stored for a conjunction, disjunction, negation or implication. |
 
 A limit may be given as NIL or `:positive-infinity` to mean none. Some
 properties the server knows are accepted and have no effect, because what
 they turn on is not in this engine:
-`:forward-max-time`, `:cache-inference-results?`, `:metrics` for process
+`:forward-max-time`, `:metrics` for process
 times, and a few others. A value of the wrong kind (a string for a number)
 is an error.
 
