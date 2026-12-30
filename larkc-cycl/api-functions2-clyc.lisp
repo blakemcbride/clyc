@@ -192,7 +192,14 @@
 
 (defun shallower-col (col-a col-b)
   "[Cyc] Return COL-B iff it has fewer genls than COL-A, else return COL-A"
-  (if (< (length (all-genls col-b)) (length (all-genls col-a))) col-b col-a))
+  ;; [Clyc] 2026-12-30 (apipair 251 and 253): by the stored genl
+  ;; cardinality, as LIGHTER-COL goes by the spec one. It also counts the
+  ;; genl predicates of a predicate: the server gives #$relatives for
+  ;; #$mother and #$relatives in either order.
+  (flet ((depth (col)
+           (or (ignore-errors (genl-cardinality col))
+               (length (ignore-errors (all-genls col))))))
+    (if (< (depth col-b) (depth col-a)) col-b col-a)))
 
 (defun collections-intersect? (col-1 col-2 &optional mt)
   "[Cyc] Do collections COL-1 and COL-2 intersect? (uses only sbhl graphs)"
