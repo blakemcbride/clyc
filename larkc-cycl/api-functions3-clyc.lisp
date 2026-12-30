@@ -885,6 +885,9 @@ deduction from B's own (#$isa B #$UnaryPredicate) when A had that fact too).")
 ;; its place (the original has MERGE-DEPENDENT-NARTS, stripped; on the
 ;; server the union term (#$CollectionUnionFn (#$TheSet ... A)) is made anew
 ;; with B and keeps its facts; steps test sampmerge).
+(defvar *clyc-merge-nested-terms?* nil
+  "[Clyc] Does a merge make anew the function terms that mention the going term only through another function term?")
+
 (defun clyc-rewrite-source-assertions (source-fort)
   (let ((assertions (with-every-mt-relevant (gather-index source-fort t))))
     ;; [Clyc] 2026-12-29 (countforms-test.sh mergesweep1, merge 12, and a
@@ -923,7 +926,15 @@ deduction from B's own (#$isa B #$UnaryPredicate) when A had that fact too).")
                      (dolist (nart (ignore-errors (dependent-narts fort)))
                        (unless (member nart seen)
                          (push nart seen)
-                         (push nart next)
+                         ;; [Clyc] 2026-12-30 (mergesweep1, merges 82 and
+                         ;; 152): one level only. The server does not make
+                         ;; anew a function term that holds a function term
+                         ;; that mentions the going term ((#$CollectionUnionFn
+                         ;; (#$TheSet (#$ComputerCodeTypeByLanguageFn <it>)
+                         ;; ...))): it and its facts go with the term. This
+                         ;; went on down through every level.
+                         (when *clyc-merge-nested-terms?*
+                           (push nart next))
                          (setf assertions
                                (append assertions
                                        (with-every-mt-relevant (gather-index nart t)))))))
