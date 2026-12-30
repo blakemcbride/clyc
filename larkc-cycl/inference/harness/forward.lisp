@@ -582,6 +582,13 @@ and the rule that says whether the rule's requirement fails there.")
                                         (ignore-errors (disjoint-with? arg col))))
                                  (ignore-errors (argn-genl functor argnum))))))))
 
+;; [Clyc] 2026-12-30 (countforms test nartmerge2): bound to T while a
+;; constant is merged into a function term. The server then draws the
+;; conclusions of the new terms that have the kept one as an argument
+;; ((#$milkTypeOfMammalType K (#$MilkFn K)) for K = (#$MilkFn #$Cow) when
+;; #$Echidna is merged into it), though K is no mammal type yet.
+(defvar *clyc-forward-skip-term-type-test?* nil)
+
 (defun clyc-forward-supports-have-ill-typed-nart? (supports)
   (some (lambda (support)
           (and (assertion-p support)
@@ -737,6 +744,7 @@ and the rule that says whether the rule's requirement fails there.")
           (when (and checked-cnfs
                      (not *clyc-forward-conclusions-strict?*)
                      (not (ignore-errors (decontextualized-literal? asent)))
+                     (not *clyc-forward-skip-term-type-test?*)
                      (clyc-forward-supports-have-ill-typed-nart? supports))
             (setf checked-cnfs nil))
           (if (or checked-cnfs

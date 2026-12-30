@@ -896,3 +896,11 @@ These rules fire here only because the copy has no pragmatic requirement (see "S
 - **No counterpart is made of a function term that contains the going one.** `(#$CollectionUnionFn (#$TheSet (#$RemovalFn #$Tire) (#$RemovalFn #$Hubcap)))` goes with all its facts when `(#$RemovalFn #$Tire)` is merged away. For a going constant the counterpart is made (`mergesweep1`); `clyc-merge-inside-other-nart?` tells the two cases apart.
 
 Left: merge 8 (one deduction fewer of 38), merge 92 (`(#$Mega ...)`: one deduction lost that the server keeps), merge 99 (4 assertions and 6 deductions more lost). The constant merges are unchanged (`mergesweep1` 189, `mergesweep2` 189, `mergesweep3` 126, `sampmerge` 76, `sampmerge2` 79, `sampmergep` 79).
+
+## Merges between a function term and a constant (`nartmerge2`, 2026-12-30)
+
+80 merges, odd lines a function term into a constant, even lines a constant into a function term: 53 the same at first, 69 of 80 now. A function term merged into a constant already went as on the server (39 of 40; line 11 loses five deductions more). A constant X merged into a function term K = `(F A)`: where `(F X)` exists the server makes `(F K)` and draws the conclusions of that new term (`(#$milkTypeOfMammalType K (#$MilkFn K))`, its `#$resultIsa` types) though K is not yet of the type the place wants; Clyc refused them as resting on an ill-typed term. `*clyc-forward-skip-term-type-test?*` (`forward.lisp`) is now bound to T for such a merge.
+
+Left (all constant into function term): 6, 8, 18, 24, 32, 38, 44, 56, 78, 80. Merge 8 (a microtheory into a function-term microtheory) is far off: Clyc loses 1,476 assertions where the server loses one; 56 and 78 keep about 50 and 80 assertions more than the server.
+
+Generator trap: a line must not name a term an earlier line merged away (`find-nart` gives NIL and the server drops into its debugger until the timeout; the first run stopped at line 17).

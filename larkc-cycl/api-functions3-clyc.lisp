@@ -1614,6 +1614,7 @@ deduction from B's own (#$isa B #$UnaryPredicate) when A had that fact too).")
 (defun cyc-merge (kill-fort keep-fort)
   "[Cyc] Move asserted assertions on KILL-TERM onto KEEP-TERM before killing KILL-TERM. @return fort-p; KEEP-FORT"
   (let ((*clyc-merging?* t)
+        (*clyc-forward-skip-term-type-test?* (and (nart-p keep-fort) (not (nart-p kill-fort))))
         (*clyc-merge-done* (make-hash-table :test #'eq)))
     (cyc-rewrite kill-fort keep-fort)
     (merge-dependent-kb-hl-supports kill-fort keep-fort))
