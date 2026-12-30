@@ -154,11 +154,26 @@ fact with FORMULA."
           ;; other the server derives nothing; taking every microtheory
           ;; that sees both gave 28 copies of
           ;; (#$bAAHasID #$IARPA-BAA-09-05 "abc") in 14 microtheories.
-          (dolist (mt (remove-if-not
-                       (lambda (mt)
-                         (or (hlmt-equal mt (assertion-mt assertion))
-                             (hlmt-equal mt (assertion-mt rewrite-of-assertion))))
-                       (ignore-errors (compute-mts-from-supports supports))))
+          (dolist (mt (let ((fact-mt (assertion-mt assertion))
+                            (link-mt (assertion-mt rewrite-of-assertion)))
+                        ;; [Clyc] 2026-12-29 (countforms test rtgenlarg):
+                        ;; when the two microtheories see each other the
+                        ;; fact stays in its own. With (#$rewriteOf
+                        ;; #$DollarsPerMile ...) asserted again in #$BaseKB
+                        ;; the server puts (#$isa #$DollarsPerMile
+                        ;; #$UnitOfRatio) back in #$UniversalVocabularyMt,
+                        ;; where the fact about the function term is; Clyc
+                        ;; made a second copy in #$BaseKB.
+                        (if (and (fort-p fact-mt) (fort-p link-mt)
+                                 (not (eq fact-mt link-mt))
+                                 (ignore-errors (genl-mt? fact-mt link-mt))
+                                 (ignore-errors (genl-mt? link-mt fact-mt)))
+                            (list fact-mt)
+                            (remove-if-not
+                             (lambda (mt)
+                               (or (hlmt-equal mt fact-mt)
+                                   (hlmt-equal mt link-mt)))
+                             (ignore-errors (compute-mts-from-supports supports))))))
             (handler-case
                 ;; as a forward conclusion is added: canonicalized, checked
                 ;; and filed through the assertibles queue

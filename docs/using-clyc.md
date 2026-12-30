@@ -1179,7 +1179,7 @@ structural predicates (`#$genlPreds`, `#$genlMt`, `#$disjointWith`,
 `#$negationPreds`, `#$genlInverse`, argument types, `#$resultIsa`,
 `#$resultGenl`): 600 of 600. `editsweep1` renames 150 terms,
 recreates 100 and kills 150 function terms: 400 of 400. `fwdrule1` asserts 200
-random forward rules between existing predicates: 199 of 200; `fwdrule2` does
+random forward rules between existing predicates: 200 of 200; `fwdrule2` does
 it again from 76 source predicates: 197 of 200. Eight small tests on new terms
 hold what that sweep showed about forward rules (`fwdcode2` 43 of 43, `fwdcode3`
 72 of 72, `fwdcode4` 45 of 45, `fwdcode6` 31 of 31, `fwdcode7` 41 of 41,

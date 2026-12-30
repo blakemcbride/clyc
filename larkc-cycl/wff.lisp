@@ -576,7 +576,18 @@ as the server judges it; see SBHL-LITERAL-CONFLICT?."
        (let ((module (get-sbhl-module pred)))
         (or (if (sbhl-disjoins-module-p module)
                 (sbhl-false-predicate-relation-p module arg1 arg2 mt)
-                (sbhl-implied-false-predicate-relation-p module arg1 arg2 mt))
+                ;; [Clyc] 2026-12-29 (countforms test rtgenlarg): a #$genls
+                ;; that a forward rule concludes is not false by plain
+                ;; sibling disjointness. The server draws (#$genls
+                ;; (#$IndependentIonFn (#$MoleculeFn #$Hydrogen)) (#$MoleculeFn
+                ;; #$Hydrogen)) again, the two being instances of one
+                ;; #$SiblingDisjointCollectionType. Siblings in a
+                ;; #$DisjointCollectionType are still refused, below.
+                (let ((*ignoring-sdc?* (or *ignoring-sdc?*
+                                           (and (eq pred #$genls)
+                                                (within-forward-inference?)
+                                                (not *clyc-hook-derivation?*)))))
+                  (sbhl-implied-false-predicate-relation-p module arg1 arg2 mt)))
             ;; [Clyc] 2026-12-28, steps test cachefam2: the server refuses
             ;; (#$genls C B) when C already has a genl A that is disjoint
             ;; with B as its sibling in a #$SiblingDisjointCollectionType
@@ -677,12 +688,18 @@ OTHER or a genl of OTHER, of a collection type of TYPE-KIND
                             (return-from clyc-some-spec-disjoint-with? t))))))))))))
 
 (defun clyc-spec-of-own-sibling? (spec genl mt)
-  "[Clyc] Is SPEC itself a sibling, in a #$SiblingDisjointCollectionType, of
-GENL or of a genl of GENL?"
+  "[Clyc] Is SPEC itself a sibling, in a #$DisjointCollectionType, of GENL or
+of a genl of GENL?"
+  ;; 2026-12-29 (round-trip sweep, countforms test rtgenlarg): only in a
+  ;; #$DisjointCollectionType. For any sibling-disjoint type this stopped the
+  ;; KB's own conclusions: #$Gold and (#$ElementalSubstanceFn #$Gold) are both
+  ;; instances of #$ChemicalSubstanceType, and after (#$resultGenlArg
+  ;; #$ElementalSubstanceFn 1) was unasserted and asserted again none of the
+  ;; 28 #$genls facts came back; the server draws them all.
   (and (not (ignore-errors (genl? spec genl mt)))
        (some (lambda (type)
                (and (fort-p type)
-                    (ignore-errors (isa? type #$SiblingDisjointCollectionType mt))
+                    (ignore-errors (isa? type #$DisjointCollectionType mt))
                     (some (lambda (g)
                             (and (fort-p g)
                                  (not (eq g spec))
