@@ -727,3 +727,4 @@ To read a step test's differences item by item: `./steps-test.sh NAME > out.txt;
 - 2026-12-30, 05:45: `apipair` 571 of 590 (`all-not-spec?` of what is no collection).
 - 2026-12-30, 05:45: `apipair` 573 of 590 (`shallower-col` by the stored genl cardinality).
 - 2026-12-30, 05:46: `apilist` 252 of 252 (`min-col`: the one with the most genls, the last of several with as many).
+- 2026-12-30, 05:53: `fnisa1` 2486 of 2493 (2410 at the last full regression): the string rule of `strarg`, with strings let through where the place wants a `#$SubLString`.

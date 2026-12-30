@@ -493,7 +493,14 @@ Returns OBJECT itself if no substitutions can be made."
                           ;; deductions on both).
                           (or (not (stringp arg))
                               (let ((cols (remove-if-not #'fort-p (argn-isa functor argnum))))
-                                (or (null cols) (member #$Thing cols)))))
+                                ;; (fnisa1: and where it wants a
+                                ;; #$SubLString itself, as
+                                ;; (#$VNVerbClassFn-Version2_0 "abc"); with
+                                ;; the genls of #$SubLString let through
+                                ;; too, 74 lines of fnisa1 were lost)
+                                (or (null cols)
+                                    (member #$Thing cols)
+                                    (member #$SubLString cols)))))
                      ;; [Clyc] everything is a #$Thing, also a new term
                      ;; whose collection has no genls yet
                      ;; [Clyc] 2026-12-29 (answers tests fnisa1, fngenls1:

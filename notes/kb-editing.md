@@ -922,3 +922,5 @@ Merge 6 of `nartmerge2` (`#$Meter` into `(#$Pico #$Gram)`), looked at and left: 
 ## Killing microtheories (`mtkill1`, 2026-12-30)
 
 120 kills of microtheories (and of one collection of them): 119 of 120 at the first run. The one that differs, `(cyc-kill #$GeneralMicrotheory)`, is recorded and not copied: five deduced `(#$genlMt M #$BaseKB)` rest on the rule from `(#$isa M #$Microtheory)` through an `:isa` support that was justified by way of `#$GeneralMicrotheory`. The server drops them with the collection; Clyc justifies the support again, since `#$RetailSalesMt`, `#$LeisureMt` and the others are still microtheories as `#$PerspectiveMicrotheory`, and keeps them, which is true.
+
+The string rule, found by the count sweep, also put right 76 lines of the answers test `fnisa1` (the types of a term of each of 2,493 functions, asked as a query): 2,410 to 2,486 of 2,493. A term such as `(#$AnalogyMappingFn "abc")` gets no result types on the server. Where the place wants a `#$SubLString` itself the string passes (`(#$VNVerbClassFn-Version2_0 "abc")`); letting the genls of `#$SubLString` through as well lost 74 of those lines again.
