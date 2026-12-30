@@ -225,7 +225,19 @@ Return T if the supported assertion was removed, or it was invalid, else NIL."
 ;; value; on the server the second assert succeeds and the first is gone.
 ;; What rested on the old truth is withdrawn, the hooks for the removal and
 ;; for the addition run, and a forward assertion is queued again.
+;; [Clyc] 2026-12-30 (countforms test restr; mergesweep3 merge 40): when only
+;; the strength differs nothing else happens. Asserting a :monotonic fact
+;; again as :default, or the reverse, adds nothing on the server; Clyc ran
+;; the hooks and the forward rules again and drew what the stored KB happens
+;; to lack ((#$decontextualizedCollection #$4ByteRealDatatype)).
 (defun tms-change-asserted-argument-tv (assertion argument tv)
+  (when (eq (tv-truth (cyc-assertion-tv assertion)) (tv-truth tv))
+    (kb-remove-asserted-argument assertion argument)
+    (let ((new-argument (kb-create-asserted-argument-with-tv assertion tv)))
+      (let ((new-tv (compute-assertion-tv assertion)))
+        (unless (eq new-tv (cyc-assertion-tv assertion))
+          (reset-assertion-tv assertion new-tv)))
+      (return-from tms-change-asserted-argument-tv new-argument)))
   (ignore-errors (handle-after-removings argument assertion))
   ;; 2026-12-27: the old truth value is read before the argument is changed.
   ;; Creating the new argument already sets the assertion's value, so the

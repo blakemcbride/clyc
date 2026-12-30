@@ -1,0 +1,7 @@
+(cyc-assert '(#$isa #$4ByteRealDatatype #$FixedSizeComputerDatatypeType) #$UniversalVocabularyMt)
+(cyc-assert '(#$isa #$4ByteRealDatatype #$FixedSizeComputerDatatypeType) #$UniversalVocabularyMt '(:strength :monotonic))
+(cyc-assert '(#$isa #$8ByteIntegerDatatype #$FixedSizeComputerDatatypeType) #$UniversalVocabularyMt '(:strength :monotonic))
+(cyc-assert '(#$isa #$8ByteIntegerDatatype #$FixedSizeComputerDatatypeType) #$UniversalVocabularyMt)
+(cyc-assert '(#$genls #$4ByteRealDatatype #$RealNumberDatatype) #$UniversalVocabularyMt '(:strength :monotonic))
+(cyc-assert '(#$genls #$4ByteRealDatatype #$RealNumberDatatype) #$UniversalVocabularyMt '(:direction :backward))
+(cyc-assert '(#$genls #$4ByteRealDatatype #$RealNumberDatatype) #$UniversalVocabularyMt '(:direction :forward))
