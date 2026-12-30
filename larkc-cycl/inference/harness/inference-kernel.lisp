@@ -148,6 +148,12 @@ two and normalizing introduced no new variables; otherwise NIL."
 
 (defun new-cyc-query-via-disjuncts (disjuncts mt query-properties)
   (setf disjuncts (remove-if #'clyc-opaque-open-disjunct? disjuncts))
+  ;; [Clyc] 2026-12-30: nothing is cached for a disjunction (or an
+  ;; implication asked as one), as on the server
+  (when (getf query-properties :cache-inference-results?)
+    (setf query-properties (loop for (property value) on query-properties by #'cddr
+                                 unless (eq property :cache-inference-results?)
+                                   append (list property value))))
   (when (null disjuncts)
     (return-from new-cyc-query-via-disjuncts (values nil :exhaust-total nil nil)))
   (let ((results nil)
@@ -626,7 +632,11 @@ canonicalized DNF as input.
     (values result halt-reason inference metrics)))
 
 (defun new-cyc-query-int (inference input-dynamic-properties query-dynamic-properties problem-store-private?)
-  (let* ((inference-dynamic-properties (extract-inference-dynamic-properties query-dynamic-properties))
+  (let* ((*clyc-cache-proofs-now?*
+           (and (inference-properties-cache-inference-results?
+                 (extract-inference-dynamic-properties query-dynamic-properties))
+                (clyc-cacheable-question? (ignore-errors (inference-input-el-query inference)))))
+         (inference-dynamic-properties (extract-inference-dynamic-properties query-dynamic-properties))
          (destroy-store? (and problem-store-private?
                               (not (inference-properties-browsable? inference-dynamic-properties))))
          (browsable? (inference-properties-browsable? inference-dynamic-properties)))
@@ -769,8 +779,18 @@ the reason it stopped, the inference and the metrics."
               (setf result (subseq result 0 max-number)))))
         (when (inference-cache-results? inference)
           ;; [Clyc] was (missing-larkc 35551), the caching of each answer
-          ;; for :cache-inference-results?; nothing is cached
-          nil)))
+          ;; for :cache-inference-results?. RECONSTRUCTED 2026-12-30 from
+          ;; the server's behaviour (clyc-cache-inference-results, in
+          ;; api-functions5-clyc.lisp).
+          ;; (done as each rule's proof is made: *clyc-cache-proofs-now?*)
+          ;; An answer with a new function term may be there twice, as
+          ;; found by the rule and as stored a moment later: once is enough.
+          (when (and (listp result) (eq :bindings (inference-return-type inference)))
+            (setf result (remove-duplicates
+                          result :from-end t
+                          :test (lambda (a b)
+                                  (equal (ignore-errors (inference-answer-hl-to-el a))
+                                         (ignore-errors (inference-answer-hl-to-el b))))))))))
     (values result halt-reason return-inference metrics)))
 
 (defun inference-result-from-answers (inference answers)

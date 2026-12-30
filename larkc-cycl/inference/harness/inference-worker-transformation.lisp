@@ -750,6 +750,9 @@ Return the modified EXISTING-DNF."
 
 ;; (defun syntactically-valid-contextualized-term-of-unit-asent (contextualized-asent sense) ...) -- active declareFunction, no body
 
+(defvar *clyc-cache-proofs-now?* nil
+  "[Clyc] T while an inference asked with :cache-inference-results? runs.")
+
 (defun new-transformation-proof (transformation-link subproof variable-map)
   "[Cyc] @param SUBPROOF nil or proof-p
 @param VARIABLE-MAP; TRANSFORMATION-LINK's supporting problem -> TRANSFORMATION-LINK's extended supported problem
@@ -764,7 +767,15 @@ the bindings processing of this function."
          (canonical-proof-bindings (compute-canonical-transformation-proof-bindings
                                     variable-map transformation-bindings
                                     supporting-subproof-bindings)))
-    (propose-new-proof-with-bindings transformation-link canonical-proof-bindings subproofs)))
+    ;; [Clyc] 2026-12-30: with :cache-inference-results? what the rule
+    ;; concluded is stored now, while the inference runs, as on the server
+    ;; (a later lookup in the same inference finds it).
+    (multiple-value-bind (proof new?)
+        (propose-new-proof-with-bindings transformation-link canonical-proof-bindings subproofs)
+      (when (and *clyc-cache-proofs-now?* proof new?)
+        (let ((*clyc-cache-proofs-now?* nil))
+          (ignore-errors (clyc-cache-transformation-proof proof))))
+      (values proof new?))))
 
 (defun compute-canonical-transformation-proof-bindings (t-link-variable-map
                                                         transformation-bindings

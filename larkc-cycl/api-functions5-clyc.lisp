@@ -1883,3 +1883,93 @@ the server's other keywords were not asked for."
   "The microtheory with the lexicon of LANGUAGE: #$GeneralEnglishMt for
 #$EnglishLanguage, NIL for anything else tried."
   (when (eq language #$EnglishLanguage) #$GeneralEnglishMt))
+
+;;; [Clyc] RECONSTRUCTED 2026-12-30: :cache-inference-results?. Learned from
+;;; the server (forms test qprops3 and the probe beside it): when the
+;;; question is one atomic sentence, each conclusion a rule gives while the
+;;; inference runs, from an antecedent proved without a rule, is stored at
+;;; once in the microtheory of its literal as a deduction from the rule and
+;;; what proved the antecedent. A lookup later in the same inference finds
+;;; it, and so a conclusion that rests on another rule's conclusion is stored
+;;; only when the search came to it after that one was stored (the server
+;;; stores (R A D) from (Q A B) and (Q B D) when the question is closed, not
+;;; when both places are open). A later question finds what was stored
+;;; without rules, and it goes when a support goes. Nothing is stored for a
+;;; conjunction, a disjunction, a negation or an implication.
+
+(defun clyc-cacheable-conclusion? (sentence mt)
+  (and (consp sentence)
+       (fort-p (first sentence))
+       (not (member mt (list #$InferencePSC #$EverythingPSC)))
+       (not (clyc-tree-find-variable sentence))))
+
+(defun clyc-tree-find-variable (tree)
+  (cond ((consp tree) (or (clyc-tree-find-variable (car tree))
+                          (clyc-tree-find-variable (cdr tree))))
+        ((null tree) nil)
+        (t (or (variable-p tree) (el-var? tree)))))
+
+(defun clyc-proof-proven-literals (proof)
+  "The positive literals PROOF proves, as (MT SENTENCE) pairs with PROOF's values in place."
+  (let ((problem (proof-supported-problem proof)))
+    (ignore-errors
+     (let ((clauses (problem-query problem)))
+       (and (consp clauses) (null (cdr clauses))
+            (null (first (first clauses)))
+            (apply-bindings (proof-bindings proof) (second (first clauses))))))))
+
+(defun clyc-stored-literal-assertions (literals)
+  "The assertions of LITERALS when each is stored as one, or NIL."
+  (and literals
+       (let ((assertions (mapcar (lambda (literal)
+                                   (and (not (clyc-tree-find-variable literal))
+                                        (ignore-errors
+                                         (find-assertion-cycl (inference-answer-hl-to-el (second literal))
+                                                              (first literal)))))
+                                 literals)))
+         (and (every #'assertion-p assertions) assertions))))
+
+(defun clyc-cache-conclusion (sentence mt supports)
+  (when (and (clyc-cacheable-conclusion? sentence mt) supports)
+    (let ((el-sentence (inference-answer-hl-to-el sentence))
+          ;; what proves that a new function term is one is no support
+          (supports (remove-if (lambda (support)
+                                 (and (not (assertion-p support))
+                                      (eq #$termOfUnit (ignore-errors (first (support-sentence support))))))
+                               supports)))
+      ;; a conclusion with a new skolem term is stored, which an edit may
+      ;; not do
+      (let ((*inhibit-skolem-asserts?* nil))
+        (ignore-errors
+         (if (every #'assertion-p supports)
+             (cyc-add-argument el-sentence supports mt)
+             (cyc-add-argument-unjournalled el-sentence supports mt nil nil)))))))
+
+(defun clyc-proof-tree-has-rule? (proof)
+  (or (generalized-transformation-proof-p proof)
+      (some #'clyc-proof-tree-has-rule? (proof-direct-subproofs proof))))
+
+(defun clyc-proof-tree-supports (proof)
+  (remove-duplicates (append (copy-list (proof-supports proof))
+                             (mapcan #'clyc-proof-tree-supports (proof-direct-subproofs proof)))
+                     :test #'equal :from-end t))
+
+(defun clyc-cache-transformation-proof (proof)
+  "Stores what the rule of PROOF concluded, when what proved its antecedent used no rule."
+  (let ((subproofs (proof-direct-subproofs proof))
+        (literals (clyc-proof-proven-literals proof))
+        (rule (first (proof-supports proof))))
+    (when (and literals (assertion-p rule)
+               (notany #'clyc-proof-tree-has-rule? subproofs))
+      (let ((sub-literals (and (cdr literals) subproofs
+                               (clyc-proof-proven-literals (first subproofs))))
+            (supports (cons rule (mapcan #'clyc-proof-tree-supports subproofs))))
+        (dolist (literal literals)
+          (unless (member literal sub-literals :test #'equal)
+            (clyc-cache-conclusion (second literal) (first literal) supports)))))))
+
+(defun clyc-cacheable-question? (query)
+  (and (consp query)
+       (fort-p (first query))
+       (not (member (first query)
+                    (list #$and #$or #$not #$implies #$thereExists #$forAll #$ist)))))

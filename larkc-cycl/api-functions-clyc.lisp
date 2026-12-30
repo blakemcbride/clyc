@@ -48,8 +48,17 @@
   ;; #$PlanetMars and #$PlanetVenus, whose comments are in
   ;; #$SimpleAstronomyVocabularyMt. Any microtheory was searched here;
   ;; COMMENT-IN-ANY-MT does that now.
+  ;; [Clyc] later the same day (the Java client's unit test
+  ;; testBinaryCycAccess3): without MT the microtheories relevant at the call
+  ;; are used, so (with-all-mts (comment X)), which the client's getComment
+  ;; sends, sees every one; #$BaseKB only when nothing says otherwise.
   (find-if #'stringp
-           (with-optional-mt-relevance ((or mt #$BaseKB)) (pred-values term #$comment 1 2))))
+           (cond (mt (with-optional-mt-relevance (mt) (pred-values term #$comment 1 2)))
+                 ((or (eq *relevant-mt-function* 'relevant-mt-is-everything)
+                      (eq *relevant-mt-function* #'relevant-mt-is-everything)
+                      (eq *mt* #$EverythingPSC))
+                  (pred-values term #$comment 1 2))
+                 (t (with-optional-mt-relevance (#$BaseKB) (pred-values term #$comment 1 2))))))
 
 (defun comment-in-any-mt (term)
   "[Clyc] The comment string for TERM from whatever microtheory has one."

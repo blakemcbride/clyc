@@ -9,11 +9,13 @@
 # Prints each form whose value differs (F the form, S server, C Clyc) and a
 # count.
 C=/home/blake/Backup/Cyc; T=$C/clyc/tools/tests; n=$1
+# qprops3 has 800 queries, some of which run to their time limit
+[ "$n" = qprops3 ] && FORMS_TIMEOUT=${FORMS_TIMEOUT:-1500}
 W=$(mktemp -d /tmp/clyc-forms.XXXXXX)
 if [ "$2" = --server ]; then
   $T/check-names.sh $T/$n-forms.txt || exit 1
   { i=0; while IFS= read -r q; do i=$((i+1)); printf '(clet ((*print-length* nil) (*print-level* nil) (msg nil) (v nil)) (catch-error-message (msg) (csetq v %s)) (print (fif msg (list :A %d :ERROR) (list :A %d v))) nil)\n' "$q" "$i" "$i"; done < $T/$n-forms.txt; echo '(halt-cyc-image)'; } > $W/ask.subl
-  timeout 600 $C/opencyc-4.0/start.sh --isolated < $W/ask.subl 2>&1 | grep '^(:A' | sed 's/ *\[Time: [0-9.]* secs\] *$//' > $T/$n-server.txt
+  timeout ${FORMS_TIMEOUT:-600} $C/opencyc-4.0/start.sh --isolated < $W/ask.subl 2>&1 | grep '^(:A' | sed 's/ *\[Time: [0-9.]* secs\] *$//' > $T/$n-server.txt
 fi
 # Clyc prints function terms and assertions as the server does.
 { echo '(in-package :clyc)'
@@ -34,6 +36,9 @@ L
   i=0; while IFS= read -r q; do i=$((i+1))
     printf '(handler-case (ft-line %d %s) (error (e) (format t "~%%(:A %d :ERROR ~a)~%%" (remove #\\Newline (princ-to-string e)))))\n' "$i" "$q" "$i"
   done < $T/$n-forms.txt; } > $W/ask.lisp
-$C/clyc/tools/run-forms.sh $W/ask.lisp 600 100000000 | grep '^(:A' > $W/clyc.txt
-paste -d'\n' <($T/sort-answers.py < $T/$n-server.txt) <($T/sort-answers.py < $W/clyc.txt) | awk -v forms=$T/$n-forms.txt 'BEGIN{while ((getline line < forms) > 0) f[++k]=line} NR%2==1{s=$0;next}{ c=$0; if (s ~ /^\(:A [0-9]+ :ERROR\)$/) sub(/ :ERROR.*/, " :ERROR)", c); if (s==c) m++; else {print "F " f[NR/2]; print "S " s; print "C " $0} } END{print "SAME " m+0 " of " NR/2}'
+$C/clyc/tools/run-forms.sh $W/ask.lisp ${FORMS_TIMEOUT:-600} 100000000 | grep '^(:A' > $W/clyc.txt
+# A skolem function's name ends in a random number on both systems; an
+# abduced term names the number of its problem store.
+norm() { sed 's/SKF-[0-9]*/SKF-N/g; s/CycProblemStoreFn [0-9]*/CycProblemStoreFn N/g'; }
+paste -d'\n' <(norm < $T/$n-server.txt | $T/sort-answers.py) <(norm < $W/clyc.txt | $T/sort-answers.py) | awk -v forms=$T/$n-forms.txt 'BEGIN{while ((getline line < forms) > 0) f[++k]=line} NR%2==1{s=$0;next}{ c=$0; if (s ~ /^\(:A [0-9]+ :ERROR\)$/) sub(/ :ERROR.*/, " :ERROR)", c); if (s==c) m++; else {print "F " f[NR/2]; print "S " s; print "C " $0} } END{print "SAME " m+0 " of " NR/2}'
 rm -f "${W:?}"/ask.subl "${W:?}"/ask.lisp "${W:?}"/clyc.txt; rmdir "${W:?}"

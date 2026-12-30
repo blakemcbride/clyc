@@ -129,8 +129,8 @@ admgenl    SAME 26 of 31
 binarg1    SAME 4986 of 5000
 binarg2    SAME 4988 of 5000
 binarg3    SAME 4934 of 4940
-fnisa1     SAME 2410 of 2493
-fngenls1   SAME 2483 of 2493
+fnisa1     SAME 2486 of 2493
+fngenls1   SAME 2487 of 2493
 termq1     SAME 2200 of 2200
 termq2     SAME 2200 of 2200
 termq3     SAME 1980 of 1980
@@ -218,14 +218,14 @@ mtsweep3   SAME 497 of 500
 qtype      SAME 173 of 176
 defnfns    SAME 60 of 61
 defnall    SAME 133 of 137
-apipred    SAME 94 of 101
-apifort    SAME 1612 of 1664
-apipair    SAME 570 of 590
+apipred    SAME 95 of 101
+apifort    SAME 1613 of 1664
+apipair    SAME 573 of 590
 apigt      SAME 171 of 180
-apilist    SAME 247 of 252
+apilist    SAME 252 of 252
 colwt      SAME 8 of 8
-apiform    SAME 313 of 316
-apistr     SAME 380 of 385
+apiform    SAME 314 of 316
+apistr     SAME 379 of 385
 apiobj     SAME 858 of 858
 defnsrv    SAME 7 of 9
 openwff    SAME 50 of 50
@@ -338,16 +338,16 @@ mtforms    SAME 22 of 22
 mtforms2   SAME 20 of 20
 mtforms3   SAME 7 of 7
 fnargs     SAME 6 of 6
-simpcnf    SAME 61 of 62
+simpcnf    SAME 59 of 62
 pragfam    SAME 19 of 19
 excshapes  SAME 20 of 20
 distfam    SAME 11 of 11
 iargrule   SAME 6 of 6
 iargrule2  SAME 5 of 5
 qshapes    SAME 8 of 8
-fcpfam     SAME 8 of 10
-toufwd     SAME 12 of 16
-toures     SAME 12 of 16
+fcpfam     SAME 10 of 10
+toufwd     SAME 15 of 16
+toures     SAME 15 of 16
 fwdatoms   SAME 14 of 14
 toumt      SAME 5 of 5
 consfam    SAME 9 of 9
@@ -417,10 +417,10 @@ rga3       SAME 11 of 11
 sibg       SAME 21 of 22
 rga4       SAME 26 of 26
 circ       SAME 8 of 8
-svfn       SAME 1 of 4
-fnmt2      SAME 35 of 37
+svfn       SAME 4 of 4
+fnmt2      SAME 37 of 37
 fnmt3      SAME 42 of 42
-mergesweep2 SAME 189 of 200
+mergesweep2 SAME 190 of 200
 mergesweep3 SAME 126 of 127
 restr      SAME 7 of 7
 killsweep5 SAME 300 of 300
@@ -444,6 +444,15 @@ ms8        SAME 6 of 7
 nartsweep2 SAME 240 of 240
 renamesweep1 SAME 200 of 200
 objt       SAME 96 of 96
+rulesweep2 SAME 190 of 200
+nartmerge1 SAME 97 of 100
+nartmerge2 SAME 71 of 80
+strarg     SAME 10 of 12
+nartsweep3 SAME 201 of 240
+fnargsweep1 SAME 237 of 237
+mtkill1    SAME 119 of 120
+negsweep1  SAME 300 of 300
+objt2      SAME 630 of 630
 famscen    SAME 9 of 9
 geoscen    SAME 8 of 8
 defscen    SAME 8 of 8
@@ -685,7 +694,7 @@ tmw7       SAME 34 of 34
 tmw8       SAME 25 of 28
 tmi1       SAME 34 of 34
 tmi2       SAME 28 of 28
-tmi3       SAME 34 of 34
+tmi3       SAME 33 of 34
 tmi4       SAME 34 of 34
 tmi5       SAME 28 of 28
 tmi6       SAME 19 of 28
@@ -791,7 +800,7 @@ sampassert4 SAME 157 of 159
 sampkill   SAME 120 of 120
 sampkill2  SAME 120 of 120
 sampkill3  SAME 120 of 120
-samprule   SAME 65 of 70
+samprule   SAME 66 of 70
 sampcount6 SAME 164 of 164
 fwdgenl    SAME 16 of 16
 fwdnat     SAME 19 of 19
@@ -805,15 +814,15 @@ sampisa    SAME 100 of 100
 sampgenls  SAME 100 of 100
 sampgenlmt SAME 100 of 100
 sampgenlpreds SAME 100 of 100
-sampmerge  SAME 76 of 80
-sampmerge2 SAME 79 of 80
+sampmerge  SAME 79 of 80
+sampmerge2 SAME 80 of 80
 sampkillnart SAME 100 of 100
 sampnartfact SAME 98 of 100
-sampmergep SAME 79 of 80
+sampmergep SAME 80 of 80
 qargfam    SAME 6 of 6
 bexfam     SAME 26 of 26
 evdate     SAME 48 of 68
-qualtime   SAME 101 of 158
+qualtime   SAME 97 of 158
 qualspace  SAME 156 of 158
 qualcompass SAME 152 of 158
 colfnscen  SAME 14 of 14
@@ -928,7 +937,7 @@ tpc6       SAME 38 of 38
 paraphrase SAME 29 of 29
 cyclops    CYCLOPS OK left-behind few
 macros     SAME 29 of 29
-browser    39 of 39 checks ok
+browser    38 of 39 checks ok
 unitext    UNITEXT on: 232 of 232 UNITEXT off: 232 of 232 as without the extension (226 unanswered) 
 evdateext  EVDATE-CHECK questions 930, forced by the dates 690, answered 690, wrong 0, missed 0 EVDATEEXT 74 of 74 
 qualnet    QUALNET 28 of 28
@@ -945,9 +954,9 @@ somewhere  SOMEWHERE 3840 sets compared, 0 differences
 atcache    ATCACHE 416427 entries compared, 0 differences 
 kbcaches   KBCACHES 177000 entries compared, 0 differences 
 javaquery  SAME 12 of 12
-javaaccess SAME 180 of 185
+javaaccess SAME 179 of 185
 javaaccess2 SAME 86 of 91
-javaunit   UNIT 32 of 32
+javaunit   UNIT 31 of 32
 javaunit2  UNIT2 57 of 58
 javaexamples EXAMPLES SAME 59 of 59
 == sweep
@@ -1016,6 +1025,6 @@ JOURNAL replayed 340 failed 0
 JOURNAL replayed constants 188199 narts 48239 assertions 1890130 new 208
 JOURNAL only-in-first 0 only-in-replay 0
 ;;; world started: 188,172 constants, 48,238 NARTs, 1,890,025 assertions
-;;; journal /tmp/clyc-journal.ejQv16/j.lisp: 170 changes applied
+;;; journal /tmp/clyc-journal.EqmN7z/j.lisp: 170 changes applied
 JOURNAL from-world constants 188199 narts 48239 assertions 1890130 new 208
 JOURNAL world: only-in-first 0 only-from-world 0
