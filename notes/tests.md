@@ -722,3 +722,4 @@ To read a step test's differences item by item: `./steps-test.sh NAME > out.txt;
 - 2026-12-30, 05:24: new countforms test `mtkill1` 119 of 120 at the first run (kills of microtheories; the one difference is recorded in `notes/kb-editing.md`, last section, and not copied), in `run-all.sh`.
 - 2026-12-30, 05:25: new countforms test `negsweep1` 300 of 300 at the first run (the negation of 150 stored facts or of their swapped forms, asserted in the fact's or another microtheory and unasserted; 53 refused on both), in `run-all.sh`.
 - 2026-12-30, 05:37: `apipred` 95 of 101 (the tool file's `cnf-p` no longer replaces the engine's; `notes/port-bugs.md`, last section). Quick group on that image: no change against the last clean run.
+- 2026-12-30, 05:38: `apiform` 314 of 316 (`el-to-hl` of a lone variable).

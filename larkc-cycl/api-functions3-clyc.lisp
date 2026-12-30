@@ -594,7 +594,11 @@
 
 (defun el-to-hl (formula &optional mt)
   "[Cyc] Translate el expression FORMULA into its equivalent canonical hl expressions"
-  (canonicalize-cycl-sentence formula (or mt *mt*)))
+  ;; [Clyc] 2026-12-30 (apiform 139): a variable alone is the sentence
+  ;; (#$trueSentence VAR), as on the server; the canonicalizer reached
+  ;; stripped code with it.
+  (canonicalize-cycl-sentence (if (el-var? formula) (list #$trueSentence formula) formula)
+                              (or mt *mt*)))
 
 (defun el-to-hl-query (formula &optional mt)
   "[Cyc] Translate el query FORMULA into its equivalent hl expressions"
