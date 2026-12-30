@@ -471,34 +471,12 @@
 ;; #$BiologicalTaxonType), ALL-NOT-ISA those and
 ;; their specs. Only what is asserted false was given, which is next to
 ;; nothing in this KB.
-(defun clyc-not-isa-roots (term mt)
-  "[Clyc] The collections known to be disjoint with a collection TERM is in."
-  (let ((roots (remove-if-not #'fort-p (asserted-false-values term #$isa 1 2 mt)))
-        (types (remove-if-not #'fort-p (ignore-errors (all-isa term mt)))))
-    ;; Sibling disjointness only: the server's answers have the siblings of
-    ;; each type in a #$SiblingDisjointCollectionType and nothing from an
-    ;; asserted #$disjointWith (#$BiologyMt, whose types are in no such
-    ;; collection type, gets NIL; with the asserted ones added every term
-    ;; got some 70,000 collections).
-    (dolist (type types)
-      (dolist (meta (ignore-errors (all-isa type mt)))
-        (when (and (fort-p meta)
-                   (ignore-errors (isa? meta #$SiblingDisjointCollectionType mt)))
-          (dolist (sibling (ignore-errors (instances meta mt)))
-            (when (and (fort-p sibling)
-                       (not (eq sibling type))
-                       (not (member sibling types))
-                       (not (ignore-errors (genl? type sibling mt)))
-                       (not (ignore-errors (genl? sibling type mt))))
-              (pushnew sibling roots))))))
-    roots))
-
 (defun all-not-isa (term &optional mt tv)
   "[Cyc] Returns all collections that do not include TERM"
   (declare (ignore tv))
   ;; [Clyc] 2026-12-30 (apifort, all seven lines that differed): by ALL-SDC
   ;; of each collection the term is in, the pair test deciding which
-  ;; siblings count (CLYC-NOT-ISA-ROOTS took the instances of each type that
+  ;; siblings count (the reckoning before took the instances of each type that
   ;; are neither above nor below, and missed #$FixedArityCodingFunction for
   ;; every predicate and three quarters of the 516 for #$Inefficient), with
   ;; what is asserted not to hold the term and its specs.
