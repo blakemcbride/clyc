@@ -770,3 +770,4 @@ To read a step test's differences item by item: `./steps-test.sh NAME > out.txt;
 - 2026-12-30, 15:45: new self-check `browser-ill-test.sh` 6,565 of 6,565 (`browserill` in the `misc` group; fifteen requests were answered 500). `browser-test.sh` 47 of 47.
 - 2026-12-30, 15:58: correction to the entry above: `browser-test.sh` was 46 of 47 at commit `4147105` (the check that a `#.` query is refused looks for the reader's words, which the new 400 answer had replaced; reader evaluation itself was off throughout). The reader's message is kept now: 47 of 47, `browser-ill-test.sh` 6,565 of 6,565. The image of `all101` (`554bb43`) is older than both commits.
 - 2026-12-30, 16:03: `browser-ill-test.sh` also posts the edit form with ill text: 7,343 of 7,343 (the form's refusals were answered 500; they are 400). `browser-test.sh` 47 of 47.
+- 2026-12-30, 16:05: `browser-ill-test.sh` also checks that no page gives a script tag back unescaped: 7,592 of 7,592.

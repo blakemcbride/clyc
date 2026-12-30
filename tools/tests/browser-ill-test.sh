@@ -9,7 +9,7 @@
 # requests that fail and BROWSERILL n of m.
 top=$(cd "$(dirname "$0")/../../.." && pwd); base=${1:-3780}; port=$((base+2)); U=http://localhost:$port
 W=$(mktemp -d /tmp/clyc-browserill.XXXXXX)
-(sleep 540 | CLYC_WORLD=$W/none.core CLYC_JOURNAL=$W/journal.lisp timeout 560 "$top/clyc/tools/clyc.sh" --no-extensions --rebuild --browser=$base > $W/log 2>&1) &
+(sleep 570 | CLYC_WORLD=$W/none.core CLYC_JOURNAL=$W/journal.lisp timeout 580 "$top/clyc/tools/clyc.sh" --no-extensions --rebuild --browser=$base > $W/log 2>&1) &
 for i in $(seq 1 90); do curl -s -o /dev/null $U/ && break; sleep 2; done
 long=$(printf 'A%.0s' $(seq 1 3000))
 values=("" "0" "-5" "99999999999999999999" "NoSuchTermZz" "Dog" "PlanetMars" "%28%23%24isa+%3FX" "%28" "%29%29" "%22" "%00" "%zz" "a%20b" "<script>" "$long" "%28%23%24isa+%3FX+%23%24Planet%29" "isa" "UniverseDataMt" "3.5" "?X" "%23%24Dog" "%28%23%24JuvenileFn+%23%24Dog%29" "nil" "T")
@@ -38,6 +38,15 @@ for action in assert unassert create kill rename merge bogus ""; do
       tryp --data-urlencode "action=$action" --data-urlencode "$field=$v"
     done
   done
+done
+# No page may give back a script tag from a parameter as it came.
+X='<script>alert(1)</script>"'"'"'><b>'
+raw() { n=$((n+1)); if curl -s -m 30 "$@" | grep -q -F '<script>alert(1)'; then echo "BROWSERILL unescaped: $(echo "$@" | cut -c1-120)"; else ok=$((ok+1)); fi; }
+for page in "" all assertion edit gafs hier journal mt query rules search term nosuchpage; do
+  for param in c id n mt q s sentence what arg pred depth max start action name newname why; do raw -G "$U/$page" --data-urlencode "$param=$X"; done
+done
+for action in assert unassert create kill rename merge bogus; do
+  for field in sentence mt name newname; do raw -X POST $U/edit --data-urlencode "token=$token" --data-urlencode "action=$action" --data-urlencode "$field=$X" --data-urlencode "name=$X"; done
 done
 home=$(curl -s -m 40 -o /dev/null -w '%{http_code}' $U/); [ "$home" = 200 ] || echo "BROWSERILL the home page afterwards: $home"
 echo "BROWSERILL $ok of $n"
