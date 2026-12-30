@@ -46,7 +46,12 @@ and permission notice:
   (declare (ignore sense))
   (destructuring-bind (low n high) (formula-args asent)
     (when (and (integerp low) (integerp n) (integerp high) (<= low n high))
-      (removal-add-node (make-eval-support asent))))
+      ;; [Clyc] 2026-12-30 (countforms test rulesweep1 line 172): the
+      ;; server's support is (:CODE (#$integerBetween 1 1 2) #$BaseKB
+      ;; :TRUE-MON), as a deduction of the KB's rule for the quoted
+      ;; arguments of the logical connectives shows. This gave an :EVAL
+      ;; support in #$InferencePSC.
+      (removal-add-node (make-hl-support :code asent #$BaseKB :true-mon))))
   nil)
 
 (defun removal-integer-between-unify-cost (asent &optional sense)
@@ -66,7 +71,8 @@ and permission notice:
             do (multiple-value-bind (v-bindings unify-justification)
                    (term-unify n i t t)
                  (when v-bindings
-                   (removal-add-node (make-eval-support (list #$integerBetween low i high))
+                   (removal-add-node (make-hl-support :code (list #$integerBetween low i high)
+                                                      #$BaseKB :true-mon)
                                      v-bindings
                                      unify-justification))))))
   nil)
