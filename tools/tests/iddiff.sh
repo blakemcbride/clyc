@@ -69,8 +69,8 @@ open(W+'/srva','w').write(' '.join(map(str,sorted(ids('AGONE')))))
 PY
 $C/clyc/tools/run-forms.sh $W/ask.lisp 1400 900000 > $W/clyout 2>&1
 grep -a '^(:GONE\|^(:AGONE' $W/clyout > $W/cly
-grep -a '^(:NEW ' $W/clyout | sed 's/ *$//' | sort -u > $W/clynew
-grep -a '^(:NEWDED ' $W/clyout | sed 's/ *$//' | sort > $W/clynewd
+grep -a '^(:NEW ' $W/clyout | sed 's/\([0-9]\)d0\([ )]\)/\1\2/g; s/ *$//' | sort -u > $W/clynew
+grep -a '^(:NEWDED ' $W/clyout | sed 's/\([0-9]\)d0\([ )]\)/\1\2/g; s/ *$//' | sort > $W/clynewd
 echo "NEW assertions: server $(wc -l < $W/srvnew) clyc $(wc -l < $W/clynew); < only server, > only clyc"
 diff $W/srvnew $W/clynew | grep '^[<>]' | head -$((SHOW*2)) | cut -c1-${IDDIFF_WIDTH:-600}
 echo "NEW deductions: server $(wc -l < $W/srvnewd) clyc $(wc -l < $W/clynewd); < only server, > only clyc"
