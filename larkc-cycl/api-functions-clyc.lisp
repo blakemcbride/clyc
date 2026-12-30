@@ -42,11 +42,18 @@
 ;;; Comments and names
 
 (defun comment (term &optional mt)
-  "The comment string for TERM: in MT if given, otherwise from any microtheory."
+  "The comment string for TERM as seen from MT, or from #$BaseKB when no MT is given."
+  ;; [Clyc] 2026-12-30 (apifort 426, probe cmt): without MT the server gives
+  ;; the comment visible from its default microtheory and no other: NIL for
+  ;; #$PlanetMars and #$PlanetVenus, whose comments are in
+  ;; #$SimpleAstronomyVocabularyMt. Any microtheory was searched here;
+  ;; COMMENT-IN-ANY-MT does that now.
   (find-if #'stringp
-           (if mt
-               (with-optional-mt-relevance (mt) (pred-values term #$comment 1 2))
-               (with-every-mt-relevant (pred-values term #$comment 1 2)))))
+           (with-optional-mt-relevance ((or mt #$BaseKB)) (pred-values term #$comment 1 2))))
+
+(defun comment-in-any-mt (term)
+  "[Clyc] The comment string for TERM from whatever microtheory has one."
+  (find-if #'stringp (with-every-mt-relevant (pred-values term #$comment 1 2))))
 
 (defun constants-with-name-matching (text)
   "Two lists, each in name order: the constants whose name starts with TEXT,
