@@ -92,8 +92,15 @@ they arrived as one list of arguments and not as one argument that is a list."
 (define-evaluation-function cyc-inverse (x)
   (arithmetic-result (/ 1 (evaluation-number x))))
 
-(define-evaluation-function cyc-percent (x)
-  (arithmetic-result (/ (evaluation-number x) 100)))
+;; [Clyc] 2026-12-30 (evalall): with two numbers a range,
+;; (#$Percent 3 7) = (#$Unity 0.03 0.07).
+(define-evaluation-function cyc-percent (&rest numbers)
+  (destructuring-bind (x &optional (y nil y?)) numbers
+    (if y?
+        (list #$Unity
+              (arithmetic-result (/ (evaluation-number x) 100))
+              (arithmetic-result (/ (evaluation-number y) 100)))
+        (arithmetic-result (/ (evaluation-number x) 100)))))
 
 (define-evaluation-function cyc-residue (x y)
   (arithmetic-result (rem (evaluation-number x) (evaluation-number y))))

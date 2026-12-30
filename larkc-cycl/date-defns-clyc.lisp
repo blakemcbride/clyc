@@ -287,19 +287,52 @@ the server's answers fit that but do not settle it."
 (define-date-function cyc-date-from-integer (integer)
   ;; YYYYMMDD. The server gives nonsense for a shorter number; here that is
   ;; unevaluatable.
-  (unless (and (integerp integer) (<= 10000101 integer 99991231)) (throw-unevaluatable))
+  ;; [Clyc] 2026-12-30 (evalall): the server reads any number so, and a
+  ;; month of 0 is January: 3 is (#$DayFn 3 (#$MonthFn #$January (#$YearFn 0))).
+  (unless (and (integerp integer) (<= 0 integer 99991231)) (throw-unevaluatable))
+  (when (< integer 10000101)
+    (multiple-value-bind (year rest) (floor integer 10000)
+      (multiple-value-bind (month day) (floor rest 100)
+        (return-from cyc-date-from-integer
+          (list #$DayFn day
+                (list #$MonthFn (nth (max 0 (1- (min month 12))) (date-month-constants))
+                      (list #$YearFn year)))))))
   (multiple-value-bind (year rest) (floor integer 10000)
     (multiple-value-bind (month day) (floor rest 100)
       (date-term (parse-date (date-term (list year month day)))))))
 
-(define-date-function cyc-minimal-time-interval-covering-dates (a b)
-  (let ((date-a (parse-date a)) (date-b (parse-date b)))
-    (cond ((equal date-a date-b) (date-term date-a))
-          ((<= (date-seconds date-a) (date-seconds date-b))
-           (list #$TimeIntervalInclusiveFn (date-term date-a) (date-term date-b)))
-          (t (list #$TimeIntervalInclusiveFn (date-term date-b) (date-term date-a))))))
+(defun date-rest-args (args)
+  "ARGS of a date function of any arity: they come as one list of the dates, or spread."
+  (let ((only (first args)))
+    (if (and (= 1 (length args)) (consp only) (not (fort-p (first only))))
+        only
+        args)))
 
-(define-date-function cyc-temporal-intersection (a b)
+;; [Clyc] 2026-12-30 (evalall): any number of dates. One is itself; of
+;; several the earliest to start and the latest to end are the ends.
+(defun cyc-minimal-time-interval-covering-dates (&rest args)
+  (handler-case
+      (let* ((dates (mapcar #'parse-date (date-rest-args args)))
+             (first-date (first (sort (copy-list dates) #'< :key #'date-seconds)))
+             (last-date (first (sort (copy-list dates) #'> :key #'date-end-seconds))))
+        (cond ((null dates) (throw-unevaluatable))
+              ((equal first-date last-date) (date-term first-date))
+              (t (list #$TimeIntervalInclusiveFn (date-term first-date) (date-term last-date)))))
+    (error () (throw-unevaluatable))))
+
+(defun cyc-temporal-intersection (&rest args)
+  (handler-case
+      (let ((terms (date-rest-args args)))
+        (cond ((null terms) (throw-unevaluatable))
+              ((null (cdr terms)) (date-term (parse-date (first terms))))
+              (t (reduce (lambda (so-far next)
+                           (if (eq so-far #$TheEmptyTimeInterval)
+                               so-far
+                               (cyc-temporal-intersection-2 so-far next)))
+                         terms))))
+    (error () (throw-unevaluatable))))
+
+(define-date-function cyc-temporal-intersection-2 (a b)
   ;; Two calendar dates either nest or do not meet.
   (let ((date-a (parse-date a)) (date-b (parse-date b)))
     (cond ((and (<= (date-seconds date-a) (date-seconds date-b))
@@ -309,6 +342,69 @@ the server's answers fit that but do not settle it."
                 (<= (date-end-seconds date-a) (date-end-seconds date-b)))
            (date-term date-a))
           (t #$TheEmptyTimeInterval))))
+
+(defun date-nth-named-interval (n interval type direction)
+  "[Clyc] 2026-12-30 (evalall). The Nth interval of TYPE after the start of
+the date INTERVAL (DIRECTION 1: the Nth to start later) or before its end
+(-1: the Nth to end earlier), for a TYPE that is a calendar unit finer than
+the date, a day of the week or a month of the year. From the server:
+3 days after (#$YearFn 2000) is 4 January 2000 and 3 before it 28 December
+2000; 7 Mondays after June 1999 is 19 July, 7 before it 17 May; 12 Marches
+after 3 March 2001 is March 2013, 12 before it March 1989."
+  (unless (and (integerp n) (plusp n)) (throw-unevaluatable))
+  (let* ((date (parse-date (nart-expand interval)))
+         (start (date-seconds date))
+         (end (date-end-seconds date))
+         (precision (position type (date-calendar-types)))
+         (weekday (position type (date-day-of-week-constants)))
+         (month (position type (date-month-constants))))
+    (cond (precision
+           (incf precision)
+           (if (= direction 1)
+               (let ((unit (date-from-seconds start precision)))
+                 (incf (nth (1- precision) unit) n)
+                 (date-term (date-normalize unit)))
+               (let* ((unit (date-from-seconds (1- end) precision))
+                      (back (if (< (date-end-seconds unit) end) (1- n) n)))
+                 (decf (nth (1- precision) unit) back)
+                 (date-term (date-normalize unit)))))
+          (weekday
+           (if (= direction 1)
+               (let ((day (date-from-seconds start 3)))
+                 ;; the first such day to start after START
+                 (loop do (incf (third day)) (setf day (date-normalize day))
+                       until (and (> (date-seconds day) start) (= weekday (date-day-of-week day))))
+                 (incf (third day) (* 7 (1- n)))
+                 (date-term (date-normalize day)))
+               (let ((day (date-from-seconds (1- end) 3)))
+                 (loop until (and (< (date-end-seconds day) end) (= weekday (date-day-of-week day)))
+                       do (decf (third day)) (setf day (date-normalize day)))
+                 (decf (third day) (* 7 (1- n)))
+                 (date-term (date-normalize day)))))
+          (month
+           (if (= direction 1)
+               (let ((year (first (date-from-seconds start 1))))
+                 (unless (> (date-seconds (list year (1+ month))) start) (incf year))
+                 (date-term (list (+ year (1- n)) (1+ month))))
+               (let ((year (first (date-from-seconds (1- end) 1))))
+                 (unless (< (date-end-seconds (list year (1+ month))) end) (decf year))
+                 (date-term (list (- year (1- n)) (1+ month))))))
+          (t (throw-unevaluatable)))))
+
+(defun date-edge-named-subinterval (interval type last?)
+  "[Clyc] 2026-12-30 (evalall). The first (or last) day of the week TYPE that lies within the date INTERVAL."
+  (let* ((date (parse-date (nart-expand interval)))
+         (start (date-seconds date))
+         (end (date-end-seconds date))
+         (weekday (position type (date-day-of-week-constants))))
+    (unless (and weekday (< (length date) 3)) (throw-unevaluatable))
+    (let ((day (date-from-seconds (if last? (1- end) start) 3)))
+      (loop until (= weekday (date-day-of-week day))
+            do (if last? (decf (third day)) (incf (third day)))
+               (setf day (date-normalize day)))
+      (unless (and (>= (date-seconds day) start) (<= (date-end-seconds day) end))
+        (throw-unevaluatable))
+      day)))
 
 ;;; Dates as strings. A template is made of the fields YYYY, MM, DD, HH, MM
 ;;; and SS with any punctuation between; MM is the month until an HH has been
@@ -530,7 +626,9 @@ least one of the two has dimensions."
 TYPE must be finer than the date."
   (let* ((date (parse-date interval))
          (precision (position type (date-calendar-types))))
-    (unless precision (throw-unevaluatable))
+    (unless precision
+      ;; a day of the week: the first or last one in the interval
+      (return-from date-edge-subinterval (date-edge-named-subinterval interval type last?)))
     (incf precision)
     (unless (> precision (length date)) (throw-unevaluatable))
     (if last?
@@ -552,6 +650,14 @@ before (-1) the one INTERVAL is or lies in."
   (let ((interval (nart-expand interval))
         (precision (position type (date-calendar-types))))
     (unless (and (integerp n) (>= n 0)) (throw-unevaluatable))
+    ;; [Clyc] 2026-12-30: a unit finer than the date, a day of the week or
+    ;; a month of the year
+    (when (or (position type (date-day-of-week-constants))
+              (position type (date-month-constants))
+              (and precision (plusp n)
+                   (ignore-errors (< (length (parse-date interval)) (1+ precision)))))
+      (return-from date-nth-interval-of-type
+        (date-nth-named-interval n interval type direction)))
     (flet ((year-of (term)
              (first (parse-date term))))
       (cond (precision

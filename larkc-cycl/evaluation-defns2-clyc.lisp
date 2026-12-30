@@ -845,9 +845,15 @@ on every Cyc image. This is the last part of an OpenCyc URI."
 (define-evaluation-function cyc-next-integer-in-sequence (v-term)
   (next-integer-in-sequence v-term 0))
 
+;; [Clyc] 2026-12-30 (evalall, evaluate3): a sequence that has not reached
+;; the start yet jumps to it, one that has goes on: after
+;; (#$NextIntegerInSequenceFn 3) = 0, (#$NextIntegerInSequenceStartingAtFn 3
+;; 7) is 7 and asked again 8.
 (define-evaluation-function cyc-next-integer-in-sequence-starting-at (v-term start)
   (unless (integerp start) (throw-unevaluatable))
-  (next-integer-in-sequence v-term start))
+  (let ((next (max start (gethash v-term *next-integer-in-sequence* start))))
+    (setf (gethash v-term *next-integer-in-sequence*) (1+ next))
+    next))
 
 ;;; [Clyc] NEW: more functions the KB names with #$evaluationDefn that had no
 ;;; definition; the 4.0 server has them. Answers compared in the forms test
@@ -912,7 +918,9 @@ on every Cyc image. This is the last part of an OpenCyc URI."
                (all (length (union g1 g2))))
           (if (zerop all)
               (throw-unevaluatable)
-              (float (/ (length (intersection g1 g2)) all) 1d0))))))
+              ;; [Clyc] 2026-12-30 (evalall): nothing in common is 0
+              (let ((common (length (intersection g1 g2))))
+                (if (zerop common) 0 (float (/ common all) 1d0))))))))
 
 (define-evaluation-function cyc-contextual-url (local-url base-uri)
   ;; As the server does it: a local URL that starts with a slash is put

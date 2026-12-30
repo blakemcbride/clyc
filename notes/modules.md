@@ -520,3 +520,15 @@ The server has a function `sdc` (not in Clyc) that lists the sibling-disjoint co
 Found by `forms-test.sh postops2`. `(#$disjointWith #$Electron ?X)` in `#$SemiconductorManufacturingConceptsMt` has `#$Photon` on the server and had not in Clyc: `most-general-collections` dropped a collection that has a genl among the answers, and looked for the genls in every microtheory, where `#$Photon` is a kind of `#$ElectromagneticRadiation` (so of `#$Event`, `#$Intangible`) by a fact in a physics microtheory not seen from the question's. It now uses the genls seen from the microtheory of the question (`*clyc-most-general-in-question-mt?*`). `postops2` 664 to 670, `inbase2` 644 to 648, `mts` 176 to 177; `askczer`, `sampczer`, `inbio`, `inbase`, `andnsup`, `and2sup`, `sampsup` unchanged.
 
 Open from the same test: `(#$broaderTerm #$GatewayInc ?X)` in `#$InferencePSC` at transformation depth 1 has 115 answers on the server and 114 in Clyc (`#$Path-Spatial` is the one missing), with no change made before it.
+
+## Every evaluatable function with well-typed arguments (2026-12-30, forms test `evalall`)
+
+`evalall` calls `cyc-evaluate` on 562 expressions: each of about 190 functions of the KB that have an `#$evaluationDefn`, with up to three sets of arguments chosen to fit the function's `#$argIsa` constraints from a list of forty values (left out: anything random, of the clock, of files, HTTP or SubL, and `#$InstantiateFn`, which makes constants). 470 the same at first, 514 now. Put right:
+
+- `#$MaxRangeFn` of several numbers is the range that covers them, `(#$Unity 2.5 7)`; `#$Percent` of two is a range; a product with an exact 0 is 0, not 0.0; a plain quotient is divided (7 by 2.5 is 2.8, it was 2.8000000000000003); `#$SimilarityMetricFn` of things with nothing in common is 0.
+- `#$NextIntegerInSequenceStartingAtFn` jumps to the start when the sequence has not reached it and goes on otherwise.
+- `#$DateFromIntegerFn` reads any number as YYYYMMDD, a month of 0 being January.
+- `#$MinimalTimeIntervalCoveringDatesFn` and `#$TemporalIntersectionFn` take any number of dates (one is itself).
+- `#$NthMetricallySucceedingTimeIntervalOfTypeFn`, `…Preceding…` and their `EL` forms: the Nth interval of the type to start after the start of the date, or to end before its end, also for a unit finer than the date (3 days after the year 2000 is 4 January, 3 before it 28 December), a day of the week (7 Mondays after June 1999 is 19 July) and a month of the year (12 Marches after 3 March 2001 is March 2013). `#$IntervalStartedByFirstSubintervalOfTypeFn` and `…EndedByLast…` take a day of the week.
+
+Left (48 lines), none copied: the server's `(#$Radian NaN NaN)` for an arc sine out of range; values the server refuses and Clyc gives (`#$HexStringToIntegerFn`, `#$RelationTuplesFn`, a sentence form of a number); the extent of a collection as a set (`#$SetExtentFn #$Dog`); the order of the members of a set or list in six results; `#$DateToSecondsSince1970Fn` (an hour apart: the server's clock zone); `#$RoundClosestToNthDecimalFn 3 7` (3.0 on the server, 3 here, while `7 2` is 7 on both); nine lines where the server signals an error.

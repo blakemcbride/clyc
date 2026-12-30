@@ -168,6 +168,10 @@ the trigonometric functions."
           (when unit (throw-unevaluatable))
           (setf unit u))
         (multiple-value-setq (low high) (range-product low high l h))))
+    ;; [Clyc] 2026-12-30 (evalall): a product that is nothing is 0, not 0.0
+    ;; or -0.0, as on the server ((#$TimesFn 2.5 0) = 0)
+    (when (and (floatp low) (zerop low)) (setf low 0))
+    (when (and (floatp high) (zerop high)) (setf high 0))
     (make-quantity unit low high)))
 
 (define-arithmetic-function cyc-quotient (a b)
@@ -175,7 +179,12 @@ the trigonometric functions."
     (multiple-value-bind (unit-b low-b high-b) (parse-quantity b)
       (when (<= low-b 0 high-b) (throw-unevaluatable))
       (multiple-value-bind (low high)
-          (range-product low-a high-a (/ 1 high-b) (/ 1 low-b))
+          ;; [Clyc] 2026-12-30 (evalall): a plain number is divided, not
+          ;; multiplied by the reciprocal: 7 by 2.5 is 2.8, not
+          ;; 2.8000000000000003
+          (if (and (eql low-a high-a) (eql low-b high-b))
+              (values (/ low-a low-b) (/ low-a low-b))
+              (range-product low-a high-a (/ 1 high-b) (/ 1 low-b)))
         (make-quantity (cond ((equal unit-a unit-b) nil)
                              ((null unit-b) unit-a)
                              (t (list #$PerFn (or unit-a #$Unity) unit-b)))
@@ -278,9 +287,15 @@ the trigonometric functions."
   (multiple-value-bind (unit low high) (parse-quantity a)
     (make-quantity unit low high)))
 
-(define-arithmetic-function cyc-max-range (a)
-  (multiple-value-bind (unit low high) (parse-quantity a)
-    (make-quantity unit low high)))
+;; [Clyc] 2026-12-30 (forms test evalall): with several arguments
+;; #$MaxRangeFn is the range that covers them all, (#$MaxRangeFn 3 7 2.5) =
+;; (#$Unity 2.5 7); one argument comes back as it is.
+(define-arithmetic-function cyc-max-range (a &rest more)
+  (if (null more)
+      (multiple-value-bind (unit low high) (parse-quantity a)
+        (make-quantity unit low high))
+      (multiple-value-bind (unit lows highs) (same-unit-quantities (cons a more))
+        (list (or unit #$Unity) (apply #'min lows) (apply #'max highs)))))
 
 ;;; Functions over a set or list: (#$Maximum SET FUNCTION) applies FUNCTION to
 ;;; each member and combines the results.
