@@ -94,6 +94,6 @@ done <<'EOT'
 EOT
 echo "APIILL $ok of $n"
 pid=$(ss -ltnp 2>/dev/null | grep ":$((base+1)) " | grep -o 'pid=[0-9]*' | head -1 | cut -d= -f2)
-[ -n "$pid" ] && kill "$pid"
+[ -n "$pid" ] && kill "$pid"; sleep 3
 pkill -P $$ sleep 2>/dev/null
 rm -f "${W:?}"/journal.lisp "${W:?}"/world.core "${W:?}"/clyc.log; rmdir "${W:?}" 2>/dev/null

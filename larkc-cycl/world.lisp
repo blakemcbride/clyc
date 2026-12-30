@@ -83,9 +83,13 @@
         (*package* (find-package :clyc)))
     (with-open-file (stream file :direction :input :if-does-not-exist nil :external-format :utf-8)
       (when stream
-        (loop for form = (read stream nil :eof)
+        ;; [Clyc] 2026-12-30: read as the replay reads (with *READ-EVAL*
+        ;; off, an unreadable line counted as one entry), so that the count
+        ;; saved with a world skips the same entries
+        (loop for form = (kb-journal-read-entry stream)
               until (eq form :eof)
-              do (incf count))))
+              do (incf count)
+                 (when (eq form :eof-in-entry) (return)))))
     count))
 
 (defvar *default-world-file* nil

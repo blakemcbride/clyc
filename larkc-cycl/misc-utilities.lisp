@@ -269,7 +269,8 @@ To be called only by SYSTEM-CODE-INITIALIZATIONS."
       ;; TODO - infinite loop if "bogomips" not found
       (loop for line = (read-line stream)
          when (search "bogomips" line)
-         return (read-from-string (subseq line (1+ (search ":" line))))))))
+         return (let ((*read-eval* nil)) ; [Clyc] text is read with *READ-EVAL* off
+                  (read-from-string (subseq line (1+ (search ":" line)))))))))
 
 (defun scale-by-bogomips (numbers bogomips)
   "[Cyc] Multiplies each number in NUMBERS by BOGOMIPS/(machine-bogomips).

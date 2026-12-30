@@ -388,7 +388,7 @@ still read (the lazy ones), so a dump must never be written into it.")
                (unless (streamp stream)
                  (error "Unable to open ~S" filename-var))
                (let* ((stream-11 stream)
-                      (count (read stream-11)))
+                      (count (let ((*read-eval* nil)) (read stream-11)))) ; [Clyc] text is read with *READ-EVAL* off
                  (declare (type integer count))
                  (setf result count)))
           (let ((*is-thread-performing-cleanup?* t))

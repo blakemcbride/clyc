@@ -759,3 +759,4 @@ To read a step test's differences item by item: `./steps-test.sh NAME > out.txt;
 - 2026-12-30, 13:05: short print functions also for the containers (a cache printed until the stack was gone, the assertion table as 66 MB); quick group unchanged.
 - 2026-12-30, 13:14: new self-check `api-ill-requests-test.sh` 25 of 25 (`apiill` in the `misc` group; `notes/self-checks.md`, last section): deeply nested parentheses ended the image. `browser-test.sh` 47 of 47.
 - 2026-12-30, 13:39: `api-ill-requests-test.sh` also sends ill bytes to the binary port and the browser: 40 of 40.
+- 2026-12-30, 13:41: new self-check `journal-bad-test.sh` (`journalbad` in the `misc` group; `notes/self-checks.md`, last section): the journal was read with `*read-eval*` on, and one unreadable line ended the replay. `journal-ops-test.sh` ok.

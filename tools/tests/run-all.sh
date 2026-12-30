@@ -58,6 +58,7 @@ if want misc; then
   # what a KB dump carries (no server; dumpserver-test.sh, which starts the server, is run by hand)
   printf '%-10s %s\n' dumpkb "$("$T/dumpkb-test.sh" | tr '\n' ' ')"
   printf '%-10s %s\n' journalops "$("$T/journal-ops-test.sh" | tr '\n' ' ')"
+  printf '%-10s %s\n' journalbad "$("$T/journal-bad-test.sh" | tr '\n' ' ')"
   "$T/caches-after-ops-test.sh"
   printf '%-10s %s\n' apijournal "$("$T/api-journal-test.sh" | grep -a APIJOURNAL | tr '\n' ' ')"
   printf '%-10s %s\n' errkind "$("$T/api-errkind-sweep.sh" | tail -3 | tr '\n' ' ')"

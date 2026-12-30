@@ -109,6 +109,16 @@ operation and RESULT-VAR ends up true, write FORM-WHEN-SUCCESSFUL."
            (warn "KB change not written to the journal: ~a" e))))
      ,result-var))
 
+(defun kb-journal-read-entry (stream)
+  "[Clyc] The next entry of a journal, :EOF at its end, :EOF-IN-ENTRY when the
+file ends inside an entry, :UNREADABLE for a line that is no entry (the rest
+of that line is passed over). Text is read with *READ-EVAL* off."
+  (let ((*read-eval* nil)
+        (*package* (find-package :clyc)))
+    (handler-case (read stream nil :eof)
+      (end-of-file () :eof-in-entry)
+      (error () (read-line stream nil nil) :unreadable))))
+
 (defun replay-kb-journal (file &optional (skip 0))
   "Apply the changes recorded in FILE, leaving out the first SKIP entries.
 Returns the number applied and the number that failed."
@@ -116,19 +126,27 @@ Returns the number applied and the number that failed."
         (failed 0)
         (seen 0)
         (*kb-journal-replaying?* t)
+        ;; [Clyc] 2026-12-30: the journal is text, and text is read with
+        ;; *READ-EVAL* off. It was on: a #. form in the file ran.
+        (*read-eval* nil)
         (*package* (find-package :clyc)))
     (with-open-file (stream file :direction :input :if-does-not-exist nil
                                  :external-format :utf-8)
       (when stream
-        (loop for form = (read stream nil :eof)
+        ;; [Clyc] 2026-12-30: an entry that cannot be read (a line cut off
+        ;; when the image died, a stray parenthesis, a #. form) is counted as
+        ;; failed and the replay goes on with the next line. The reader's
+        ;; error ended the whole replay, and with it the start of Clyc.
+        (loop for form = (kb-journal-read-entry stream)
               until (eq form :eof)
               do (incf seen)
                  (when (> seen skip)
-                   (if (ignore-errors (kb-journal-apply form))
+                   (if (and (consp form) (ignore-errors (kb-journal-apply form)))
                        (incf applied)
                        (progn
                          (incf failed)
-                         (warn "Journal entry not applied: ~s" form)))))))
+                         (warn "Journal entry not applied: ~s" form))))
+                 (when (eq form :eof-in-entry) (return)))))
     (values applied failed)))
 
 (defun kb-journal-apply (form)

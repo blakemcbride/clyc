@@ -2159,7 +2159,8 @@ Also finds the nart version of a non-atomic mt before returning it, if one exist
         (setf end (when (integerp next)
                     (char-type-position #'not-digit-char-p string next))))
       (when (integerp next)
-        (let ((integer (read-from-string (subseq string next))))
+        (let ((integer (let ((*read-eval* nil)) ; [Clyc] text is read with *READ-EVAL* off
+                         (ignore-errors (read-from-string (subseq string next))))))
           (when (integerp integer)
             (return-from extract-name-uniquifying-post-hyphen-integer
               (values integer
