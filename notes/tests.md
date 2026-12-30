@@ -698,3 +698,4 @@ To read a step test's differences item by item: `./steps-test.sh NAME > out.txt;
 - 2026-12-30, 01:51: `apiform` 313 of 316 (310): `el-negate` of a variable, `el-version` of a variable and of a double negation. `apipred` 94 of 101 (92): `cnf-p` and `gaf-cnf?` answer NIL for a dotted list. `apilist` 247 unchanged. Image SCRATCH `fzw.core`.
 - 2026-12-30, 02:08: the ill-typed refusal of forward conclusions goes by the trigger (`notes/kb-editing.md`, last section): `rga` 18 of 24 (12), `editsweep1` 199 of 200 (198), `rga3` 9 of 11 (11), `rtgenlarg` 15 of 16 (16); the other thirteen tests run are unchanged. Image SCRATCH `fzw.core`.
 - 2026-12-30, 02:11: new countforms test `argsweep1` (100 trials of `cyc-add-argument` and its removal, `gen/mkargsweep.py`) 200 of 200 (121 at first), in `run-all.sh`; `argscen` 18, `edfam2` 16, `kernfam` 6 unchanged. Image SCRATCH `fzw.core`.
+- 2026-12-30, 02:13: `argsweep2` 150 of 150 (148 at first), in `run-all.sh`.

@@ -813,3 +813,5 @@ Scores: `rga` 12 to 18 of 24, `editsweep1` 198 to 199 of 200, `rga3` 11 to 9 of 
 - `cyc-remove-argument` answers T when the sentence is not in the KB (and NIL, as before, when the supports given are not supports).
 
 The supports are assertion objects (or HL supports); a list of sentences is refused by both.
+
+`argsweep2` (50 trials of three forms: an argument given to a fact that is in the KB, the fact unasserted, then the argument removed or its support unasserted): 148 of 150 at first, 150 now. The one fault: a stored fact of a commutative predicate with its arguments in the other order than Clyc's canonicalizer gives (a `#$disjointWith` between two function terms) got a second assertion beside it; the argument now goes to the stored fact (`clyc-swapped-commutative-gaf-cnf`, as the unassert already did).

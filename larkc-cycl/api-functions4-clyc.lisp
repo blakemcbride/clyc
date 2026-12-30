@@ -561,6 +561,14 @@ it has any other than itself."
               (dolist (pair canonical)
                 (destructuring-bind (clause &optional variable-map &rest more) pair
                   (declare (ignore more))
+                  ;; (argsweep2 line 34: a stored fact of a commutative
+                  ;; predicate may have its arguments in the other order
+                  ;; than the canonicalizer gives; the argument goes to
+                  ;; that fact, not to a second one)
+                  (unless (ignore-errors (find-assertion clause canon-mt))
+                    (let ((swapped (ignore-errors (clyc-swapped-commutative-gaf-cnf clause))))
+                      (when (and swapped (ignore-errors (find-assertion swapped canon-mt)))
+                        (setf clause swapped))))
                   (when (hl-add-argument (create-deduction-spec cycl-supports) clause canon-mt direction variable-map)
                     (setf added? t)))))
             (when added?
