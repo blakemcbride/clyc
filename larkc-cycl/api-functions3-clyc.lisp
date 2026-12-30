@@ -918,6 +918,47 @@ deduction from B's own (#$isa B #$UnaryPredicate) when A had that fact too).")
 ;; its place (the original has MERGE-DEPENDENT-NARTS, stripped; on the
 ;; server the union term (#$CollectionUnionFn (#$TheSet ... A)) is made anew
 ;; with B and keeps its facts; steps test sampmerge).
+;; [Clyc] 2026-12-30 (countforms test nartmerge1, 100 merges of two terms of
+;; one function; 6 the same at first). The going term can be a function
+;; term. A fact's EL sentence shows it written out, (#$ParliamentFn #$Iran),
+;; so nothing was found to replace and every fact about it went with it;
+;; the server moves them to the kept term. Here the written-out form is
+;; turned into the term itself first, and the rest goes as for a constant.
+(defun clyc-merge-source-in-tree (tree source-fort)
+  (if (and (nart-p source-fort) (consp tree))
+      (let ((el (ignore-errors (nart-el-formula source-fort))))
+        (if (consp el)
+            (subst source-fort el tree :test #'equal)
+            tree))
+      tree))
+
+;; [Clyc] 2026-12-30 (nartmerge1, merges 21 and 56). When the going term is
+;; a function term, the server makes no counterpart of a function term that
+;; contains it: (#$CollectionUnionFn (#$TheSet (#$RemovalFn #$Tire) ...))
+;; goes, with every fact about it, and nothing takes its place. (For a
+;; going constant the counterpart is made, mergesweep1.)
+(defun clyc-nart-inside? (nart source-fort)
+  (labels ((walk (tree)
+             (cond ((eq tree source-fort) t)
+                   ((nart-p tree) (walk (nart-hl-formula tree)))
+                   ((consp tree) (or (walk (car tree)) (walk (cdr tree))))
+                   (t nil))))
+    (and (nart-p nart) (not (eq nart source-fort))
+         (walk (nart-hl-formula nart)))))
+
+(defun clyc-merge-inside-other-nart? (assertion source-fort)
+  (and (nart-p source-fort)
+       (or (expression-find-if (lambda (x) (clyc-nart-inside? x source-fort))
+                               (assertion-formula assertion) t)
+           (let ((mt (assertion-mt assertion)))
+             (expression-find-if (lambda (x) (clyc-nart-inside? x source-fort)) mt t)))))
+
+(defun nart-term-of-unit-assertion-of (nart)
+  (and (nart-p nart)
+       (let ((*relevant-mt-function* #'relevant-mt-is-everything)
+             (*mt* #$EverythingPSC))
+         (first (gather-gaf-arg-index nart 1 #$termOfUnit)))))
+
 (defun clyc-tree-has? (tree item)
   (cond ((eq tree item) t)
         ((consp tree) (or (clyc-tree-has? (car tree) item)
@@ -1044,9 +1085,16 @@ deduction from B's own (#$isa B #$UnaryPredicate) when A had that fact too).")
 (defun clyc-merge-deduced-fact (assertion source-fort target-fort done)
   (when (and (gaf-assertion? assertion)
              (not (asserted-assertion? assertion))
-             (not (term-of-unit-assertion-p assertion)))
-    (let* ((formula (assertion-el-formula assertion))
+             (not (term-of-unit-assertion-p assertion))
+             (not (clyc-merge-inside-other-nart? assertion source-fort)))
+    (let* ((formula (clyc-merge-source-in-tree (assertion-el-formula assertion) source-fort))
            (new-formula (subst target-fort source-fort formula :test #'equal))
+           ;; [Clyc] 2026-12-30 (nartmerge1): a going function term's own
+           ;; #$termOfUnit fact, as a support, has the kept term's for its
+           ;; counterpart ((#$isa (#$AirForceFn #$Afghanistan) #$AirForce),
+           ;; deduced from it and #$resultIsa, is moved by the server).
+           (source-tou (nart-term-of-unit-assertion-of source-fort))
+           (target-tou (and source-tou (nart-term-of-unit-assertion-of target-fort)))
            (kept (and (not (equal formula new-formula))
                       (not (expression-find source-fort new-formula t))
                       (ignore-errors (find-assertion-cycl new-formula (assertion-mt assertion))))))
@@ -1072,6 +1120,10 @@ deduction from B's own (#$isa B #$UnaryPredicate) when A had that fact too).")
                                         (when (expression-find source-fort hl t)
                                           (setf ok? nil))
                                         hl))
+                                     ((and source-tou (eq support source-tou))
+                                      (unless (and target-tou (valid-assertion target-tou))
+                                        (setf ok? nil))
+                                      target-tou)
                                      ((not (expression-find source-fort (assertion-formula support) t))
                                       support)
                                      ((gethash support done)
@@ -1079,7 +1131,9 @@ deduction from B's own (#$isa B #$UnaryPredicate) when A had that fact too).")
                                                         (ignore-errors
                                                          (find-assertion-cycl
                                                           (subst target-fort source-fort
-                                                                 (assertion-el-formula support)
+                                                                 (clyc-merge-source-in-tree
+                                                                  (assertion-el-formula support)
+                                                                  source-fort)
                                                                  :test #'equal)
                                                           (assertion-mt support))))))
                                         (unless (and moved (valid-assertion moved))
@@ -1126,8 +1180,12 @@ deduction from B's own (#$isa B #$UnaryPredicate) when A had that fact too).")
     (when (and *clyc-merging?*
                (valid-assertion? assertion)
                (term-of-unit-assertion-p assertion))
-      (let* ((naut (ignore-errors (third (assertion-el-formula assertion))))
+      (let* ((naut (clyc-merge-source-in-tree
+                    (ignore-errors (third (assertion-el-formula assertion))) source-fort))
              (new-naut (and (consp naut)
+                            ;; (a going function term: no counterparts,
+                            ;; see CLYC-MERGE-INSIDE-OTHER-NART?)
+                            (not (nart-p source-fort))
                             (subst target-fort source-fort naut :test #'equal))))
         ;; (in canonical form: the arguments of a commutative function in
         ;; their order, as (#$UnitProductFn #$SquareInch KEPT))
@@ -1170,11 +1228,12 @@ deduction from B's own (#$isa B #$UnaryPredicate) when A had that fact too).")
                ;; (a function term that mentions the source gets its own
                ;; #$termOfUnit fact when it is made anew)
                (not (and *clyc-merging?* (term-of-unit-assertion-p assertion))))
-      (let ((formula (assertion-el-formula assertion))
+      (let ((formula (clyc-merge-source-in-tree (assertion-el-formula assertion) source-fort))
             (mt (assertion-mt assertion))
             (strength (assertion-strength assertion))
             (direction (assertion-direction assertion)))
         (when (and formula (not (eq mt source-fort))
+                   (not (clyc-merge-inside-other-nart? assertion source-fort))
                    ;; [Clyc] 2026-12-26: a merge leaves the comments of the
                    ;; term that goes behind, whether or not the kept term
                    ;; has one (server, fresh terms and steps test sampmerge)

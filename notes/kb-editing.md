@@ -886,3 +886,13 @@ Left: `rga` lines 13 to 20 (Clyc draws for `(#$CrudeFn #$Uranium)`, and for term
 - line 189 (a rule with `#$decontextualizedPredicate`): 15 deductions against 13.
 
 These rules fire here only because the copy has no pragmatic requirement (see "Second merge sweep: 158 to 184").
+
+## Merging one function term into another (`nartmerge1`, 2026-12-30)
+
+100 merges of two terms of one function (`(cyc-merge (find-nart '(#$ParliamentFn #$Iran)) (find-nart '(#$ParliamentFn #$Australia)))`): 6 the same at first, 97 of 100 now. Three things the server does (`api-functions3-clyc.lisp`):
+
+- **The facts of the going term are moved**, as for a constant. Clyc lost them all: a fact's EL sentence shows the term written out, so there was nothing to replace. `clyc-merge-source-in-tree` puts the term itself in first.
+- **A deduced fact resting on the going term's `#$termOfUnit` fact is moved too**, the kept term's `#$termOfUnit` fact taking its place among the supports (`(#$isa (#$AirForceFn #$Afghanistan) #$AirForce)` from `#$resultIsa`): the deduction count does not change.
+- **No counterpart is made of a function term that contains the going one.** `(#$CollectionUnionFn (#$TheSet (#$RemovalFn #$Tire) (#$RemovalFn #$Hubcap)))` goes with all its facts when `(#$RemovalFn #$Tire)` is merged away. For a going constant the counterpart is made (`mergesweep1`); `clyc-merge-inside-other-nart?` tells the two cases apart.
+
+Left: merge 8 (one deduction fewer of 38), merge 92 (`(#$Mega ...)`: one deduction lost that the server keeps), merge 99 (4 assertions and 6 deductions more lost). The constant merges are unchanged (`mergesweep1` 189, `mergesweep2` 189, `mergesweep3` 126, `sampmerge` 76, `sampmerge2` 79, `sampmergep` 79).
