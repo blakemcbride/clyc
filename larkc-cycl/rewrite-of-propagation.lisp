@@ -76,6 +76,16 @@ and permission notice:
                      (deduction-supports argument))))
         (assertion-arguments assertion)))
 
+;; [Clyc] 2026-12-29 (tools/tests/deds.sh on fwdrule2 line 166): T while the
+;; facts of a term are carried over a link that has just been made. Then a
+;; fact that was itself carried over the opposite link is carried back: a
+;; forward rule made (#$rewriteOf #$CycLExpression #$CycLTerm) and then
+;; (#$rewriteOf #$CycLTerm #$CycLExpression), and the server carried 657
+;; facts over the second, the 370 that had just come over the first among
+;; them, each to a new assertion in the rule's microtheory. A fact asserted
+;; when both links are there does not come back (asrtsweep2, below).
+(defvar *clyc-rewrite-of-link-just-made?* nil)
+
 (defun clyc-rewrite-of-carried-from? (assertion formula)
   "[Clyc] ASSERTION was itself carried over, by a #$rewriteOf fact, from a
 fact with FORMULA."
@@ -156,7 +166,8 @@ fact with FORMULA."
       ;; first, carried over to the second in #$ComputereseLexicalMt, came
       ;; back there as a fifth assertion the server does not have.
       (unless (or (equal new-formula formula)
-                  (clyc-rewrite-of-carried-from? assertion new-formula))
+                  (and (not *clyc-rewrite-of-link-just-made?*)
+                       (clyc-rewrite-of-carried-from? assertion new-formula)))
         (let ((supports (list assertion rewrite-of-assertion)))
           ;; [Clyc] 2026-12-29 (assertcount-test.sh asrtsweep2, rwmts): the
           ;; fact is carried over only into the microtheory of one of the
@@ -238,7 +249,8 @@ carried over to the target."
         (dolist (gaf (let ((*mt* #$EverythingPSC)
                            (*relevant-mt-function* #'relevant-mt-is-everything))
                        (gather-index source-term t)))
-          (propagate-assertion-via-rewrite-of source-term target-term gaf assertion)))))
+          (let ((*clyc-rewrite-of-link-just-made?* t))
+            (propagate-assertion-via-rewrite-of source-term target-term gaf assertion))))))
   nil)
 
 (defun fort-with-some-source-rewrite-of-assertions (fort)
