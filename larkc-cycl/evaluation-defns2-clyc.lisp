@@ -296,7 +296,11 @@ else, the rest by how they print."
                    (with-every-mt-relevant
                      (loop for predicate in (adjoin #$termStrings (all-spec-predicates #$termStrings))
                            when (fort-p predicate)
-                             append (pred-values term predicate 1 2))))
+                             ;; [Clyc] 2026-12-30: in the order the index
+                             ;; holds them, as the server gives them
+                             ;; (`pred-values` gives the reverse of it;
+                             ;; evaluate2, the names of #$Dog)
+                             append (reverse (pred-values term predicate 1 2)))))
     :test #'equal :from-end t)))
 
 (defun wff-assertive? (&rest arguments)
