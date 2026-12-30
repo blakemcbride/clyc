@@ -459,12 +459,19 @@ microtheory among those that pass."
 
 (defun max-floor-mts-of-isa-paths (term collection &optional tv)
   "[Cyc] Returns in what (most-genl) mts TERM is an instance of COLLECTION"
+  ;; [Clyc] 2026-12-30 (apipair 382 and 366): a term and itself give
+  ;; (#$BaseKB) on the server, here and for the genls paths, also where the
+  ;; term is no collection.
+  (when (and (eq term collection) (fort-p term))
+    (return-from max-floor-mts-of-isa-paths (list #$BaseKB)))
   (let ((candidates (append (link-assertion-mts (list term) #$isa)
                             (link-assertion-mts (with-every-mt-relevant (all-isa term)) #$genls))))
     (max-mts-where candidates (lambda (mt) (isa? term collection mt tv)))))
 
 (defun max-floor-mts-of-genls-paths (spec genl &optional tv)
   "[Cyc] @return listp; Returns in what (most-genl) mts GENL is a genls of SPEC"
+  (when (and (eq spec genl) (fort-p spec))
+    (return-from max-floor-mts-of-genls-paths (list #$BaseKB)))
   (let ((candidates (link-assertion-mts (cons spec (with-every-mt-relevant (all-genls spec))) #$genls)))
     (max-mts-where candidates (lambda (mt) (genl? spec genl mt tv)))))
 

@@ -843,6 +843,13 @@ stored sentence that calls the two disjoint; NIL when there is none."
 
 (defun why-collections-intersect? (c1 c2 &optional mt)
   "A collection that is a spec of both, as (SENTENCE :TRUE) pairs, when they intersect."
+  ;; [Clyc] 2026-12-30 (apipair 337 to 339): when one is a genl of the
+  ;; other the server gives the justification of that.
+  (when (and (fort-p c1) (fort-p c2) (not (eq c1 c2)))
+    (cond ((ignore-errors (genl? c1 c2 mt))
+           (return-from why-collections-intersect? (why-genl? c1 c2 mt)))
+          ((ignore-errors (genl? c2 c1 mt))
+           (return-from why-collections-intersect? (why-genl? c2 c1 mt)))))
   (with-optional-mt-relevance (mt)
     (let ((common (first (intersection (adjoin c1 (all-specs c1)) (adjoin c2 (all-specs c2))))))
       (when common

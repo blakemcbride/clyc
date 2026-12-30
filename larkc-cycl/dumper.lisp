@@ -937,7 +937,7 @@ still read (the lazy ones), so a dump must never be written into it.")
 
 (defun load-constant-index (dump-id stream)
   (let ((constant (find-constant-by-dump-id dump-id)))
-    (reset-constant-index constant (cfasl-input stream))))
+    (reset-constant-index constant (let ((*cfasl-set-input-last-first?* t)) (cfasl-input stream)))))
 
 (defun load-constant-index-from-cache (dump-id stream)
   (let ((index nil))
@@ -1013,7 +1013,7 @@ still read (the lazy ones), so a dump must never be written into it.")
 
 (defun load-unrepresented-term-index (dump-id stream)
   (let ((unrepresented-term (find-unrepresented-term-by-dump-id dump-id)))
-    (reset-unrepresented-term-index unrepresented-term (cfasl-input stream))))
+    (reset-unrepresented-term-index unrepresented-term (let ((*cfasl-set-input-last-first?* t)) (cfasl-input stream)))))
 
 (defun load-unrepresented-term-index-from-cache (dump-id stream)
   (let ((index nil))
@@ -1133,7 +1133,7 @@ still read (the lazy ones), so a dump must never be written into it.")
     (load-nart-hl-formula dump-id stream)))
 
 (defun load-nart-index (dump-id stream)
-  (let ((index (cfasl-input stream)))
+  (let ((index (let ((*cfasl-set-input-last-first?* t)) (cfasl-input stream))))
     (register-kb-object-content *nart-index-manager* dump-id index)
     index))
 

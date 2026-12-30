@@ -136,18 +136,27 @@ and permission notice:
   "[Cyc] Returns an iterator for the elements of SET-CONTENTS."
   (new-list-iterator (set-contents-element-list set-contents)))
 
+(defvar *cfasl-set-input-last-first?* nil
+  "[Clyc] T while a term's index is read from the dump: the elements of a
+set then go in last one first.")
+
 (defun cfasl-input-set-contents (stream set-contents size)
-  ;; [Clyc] 2026-12-30 (forms tests fpv2, apipair): the elements go in last
-  ;; one first. An index leaf is visited newest element first, so this makes
-  ;; a leaf read from the dump come out in the order the dump has it, which
-  ;; is the order the server visits it in (`fpred-value` of #$spouse and
-  ;; #$genlPreds gave the first fact of the leaf where the server gives the
-  ;; last; nine of seventeen such questions differed).
-  (let ((elements nil))
-    (dotimes (i size)
-      (push (cfasl-input stream) elements))
-    (dolist (element elements)
-      (setf set-contents (set-contents-add element set-contents))))
+  ;; [Clyc] 2026-12-30 (forms tests fpv2, apipair): in a term's index the
+  ;; elements go in last one first. An index leaf is visited newest element
+  ;; first, so this makes a leaf read from the dump come out in the order
+  ;; the dump has it, which is the order the server visits it in
+  ;; (`fpred-value` of #$spouse and #$genlPreds gave the first fact of the
+  ;; leaf where the server gives the last; nine of seventeen such questions
+  ;; differed). Only there: the sets of the SBHL graphs were right as they
+  ;; were (api6 lines 4 and 9, the first instances of #$GasGiant).
+  (if *cfasl-set-input-last-first?*
+      (let ((elements nil))
+        (dotimes (i size)
+          (push (cfasl-input stream) elements))
+        (dolist (element elements)
+          (setf set-contents (set-contents-add element set-contents))))
+      (dotimes (i size)
+        (setf set-contents (set-contents-add (cfasl-input stream) set-contents))))
   set-contents)
 
 (defun set-contents-element-list (set-contents)
