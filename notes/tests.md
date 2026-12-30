@@ -758,3 +758,4 @@ To read a step test's differences item by item: `./steps-test.sh NAME > out.txt;
 - 2026-12-30, 13:03: new forms test `illq` 50 of 66 (`notes/planner.md`, last section): printing an inference object ended the image. `qprops` 62, `qprops2` 25, `gap2` 239 unchanged. In the `forms` list.
 - 2026-12-30, 13:05: short print functions also for the containers (a cache printed until the stack was gone, the assertion table as 66 MB); quick group unchanged.
 - 2026-12-30, 13:14: new self-check `api-ill-requests-test.sh` 25 of 25 (`apiill` in the `misc` group; `notes/self-checks.md`, last section): deeply nested parentheses ended the image. `browser-test.sh` 47 of 47.
+- 2026-12-30, 13:39: `api-ill-requests-test.sh` also sends ill bytes to the binary port and the browser: 40 of 40.
