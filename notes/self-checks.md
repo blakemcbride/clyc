@@ -174,3 +174,11 @@ By hand the same day, as `dumpserver-test.sh` does it: a dump written by Clyc af
 
 Changes made by a client of the text API server (create, assert, `ke-assert`, an added argument, rename, merge, remove-all-arguments), then a restart on the same journal: the six questions asked before and after answer the same, and the 12 journal entries all replay (APIJOURNAL 6 of 6). It starts Clyc itself on base port 3720 with a scratch journal and world. In the quick group.
 - 2026-12-30: the compiler's list of undefined functions again (a build with warnings shown of the files changed since the fasls were written): `default-struct-print-function` was the one name not defined, called by the print function of the join link data; written (`undefined-functions-clyc.lisp`). And the build now prints compile-time errors (`notes/port-bugs.md`, last section).
+
+## `api-errkind-sweep.sh` (2026-12-30)
+
+Calls every registered API function that only reads (1,559 names in the tables; those that touch files, processes, streams or the journal are left out) with up to five tuples of ill-typed arguments, and every one that changes the KB with arguments that are no term at all (NIL, 5, a keyword), so that each such call is a refusal and nothing changes. About 3,770 calls, two minutes, no server. It reports only what is a fault of Clyc itself: an undefined function, an unbound variable, a form the compiler could not compile, a stack that ran out, a call that takes more than 3 seconds. In the `misc` group of `run-all.sh` as `errkind`.
+
+- On the image before the repair it reports the five entries through `fi-kill-int` whose `return-from` named a block that was gone (`notes/port-bugs.md`).
+- Its two timeouts were a fault: `(cyc-merge 5 :foo)` and `(cyc-rewrite 5 :foo)` took 14 seconds because they copied every fact that mentions 5 (about 3,500) with `:foo` in its place. The server answers NIL for a merge of things that are not terms and signals an error for the rewrite; Clyc now does the same (forms test `illops`, 8 of 8).
+- Now: 0 faults, 0 timeouts.

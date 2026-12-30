@@ -1673,6 +1673,12 @@ deduction from B's own (#$isa B #$UnaryPredicate) when A had that fact too).")
 ;; [Clyc] 2026-12-30: journalled as (:rewrite FROM TO) when called by itself.
 (defun cyc-rewrite (source-fort target-fort)
   "[Cyc] 'moves' all asserted arguments from SOURCE-FORT to TARGET-FORT @return fort-p; TARGET-FORT"
+  ;; [Clyc] 2026-12-30 (api-errkind-sweep.sh): only a term of the KB can be
+  ;; rewritten. (cyc-rewrite 5 :foo) copied every fact that mentions 5, about
+  ;; 3,500 of them, with :foo in its place; the server signals an error.
+  (unless (and (fort-p source-fort) (valid-fort? source-fort)
+               (fort-p target-fort) (valid-fort? target-fort))
+    (error "CYC-REWRITE: ~s and ~s are not both terms of the KB" source-fort target-fort))
   (let ((journal-from (ignore-errors (kb-journal-term source-fort)))
         (journal-to (ignore-errors (kb-journal-term target-fort))))
     (with-kb-journal-entry (result (list :rewrite journal-from journal-to))
@@ -1685,6 +1691,12 @@ deduction from B's own (#$isa B #$UnaryPredicate) when A had that fact too).")
   ;; replay then put each moved fact through the checks of an ordinary
   ;; assert, which a merge does not make: of 1,815 entries from 23 merges 56
   ;; failed, and the replayed KB had 115 assertions fewer.
+  ;; [Clyc] 2026-12-30 (api-errkind-sweep.sh): NIL, and nothing done, unless
+  ;; both are terms of the KB, as on the server. (cyc-merge 5 :foo) rewrote
+  ;; every fact that mentions 5.
+  (unless (and (fort-p kill-fort) (valid-fort? kill-fort)
+               (fort-p keep-fort) (valid-fort? keep-fort))
+    (return-from cyc-merge nil))
   (let ((journal-going (ignore-errors (kb-journal-term kill-fort)))
         (journal-kept (ignore-errors (kb-journal-term keep-fort))))
     (with-kb-journal-entry (result (list :merge journal-going journal-kept))

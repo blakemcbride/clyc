@@ -1,0 +1,8 @@
+(:A 1 NIL)
+(:A 2 NIL)
+(:A 3 NIL)
+(:A 4 NIL)
+(:A 5 :ERROR)
+(:A 6 NIL)
+(:A 7 NIL)
+(:A 8 NIL)

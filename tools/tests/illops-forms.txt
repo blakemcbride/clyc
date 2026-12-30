@@ -1,0 +1,8 @@
+(cyc-merge 5 :foo)
+(cyc-merge nil 5)
+(cyc-merge :foo nil)
+(cyc-merge "a" "b")
+(cyc-rewrite 5 :foo)
+(cyc-kill 5)
+(cyc-kill nil)
+(cyc-rename 5 "x")
