@@ -209,9 +209,29 @@ and permission notice:
            (sentence (if inverse?
                          (list target-pred arg2 arg1)
                          (list target-pred arg1 arg2)))
+           ;; [Clyc] 2026-12-29 (tools/tests/deds.sh on fwdjoin2 lines 21
+           ;; and 64): the link is :true-mon when the predicate relation is
+           ;; asserted monotonically, as (#$genlPreds
+           ;; #$uniquelyIdentifiedInType #$isa) and (#$genlPreds
+           ;; #$coExtensional #$genls) are; the server has it so for the
+           ;; exchanged direction of #$coExtensional too. It was always
+           ;; :true-def.
            (link (make-hl-support :genlpreds
                                   (list (if inverse? #$genlInverse #$genlPreds) pred target-pred)
-                                  mt)))
+                                  mt
+                                  (if (some (lambda (relation)
+                                              (some (lambda (stated)
+                                                      (and (assertion-p stated)
+                                                           (eq target-pred
+                                                               (ignore-errors (gaf-arg stated 2)))
+                                                           (eq :monotonic
+                                                               (ignore-errors
+                                                                (assertion-strength stated)))))
+                                                    (ignore-errors
+                                                     (gather-gaf-arg-index pred 1 relation))))
+                                            (list #$genlPreds #$genlInverse))
+                                      :true-mon
+                                      :true-def))))
       ;; [Clyc] 2026-12-29 (assertcount-test.sh hookfam2, hookfam3): the
       ;; KB names these hooks also for 29 predicates that are no spec
       ;; predicate (or inverse) of the target, #$typicalOdorOfType and
