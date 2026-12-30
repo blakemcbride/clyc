@@ -1147,6 +1147,32 @@ deduction from B's own (#$isa B #$UnaryPredicate) when A had that fact too).")
 ;; names the term outside the moved sentence ((#$argN <it> 2 (#$genls
 ;; <spec> <it>))). A plain assert of the moved fact draws none of these,
 ;; on either system, so it is not ordinary forward inference.
+;; [Clyc] 2026-12-29 (mergesweep1, merge 50, read with deds.sh): a function
+;; term that mentions the going term is replaced by the one that names the
+;; kept term, when that exists. The server has (#$prettyString <new term>
+;; "Data summarization in Excel") both asserted and deduced from the moved
+;; #$prettyString-Canonical fact, as the old term had it. Returns TREE moved,
+;; or :NONE when a function term in it has no counterpart.
+(defun clyc-merge-moved-tree (tree source-fort target-fort)
+  (cond ((eq tree source-fort) target-fort)
+        ((nart-p tree)
+         (let ((el (nart-expand tree)))
+           (if (expression-find source-fort el t)
+               (let* ((new-el (subst target-fort source-fort el :test #'equal))
+                      (new (or (ignore-errors (find-nart new-el))
+                               (ignore-errors
+                                (let ((canonical (let ((*clyc-czer-create-narts?* nil))
+                                                   (canonicalize-term new-el))))
+                                  (if (nart-p canonical)
+                                      canonical
+                                      (find-nart (nart-expand canonical))))))))
+                 (if (nart-p new) new (throw :clyc-merge-no-term :none)))
+               tree)))
+        ((consp tree)
+         (cons (clyc-merge-moved-tree (car tree) source-fort target-fort)
+               (clyc-merge-moved-tree (cdr tree) source-fort target-fort)))
+        (t tree)))
+
 (defun clyc-move-dependents (old-assertion old-formula new-formula mt source-fort target-fort)
   (let ((new-assertion (find-assertion-cycl new-formula mt)))
     (when (and new-assertion (not (eq new-assertion old-assertion)))
@@ -1156,6 +1182,33 @@ deduction from B's own (#$isa B #$UnaryPredicate) when A had that fact too).")
                      (valid-assertion concluded)
                      ;; (not a conclusion about a function term that
                      ;; mentions the term)
+                     (expression-find source-fort
+                                      (subst target-fort source-fort
+                                             (assertion-formula concluded))
+                                      t))
+            ;; (unless that term has its counterpart: see above)
+            (ignore-errors
+             (let ((moved-cnf (catch :clyc-merge-no-term
+                                (clyc-merge-moved-tree (assertion-cnf concluded)
+                                                       source-fort target-fort)))
+                   (keep? t))
+               (unless (eq moved-cnf :none)
+                 (let ((supports
+                         (mapcar (lambda (support)
+                                   (cond ((eq support old-assertion) new-assertion)
+                                         ((assertion-p support)
+                                          (when (expression-find source-fort (assertion-formula support) t)
+                                            (setf keep? nil))
+                                          support)
+                                         (t (setf keep? nil) support)))
+                                 (deduction-supports deduction))))
+                   (when keep?
+                     (hl-add-argument (create-deduction-spec supports)
+                                      moved-cnf
+                                      (assertion-mt concluded)
+                                      (assertion-direction concluded))))))))
+          (when (and (assertion-p concluded)
+                     (valid-assertion concluded)
                      (not (expression-find source-fort
                                            (subst target-fort source-fort
                                                   (assertion-formula concluded))
