@@ -56,9 +56,17 @@
 (defun errkind-arg-tuples (count)
   (let ((values (list nil 5 #$Dog :foo (list #$isa #$Dog #$Collection)
                       (find-nart (list #$JuvenileFn #$Dog)) #$BaseKB)))
-    (loop for start from 0 below (min 5 (max 1 (if (zerop count) 1 5)))
-          collect (loop for i from 0 below count
-                        collect (nth (mod (+ start (* i 3)) (length values)) values)))))
+    (append
+     (loop for start from 0 below (min 5 (max 1 (if (zerop count) 1 5)))
+           collect (loop for i from 0 below count
+                         collect (nth (mod (+ start (* i 3)) (length values)) values)))
+     ;; one ill argument among good ones, in each place
+     ;; ((gt-max-inferiors nil #$Dog) did not come back, 2026-12-30)
+     (when (>= count 2)
+       (loop for ill in (list nil 5 "abc")
+             append (loop for place from 0 below (min count 3)
+                          collect (loop for i from 0 below count
+                                        collect (if (= i place) ill #$Dog))))))))
 
 (defun errkind-required-count (function)
   (let ((lambda-list (ignore-errors (sb-introspect:function-lambda-list function))))
