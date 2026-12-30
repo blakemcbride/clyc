@@ -527,7 +527,13 @@ Returns OBJECT itself if no substitutions can be made."
                            ;; #$InformationStore.
                            (let ((genl-cols (remove-if-not #'fort-p (ignore-errors (argn-genl functor argnum)))))
                              (and genl-cols
-                                  (every (lambda (col) (ignore-errors (genl? arg col))) genl-cols)))
+                                  ;; (one of them is enough, as with the
+                                  ;; isa types: objt2 line 45,
+                                  ;; (#$AccessoryFn-Artifact
+                                  ;; #$ObjectWithOpenAreaUnderneath), under
+                                  ;; #$PartiallyTangible and not under
+                                  ;; #$Artifact)
+                                  (some (lambda (col) (ignore-errors (genl? arg col))) genl-cols)))
                            (some (lambda (col)
                                    (or (eq col #$Thing)
                                        (isa? arg col)

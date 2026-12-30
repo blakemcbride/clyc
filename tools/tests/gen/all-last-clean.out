@@ -7,7 +7,7 @@ quoted     SAME 22 of 22
 fcp        SAME 49 of 49
 notadm     SAME 36 of 38
 typing     SAME 24 of 24
-fnvar      SAME 32 of 36
+fnvar      SAME 33 of 36
 equals     SAME 34 of 34
 negisa     SAME 30 of 30
 sentarg    SAME 42 of 44
@@ -102,22 +102,22 @@ idfam      SAME 30 of 31
 revfam     SAME 43 of 43
 nofacts1   SAME 4800 of 4800
 nofacts2   SAME 4791 of 4800
-nofacts3   SAME 4716 of 4721
-unary      SAME 617 of 630
-tern1      SAME 4994 of 5000
+nofacts3   SAME 4718 of 4721
+unary      SAME 621 of 630
+tern1      SAME 4995 of 5000
 tern2      SAME 4997 of 5000
 tern3      SAME 3515 of 3519
 cntfam     SAME 47 of 47
 emptyset   SAME 10 of 10
 quat1      SAME 4534 of 4534
-quat2      SAME 4531 of 4533
+quat2      SAME 4533 of 4533
 substfam   SAME 33 of 33
 binpos1    SAME 4995 of 5000
 binpos2    SAME 2485 of 2485
 binneg1    SAME 4924 of 5000
 binneg2    SAME 2451 of 2485
 cntset2    SAME 18 of 21
-ruled1     SAME 1103 of 1156
+ruled1     SAME 1110 of 1156
 asrtneg    SAME 51 of 52
 asrtpos    SAME 15 of 19
 denfam     SAME 20 of 21
@@ -130,7 +130,7 @@ binarg1    SAME 4986 of 5000
 binarg2    SAME 4988 of 5000
 binarg3    SAME 4934 of 4940
 fnisa1     SAME 2410 of 2493
-fngenls1   SAME 2481 of 2493
+fngenls1   SAME 2483 of 2493
 termq1     SAME 2200 of 2200
 termq2     SAME 2200 of 2200
 termq3     SAME 1980 of 1980
@@ -176,7 +176,7 @@ inbio      SAME 485 of 486
 inbase3    SAME 181 of 181
 api6       SAME 46 of 53
 depspec    SAME 71 of 71
-depspec2   SAME 74 of 77
+depspec2   SAME 76 of 77
 client     SAME 32 of 33
 evalfn     SAME 35 of 35
 eqcarry    SAME 14 of 14
@@ -218,14 +218,14 @@ mtsweep3   SAME 497 of 500
 qtype      SAME 173 of 176
 defnfns    SAME 60 of 61
 defnall    SAME 133 of 137
-apipred    SAME 92 of 101
-apifort    SAME 1607 of 1664
-apipair    SAME 562 of 590
+apipred    SAME 94 of 101
+apifort    SAME 1612 of 1664
+apipair    SAME 570 of 590
 apigt      SAME 171 of 180
 apilist    SAME 247 of 252
 colwt      SAME 8 of 8
-apiform    SAME 310 of 316
-apistr     SAME 379 of 385
+apiform    SAME 313 of 316
+apistr     SAME 380 of 385
 apiobj     SAME 858 of 858
 defnsrv    SAME 7 of 9
 openwff    SAME 50 of 50
@@ -242,6 +242,11 @@ admfn      SAME 20 of 20
 admfn2     SAME 19 of 19
 natfn      SAME 17 of 17
 dayfn      SAME 12 of 17
+fpv        SAME 60 of 60
+fpv2       SAME 17 of 17
+czernart   SAME 60 of 60
+itd2       SAME 20 of 20
+itd3       SAME 12 of 16
 openwff2   SAME 18 of 26
 assert     SAME 21 of 21
 nart       SAME 10 of 10
@@ -406,8 +411,8 @@ rtgenlarg  SAME 16 of 16
 fwdjoin1   SAME 111 of 114
 fwdjoin2   SAME 66 of 70
 fwdtern1   SAME 101 of 102
-rga        SAME 12 of 24
-rga2       SAME 12 of 16
+rga        SAME 18 of 24
+rga2       SAME 16 of 16
 rga3       SAME 11 of 11
 sibg       SAME 21 of 22
 rga4       SAME 26 of 26
@@ -415,7 +420,7 @@ circ       SAME 8 of 8
 svfn       SAME 1 of 4
 fnmt2      SAME 35 of 37
 fnmt3      SAME 42 of 42
-mergesweep2 SAME 158 of 200
+mergesweep2 SAME 189 of 200
 mergesweep3 SAME 126 of 127
 restr      SAME 7 of 7
 killsweep5 SAME 300 of 300
@@ -427,6 +432,18 @@ editsweep3 SAME 198 of 200
 editsweep2 SAME 80 of 81
 decon      SAME 21 of 21
 unassertsweep3 SAME 320 of 320
+argsweep1  SAME 200 of 200
+argsweep2  SAME 150 of 150
+reassertsweep1 SAME 190 of 192
+assertsweep1 SAME 298 of 300
+assertsweep2 SAME 600 of 600
+rulesweep1 SAME 179 of 180
+nartkill1  SAME 160 of 160
+nartsweep1 SAME 240 of 240
+ms8        SAME 6 of 7
+nartsweep2 SAME 240 of 240
+renamesweep1 SAME 200 of 200
+objt       SAME 96 of 96
 famscen    SAME 9 of 9
 geoscen    SAME 8 of 8
 defscen    SAME 8 of 8
@@ -774,7 +791,7 @@ sampassert4 SAME 157 of 159
 sampkill   SAME 120 of 120
 sampkill2  SAME 120 of 120
 sampkill3  SAME 120 of 120
-samprule   SAME 64 of 70
+samprule   SAME 65 of 70
 sampcount6 SAME 164 of 164
 fwdgenl    SAME 16 of 16
 fwdnat     SAME 19 of 19
@@ -944,7 +961,7 @@ REFIND tried 19483 (gafs 19471 rules 12) found 19479 missed-gafs 4 missed-rules 
 == rulefind
 RULEFIND tried 917 found 893 missed 24 errors 0
 == rules-sweep
-RULES in-kb 917 tried 182 no-case 105 open-consequent 1 proved 69 not-proved 7 errors 0
+RULES in-kb 917 tried 182 no-case 105 open-consequent 1 proved 70 not-proved 6 errors 0
 == clone
 CLONE terms 63 facts 809 accepted 685 rejected 124 errors 0 kill-failed 0 left-behind 0
 DERIVED facts 95 also-hold-of-the-copy 85
@@ -999,6 +1016,6 @@ JOURNAL replayed 340 failed 0
 JOURNAL replayed constants 188199 narts 48239 assertions 1890130 new 208
 JOURNAL only-in-first 0 only-in-replay 0
 ;;; world started: 188,172 constants, 48,238 NARTs, 1,890,025 assertions
-;;; journal /tmp/clyc-journal.vR8lem/j.lisp: 170 changes applied
+;;; journal /tmp/clyc-journal.ejQv16/j.lisp: 170 changes applied
 JOURNAL from-world constants 188199 narts 48239 assertions 1890130 new 208
 JOURNAL world: only-in-first 0 only-from-world 0
