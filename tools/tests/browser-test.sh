@@ -46,6 +46,7 @@ post "edit without the token is refused" "token is missing or wrong" --data-urle
 post "create" "Created" --data-urlencode "token=$token" --data-urlencode action=create --data-urlencode name=BrowserTestThing
 post "assert" "Asserted" --data-urlencode "token=$token" --data-urlencode action=assert --data-urlencode 'sentence=(#$isa #$BrowserTestThing #$Planet)' --data-urlencode mt=UniverseDataMt
 post "ill-formed assert is refused" "did not accept" --data-urlencode "token=$token" --data-urlencode action=assert --data-urlencode 'sentence=(#$genls #$BrowserTestThing #$Planet)' --data-urlencode mt=UniverseDataMt
+post "a refused assert says why" "Because:" --data-urlencode "token=$token" --data-urlencode action=assert --data-urlencode 'sentence=(#$genls #$BrowserTestThing #$Planet)' --data-urlencode mt=UniverseDataMt
 check "the new fact is on the term's page" "UniverseDataMt" "$U/term?c=BrowserTestThing"
 post "unassert" "Unasserted" --data-urlencode "token=$token" --data-urlencode action=unassert --data-urlencode 'sentence=(#$isa #$BrowserTestThing #$Planet)' --data-urlencode mt=UniverseDataMt
 post "kill" "Killed" --data-urlencode "token=$token" --data-urlencode action=kill --data-urlencode name=BrowserTestThing

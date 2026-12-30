@@ -44,7 +44,7 @@ if want misc; then
   printf '%-10s %s\n' paraphrase "$("$T/../run-forms.sh" "$T/paraphrase-clyc.lisp" 300 300 | grep '^SAME')"
   printf '%-10s %s\n' cyclops "$("$T/../run-forms.sh" "$T/cyclops-clyc.lisp" 300 300 | grep '^CYCLOPS')"
   printf '%-10s %s\n' macros "$("$T/../run-forms.sh" "$T/macros-clyc.lisp" 300 300 | grep '^SAME')"
-  printf '%-10s %s of 39 checks ok\n' browser "$("$T/browser-test.sh" | grep -c '^ok')"
+  printf '%-10s %s of 40 checks ok\n' browser "$("$T/browser-test.sh" | grep -c '^ok')"
   # Clyc's extensions (no server: each has its own check)
   printf '%-10s %s\n' unitext "$("$T/unitext-test.sh" | tr '\n' ' ')"
   printf '%-10s %s\n' evdateext "$("$T/evdateext-test.sh" | tr '\n' ' ')"

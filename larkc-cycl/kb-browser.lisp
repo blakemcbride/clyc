@@ -944,6 +944,21 @@ that paging through it scans the KB once.")
                      (write-string "</table>" body))))))))
     (browser-page "Query" (get-output-stream-string body))))
 
+(defun browser-refusal-html (sentence mt)
+  "A list of the reasons the KB gives for not accepting SENTENCE in MT, or the empty string."
+  (let ((reasons (ignore-errors (why-not-wff sentence mt))))
+    (if (and (consp reasons) (listp reasons))
+        (with-output-to-string (out)
+          (write-string "<p>Because:</p><ul>" out)
+          (loop for reason in reasons
+                repeat 20
+                do (format out "<li class=cycl>~a</li>"
+                           (browser-escape (let ((*print-pretty* nil)
+                                                 (*print-length* 30))
+                                             (prin1-to-string reason)))))
+          (write-string "</ul>" out))
+        "")))
+
 (defun browser-do-edit (parameters)
   "Carry out the change a form asks for and return a line of HTML about it."
   (let ((action (browser-parameter "action" parameters))
@@ -970,12 +985,18 @@ that paging through it scans the KB once.")
                     (done? (if (equal action "assert")
                                (cyc-assert sentence mt)
                                (cyc-unassert sentence mt))))
-               (format nil "<p class=~a>~a ~a in ~a.</p>"
+               (format nil "<p class=~a>~a ~a in ~a.</p>~a"
                        (if done? "ok" "err")
                        (cond ((not done?) "The KB did not accept:")
                              ((equal action "assert") "Asserted")
                              (t "Unasserted"))
-                       (browser-cycl sentence) (browser-cycl mt))))
+                       (browser-cycl sentence) (browser-cycl mt)
+                       ;; [Clyc] 2026-12-30: a refused assert says why, as
+                       ;; the Cyc browser does: the violations WHY-NOT-WFF
+                       ;; finds, each as readable text.
+                       (if (and (not done?) (equal action "assert"))
+                           (browser-refusal-html sentence mt)
+                           ""))))
             (t (error "Unknown action."))))))
 
 (defun browser-edit-page (parameters result)
