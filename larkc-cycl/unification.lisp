@@ -221,7 +221,10 @@ If JUSTIFY? is non-nil, then a justification will be returned (if appropriate).
     ((and (term-variable-p obj1)
           (term-variable-p obj2))
      ;; missing-larkc 31783 — likely unify-term-variable
-     (missing-larkc 31783))
+     ;; [Clyc] RECONSTRUCTED 2026-12-30 from the server's answers (forms test
+     ;; unifeval): the first variable is bound to the second,
+     ;; (term-unify '?X '?Y) => ((?X . ?Y)).
+     (unify-term-variable obj1 obj2 v-bindings))
     ((fort-p obj1)
      ;; [Clyc] stripped (31779): see UNIFY-FORT.
      (unify-fort obj1 obj2 v-bindings))
@@ -261,7 +264,20 @@ If JUSTIFY? is non-nil, then a justification will be returned (if appropriate).
     (t
      (values (add-variable-binding variable object v-bindings) nil))))
 
-;; (defun unify-term-variable (term-var1 term-var2 v-bindings) ...) -- active declareFunction, no body
+(defun unify-term-variable (term-var1 term-var2 v-bindings)
+  ;; each is taken as what it is bound to already: with ?X bound to ?Y,
+  ;; ?Y against ?X adds nothing
+  (flet ((value (object)
+           (loop repeat 100
+                 while (and (term-variable-p object) (variable-bound-p object v-bindings))
+                 do (setf object (variable-binding-value (get-variable-binding object v-bindings))))
+           object))
+    (let ((value1 (value term-var1))
+          (value2 (value term-var2)))
+      (cond ((equal value1 value2) (values v-bindings nil))
+            ((term-variable-p value1) (unify-variable value1 value2 v-bindings))
+            ((term-variable-p value2) (unify-variable value2 value1 v-bindings))
+            (t (unify-recursive value1 value2 v-bindings))))))
 ;; (defun unify-fort (fort obj v-bindings) ...) -- active declareFunction, no body
 ;; (defun unify-constant (constant obj v-bindings) ...) -- active declareFunction, no body
 

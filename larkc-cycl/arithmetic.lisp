@@ -143,6 +143,9 @@ the trigonometric functions."
        (error () (throw-unevaluatable)))))
 
 (define-arithmetic-function cyc-plus (&rest quantities)
+  ;; [Clyc] 2026-12-30 (forms test unifeval): a sum of nothing has no value
+  ;; on the server
+  (when (null quantities) (throw-unevaluatable))
   (multiple-value-bind (unit lows highs) (same-unit-quantities quantities)
     (make-quantity unit (apply #'+ lows) (apply #'+ highs))))
 
