@@ -237,13 +237,33 @@ equal to V-TERM, through any number of either. V-TERM itself is not among them."
                        (ignore-errors (funcall 'minimal-collections (asserted-isa obj)))))
                  ((integerp obj) (list #$Integer))
                  ((numberp obj) (list #$RealNumber))
-                 ((stringp obj) (list #$CharacterString)))))
+                 ((stringp obj) (list #$CharacterString))
+                 ;; [Clyc] 2026-12-30: a function term that is not stored
+                 ;; has the types its function gives it, and (#$TheFn C) is
+                 ;; a C. The server calls (#$YearFn 2000) and (#$Meter 5)
+                 ;; different from #$SecondsSince1970-Indexical, and
+                 ;; (#$JuvenileFn #$Dog) from (#$TheFn #$Dog).
+                 ((and (consp obj) (eq (car obj) #$TheFn) (fort-p (second obj)))
+                  (list (second obj)))
+                 ((and (consp obj) (fort-p (car obj)) (fboundp 'isa))
+                  (remove-if-not #'fort-p (ignore-errors (funcall 'isa obj)))))))
     (let ((isas-1 (collections obj1))
           (isas-2 (collections obj2)))
-      (and (or (fort-p obj1) (fort-p obj2))
-           (some (lambda (col-1)
-                   (some (lambda (col-2) (ignore-errors (disjoint-with? col-1 col-2))) isas-2))
-                 isas-1)
+      (and (or (fort-p obj1) (fort-p obj2) (consp obj1) (consp obj2))
+           (or (some (lambda (col-1)
+                       (some (lambda (col-2) (ignore-errors (disjoint-with? col-1 col-2))) isas-2))
+                     isas-1)
+               ;; [Clyc] 2026-12-30: a number or string that the definition
+               ;; of one of the other term's collections rejects is not that
+               ;; term: 2.5 is different from a term that is a
+               ;; #$PositiveInteger. (The server also calls 5 different from
+               ;; such a term, which does not follow; not copied.)
+               (flet ((rejected? (atom isas)
+                        (and (or (numberp atom) (stringp atom))
+                             (some (lambda (col)
+                                     (ignore-errors (defns-reject? col atom)))
+                                   isas))))
+                 (or (rejected? obj1 isas-2) (rejected? obj2 isas-1))))
            t))))
 
 ;; (defun asserted-different? (obj1 obj2) ...) -- active declareFunction, no body

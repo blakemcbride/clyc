@@ -81,3 +81,7 @@ Later the same day, from the answers group: the change is right for the leaves o
 ## A build that ends "done]" can still have lost half a file (2026-12-30)
 
 A `defun` of `boolean` (a symbol of the Lisp package, so locked) in `api-functions5-clyc.lisp` made the compiler give up on the rest of that file, and `tools/build-core.sh` still saved an image and ended its log with `done]`: every function after the bad form was simply undefined. After adding definitions, call one of them (or `grep -c "is undefined" ` in the test output) before trusting the image.
+
+## A renamed function and its `return-from` (2026-12-30)
+
+When `fi-assert-int`, `fi-unassert-int`, `fi-kill-int`, `fi-create-int` and `fi-rename-int` were renamed `…-unjournalled` (commit `9edde58`), fifteen `(return-from fi-…-int nil)` forms inside them kept the old name. SBCL compiles such a form into a call that signals "Execution of a form compiled with errors" when it is reached, and the build goes on; the paths are the refusals (a bad microtheory, a name in use, a term that is not there), so most tests passed. `eqscen` showed it (a kill of a term already gone). `tools/build-core.sh` now prints each such form as `;;; CLYC COMPILE ERROR: ...`: after a build, `grep -a -c "CLYC COMPILE ERROR" LOG` must give 0. When renaming a function, rename its `return-from` forms.
