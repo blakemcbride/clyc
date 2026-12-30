@@ -322,9 +322,14 @@ input,textarea,select{background:#22262a;color:#ddd;border:1px solid #555}}")
         (*package* (find-package :clyc)))
     (multiple-value-bind (form position)
         (handler-case (read-from-string string)
-          ((or end-of-file reader-error) ()
+          (end-of-file ()
             (error 'browser-bad-request
-                   :text "The text is not a complete expression (a parenthesis or a quotation mark is missing).")))
+                   :text "The text is not a complete expression (a parenthesis or a quotation mark is missing)."))
+          ;; the reader's own words stay (a #. form: "can't read #. while
+          ;; *READ-EVAL* is NIL")
+          (reader-error (e)
+            (error 'browser-bad-request
+                   :text (substitute #\Space #\Newline (princ-to-string e)))))
       (unless (every (lambda (c) (member c '(#\Space #\Tab #\Newline #\Return)))
                      (subseq string position))
         (error 'browser-bad-request :text "There is more than one expression."))
