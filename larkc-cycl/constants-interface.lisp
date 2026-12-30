@@ -66,7 +66,9 @@ If NAME is :UNNAMED, returns a constant with no name."
     (if (hl-modify-local?)
         (let ((*override-hl-store-remote-access?* t))
           (bt:with-recursive-lock-held (*hl-lock*)
-            (kb-remove-constant-internal constant)))
+            (kb-remove-constant-internal constant)
+            ;; [Clyc] NIL, as on the server (apizero2)
+            nil))
         result)))
 
 (defun kb-lookup-constant-by-name (name)

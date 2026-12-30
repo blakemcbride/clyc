@@ -1373,8 +1373,10 @@ Return 1: Whether quiescence terminated early due to running out of keys."
 (defun do-mt-index-key-validator (mt type)
   (and (fort-p mt)
        (not (broad-mt? mt))
-       (or (not type)
-           (missing-larkc 32091))))
+       ;; [Clyc] was (missing-larkc 32091) for a TYPE (:gaf, :rule): the
+       ;; index is gone through all the same and each assertion is tested
+       ;; for its type by the caller (apizero2: MAP-MT-CONTENTS, gafs only)
+       t))
 
 (defun mt-final-index-spec (mt)
   "[Cyc] Makes the single final-index-spec for MT. This is the only complete path (i.e. a list of keys) leading down to a final index (a list) of assertions."

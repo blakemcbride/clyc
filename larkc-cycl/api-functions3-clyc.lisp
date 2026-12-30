@@ -482,12 +482,25 @@
 
 (defun map-term (function term)
   "[Cyc] Apply FUNCTION to each assertion indexed from TERM."
-  (mapc function (with-every-mt-relevant (gather-index term t)))
+  (mapc function (clyc-term-assertions-seen-now term))
   nil)
+
+(defun clyc-term-assertions-seen-now (term)
+  "[Clyc] The assertions indexed from TERM in the microtheories relevant at
+the call, #$BaseKB and what it sees when nothing else is said."
+  ;; 2026-12-30 (apizero2): MAP-TERM of #$PlanetMars visits 1 assertion on
+  ;; the server at its prompt and all 12 inside WITH-ALL-MTS.
+  (let ((all (with-every-mt-relevant (gather-index term t))))
+    (if (or (eq *relevant-mt-function* 'relevant-mt-is-everything)
+            (eq *relevant-mt-function* #'relevant-mt-is-everything)
+            (eq *mt* #$EverythingPSC))
+        all
+        (with-optional-mt-relevance (#$BaseKB)
+          (remove-if-not (lambda (assertion) (relevant-mt? (assertion-mt assertion))) all)))))
 
 (defun map-term-selective (function term test &optional truth)
   "[Cyc] Apply FUNCTION to each assertion indexed from TERM with TRUTH that passes TEST. If TRUTH is nil, all assertions are mapped."
-  (dolist (assertion (with-every-mt-relevant (gather-index term t)))
+  (dolist (assertion (clyc-term-assertions-seen-now term))
     (when (and (or (null truth) (eq truth (assertion-truth assertion)))
                (funcall test assertion))
       (funcall function assertion)))
@@ -676,9 +689,11 @@
                        (ignore-errors (constant-name-case-collisions candidate)))
               return candidate)))
 
-(defun gentemp-constant (&optional (name "Temp"))
-  "A constant name based on NAME that is not in use."
-  (uniquify-constant-name name))
+(defun gentemp-constant (&optional (start-name "Temp") (prefix "TMP"))
+  "A new constant named PREFIX-START-NAME, or with a number after it when that name is taken."
+  ;; [Clyc] 2026-12-30 (apizero2): it makes the constant, as on the server
+  ;; (#$TMP-Name); it gave back a name.
+  (cyc-create-new-ephemeral (uniquify-constant-name (format nil "~a-~a" prefix start-name))))
 
 (defun kb-constant-apropos (substring &optional case-sensitive? (start 0) end)
   "[Cyc] Return all valid constants with SUBSTRING somewhere in their name. When CASE-SENSITIVE? is non-nil, the comparison is done in a case-sensitive fashion."

@@ -48,7 +48,9 @@ and permission notice:
 (defun remove-constant (constant)
   "[Cyc] Remove CONSTANT from the KB."
   (remove-everything-about-constant constant)
-  (kb-remove-constant constant))
+  (kb-remove-constant constant)
+  ;; [Clyc] NIL, as on the server
+  nil)
 
 (defun remove-everything-about-constant (constant)
   "[Cyc] Remove all information (assertions, nats) about CONSTANT from the KB."

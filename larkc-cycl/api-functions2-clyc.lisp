@@ -293,7 +293,17 @@
 
 (defun map-instances (function term &optional mt tv)
   "[Cyc] apply FUNCTION to every (least general) #$isa of TERM"
-  (mapc function (min-isa term mt tv))
+  ;; [Clyc] 2026-12-30 (apizero2): the asserted instances of TERM seen from
+  ;; MT (#$BaseKB when none is given), not what TERM is an instance of: for
+  ;; #$Planet, whose instances are stated in an astronomy microtheory, the
+  ;; server calls FUNCTION no times at its prompt. It was the least general
+  ;; collections of TERM, as the reference's sentence has it.
+  (declare (ignore tv))
+  ;; (once for each fact, so a term stated an instance in two microtheories
+  ;; comes twice: 15 calls for #$Planet in #$UniverseDataMt, 8 terms)
+  (dolist (assertion (with-optional-mt-relevance ((or mt #$BaseKB))
+                       (gather-gaf-arg-index term 2 #$isa)))
+    (funcall function (gaf-arg1 assertion)))
   nil)
 
 (defun union-all-isa (terms &optional mt tv)
