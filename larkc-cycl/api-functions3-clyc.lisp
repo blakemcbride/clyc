@@ -897,7 +897,14 @@ deduction from B's own (#$isa B #$UnaryPredicate) when A had that fact too).")
     ;; (Clyc moved them, which made two skolem functions and 47 more
     ;; assertions). The #$termOfUnit facts are the exception: the function
     ;; terms that mention the term are made anew.
-    (when *clyc-merging?*
+    ;; [Clyc] 2026-12-29, later (mergesweep1, merges 105 and 121): that is so
+    ;; for a predicate or a quantifier, which is nested as the operator of a
+    ;; sentence. A function nested in a term is moved: the server has the
+    ;; rules about (#$evaluate ?X (#$SetOrCollectionDifferenceFn ?A ?B)) again
+    ;; for the kept function, and the rule that ends in (#$TimesFn ?X ?Y)
+    ;; for #$xor.
+    (when (and *clyc-merging?*
+               (not (ignore-errors (non-predicate-function? source-fort))))
       (let ((other (ignore-errors (with-every-mt-relevant (gather-other-index source-fort)))))
         (when other
           (let ((elsewhere (clyc-assertions-indexed-outside-other source-fort)))
@@ -1066,7 +1073,21 @@ deduction from B's own (#$isa B #$UnaryPredicate) when A had that fact too).")
                    ;; is merged away, and what rested on it goes.
                    (not (and *clyc-merging?*
                              (consp formula)
-                             (eq (car formula) #$rewriteOf))))
+                             (eq (car formula) #$rewriteOf)))
+                   ;; [Clyc] 2026-12-29, later (mergesweep1, merge 12): the
+                   ;; three cases above are one rule. A fact that has the
+                   ;; term in an argument place its predicate quotes
+                   ;; (#$quotedArgument) is about the term and stays behind:
+                   ;; the server leaves the #$genFormat, #$genKeyword and
+                   ;; #$oldConstantName facts of #$thereExistAtLeast.
+                   (not (and *clyc-merging?*
+                             (consp formula)
+                             (fort-p (car formula))
+                             (loop for arg in (cdr formula)
+                                   for argnum from 1
+                                   thereis (and (eq arg source-fort)
+                                                (ignore-errors
+                                                 (quoted-argument? (car formula) argnum)))))))
           (let ((new-formula (subst target-fort source-fort formula :test #'equal)))
             ;; [Clyc] 2026-12-29 (mergesweep1, merge 22): a fact with
             ;; variables in it (they are quoted there, as in
