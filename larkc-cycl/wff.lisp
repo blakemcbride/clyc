@@ -735,6 +735,19 @@ of a genl of GENL?"
        (not (ignore-errors (genl? (third literal) (second literal) mt)))
        (let ((*clyc-no-establishing-excuse?* t))
          (ignore-errors (sdc? (second literal) (third literal) mt)))
+       ;; [Clyc] 2026-12-29 (countforms test sibg): only as fellow instances
+       ;; of a #$DisjointCollectionType, as the three pairs above are
+       ;; (#$BiologicalSpecies, #$DogTypeByBreed-Pure). The server accepts
+       ;; (#$genls #$AorticValve #$Pericardium) and (#$genls
+       ;; #$InferiorEpigastricArtery #$Thymus), siblings in
+       ;; #$AnimalBodyPartType and other plain
+       ;; #$SiblingDisjointCollectionTypes only.
+       (let ((types-b (ignore-errors (all-isa (third literal) mt))))
+         (some (lambda (type)
+                 (and (fort-p type)
+                      (member type types-b)
+                      (ignore-errors (isa? type #$DisjointCollectionType))))
+               (ignore-errors (all-isa (second literal) mt))))
        t))
 
 (defun clyc-genls-breaks-sibling-disjointness? (spec genl mt)
