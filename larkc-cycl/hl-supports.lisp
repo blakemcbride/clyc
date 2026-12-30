@@ -857,7 +857,84 @@ gives it, with every microtheory in view (at most 40)."
         (push (make-hl-support hl-module literal combo-mt tv) ans))
       (nreverse ans))))
 ;; (defun hl-verify-negationpreds (support) ...) -- present in original Cyc, not in LarKC
-;; (defun hl-justify-negationpreds (support) ...) -- present in original Cyc, not in LarKC
+;; [Clyc] Not in LarKC. RECONSTRUCTED 2026-12-29 from the server's stored
+;; supports (countforms test fwdjoin2, line 21): the justification of
+;; (:negationpreds (#$negationInverse A B)) or (.. (#$negationPreds A B)) is
+;; the stored #$negationPreds or #$negationInverse fact together with the
+;; #$genlPreds and #$genlInverse assertions that lead up to its two
+;; predicates from A and from B, and nothing else. An odd number of
+;; #$genlInverse steps (with a #$negationInverse fact counting as one) makes
+;; the relation #$negationInverse, an even number #$negationPreds. The
+;; shortest such chain is taken.
+(defun clyc-pred-upward-paths (pred)
+  "A hash table from (PREDICATE . PARITY) to the list of #$genlPreds and
+#$genlInverse assertions leading there from PRED; PARITY is 1 after an odd
+number of #$genlInverse steps."
+  (let ((paths (make-hash-table :test #'equal))
+        (frontier (list (cons pred 0))))
+    (setf (gethash (cons pred 0) paths) :start)
+    (loop while (and frontier (< (hash-table-count paths) 4000))
+          do (let ((next nil))
+               (dolist (state (reverse frontier))
+                 (destructuring-bind (node . parity) state
+                   (when (indexed-term-p node)
+                     (dolist (link (list #$genlPreds #$genlInverse))
+                       (dolist (assertion (ignore-errors (gather-gaf-arg-index node 1 link)))
+                         (when (and (gaf-assertion? assertion)
+                                    (eq :true (assertion-truth assertion))
+                                    (relevant-mt? (assertion-mt assertion)))
+                           (let ((key (cons (gaf-arg assertion 2)
+                                            (if (eq link #$genlInverse) (- 1 parity) parity))))
+                             (unless (gethash key paths)
+                               (setf (gethash key paths) (cons assertion state))
+                               (push key next)))))))))
+               (setf frontier next)))
+    paths))
+
+(defun clyc-pred-upward-path (paths key)
+  (let ((path nil))
+    (loop for entry = (gethash key paths)
+          while (consp entry)
+          do (push (car entry) path)
+             (setf key (cdr entry)))
+    path))
+
+(defun hl-justify-negationpreds (support)
+  (destructuring-bind (hl-module sentence mt tv) support
+    (declare (ignore hl-module tv mt))
+    (when (and (consp sentence) (= 3 (length sentence))
+               (member (first sentence) (list #$negationPreds #$negationInverse))
+               (fort-p (second sentence)) (fort-p (third sentence)))
+      (let* ((target (if (eq (first sentence) #$negationInverse) 1 0))
+             (paths-a (clyc-pred-upward-paths (second sentence)))
+             (paths-b (clyc-pred-upward-paths (third sentence)))
+             (best nil) (best-length nil))
+        (maphash
+         (lambda (key-a entry-a)
+           (declare (ignore entry-a))
+           (destructuring-bind (p . parity-a) key-a
+             (when (indexed-term-p p)
+               (dolist (negation (list #$negationPreds #$negationInverse))
+                 (dolist (place '(1 2))
+                   (dolist (assertion (ignore-errors (gather-gaf-arg-index p place negation)))
+                     (when (and (gaf-assertion? assertion)
+                                (eq :true (assertion-truth assertion))
+                                (relevant-mt? (assertion-mt assertion)))
+                       (let* ((q (gaf-arg assertion (if (= place 1) 2 1)))
+                              (parity-b (mod (- target parity-a
+                                                (if (eq negation #$negationInverse) 1 0))
+                                             2))
+                              (key-b (cons q parity-b)))
+                         (when (gethash key-b paths-b)
+                           (let* ((path-a (clyc-pred-upward-path paths-a key-a))
+                                  (path-b (clyc-pred-upward-path paths-b key-b))
+                                  (length (+ (length path-a) (length path-b))))
+                             (when (or (null best-length) (< length best-length))
+                               (setf best-length length
+                                     best (remove-duplicates
+                                           (append path-a path-b (list assertion)))))))))))))))
+         paths-a)
+        best))))
 ;; (defun hl-forward-mt-combos-negationpreds (support) ...) -- present in original Cyc, not in LarKC
 ;; (defun hl-verify-time-sentence (support) ...) -- present in original Cyc, not in LarKC
 ;; (defun hl-true-mts-for-time-sentence (support) ...) -- present in original Cyc, not in LarKC
