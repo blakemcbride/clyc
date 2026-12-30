@@ -291,6 +291,21 @@ input,textarea,select{background:#22262a;color:#ddd;border:1px solid #555}}")
 
 ;;; Reading CycL typed into a form
 
+;; [Clyc] 2026-12-30 (tools/tests/browser-ill-test.sh): what a request gets
+;; wrong is answered 400, not 500. A number beyond any id, a negative start
+;; and a query text that the reader cannot finish were errors inside Clyc.
+(define-condition browser-bad-request (parse-error)
+  ((text :initarg :text :reader browser-bad-request-text))
+  (:report (lambda (condition stream)
+             (write-string (browser-bad-request-text condition) stream))))
+
+(defun browser-integer (string)
+  "The number a request parameter gives, from 0 to a thousand million."
+  (let ((number (parse-integer string)))
+    (unless (<= 0 number 1000000000)
+      (error 'browser-bad-request :text (format nil "~a is not a number this page can use." string)))
+    number))
+
 (defun browser-read-cycl (string)
   "The CycL expression in STRING. A constant the KB lacks is an error."
   (let ((start 0))
@@ -305,10 +320,14 @@ input,textarea,select{background:#22262a;color:#ddd;border:1px solid #555}}")
                (setf start end))))
   (let ((*read-eval* nil)
         (*package* (find-package :clyc)))
-    (multiple-value-bind (form position) (read-from-string string)
+    (multiple-value-bind (form position)
+        (handler-case (read-from-string string)
+          ((or end-of-file reader-error) ()
+            (error 'browser-bad-request
+                   :text "The text is not a complete expression (a parenthesis or a quotation mark is missing).")))
       (unless (every (lambda (c) (member c '(#\Space #\Tab #\Newline #\Return)))
                      (subseq string position))
-        (error "There is more than one expression."))
+        (error 'browser-bad-request :text "There is more than one expression."))
       form)))
 
 (defun browser-read-mt (string)
@@ -368,7 +387,7 @@ input,textarea,select{background:#22262a;color:#ddd;border:1px solid #555}}")
   (let ((name (browser-parameter "c" parameters))
         (nart-id (browser-parameter "n" parameters)))
     (or (and name (find-constant name))
-        (and nart-id (find-nart-by-id (parse-integer nart-id)))
+        (and nart-id (find-nart-by-id (browser-integer nart-id)))
         (error 'browser-not-found
                :text (format nil "No such term: ~a" (or name nart-id "none given"))))))
 
@@ -471,7 +490,7 @@ that paging through it scans the KB once.")
 
 (defun browser-mt-page (parameters)
   (let* ((term (browser-requested-term parameters))
-         (start (parse-integer (or (browser-parameter "start" parameters) "0")))
+         (start (browser-integer (or (browser-parameter "start" parameters) "0")))
          (assertions (browser-mt-assertions term))
          (count (length assertions))
          (body (make-string-output-stream)))
@@ -727,7 +746,7 @@ that paging through it scans the KB once.")
   (let* ((term (browser-requested-term parameters))
          (kind (or (browser-hierarchy-kind term) :collection))
          (what (or (browser-parameter "what" parameters) "genls"))
-         (start (parse-integer (or (browser-parameter "start" parameters) "0")))
+         (start (browser-integer (or (browser-parameter "start" parameters) "0")))
          (terms (browser-hierarchy-sort (browser-closure term kind what)))
          (count (length terms))
          (body (make-string-output-stream)))
@@ -749,10 +768,10 @@ that paging through it scans the KB once.")
 
 (defun browser-gafs-page (parameters)
   (let* ((term (browser-requested-term parameters))
-         (argnum (parse-integer (or (browser-parameter "arg" parameters) "1")))
+         (argnum (browser-integer (or (browser-parameter "arg" parameters) "1")))
          (pred-name (browser-parameter "pred" parameters))
          (pred (and pred-name (find-constant pred-name)))
-         (start (parse-integer (or (browser-parameter "start" parameters) "0")))
+         (start (browser-integer (or (browser-parameter "start" parameters) "0")))
          (assertions (if (zerop argnum)
                          (gather-predicate-extent-index term)
                          (gather-gaf-arg-index term argnum pred)))
@@ -818,7 +837,7 @@ that paging through it scans the KB once.")
                    (browser-term-html (or (ignore-errors (support-sentence support)) support))))))
 
 (defun browser-assertion-page (parameters)
-  (let* ((id (parse-integer (or (browser-parameter "id" parameters) "")))
+  (let* ((id (browser-integer (or (browser-parameter "id" parameters) "")))
          (assertion (or (find-assertion-by-id id) (error 'browser-not-found :text (format nil "There is no assertion ~d." id))))
          (formula (assertion-el-formula assertion))
          (body (make-string-output-stream)))
