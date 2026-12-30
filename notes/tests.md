@@ -685,3 +685,4 @@ To read a step test's differences item by item: `./steps-test.sh NAME > out.txt;
 - 2026-12-30, 00:59: new countforms test `restr` 7 of 7 (a fact asserted again with another strength changes nothing else), in `run-all.sh`; `mergesweep1` 188, `mergesweep3` 125 of 127, `mergesweep2` 156. Image SCRATCH `fz192.core`.
 - 2026-12-30, 01:01: `tmi3` varies between 33 and 34 of 34 from run to run while another job loads the machine (its queries have a time limit); three runs in a row on the current image gave 34. Not a loss.
 - 2026-12-30, 01:09: merge moves deductions: `mergesweep1` 189 of 200, `mergesweep2` 158, `mergesweep3` 126 of 127, `sampmerge2` 79 of 80, `sampmerge` 76, `sampmergep` 79. Image SCRATCH `fz194.core`.
+- 2026-12-30, 01:11: new countforms test `killsweep5` (300 kills of constants picked by `gen/mkopsweep.py cyc-kill 5 300`): 300 of 300 at the first run; in `run-all.sh`.
