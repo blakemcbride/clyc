@@ -891,6 +891,16 @@ deduction from B's own (#$isa B #$UnaryPredicate) when A had that fact too).")
                           (clyc-tree-has? (cdr tree) item)))
         (t nil)))
 
+(defun clyc-tree-has-as-argument? (tree item)
+  "[Clyc] Is ITEM somewhere in TREE in a place other than the head of a list?"
+  (and (consp tree)
+       (or (and (listp (cdr tree))
+                (some (lambda (x) (eq x item)) (ignore-errors (cdr tree))))
+           (clyc-tree-has-as-argument? (car tree) item)
+           (and (consp (cdr tree))
+                (some (lambda (x) (clyc-tree-has-as-argument? x item))
+                      (ignore-errors (cdr tree)))))))
+
 (defun clyc-nart-mentions-through-nart? (nart source-fort)
   "[Clyc] Does the function term NART mention SOURCE-FORT only inside a function term it holds?
 (One that also names it directly is made anew: merge 55 has (#$CollectionUnionFn
@@ -933,7 +943,16 @@ deduction from B's own (#$isa B #$UnaryPredicate) when A had that fact too).")
                   (remove-if (lambda (assertion)
                                (and (member assertion other)
                                     (not (term-of-unit-assertion-p assertion))
-                                    (not (gethash assertion elsewhere))))
+                                    (not (gethash assertion elsewhere))
+                                    ;; [Clyc] 2026-12-30 (mergesweep2, merge
+                                    ;; 14): and only as an operator. Where it
+                                    ;; is an argument inside a term the fact
+                                    ;; is moved: the server has
+                                    ;; (#$partitionedInto #$PhysicalEvent
+                                    ;; (#$TheSet KEPT KEPT)).
+                                    (not (ignore-errors
+                                          (clyc-tree-has-as-argument?
+                                           (assertion-el-formula assertion) source-fort)))))
                              assertions))))))
     (when *clyc-merging?*
       (let ((seen (list source-fort))
