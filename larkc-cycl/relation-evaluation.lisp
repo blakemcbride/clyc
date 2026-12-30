@@ -89,6 +89,10 @@ and permission notice:
   "[Cyc] Evaluate the evaluatable EXPRESSION and return the result.
 A second returned value is T iff the result was valid.
 A third returned value is T iff the evaluation included evaluation of a contextualized relation."
+  ;; [Clyc] 2026-12-30: an expression nested too deep is not evaluated (see
+  ;; CLYC-NESTED-TOO-DEEP?)
+  (when (clyc-nested-too-deep? expression)
+    (return-from cyc-evaluate (values nil nil nil)))
   (let ((answer nil)
         (unevaluatable nil)
         (contextualized? nil)

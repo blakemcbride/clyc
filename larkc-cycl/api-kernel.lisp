@@ -176,6 +176,8 @@ and permission notice:
 ;; [Clyc] Had no body in LarKC. A request must be a form whose operator names
 ;; something that can be called or expanded.
 (defun default-validate-api-request (api-request)
+  (when (clyc-nested-too-deep? api-request) ; [Clyc] 2026-12-30
+    (error "Invalid API Request: nested more than ~d deep" *clyc-max-nesting-depth*))
   (unless (and (consp api-request)
                (symbolp (car api-request))
                (or (fboundp (car api-request))

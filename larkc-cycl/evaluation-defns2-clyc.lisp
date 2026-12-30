@@ -917,7 +917,7 @@ on every Cyc image. This is the last part of an OpenCyc URI."
                (g2 (generalizations thing-2))
                (all (length (union g1 g2))))
           (if (zerop all)
-              (throw-unevaluatable)
+              0 ; [Clyc] 2026-12-30: things with no generalizations at all (two numbers) have nothing in common
               ;; [Clyc] 2026-12-30 (evalall): nothing in common is 0
               (let ((common (length (intersection g1 g2))))
                 (if (zerop common) 0 (float (/ common all) 1d0))))))))

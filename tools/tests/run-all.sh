@@ -64,6 +64,7 @@ if want misc; then
   printf '%-10s %s\n' errkind "$("$T/api-errkind-sweep.sh" | tail -3 | tr '\n' ' ')"
   printf '%-10s %s\n' apiill "$("$T/api-ill-requests-test.sh" 2>&1 | grep -a APIILL | tr '\n' ' ')"
   printf '%-10s %s\n' apipar "$("$T/api-parallel-test.sh" 2>&1 | grep -a APIPARALLEL | tr '\n' ' ')"
+  printf '%-10s %s\n' biginput "$("$T/big-input-test.sh" 2>&1 | tr '\n' ' ')"
   for c in sbhlcache sbhlgraph somewhere atcache kbcaches; do printf '%-10s %s\n' $c "$("$T/$c-test.sh" | tr '\n' ' ')"; done
   printf '%-10s %s\n' javaquery "$("$T/java-query-test.sh" | tail -1)"
   printf '%-10s %s\n' javaaccess "$("$T/java-access-test.sh" | tail -1)"

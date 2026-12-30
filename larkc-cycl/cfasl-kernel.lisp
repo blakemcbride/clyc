@@ -75,6 +75,8 @@ and permission notice:
     (cfasl-input in-stream eof-error-p eof-value)))
 
 (defun validate-cfasl-request (api-request)
+  (when (clyc-nested-too-deep? api-request) ; [Clyc] 2026-12-30
+    (error "Invalid API Request: nested more than ~d deep" *clyc-max-nesting-depth*))
   (unless (proper-list-p api-request)
     (error "Invalid API Request: ~s is not a proper list" api-request))
   (unless (or *eval-in-api?*

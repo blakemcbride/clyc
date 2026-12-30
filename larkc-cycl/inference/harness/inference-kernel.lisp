@@ -437,6 +437,10 @@ inference.  Don't forget to @xref destroy-problem-store when you're done.
   ;; [Clyc] A counting quantifier is asked as #$thereExists, and a compound
   ;; sentence under #$ist with a given microtheory is asked in that
   ;; microtheory; both as the server can be seen to do.
+  ;; [Clyc] 2026-12-30: a question nested too deep is ill formed (see
+  ;; CLYC-NESTED-TOO-DEEP?)
+  (when (or (clyc-nested-too-deep? sentence) (clyc-nested-too-deep? mt))
+    (return-from new-cyc-query (values nil :ill-formed nil nil)))
   ;; [Clyc] 2026-12-30 (forms test illq): a :max-time that is no number and a
   ;; :problem-store that is no store are passed over, as on the server; each
   ;; was an error that came back as no answer and no halt reason.

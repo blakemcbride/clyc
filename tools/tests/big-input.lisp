@@ -1,0 +1,28 @@
+;;; big-input.lisp: questions, evaluations and asserts of a size or depth far
+;;; beyond any real one. See big-input-test.sh.
+(in-package :clyc)
+(defun trybig (label thunk)
+  (let ((start (get-internal-real-time)))
+    (print (list :big label
+                 (handler-case (sb-ext:with-timeout 60
+                                 (let ((v (multiple-value-list (funcall thunk))))
+                                   (list (let ((a (first v))) (if (consp a) (list :len (length a)) a)) (second v))))
+                   (sb-ext:timeout () :timeout)
+                   (serious-condition (c) (list :fault (type-of c))))
+                 (/ (round (- (get-internal-real-time) start) 10000) 100.0)))))
+(defun nest (n inner wrap) (let ((x inner)) (dotimes (i n) (setf x (funcall wrap x))) x))
+(trybig :not-2000 (lambda () (new-cyc-query (nest 2000 '(#$isa #$Dog #$Collection) (lambda (x) (list #$not x))) #$BaseKB '(:max-time 20))))
+(trybig :not-20000 (lambda () (new-cyc-query (nest 20000 '(#$isa #$Dog #$Collection) (lambda (x) (list #$not x))) #$BaseKB '(:max-time 20))))
+(trybig :and-2000 (lambda () (new-cyc-query (cons #$and (loop repeat 2000 collect '(#$isa #$Dog #$Collection))) #$BaseKB '(:max-time 20))))
+(trybig :or-2000 (lambda () (new-cyc-query (cons #$or (loop repeat 2000 collect '(#$isa #$Dog #$Planet))) #$BaseKB '(:max-time 20))))
+(trybig :plus-nest-5000 (lambda () (cyc-evaluate (nest 5000 1 (lambda (x) (list #$PlusFn 1 x))))))
+(trybig :plus-nest-50000 (lambda () (cyc-evaluate (nest 50000 1 (lambda (x) (list #$PlusFn 1 x))))))
+(trybig :plus-wide-100000 (lambda () (cyc-evaluate (cons #$PlusFn (loop repeat 100000 collect 1)))))
+(trybig :thelist-20000 (lambda () (new-cyc-query (list #$evaluate '?X (list #$LengthOfListFn (cons #$TheList (loop for i below 20000 collect i)))) #$BaseKB '(:max-time 20))))
+(trybig :string-1mb (lambda () (new-cyc-query (list #$evaluate '?X (list #$StringLengthFn (make-string 1000000 :initial-element #\a))) #$BaseKB '(:max-time 20))))
+(trybig :assert-string-1mb (lambda () (let ((c (cyc-create-new-ephemeral "ClycBigA"))) (cyc-assert (list #$comment c (make-string 1000000 :initial-element #\b)) #$BaseKB))))
+(trybig :query-string-1mb (lambda () (length (cdr (first (first (new-cyc-query (list #$comment (find-constant "ClycBigA") '?X) #$BaseKB)))))))
+(trybig :assert-nest-3000 (lambda () (cyc-assert (list #$isa (find-constant "ClycBigA") (nest 3000 #$Dog (lambda (x) (list #$JuvenileFn x)))) #$BaseKB)))
+(trybig :implies-chain-500 (lambda () (new-cyc-query (nest 500 '(#$isa #$Dog #$Collection) (lambda (x) (list #$implies '(#$isa #$Dog #$Collection) x))) #$BaseKB '(:max-time 20))))
+(trybig :exists-500 (lambda () (new-cyc-query (nest 500 '(#$isa ?X0 #$Planet) (lambda (x) (list #$thereExists (gensym "?V") x))) #$UniverseDataMt '(:max-time 20 :max-number 3))))
+(trybig :alive (lambda () (new-cyc-query '(#$isa #$Dog #$Collection) #$BaseKB)))

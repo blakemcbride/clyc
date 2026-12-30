@@ -1045,3 +1045,27 @@ START: an optional seed for building the product."
 ;; [Clyc] Called by the commutative permutation code but had no definition.
 (defun fast-intersection (list1 list2 &optional (test #'eql) (key #'identity))
   (intersection list1 list2 :test test :key key))
+
+
+;;; [Clyc] 2026-12-30, NEW. A term nested thousands deep runs the recursive
+;;; code that walks it (the evaluator, the canonicalizer, the checkers) out of
+;;; stack, and SBCL can die of that outright ("Control stack exhausted while
+;;; pseudo-atomic": no handler sees it). (cyc-evaluate X) with X 5,000
+;;; #$PlusFn deep ended the image. Nothing in CycL is nested hundreds deep,
+;;; so the doors refuse it: the API servers a request, NEW-CYC-QUERY a
+;;; question, CYC-EVALUATE an expression, CYC-ASSERT a sentence.
+(defparameter *clyc-max-nesting-depth* 400
+  "Lists inside lists deeper than this are refused as input.")
+
+(defun clyc-nested-too-deep? (form &optional (limit *clyc-max-nesting-depth*))
+  "T when FORM has lists nested more than LIMIT deep. Walks without recursion."
+  (let ((pending (list (cons form 1))))
+    (loop while pending
+          do (destructuring-bind (object . depth) (pop pending)
+               (when (consp object)
+                 (when (> depth limit) (return-from clyc-nested-too-deep? t))
+                 (loop for tail = object then (cdr tail)
+                       while (consp tail)
+                       do (when (consp (car tail))
+                            (push (cons (car tail) (1+ depth)) pending))))))
+    nil))

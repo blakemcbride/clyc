@@ -321,6 +321,9 @@ stands for; NIL for any other sentence or when its rule is not in MT."
   ;; string, NIL), as on the server; it was a type error.
   (unless (possibly-sentence-p sentence)
     (return-from cyc-assert nil))
+  ;; and for a sentence nested too deep (see CLYC-NESTED-TOO-DEEP?)
+  (when (or (clyc-nested-too-deep? sentence) (clyc-nested-too-deep? mt))
+    (return-from cyc-assert nil))
   (let* ((strength (get-assert-property properties :strength :default))
          (direction (get-assert-property properties :direction)))
     (multiple-value-bind (right-sentence right-mt)
