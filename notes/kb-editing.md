@@ -687,3 +687,11 @@ Full regression `all91` (first stage) showed one loss: steps test `sampgenlpreds
 ## A genls is false when a spec of the first is disjoint with the second (2026-12-29)
 
 This replaces "a `#$genls` that closes a cycle is refused" of earlier the same day, which was wrong: the server stores `(#$genls C C1)` with C1 already under C when nothing is disjoint (`countforms-test.sh genlcyc2`, 103 of 103; it cost one step of `typefam` for some hours). What it refuses, and what its `not-genl?` says T for, is a first collection with a proper spec that is disjoint with the second: asserted `#$disjointWith` it or a genl of it, or a fellow instance with it (or a genl of it) of a `#$DisjointCollectionType`. So `(#$genls #$Dog #$Poodle)` fails by `#$Collie`. With siblings in a plain `#$SiblingDisjointCollectionType` `not-genl?` is still T and the assert goes through. `clyc-some-spec-disjoint-with?` in `wff.lisp`, used by `sbhl-false?` and `not-genl?`.
+
+## What is carried over a rewriteOf link (2026-12-29, evening)
+
+`countforms-test.sh fwdcode10` (44 of 44), on a new function term `(F A)` with `(#$rewriteOf K (F A))`:
+
+- **Rules are carried over as facts are.** An asserted `(#$implies (Q ?X) (R ?X (F A)))` gives the stored rule `(#$implies (Q ?X) (R ?X K))`, with a deduction from the rule and the `#$rewriteOf` fact, and it fires forward. Clyc carried facts only (`propagate-rule-via-rewrite-of` in `rewrite-of-propagation.lisp`).
+- **After the link is there, only what is asserted is carried.** A fact that a forward rule concludes about `(F A)` later is not carried to K: with the rule above, a new `(Q B)` gives `(R B (F A))` and `(R B K)` with one deduction each (the second from the carried rule). What is already there when the `#$rewriteOf` is asserted is carried, concluded or not (`rewrite-of-after-adding`). In `tms-reconsider-assertion` the propagation is now for an assertion with an asserted argument only.
+- Effect: `tnb3` 34 of 34 (8), `rwscen` 10 of 14 (4), `fwdcode3` 72 of 72 (66), `fwdcode4` 45 of 45 (43), `tnb5` 44 of 44, `sampcount` 163, `sampcount2` 163, `sampcount4` 164 of 164; `fwdrule2` 197 of 200 (rule 146 the same; rule 105 at 676 assertions against 674; rule 200 the same assertions, 1,108 deductions against 1,119). No loss in the 29 step tests that use `#$rewriteOf`, `asrtsweep2` (497), `editsweep1` (400), `mergesweep1` (155).

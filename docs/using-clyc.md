@@ -1180,13 +1180,15 @@ structural predicates (`#$genlPreds`, `#$genlMt`, `#$disjointWith`,
 `#$resultGenl`): 600 of 600. `editsweep1` renames 150 terms,
 recreates 100 and kills 150 function terms: 400 of 400. `fwdrule1` asserts 200
 random forward rules between existing predicates: 199 of 200; `fwdrule2` does
-it again from 76 source predicates: 196 of 200. Six small tests on new terms
+it again from 76 source predicates: 197 of 200. Eight small tests on new terms
 hold what that sweep showed about forward rules (`fwdcode2` 43 of 43, `fwdcode3`
-66 of 72, `fwdcode4` 43 of 45, `fwdcode6` 31 of 31, `fwdcode7` 41 of 41,
-`fwdcode8` 47 of 47, `fwdcode9` 52 of 52): which facts trigger a rule (not one
+72 of 72, `fwdcode4` 45 of 45, `fwdcode6` 31 of 31, `fwdcode7` 41 of 41,
+`fwdcode8` 47 of 47, `fwdcode9` 52 of 52, `fwdcode10` 44 of 44): which facts trigger a rule (not one
 of direction `:code` or `:backward`), conclusions into a predicate that quotes
 its arguments, and conclusions that are already true in a more general
-microtheory (they are stored all the same). `genlcyc2` (103 of 103) holds when
+microtheory (they are stored all the same), and what is carried over a
+`#$rewriteOf` link (rules as well as facts; after the link is there, only what
+is asserted, not what a forward rule concludes). `genlcyc2` (103 of 103) holds when
 a `#$genls` is refused: when a spec of the first collection is disjoint with
 the second, not when it merely closes a cycle. The forms test
 `qtype` asks every one of the 88 quoted argument types of the KB with ten

@@ -83,7 +83,46 @@ fact with FORMULA."
                             supports)))))
         (assertion-arguments assertion)))
 
+;; [Clyc] NEW 2026-12-29 (countforms test fwdcode10): a rule that names the
+;; source term is carried over as a fact is. With (#$rewriteOf K (F A)), the
+;; server stores, beside an asserted (#$implies (Q ?X) (R ?X (F A))), the
+;; rule (#$implies (Q ?X) (R ?X K)) with a deduction, forward like the
+;; first, and it fires. Here only facts were carried.
+(defun propagate-rule-via-rewrite-of (source-term target-term rule rewrite-of-assertion)
+  (when (and (valid-assertion rule)
+             (not (gaf-assertion? rule))
+             (eq :true (assertion-truth rule)))
+    (let* ((formula (ignore-errors (assertion-el-formula rule)))
+           (source-formula (if (nart-p source-term) (nart-el-formula source-term) source-term))
+           (new-formula (and formula
+                             (subst target-term source-term
+                                    (subst target-term source-formula formula :test #'equal)
+                                    :test #'equal))))
+      (when (and new-formula (not (equal new-formula formula)))
+        (let ((supports (list rule rewrite-of-assertion)))
+          (dolist (mt (remove-if-not
+                       (lambda (mt)
+                         (or (hlmt-equal mt (assertion-mt rule))
+                             (hlmt-equal mt (assertion-mt rewrite-of-assertion))))
+                       (ignore-errors (compute-mts-from-supports supports))))
+            (handler-case
+                (let ((*forward-inference-assertibles-queue* (create-queue)))
+                  (declare (special *forward-inference-assertibles-queue*))
+                  (handle-forward-deduction-in-mt-as-assertible
+                   (list #$trueSentence new-formula) :true mt supports)
+                  (dolist (hl-assertible (do-queue-elements-queue-elements
+                                          *forward-inference-assertibles-queue*))
+                    (unless (tree-find-if #'invalid-assertion? (hl-assertible-argument-spec hl-assertible))
+                      (hl-add-assertible hl-assertible))))
+              (error (e)
+                (when (symbol-value '*debug-after-addings?*) (error e)))))))))
+  nil)
+
 (defun propagate-assertion-via-rewrite-of (source-term target-term assertion rewrite-of-assertion)
+  (when (and (valid-assertion assertion)
+             (not (gaf-assertion? assertion)))
+    (return-from propagate-assertion-via-rewrite-of
+      (propagate-rule-via-rewrite-of source-term target-term assertion rewrite-of-assertion)))
   (when (and (valid-assertion assertion)
              (gaf-assertion? assertion)
              (not (eq assertion rewrite-of-assertion))
@@ -145,9 +184,12 @@ fact with FORMULA."
 (defun perform-rewrite-of-propagation (assertion)
   "[Cyc] Propagate ASSERTION across rewriteOf links."
   (when (and *enable-rewrite-of-propagation?*
-             (valid-assertion assertion)
-             (gaf-assertion? assertion))
-    (let ((forts-with-rewrite-of (expression-gather (gaf-formula assertion)
+             (valid-assertion assertion))
+    (let ((forts-with-rewrite-of (expression-gather (if (gaf-assertion? assertion)
+                                                        (gaf-formula assertion)
+                                                        ;; [Clyc] a rule, see
+                                                        ;; PROPAGATE-RULE-VIA-REWRITE-OF
+                                                        (assertion-cnf assertion))
                                                     #'fort-with-some-source-rewrite-of-assertions
                                                     t)))
       (dolist (source-term (remove-duplicates forts-with-rewrite-of))

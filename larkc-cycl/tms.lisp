@@ -272,7 +272,16 @@ Return T if ASSERTION should be removed, else NIL"
                  (tms-remove-dependents assertion)
                  (setf changed? t)))))
     (when changed?
-      (perform-rewrite-of-propagation assertion)
+      ;; [Clyc] 2026-12-29 (countforms tests fwdcode10, fwdcode3 and fwdrule2
+      ;; rule 105): only for an assertion that is asserted. What a forward
+      ;; rule concludes about a term after its #$rewriteOf is in place is not
+      ;; carried over on the server: with (#$rewriteOf K (F A)) and the rule
+      ;; (#$implies (Q ?X) (R ?X (F A))), a new (Q B) gives (R B (F A)) and,
+      ;; by the carried rule alone, (R B K), each with one deduction. (What
+      ;; is already there when the #$rewriteOf is asserted is carried,
+      ;; concluded or not: REWRITE-OF-AFTER-ADDING.)
+      (when (ignore-errors (asserted-assertion? assertion))
+        (perform-rewrite-of-propagation assertion))
       (when (eq (assertion-direction assertion) :forward)
         (queue-forward-assertion assertion)))
     remove?))
