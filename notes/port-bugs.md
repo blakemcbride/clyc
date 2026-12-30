@@ -85,3 +85,13 @@ A `defun` of `boolean` (a symbol of the Lisp package, so locked) in `api-functio
 ## A renamed function and its `return-from` (2026-12-30)
 
 When `fi-assert-int`, `fi-unassert-int`, `fi-kill-int`, `fi-create-int` and `fi-rename-int` were renamed `…-unjournalled` (commit `9edde58`), fifteen `(return-from fi-…-int nil)` forms inside them kept the old name. SBCL compiles such a form into a call that signals "Execution of a form compiled with errors" when it is reached, and the build goes on; the paths are the refusals (a bad microtheory, a name in use, a term that is not there), so most tests passed. `eqscen` showed it (a kill of a term already gone). `tools/build-core.sh` now prints each such form as `;;; CLYC COMPILE ERROR: ...`: after a build, `grep -a -c "CLYC COMPILE ERROR" LOG` must give 0. When renaming a function, rename its `return-from` forms.
+
+## A special variable bound before its definition loads (2026-12-30)
+
+`(let ((*x* ...)) ...)` in a file that loads before the `defvar` of `*x*` (or above it in the same file) is compiled as a lexical binding: no error, and nothing outside the form sees the value. SBCL says so in a style warning ("using the lexical binding of the symbol ..., not the dynamic binding"), which the build muffles. A build with the warnings shown (the `build-core.sh` command without the `muffle-warning` handler) had three such variables:
+
+- `*kb-journal-replaying?*` in `new-cyc-query` for a `:conditional-sentence?` question (`inference-kernel.lisp`): the hypothetical microtheory and terms it makes were written to the journal.
+- `*removal-recursive-ask-depth*` in `the-set-of-elements-by-query` (`removal-modules-clyc-core.lisp`, above the `defvar`) and in the abduction module: the limit of four nested questions did not count these.
+- `*parse-indexical-dates?*` in `clyc-date-fields-or-error` (`api-functions5-clyc.lisp`).
+
+Each file now declares the variable special at its head. The check to repeat after adding a variable that is bound in more than one file: `grep -a -A3 "using the lexical binding" LOG` on such a build; the two names left (`*is-thread-performing-cleanup?*`, `*stream-requires-locking*`) are never defined and nothing reads them.

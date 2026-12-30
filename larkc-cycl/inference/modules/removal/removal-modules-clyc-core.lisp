@@ -18,6 +18,11 @@
 
 (in-package :clyc)
 
+;; [Clyc] 2026-12-30: *removal-recursive-ask-depth* is defined in a file (or at a place) that loads
+;; later; without this the LET below bound it as a lexical variable, so the
+;; binding reached nothing outside its own form (notes/port-bugs.md).
+(declaim (special *removal-recursive-ask-depth*))
+
 ;;; [Clyc] Removal modules for predicates whose module files LarKC did not ship
 ;;; (removal-modules-ist, -true-sentence, -nearest-isa, -genlinverse,
 ;;; -negationpreds, -admitted-formula; see the MISSING-LARKC lines in

@@ -159,3 +159,11 @@ the API servers or the browser sends can make it run one."
   "Transcripts are not written (the journal records changes instead)."
   (declare (ignore mark))
   nil)
+
+;; [Clyc] 2026-12-30, NEW. The compiler's list of undefined functions had
+;; this one left: the print function of the join link data
+;; (inference-worker-join.lisp) calls it, so printing such an object was an
+;; error. SubL's default way to print a structure.
+(defun default-struct-print-function (object stream depth)
+  (declare (ignore depth))
+  (print-unreadable-object (object stream :type t :identity t)))

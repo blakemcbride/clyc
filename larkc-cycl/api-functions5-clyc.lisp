@@ -7,6 +7,11 @@
 
 (in-package :clyc)
 
+;; [Clyc] 2026-12-30: *parse-indexical-dates?* is defined in a file (or at a place) that loads
+;; later; without this the LET below bound it as a lexical variable, so the
+;; binding reached nothing outside its own form (notes/port-bugs.md).
+(declaim (special *parse-indexical-dates?*))
+
 ;;; Negation predicates
 
 (defun all-negation-preds (pred &optional mt)

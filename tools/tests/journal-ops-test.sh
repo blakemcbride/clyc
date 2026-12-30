@@ -15,8 +15,12 @@ T=$(cd "$(dirname "$0")" && pwd); W=$(mktemp -d /tmp/clyc-journalops.XXXXXX)
   head -8 $T/argsweep1-cforms.txt
   head -4 $T/rmallsweep1-cforms.txt
   echo '(ke-assert (list #$isa (cyc-create-new-ephemeral "ClycJournalOpsThing") #$Planet) #$UniverseDataMt)'
-  echo '(close-kb-journal)'
   echo '(print (list :COUNTS (constant-count) (nart-count) (assertion-count) (deduction-count)))'
+  # a :conditional-sentence? question supposes its antecedent in a
+  # microtheory of its own, which stays in the KB (so the counts are taken
+  # before it); none of that may reach the journal
+  echo "(new-cyc-query '(#\$implies (#\$isa ?X #\$Planet) (#\$isa ?X #\$Individual)) #\$UniverseDataMt '(:conditional-sentence? t :max-time 10))"
+  echo '(close-kb-journal)'
 } > $W/make.lisp
 { echo '(in-package :clyc)'
   echo "(print (list :REPLAY (multiple-value-list (replay-kb-journal \"$W/j.lisp\"))))"
@@ -26,7 +30,10 @@ $T/../run-forms.sh $W/make.lisp 900 100000 2>&1 | grep -a '^(:COUNTS' | sed 's/ 
 $T/../run-forms.sh $W/replay.lisp 900 100000 2>&1 | grep -a '^(:COUNTS\|^(:REPLAY' | sed 's/ *$//' > $W/b.txt
 entries=$(grep -c . $W/j.lisp 2>/dev/null)
 kinds=$(awk '{print $1}' $W/j.lisp 2>/dev/null | sort -u | tr -d '(' | tr '\n' ' ')
-if [ -s $W/a.txt ] && [ "$(cat $W/a.txt)" = "$(grep '^(:COUNTS' $W/b.txt)" ] && grep -q "^(:REPLAY ($entries 0))" $W/b.txt; then
+hyp=$(grep -c 'Hypothetical' $W/j.lisp 2>/dev/null)
+if [ "$hyp" != 0 ]; then
+  echo "JOURNALOPS DIFFERS: $hyp journal entries of a conditional question"
+elif [ -s $W/a.txt ] && [ "$(cat $W/a.txt)" = "$(grep '^(:COUNTS' $W/b.txt)" ] && grep -q "^(:REPLAY ($entries 0))" $W/b.txt; then
   echo "JOURNALOPS ok: $entries entries ($kinds) replayed, same counts"
 else
   echo "JOURNALOPS DIFFERS made $(cat $W/a.txt) replayed $(cat $W/b.txt | tr '\n' ' ') entries $entries"

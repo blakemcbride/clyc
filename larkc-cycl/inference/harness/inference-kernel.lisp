@@ -36,6 +36,11 @@ and permission notice:
 
 (in-package :clyc)
 
+;; [Clyc] 2026-12-30: *kb-journal-replaying?* is defined in a file (or at a place) that loads
+;; later; without this the LET below bound it as a lexical variable, so the
+;; binding reached nothing outside its own form (notes/port-bugs.md).
+(declaim (special *kb-journal-replaying?*))
+
 (defvar *new-cyc-trivial-query-enabled?* t
   "[Cyc] Temporary control variable. When non-nil, new-cyc-query uses
 new-cyc-trivial-query-int for trivial queries. Eventually should stay T.")
