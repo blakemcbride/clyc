@@ -92,7 +92,9 @@ trap 'rm -f "$init"' EXIT
 (handler-bind ((warning #'muffle-warning))
   (setf *dump-verbose* nil *silent-progress?* t)
   (system-code-initializations)
-  (load-kb "$kb"))
+  ;; a dump that is damaged or incomplete: say so and do not start
+  (handler-case (load-kb "$kb")
+    (error (e) (format t "~&;;; ~a~%;;; Clyc was not started.~%" e) (finish-output) (sb-ext:exit :code 1 :abort t))))
 (format t "~&;;; KB loaded: ~:d constants, ~:d NARTs, ~:d assertions~%" (constant-count) (nart-count) (assertion-count))
 (multiple-value-bind (asserted failed) (handler-bind ((warning #'muffle-warning)) (load-clyc-extension-facts))
   (when (or (plusp asserted) (plusp failed))

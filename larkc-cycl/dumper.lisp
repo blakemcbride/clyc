@@ -156,8 +156,95 @@ the table as read for one it lacks.")
   "[Clyc] The dump directory the KB of this image was loaded from. Its files are
 still read (the lazy ones), so a dump must never be written into it.")
 
+;;; [Clyc] 2026-12-30, NEW (tools/tests/dump-damaged-test.sh). A dump that is
+;;; incomplete or cut short was loaded as far as it went. Most of a dump is
+;;; read only when an object is first asked for (through an index of file
+;;; positions), and a file that has no index beside it is taken for the old
+;;; format, so LOAD-KB said nothing and the KB then answered nothing: with
+;;; indices.cfasl gone no constant had any assertion, with half of
+;;; nart-hl-formula.cfasl gone half the function terms had no formula. Where
+;;; the load did stop, it stopped with words like "The value NIL is not of
+;;; type INTEGER" or "This call was replaced for LarKC purposes". Now the
+;;; directory is looked over first, and whatever stops the load is reported
+;;; as a KB-DUMP-ERROR that names the directory.
+(define-condition kb-dump-error (simple-error) ())
+
+(defparameter *clyc-verify-kb-dump?* t
+  "[Clyc] When T, LOAD-KB first checks that the dump directory holds every file
+of *CLYC-KB-DUMP-REQUIRED-FILES* and that each file read through an index
+is as long as its index says. Bind to NIL to load a dump of another make.")
+
+(defparameter *clyc-kb-dump-required-files*
+  '("special" "constant-shell" "clause-struc" "misc" "sbhl-modules" "sbhl-cache"
+    "bookkeeping-assertions" "bookkeeping-indices" "assertion-indices"
+    "auxiliary-indices" "arity-cache" "defns-cache" "somewhere-cache"
+    "unrepresented-terms" "kb-hl-support-indexing" "rule-set"
+    "cardinality-estimates" "arg-type-cache")
+  "[Clyc] The files (with the extension cfasl) that the OpenCyc 4.0 dump and a
+dump written by DUMP-KB both hold and that are read whole.")
+
+(defparameter *clyc-kb-dump-indexed-files*
+  '("assertion" "deduction" "indices" "kb-hl-support" "nat-indices"
+    "unrepresented-term-indices" "nart-hl-formula" "sbhl-module-graphs")
+  "[Clyc] The files read piece by piece through NAME-index.cfasl, a row of
+four-byte positions.")
+
+(defun clyc-kb-dump-file-length (filename)
+  (with-open-file (stream filename :element-type '(unsigned-byte 8))
+    (file-length stream)))
+
+(defun clyc-verify-kb-dump (directory-path)
+  "[Clyc] Signal a KB-DUMP-ERROR unless the dump in DIRECTORY-PATH is whole as
+far as can be told without reading it: the directory is there, no file is
+missing or empty, and the last position in each index lies inside its file."
+  (flet ((refuse (control &rest arguments)
+           (error 'kb-dump-error
+                  :format-control "The KB dump in ~a cannot be loaded: ~?"
+                  :format-arguments (list directory-path control arguments))))
+    (unless (and (stringp directory-path) (probe-file directory-path))
+      (refuse "there is no such directory."))
+    (let ((missing nil) (empty nil))
+      (dolist (name (append *clyc-kb-dump-required-files*
+                            *clyc-kb-dump-indexed-files*
+                            (mapcar (lambda (name) (concatenate 'string name "-index"))
+                                    *clyc-kb-dump-indexed-files*)))
+        (let ((file (kb-dump-file name directory-path)))
+          (cond ((not (probe-file file)) (push (concatenate 'string name ".cfasl") missing))
+                ((zerop (clyc-kb-dump-file-length file)) (push (concatenate 'string name ".cfasl") empty)))))
+      (when missing
+        (refuse "it is incomplete (missing: ~{~a~^, ~})." (nreverse missing)))
+      (when empty
+        (refuse "it is damaged (empty: ~{~a~^, ~})." (nreverse empty))))
+    (dolist (name *clyc-kb-dump-indexed-files*)
+      (let* ((data-file (kb-dump-file name directory-path))
+             (index-file (kb-dump-file (concatenate 'string name "-index") directory-path))
+             (data-length (clyc-kb-dump-file-length data-file)))
+        (with-open-file (index index-file :element-type '(unsigned-byte 8))
+          (let ((index-length (file-length index)))
+            (unless (zerop (mod index-length 4))
+              (refuse "~a-index.cfasl is cut short." name))
+            (file-position index (- index-length 4))
+            (let ((last-position (read-32bit-be index)))
+              (unless (< last-position data-length)
+                (refuse "~a is cut short or does not belong to its index (the index points at byte ~:d, the file has ~:d)."
+                        (concatenate 'string name ".cfasl") last-position data-length)))))))
+    t))
+
 (defun load-kb (directory-path)
   "[Cyc] Load the KB from the dump directory in DIRECTORY-PATH."
+  ;; [Clyc] see KB-DUMP-ERROR above
+  (when *clyc-verify-kb-dump?*
+    (clyc-verify-kb-dump directory-path))
+  (handler-bind ((error (lambda (condition)
+                          (unless (typep condition 'kb-dump-error)
+                            (error 'kb-dump-error
+                                   :format-control "The KB dump in ~a cannot be loaded: it is damaged or of a make this engine does not read (~a). The KB now in memory is incomplete."
+                                   :format-arguments (list directory-path
+                                                           (remove #\Newline (princ-to-string condition))))))))
+    (load-kb-int directory-path)))
+
+(defun load-kb-int (directory-path)
+  "[Clyc] The body of LOAD-KB as ported."
   (when *dump-verbose*
     (format *standard-output* "~&~%;;; Loading KB from ~A at ~A~%" directory-path (timestring))
     (force-output *standard-output*))

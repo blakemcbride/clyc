@@ -51,6 +51,13 @@ To do the same by hand:
 (load-kb "/path/to/units/5022/")
 ```
 
+`load-kb` looks the dump directory over before it reads it: a file that is
+missing, empty or shorter than its index says stops the load with a
+`kb-dump-error` naming the file, and `tools/clyc.sh` then prints the message
+and does not start. (Before 2026-12-30 such a dump was loaded in silence and
+the KB answered nothing.) Bytes changed inside a file cannot be seen that way:
+the dump carries no checksums.
+
 ## Terms
 
 `#$Name` reads a constant, as in CycL. A function term is a list,

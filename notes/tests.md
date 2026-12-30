@@ -772,3 +772,4 @@ To read a step test's differences item by item: `./steps-test.sh NAME > out.txt;
 - 2026-12-30, 16:03: `browser-ill-test.sh` also posts the edit form with ill text: 7,343 of 7,343 (the form's refusals were answered 500; they are 400). `browser-test.sh` 47 of 47.
 - 2026-12-30, 16:05: `browser-ill-test.sh` also checks that no page gives a script tag back unescaped: 7,592 of 7,592.
 - 2026-12-30, 16:19: new self-check `cfasl-fuzz-test.sh` 2,984 of 2,984 (`cfaslfuzz` in the `misc` group): the binary port under damaged requests; nothing found.
+- 2026-12-30, 16:27: new self-check `dump-damaged-test.sh` 63 of 63 (`dumpdamaged` in the `misc` group; `notes/self-checks.md`, last section): an incomplete dump was loaded in silence and answered nothing; `load-kb` now checks the directory first. `dumpkb` 7 of 7.
