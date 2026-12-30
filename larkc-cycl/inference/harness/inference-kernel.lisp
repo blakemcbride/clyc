@@ -441,6 +441,11 @@ inference.  Don't forget to @xref destroy-problem-store when you're done.
   ;; CLYC-NESTED-TOO-DEEP?)
   (when (or (clyc-nested-too-deep? sentence) (clyc-nested-too-deep? mt))
     (return-from new-cyc-query (values nil :ill-formed nil nil)))
+  ;; [Clyc] 2026-12-30: and so is one with more variables than the engine
+  ;; has (*VARIABLE-MAX*, 200): the canonicalizer did not come back from a
+  ;; question with a thousand.
+  (when (clyc-el-variable-count-exceeds? sentence *variable-max*)
+    (return-from new-cyc-query (values nil :ill-formed nil nil)))
   ;; [Clyc] 2026-12-30 (forms test illq): a :max-time that is no number and a
   ;; :problem-store that is no store are passed over, as on the server; each
   ;; was an error that came back as no answer and no halt reason.

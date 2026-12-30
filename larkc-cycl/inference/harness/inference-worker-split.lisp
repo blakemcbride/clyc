@@ -243,7 +243,14 @@ supported problem, then we cartesian-product them and make new proofs."
     (setf supporting-mapped-proof-lists-by-supporting-problem
           (nreverse supporting-mapped-proof-lists-by-supporting-problem))
     (let ((mapped-subproof-lists
-            (cartesian-product supporting-mapped-proof-lists-by-supporting-problem)))
+            ;; [Clyc] 2026-12-30: at most *CLYC-SPLIT-COMBINATIONS-MAX* of
+            ;; them. The product of the proofs of every other part is taken
+            ;; for each new proof, so a conjunction of 50 unconnected
+            ;; literals with ten answers each asked for more lists than
+            ;; there is memory or time for (it ran 8 seconds with a limit
+            ;; of 5, with 100 literals 37, with 200 it did not end).
+            (clyc-cartesian-product-upto supporting-mapped-proof-lists-by-supporting-problem
+                                         *clyc-split-combinations-max*)))
       (dolist (mapped-subproof-list mapped-subproof-lists)
         (multiple-value-bind (proof new?)
             (new-split-proof split-link mapped-subproof-list)
@@ -254,6 +261,36 @@ supported problem, then we cartesian-product them and make new proofs."
     (dolist (proof proofs)
       (bubble-up-proof proof))
     proofs))
+
+(defparameter *clyc-split-combinations-max* 2000
+  "[Clyc] The most combinations of the parts' proofs a split link makes for one new proof.")
+
+(defun clyc-cartesian-product-upto (lists limit)
+  "[Clyc] The first LIMIT members of the cartesian product of LISTS (all of
+it when it has no more), each a list with one member of each list in order.
+Made one at a time, so a huge product costs nothing beyond LIMIT."
+  (when (and lists (every #'consp lists))
+    (let* ((vectors (mapcar (lambda (list) (coerce list 'vector)) lists))
+           (count (length vectors))
+           (indexes (make-array count :initial-element 0))
+           (result nil)
+           (made 0))
+      (loop
+        (push (loop for vector in vectors
+                    for i from 0
+                    collect (aref vector (aref indexes i)))
+              result)
+        (incf made)
+        (when (>= made limit) (return))
+        ;; step the last place first, as CARTESIAN-PRODUCT orders them
+        (let ((place (1- count)))
+          (loop while (and (>= place 0)
+                           (= (1+ (aref indexes place)) (length (nth place vectors))))
+                do (setf (aref indexes place) 0)
+                   (decf place))
+          (when (< place 0) (return))
+          (incf (aref indexes place))))
+      (nreverse result))))
 
 (defun all-literals-connected-by-shared-vars? (dnf-clause)
   (dolist (contextualized-asent (neg-lits dnf-clause))

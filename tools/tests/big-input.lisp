@@ -25,4 +25,7 @@
 (trybig :assert-nest-3000 (lambda () (cyc-assert (list #$isa (find-constant "ClycBigA") (nest 3000 #$Dog (lambda (x) (list #$JuvenileFn x)))) #$BaseKB)))
 (trybig :implies-chain-500 (lambda () (new-cyc-query (nest 500 '(#$isa #$Dog #$Collection) (lambda (x) (list #$implies '(#$isa #$Dog #$Collection) x))) #$BaseKB '(:max-time 20))))
 (trybig :exists-500 (lambda () (new-cyc-query (nest 500 '(#$isa ?X0 #$Planet) (lambda (x) (list #$thereExists (gensym "?V") x))) #$UniverseDataMt '(:max-time 20 :max-number 3))))
+(trybig :and-100-vars (lambda () (new-cyc-query (cons #$and (loop for i below 100 collect (list #$isa (intern (format nil "?X~d" i)) #$Planet))) #$UniverseDataMt '(:max-time 5 :max-number 5))))
+(trybig :and-200-vars (lambda () (new-cyc-query (cons #$and (loop for i below 200 collect (list #$isa (intern (format nil "?X~d" i)) #$Planet))) #$UniverseDataMt '(:max-time 5 :max-number 5))))
+(trybig :and-2000-vars (lambda () (new-cyc-query (cons #$and (loop for i below 2000 collect (list #$isa (intern (format nil "?X~d" i)) #$Planet))) #$UniverseDataMt '(:max-time 5 :max-number 5))))
 (trybig :alive (lambda () (new-cyc-query '(#$isa #$Dog #$Collection) #$BaseKB)))

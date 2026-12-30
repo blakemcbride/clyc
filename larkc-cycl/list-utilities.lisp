@@ -1069,3 +1069,25 @@ START: an optional seed for building the product."
                        do (when (consp (car tail))
                             (push (cons (car tail) (1+ depth)) pending))))))
     nil))
+
+(defun clyc-el-variable-count-exceeds? (form limit)
+  "[Clyc] T when FORM names more than LIMIT different EL variables (symbols
+whose name begins with ?). Walks without recursion."
+  (let ((pending (list form))
+        (seen (make-hash-table :test #'eq))
+        (count 0))
+    (loop while pending
+          do (let ((object (pop pending)))
+               (cond ((consp object)
+                      (loop for tail = object then (cdr tail)
+                            while (consp tail)
+                            do (push (car tail) pending)
+                            finally (when tail (push tail pending))))
+                     ((and (symbolp object) object
+                           (plusp (length (symbol-name object)))
+                           (char= #\? (char (symbol-name object) 0))
+                           (not (gethash object seen)))
+                      (setf (gethash object seen) t)
+                      (when (> (incf count) limit)
+                        (return-from clyc-el-variable-count-exceeds? t))))))
+    nil))

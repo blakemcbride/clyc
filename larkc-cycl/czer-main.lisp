@@ -1607,11 +1607,36 @@ Also finds the nart version of a non-atomic mt before returning it, if one exist
           (push lit front)))
     (nconc (nreverse front) (nreverse back))))
 
+;; [Clyc] 2026-12-30, NEW. LEFT-ROOTED-SCORE follows the literals that share
+;; a term with the one it scores, one level for each, and SORT-LITERALS
+;; scores every literal for every place: for a conjunction of N literals
+;; that all share a term the work grows like the fifth power of N (50
+;; literals 7 seconds, 100 literals 40, 200 did not end), all of it before
+;; the inference and its time limit begin. One sort may follow at most this
+;; many levels in all; after that a score stops at its own level, so a huge
+;; conjunction is put in an order that is good enough and no longer the
+;; canonical one. No sentence of the KB or of the tests comes near it.
+(defvar *clyc-left-rooted-score-budget* nil
+  "A list holding the levels LEFT-ROOTED-SCORE may still follow in this sort, or NIL outside one.")
+
+(defparameter *clyc-sort-literals-max* 120
+  "[Clyc] A clause with more literals than this is not put into canonical order.")
+
 (defun sort-literals (literals &optional (bound-vars nil)
                                           (connected-vars nil)
                                           (already-sorted-literals nil)
                                           (originals literals))
   "[Cyc] Sort LITERALS into canonical order."
+  ;; [Clyc] 2026-12-30: one budget for the whole sort, see
+  ;; *CLYC-LEFT-ROOTED-SCORE-BUDGET*
+  (if (null *clyc-left-rooted-score-budget*)
+      (if (and (proper-list-p literals) (> (length literals) *clyc-sort-literals-max*))
+          ;; more literals than any real clause has: left in the order given
+          ;; (even without the deep scores the sort grows like the fourth
+          ;; power of their number: 200 literals took 12 seconds)
+          literals
+          (let ((*clyc-left-rooted-score-budget* (list 20000)))
+            (sort-literals literals bound-vars connected-vars already-sorted-literals originals)))
   (cond
     ((null literals) nil)
     ((singletonp literals) literals)
@@ -1623,7 +1648,7 @@ Also finds the nart version of a non-atomic mt before returning it, if one exist
                             (new-bound-vars next-literal bound-vars)
                             (new-connected-vars next-literal bound-vars)
                             (cons next-literal already-sorted-literals)
-                            originals))))))
+                            originals)))))))
 
 (defun pick-a-lit (literals &optional (bound-vars nil)
                                        (connected-vars nil)
@@ -1916,7 +1941,10 @@ Also finds the nart version of a non-atomic mt before returning it, if one exist
         (when (> lit-score max)
           (setf max lit-score)
           (setf root-lit lit)))
-      (when root-lit
+      (when (and root-lit
+                 ;; [Clyc] see *CLYC-LEFT-ROOTED-SCORE-BUDGET*
+                 (or (null *clyc-left-rooted-score-budget*)
+                     (plusp (decf (car *clyc-left-rooted-score-budget*)))))
         (setf score (/ (+ score (left-rooted-score root-lit rest (* depth 10)))
                        depth))))
     score))
