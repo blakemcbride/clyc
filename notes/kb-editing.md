@@ -934,3 +934,7 @@ Found by a round trip: 23 merges, five renames and five edits made with the jour
 - **`ke-assert` and the other queued `ke-` operations did nothing at the Lisp prompt**: `do-edit-op` put them on the local queue, which nothing in Clyc runs, and answered T. They are done at once now.
 
 Checked after: quick group, `edit`, `kernfam`, `edfam2`, `argscen`, `argsweep1`, `rmallsweep1`, `killsweep6`, `nartmerge1`, `mergesweep3`, `sampmerge` unchanged; `browser-test.sh` 47 of 47 (its journal has 8 entries); `journal-test.sh`.
+
+## A refused edit that the server half does (2026-12-30, recorded, not copied)
+
+`(cyc-edit '(#$elInverse #$greaterThanOrEqualTo #$lessThanOrEqualTo) '(#$elInverse #$greaterThanOrEqualTo #$lessThan) #$BaseKB #$BaseKB ...)` answers NIL on both. On the server the new fact is in the KB afterwards beside the old one (`(#$elInverse #$greaterThanOrEqualTo ?X)` has both); in Clyc nothing has changed. A plain `cyc-assert` of the new fact is refused by both, before or after the old one is taken away, so the server's edit stores a fact its own assert refuses. Six lines of `postops2` (356 to 361).

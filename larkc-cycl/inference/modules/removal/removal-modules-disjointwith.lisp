@@ -180,10 +180,19 @@ and permission notice:
                 (push sibling values)))))))
     (nreverse values)))
 
+(defparameter *clyc-most-general-in-question-mt?* t)
+
 (defun most-general-collections (cols)
   "COLS without those that have a proper genl among COLS."
-  (let ((*mt* #$EverythingPSC)
-        (*relevant-mt-function* #'relevant-mt-is-everything)
+  ;; [Clyc] 2026-12-30 (forms test postops2): the genls are those seen from
+  ;; the microtheory of the question, as the asserted facts are. With every
+  ;; microtheory #$Photon was dropped from what is disjoint with #$Electron
+  ;; in #$SemiconductorManufacturingConceptsMt, being a kind of #$Event in a
+  ;; physics microtheory not seen from there; the server lists it.
+  (let ((*mt* (if *clyc-most-general-in-question-mt?* *mt* #$EverythingPSC))
+        (*relevant-mt-function* (if *clyc-most-general-in-question-mt?*
+                                    *relevant-mt-function*
+                                    #'relevant-mt-is-everything))
         (present (make-hash-table :test #'equal)))
     (dolist (col cols)
       (setf (gethash col present) t))
