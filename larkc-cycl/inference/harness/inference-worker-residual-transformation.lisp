@@ -216,8 +216,13 @@ by a restriction or split is as deep as the conjunction it came from."
     ;; plus *CLYC-RESIDUAL-NESTING-EXTRA* (the server: 6). The limit is now
     ;; the larger of that and L * (2^D - 1), at most 16. With no limit at
     ;; all a disjunction of two such literals does not end.
+    ;; 2026-12-31: only for a question of two or more literals. For one
+    ;; literal it gave 7 at depth 3 where depth plus extra is 5, and four
+    ;; questions on recursive rules ran to their time limit (tmz6).
     (setf limit (max (+ limit *clyc-residual-nesting-extra*)
-                     (min 16 (* literals (1- (expt 2 (min limit 5)))))))
+                     (if (< literals 2)
+                         0
+                         (min 16 (* literals (1- (expt 2 (min limit 5))))))))
     ;; search upwards, least nesting first; only ways with fewer than LIMIT
     ;; residual links are followed
     (let ((seen (make-hash-table :test #'eq))

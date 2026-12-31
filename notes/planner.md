@@ -408,7 +408,9 @@ Probes on the zoo's facts (scratch, not kept) took the question of the section a
 `*clyc-residual-nesting-extra*` 4 (set for `cupscen`) cost `tmk1` C06: three
 answers at depth 1 where the server has none before depth 2. With 2 and the
 later limit L * (2^D - 1), `cupscen` 14, `cupjoin` 38, `schooljoin` 35,
-`schoolscen` 16 and `zoojoin` 29 are unchanged, so 4 was not needed. Open:
-`tmz6` takes about 450 s (it was under 400 s at `all103`); neither the
-allowance, `*clyc-residual-joins-only?*`, `*literal-count-scaling-enabled?*`
-nor `*clyc-tie-goes-to-preferred?*` changes its time.
+`schoolscen` 16 and `zoojoin` 29 are unchanged, so 4 was not needed. `tmz6` took 450 s (under 400 s at `all103`): at depth 3 on recursive rules four
+single-literal questions of each step ran to their 20 s limit, because the
+bound L * (2^D - 1) gave 7 where depth plus allowance is 5. The bound now
+applies only to a question of two or more literals: `tmz6` 29 s, same score;
+`tmi6`, `tmk3`, `tmp8`, `macscen`, `crsscen`, `cupjoin` and the scenarios
+above unchanged.
