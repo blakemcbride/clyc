@@ -1228,7 +1228,8 @@ nothing else is ever sent, the session is set read only, and the SQLite file
 is opened read only. `:port` defaults to 5432 and 3306; `:table` may be
 `"schema.table"`. A `NULL` says nothing; a whole number is an integer however
 the column stores it. More than 200,000 rows for one question
-(`*sksi-max-rows*`) is an error.
+(`*sksi-max-rows*`) is an error. (Inside a query an error is not shown: the
+answer is empty. Ask again with `*inference-debug?*` set to T to see it.)
 
 The connection is not encrypted unless you ask: `:tls t` encrypts it and
 checks the server's certificate against the authorities your machine trusts

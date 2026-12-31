@@ -1221,6 +1221,13 @@ literal ASENT, each with the source it came from: a list of (SENTENCE . KS)."
   "What a question to a source behind a function is taken to cost: with a
 column fixed, and with none. The function is not called to find out.")
 
+(defparameter *sksi-cost-ceiling* 19999
+  "The most a question to the sources is said to cost. The engine does not
+run a tactic whose productivity (100 times its cost) is over the question's
+productivity limit, 2,000,000 unless the question sets one, and says nothing
+of it; a table of 20,000 rows or more would then give no answer at all to an
+open question, where *SKSI-MAX-ROWS* is the limit meant for that.")
+
 (defun sksi-cost-estimate (asent)
   "About how many sentences the sources give for ASENT. A source behind a
 function is not asked (it would be asked again for the answer)."
@@ -1251,7 +1258,7 @@ function is not asked (it would be asked again for the answer)."
                                                    (sksi-db-table-count source)))
                                              (t (cdr *sksi-function-source-cost*)))))
                                  (length (sksi-source-matching-rows source constraints))))))))))
-    total))
+    (min total *sksi-cost-ceiling*)))
 
 (defun removal-clyc-sksi-pos-cost (asent &optional sense)
   (declare (ignore sense))

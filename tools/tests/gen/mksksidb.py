@@ -28,6 +28,8 @@ with open(os.path.join(d, 'people.sql'), 'w', encoding='utf-8') as f:
     f.write('CREATE TABLE people (id integer NOT NULL PRIMARY KEY, name varchar(200) NOT NULL, age integer, city varchar(10), salary double precision);\n')
     for p in people: f.write('INSERT INTO people (id, name, age, city, salary) VALUES (%s);\n' % ', '.join(q(v) for v in p))
     f.write('CREATE TABLE empty_table (a integer);\n')
+    # a table of 162,000 rows, made in the store from the people (180 x 180 x 5)
+    f.write('CREATE TABLE big AS SELECT (c.k * 1000000 + a.id * 1000 + b.id) AS id, b.age AS v FROM people a, people b, (SELECT 1 AS k UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4 UNION ALL SELECT 5) c;\n')
     f.write('CREATE TABLE births (id integer NOT NULL PRIMARY KEY, born date, seen timestamp NULL);\n')
     for b in births: f.write('INSERT INTO births (id, born, seen) VALUES (%d, %s, %s);\n' % (b[0], ("'%s'" % b[1]) if b[1] else 'NULL', ("'%s'" % b[2]) if b[2] else 'NULL'))
     f.write('CREATE TABLE cities (code varchar(10) NOT NULL PRIMARY KEY, cityname varchar(100), population integer);\n')
@@ -56,6 +58,7 @@ terms = [('mt', 'ClycDbContentMt'), ('qmt', 'ClycDbQueryMt'), ('pks', 'ClycDbPeo
          ('dks', 'ClycDbWholeKS'), ('kks', 'ClycDbTableKS'), ('kps', 'ClycDbTablePS'), ('fks', 'ClycDbFileKS'), ('fps', 'ClycDbFilePS'),
          ('cks', 'ClycDbCitiesKS'), ('cps', 'ClycDbCitiesPS'), ('cls', 'ClycDbCitiesLS'), ('cname', 'clycDbCityName'), ('pop', 'clycDbPopulation'),
          ('bks', 'ClycDbBirthsKS'), ('bps', 'ClycDbBirthsPS'), ('bls', 'ClycDbBirthsLS'), ('born', 'clycDbBorn'), ('seen', 'clycDbSeen'),
+         ('bigv', 'clycDbBigValue'),
          ('sks', 'ClycDbRdfKS'), ('sps', 'ClycDbRdfPS'), ('sls', 'ClycDbRdfLS'), ('rage', 'clycDbRdfAge'), ('rname', 'clycDbRdfName'), ('rlives', 'clycDbRdfLivesIn'), ('rsalary', 'clycDbRdfSalary'),
          ('age', 'clycDbAge'), ('name', 'clycDbName'), ('lives', 'clycDbLivesIn'), ('next', 'clycDbAgeNextYear'), ('salary', 'clycDbSalary'), ('fav', 'clycDbFavourite')]
 L = ['(in-package :clyc)',
@@ -75,7 +78,7 @@ for c in ('person', 'city'):
 for fn, col in (('pfn', 'person'), ('cfn', 'city')):
     A('(list #$isa *%s* #$UnaryFunction)' % fn); A('(list #$isa *%s* #$UnreifiableFunction)' % fn)
     A('(list #$arity *%s* 1)' % fn); A('(list #$arg1Isa *%s* #$Thing)' % fn); A('(list #$resultIsa *%s* *%s*)' % (fn, col))
-for p in ('born', 'seen', 'cname', 'pop', 'age', 'name', 'lives', 'next', 'salary', 'rage', 'rname', 'rlives', 'rsalary'):
+for p in ('bigv', 'born', 'seen', 'cname', 'pop', 'age', 'name', 'lives', 'next', 'salary', 'rage', 'rname', 'rlives', 'rsalary'):
     A('(list #$isa *%s* #$BinaryPredicate)' % p); A('(list #$arity *%s* 2)' % p)
 A('(list #$isa *fav* #$UnaryPredicate)'); A('(list #$arity *fav* 1)')
 A('(list #$isa *pks* #$StructuredKnowledgeSource)'); A('(list #$isa *pps* #$PhysicalSchema)'); A('(list #$isa *pls* #$LogicalSchema)')
@@ -159,6 +162,16 @@ A30 = people[4][2]; a30 = [p[0] for p in people if p[2] == A30]
 def questions(t, how):
     # the cities table of the same database, as a source of its own
     L.append('(sksi-register-source *cks* :driver %s)' % how.replace('"people"', '"cities"')); L.append('(sksi-activate-source *cks*)')
+    # a great table: described in one call, and every row fetched in a time that is not quadratic
+    BIG = len(people) * len(people) * 5
+    L.append('(sksi-map-table "ClycDbBigKS" :key "id" :columns (list (list "v" *bigv*)) :content-mt *mt*)')
+    L.append('(sksi-register-source "ClycDbBigKS" :driver %s)' % how.replace('"people"', '"big"')); L.append('(sksi-activate-source "ClycDbBigKS")')
+    def bigrec(i): return '(list #$SourceSchemaObjectFn (find-constant "ClycDbBigKS") (find-constant "ClycDbBigKS-LS") %d)' % i
+    out(t + '-big-one', '(new-cyc-query (list *bigv* %s (quote ?V)) *qmt*)' % bigrec(3000000 + 17 * 1000 + 5), '(((?V . %d)))' % people[4][2])
+    out(t + '-big-fetch', '(let* ((start (get-internal-real-time)) (rows (let ((*sksi-row-cache-seconds* 0)) (sksi-db-fetch (sksi-find-source (find-constant "ClycDbBigKS")) nil)))) (list (length rows) (< (/ (- (get-internal-real-time) start) internal-time-units-per-second) 8)))', '(%d T)' % BIG)
+    out(t + '-big-all', '(let* ((start (get-internal-real-time)) (answers (new-cyc-query (list *bigv* (quote ?X) (quote ?V)) *qmt*))) (list (length answers) (< (/ (- (get-internal-real-time) start) internal-time-units-per-second) 40)))', '(%d T)' % BIG)
+    out(t + '-big-statement', '(let* ((start (get-internal-real-time)) (answers (new-cyc-query (list #$and (list *bigv* (quote ?X) (quote ?V)) (list #$greaterThan (quote ?V) 70)) *qmt*))) (list (length answers) (< (/ (- (get-internal-real-time) start) internal-time-units-per-second) 40)))', '(%d T)' % (len([p for p in people if p[2] > 70]) * len(people) * 5))
+    L.append('(sksi-unregister-source "ClycDbBigKS")')
     # date and timestamp columns, as each store gives them
     L.append('(sksi-register-source *bks* :driver %s)' % how.replace('"people"', '"births"')); L.append('(sksi-activate-source *bks*)')
     out(t + '-date-all', '(list %s %s)' % (n('(list *born* (quote ?P) (quote ?D))'), n('(list *seen* (quote ?P) (quote ?D))')), '(%d %d)' % (len([b for b in births if b[1]]), len([b for b in births if b[2]])))
@@ -218,6 +231,10 @@ def questions(t, how):
     out(t + '-stmt-allowed-again', '(let ((*sk-statements* 0)) %s *sk-statements*)' % ids(Q1), 1)
     out(t + '-cost-counted', '(list (removal-clyc-sksi-pos-cost (list *age* (quote ?P) (quote ?A))) (removal-clyc-sksi-pos-cost (list *pop* (quote ?C) (quote ?S))))', '(%d %d)' % (len(people), len(cities)))
     out(t + '-cost-count-kept', '(let ((n 0)) (sb-int:encapsulate (quote sksi-db-run-statement-1) (quote n) (lambda (f source statement) (incf n) (funcall f source statement))) (removal-clyc-sksi-pos-cost (list *age* (quote ?P) (quote ?A))) (sb-int:unencapsulate (quote sksi-db-run-statement-1) (quote n)) n)', 0)
+    out(t + '-cost-ceiling', '(let ((*sksi-cost-ceiling* 50)) (removal-clyc-sksi-pos-cost (list *age* (quote ?P) (quote ?A))))', 50)
+    L.append('(cyc-assert (list #$rowCount-SKS *pks* 5000000) #$UniversalVocabularyMt)')
+    out(t + '-cost-a-great-table-is-still-asked', '(list (removal-clyc-sksi-pos-cost (list *age* (quote ?P) (quote ?A))) %s)' % n('(list *age* (quote ?P) (quote ?A))'), '(19999 %d)' % len(people))
+    L.append('(cyc-unassert (list #$rowCount-SKS *pks* 5000000) #$UniversalVocabularyMt)')
     L.append('(cyc-assert (list #$rowCount-SKS *pks* 7) #$UniversalVocabularyMt)')
     out(t + '-cost-row-count', '(list (removal-clyc-sksi-pos-cost (list *age* (quote ?P) (quote ?A))) (removal-clyc-sksi-pos-cost (list *age* (list *pfn* 3) (quote ?A))))', '(7 10)')
     L.append('(cyc-unassert (list #$rowCount-SKS *pks* 7) #$UniversalVocabularyMt)')

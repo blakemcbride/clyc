@@ -494,7 +494,10 @@ is not run."
                             db sql -1 (sb-alien:addr handle) (sb-sys:int-sap 0)))
               (sksi-sqlite-error db "preparing a statement"))
             handle))
-        (rows nil) (names nil))
+        (rows nil) (names nil)
+        ;; counted, not measured: the length of the list for every row made
+        ;; a fetch of 200,000 rows take half a minute
+        (count 0))
     (unwind-protect
          (progn
            (loop for value in parameters
@@ -567,7 +570,7 @@ is not run."
                                  ;; NULL and a blob say nothing
                                  (t "")))
                          rows)
-                        (when (> (length rows) (1+ *sksi-max-rows*))
+                        (when (> (incf count) (1+ *sksi-max-rows*))
                           (return))))))))
       (sksi-sqlite-call "sqlite3_finalize" (function sb-alien:int sb-sys:system-area-pointer)
                         statement))

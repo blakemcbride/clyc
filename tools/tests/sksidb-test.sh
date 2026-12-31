@@ -65,7 +65,7 @@ CREATE ROLE clycplain LOGIN PASSWORD 'secret-plain';
 CREATE ROLE clyctrust LOGIN;
 SET password_encryption = 'md5';
 CREATE ROLE clycmd5 LOGIN PASSWORD 'secret-md5';
-GRANT SELECT ON people, empty_table, cities, births TO clycscram, clycplain, clyctrust, clycmd5;
+GRANT SELECT ON people, empty_table, cities, births, big TO clycscram, clycplain, clyctrust, clycmd5;
 SQL
       [ $? -eq 0 ] || { echo "SKSIDB skipped: postgresql (loading failed)"; tail -3 $W/load.log; continue; }
       kinds="$kinds postgresql:$PGPORT$pgcerts" ;;
