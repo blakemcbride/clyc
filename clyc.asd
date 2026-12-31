@@ -588,6 +588,8 @@ and permission notice:
                                      (:file "paraphrase")
                                      ;; [Clyc] new file: the KB browser over HTTP
                                      (:file "kb-browser")
+                                     ;; [Clyc] NEW: the browser's tools
+                                     (:file "kb-browser-tools")
                                      (:file "cyc-kernel")
                                      ;; MISSING-LARKC (:file "inference.harness.prove")
                                      ;; MISSING-LARKC (:file "inference.inference-iterators")

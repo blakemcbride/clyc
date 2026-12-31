@@ -241,16 +241,22 @@ input[type=text],textarea,select{font:inherit;padding:.2em}textarea{width:100%;b
 h2{border-color:#444}td,th{border-color:#444}.mt,.mt a{color:#999}.str{color:#e0a060}
 input,textarea,select{background:#22262a;color:#ddd;border:1px solid #555}}")
 
+;; [Clyc] 2026-12-31: the names that start with what is being typed in the
+;; search box, from /complete (kb-browser-tools.lisp), as the box's list.
+(defparameter *browser-completion-script*
+  "(function(){var i=document.querySelector('input[name=q]'),d=document.getElementById('cn'),t;if(!i||!d||!window.fetch)return;i.addEventListener('input',function(){clearTimeout(t);t=setTimeout(function(){if(i.value.length<2)return;fetch('/complete?q='+encodeURIComponent(i.value)).then(function(r){return r.text()}).then(function(s){d.textContent='';s.split('\\n').forEach(function(n){if(n){var o=document.createElement('option');o.value=n;d.appendChild(o)}})})},150)})})()")
+
 (defun browser-page (title body)
   (format nil "<!DOCTYPE html><html lang=en><head><meta charset=utf-8>~
                <meta name=viewport content=\"width=device-width,initial-scale=1\">~
                <title>~a - Clyc</title><style>~a</style></head><body>~
                <header><a href=\"/\">Clyc</a>~
-               <form action=\"/search\"><input type=text name=q size=28 placeholder=\"constant name\" aria-label=\"Constant name\">~
-               <input type=submit value=Find></form>~
-               <a href=\"/query\">Query</a><a href=\"/edit\">Edit</a><a href=\"/journal\">Changes</a></header>~
-               <main>~a</main></body></html>"
-          (browser-escape title) *browser-style* body))
+               <form action=\"/search\"><input type=text name=q size=28 placeholder=\"constant name\" aria-label=\"Constant name\" list=cn autocomplete=off>~
+               <datalist id=cn></datalist><input type=submit value=Find></form>~
+               <a href=\"/query\">Query</a><a href=\"/edit\">Edit</a><a href=\"/journal\">Changes</a>~
+               <a href=\"/history\">History</a><a href=\"/tools\">Tools</a></header>~
+               <main>~a</main><script>~a</script></body></html>"
+          (browser-escape title) *browser-style* body *browser-completion-script*))
 
 (defun browser-term-url (term)
   (cond ((constant-p term) (format nil "/term?c=~a" (browser-url-encode (constant-name term))))
@@ -358,6 +364,7 @@ input,textarea,select{background:#22262a;color:#ddd;border:1px solid #555}}")
 
 (defun browser-dispatch (http-method path parameters)
   "The status, page, content type and redirect location for a request."
+  (browser-note-history path parameters)
   (cond ((string= path "/") (values "200 OK" (browser-home-page)))
         ((string= path "/term") (values "200 OK" (with-browser-kb (browser-term-page parameters))))
         ((string= path "/gafs") (values "200 OK" (with-browser-kb (browser-gafs-page parameters))))
@@ -376,7 +383,8 @@ input,textarea,select{background:#22262a;color:#ddd;border:1px solid #555}}")
                   (error "The form's token is missing or wrong; reload the page and try again."))
                 (values "200 OK" (browser-edit-page parameters (browser-do-edit parameters))))
                (t (values "200 OK" (browser-edit-page parameters nil)))))
-        (t (values "404 Not Found" (browser-page "Not found" "<p>No such page.</p>")))))
+        ;; the tools of kb-browser-tools.lisp, which also answers 404
+        (t (browser-tools-dispatch http-method path parameters))))
 
 (defun browser-home-page ()
   (browser-page
@@ -540,6 +548,24 @@ that paging through it scans the KB once.")
           (setf (gethash genl table) t))
         table))))
 
+;; [Clyc] 2026-12-31: beside each predicate of a term's page a link that
+;; asks (PRED ... TERM ... ?X) of every microtheory, which also gives what is
+;; inferred and not stored (Cyc's browser: the literal query, cb-lq).
+(defun browser-literal-query-link (term argnum pred)
+  (let ((arity (ignore-errors (arity pred))))
+    (if (and (integerp arity) (<= 2 arity 5) (<= 1 argnum arity) (fort-p pred))
+        (let* ((variables '(?A ?B ?C ?D ?E))
+               (sentence (cons pred
+                               (loop for i from 1 to arity
+                                     collect (if (= i argnum)
+                                                 (if (nart-p term) (nart-el-formula term) term)
+                                                 (nth (1- i) variables))))))
+          (format nil " <a class=n href=\"/query?s=~a&amp;mt=EverythingPSC\" title=\"ask this of every microtheory\">ask</a>"
+                  (browser-url-encode (let ((*print-pretty* nil)
+                                            (*package* (find-package :clyc)))
+                                        (prin1-to-string sentence)))))
+        "")))
+
 (defun browser-term-page (parameters)
   (let* ((term (browser-requested-term parameters))
          (term-parameters (browser-term-parameters term))
@@ -584,8 +610,9 @@ that paging through it scans the KB once.")
                                                (gather-gaf-arg-index term argnum pred))))
                (count (if seen-mts (length assertions) (num-gaf-arg-index term argnum pred))))
          (when (plusp count)
-          (format body "<h3 class=cycl>~a <span class=n>~:d</span></h3><ul>"
-                  (browser-term-html pred) count)
+          (format body "<h3 class=cycl>~a <span class=n>~:d</span>~a</h3><ul>"
+                  (browser-term-html pred) count
+                  (browser-literal-query-link term argnum pred))
           (loop for assertion in (if seen-mts assertions (gather-gaf-arg-index term argnum pred))
                 repeat (if seen-mts *browser-page-size* *browser-inline-count*)
                 do (write-string (browser-gaf-html assertion term argnum) body))
@@ -612,6 +639,31 @@ that paging through it scans the KB once.")
         (write-string "</ul>" body)))
     (format body "<h2>Rules</h2><p><a href=\"/rules?~a\">Rules that mention this term</a></p>"
             term-parameters)
+    ;; [Clyc] 2026-12-31: what mentions the term inside another term or in
+    ;; a place no other index covers (Cyc's browser: "Miscellaneous
+    ;; References"), and who made the term and when
+    (let ((other-count (ignore-errors (num-other-index term))))
+      (when (and other-count (plusp other-count))
+        (format body "<h2>Other references <span class=n>~:d</span></h2><ul>" other-count)
+        (loop for assertion in (ignore-errors (gather-other-index term))
+              repeat 50
+              do (when (assertion-p assertion)
+                   (format body "<li>~a</li>" (browser-support-html assertion))))
+        (when (> other-count 50)
+          (write-string "<li class=mt>The first 50 are shown.</li>" body))
+        (write-string "</ul>" body)))
+    (when (constant-p term)
+      (let ((who (ignore-errors (creator term)))
+            (date (ignore-errors (creation-time term))))
+        (when (or who date)
+          (format body "<h2>Bookkeeping</h2><p class=mt>Created~@[ by ~a~]~@[ on ~a~].</p>"
+                  (and who (browser-term-html who))
+                  (and date
+                       (browser-escape
+                        (if (and (integerp date) (<= 10000101 date 99991231))
+                            (format nil "~d-~2,'0d-~2,'0d"
+                                    (floor date 10000) (mod (floor date 100) 100) (mod date 100))
+                            (princ-to-string date))))))))
     (browser-page (if (constant-p term) (constant-name term) "Function term")
                   (get-output-stream-string body))))
 

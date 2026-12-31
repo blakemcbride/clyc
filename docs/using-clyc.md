@@ -795,6 +795,25 @@ BASE+2. It is new code, not a port of Cyc's browser, which LarKC did not ship.
   table. With "show why" ticked each answer also lists what its proof rests
   on: assertions (linked) and facts worked out by the taxonomy or another
   module. A query is stopped after 60 seconds (`*browser-query-seconds*`).
+- **Tools** (`/tools`, in the bar at the top) lists the pages below, after the
+  tool list of Cyc's own browser:
+  - **Alphabetical index** (`/alpha`, `/alpha?start=Dog`): every constant in
+    order of name, two hundred to a page.
+  - **Find assertion** (`/find`): the assertions that say exactly a sentence,
+    in one microtheory or in any.
+  - **WFF check** (`/wff`): whether a sentence could be asserted in a
+    microtheory, and the reasons if not. Nothing is asserted.
+  - **Index overlap** (`/overlap?t=Dog+Wolf`): the assertions that mention all
+    of several terms.
+  - **History** (`/history`): the terms, assertions and sentences looked at
+    since the browser started.
+  The Find box completes a name while you type it (`/complete?q=`). A term's
+  page also lists the assertions that mention it inside another term ("Other
+  references"), says when and by whom it was created, and has an "ask" link
+  beside each predicate, which puts `(pred Term ?B)` to every microtheory and
+  so shows what is inferred too. Cyc's SubL interactor and its loading of
+  transcript, partition and API files are left out on purpose: they would let
+  a web page run Lisp or read files.
 - **Edit** has forms to assert and unassert a sentence, create a constant and
   kill one. They call the functions described under "Changing the KB", so the
   same checks apply and the changes go into the journal.
@@ -815,6 +834,7 @@ requests to a local port:
 The text you type is read with `*read-eval*` off, so `#.` cannot run code.
 Requests take the same lock as API requests, one at a time.
 
+`tools/tests/browser-tools-test.sh` checks the tool pages (28 checks, port 3722).
 `tools/tests/browser-test.sh` starts a browser on port 3702, fetches each
 kind of page, runs the edit forms against a scratch journal and prints a line
 for each of its 47 checks.

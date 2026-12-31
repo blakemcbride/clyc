@@ -1,0 +1,425 @@
+#|
+  Copyright (c) 2026 the Clyc authors
+
+  This file is part of Clyc
+
+  Clyc is free software: you can redistribute it and/or modify
+  it under the terms of the GNU Affero General Public License as
+  published by the Free Software Foundation, either version 3 of the
+  License, or (at your option) any later version.
+
+  Clyc is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  GNU Affero General Public License for more details.
+
+  You should have received a copy of the GNU Affero General Public License
+  along with Clyc.  If not, see <https://www.gnu.org/licenses/>.
+|#
+
+(in-package :clyc)
+
+;;; [Clyc] NEW, not a port. The tools of the KB browser beyond the pages of
+;;; kb-browser.lisp, after the list of tools in the OpenCyc 4.0 browser
+;;; (cg?cb-tools): the alphabetical index, completion of a name being typed,
+;;; the history of what was looked at, finding an assertion, the
+;;; well-formedness check, and the assertions that mention several terms at
+;;; once. Every page here only reads the KB; what changes it stays in
+;;; BROWSER-DO-EDIT, behind the token.
+;;;
+;;; Left out on purpose: the SubL Interactor and the loading of transcript,
+;;; partition and API files (each would let a web page run Lisp or read
+;;; files), logins and passwords (the browser answers one user on 127.0.0.1).
+
+;;; The alphabetical index
+
+(defvar *browser-alpha-names* nil
+  "A sorted vector of all constant names, or NIL.")
+(defvar *browser-alpha-count* -1
+  "The constant count *BROWSER-ALPHA-NAMES* was made at.")
+(defvar *browser-alpha-time* 0)
+(defparameter *browser-alpha-seconds* 30
+  "How long the sorted names are kept before they are made again.")
+
+(defun browser-alpha-< (a b)
+  (let ((mismatch (mismatch a b :test #'char-equal)))
+    (cond ((null mismatch) (and (string< a b) t))
+          ((>= mismatch (length a)) t)
+          ((>= mismatch (length b)) nil)
+          (t (char-lessp (char a mismatch) (char b mismatch))))))
+
+(defun browser-alpha-names ()
+  (when (or (null *browser-alpha-names*)
+            (/= *browser-alpha-count* (constant-count))
+            (> (- (get-universal-time) *browser-alpha-time*) *browser-alpha-seconds*))
+    (let ((names nil))
+      (do-constants (constant nil)
+        (let ((name (constant-name constant)))
+          (when (stringp name)
+            (push name names))))
+      (setf *browser-alpha-names* (sort (coerce names 'vector) #'browser-alpha-<)
+            *browser-alpha-count* (constant-count)
+            *browser-alpha-time* (get-universal-time))))
+  *browser-alpha-names*)
+
+(defun browser-alpha-position (names text)
+  "The index of the first name not before TEXT."
+  (let ((low 0) (high (length names)))
+    (loop while (< low high)
+          do (let ((middle (floor (+ low high) 2)))
+               (if (browser-alpha-< (aref names middle) text)
+                   (setf low (1+ middle))
+                   (setf high middle))))
+    low))
+
+(defun browser-alpha-page (parameters)
+  (let* ((names (browser-alpha-names))
+         (start-text (browser-parameter "start" parameters))
+         (at (browser-parameter "at" parameters))
+         (start (cond (at (browser-integer at))
+                      ((and start-text (plusp (length start-text)))
+                       (browser-alpha-position names start-text))
+                      (t 0)))
+         (start (max 0 (min start (max 0 (1- (length names))))))
+         (end (min (length names) (+ start *browser-page-size*)))
+         (body (make-string-output-stream)))
+    (format body "<h1>Alphabetical index</h1><p class=mt>~:d constants. From ~:d to ~:d.</p><p>"
+            (length names) (if (< start end) (1+ start) 0) end)
+    (loop for c across "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+          do (format body "<a href=\"/alpha?start=~a\">~a</a> " c c))
+    (format body "</p><p><a href=\"/alpha?at=0\">Top</a>")
+    (when (plusp start)
+      (format body " | <a href=\"/alpha?at=~d\">Page up</a>" (max 0 (- start *browser-page-size*))))
+    (when (< end (length names))
+      (format body " | <a href=\"/alpha?at=~d\">Page down</a>" end))
+    (format body " | <a href=\"/alpha?at=~d\">Bottom</a></p>~
+                  <form action=\"/alpha\"><label>Start at <input type=text name=start size=24 value=\"~a\"></label> ~
+                  <input type=submit value=Go></form><p class=cycl>"
+            (max 0 (- (length names) *browser-page-size*))
+            (browser-escape (or start-text "")))
+    (loop for i from start below end
+          do (let ((name (aref names i)))
+               (format body "<a href=\"/term?c=~a\">~a</a><br>"
+                       (browser-url-encode name) (browser-escape name))))
+    (write-string "</p>" body)
+    (browser-page "Alphabetical index" (get-output-stream-string body))))
+
+;;; Completion of a name being typed: plain text, one name a line
+
+(defparameter *browser-completion-count* 20)
+
+(defun browser-complete (parameters)
+  (let* ((text (string-trim " " (or (browser-parameter "q" parameters) "")))
+         (text (if (and (> (length text) 2) (string= "#$" text :end2 2)) (subseq text 2) text)))
+    (values
+     "200 OK"
+     (with-output-to-string (out)
+       (when (plusp (length text))
+         (let* ((names (browser-alpha-names))
+                (position (browser-alpha-position names text)))
+           (loop for i from position below (length names)
+                 repeat *browser-completion-count*
+                 do (let ((name (aref names i)))
+                      (if (and (>= (length name) (length text))
+                               (string-equal text name :end2 (length text)))
+                          (format out "~a~%" name)
+                          (return)))))))
+     "text/plain; charset=utf-8")))
+
+;;; History: what was looked at since the browser started
+
+(defparameter *browser-history-length* 40)
+(defvar *browser-history-terms* nil "Term parameters (\"c=Dog\", \"n=100\"), the latest first.")
+(defvar *browser-history-assertions* nil "Assertion ids, the latest first.")
+(defvar *browser-history-sentences* nil "(sentence-text . mt-text) of queries, the latest first.")
+
+(defun browser-history-push (item place-symbol)
+  (let ((list (remove item (symbol-value place-symbol) :test #'equal)))
+    (push item list)
+    (when (> (length list) *browser-history-length*)
+      (setf list (subseq list 0 *browser-history-length*)))
+    (setf (symbol-value place-symbol) list)))
+
+(defun browser-note-history (path parameters)
+  "Called for every request before it is answered."
+  (ignore-errors
+   (cond ((string= path "/term")
+          (let ((name (browser-parameter "c" parameters))
+                (id (browser-parameter "n" parameters)))
+            (cond ((and name (find-constant name))
+                   (browser-history-push (cons :c name) '*browser-history-terms*))
+                  ((and id (find-nart-by-id (browser-integer id)))
+                   (browser-history-push (cons :n (browser-integer id)) '*browser-history-terms*)))))
+         ((string= path "/assertion")
+          (let ((id (browser-parameter "id" parameters)))
+            (when (and id (find-assertion-by-id (browser-integer id)))
+              (browser-history-push (browser-integer id) '*browser-history-assertions*))))
+         ((string= path "/query")
+          (let ((text (browser-parameter "s" parameters)))
+            (when (and text (plusp (length text)) (< (length text) 2000))
+              (browser-history-push (cons text (or (browser-parameter "mt" parameters) ""))
+                                    '*browser-history-sentences*))))))
+  nil)
+
+(defun browser-history-page (http-method parameters)
+  (when (string= http-method "POST")
+    (unless (equal (browser-parameter "token" parameters) *browser-token*)
+      (error "The form's token is missing or wrong; reload the page and try again."))
+    (setf *browser-history-terms* nil
+          *browser-history-assertions* nil
+          *browser-history-sentences* nil))
+  (let ((body (make-string-output-stream)))
+    (format body "<h1>Recent history</h1><h2>Terms</h2>")
+    (if *browser-history-terms*
+        (progn
+          (write-string "<p class=cycl>" body)
+          (dolist (item *browser-history-terms*)
+            (let ((term (if (eq :c (car item))
+                            (find-constant (cdr item))
+                            (find-nart-by-id (cdr item)))))
+              (when term
+                (if (nart-p term)
+                    (format body "<a href=\"~a\">~a</a><br>" (browser-term-url term)
+                            (browser-escape (let ((*print-pretty* nil))
+                                              (prin1-to-string (nart-el-formula term)))))
+                    (format body "~a<br>" (browser-term-html term))))))
+          (write-string "</p>" body))
+        (write-string "<p class=mt>None.</p>" body))
+    (write-string "<h2>Assertions</h2>" body)
+    (if *browser-history-assertions*
+        (progn
+          (write-string "<ul>" body)
+          (dolist (id *browser-history-assertions*)
+            (let ((assertion (find-assertion-by-id id)))
+              (when assertion
+                (format body "<li>~a</li>" (browser-support-html assertion)))))
+          (write-string "</ul>" body))
+        (write-string "<p class=mt>None.</p>" body))
+    (write-string "<h2>Sentences asked</h2>" body)
+    (if *browser-history-sentences*
+        (progn
+          (write-string "<ul>" body)
+          (dolist (item *browser-history-sentences*)
+            (format body "<li><a class=cycl href=\"/query?s=~a&amp;mt=~a\">~a</a>~@[ <span class=mt>in ~a</span>~]</li>"
+                    (browser-url-encode (car item)) (browser-url-encode (cdr item))
+                    (browser-escape (car item))
+                    (and (plusp (length (cdr item))) (browser-escape (cdr item)))))
+          (write-string "</ul>" body))
+        (write-string "<p class=mt>None.</p>" body))
+    (format body "<form method=post action=\"/history\"><input type=hidden name=token value=\"~a\">~
+                  <input type=submit value=\"Clear history\"></form>"
+            *browser-token*)
+    (browser-page "History" (get-output-stream-string body))))
+
+(defparameter *browser-overlap-limit* 100000
+  "The most assertions of the least-used term the overlap tool goes through.")
+
+;;; A form with a sentence and a microtheory, shared by the tools below
+
+(defun browser-sentence-form (action sentence-text mt-text button)
+  (format nil "<form action=\"~a\"><p><label>Sentence<br>~
+               <textarea name=s rows=4 class=cycl>~a</textarea></label></p>~
+               <p><label>Microtheory <input type=text name=mt size=30 value=\"~a\"></label> ~
+               <input type=submit value=\"~a\"></p></form>"
+          action (browser-escape (or sentence-text "")) (browser-escape (or mt-text "")) button))
+
+;;; Find assertion
+
+(defun browser-sentence-terms (object)
+  "The constants and function terms of the KB that OBJECT mentions."
+  (let ((terms nil))
+    (labels ((walk (x)
+               (cond ((constant-p x) (pushnew x terms))
+                     ((nart-p x) (pushnew x terms))
+                     ((consp x)
+                      (let ((nart (and (fort-p (car x)) (ignore-errors (find-nart x)))))
+                        (when nart (pushnew nart terms)))
+                      (walk (car x))
+                      (walk (cdr x))))))
+      (walk object))
+    terms))
+
+(defun browser-find-assertions (sentence mt)
+  "The assertions whose sentence is SENTENCE, in MT or (MT NIL) in any microtheory.
+The ported lookup first; then, by the index of the sentence's least-used
+term, every assertion that reads the same."
+  (let ((found (and mt
+                    (let ((result (ignore-errors (find-assertions-cycl sentence mt))))
+                      (remove-if-not #'assertion-p (if (listp result) result (list result)))))))
+    (unless found
+      (let* ((terms (sort (browser-sentence-terms sentence) #'<
+                          :key (lambda (term) (or (ignore-errors (num-index term)) 0))))
+             (least (first terms)))
+        (when (and least (<= (or (ignore-errors (num-index least)) 0) *browser-overlap-limit*))
+          (dolist (assertion (ignore-errors (all-term-assertions least)))
+            (when (and (assertion-p assertion)
+                       (or (null mt) (equal mt (assertion-mt assertion)))
+                       (equal sentence (ignore-errors (assertion-el-formula assertion))))
+              (pushnew assertion found))))))
+    found))
+
+(defun browser-find-page (parameters)
+  (let* ((text (browser-parameter "s" parameters))
+         (mt-text (browser-parameter "mt" parameters))
+         (body (make-string-output-stream)))
+    (format body "<h1>Find assertion</h1>~a~
+                  <p class=mt>The assertions that say exactly this sentence. With no ~
+                  microtheory, in any of them.</p>"
+            (browser-sentence-form "/find" text mt-text "Find"))
+    (when (and text (plusp (length (string-trim " " text))))
+      (let* ((sentence (browser-read-cycl text))
+             (mt (and mt-text (plusp (length (string-trim " " mt-text))) (browser-read-mt mt-text)))
+             (found (browser-find-assertions sentence mt)))
+        (format body "<h2>~:d assertion~:p</h2>" (length found))
+        (if found
+            (progn
+              (write-string "<ul>" body)
+              (dolist (assertion found)
+                (format body "<li>~a</li>" (browser-support-html assertion)))
+              (write-string "</ul>" body))
+            (format body "<p>It is not asserted~:[~; there~]. <a href=\"/query?s=~a&amp;mt=~a\">Ask it as a query</a>, ~
+                          which also finds what follows from other assertions.</p>"
+                    mt (browser-url-encode text)
+                    (browser-url-encode (if mt mt-text "EverythingPSC"))))))
+    (browser-page "Find assertion" (get-output-stream-string body))))
+
+;;; WFF check
+
+(defun browser-wff-page (parameters)
+  (let* ((text (browser-parameter "s" parameters))
+         (mt-text (browser-parameter "mt" parameters))
+         (body (make-string-output-stream)))
+    (format body "<h1>Well-formedness check</h1>~a~
+                  <p class=mt>Says whether the sentence could be asserted in the microtheory ~
+                  (BaseKB when none is given), and if not, why. Nothing is asserted.</p>"
+            (browser-sentence-form "/wff" text mt-text "Check"))
+    (when (and text (plusp (length (string-trim " " text))))
+      (let* ((sentence (browser-read-cycl text))
+             (mt (if (and mt-text (plusp (length (string-trim " " mt-text))))
+                     (browser-read-mt mt-text)
+                     #$BaseKB))
+             (wff? (ignore-errors (el-wff? sentence mt))))
+        (format body "<h2>Result</h2><p class=cycl>~a</p><p class=mt>in ~a</p>"
+                (browser-term-html sentence) (browser-term-html mt))
+        (if wff?
+            (write-string "<p class=ok>Well formed.</p>" body)
+            (progn
+              (write-string "<p class=err>Not well formed.</p>" body)
+              (write-string (or (ignore-errors (browser-refusal-html sentence mt)) "") body)))))
+    (browser-page "WFF check" (get-output-stream-string body))))
+
+;;; Index overlap: the assertions that mention every one of several terms
+
+(defun browser-mentions? (term object)
+  "Whether TERM is OBJECT or is somewhere in it; a function term is looked into."
+  (cond ((eq term object) t)
+        ((consp object)
+         (or (browser-mentions? term (car object))
+             (browser-mentions? term (cdr object))))
+        ((nart-p object)
+         (browser-mentions? term (ignore-errors (nart-hl-formula object))))
+        (t nil)))
+
+
+(defun browser-overlap-terms (text)
+  "The terms named in TEXT: constant names with or without #$, and (...) function terms."
+  (let ((terms nil)
+        (text (string-trim '(#\Space #\Newline #\Return #\Tab) text)))
+    (loop while (plusp (length text))
+          do (if (char= (char text 0) #\()
+                 (let ((*read-eval* nil))
+                   (multiple-value-bind (form end)
+                       (handler-case (let ((*package* (find-package :clyc)))
+                                       (read-from-string text))
+                         (error () (error 'browser-bad-request
+                                          :text "A function term in the list could not be read.")))
+                     (let ((term (browser-read-cycl (subseq text 0 end))))
+                       (declare (ignorable form))
+                       (push (or (and (consp term) (ignore-errors (find-nart term))) term) terms))
+                     (setf text (string-trim '(#\Space #\Newline #\Return #\Tab #\,)
+                                             (subseq text end)))))
+                 (let* ((end (or (position-if (lambda (c) (member c '(#\Space #\Newline #\Return #\Tab #\,)))
+                                              text)
+                                 (length text)))
+                        (name (subseq text 0 end))
+                        (name (if (and (> (length name) 2) (string= "#$" name :end2 2)) (subseq name 2) name))
+                        (constant (find-constant name)))
+                   (unless constant
+                     (error 'browser-not-found :text (format nil "There is no constant named ~a." name)))
+                   (push constant terms)
+                   (setf text (string-trim '(#\Space #\Newline #\Return #\Tab #\,) (subseq text end))))))
+    (nreverse terms)))
+
+(defun browser-overlap-page (parameters)
+  (let* ((text (browser-parameter "t" parameters))
+         (body (make-string-output-stream)))
+    (format body "<h1>Index overlap</h1><form action=\"/overlap\">~
+                  <p><label>Terms<br><textarea name=t rows=3 class=cycl>~a</textarea></label></p>~
+                  <p><input type=submit value=Show></p></form>~
+                  <p class=mt>Two or more terms, separated by spaces: the assertions that ~
+                  mention all of them.</p>"
+            (browser-escape (or text "")))
+    (when (and text (plusp (length (string-trim " " text))))
+      (let* ((terms (browser-overlap-terms text))
+             (indexed (remove-if-not #'fort-p terms)))
+        (cond ((< (length terms) 2)
+               (write-string "<p class=err>Give at least two terms.</p>" body))
+              ((/= (length indexed) (length terms))
+               (write-string "<p class=err>A term in the list is not in the KB.</p>" body))
+              (t
+               (let* ((sorted (sort (copy-list terms) #'< :key (lambda (term) (or (ignore-errors (num-index term)) 0))))
+                      (least (first sorted))
+                      (others (rest sorted)))
+                 (if (> (or (ignore-errors (num-index least)) 0) *browser-overlap-limit*)
+                     (format body "<p class=err>Each of these terms is mentioned in more than ~:d assertions; ~
+                                   add a rarer term.</p>" *browser-overlap-limit*)
+                     (let ((found (remove-if-not
+                                   (lambda (assertion)
+                                     (let ((formula (ignore-errors (assertion-formula assertion)))
+                                           (mt (assertion-mt assertion)))
+                                       (every (lambda (other)
+                                                (or (browser-mentions? other formula)
+                                                    (browser-mentions? other mt)))
+                                              others)))
+                                   (remove-duplicates (ignore-errors (all-term-assertions least))))))
+                       (format body "<h2>~:d assertion~:p with ~{~a~^ and ~}</h2><ul>"
+                               (length found) (mapcar #'browser-term-html terms))
+                       (loop for assertion in found
+                             repeat *browser-page-size*
+                             do (format body "<li>~a</li>" (browser-support-html assertion)))
+                       (when (> (length found) *browser-page-size*)
+                         (format body "<li class=mt>The first ~:d are shown.</li>" *browser-page-size*))
+                       (write-string "</ul>" body))))))))
+    (browser-page "Index overlap" (get-output-stream-string body))))
+
+;;; The list of tools
+
+(defun browser-tools-page ()
+  (browser-page
+   "Tools"
+   (format nil "<h1>Browser tools</h1><table>~{<tr><td><a href=\"~a\">~a</a></td><td>~a</td></tr>~}</table>~
+                <p class=mt>Not here, on purpose: a SubL interactor and the loading of ~
+                transcript, partition and API files, which would let a web page run Lisp or ~
+                read files; logins and passwords.</p>"
+           (list "/alpha" "Alphabetical index" "Every constant, in order of name."
+                 "/edit" "Assert, create, rename, merge, kill" "The forms that change the KB."
+                 "/find" "Find assertion" "The assertions that say exactly a given sentence."
+                 "/hier" "Hierarchy browser" "What is above and below a collection, predicate or microtheory."
+                 "/history" "History" "The terms, assertions and sentences looked at since the browser started."
+                 "/overlap" "Index overlap" "The assertions that mention all of several terms."
+                 "/query" "Query" "Ask a sentence, with rule depth and reasons."
+                 "/journal" "Changes" "What has been changed, from the journal."
+                 "/wff" "WFF check" "Whether a sentence is well formed, and why not."))))
+
+;;; The pages of this file, by path. Called by BROWSER-DISPATCH for a path it
+;;; does not know itself.
+
+(defun browser-tools-dispatch (http-method path parameters)
+  (cond ((string= path "/tools") (values "200 OK" (browser-tools-page)))
+        ((string= path "/alpha") (values "200 OK" (browser-alpha-page parameters)))
+        ((string= path "/complete") (browser-complete parameters))
+        ((string= path "/history") (values "200 OK" (browser-history-page http-method parameters)))
+        ((string= path "/find") (values "200 OK" (with-browser-kb (browser-find-page parameters))))
+        ((string= path "/wff") (values "200 OK" (with-browser-kb (browser-wff-page parameters))))
+        ((string= path "/overlap") (values "200 OK" (with-browser-kb (browser-overlap-page parameters))))
+        (t (values "404 Not Found" (browser-page "Not found" "<p>No such page.</p>")))))

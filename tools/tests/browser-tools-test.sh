@@ -1,0 +1,48 @@
+#!/bin/bash
+# browser-tools-test.sh [BASE]: start Clyc with the KB browser on
+# 127.0.0.1:BASE+2 (BASE defaults to 3720) and check the pages of
+# larkc-cycl/kb-browser-tools.lisp and the later additions to the term and
+# assertion pages. One line per check. Takes about 40 s. Nothing may be
+# listening on the port already.
+top=$(cd "$(dirname "$0")/../../.." && pwd); base=${1:-3720}; port=$((base+2)); U=http://localhost:$port
+W=$(mktemp -d /tmp/clyc-browser.XXXXXX)
+(sleep 120 | CLYC_WORLD=$W/none.core CLYC_JOURNAL=$W/journal.lisp timeout 130 "$top/clyc/tools/clyc.sh" --no-extensions --browser=$base > $W/log 2>&1) &
+for i in $(seq 1 60); do curl -s -o /dev/null $U/ && break; sleep 2; done
+text() { curl -s -m 60 "$@" | sed 's/<style>[^<]*<\/style>//; s/<script>.*<\/script>//' | tr '\n' ' ' | sed 's/<[^>]*>/ /g; s/&quot;/"/g; s/  */ /g'; }
+check() { name=$1; want=$2; shift 2; if text "$@" | grep -q -F "$want"; then echo "ok   $name"; else echo "FAIL $name (wanted: $want)"; fi; }
+lacks() { name=$1; want=$2; shift 2; if text "$@" | grep -q -F "$want"; then echo "FAIL $name (not wanted: $want)"; else echo "ok   $name"; fi; }
+code() { name=$1; want=$2; shift 2; got=$(curl -s -m 30 -o /dev/null -w '%{http_code}' "$@"); [ "$got" = "$want" ] && echo "ok   $name" || echo "FAIL $name (got $got, wanted $want)"; }
+check "tool list" "Index overlap" $U/tools
+check "header links to the tools" "History Tools" $U/
+check "alphabetical index, top" "188,111 constants" $U/alpha
+check "alphabetical index from a name" "DogBed" "$U/alpha?start=Dog"
+check "alphabetical index by position" "Page up" "$U/alpha?at=5000"
+code  "alphabetical index with a bad position" 400 "$U/alpha?at=x"
+[ "$(curl -s "$U/complete?q=PlanetM" | head -1)" = PlanetMars ] && echo "ok   completion of a name" || echo "FAIL completion of a name"
+[ -z "$(curl -s "$U/complete?q=Zqqqqq")" ] && echo "ok   completion with no match is empty" || echo "FAIL completion with no match"
+curl -s $U/ | grep -q 'list=cn' && echo "ok   the search box names its list" || echo "FAIL the search box names its list"
+check "find assertion in any microtheory" "1 assertion" -G "$U/find" --data-urlencode 's=(#$isa #$Dog #$BiologicalSpecies)'
+check "find assertion in one microtheory" "1 assertion" -G "$U/find" --data-urlencode 's=(#$isa #$Dog #$BiologicalSpecies)' --data-urlencode mt=UniversalVocabularyMt
+check "find assertion that is not there" "It is not asserted" -G "$U/find" --data-urlencode 's=(#$isa #$Dog #$Planet)'
+check "find assertion with an unknown constant" "There is no constant named" -G "$U/find" --data-urlencode 's=(#$isa #$Dog #$NoSuchThing)'
+check "WFF check, well formed" "Well formed." -G "$U/wff" --data-urlencode 's=(#$isa #$Dog #$Collection)'
+check "WFF check, not well formed" "Not well formed." -G "$U/wff" --data-urlencode 's=(#$isa #$Dog 3)'
+check "WFF check says why" "MAL-ARG-WRT-ARG-ISA" -G "$U/wff" --data-urlencode 's=(#$isa #$Dog 3)'
+check "index overlap" "disjointWith Wolf Dog" "$U/overlap?t=Dog+Wolf"
+check "index overlap needs two terms" "at least two" "$U/overlap?t=Dog"
+code  "index overlap with an unknown name" 404 "$U/overlap?t=Dog+NoSuchThingAtAll"
+check "term page: other references" "Other references" "$U/term?c=Dog"
+check "term page: bookkeeping" "Created on 1987-10-11" "$U/term?c=Dog"
+curl -s "$U/term?c=Dog" | grep -q 'query?s=%28%23%24isa%20%23%24Dog%20%3FB%29' && echo "ok   term page: literal query link" || echo "FAIL term page: literal query link"
+curl -s -o /dev/null "$U/assertion?id=50061"; curl -s -o /dev/null -G "$U/query" --data-urlencode 's=(#$isa ?X #$GasGiant)'
+check "history has the term" "Dog" $U/history
+check "history has the assertion" "detail" $U/history
+check "history has the sentence" "GasGiant" $U/history
+check "clearing the history without the token is refused" "token is missing or wrong" -X POST $U/history
+token=$(curl -s $U/history | grep -o 'name=token value="[0-9a-f]*"' | head -1 | sed 's/.*value="//; s/"//')
+lacks "clearing the history" "GasGiant" -X POST $U/history --data-urlencode "token=$token"
+code  "foreign Host header is refused on a tool page" 403 -H 'Host: example.com' $U/tools
+# Stop the one process this script started: the one listening on its port.
+pid=$(ss -ltnpH "sport = :$port" 2>/dev/null | grep -o 'pid=[0-9]*' | head -1 | cut -d= -f2)
+[ -n "$pid" ] && kill "$pid" 2>/dev/null
+rm -f "${W:?}"/journal.lisp "${W:?}"/log; rmdir "${W:?}"
