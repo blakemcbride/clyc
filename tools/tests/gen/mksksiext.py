@@ -29,7 +29,7 @@ with open(os.path.join(d, 'cities.csv'), 'w') as f:
     f.write('code,cityname,population\n')
     for c in cities: f.write('%s,%s,%d\n' % c)
 
-terms = [('mt', 'ClycSkContentMt'), ('qmt', 'ClycSkQueryMt'), ('other', 'ClycSkOtherMt'),
+terms = [('imt', 'ClycSkImportMt'), ('mt', 'ClycSkContentMt'), ('qmt', 'ClycSkQueryMt'), ('other', 'ClycSkOtherMt'),
          ('pks', 'ClycSkPeopleKS'), ('pps', 'ClycSkPeoplePS'), ('pls', 'ClycSkPeopleLS'),
          ('cks', 'ClycSkCitiesKS'), ('cps', 'ClycSkCitiesPS'), ('cls', 'ClycSkCitiesLS'),
          ('mks', 'ClycSkMemoryKS'), ('mps', 'ClycSkMemoryPS'), ('mls', 'ClycSkMemoryLS'),
@@ -53,7 +53,7 @@ UV = '#$UniversalVocabularyMt'
 def A(s, mt=UV): L.append('(unless (cyc-assert %s %s) (format t "~&SK assert-failed ~s~%%" (quote %s)))' % (s, mt, s))
 def lv(ls, col, n): return '(list #$TheLogicalFieldValueFn *%s* %s %d)' % (ls, col, n)
 def pv(ps, name): return '(list #$ThePhysicalFieldValueFn *%s* "%s")' % (ps, name)
-for m in ('mt', 'qmt', 'other'):
+for m in ('imt', 'mt', 'qmt', 'other'):
     A('(list #$isa *%s* #$Microtheory)' % m); A('(list #$genlMt *%s* #$BaseKB)' % m)
 A('(list #$genlMt *qmt* *mt*)')
 A('(list #$isa *mt* #$SKSIContentMicrotheory)')
@@ -347,6 +347,17 @@ out('problems-column', '(progn (sksi-map-table "ClycSkMapped4KS" :key "code" :co
 out('problems-unregistered', '(length (sksi-source-problems *mcol*))', 1)
 L.append('(sksi-unregister-source "ClycSkMapped4KS")')
 L.append('(sksi-unregister-source "ClycSkMappedKS")'); L.append('(sksi-unregister-source "ClycSkMapped2KS")')
+# a copy of a source's rows as assertions
+born_rows = set((t[0], t[2]) for t in triples if t[1] == 'born')
+out('import-sentences', '(list (length (sksi-source-sentences *cks*)) (length (sksi-source-sentences *cks* :predicates (list *pop*))) (length (sksi-source-sentences *tks* :predicates (list *born*))))', '(%d %d %d)' % (2 * len(cities), len(cities), len(born_rows)))
+out('import-nothing-yet', n('(list *pop* (quote ?C) (quote ?N))', '*imt*'), 0)
+out('import', '(multiple-value-list (sksi-import-source *cks* *imt*))', '(%d NIL)' % (2 * len(cities)))
+L.append('(sksi-deactivate-source *cks*)')
+out('import-stays', '(list %s (new-cyc-query (list *pop* (list *cfn* "ELP") (quote ?N)) *imt*) %s)' % (n('(list *pop* (quote ?C) (quote ?N))', '*imt*'), n('(list *pop* (quote ?C) (quote ?N))')), '(%d (((?N . 678815))) 0)' % len(cities))
+out('import-again', '(list (multiple-value-list (sksi-import-source *cks* *imt* :predicates (list *pop*))) %s)' % n('(list *pop* (quote ?C) (quote ?N))', '*imt*'), '((%d NIL) %d)' % (len(cities), len(cities)))
+out('import-conditional', '(list (sksi-import-source *tks* *imt* :predicates (list *born* *favborn*)) %s %s)' % (n('(list *born* (quote ?P) (quote ?C))', '*imt*'), n('(list *favborn* (quote ?P) (quote ?C))', '*imt*')), '(%d %d %d)' % (len(born_rows) + len([r for r in born_rows if r[1] in ('AUS', 'NYC')]), len(born_rows), len([r for r in born_rows if r[1] in ('AUS', 'NYC')])))
+out('import-unregistered', '(handler-case (sksi-import-source *mcol* *imt*) (error () :refused))', ':REFUSED')
+L.append('(sksi-activate-source *cks*)')
 # SQL text: exact strings, and statements the checker runs in SQLite
 out('sql-text', '(sksi-sql-select "people" (list "id" "age") (list (cons "age" 44) (cons "name" "Bob O\'Hara3")))', 'SELECT "id", "age" FROM "people" WHERE "age" = 44 AND "name" = \'Bob O\'\'Hara3\'')
 out('sql-no-where', '(sksi-sql-select "people" (list "id") nil)', 'SELECT "id" FROM "people"')

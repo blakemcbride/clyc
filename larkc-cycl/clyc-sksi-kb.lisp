@@ -212,3 +212,53 @@ schema and the logical schema. Attach the rows with SKSI-REGISTER-SOURCE."
                                      (physical column))))
                      (note (list #$meaningSentenceOfSchema ls (list predicate object value))))))
         (values ks ps ls)))))
+
+;;; ------------------------------------------------------------------
+;;; A copy of a source's rows as assertions. Cyc's SKSI can bring what a
+;;; source says into the KB (its forward inference over content, and
+;;; "saturation"); here it is one call from the Lisp prompt. The copy stays
+;;; when the source is detached or changes, and is journaled and saved like
+;;; any other assertion.
+
+(defun sksi-source-sentences (ks &key predicates)
+  "Every sentence the registered source KS gives now, of PREDICATES only if
+given: its rows read through its meaning sentences, a conditional one only
+where its condition holds (asked from the source's first content
+microtheory)."
+  (let* ((ks (sksi-ks ks))
+         (source (or (sksi-find-source ks) (error "~a is not registered." ks)))
+         (sentences nil)
+         (seen (make-hash-table :test #'equal))
+         (conditions (make-hash-table :test #'equal)))
+    (multiple-value-bind (meanings content-mts) (sksi-source-description ks)
+      (let ((columns (sksi-source-column-names source))
+            (rows (sksi-source-all-rows source)))
+        (flet ((collect ()
+                 (dolist (row rows)
+                   (let ((alist (mapcar #'cons columns row)))
+                     (loop for (sentence decodings condition) in meanings
+                           do (when (or (null predicates) (member (first sentence) predicates))
+                                (let ((ground (sksi-ground sentence decodings alist)))
+                                  (when (and (consp ground)
+                                             (not (gethash ground seen))
+                                             (or (null condition)
+                                                 (ignore-errors
+                                                  (sksi-condition-holds? condition decodings alist conditions))))
+                                    (setf (gethash ground seen) t)
+                                    (push ground sentences)))))))))
+          (if content-mts
+              (with-inference-mt-relevance (first content-mts) (collect))
+              (collect)))))
+    (nreverse sentences)))
+
+(defun sksi-import-source (ks mt &key predicates)
+  "Assert in the microtheory MT every sentence the registered source KS gives
+now (of PREDICATES only, if given). Two values: how many the KB took, and
+the sentences it refused. Called at the Lisp prompt; the source itself is
+not changed."
+  (let ((taken 0) (refused nil))
+    (dolist (sentence (sksi-source-sentences ks :predicates predicates))
+      (if (ignore-errors (cyc-assert sentence mt))
+          (incf taken)
+          (push sentence refused)))
+    (values taken (nreverse refused))))

@@ -1243,6 +1243,9 @@ connects with it; you repeat the host so that a fact someone else asserted
 cannot send your password elsewhere. `(sksi-reify-physical-schema #$PeopleKS :mt MT)`
 writes the table's columns into the KB as `#$PhysicalFieldFn` terms.
 
+`(sksi-import-source #$PeopleKS #$PeopleSnapshotMt)` asserts what the source
+says now into a microtheory: a copy that stays when the source is gone.
+
 A column of codes is read through a mapping: assert `(#$usesMapping
 (#$PhysicalFieldFn #$PeoplePS "sex") #$SexCodes)` and `(#$codeMapping
 #$SexCodes "F" #$FemaleHuman)`, and the decoding of that column gives the
