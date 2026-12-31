@@ -1225,6 +1225,10 @@ Each question becomes one `SELECT` over one triple pattern. An `https`
 address is encrypted and its certificate checked; `:graph` names one graph,
 `:user` and `:password` sign in by HTTP Basic.
 
+A join asks a store for many rows and then for single ones among them; the
+rows a store gave are therefore used again for narrower questions for ten
+seconds (`*sksi-row-cache-seconds*`; 0 to see the store afresh each time).
+
 For any other store a source can be a function of yours:
 
 ```lisp

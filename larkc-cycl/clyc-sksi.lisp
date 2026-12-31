@@ -64,6 +64,7 @@
   table             ; for a database, the name of the table
   spec              ; for a database, a plist: :file, or :host :port :database :user :password
   handle            ; for a database, the open connection or NIL
+  row-cache         ; for a store asked per question: a list of (TIME CONSTRAINTS ROWS)
   (lock (bt:make-lock "sksi source")) ; one user of the connection at a time
   indexes           ; (ROWS . alist from a column position to its index)
   active?)
@@ -522,6 +523,46 @@ them, made on first use and kept until the rows change."
           (push (cons position table) (cdr indexes))
           table))))
 
+(defparameter *sksi-row-cache-seconds* 10
+  "How long the rows a store outside gave are used again for a narrower
+question. A join asks first for many rows and then, for each of them, for
+the rows with one value more fixed; those are among the rows already had, and
+without this each would be another trip to the store. 0 turns it off: every
+question then sees the store as it is at that moment.")
+
+(defparameter *sksi-row-cache-rows* 100000
+  "An answer with more rows than this is not kept.")
+
+(defun sksi-cached-fetch (source constraints fetch)
+  "The rows of SOURCE with CONSTRAINTS, from FETCH (a function of the source
+and the constraints) or from what a wider question got in the last
+*SKSI-ROW-CACHE-SECONDS* seconds: rows fetched for constraints C hold every
+row that has C and more. They are tested against CONSTRAINTS by the caller."
+  (let ((now (get-internal-real-time))
+        (span (* *sksi-row-cache-seconds* internal-time-units-per-second)))
+    (when (plusp span)
+      (let ((rows (bt:with-lock-held ((sksi-source-lock source))
+                    (setf (sksi-source-row-cache source)
+                          (remove-if (lambda (entry) (> (- now (first entry)) span))
+                                     (sksi-source-row-cache source)))
+                    (let ((entry (find-if (lambda (entry)
+                                            (subsetp (second entry) constraints :test #'equal))
+                                          (sksi-source-row-cache source))))
+                      (and entry (list (third entry)))))))
+        ;; (more rows than a question may have: the store is asked, and it
+        ;; says whether this narrower question has too many)
+        (when (and rows (<= (length (first rows)) *sksi-max-rows*))
+          (return-from sksi-cached-fetch (first rows)))))
+    (let ((rows (funcall fetch source constraints)))
+      (when (and (plusp span) (<= (length rows) *sksi-row-cache-rows*))
+        (bt:with-lock-held ((sksi-source-lock source))
+          (push (list now (copy-list constraints) rows) (sksi-source-row-cache source))
+          ;; a few answers are kept, the newest first
+          (when (> (length (sksi-source-row-cache source)) 8)
+            (setf (sksi-source-row-cache source)
+                  (subseq (sksi-source-row-cache source) 0 8)))))
+      rows)))
+
 (defun sksi-source-matching-rows (source constraints)
   "The rows of SOURCE whose columns have the values CONSTRAINTS gives, a list
 of (COLUMN-NAME . VALUE). A row is an alist from column name to value."
@@ -534,9 +575,9 @@ of (COLUMN-NAME . VALUE). A row is an alist from column name to value."
                        ;; the store is asked for the rows; what it gives is
                        ;; tested here all the same
                        ((eq :function (sksi-source-driver source))
-                        (sksi-source-fetch-rows source constraints))
+                        (sksi-cached-fetch source constraints #'sksi-source-fetch-rows))
                        ((sksi-database-driver-p (sksi-source-driver source))
-                        (sksi-db-fetch source constraints))
+                        (sksi-cached-fetch source constraints #'sksi-db-fetch))
                        ((null tests) (sksi-source-all-rows source))
                        (t
                          ;; the first constraint through the index of its column
