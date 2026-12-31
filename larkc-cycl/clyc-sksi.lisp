@@ -1,0 +1,506 @@
+#|
+  Copyright (c) 2026 Blake McBride
+
+  This file is part of Clyc
+
+  Clyc is free software: you can redistribute it and/or modify
+  it under the terms of the GNU Affero General Public License as published by
+  the Free Software Foundation, either version 3 of the License, or
+  (at your option) any later version.
+
+  Clyc is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  GNU Affero General Public License for more details.
+
+  You should have received a copy of the GNU Affero General Public License
+  along with Clyc.  If not, see <https://www.gnu.org/licenses/>.
+|#
+
+(in-package :clyc)
+
+;;; [Clyc] EXTENSION :sksi. NEW, not ported: Cycorp left the whole of SKSI
+;;; (Semantic Knowledge Source Integration) out of the LarKC release, and the
+;;; OpenCyc 4.0 server has none of it either (every SKSI symbol there is
+;;; unbound). What both have is the vocabulary in the KB, with its comments,
+;;; and this file is written from those comments.
+;;;
+;;; SKSI answers a question from a table kept outside the KB as if the rows
+;;; were assertions. The table is described in the KB with Cyc's own terms:
+;;;
+;;;   (#$physicalSchemaSourceMap PS KS)      the columns of the source KS
+;;;   (#$logicalSchemaSourceMap LS KS)       what the columns mean
+;;;   (#$logicalPhysicalSchemaMap LS PS)
+;;;   (#$fieldDecoding LS LOGICAL-VALUE PS EXPRESSION)
+;;;        LOGICAL-VALUE is (#$TheLogicalFieldValueFn LS TYPE N); EXPRESSION
+;;;        says how it is made from the columns, each written
+;;;        (#$ThePhysicalFieldValueFn PS "column")
+;;;   (#$meaningSentenceOfSchema LS SENTENCE)
+;;;        a sentence about the logical values that holds for every row
+;;;   (#$contentMt KS MT)                    where the rows are seen from
+;;;
+;;; What the KB does NOT decide here is where the rows come from. A source is
+;;; attached from Lisp, by whoever runs Clyc (SKSI-REGISTER-SOURCE): a table in
+;;; memory, or a CSV file that Clyc reads itself. The KB's connection
+;;; predicates (#$serverOfSKS, #$passwordForSKS and the rest) are not acted
+;;; on: an asserted sentence never makes Clyc open a file or a connection.
+;;; Clyc starts no other program and connects to nothing.
+
+;;; ------------------------------------------------------------------
+;;; Sources
+
+(defstruct (sksi-source (:conc-name sksi-source-))
+  ks                ; the #$StructuredKnowledgeSource constant
+  driver            ; :memory or :csv
+  columns           ; column names, in order
+  rows              ; for :memory, a list of rows (lists of values)
+  file              ; for :csv, the pathname
+  file-date         ; the write date of FILE when ROWS-CACHE was read
+  rows-cache
+  active?)
+
+(defglobal *sksi-sources* nil
+  "The registered sources, a list of SKSI-SOURCE.")
+
+(defglobal *sksi-description-cache* nil
+  "(STATE . table from a KS to its description), kept while the KB stays the same.")
+
+(defparameter *sksi-max-rows* 200000
+  "A CSV file with more rows than this is refused.")
+
+(defun sksi-find-source (ks)
+  (find ks *sksi-sources* :key #'sksi-source-ks))
+
+(defun sksi-ks (designator)
+  "The source constant DESIGNATOR names: a constant, or the name of one."
+  (let ((ks (if (stringp designator) (find-constant designator) designator)))
+    (unless (constant-p ks)
+      (error "~s is no constant for a structured knowledge source." designator))
+    ks))
+
+(defun sksi-register-source (ks &key (driver :memory) columns rows file)
+  "Attach the rows of the source KS (a constant or its name). DRIVER :MEMORY
+takes COLUMNS (a list of names) and ROWS (a list of lists of values); DRIVER
+:CSV takes FILE, whose first line gives the column names. The source answers
+nothing until it is activated (SKSI-ACTIVATE-SOURCE) and the :sksi extension
+group is on. Returns the constant."
+  (let ((ks (sksi-ks ks)))
+    (ecase driver
+      (:memory
+       (unless (and (listp columns) columns (every #'stringp columns))
+         (error "Give the column names as a list of strings."))
+       (unless (every (lambda (row) (and (listp row) (= (length row) (length columns)))) rows)
+         (error "Every row must have ~d values." (length columns))))
+      (:csv
+       (unless (and file (probe-file file))
+         (error "There is no file ~a." file))))
+    (setf *sksi-sources* (remove ks *sksi-sources* :key #'sksi-source-ks))
+    (push (make-sksi-source :ks ks :driver driver :columns (copy-list columns)
+                            :rows rows :file (and file (truename file)))
+          *sksi-sources*)
+    ks))
+
+(defun sksi-unregister-source (ks)
+  (let ((ks (sksi-ks ks)))
+    (setf *sksi-sources* (remove ks *sksi-sources* :key #'sksi-source-ks))
+    ks))
+
+(defun sksi-activate-source (ks)
+  "Let the registered source KS answer questions. Returns T."
+  (let ((source (or (sksi-find-source (sksi-ks ks))
+                    (error "~s is not registered: see SKSI-REGISTER-SOURCE." ks))))
+    (setf (sksi-source-active? source) t)))
+
+(defun sksi-deactivate-source (ks)
+  (let ((source (sksi-find-source (sksi-ks ks))))
+    (when source (setf (sksi-source-active? source) nil))
+    t))
+
+(defun sksi-sources ()
+  "A list of (KS DRIVER ACTIVE? COLUMNS ROW-COUNT) for the registered sources."
+  (mapcar (lambda (source)
+            (list (sksi-source-ks source) (sksi-source-driver source)
+                  (and (sksi-source-active? source) t)
+                  (ignore-errors (sksi-source-column-names source))
+                  (ignore-errors (length (sksi-source-all-rows source)))))
+          (reverse *sksi-sources*)))
+
+;;; ------------------------------------------------------------------
+;;; CSV, read without the Lisp reader
+
+(defun sksi-csv-number (text)
+  "The number TEXT writes (an integer or a decimal), or NIL."
+  (let* ((length (length text))
+         (start (if (and (plusp length) (member (char text 0) '(#\- #\+))) 1 0))
+         (dot (position #\. text)))
+    (cond ((or (= length start) (> length 30)) nil)
+          ((null dot)
+           (and (every #'digit-char-p (subseq text start))
+                (* (if (char= (char text 0) #\-) -1 1)
+                   (parse-integer text :start start))))
+          ((and (every #'digit-char-p (subseq text start dot))
+                (every #'digit-char-p (subseq text (1+ dot)))
+                (> length (1+ start)))
+           (let* ((whole (if (= dot start) 0 (parse-integer text :start start :end dot)))
+                  (fraction-text (subseq text (1+ dot)))
+                  (fraction (if (string= fraction-text "")
+                                0
+                                (/ (parse-integer fraction-text) (expt 10 (length fraction-text))))))
+             (* (if (char= (char text 0) #\-) -1 1)
+                (coerce (+ whole fraction) 'double-float))))
+          (t nil))))
+
+(defun sksi-csv-records (text)
+  "TEXT as a list of records, each a list of (STRING . QUOTED?) fields."
+  (let ((records nil) (record nil)
+        (field (make-string-output-stream)) (quoted? nil) (in-quotes? nil)
+        (any? nil) (i 0) (length (length text)))
+    (flet ((end-field ()
+             (push (cons (get-output-stream-string field) quoted?) record)
+             (setf quoted? nil))
+           (end-record ()
+             (when (or any? record)
+               (push (nreverse record) records))
+             (setf record nil any? nil)))
+      (loop while (< i length)
+            do (let ((char (char text i)))
+                 (cond (in-quotes?
+                        (cond ((and (char= char #\") (< (1+ i) length) (char= (char text (1+ i)) #\"))
+                               (write-char #\" field) (incf i))
+                              ((char= char #\") (setf in-quotes? nil))
+                              (t (write-char char field))))
+                       ((char= char #\") (setf in-quotes? t quoted? t any? t))
+                       ((char= char #\,) (end-field) (setf any? t))
+                       ((char= char #\Newline)
+                        (when (or any? record) (end-field))
+                        (end-record))
+                       ((char= char #\Return) nil)
+                       (t (write-char char field) (setf any? t))))
+               (incf i))
+      (when (or any? record) (end-field))
+      (end-record))
+    (nreverse records)))
+
+(defun sksi-read-csv (file)
+  "Two values: the column names and the rows of FILE. A field that is written
+as a number and not in quotes is a number; every other field is a string."
+  (let* ((text (with-open-file (in file :external-format :utf-8)
+                 (let ((string (make-string (file-length in))))
+                   (subseq string 0 (read-sequence string in)))))
+         (records (sksi-csv-records text))
+         (columns (mapcar (lambda (field) (string-trim " " (car field))) (first records)))
+         (rows nil))
+    (unless (and columns (every (lambda (name) (plusp (length name))) columns))
+      (error "The first line of ~a must give the column names." file))
+    (when (> (length (rest records)) *sksi-max-rows*)
+      (error "~a has more than ~:d rows." file *sksi-max-rows*))
+    (dolist (record (rest records))
+      (unless (= (length record) (length columns))
+        (error "A row of ~a has ~d fields; the first line names ~d columns."
+               file (length record) (length columns)))
+      (push (mapcar (lambda (field)
+                      (or (and (not (cdr field)) (sksi-csv-number (string-trim " " (car field))))
+                          (car field)))
+                    record)
+            rows))
+    (values columns (nreverse rows))))
+
+(defun sksi-source-refresh (source)
+  (when (eq :csv (sksi-source-driver source))
+    (let ((date (file-write-date (sksi-source-file source))))
+      (unless (eql date (sksi-source-file-date source))
+        (multiple-value-bind (columns rows) (sksi-read-csv (sksi-source-file source))
+          (setf (sksi-source-columns source) columns
+                (sksi-source-rows-cache source) rows
+                (sksi-source-file-date source) date))))))
+
+(defun sksi-source-column-names (source)
+  (sksi-source-refresh source)
+  (sksi-source-columns source))
+
+(defun sksi-source-all-rows (source)
+  (sksi-source-refresh source)
+  (if (eq :csv (sksi-source-driver source))
+      (sksi-source-rows-cache source)
+      (sksi-source-rows source)))
+
+(defun sksi-source-matching-rows (source constraints)
+  "The rows of SOURCE whose columns have the values CONSTRAINTS gives, a list
+of (COLUMN-NAME . VALUE). A row is an alist from column name to value."
+  (let* ((columns (sksi-source-column-names source))
+         (tests (loop for (name . value) in constraints
+                      collect (cons (or (position name columns :test #'string=)
+                                        (return-from sksi-source-matching-rows nil))
+                                    value)))
+         (result nil))
+    (dolist (row (sksi-source-all-rows source))
+      (when (every (lambda (test) (sksi-values-equal? (nth (car test) row) (cdr test))) tests)
+        (push (mapcar #'cons columns row) result)))
+    (nreverse result)))
+
+(defun sksi-values-equal? (a b)
+  (cond ((and (numberp a) (numberp b)) (= a b))
+        ((and (stringp a) (stringp b)) (string= a b))
+        (t (equal a b))))
+
+;;; ------------------------------------------------------------------
+;;; The description of a source, read from the KB
+
+(defun sksi-kb-values (predicate-name arg argnum value-argnum)
+  "The values in place VALUE-ARGNUM of the facts of the predicate named
+PREDICATE-NAME that have ARG in place ARGNUM, in any microtheory."
+  (let ((predicate (find-constant predicate-name))
+        (values nil))
+    (when predicate
+      (dolist (assertion (ignore-errors (with-every-mt-relevant (gather-predicate-extent-index predicate))))
+        (let ((formula (ignore-errors (nart-expand (assertion-el-formula assertion)))))
+          (when (and (consp formula) (equal arg (nth argnum formula)))
+            (pushnew (nth value-argnum formula) values :test #'equal)))))
+    (nreverse values)))
+
+(defun sksi-kb-facts (predicate-name)
+  (let ((predicate (find-constant predicate-name))
+        (facts nil))
+    (when predicate
+      (dolist (assertion (ignore-errors (with-every-mt-relevant (gather-predicate-extent-index predicate))))
+        (let ((formula (ignore-errors (nart-expand (assertion-el-formula assertion)))))
+          (when (consp formula) (pushnew formula facts :test #'equal)))))
+    (nreverse facts)))
+
+(defun sksi-logical-value-p (object)
+  (and (consp object) (eq (first object) (find-constant "TheLogicalFieldValueFn"))))
+
+(defun sksi-physical-value-p (object)
+  (and (consp object) (eq (first object) (find-constant "ThePhysicalFieldValueFn"))
+       (stringp (third object))))
+
+(defun sksi-source-description (ks)
+  "A list of (MEANING-SENTENCE DECODINGS) for KS, one for each meaning
+sentence of each of its logical schemas; DECODINGS is an alist from a logical
+value term to the expression over the columns that gives it. And as a second
+value the microtheories its content is seen from."
+  (let ((state (list (assertion-count) (id-index-next-id *assertion-from-id*))))
+    (unless (equal state (car *sksi-description-cache*))
+      (setf *sksi-description-cache* (cons state (make-hash-table :test #'eq))))
+    (let ((entry (gethash ks (cdr *sksi-description-cache*))))
+      (unless entry
+        (let* ((physical-schemas (sksi-kb-values "physicalSchemaSourceMap" ks 2 1))
+               (logical-schemas (sksi-kb-values "logicalSchemaSourceMap" ks 2 1))
+               (decoding-facts (sksi-kb-facts "fieldDecoding"))
+               (meaning-facts (sksi-kb-facts "meaningSentenceOfSchema"))
+               (meanings nil))
+          (dolist (logical-schema logical-schemas)
+            (let ((decodings
+                    (loop for (nil schema logical-value physical-schema expression) in decoding-facts
+                          when (and (equal schema logical-schema)
+                                    (member physical-schema physical-schemas :test #'equal)
+                                    (sksi-logical-value-p logical-value))
+                            collect (cons logical-value expression))))
+              (loop for (nil schema sentence) in meaning-facts
+                    do (when (and (equal schema logical-schema) (consp sentence))
+                         (push (list sentence decodings) meanings)))))
+          (setf entry (list (nreverse meanings) (sksi-kb-values "contentMt" ks 1 2))
+                (gethash ks (cdr *sksi-description-cache*)) entry)))
+      (values (first entry) (second entry)))))
+
+(defun sksi-source-visible? (ks)
+  "Whether the content of KS is seen from the microtheory of the question:
+from a content microtheory of KS, from one below it, or with every
+microtheory in view."
+  (multiple-value-bind (meanings content-mts) (sksi-source-description ks)
+    (declare (ignore meanings))
+    (and content-mts
+         (some (lambda (content-mt) (ignore-errors (relevant-mt? content-mt))) content-mts)
+         t)))
+
+;;; ------------------------------------------------------------------
+;;; From a row to sentences
+
+(defun sksi-evaluate (term)
+  "TERM with every evaluatable function term in it worked out, the innermost first."
+  (if (consp term)
+      (let ((inner (mapcar #'sksi-evaluate term)))
+        (if (and (fort-p (first inner))
+                 (ignore-errors (evaluatable-function-p (first inner))))
+            (multiple-value-bind (value valid?) (ignore-errors (cyc-evaluate inner))
+              (if (and valid? (not (null value))) value inner))
+            inner))
+      term))
+
+(defun sksi-decode (expression row)
+  "EXPRESSION with each (#$ThePhysicalFieldValueFn PS \"column\") replaced by
+the value of that column in ROW, then evaluated. :MISSING is thrown when ROW
+has no such column."
+  (labels ((walk (object)
+             (cond ((sksi-physical-value-p object)
+                    (let ((cell (assoc (third object) row :test #'string=)))
+                      ;; an empty field says nothing: no sentence is made from it
+                      (if (and cell (not (equal (cdr cell) "")))
+                          (cdr cell)
+                          (throw :sksi-missing :missing))))
+                   ((consp object) (cons (walk (car object)) (walk (cdr object))))
+                   (t object))))
+    (sksi-evaluate (walk expression))))
+
+(defun sksi-match (pattern value variable? bindings)
+  "BINDINGS extended so that PATTERN, in which a subterm satisfying VARIABLE?
+stands for anything, equals VALUE; :FAIL when it cannot."
+  (cond ((eq bindings :fail) :fail)
+        ((funcall variable? pattern)
+         (let ((cell (assoc pattern bindings :test #'equal)))
+           (cond ((null cell) (acons pattern value bindings))
+                 ((sksi-values-equal? (cdr cell) value) bindings)
+                 (t :fail))))
+        ((and (consp pattern) (consp value))
+         (sksi-match (cdr pattern) (cdr value) variable?
+                     (sksi-match (car pattern) (car value) variable? bindings)))
+        ((sksi-values-equal? pattern value) bindings)
+        (t :fail)))
+
+(defun sksi-column-constraints (asent sentence decodings)
+  "What the bound arguments of ASENT say about the columns: a list of (COLUMN
+. VALUE), found by reading SENTENCE's arguments and then the decodings
+backwards where they can be read so (an expression that is evaluated cannot;
+such an argument is tested after the rows are fetched). :FAIL when ASENT
+cannot be a case of SENTENCE at all."
+  (let ((logical nil))
+    ;; the logical values the bound arguments fix
+    (loop for pattern in sentence
+          for value in asent
+          do (when (fully-bound-p value)
+               (if (some-tree-find-if #'sksi-logical-value-p pattern)
+                   (let ((matched (sksi-match pattern value #'sksi-logical-value-p logical)))
+                     (unless (eq matched :fail)
+                       (setf logical matched)))
+                   (unless (sksi-values-equal? pattern value)
+                     (return-from sksi-column-constraints :fail)))))
+    ;; and from them the columns
+    (let ((columns nil))
+      (loop for (logical-value . value) in logical
+            do (let ((expression (cdr (assoc logical-value decodings :test #'equal))))
+                 (when (and expression (not (sksi-evaluated-expression? expression)))
+                   (let ((matched (sksi-match expression value #'sksi-physical-value-p nil)))
+                     (unless (eq matched :fail)
+                       (loop for (physical . column-value) in matched
+                             do (when (or (stringp column-value) (numberp column-value))
+                                  (pushnew (cons (third physical) column-value) columns
+                                           :test #'equal))))))))
+      columns)))
+
+(defun some-tree-find-if (test tree)
+  (cond ((funcall test tree) t)
+        ((consp tree) (or (some-tree-find-if test (car tree))
+                          (some-tree-find-if test (cdr tree))))
+        (t nil)))
+
+(defun sksi-evaluated-expression? (expression)
+  "Whether EXPRESSION has an evaluatable function in it, so that its value
+does not show how it was made."
+  (cond ((consp expression)
+         (or (and (fort-p (first expression))
+                  (ignore-errors (evaluatable-function-p (first expression))))
+             (some #'sksi-evaluated-expression? (rest expression))))
+        (t nil)))
+
+(defun sksi-sentences-for (asent)
+  "The ground sentences that the active, visible sources give for the
+literal ASENT, each with the source it came from: a list of (SENTENCE . KS)."
+  (let ((results nil)
+        (seen (make-hash-table :test #'equal)))
+    (dolist (source *sksi-sources*)
+      (when (and (sksi-source-active? source)
+                 (sksi-source-visible? (sksi-source-ks source)))
+        (loop for (sentence decodings) in (sksi-source-description (sksi-source-ks source))
+              do (when (and (eq (first sentence) (first asent))
+                            (= (length sentence) (length asent)))
+                   (let ((constraints (sksi-column-constraints asent sentence decodings)))
+                     (unless (eq constraints :fail)
+                       (dolist (row (sksi-source-matching-rows source constraints))
+                         (let ((ground
+                                 (catch :sksi-missing
+                                   (labels ((walk (object)
+                                              (cond ((sksi-logical-value-p object)
+                                                     (let ((cell (assoc object decodings :test #'equal)))
+                                                       (if cell
+                                                           (sksi-decode (cdr cell) row)
+                                                           (throw :sksi-missing :missing))))
+                                                    ((consp object)
+                                                     (cons (walk (car object)) (walk (cdr object))))
+                                                    (t object))))
+                                     (walk sentence)))))
+                           (when (and (consp ground)
+                                      (not (gethash ground seen)))
+                             (setf (gethash ground seen) t)
+                             (push (cons ground (sksi-source-ks source)) results))))))))))
+    (nreverse results)))
+
+;;; ------------------------------------------------------------------
+;;; The removal module
+
+(defun sksi-predicates ()
+  "The predicates of the meaning sentences of the active sources."
+  (let ((predicates nil))
+    (dolist (source *sksi-sources*)
+      (when (sksi-source-active? source)
+        (loop for (sentence) in (ignore-errors (sksi-source-description (sksi-source-ks source)))
+              do (pushnew (first sentence) predicates))))
+    predicates))
+
+(defun removal-clyc-sksi-pos-required (asent &optional sense)
+  (declare (ignore sense))
+  (and (clyc-extension-enabled? :sksi)
+       *sksi-sources*
+       (member (atomic-sentence-predicate asent) (sksi-predicates))
+       t))
+
+(defun removal-clyc-sksi-pos-cost (asent &optional sense)
+  (declare (ignore sense))
+  (max 1 (length (ignore-errors (sksi-sentences-for asent)))))
+
+(defun removal-clyc-sksi-pos-expand (asent &optional sense)
+  (declare (ignore sense))
+  (loop for (sentence . ks) in (sksi-sentences-for asent)
+        do (multiple-value-bind (v-bindings unify-justification) (term-unify asent sentence t t)
+             (when v-bindings
+               (removal-add-node (make-hl-support :opaque sentence)
+                                 v-bindings
+                                 (append unify-justification
+                                         ;; the facts that tie the source to
+                                         ;; where it is seen from
+                                         (sksi-source-supports ks))))))
+  nil)
+
+(defun sksi-source-supports (ks)
+  (let ((predicate (find-constant "contentMt")))
+    (and predicate
+         (remove-if-not (lambda (assertion)
+                          (eq ks (ignore-errors (gaf-arg1 assertion))))
+                        (ignore-errors (with-every-mt-relevant (gather-predicate-extent-index predicate)))))))
+
+(toplevel
+  (inference-removal-module :removal-clyc-sksi-pos
+    (list :sense :pos
+          :arity nil
+          :required-pattern (cons :fort :anything)
+          :required 'removal-clyc-sksi-pos-required
+          :cost 'removal-clyc-sksi-pos-cost
+          :completeness :grossly-incomplete
+          :expand 'removal-clyc-sksi-pos-expand
+          :documentation "[Clyc] EXTENSION :sksi. (<predicate> . <whatever>), from the rows of a registered and
+activated source whose description in the KB (#$meaningSentenceOfSchema,
+#$fieldDecoding) has a sentence of that predicate"
+          :example "(#$age ?PERSON ?AGE), with a table of people attached by SKSI-REGISTER-SOURCE"))
+  ;; #$isa has modules of its own, and a predicate that has them is not given
+  ;; the modules for every predicate; so one more, for #$isa alone.
+  (inference-removal-module :removal-clyc-sksi-isa-pos
+    (list :sense :pos
+          :predicate #$isa
+          :required-pattern (list #$isa :anything :fort)
+          :required 'removal-clyc-sksi-pos-required
+          :cost 'removal-clyc-sksi-pos-cost
+          :completeness :grossly-incomplete
+          :expand 'removal-clyc-sksi-pos-expand
+          :documentation "[Clyc] EXTENSION :sksi. (#$isa <whatever> <collection>), from the rows of a registered and
+activated source whose description in the KB has a meaning sentence
+(#$isa <logical value> <collection>)"
+          :example "(#$isa ?WHO #$Person), with a table of people attached by SKSI-REGISTER-SOURCE")))

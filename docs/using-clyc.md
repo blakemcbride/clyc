@@ -1130,6 +1130,60 @@ states in its comments but does not act on. One argument may be a variable:
 `(#$startsAfterEndingOf ?X A)` gives the things the facts connect with A
 that are known to start after it ends.
 
+### Tables outside the KB (SKSI)
+
+Group `:sksi`, off by default (`tools/clyc.sh --extensions=units,event-dates,sksi`
+or `(set-clyc-extensions '(:units :event-dates :sksi))`). A table kept in a
+CSV file, or in memory, answers questions as if its rows were assertions.
+Cyc calls this SKSI; OpenCyc has the vocabulary for it and no code.
+
+Describe the table in the KB, with a source, a physical schema (the columns)
+and a logical schema (what they mean):
+
+```lisp
+(cyc-assert '(#$isa #$PeopleKS #$StructuredKnowledgeSource) #$UniversalVocabularyMt)
+(cyc-assert '(#$isa #$PeoplePS #$PhysicalSchema) #$UniversalVocabularyMt)
+(cyc-assert '(#$isa #$PeopleLS #$LogicalSchema) #$UniversalVocabularyMt)
+(cyc-assert '(#$physicalSchemaSourceMap #$PeoplePS #$PeopleKS) #$UniversalVocabularyMt)
+(cyc-assert '(#$logicalSchemaSourceMap #$PeopleLS #$PeopleKS) #$UniversalVocabularyMt)
+(cyc-assert '(#$contentMt #$PeopleKS #$PeopleMt) #$UniversalVocabularyMt)
+;; the person of a row is (#$PersonNumberFn <column id>), the age is the column age
+(cyc-assert '(#$fieldDecoding #$PeopleLS (#$TheLogicalFieldValueFn #$PeopleLS #$Person 1)
+              #$PeoplePS (#$PersonNumberFn (#$ThePhysicalFieldValueFn #$PeoplePS "id")))
+            #$UniversalVocabularyMt)
+(cyc-assert '(#$fieldDecoding #$PeopleLS (#$TheLogicalFieldValueFn #$PeopleLS #$Integer 1)
+              #$PeoplePS (#$ThePhysicalFieldValueFn #$PeoplePS "age"))
+            #$UniversalVocabularyMt)
+;; and every row says this
+(cyc-assert '(#$meaningSentenceOfSchema #$PeopleLS
+              (#$ageInYears (#$TheLogicalFieldValueFn #$PeopleLS #$Person 1)
+                            (#$TheLogicalFieldValueFn #$PeopleLS #$Integer 1)))
+            #$UniversalVocabularyMt)
+```
+
+(`#$PeopleKS`, `#$PersonNumberFn`, `#$ageInYears` and the rest are terms you make.) Then
+attach the rows and turn the source on:
+
+```lisp
+(sksi-register-source #$PeopleKS :driver :csv :file "/data/people.csv")
+(sksi-activate-source #$PeopleKS)
+(new-cyc-query '(#$ageInYears ?WHO 44) #$PeopleMt)
+```
+
+The first line of the file names the columns. A field not in quotes that is
+written as a number is a number; every other field is a string; an empty
+field says nothing. The file is read again when it changes.
+`:driver :memory :columns '("id" "age") :rows '((1 44) (2 51))` takes the
+rows from Lisp. `(sksi-sources)` lists what is attached,
+`sksi-deactivate-source` and `sksi-unregister-source` take a source away.
+
+A source is seen only from its content microtheory and those below it. A
+decoding may use an evaluatable function (`(#$PlusFn <column> 1)`). Questions
+join tables with each other and with facts in the KB. Rows are attached from
+Lisp only: nothing asserted in the KB makes Clyc open a file, and Clyc
+connects to no database. Not there: SQL, RDF and web sources, writing to a
+source, `#$fieldEncoding`, `#$sksiSentence`.
+
 ## Checking Clyc against the server
 
 The OpenCyc 4.0 server is the reference. `tools/tests/` holds the tests, each

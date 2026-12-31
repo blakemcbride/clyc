@@ -657,6 +657,7 @@ and permission notice:
                                      (:file "clyc-event-dates") ;; [Clyc] new: the event-dates extension
                                      (:file "qualitative-network") ;; [Clyc] new: the engine of the qualitative extension
                                      (:file "clyc-qualitative") ;; [Clyc] new: the qualitative extension, time
+                                     (:file "clyc-sksi") ;; [Clyc] new: the SKSI extension (tables outside the KB)
                                      (:file "hl-storage-module-declarations")
                                      (:file "bookkeeping-store")
                                      (:file "dumper")

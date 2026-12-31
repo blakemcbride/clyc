@@ -1,0 +1,163 @@
+# mksksiext.py DIR: write into DIR two CSV tables (people.csv, cities.csv), the
+# forms that describe them to Clyc in the KB's SKSI vocabulary and attach
+# them (sksiext.lisp), and the answers every question must have, reckoned
+# here from the tables and not by Clyc (sksiext.expected). Used by
+# sksiext-test.sh.
+import sys, random, csv, os
+d = sys.argv[1]
+random.seed(20261231)
+codes = ['AUS', 'DAL', 'HOU', 'SAT', 'ELP', 'NYC', 'CHI']
+cities = [('AUS', 'Austin', 961855), ('DAL', 'Dallas', 1304379), ('HOU', 'Houston', 2304580),
+          ('SAT', 'San Antonio', 1434625), ('ELP', 'El Paso', 678815), ('NYC', 'New York', 8336817),
+          ('CHI', 'Chicago', 2665039), ('LAX', 'Los Angeles', 3898747)]
+first = 'Ann Bob Cal Dee Eve Fay Gus Hal Ivy Jon Kim Lee Max Ned Ola Pam'.split()
+people = []
+for i in range(1, 181):
+    name = '%s %s%d' % (random.choice(first), random.choice(['Smith', 'Jones', "O'Hara", 'Lee']), i)
+    if i == 40: name = 'Doe, Jane "JD"'          # a comma and quotes in a field
+    if i == 41: name = '00123'                   # digits kept as a string by the quotes
+    age = random.randint(18, 80)
+    city = random.choice(codes) if i % 15 else ''  # some have no city
+    salary = random.choice([30000, 45000.5, 62000, 90000, 120000.25, 250000])
+    people.append((i, name, age, city, salary))
+with open(os.path.join(d, 'people.csv'), 'w', newline='') as f:
+    w = csv.writer(f, quoting=csv.QUOTE_MINIMAL)
+    w.writerow(['id', 'name', 'age', 'city', 'salary'])
+    for p in people:
+        f.write('%d,"%s",%d,%s,%s\r\n' % (p[0], p[1].replace('"', '""'), p[2], p[3], repr(p[4]) if isinstance(p[4], float) else p[4]))
+with open(os.path.join(d, 'cities.csv'), 'w') as f:
+    f.write('code,cityname,population\n')
+    for c in cities: f.write('%s,%s,%d\n' % c)
+
+terms = [('mt', 'ClycSkContentMt'), ('qmt', 'ClycSkQueryMt'), ('other', 'ClycSkOtherMt'),
+         ('pks', 'ClycSkPeopleKS'), ('pps', 'ClycSkPeoplePS'), ('pls', 'ClycSkPeopleLS'),
+         ('cks', 'ClycSkCitiesKS'), ('cps', 'ClycSkCitiesPS'), ('cls', 'ClycSkCitiesLS'),
+         ('mks', 'ClycSkMemoryKS'), ('mps', 'ClycSkMemoryPS'), ('mls', 'ClycSkMemoryLS'),
+         ('person', 'ClycSkPerson'), ('city', 'ClycSkCity'),
+         ('pfn', 'ClycSkPersonFn'), ('cfn', 'ClycSkCityFn'), ('money', 'ClycSkMoneyFn'),
+         ('age', 'clycSkAge'), ('name', 'clycSkName'), ('lives', 'clycSkLivesIn'), ('next', 'clycSkAgeNextYear'),
+         ('salary', 'clycSkSalary'), ('cname', 'clycSkCityName'), ('pop', 'clycSkPopulation'),
+         ('fav', 'clycSkFavourite'), ('tag', 'clycSkTag')]
+L = ['(in-package :clyc)',
+     '(setf *print-pretty* nil *print-circle* nil *read-default-float-format* (quote double-float))',
+     '(set-clyc-extensions (list :sksi))',
+     ' '.join('(defvar *%s* nil)' % v for v, _ in terms)]
+for v, n in terms: L.append('(setf *%s* (cyc-create-new-ephemeral "%s"))' % (v, n))
+UV = '#$UniversalVocabularyMt'
+def A(s, mt=UV): L.append('(unless (cyc-assert %s %s) (format t "~&SK assert-failed ~s~%%" (quote %s)))' % (s, mt, s))
+def lv(ls, col, n): return '(list #$TheLogicalFieldValueFn *%s* %s %d)' % (ls, col, n)
+def pv(ps, name): return '(list #$ThePhysicalFieldValueFn *%s* "%s")' % (ps, name)
+for m in ('mt', 'qmt', 'other'):
+    A('(list #$isa *%s* #$Microtheory)' % m); A('(list #$genlMt *%s* #$BaseKB)' % m)
+A('(list #$genlMt *qmt* *mt*)')
+A('(list #$isa *mt* #$SKSIContentMicrotheory)')
+for c in ('person', 'city'):
+    A('(list #$isa *%s* #$Collection)' % c); A('(list #$genls *%s* #$Individual)' % c)
+for fn, col in (('pfn', 'person'), ('cfn', 'city'), ('money', None)):
+    A('(list #$isa *%s* #$UnaryFunction)' % fn); A('(list #$isa *%s* #$UnreifiableFunction)' % fn)
+    A('(list #$arity *%s* 1)' % fn); A('(list #$arg1Isa *%s* #$Thing)' % fn)
+    A('(list #$resultIsa *%s* %s)' % (fn, '*%s*' % col if col else '#$Individual'))
+for p in ('age', 'name', 'lives', 'next', 'salary', 'cname', 'pop', 'tag'):
+    A('(list #$isa *%s* #$BinaryPredicate)' % p); A('(list #$arity *%s* 2)' % p)
+A('(list #$isa *fav* #$UnaryPredicate)'); A('(list #$arity *fav* 1)')
+for ks, ps, ls in (('pks', 'pps', 'pls'), ('cks', 'cps', 'cls'), ('mks', 'mps', 'mls')):
+    A('(list #$isa *%s* #$StructuredKnowledgeSource)' % ks)
+    A('(list #$isa *%s* #$PhysicalSchema)' % ps); A('(list #$isa *%s* #$LogicalSchema)' % ls)
+    A('(list #$physicalSchemaSourceMap *%s* *%s*)' % (ps, ks))
+    A('(list #$logicalSchemaSourceMap *%s* *%s*)' % (ls, ks))
+    A('(list #$logicalPhysicalSchemaMap *%s* *%s*)' % (ls, ps))
+    A('(list #$contentMt *%s* *mt*)' % ks)
+def dec(ls, ps, col, n, expr): A('(list #$fieldDecoding *%s* %s *%s* %s)' % (ls, lv(ls, col, n), ps, expr))
+def mean(ls, sent): A('(list #$meaningSentenceOfSchema *%s* %s)' % (ls, sent))
+P = lv('pls', '*person*', 1)
+dec('pls', 'pps', '*person*', 1, '(list *pfn* %s)' % pv('pps', 'id'))
+dec('pls', 'pps', '#$Integer', 1, pv('pps', 'age'))
+dec('pls', 'pps', '#$CharacterString', 1, pv('pps', 'name'))
+dec('pls', 'pps', '*city*', 1, '(list *cfn* %s)' % pv('pps', 'city'))
+dec('pls', 'pps', '#$Integer', 2, '(list #$PlusFn %s 1)' % pv('pps', 'age'))
+dec('pls', 'pps', '#$Individual', 1, '(list *money* %s)' % pv('pps', 'salary'))
+mean('pls', '(list *age* %s %s)' % (P, lv('pls', '#$Integer', 1)))
+mean('pls', '(list *name* %s %s)' % (P, lv('pls', '#$CharacterString', 1)))
+mean('pls', '(list *lives* %s %s)' % (P, lv('pls', '*city*', 1)))
+mean('pls', '(list *next* %s %s)' % (P, lv('pls', '#$Integer', 2)))
+mean('pls', '(list *salary* %s %s)' % (P, lv('pls', '#$Individual', 1)))
+mean('pls', '(list #$isa %s *person*)' % P)
+C = lv('cls', '*city*', 1)
+dec('cls', 'cps', '*city*', 1, '(list *cfn* %s)' % pv('cps', 'code'))
+dec('cls', 'cps', '#$CharacterString', 1, pv('cps', 'cityname'))
+dec('cls', 'cps', '#$Integer', 1, pv('cps', 'population'))
+mean('cls', '(list *cname* %s %s)' % (C, lv('cls', '#$CharacterString', 1)))
+mean('cls', '(list *pop* %s %s)' % (C, lv('cls', '#$Integer', 1)))
+dec('mls', 'mps', '#$Integer', 1, pv('mps', 'k'))
+dec('mls', 'mps', '#$CharacterString', 1, pv('mps', 'v'))
+mean('mls', '(list *tag* %s %s)' % (lv('mls', '#$Integer', 1), lv('mls', '#$CharacterString', 1)))
+A('(list *fav* (list *cfn* "AUS"))', '*mt*'); A('(list *fav* (list *cfn* "NYC"))', '*mt*')
+L.append('(sksi-register-source *pks* :driver :csv :file "%s")' % os.path.join(d, 'people.csv'))
+L.append('(sksi-register-source *cks* :driver :csv :file "%s")' % os.path.join(d, 'cities.csv'))
+L.append('(sksi-register-source *mks* :driver :memory :columns (list "k" "v") :rows (list (list 1 "one") (list 2 "two")))')
+exp = []
+def out(tag, form, value):
+    L.append('(format t "~&SK %s ~a~%%" (handler-case (let ((v %s)) (if (stringp v) v (prin1-to-string v))) (error (e) (list :error (remove #\\Newline (princ-to-string e))))))' % (tag, form))
+    exp.append('SK %s %s' % (tag, value))
+def n(q, mt='*qmt*', props=''): return '(length (new-cyc-query %s %s%s))' % (q, mt, (' (quote %s)' % props) if props else '')
+def ids(q, var='?P', mt='*qmt*'):
+    return ('(format nil "~{~a~^,~}" (sort (mapcar (lambda (b) (second (cdr (assoc (quote %s) b)))) (new-cyc-query %s %s)) (function <)))' % (var, q, mt))
+def idl(xs): return ','.join(str(x) for x in sorted(xs)) if xs else ''
+ALL = '(:productivity-limit :positive-infinity)'
+out('before-activation', n('(list *age* (quote ?P) (quote ?A))'), 0)
+for k in ('pks', 'cks', 'mks'): L.append('(sksi-activate-source *%s*)' % k)
+out('sources', '(length (sksi-sources))', 3)
+out('rows', '(mapcar (function fifth) (sksi-sources))', '(%d %d 2)' % (len(people), len(cities)))
+out('age-all', n('(list *age* (quote ?P) (quote ?A))'), len(people))
+out('age-of-17', '(new-cyc-query (list *age* (list *pfn* 17) (quote ?A)) *qmt*)', '(((?A . %d)))' % people[16][2])
+a30 = [p[0] for p in people if p[2] == people[4][2]]
+out('age-is', ids('(list *age* (quote ?P) %d)' % people[4][2]), idl(a30))
+out('age-true', n('(list *age* (list *pfn* 17) %d)' % people[16][2]), 1)
+out('age-false', n('(list *age* (list *pfn* 17) %d)' % (people[16][2] + 1)), 0)
+out('age-nobody', n('(list *age* (list *pfn* 9999) (quote ?A))'), 0)
+out('name-comma', ids('(list *name* (quote ?P) "Doe, Jane \\"JD\\"")'), '40')
+out('name-digits', ids('(list *name* (quote ?P) "00123")'), '41')
+out('name-of-3', '(new-cyc-query (list *name* (list *pfn* 3) (quote ?N)) *qmt*)', '(((?N . "%s")))' % people[2][1])
+out('lives-all', n('(list *lives* (quote ?P) (quote ?C))'), len([p for p in people if p[3]]))
+out('lives-aus', ids('(list *lives* (quote ?P) (list *cfn* "AUS"))'), idl([p[0] for p in people if p[3] == 'AUS']))
+out('lives-of-15', n('(list *lives* (list *pfn* 15) (quote ?C))'), 0)
+out('join-city-name', ids('(list #$and (list *lives* (quote ?P) (quote ?C)) (list *cname* (quote ?C) "Dallas"))'), idl([p[0] for p in people if p[3] == 'DAL']))
+out('join-three', n('(list #$and (list *fav* (quote ?C)) (list *lives* (quote ?P) (quote ?C)) (list *age* (quote ?P) (quote ?A)))'), len([p for p in people if p[3] in ('AUS', 'NYC')]))
+out('older-than-60', ids('(list #$and (list *age* (quote ?P) (quote ?A)) (list #$greaterThan (quote ?A) 60))'), idl([p[0] for p in people if p[2] > 60]))
+out('next-year', ids('(list *next* (quote ?P) %d)' % (people[4][2] + 1)), idl(a30))
+out('next-of-17', '(new-cyc-query (list *next* (list *pfn* 17) (quote ?A)) *qmt*)', '(((?A . %d)))' % (people[16][2] + 1))
+out('salary-90000', ids('(list *salary* (quote ?P) (list *money* 90000))'), idl([p[0] for p in people if p[4] == 90000]))
+out('salary-decimal', ids('(list *salary* (quote ?P) (list *money* 45000.5d0))'), idl([p[0] for p in people if p[4] == 45000.5]))
+out('rich', ids('(list #$and (list *salary* (quote ?P) (list *money* (quote ?S))) (list #$greaterThan (quote ?S) 100000))'), idl([p[0] for p in people if p[4] > 100000]))
+out('isa-person', n('(list #$isa (quote ?P) *person*)'), len(people))
+out('isa-ids', ids('(list #$and (list #$isa (quote ?P) *person*) (list *age* (quote ?P) %d))' % people[4][2]), idl(a30))
+big = [c for c in cities if c[2] > 2000000]
+out('big-cities', n('(list #$and (list *pop* (quote ?C) (quote ?N)) (list #$greaterThan (quote ?N) 2000000))'), len(big))
+out('in-big-cities', n('(list #$and (list *pop* (quote ?C) (quote ?N)) (list #$greaterThan (quote ?N) 2000000) (list *lives* (quote ?P) (quote ?C)))'), len([p for p in people if p[3] in [c[0] for c in big]]))
+out('city-no-people', n('(list *lives* (quote ?P) (list *cfn* "LAX"))'), 0)
+out('pop-of-lax', '(new-cyc-query (list *pop* (list *cfn* "LAX") (quote ?N)) *qmt*)', '(((?N . 3898747)))')
+out('memory', n('(list *tag* (quote ?K) (quote ?V))'), 2)
+out('memory-one', '(new-cyc-query (list *tag* 2 (quote ?V)) *qmt*)', '(((?V . "two")))')
+L.append('(sksi-register-source *mks* :driver :memory :columns (list "k" "v") :rows (list (list 1 "one") (list 2 "two") (list 3 "three")))')
+out('memory-not-active-again', n('(list *tag* (quote ?K) (quote ?V))'), 0)
+L.append('(sksi-activate-source *mks*)')
+out('memory-three', n('(list *tag* (quote ?K) (quote ?V))'), 3)
+out('content-mt-itself', n('(list *age* (quote ?P) (quote ?A))', '*mt*'), len(people))
+out('unseen-from-another-mt', n('(list *age* (quote ?P) (quote ?A))', '*other*'), 0)
+out('unseen-from-basekb', n('(list *age* (quote ?P) (quote ?A))', '#$BaseKB'), 0)
+out('every-mt', n('(list *age* (quote ?P) (quote ?A))', '#$EverythingPSC'), len(people))
+L.append('(sksi-deactivate-source *pks*)')
+out('deactivated', n('(list *age* (quote ?P) (quote ?A))'), 0)
+out('cities-still', n('(list *cname* (quote ?C) (quote ?N))'), len(cities))
+L.append('(sksi-activate-source *pks*)')
+out('reactivated', n('(list *age* (quote ?P) (quote ?A))'), len(people))
+L.append('(set-clyc-extensions nil)')
+out('extension-off', n('(list *age* (quote ?P) (quote ?A))'), 0)
+L.append('(set-clyc-extensions (list :sksi))')
+out('extension-on-again', n('(list *age* (quote ?P) (quote ?A))'), len(people))
+L.append('(cyc-unassert (list #$contentMt *pks* *mt*) #$UniversalVocabularyMt)')
+out('no-content-mt', n('(list *age* (quote ?P) (quote ?A))'), 0)
+out('why', '(let ((s (first (new-cyc-query (list *age* (list *pfn* 17) (quote ?A)) *mt* (quote (:return :supports))))))  (if s (length s) 0))', 0)
+open(os.path.join(d, 'sksiext.lisp'), 'w').write('\n'.join(L) + '\n')
+open(os.path.join(d, 'sksiext.expected'), 'w').write('\n'.join(exp) + '\n')
+print(len(exp))

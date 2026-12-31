@@ -33,7 +33,7 @@
 ;;; otherwise (tools/clyc.sh --no-extensions, --extensions=LIST).
 
 (defparameter *clyc-extension-groups*
-  '(:units :event-dates :qualitative :metric-time :trends :abduction)
+  '(:units :event-dates :qualitative :metric-time :trends :abduction :sksi)
   "Every group of extensions there is or is planned.")
 
 (defparameter *clyc-default-extensions* '(:units :event-dates)

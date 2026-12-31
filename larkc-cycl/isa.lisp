@@ -453,7 +453,22 @@ and permission notice:
       ;; missing-larkc 1801 likely returns the quoted-isa collections of
       ;; the NAUT (analogous to missing-larkc 1784 in isa?).
       (when (quoted-isa-stored-naut-arg2-p v-term)
-        (any-spec? collection (missing-larkc 1801) mt tv))))
+        (any-spec? collection (missing-larkc 1801) mt tv))
+      ;; [Clyc] 2026-12-31: a function term that is not reified has the
+      ;; quoted types its function gives with #$resultQuotedIsa (a NART gets
+      ;; them as facts when it is made). The server says
+      ;; (#$quotedIsa (#$TheLogicalFieldValueFn LS #$Integer 2) #$LogicalFieldIndexical)
+      ;; for a term never seen before, and so takes
+      ;; (#$fieldDecoding LS <such a term> PS ...), whose second argument must
+      ;; be a quoted #$LogicalFieldIndexical; Clyc refused it.
+      (and (consp v-term)
+           (fort-p (car v-term))
+           (some (lambda (col)
+                   (and (fort-p col)
+                        (or (eq col collection)
+                            (ignore-errors (genls? col collection mt tv)))))
+                 (ignore-errors (result-quoted-isa (car v-term) mt)))
+           t)))
 
 (defun quoted-isa-in-any-mt? (v-term collection)
   "[Cyc] is <term> an element of <collection> in any mt"
