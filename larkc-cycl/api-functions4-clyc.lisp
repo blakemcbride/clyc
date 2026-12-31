@@ -637,6 +637,7 @@ the KB; the assertion goes with its last argument."
 
 (defun fi-tms-reconsider-term (term &optional mt)
   "[Cyc] Reconsider all arguments involving TERM. If MT is provided, then only arguments in that microtheory are reconsidered."
+  (clyc-fi-expect (or (fort-p term) (consp term)) "a term" term)
   (dolist (assertion (with-every-mt-relevant (gather-index term t)))
     (when (or (null mt) (equal mt (assertion-mt assertion)))
       (tms-reconsider-assertion-arguments assertion)))
@@ -644,6 +645,7 @@ the KB; the assertion goes with its last argument."
 
 (defun fi-tms-reconsider-gafs (term &optional arg predicate mt)
   "[Cyc] Reconsider all arguments for all gaf formulas involving TERM. ARG optionally constrains gafs such that the TERM occupies a specific arg position. PREDICATE optionally constrains gafs to that predicate."
+  (clyc-fi-expect (or (fort-p term) (consp term)) "a term" term)
   (dolist (assertion (with-every-mt-relevant (gather-index term t)))
     (when (and (gaf-assertion? assertion)
                (or (null mt) (equal mt (assertion-mt assertion)))

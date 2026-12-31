@@ -4,7 +4,7 @@
 # (terminate-active-task-process) and nine calls of CycAccess and
 # CycFormulaSentence (JavaCancelTest.java). No server to compare with: the
 # expected lines are below. With no argument it starts Clyc itself on base
-# port 3660 and stops it. Prints JAVACANCEL n of 10.
+# port 3660 and stops it. Prints SAME n of 10.
 here=$(cd "$(dirname "$0")" && pwd); top=$(dirname "$(dirname "$(dirname "$here")")")
 jar=$top/opencyc-4.0/api/java/lib/opencyc-4.0.140336.jar
 out=$(mktemp -d /tmp/clyc-java.XXXXXX)
@@ -34,4 +34,4 @@ while IFS= read -r line; do
   fi
 done < "$out/clyc.txt"
 [ -n "$JC_SHOW" ] && cat "$out/clyc.txt"
-echo "JAVACANCEL $n of 10"
+echo "SAME $n of 10"

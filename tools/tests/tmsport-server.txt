@@ -1,0 +1,137 @@
+200 #$tmA
+200 T
+200 T
+200 #$tmB
+200 T
+200 T
+200 #$tmC
+200 T
+200 T
+200 #$tmD
+200 T
+200 T
+200 #$tmR
+200 T
+200 T
+200 T
+200 #$TmX
+200 T
+200 #$TmY
+200 T
+200 #$TmZ
+200 T
+200 T
+200 T
+200 T
+200 T
+200 (((?X . #$TmX)))
+200 (((?X . #$TmX)))
+200 (((?X . #$TmX)))
+200 (((?X . #$TmX)))
+200 T
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 T
+200 T
+200 T
+200 NIL
+200 (((?X . #$TmX)))
+200 (((?X . #$TmX)))
+200 (((?X . #$TmX)))
+200 T
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 T
+200 T
+200 (((?X . #$TmX)))
+200 (((?X . #$TmX)))
+200 NIL
+200 NIL
+200 T
+200 (((?X . #$TmX)))
+200 (((?X . #$TmX)))
+200 (((?X . #$TmX)))
+200 (((?X . #$TmX)))
+200 T
+200 (((?X . #$TmX)))
+200 (((?X . #$TmX)))
+200 (((?X . #$TmX)))
+200 T
+200 (((?X . #$TmX)))
+200 (((?X . #$TmX)))
+200 (((?X . #$TmX)))
+200 (((?X . #$TmX)))
+200 T
+200 T
+200 (((?X . #$TmY)) ((?X . #$TmX)))
+200 (((?X . #$TmY)) ((?X . #$TmX)))
+200 (((?X . #$TmY)) ((?X . #$TmX)))
+200 (((?X . #$TmY)) ((?X . #$TmX)))
+200 T
+200 (((?X . #$TmX)))
+200 (((?X . #$TmX)))
+200 (((?X . #$TmX)))
+200 (((?X . #$TmX)))
+200 T
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 T
+200 T
+200 T
+200 (((?X . #$TmY)) ((?X . #$TmX)))
+200 (((?X . #$TmY)) ((?X . #$TmX)))
+200 NIL
+200 T
+200 T
+200 (((?X . #$TmZ)))
+200 #$TmZed
+200 (((?X . #$TmZed)))
+200 #$TmY
+200 (((?X . #$TmY)))
+200 (((?X . #$TmX) (?Y . #$TmY)))
+200 T
+200 NIL
+200 T
+200 T
+200 NIL
+200 (((?X . #$TmY)))
+200 (((?X . #$TmY)))
+200 NIL
+200 #$TmW
+200 T
+200 T
+200 T
+200 (((?X . #$TmY)))
+200 (((?X . #$TmW)))
+200 T
+200 T
+200 T
+200 T
+200 (NIL)
+200 NIL
+200 T
+200 T
+200 T
+200 T
+500 "Expected a term, got 5 "
+200 (((?X . #$TmY)))
+200 T
+200 NIL
+200 (((?X . #$TmY)))
+200 T
+200 NIL
+200 NIL
+200 T
+200 T
+200 T
+200 T
+200 T
+200 T
+200 (#$TM-LinkType #$TM197BHeliborneTurretedGunSystem #$TMBRSharpDrillingInc #$TMMScissorBridgeTruck #$TMPWorldwideInc #$TMSS-TelemetryDesignateProcessingCI #$TMSS-TelemetryFacilityCI #$TMSS-TelemetryRecordAndPlaybackCI #$TMSS-TelemetryStringControlCI #$TMZcom #$Tmpwatch-TheProgram #$tmNameString)
+200 (#$TM-LinkType #$TM197BHeliborneTurretedGunSystem #$TMBRSharpDrillingInc #$TMMScissorBridgeTruck #$TMPWorldwideInc #$TMSS-TelemetryDesignateProcessingCI #$TMSS-TelemetryFacilityCI #$TMSS-TelemetryRecordAndPlaybackCI #$TMSS-TelemetryStringControlCI #$TMZcom #$Tmpwatch-TheProgram #$tmNameString)

@@ -12,7 +12,7 @@
 # rebuild) with a temporary journal and world. The forms run in order on one
 # connection, so later ones see what earlier ones made. The number at the end
 # of a made constant's name is left out of the comparison and a list is
-# compared in any order. Prints APIPORT NAME n of m.
+# compared in any order. Prints SAME n of m.
 name=$1; shift
 here=$(cd "$(dirname "$0")" && pwd); top=$(dirname "$(dirname "$(dirname "$here")")")
 out=$(mktemp -d /tmp/clyc-apiport.XXXXXX)
@@ -114,5 +114,5 @@ for i, form in enumerate(forms):
         same += 1
     else:
         print('F', form); print('S', s[:400]); print('C', c[:400])
-print('APIPORT %s %d of %d' % (sys.argv[4], same, len(forms)))
+print('SAME %d of %d' % (same, len(forms)))
 PY
