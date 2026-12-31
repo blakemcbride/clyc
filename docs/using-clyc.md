@@ -823,6 +823,9 @@ BASE+2. It is new code, not a port of Cyc's browser, which LarKC did not ship.
     microtheory, and the reasons if not. Nothing is asserted.
   - **Index overlap** (`/overlap?t=Dog+Wolf`): the assertions that mention all
     of several terms.
+  - **When** (`/when?date=2010-07-21`): the assertions made on a day, in
+    order of time, with who made them. It goes through every assertion and
+    takes about six seconds.
   - **History** (`/history`): the terms, assertions and sentences looked at
     since the browser started.
   The Find box completes a name while you type it (`/complete?q=`). A term's
@@ -838,6 +841,12 @@ BASE+2. It is new code, not a port of Cyc's browser, which LarKC did not ship.
   microtheory), that term's facts of the predicates that pass down the link,
   such as `#$disjointWith` and `#$requiredArg1Pred`. Which predicates do is
   read from the KB (`#$transitiveViaArgInverse`).
+- **A term's assertion history** (`/chronology?c=Dog`, linked from its page):
+  the assertions that mention it, the latest first, with date, time and who.
+- **A microtheory's page** can show only its facts or only its rules
+  (`&kind=gafs`, `&kind=rules`).
+- **Blast**, on an assertion's page, removes the assertion with everything it
+  rests on in its microtheory, asserted or deduced (`fi-blast`).
 - **Create from a term**: a constant's page has links to create an instance
   of it (a collection), a spec of it (`#$genls`, `#$genlPreds` or `#$genlMt`
   by its kind) and a constant similar to it: a list of its asserted facts,
@@ -864,7 +873,7 @@ requests to a local port:
 The text you type is read with `*read-eval*` off, so `#.` cannot run code.
 Requests take the same lock as API requests, one at a time.
 
-`tools/tests/browser-tools-test.sh` checks the tool pages and the assertion page's actions (80 checks, port 3722).
+`tools/tests/browser-tools-test.sh` checks the tool pages and the assertion page's actions (92 checks, port 3722).
 `tools/tests/browser-test.sh` starts a browser on port 3702, fetches each
 kind of page, runs the edit forms against a scratch journal and prints a line
 for each of its 47 checks.

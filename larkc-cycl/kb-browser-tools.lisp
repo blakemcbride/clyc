@@ -796,6 +796,91 @@ the argument place of the higher term."
                      label name (string-equal text "yes") (string-equal text "no")))))))
     (write-string "</p></details>" out)))
 
+;;; Assertion history: the assertions that mention a term, the latest first
+;;; (Cyc's browser: cb-assertion-chronology), and the assertions of one day
+;;; (its "Display by Date").
+
+(defun browser-date-text (date &optional second)
+  "DATE (20100721) and SECOND (115219) as 2010-07-21 11:52:19."
+  (if (and (integerp date) (<= 10000101 date 99991231))
+      (format nil "~d-~2,'0d-~2,'0d~@[ ~a~]"
+              (floor date 10000) (mod (floor date 100) 100) (mod date 100)
+              (and (integerp second) (<= 0 second 235959)
+                   (format nil "~2,'0d:~2,'0d:~2,'0d"
+                           (floor second 10000) (mod (floor second 100) 100) (mod second 100))))
+      nil))
+
+(defun browser-dated-assertion-html (assertion)
+  (format nil "<li><span class=mt>~a</span> ~a~@[ <span class=mt>by ~a</span>~]</li>"
+          (or (browser-date-text (ignore-errors (asserted-when assertion))
+                                 (ignore-errors (asserted-second assertion)))
+              "no date")
+          (browser-support-html assertion)
+          (let ((who (ignore-errors (asserted-by assertion))))
+            (and who (browser-term-html who)))))
+
+(defun browser-chronology-page (parameters)
+  (let* ((term (browser-requested-term parameters))
+         (start (browser-integer (or (browser-parameter "start" parameters) "0")))
+         (body (make-string-output-stream)))
+    (format body "<h1>Assertion history of <span class=cycl>~a</span></h1><p><a href=\"~a\">The term's page</a></p>"
+            (browser-term-html term) (browser-term-url term))
+    (if (> (or (ignore-errors (num-index term)) 0) *browser-overlap-limit*)
+        (format body "<p class=err>This term is mentioned in more than ~:d assertions.</p>" *browser-overlap-limit*)
+        (let* ((assertions (remove-if-not #'assertion-p
+                                          (remove-duplicates (ignore-errors (all-term-assertions term)))))
+               (dated (sort (remove-if-not (lambda (assertion) (integerp (ignore-errors (asserted-when assertion))))
+                                           assertions)
+                            #'>
+                            :key (lambda (assertion)
+                                   (+ (* 1000000 (asserted-when assertion))
+                                      (let ((second (ignore-errors (asserted-second assertion))))
+                                        (if (integerp second) second 0))))))
+               (undated (- (length assertions) (length dated))))
+          (format body "<p class=mt>~:d assertion~:p with a date, the latest first~[~:;; ~:*~:d without one~].</p><ul>"
+                  (length dated) undated)
+          (loop for assertion in (nthcdr start dated)
+                repeat *browser-page-size*
+                do (write-string (browser-dated-assertion-html assertion) body))
+          (write-string "</ul>" body)
+          (when (> (length dated) (+ start *browser-page-size*))
+            (format body "<p><a href=\"/chronology?~a&amp;start=~d\">next ~d</a></p>"
+                    (browser-term-parameters term) (+ start *browser-page-size*) *browser-page-size*))))
+    (browser-page "Assertion history" (get-output-stream-string body))))
+
+(defun browser-when-page (parameters)
+  (let* ((text (string-trim " " (or (browser-parameter "date" parameters) "")))
+         (digits (remove #\- text))
+         (start (browser-integer (or (browser-parameter "start" parameters) "0")))
+         (body (make-string-output-stream)))
+    (format body "<h1>Asserted on a day</h1><form action=\"/when\">~
+                  <p><label>Date <input type=text name=date size=12 value=\"~a\" placeholder=\"2010-07-21\"></label> ~
+                  <input type=submit value=Show></p></form>~
+                  <p class=mt>The assertions made on that day, by the date kept with each. ~
+                  This goes through every assertion and takes a few seconds.</p>"
+            (browser-escape text))
+    (when (plusp (length text))
+      (unless (and (= 8 (length digits)) (every #'digit-char-p digits))
+        (browser-refuse "A date is written 2010-07-21."))
+      (let ((date (parse-integer digits))
+            (found nil))
+        (do-assertions (assertion nil)
+          (when (eql date (ignore-errors (asserted-when assertion)))
+            (push assertion found)))
+        (setf found (sort found #'<
+                          :key (lambda (assertion)
+                                 (let ((second (ignore-errors (asserted-second assertion))))
+                                   (if (integerp second) second 0)))))
+        (format body "<h2>~:d assertion~:p on ~a</h2><ul>" (length found) (browser-date-text date))
+        (loop for assertion in (nthcdr start found)
+              repeat *browser-page-size*
+              do (write-string (browser-dated-assertion-html assertion) body))
+        (write-string "</ul>" body)
+        (when (> (length found) (+ start *browser-page-size*))
+          (format body "<p><a href=\"/when?date=~a&amp;start=~d\">next ~d</a></p>"
+                  digits (+ start *browser-page-size*) *browser-page-size*))))
+    (browser-page "Asserted on a day" (get-output-stream-string body))))
+
 ;;; The list of tools
 
 (defun browser-tools-page ()
@@ -813,7 +898,8 @@ the argument place of the higher term."
                  "/overlap" "Index overlap" "The assertions that mention all of several terms."
                  "/query" "Query" "Ask a sentence, with rule depth and reasons."
                  "/journal" "Changes" "What has been changed, from the journal."
-                 "/wff" "WFF check" "Whether a sentence is well formed, and why not."))))
+                 "/wff" "WFF check" "Whether a sentence is well formed, and why not."
+                 "/when" "When" "The assertions made on a given day."))))
 
 ;;; The pages of this file, by path. Called by BROWSER-DISPATCH for a path it
 ;;; does not know itself.
@@ -829,5 +915,7 @@ the argument place of the higher term."
         ((string= path "/similar") (values "200 OK" (with-browser-kb (browser-similar-page parameters))))
         ((string= path "/hb") (values "200 OK" (with-browser-kb (browser-hb-page parameters))))
         ((string= path "/inherited") (values "200 OK" (with-browser-kb (browser-inherited-page parameters))))
+        ((string= path "/chronology") (values "200 OK" (with-browser-kb (browser-chronology-page parameters))))
+        ((string= path "/when") (values "200 OK" (with-browser-kb (browser-when-page parameters))))
         ((string= path "/overlap") (values "200 OK" (with-browser-kb (browser-overlap-page parameters))))
         (t (values "404 Not Found" (browser-page "Not found" "<p>No such page.</p>")))))

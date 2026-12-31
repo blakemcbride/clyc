@@ -6,7 +6,7 @@
 # listening on the port already.
 top=$(cd "$(dirname "$0")/../../.." && pwd); base=${1:-3720}; port=$((base+2)); U=http://localhost:$port
 W=$(mktemp -d /tmp/clyc-browser.XXXXXX)
-(sleep 200 | CLYC_WORLD=$W/none.core CLYC_JOURNAL=$W/journal.lisp timeout 210 "$top/clyc/tools/clyc.sh" --no-extensions --browser=$base > $W/log 2>&1) &
+(sleep 260 | CLYC_WORLD=$W/none.core CLYC_JOURNAL=$W/journal.lisp timeout 270 "$top/clyc/tools/clyc.sh" --no-extensions --browser=$base > $W/log 2>&1) &
 for i in $(seq 1 60); do curl -s -o /dev/null $U/ && break; sleep 2; done
 text() { curl -s -m 60 "$@" | sed 's/<style>[^<]*<\/style>//; s/<script>.*<\/script>//' | tr '\n' ' ' | sed 's/<[^>]*>/ /g; s/&quot;/"/g; s/  */ /g'; }
 check() { name=$1; want=$2; shift 2; if text "$@" | grep -q -F "$want"; then echo "ok   $name"; else echo "FAIL $name (wanted: $want)"; fi; }
@@ -80,6 +80,18 @@ check "query with inference parameters" "PlanetJupiter" -G "$U/query" --data-url
 check "query with a choice that is none" "is not a choice" -G "$U/query" --data-urlencode 's=(#$isa ?X #$GasGiant)' --data-urlencode mode=silly
 code  "query with a bad number" 400 -G "$U/query" --data-urlencode 's=(#$isa ?X #$GasGiant)' --data-urlencode time=soon
 curl -s -G "$U/query" --data-urlencode 's=(#$isa ?X #$GasGiant)' --data-urlencode mode=shallow | grep -q '<details open>' && echo "ok   a chosen parameter keeps the section open" || echo "FAIL a chosen parameter keeps the section open"
+check "assertion history, the latest first" "2011-06-10 13:30:37 ( isa ThePrototypicalDog Dog )" "$U/chronology?c=Dog"
+check "assertion history says who" "by CycTermLearner-2010Edition" "$U/chronology?c=Dog"
+check "term page links to the history" "assertion history" "$U/term?c=Dog"
+check "asserted on a day" "414 assertions on 2010-07-21" "$U/when?date=2010-07-21"
+check "asserted on a day, in order of time" "08:24:36 ( isa Dubstep MusicalCompositionTypeByGenre )" "$U/when?date=20100721"
+code  "asserted on a day with no date" 400 "$U/when?date=yesterday"
+check "microtheory page, facts only" "53 facts in UniverseDataMt" "$U/mt?c=UniverseDataMt&kind=gafs"
+check "microtheory page, rules only" "0 rules in UniverseDataMt" "$U/mt?c=UniverseDataMt&kind=rules"
+post "assert one to blast" "Asserted" --data-urlencode action=assert --data-urlencode 'sentence=(#$isa #$BrowserToolsThing #$Planet)' --data-urlencode mt=UniverseDataMt
+post "blast" "Blasted" --data-urlencode action=blast --data-urlencode 'sentence=(#$isa #$BrowserToolsThing #$Planet)' --data-urlencode mt=UniverseDataMt
+lacks "the blasted fact is gone" "UniverseDataMt" "$U/term?c=BrowserToolsThing"
+curl -s "$U/assertion?id=865911" | grep -q 'value="Blast"' && echo "ok   assertion page has Blast" || echo "FAIL assertion page has Blast"
 check "term page: links to create" "create similar | create instance | create spec" "$U/term?c=Dog"
 lacks "term page of an individual: no create instance" "create instance" "$U/term?c=PlanetMars"
 check "create instance form" "( isa NEW Dog )" "$U/create?c=Dog&kind=instance"
@@ -96,7 +108,7 @@ post "create similar" "with 4 assertions like those of PlanetMars" --data-urlenc
 check "the similar constant has the copied facts" "TerrestrialPlanet" "$U/term?c=BrowserToolsMars"
 for n in BrowserToolsRex BrowserToolsPoodle BrowserToolsMars; do curl -s -o /dev/null -X POST $U/edit --data-urlencode "token=$token" --data-urlencode action=kill --data-urlencode name=$n; done
 post "kill" "Killed" --data-urlencode action=kill --data-urlencode name=BrowserToolsThing
-[ "$(grep -c . $W/journal.lisp)" = 21 ] && echo "ok   journal has the 21 changes" || echo "FAIL journal: $(grep -c . $W/journal.lisp) lines"
+[ "$(grep -c . $W/journal.lisp)" = 23 ] && echo "ok   journal has the 23 changes" || echo "FAIL journal: $(grep -c . $W/journal.lisp) lines"
 code  "foreign Host header is refused on a tool page" 403 -H 'Host: example.com' $U/tools
 # Stop the one process this script started: the one listening on its port.
 pid=$(ss -ltnpH "sport = :$port" 2>/dev/null | grep -o 'pid=[0-9]*' | head -1 | cut -d= -f2)

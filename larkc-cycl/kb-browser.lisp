@@ -508,11 +508,24 @@ that paging through it scans the KB once.")
 (defun browser-mt-page (parameters)
   (let* ((term (browser-requested-term parameters))
          (start (browser-integer (or (browser-parameter "start" parameters) "0")))
-         (assertions (browser-mt-assertions term))
+         ;; [Clyc] 2026-12-31: only the facts or only the rules (Cyc's
+         ;; browser: "Mt GAFs", "Mt Rules")
+         (kind (let ((text (browser-parameter "kind" parameters)))
+                 (cond ((equal text "gafs") :gafs) ((equal text "rules") :rules))))
+         (assertions (let ((all (browser-mt-assertions term)))
+                       (case kind
+                         (:gafs (remove-if-not (lambda (a) (ignore-errors (gaf-assertion? a))) all))
+                         (:rules (remove-if (lambda (a) (ignore-errors (gaf-assertion? a))) all))
+                         (t all))))
          (count (length assertions))
          (body (make-string-output-stream)))
-    (format body "<h1>~:d assertion~:p in <span class=cycl>~a</span></h1>"
-            count (browser-term-html term))
+    (format body "<h1>~:d ~a in <span class=cycl>~a</span></h1>~
+                  <p class=mt><a href=\"/mt?~a\">all</a> | <a href=\"/mt?~a&amp;kind=gafs\">facts</a> | ~
+                  <a href=\"/mt?~a&amp;kind=rules\">rules</a></p>"
+            count
+            (format nil "~a~:[s~;~]" (case kind (:gafs "fact") (:rules "rule") (t "assertion")) (= count 1))
+            (browser-term-html term)
+            (browser-term-parameters term) (browser-term-parameters term) (browser-term-parameters term))
     (let ((genl-mts (ignore-errors (pred-values term #$genlMt 1 2)))
           (spec-mts (ignore-errors (pred-values term #$genlMt 2 1))))
       (when genl-mts
@@ -528,8 +541,8 @@ that paging through it scans the KB once.")
           do (format body "<li>~a</li>" (browser-support-html assertion)))
     (write-string "</ul>" body)
     (when (> count (+ start *browser-page-size*))
-      (format body "<p><a href=\"/mt?~a&amp;start=~d\">next ~d</a></p>"
-              (browser-term-parameters term)
+      (format body "<p><a href=\"/mt?~a~@[&amp;kind=~(~a~)~]&amp;start=~d\">next ~d</a></p>"
+              (browser-term-parameters term) kind
               (+ start *browser-page-size*) *browser-page-size*))
     (browser-page "Microtheory" (get-output-stream-string body))))
 
@@ -590,11 +603,12 @@ that paging through it scans the KB once.")
         (format body "<p class=mt><a href=\"/similar?c=~a\">create similar</a>~
                       ~:[~; | <a href=\"/create?c=~a&amp;kind=instance\">create instance</a>~]~
                       ~:[~; | <a href=\"/create?c=~a&amp;kind=spec\">create spec</a>~] | ~
-                      <a href=\"/edit?name=~a\">rename, merge or kill</a></p>"
+                      <a href=\"/edit?name=~a\">rename, merge or kill</a> | ~
+                      <a href=\"/chronology?c=~a\">assertion history</a></p>"
                 name
                 (ignore-errors (isa? term #$Collection)) name
                 (browser-hierarchy-kind term) name
-                name)))
+                name name)))
     (write-string (browser-relation-table-html term) body)
     (when (and (fort-p term) (browser-hierarchy-kind term))
       (format body "<p><a href=\"/hier?~a\">Its place in the hierarchy</a> | ~
@@ -1001,6 +1015,15 @@ that paging through it scans the KB once.")
               *browser-token*
               (browser-escape (let ((*print-pretty* nil)) (prin1-to-string formula)))
               (browser-escape (let ((*print-pretty* nil)) (prin1-to-string (assertion-mt assertion))))))
+    ;; [Clyc] 2026-12-31: Cyc's "Blast": take the assertion out whatever it
+    ;; rests on (FI-BLAST), for one that follows from others too
+    (format body "<form method=post action=\"/edit\">~
+                  <input type=hidden name=token value=\"~a\"><input type=hidden name=action value=blast>~
+                  <input type=hidden name=sentence value=\"~a\"><input type=hidden name=mt value=\"~a\">~
+                  <input type=submit value=\"Blast\"> <span class=mt>removes it with all it rests on here, asserted or deduced; what it follows from stays, so a rule may put it back</span></form>"
+            *browser-token*
+            (browser-escape (let ((*print-pretty* nil)) (prin1-to-string formula)))
+            (browser-escape (let ((*print-pretty* nil)) (prin1-to-string (assertion-mt assertion)))))
     (browser-page (format nil "Assertion ~d" id) (get-output-stream-string body))))
 
 (defun browser-search (parameters)
@@ -1181,17 +1204,18 @@ that paging through it scans the KB once.")
                (cyc-merge going kept)
                (format nil "<p class=ok>Merged ~a into <span class=cycl>~a</span>.</p>"
                        (browser-escape name) (browser-term-html kept))))
-            ((member action '("assert" "unassert") :test #'equal)
+            ((member action '("assert" "unassert" "blast") :test #'equal)
              (unless (and sentence-text mt-text) (browser-refuse "Give a sentence and a microtheory."))
              (let* ((sentence (browser-read-cycl sentence-text))
                     (mt (browser-read-mt mt-text))
-                    (done? (if (equal action "assert")
-                               (cyc-assert sentence mt)
-                               (cyc-unassert sentence mt))))
+                    (done? (cond ((equal action "assert") (cyc-assert sentence mt))
+                                 ((equal action "blast") (fi-blast sentence mt))
+                                 (t (cyc-unassert sentence mt)))))
                (format nil "<p class=~a>~a ~a in ~a.</p>~a"
                        (if done? "ok" "err")
                        (cond ((not done?) "The KB did not accept:")
                              ((equal action "assert") "Asserted")
+                             ((equal action "blast") "Blasted")
                              (t "Unasserted"))
                        (browser-cycl sentence) (browser-cycl mt)
                        ;; [Clyc] 2026-12-30: a refused assert says why, as
