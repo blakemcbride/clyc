@@ -737,8 +737,9 @@ that paging through it scans the KB once.")
          (body (make-string-output-stream))
          (link (ecase (or kind :collection)
                  (:collection "genls") (:predicate "genlPreds") (:mt "genlMt"))))
-    (format body "<h1 class=cycl>~a</h1><p><a href=\"~a\">The term's page</a></p>"
-            (browser-term-html term) (browser-term-url term))
+    (format body "<h1 class=cycl>~a</h1><p><a href=\"~a\">The term's page</a> | ~
+                  <a href=\"/hb?~a\">Hierarchy browser</a> (any predicate, chosen height and depth)</p>"
+            (browser-term-html term) (browser-term-url term) (browser-term-parameters term))
     (if (null kind)
         (write-string "<p>This term is no collection, predicate or microtheory: it has no place in a hierarchy of its own.</p>" body)
         (let ((ups (browser-hierarchy-up term kind))

@@ -498,6 +498,140 @@ for a spec what the kind of TERM asks for."
                      (browser-term-html constant) done (browser-term-html from)
                      (mapcar #'browser-term-html (reverse refused))))))))
 
+;;; The hierarchy browser: what is above and below a term by any binary
+;;; predicate, from the asserted facts, to a chosen height and depth (Cyc's
+;;; browser: cg?hb-start). The page /hier of kb-browser.lisp is the quick
+;;; view by #$genls, #$genlPreds or #$genlMt, worked out by the taxonomy.
+
+(defparameter *browser-hb-levels* 4 "Height and depth when none is given.")
+(defparameter *browser-hb-inferiors* 200 "The most terms listed below, when no number is given.")
+
+(defun browser-hb-neighbours (term pred index seen-mts up?)
+  "The terms one step above TERM (UP?) or below it by PRED, each with the
+microtheories of the assertions that say so: ((other mt ...) ...). INDEX is
+the argument place of the higher term."
+  (let* ((term-argnum (if up? (- 3 index) index))
+         (other-argnum (- 3 term-argnum))
+         (result nil))
+    (dolist (assertion (ignore-errors (gather-gaf-arg-index term term-argnum pred)))
+      (when (and (assertion-p assertion)
+                 (or (null seen-mts) (gethash (assertion-mt assertion) seen-mts)))
+        (let* ((other (ignore-errors (gaf-arg assertion other-argnum)))
+               (entry (assoc other result :test #'equal)))
+          (when (and other (not (equal other term)))
+            (if entry
+                (pushnew (assertion-mt assertion) (cdr entry) :test #'equal)
+                (push (list other (assertion-mt assertion)) result))))))
+    (sort result #'string-lessp
+          :key (lambda (entry) (let ((*print-pretty* nil)) (princ-to-string (first entry)))))))
+
+(defun browser-hb-level (text default)
+  (cond ((or (null text) (string= text "")) default)
+        ((string-equal text "NONE") 0)
+        ((string-equal text "ALL") 30)
+        (t (min 30 (browser-integer text)))))
+
+(defun browser-hb-write (term pred index seen-mts up? levels options counter out)
+  "A nested list of what is above (UP?) or below TERM. COUNTER is a cons whose car counts down the terms that may still be written."
+  (let ((neighbours (and (fort-p term) (plusp levels)
+                         (browser-hb-neighbours term pred index seen-mts up?))))
+    (when neighbours
+      (write-string "<ul>" out)
+      (dolist (entry neighbours)
+        (when (<= (car counter) 0)
+          (write-string "<li class=mt>... and more</li>" out)
+          (return))
+        (decf (car counter))
+        (let ((other (first entry)))
+          (format out "<li><span class=cycl>~a</span>" (browser-term-html other))
+          (when (getf options :mts)
+            (format out " <span class=mt>[~{~a~^, ~}]</span>" (mapcar #'browser-term-html (rest entry))))
+          (when (and (getf options :comments) (fort-p other))
+            (let ((comment (first (ignore-errors (pred-values other #$comment 1 2)))))
+              (when (stringp comment)
+                (format out "<br><span class=mt>~a</span>"
+                        (browser-escape (if (> (length comment) 200)
+                                            (concatenate 'string (subseq comment 0 200) "...")
+                                            comment))))))
+          (browser-hb-write other pred index seen-mts up? (1- levels) options counter out)
+          (write-string "</li>" out)))
+      (write-string "</ul>" out))))
+
+(defun browser-hb-page (parameters)
+  (let* ((term (and (or (browser-parameter "c" parameters) (browser-parameter "n" parameters))
+                    (plusp (length (or (browser-parameter "c" parameters)
+                                       (browser-parameter "n" parameters))))
+                    (browser-requested-term parameters)))
+         (pred-name (browser-parameter "pred" parameters))
+         (pred (if (and pred-name (plusp (length pred-name)))
+                   (or (find-constant (if (and (> (length pred-name) 2) (string= "#$" pred-name :end2 2))
+                                          (subseq pred-name 2)
+                                          pred-name))
+                       (error 'browser-not-found
+                              :text (format nil "There is no constant named ~a." pred-name)))
+                   (case (and term (browser-hierarchy-kind term))
+                     (:predicate #$genlPreds)
+                     (:mt #$genlMt)
+                     (t #$genls))))
+         (index (if (equal (browser-parameter "index" parameters) "1") 1 2))
+         (mt-name (browser-parameter "mt" parameters))
+         (seen-mts (and mt-name (plusp (length mt-name)) (not (string-equal mt-name "ALL"))
+                        (browser-seen-mts parameters)))
+         (height (browser-hb-level (browser-parameter "height" parameters) *browser-hb-levels*))
+         (depth (browser-hb-level (browser-parameter "depth" parameters) *browser-hb-levels*))
+         (inferior (let ((text (browser-parameter "inferior" parameters)))
+                     (if (and text (plusp (length text))) (min 5000 (browser-integer text)) *browser-hb-inferiors*)))
+         (first-time? (null (browser-parameter "height" parameters)))
+         (options (list :mts (or first-time? (browser-parameter "mts" parameters))
+                        :comments (browser-parameter "comments" parameters)))
+         (body (make-string-output-stream)))
+    (unless (and (fort-p pred) (eql 2 (ignore-errors (arity pred))))
+      (browser-refuse "The hierarchy browser needs a binary predicate."))
+    (flet ((levels (name chosen)
+             (with-output-to-string (out)
+               (format out "<select name=~a>" name)
+               (dolist (value '("NONE" "1" "2" "3" "4" "5" "6" "7" "8" "9" "ALL"))
+                 (format out "<option~:[~; selected~]>~a</option>"
+                         (eql chosen (browser-hb-level value 0)) value))
+               (write-string "</select>" out))))
+      (format body "<h1>Hierarchy browser</h1><form action=\"/hb\">~
+                    <p><label>Term <input type=text name=c size=30 value=\"~a\"></label> ~
+                    <label>Binary predicate <input type=text name=pred size=22 value=\"~a\"></label> ~
+                    <label>The higher term is argument <select name=index>~
+                    <option~:[~; selected~]>1</option><option~:[~; selected~]>2</option></select></label></p>~
+                    <p><label>Microtheory <input type=text name=mt size=28 value=\"~a\"></label> ~
+                    <span class=mt>with what it sees; empty for all</span></p>~
+                    <p><label>Height ~a</label> <label>Depth ~a</label> ~
+                    <label>At most <input type=text name=inferior size=5 value=\"~d\"> terms below</label> ~
+                    <label><input type=checkbox name=mts value=1~:[~; checked~]> microtheories</label> ~
+                    <label><input type=checkbox name=comments value=1~:[~; checked~]> comments</label> ~
+                    <input type=submit value=\"Display hierarchy\"></p></form>"
+              (browser-escape (cond ((null term) "")
+                                    ((constant-p term) (constant-name term))
+                                    (t "")))
+              (browser-escape (constant-name pred))
+              (= index 1) (= index 2)
+              (browser-escape (or mt-name ""))
+              (levels "height" height) (levels "depth" depth) inferior
+              (getf options :mts) (getf options :comments)))
+    (when (and term (nart-p term))
+      ;; a function term keeps its number in the form's next request
+      (format body "<p class=mt>Showing the function term <span class=cycl>~a</span> ~
+                    (<a href=\"/hb?n=~d&amp;pred=~a&amp;index=~d\">link</a>).</p>"
+              (browser-term-html term) (nart-id term)
+              (browser-url-encode (constant-name pred)) index))
+    (when term
+      (format body "<h2>Above <span class=cycl>~a</span> <span class=n>by ~a, the nearest first</span></h2>"
+              (browser-term-html term) (browser-term-html pred))
+      (let ((text (with-output-to-string (out)
+                    (browser-hb-write term pred index seen-mts t height options (list 2000) out))))
+        (write-string (if (string= text "") "<p class=mt>Nothing.</p>" text) body))
+      (format body "<h2>Below it</h2>")
+      (let ((text (with-output-to-string (out)
+                    (browser-hb-write term pred index seen-mts nil depth options (list inferior) out))))
+        (write-string (if (string= text "") "<p class=mt>Nothing.</p>" text) body)))
+    (browser-page "Hierarchy browser" (get-output-stream-string body))))
+
 ;;; The list of tools
 
 (defun browser-tools-page ()
@@ -510,7 +644,7 @@ for a spec what the kind of TERM asks for."
            (list "/alpha" "Alphabetical index" "Every constant, in order of name."
                  "/edit" "Assert, create, rename, merge, kill" "The forms that change the KB."
                  "/find" "Find assertion" "The assertions that say exactly a given sentence."
-                 "/hier" "Hierarchy browser" "What is above and below a collection, predicate or microtheory."
+                 "/hb" "Hierarchy browser" "What is above and below a term by any binary predicate, to a chosen height and depth."
                  "/history" "History" "The terms, assertions and sentences looked at since the browser started."
                  "/overlap" "Index overlap" "The assertions that mention all of several terms."
                  "/query" "Query" "Ask a sentence, with rule depth and reasons."
@@ -529,5 +663,6 @@ for a spec what the kind of TERM asks for."
         ((string= path "/wff") (values "200 OK" (with-browser-kb (browser-wff-page parameters))))
         ((string= path "/create") (values "200 OK" (with-browser-kb (browser-create-page parameters))))
         ((string= path "/similar") (values "200 OK" (with-browser-kb (browser-similar-page parameters))))
+        ((string= path "/hb") (values "200 OK" (with-browser-kb (browser-hb-page parameters))))
         ((string= path "/overlap") (values "200 OK" (with-browser-kb (browser-overlap-page parameters))))
         (t (values "404 Not Found" (browser-page "Not found" "<p>No such page.</p>")))))

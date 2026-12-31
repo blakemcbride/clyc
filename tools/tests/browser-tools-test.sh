@@ -58,6 +58,17 @@ check "the old one is still there" "GasGiant" "$U/term?c=BrowserToolsThing"
 post "change of an assertion that is not there is refused" "no longer in the KB" --data-urlencode action=change --data-urlencode 'oldsentence=(#$isa #$BrowserToolsThing #$Planet)' --data-urlencode oldmt=BaseKB --data-urlencode 'sentence=(#$isa #$BrowserToolsThing #$Planet)' --data-urlencode mt=BaseKB
 post "reassert" "Reasserted" --data-urlencode action=reassert --data-urlencode 'sentence=(#$isa #$BrowserToolsThing #$GasGiant)' --data-urlencode mt=BaseKB
 check "a change without the token is refused" "token is missing or wrong" -X POST $U/edit --data-urlencode action=reassert --data-urlencode 'sentence=(#$isa #$BrowserToolsThing #$GasGiant)' --data-urlencode mt=BaseKB
+curl -s $U/hb | grep -q 'value="Display hierarchy"' && echo "ok   hierarchy browser form" || echo "FAIL hierarchy browser form"
+check "hierarchy browser, default predicate" "CanisGenus [ UniversalVocabularyMt ]" "$U/hb?c=Dog"
+check "hierarchy browser, below" "AfghanHound" "$U/hb?c=Dog&height=NONE&depth=1&inferior=500"
+check "hierarchy browser, another predicate with comments" "The genus which contains" "$U/hb?c=Dog&pred=superTaxons&height=2&depth=1&comments=1"
+lacks "hierarchy browser, height 1 stops" "Carnivore" "$U/hb?c=Dog&height=1&depth=NONE"
+check "hierarchy browser, the limit on terms below" "and more" "$U/hb?c=Dog&height=NONE&depth=1&inferior=3"
+check "hierarchy browser, argument 1 as the higher" "AfghanHound" "$U/hb?c=Dog&index=1&height=1&depth=NONE"
+check "hierarchy browser of a microtheory" "genlMt" "$U/hb?c=UniverseDataMt"
+code  "hierarchy browser with an unknown predicate" 404 "$U/hb?c=Dog&pred=NoSuchPredAtAll"
+code  "hierarchy browser with a term that is no binary predicate" 400 "$U/hb?c=Dog&pred=Dog"
+check "hierarchy page links to the browser" "Hierarchy browser" "$U/hier?c=Dog"
 check "term page: links to create" "create similar | create instance | create spec" "$U/term?c=Dog"
 lacks "term page of an individual: no create instance" "create instance" "$U/term?c=PlanetMars"
 check "create instance form" "( isa NEW Dog )" "$U/create?c=Dog&kind=instance"

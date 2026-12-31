@@ -804,6 +804,12 @@ BASE+2. It is new code, not a port of Cyc's browser, which LarKC did not ship.
   tool list of Cyc's own browser:
   - **Alphabetical index** (`/alpha`, `/alpha?start=Dog`): every constant in
     order of name, two hundred to a page.
+  - **Hierarchy browser** (`/hb?c=Dog`): what is above and below a term by any
+    binary predicate (`#$genls`, `#$genlPreds` or `#$genlMt` if none is
+    given), taken from the asserted facts, with either argument as the higher
+    one, seen from one microtheory or from all, to a chosen height and depth
+    and number of terms below, with the facts' microtheories and the terms'
+    comments if wanted. The page `/hier` stays the quick view.
   - **Find assertion** (`/find`): the assertions that say exactly a sentence,
     in one microtheory or in any.
   - **WFF check** (`/wff`): whether a sentence could be asserted in a
@@ -845,7 +851,7 @@ requests to a local port:
 The text you type is read with `*read-eval*` off, so `#.` cannot run code.
 Requests take the same lock as API requests, one at a time.
 
-`tools/tests/browser-tools-test.sh` checks the tool pages and the assertion page's actions (58 checks, port 3722).
+`tools/tests/browser-tools-test.sh` checks the tool pages and the assertion page's actions (69 checks, port 3722).
 `tools/tests/browser-test.sh` starts a browser on port 3702, fetches each
 kind of page, runs the edit forms against a scratch journal and prints a line
 for each of its 47 checks.
