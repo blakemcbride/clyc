@@ -1116,6 +1116,20 @@ that paging through it scans the KB once.")
               *browser-token*
               (browser-escape (let ((*print-pretty* nil)) (prin1-to-string formula)))
               (browser-escape (let ((*print-pretty* nil)) (prin1-to-string (assertion-mt assertion))))))
+    ;; [Clyc] 2026-12-31: Cyc's "Rename Variables" for a rule
+    (let ((variables (browser-sentence-variables formula)))
+      (when (and variables (some #'asserted-argument-p (assertion-arguments assertion)))
+        (format body "<form method=post action=\"/edit\">~
+                      <input type=hidden name=token value=\"~a\"><input type=hidden name=action value=renamevars>~
+                      <input type=hidden name=sentence value=\"~a\"><input type=hidden name=mt value=\"~a\">~
+                      <p>Rename variables: ~{<label>~a <input type=text name=\"v~a\" size=12 value=\"~a\"></label> ~}~
+                      <input type=submit value=\"Rename\"></p></form>"
+                *browser-token*
+                (browser-escape (let ((*print-pretty* nil)) (prin1-to-string formula)))
+                (browser-escape (let ((*print-pretty* nil)) (prin1-to-string (assertion-mt assertion))))
+                (loop for variable in variables
+                      for name = (browser-escape (symbol-name variable))
+                      collect name collect (subseq name 1) collect name))))
     ;; [Clyc] 2026-12-31: Cyc's "Repropagate": run forward inference from
     ;; this assertion again
     (format body "<form method=post action=\"/edit\">~
@@ -1404,6 +1418,38 @@ that paging through it scans the KB once.")
                (cyc-recreate constant)
                (format nil "<p class=ok>Recreated <span class=cycl>~a</span>: every assertion that mentioned it is gone.</p>"
                        (browser-term-html constant))))
+            ((equal action "renamevars")
+             (unless (and sentence-text mt-text) (browser-refuse "Give a sentence and a microtheory."))
+             (let* ((sentence (browser-read-cycl sentence-text))
+                    (mt (browser-read-mt mt-text))
+                    (old (or (first (with-browser-kb (browser-find-assertions sentence mt)))
+                             (browser-refuse "That assertion is no longer in the KB.")))
+                    (variables (browser-sentence-variables sentence))
+                    (pairs (loop for variable in variables
+                                 for text = (string-upcase
+                                             (string-trim " " (or (browser-parameter
+                                                                   (format nil "v~a" (subseq (symbol-name variable) 1))
+                                                                   parameters)
+                                                                  (symbol-name variable))))
+                                 for name = (if (and (plusp (length text)) (char= #\? (char text 0)))
+                                                text
+                                                (concatenate 'string "?" text))
+                                 do (unless (and (> (length name) 1)
+                                                 (alpha-char-p (char name 1))
+                                                 (every (lambda (char) (or (alphanumericp char) (char= char #\-)))
+                                                        (subseq name 1)))
+                                      (browser-refuse "~a is no variable name: a letter, then letters, digits and hyphens."
+                                                      name))
+                                 collect (cons variable (intern name (symbol-package variable)))))
+                    (new-sentence (sublis pairs sentence)))
+               (unless (= (length (remove-duplicates (mapcar #'cdr pairs))) (length pairs))
+                 (browser-refuse "Two variables would get the same name."))
+               (when (equal new-sentence sentence) (browser-refuse "No name was changed."))
+               (let ((done? (cyc-edit sentence new-sentence mt mt
+                                      (list :strength (assertion-strength old)
+                                            :direction (assertion-direction old)))))
+                 (format nil "<p class=~:[err~;ok~]>~:[The KB did not accept:~;Variables renamed:~] ~a in ~a.</p>"
+                         done? done? (browser-cycl new-sentence) (browser-cycl mt)))))
             ((equal action "repropagate")
              (unless (and sentence-text mt-text) (browser-refuse "Give a sentence and a microtheory."))
              (let* ((sentence (browser-read-cycl sentence-text))

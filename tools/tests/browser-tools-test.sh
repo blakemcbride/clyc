@@ -212,6 +212,10 @@ grep -q ':TIMESTAMP (#\$comment #\$PlanetMars "Asserted by a named cyclist.")' $
 post "that assertion is taken away" "Unasserted" --data-urlencode action=unassert --data-urlencode 'sentence=(#$comment #$PlanetMars "Asserted by a named cyclist.")' --data-urlencode mt=UniverseDataMt
 curl -s -o /dev/null -X POST $U/options --data-urlencode "token=$token" --data-urlencode page=200 --data-urlencode inline=12 --data-urlencode seconds=60
 check "the cyclist is nobody again" "Cyclist nobody" $U/system
+post "a rule to rename the variables of" "Asserted" --data-urlencode action=assert --data-urlencode 'sentence=(#$implies (#$isa ?X #$GasGiant) (#$isa ?X #$Planet))' --data-urlencode mt=UniverseDataMt
+post "rename variables: a bad name is refused" "is no variable name" --data-urlencode action=renamevars --data-urlencode 'sentence=(#$implies (#$isa ?X #$GasGiant) (#$isa ?X #$Planet))' --data-urlencode mt=UniverseDataMt --data-urlencode 'vX=9 lives'
+post "rename variables" "Variables renamed: ( implies ( isa ?GIANT GasGiant ) ( isa ?GIANT Planet ))" --data-urlencode action=renamevars --data-urlencode 'sentence=(#$implies (#$isa ?X #$GasGiant) (#$isa ?X #$Planet))' --data-urlencode mt=UniverseDataMt --data-urlencode vX=giant
+post "the renamed rule is taken away" "Unasserted" --data-urlencode action=unassert --data-urlencode 'sentence=(#$implies (#$isa ?GIANT #$GasGiant) (#$isa ?GIANT #$Planet))' --data-urlencode mt=UniverseDataMt
 check "term page: links to create" "create similar | create instance | create spec" "$U/term?c=Dog"
 lacks "term page of an individual: no create instance" "create instance" "$U/term?c=PlanetMars"
 check "create instance form" "( isa NEW Dog )" "$U/create?c=Dog&kind=instance"
@@ -228,7 +232,7 @@ post "create similar" "with 4 assertions like those of PlanetMars" --data-urlenc
 check "the similar constant has the copied facts" "TerrestrialPlanet" "$U/term?c=BrowserToolsMars"
 for n in BrowserToolsRex BrowserToolsPoodle BrowserToolsMars; do curl -s -o /dev/null -X POST $U/edit --data-urlencode "token=$token" --data-urlencode action=kill --data-urlencode name=$n; done
 post "kill" "Killed" --data-urlencode action=kill --data-urlencode name=BrowserToolsThing
-[ "$(grep -c . $W/journal.lisp)" = 59 ] && echo "ok   journal has the 59 changes" || echo "FAIL journal: $(grep -c . $W/journal.lisp) lines"
+[ "$(grep -c . $W/journal.lisp)" = 63 ] && echo "ok   journal has the 63 changes" || echo "FAIL journal: $(grep -c . $W/journal.lisp) lines"
 code  "foreign Host header is refused on a tool page" 403 -H 'Host: example.com' $U/tools
 # Stop the one process this script started: the one listening on its port.
 pid=$(ss -ltnpH "sport = :$port" 2>/dev/null | grep -o 'pid=[0-9]*' | head -1 | cut -d= -f2)

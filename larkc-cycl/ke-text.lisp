@@ -418,6 +418,8 @@ anything is changed."
                 (cond ((and check-existing? (ignore-errors (find-assertion-cycl sentence mt)))
                        (list :there source "already in the KB"))
                       ((cyc-assert sentence mt (list :strength strength :direction direction))
+                       ;; stamped with the cyclist, when one is set
+                       (browser-stamp sentence mt)
                        (list :done source (format nil "asserted ~(~a, ~a~)" strength direction)))
                       (t (list :refused source "the KB did not accept it")))))
              (:unassert

@@ -1293,7 +1293,8 @@ the argument place of the higher term."
                    (when (member text chosen :test #'string=)
                      (if (ignore-errors
                           (ecase kind
-                            (:assert (cyc-assert (first arguments) (second arguments)))
+                            (:assert (and (cyc-assert (first arguments) (second arguments))
+                                          (progn (browser-stamp (first arguments) (second arguments)) t)))
                             (:unassert (cyc-unassert (first arguments) (second arguments)))
                             (:blast (fi-blast (first arguments) (second arguments)))
                             (:kill (cyc-kill (first arguments)) t)))
