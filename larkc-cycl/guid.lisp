@@ -48,7 +48,11 @@ and permission notice:
 (defconstant *dtp-guid* 127)
 
 (defmethod print-object ((guid guid) stream)
-  (format stream "#G\"~a\"" (guid-string guid)))
+  ;; [Clyc] 2026-12-30 (forms test printobj): PRINC of a GUID gives its bare
+  ;; text on the server, PRIN1 the #G form.
+  (if *print-escape*
+      (format stream "#G\"~a\"" (guid-string guid))
+      (write-string (guid-string guid) stream)))
 
 ;;; Construction
 

@@ -306,3 +306,11 @@ A request to the API is SubL, and SubL takes by place what Lisp takes by keyword
 - Narrower on the server, not copied: no `prog1` and no `lambda` in a request ("LAMBDA is not fboundp"), `(csetf (first L) X)` and `(csetf (getf L K) X)` signal (`car`, `cdr`, `nth`, `gethash`, `aref` work).
 - `cwith-output-to-string` takes `(STREAM-VAR RESULT-VAR)`; a test line with one variable signalled on both systems and passed as the same. That is the second such line today: a line whose server answer is `:ERROR` proves nothing.
 - `apistr` has six lines with `uniquify-constant-name`, whose number is random on both systems; its score moves between 379 and 381 by chance.
+
+## How objects print (2026-12-30, forms test `printobj`, 17 of 17)
+
+Asked with `prin1-to-string`, `princ-to-string` and `format`. A NART and an assertion printed as Lisp structures (`#S(NART :ID 214)`, `#S(ASSERTION :ID 50061)`), and that is what the text API server sent a client for any result holding a function term. The server prints `#<(#$LiquidFn #$Water)>` and `#<AS:(#$isa #$PlanetMars #$Planet):#$UniverseDataMt>` (a rule with its EL variable names), with `princ` as with `prin1`; `princ` of a GUID gives its bare text. Print methods at the end of `larkc-cycl/api-functions6-clyc.lisp` and in `guid.lisp`. The journal, the dump and the binary protocol do not go through the printer of these objects (journal tests, Java client tests and browser test unchanged). Left as they are: a hash table, a lock, a function, an inference (`#<INFERENCE` where the server prints `<INFERENCE`), `-0.0`, `(quote a)` printed as `'A` by the server.
+
+## `format` in a request (2026-12-30, forms test `sublfmt`, 43 of 43)
+
+Fifty directives asked of both (`~a ~s ~d` with widths, padding and signs, `~x ~o ~b`, `~f`, `~c`, `~%`, `~&`, `~~`, `~{ ~}` with `~^`, `~[ ~]`, `~:[ ~]`, `~p`, `~r` and its variants, `~( ~)`, `~*`, `~t`, `~?`, `~v`): 43 the same at once and kept. The seven left out: the server has no `~e` ("not yet implemented"); a float prints with a capital `E` there (`1.0E10`; here `1.0e10`); a ratio written in a request is read as a float (`1/2` is 0.5); `(format nil "~a")` with no argument gives "NIL" there and an error here; two malformed directives are errors on both with different words.

@@ -641,7 +641,9 @@ moves them to BASE+1 and BASE+14. From Lisp, `(start-api-server)` and
 
 **Text.** A client sends one form and reads one line back: `200` and the
 printed result, or `500` and an error message in quotes. A connection can
-carry any number of requests.
+carry any number of requests. A function term (NART) in a result prints as
+`#<(#$LiquidFn #$Water)>` and an assertion as
+`#<AS:(#$isa #$PlanetMars #$Planet):#$UniverseDataMt>`, as Cyc prints them.
 
 ```
 $ echo '(length (all-genls #$Dog #$EverythingPSC))' | nc 127.0.0.1 3601

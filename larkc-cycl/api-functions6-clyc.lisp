@@ -464,3 +464,33 @@ open are not. ASSUMPTION: read off some twenty-five answers of the server."
                   cycml-serialize-object-to-string get-cyc-term-external-idenitifiers-for-list
                   query-literal-answerability-status))
   (register-api-predefined-function symbol))
+
+;;; [Clyc] NEW 2026-12-30 (forms test printobj). How a NART, an assertion and
+;;; a GUID print. They printed as Lisp structures (#S(NART :ID 214)), which
+;;; is what the text API server sent a client for any answer with a function
+;;; term in it. The OpenCyc 4.0 server prints a NART as #<(#$LiquidFn
+;;; #$Water)> and an assertion as #<AS:(#$isa #$PlanetMars
+;;; #$Planet):#$UniverseDataMt> (asked with PRIN1-TO-STRING), and PRINC of a
+;;; GUID gives its bare text. An object that cannot be read (a NART whose
+;;; formula is gone) prints with its number.
+(defmethod print-object ((object nart) stream)
+  (let ((formula (ignore-errors (nart-hl-formula object))))
+    (cond (formula
+           (write-string "#<" stream)
+           (prin1 formula stream)
+           (write-string ">" stream))
+          (t (format stream "#<NART ~a>" (ignore-errors (nart-id object)))))))
+
+(defmethod print-object ((object assertion) stream)
+  (let ((formula (ignore-errors (and (valid-assertion? object)
+                                     (if (gaf-assertion? object)
+                                         (gaf-formula object)
+                                         (assertion-el-formula object)))))
+        (mt (ignore-errors (assertion-mt object))))
+    (cond (formula
+           (write-string "#<AS:" stream)
+           (prin1 formula stream)
+           (write-string ":" stream)
+           (prin1 mt stream)
+           (write-string ">" stream))
+          (t (format stream "#<AS ~a>" (ignore-errors (assertion-id object)))))))

@@ -29,9 +29,45 @@
            cl:variable
            cl:remf
            ;; [Clyc] 2026-12-30: SubL has a function BOOLEAN (below)
-           cl:boolean))
+           cl:boolean
+           ;; [Clyc] 2026-12-30: SubL's keep the first of equal elements (below)
+           cl:remove-duplicates
+           cl:delete-duplicates))
 
 (in-package :clyc)
+
+;; [Clyc] NEW 2026-12-30. SubL's REMOVE-DUPLICATES and DELETE-DUPLICATES keep
+;; the FIRST of equal elements, Lisp's the last: on the OpenCyc server
+;; (remove-duplicates '(1 2 1 3 2)) is (1 2 3), in Lisp (1 3 2). The port
+;; called Lisp's, so wherever the original dropped duplicates the order of
+;; what was left could differ from Cyc's. These are SubL's, taking Lisp's
+;; keywords; a caller that gives :FROM-END itself gets what it asks for.
+;; A long list with one of the standard tests goes through a hash table.
+(defun remove-duplicates (sequence &rest keys &key (test nil test?) (key nil key?) (from-end t from-end?)
+                                               (start 0) end test-not)
+  (declare (ignorable from-end))
+  (cond (from-end?
+         (apply #'cl:remove-duplicates sequence keys))
+        ((and (listp sequence) (null test-not) (eql start 0) (null end)
+              (cddr sequence) (nthcdr 20 sequence)
+              (let ((test (if test? test #'eql)))
+                (or (member test (list #'eq #'eql #'equal #'equalp))
+                    (member test '(eq eql equal equalp)))))
+         (let ((seen (make-hash-table :test (if test? test #'eql)))
+               (result nil))
+           (dolist (element sequence)
+             (let ((element-key (if (and key? key) (funcall key element) element)))
+               (unless (gethash element-key seen)
+                 (setf (gethash element-key seen) t)
+                 (push element result))))
+           (nreverse result)))
+        (t (apply #'cl:remove-duplicates sequence :from-end t keys))))
+
+(defun delete-duplicates (sequence &rest keys &key (from-end t from-end?) &allow-other-keys)
+  (declare (ignorable from-end))
+  (if (and (not from-end?) (listp sequence))
+      (apply #'remove-duplicates sequence keys)
+      (apply #'cl:delete-duplicates sequence keys)))
 
 ;; TODO - code probably has some alexandria prefixes left in it
 ;; Cherry pick from alexandria to minimize potential conflicts

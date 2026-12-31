@@ -80,7 +80,9 @@ microtheory it is stored in:
  (#$ist #$SimpleAstronomyVocabularyMt
   (#$comment #$PlanetMars
    "The planet Mars -- the fourth planet from the Sun."))
- (#$ist #S(NART :ID 42871)
+ (#$ist
+  #<(#$ContextOfPCWFn
+     #<(#$OWLOntologyFn "http://www.w3.org/2006/03/wn/wn20/instances")>)>
   (#$synonymousExternalConcept #$PlanetMars
    (#$OWLOntologyFn "http://www.w3.org/2006/03/wn/wn20/instances")
    "synset-Mars-noun-1"))
@@ -92,8 +94,8 @@ microtheory it is stored in:
 
 There are twelve assertions. Each is a sentence held in a microtheory:
 that Mars is a planet is stored in `#$UniverseDataMt`, its English name in
-`#$EnglishMt`. One of the microtheories prints as `#S(NART :ID 42871)`. It
-is a function term, a term built by applying a function to arguments;
+`#$EnglishMt`. One of the microtheories prints as `#<(#$ContextOfPCWFn ...)>`.
+It is a function term, a term built by applying a function to arguments;
 section 12 makes one.
 
 `#$isa` says that a thing is an instance of a collection. `#$genls` says
@@ -718,11 +720,11 @@ NIL
 * (cyc-assert '(#$tutLivesIn #$TutBob (#$TutHomeFn #$TutAnn)) #$TutorialMt)
 T
 * (find-nart '(#$TutHomeFn #$TutAnn))
-#S(NART :ID 48239)
+#<(#$TutHomeFn #$TutAnn)>
 ```
 
-The stored object is called a NART. It prints as `#S(NART ...)` at the Lisp
-prompt and as the function expression inside answers:
+The stored object is called a NART. It prints as `#<(...)>`, as on Cyc, and
+as the plain function expression inside answers:
 
 ```
 * (new-cyc-query '(#$tutLivesIn #$TutBob ?W) #$TutorialMt)
@@ -765,15 +767,17 @@ Ask for the supports of an answer with `:return :bindings-and-supports`
                  #$TutorialMt
                  '(:max-transformation-depth 1 :return :bindings-and-supports))
 ((((?Z . #$TutCid))
-  (#S(ASSERTION :ID 1889871) #S(ASSERTION :ID 1889867)
-   #S(ASSERTION :ID 1889868))))
+  (#<AS:(#$implies (#$and (#$tutParentOf ?X ?Y) (#$tutParentOf ?Y ?Z))
+         (#$tutGrandparentOf ?X ?Z)):#$TutorialMt>
+   #<AS:(#$tutParentOf #$TutAnn #$TutBob):#$TutorialMt>
+   #<AS:(#$tutParentOf #$TutBob #$TutCid):#$TutorialMt>)))
 :EXHAUST-TOTAL
 NIL
 NIL
 ```
 
-The supports are three assertions. `support-sentence` turns each into its
-sentence:
+The supports are three assertions; each prints as `#<AS:SENTENCE:MT>`.
+`support-sentence` turns each into its sentence:
 
 ```
 * (mapcar #'support-sentence

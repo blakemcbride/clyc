@@ -95,3 +95,7 @@ When `fi-assert-int`, `fi-unassert-int`, `fi-kill-int`, `fi-create-int` and `fi-
 - `*parse-indexical-dates?*` in `clyc-date-fields-or-error` (`api-functions5-clyc.lisp`).
 
 Each file now declares the variable special at its head. The check to repeat after adding a variable that is bound in more than one file: `grep -a -A3 "using the lexical binding" LOG` on such a build; the two names left (`*is-thread-performing-cleanup?*`, `*stream-requires-locking*`) are never defined and nothing reads them.
+
+## `remove-duplicates` and `delete-duplicates` keep the first in SubL (2026-12-30)
+
+Lisp's keep the LAST of equal elements, SubL's the FIRST: on the server `(remove-duplicates '(1 2 1 3 2))` is `(1 2 3)`, in Lisp `(1 3 2)`. The port called Lisp's in 47 places directly and in more through helpers (`fast-delete-duplicates`), so the order of what was left could differ from Cyc's wherever duplicates were dropped. `subl-support.lisp` now shadows both names in the package with SubL's (Lisp's keywords; a caller that passes `:from-end` gets what it asks for; a long list under a standard test goes through a hash table). Checked on the groups `quick`, `answers`, `forms`, `steps`, `scen`: no score moved by it (`simpcnf` 59 or 61 and `apiill1` 737 or 738 vary by chance on either image).

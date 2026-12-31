@@ -30,7 +30,9 @@ Reconstructions that are guesses, marked RECONSTRUCTED or ASSUMPTION in the sour
 
 - The OpenCyc Java client's query worker works against Clyc since 2026-12-25 (`executeQuery`, inference workers with partial results); see `tests.md`, `java-query-test.sh`. `inference-interrupt` and `inference-abort` exist; nothing interrupts a running query from another request, because requests are evaluated one at a time.
 
-## SubL primitives through the API are Common Lisp's (2026-12-30, recorded)
+## SubL primitives through the API (2026-12-30: recorded in the morning, repaired in the evening)
+
+Repaired since this was written: the walk over a request in `eval-in-api.lisp` gives SubL's positional arguments, numbers, `remove-duplicates`, `union`, `putf`, `fboundp`, `ccatch` and float text (tests `sublpos`, `sublsem`, `sublsem2`, `sublfmt`, `printobj`; `notes/self-checks.md`). Still as recorded: `string/=`, `vectorp` of a string, `type-of`, a float in a result line (`1.0e10`, the server `1.0E10`), a ratio written in a request (`1/2` is read as 0.5 by the server). What follows is the first record.
 
 A request to the API is evaluated by Lisp's `eval` (`cyc-api-eval`), so a SubL primitive in it has Common Lisp's meaning. 46 lines of such calls were compared with the server (the test was not kept; 29 the same). Where they differ:
 
