@@ -1739,3 +1739,5 @@ passed over by the planner.
   `inference/modules/removal/` the files `removal-modules-clyc-core.lisp`,
   `removal-modules-clyc-meta.lisp`,
   `-evaluate`, `-integer-between`, `-equals`, `-genlmt` and `-disjointwith`.
+
+`docs/kb-hooks.md` lists every Lisp function the KB names as a hook, a definition test or an evaluation, with whether Clyc and the OpenCyc server define it; `(write-kb-hook-reference FILE)` writes it again.

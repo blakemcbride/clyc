@@ -244,6 +244,121 @@ documentation string it was registered with. Returns the number written."
 
 ;; [Clyc] NEW: the inference modules of the running system as Markdown
 ;; (docs/hl-module-status.md), with which of them have all their code.
+;; [Clyc] NEW 2026-12-31. docs/kb-hooks.md is written by this; the server's side
+;; comes from tools/tests/hook-functions-server.txt, the answers of the
+;; OpenCyc 4.0 server to (fboundp 'NAME) for every name.
+(defparameter *kb-hook-predicate-names*
+  '("afterAdding" "afterRemoving" "defnIff" "defnSufficient" "defnNecessary"
+    "quotedDefnIff" "quotedDefnSufficient" "quotedDefnNecessary"
+    "evaluationDefn" "expansionDefn")
+  "The predicates whose second argument names a Lisp function.")
+
+(defparameter *kb-hook-absence-notes*
+  '((("CYC-EVALUATE-SUBL" "CYC-TRUE-SUBL" "CYC-FORMAT" "CYC-CONTENT-OF-FILE" "CYC-GET-FROM-HTTP-SOURCE"
+      "CYC-URL-SOURCE" "GET-HTML-SOURCE-FROM-URL" "YAHOO-COUNT" "CYC-XML-VALUE-STRING")
+     "left out on purpose: it would let a query run Lisp, read a file or fetch from the network")
+    (("CYC-TERM-URI-FN" "STATE-OR-PROVINCE" "CYC-TIME-INTERVAL-OF-SPEC-STRING" "CYC-TRANSFORM-RELATION-TUPLES")
+     "not written: the server gives no value for the examples tried (notes/kb-editing.md)")
+    (("LEXICON" "SPEECH-PART" "AFFIX" "SUFFIX" "CONTRACTION" "DETERMINER" "SUB-WORD" "GEN-TEMPLATE"
+      "GENERATION" "PRAGMATIC" "SEMANTIC-ASSERTION" "TINY-ICON" "WORD" "GLOSS" "PARAPHRASE" "NLTE"
+      "SEM-TRANS" "TEXT-TOPIC" "RTP-")
+     "keeps or reads a table of the lexicon or of English generation, which Clyc does not have")
+    (("REFORMULATION") "keeps the tables of the reformulator, which is not ported")
+    (("TVA-CACHE" "TRANSITIVE-VIA-ARG" "RELATION-ALL-INSTANCE" "RELATION-INSTANCE-ALL" "UNIQUELYIDENTIFIED"
+      "WFF-CONSTRAINT" "UNIT-MULTIPLICATION" "EQUALITY" "ADD-IST" "ELEMENT-OF" "KNOWN-ANTECEDENT" "EXCEPT"
+      "MDW-" "NEGATION-PREDICATE" "PGIA" "TEMPORAL-RELATION" "DEPENDENT-TERM" "SKOLEM" "PROTOTYPICAL"
+      "MERGED-CONSTANT" "SUBLIDENTIFIER")
+     "keeps a cache of the server's engine; Clyc reads the assertions when asked and clears its own caches on every change, and the step tests hookfam to hookfam5 show the same answers")
+    (("SCHEDULED-QUERY" "CONCEPT-FILTER") "belongs to an application the port does not include")
+    (("TL-") "the transcript language of the operation queue, which Clyc replaces by its journal"))
+  "For a function the server defines and Clyc does not: (NAME-PARTS NOTE), the first that matches.")
+
+(defun kb-hook-table ()
+  "A list of (NAME-STRING DEFINED? ((PREDICATE-NAME . COUNT) ...)) for every
+function the KB names with one of *KB-HOOK-PREDICATE-NAMES*, sorted by name."
+  (let ((table (make-hash-table :test #'equal)))
+    (dolist (predicate-name *kb-hook-predicate-names*)
+      (let ((predicate (find-constant predicate-name)))
+        (when predicate
+          (dolist (assertion (ignore-errors (with-every-mt-relevant (gather-predicate-extent-index predicate))))
+            (let* ((value (ignore-errors (gaf-arg2 assertion)))
+                   (symbol (cond ((and (consp value) (symbolp (second value))) (second value))
+                                 ((symbolp value) value))))
+              (when (and symbol (not (keywordp symbol)))
+                (let ((entry (or (gethash (symbol-name symbol) table)
+                                 (setf (gethash (symbol-name symbol) table)
+                                       (list (and (fboundp symbol) t) nil)))))
+                  (let ((cell (assoc predicate-name (second entry) :test #'string=)))
+                    (if cell
+                        (incf (cdr cell))
+                        (setf (second entry)
+                              (append (second entry) (list (cons predicate-name 1)))))))))))))
+    (let ((rows nil))
+      (maphash (lambda (name entry) (push (cons name entry) rows)) table)
+      (sort rows #'string< :key #'car))))
+
+(defun write-kb-hook-reference (file &optional (server-file "tools/tests/hook-functions-server.txt"))
+  "Write to FILE, as Markdown, every Lisp function the KB names as a hook, a
+definition or an evaluation, with whether Clyc and the OpenCyc server define
+it. Returns the number of names, the number the server defines and the number
+of those that Clyc defines."
+  (let ((server (make-hash-table :test #'equal))
+        (rows (kb-hook-table))
+        (*print-pretty* nil))
+    (with-open-file (in server-file :external-format :utf-8)
+      (loop for line = (read-line in nil)
+            while line
+            do (let ((space (position #\Space line)))
+                 (when space
+                   (setf (gethash (subseq line 0 space) server)
+                         (if (string= "T" (string-trim " " (subseq line space))) :yes :no))))))
+    (flet ((server? (name) (eq :yes (gethash name server)))
+           (uses (entry) (format nil "~{~a~^, ~}"
+                                 (loop for (predicate . count) in (third entry)
+                                       collect (format nil "`#$~a` ~d" predicate count))))
+           (note (name)
+             (or (loop for (parts text) in *kb-hook-absence-notes*
+                       when (some (lambda (part) (search part name)) parts)
+                         return text)
+                 "not written")))
+      (let* ((server-rows (remove-if-not (lambda (row) (server? (first row))) rows))
+             (both (count-if #'second server-rows)))
+        (with-open-file (out file :direction :output :if-exists :supersede :external-format :utf-8)
+          (format out "# The Lisp functions the KB names~%~%")
+          (format out "Generated by `(write-kb-hook-reference FILE)` (in `clyc.lisp`); do not edit by hand.~%~%")
+          (format out "The KB names Lisp functions in ten predicates: `#$afterAdding` and `#$afterRemoving` (run when a fact of the predicate is added or removed), the `#$defn...` family (tests for membership of a collection), `#$evaluationDefn` (works out the value of a function term or the truth of a sentence) and `#$expansionDefn`. A name with no definition is passed over silently, on the server as here. This list has every such name in the OpenCyc 4.0 KB, whether Clyc defines it and whether the OpenCyc 4.0 server does (its answers to `(fboundp 'NAME)`, kept in `tools/tests/hook-functions-server.txt`).~%~%")
+          (format out "| Predicate | Names | The server defines | Clyc defines of those | Clyc alone |~%|---|---|---|---|---|~%")
+          (dolist (predicate-name *kb-hook-predicate-names*)
+            (let ((mine (remove-if-not (lambda (row) (assoc predicate-name (third row) :test #'string=)) rows)))
+              (when mine
+                (format out "| `#$~a` | ~d | ~d | ~d | ~d |~%" predicate-name (length mine)
+                        (count-if (lambda (row) (server? (first row))) mine)
+                        (count-if (lambda (row) (and (second row) (server? (first row)))) mine)
+                        (count-if (lambda (row) (and (second row) (not (server? (first row))))) mine)))))
+          (format out "| all | ~d | ~d | ~d | ~d |~%~%" (length rows) (length server-rows) both
+                  (count-if (lambda (row) (and (second row) (not (server? (first row))))) rows))
+          (format out "## The server defines it and Clyc does not (~d)~%~%| Function | Named by | Why not |~%|---|---|---|~%"
+                  (- (length server-rows) both))
+          (dolist (row server-rows)
+            (unless (second row)
+              (format out "| `~(~a~)` | ~a | ~a |~%" (first row) (uses row) (note (first row)))))
+          (format out "~%## Both define it (~d)~%~%| Function | Named by |~%|---|---|~%" both)
+          (dolist (row server-rows)
+            (when (second row)
+              (format out "| `~(~a~)` | ~a |~%" (first row) (uses row))))
+          (format out "~%## Clyc defines it and the server does not (~d)~%~%| Function | Named by |~%|---|---|~%"
+                  (count-if (lambda (row) (and (second row) (not (server? (first row))))) rows))
+          (dolist (row rows)
+            (when (and (second row) (not (server? (first row))))
+              (format out "| `~(~a~)` | ~a |~%" (first row) (uses row))))
+          (format out "~%## Neither defines it (~d)~%~%These belong to parts of Cyc that OpenCyc 4.0 does not ship (the full lexicon, SKSI, CycSecure, WordNet and others).~%~%"
+                  (count-if (lambda (row) (and (not (second row)) (not (server? (first row))))) rows))
+          (format out "~{`~(~a~)`~^, ~}~%"
+                  (loop for row in rows
+                        unless (or (second row) (server? (first row)))
+                          collect (first row))))
+        (values (length rows) (length server-rows) both)))))
+
 (defun write-hl-module-reference (file)
   "Write every registered HL inference module to FILE as Markdown, grouped by
 kind: its sense, predicate, pattern, documentation and example, and the
