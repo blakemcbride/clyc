@@ -1156,6 +1156,16 @@ literal ASENT, each with the source it came from: a list of (SENTENCE . KS)."
        (member (atomic-sentence-predicate asent) (sksi-predicates))
        t))
 
+(defun removal-clyc-sksi-only-exclusive (asent &optional sense)
+  (declare (ignore sense))
+  (let ((predicate (atomic-sentence-predicate asent))
+        (collection (find-constant "SKSIOnlyPredicate")))
+    (and collection
+         (fort-p predicate)
+         (removal-clyc-sksi-pos-required asent)
+         (ignore-errors (with-every-mt-relevant (isa? predicate collection)))
+         t)))
+
 (defparameter *sksi-function-source-cost* '(10 . 1000)
   "What a question to a source behind a function is taken to cost: with a
 column fixed, and with none. The function is not called to find out.")
@@ -1398,6 +1408,22 @@ be bound by another literal of the question, nothing can be said yet."
 activated source whose description in the KB (#$meaningSentenceOfSchema,
 #$fieldDecoding) has a sentence of that predicate"
           :example "(#$age ?PERSON ?AGE), with a table of people attached by SKSI-REGISTER-SOURCE"))
+  ;; A predicate the KB calls an #$SKSIOnlyPredicate ("the inference engine
+  ;; will not attempt to apply any non-sksi modules to instances of this
+  ;; collection"): the same answers through a module that is exclusive, so
+  ;; that the KB's own index is not read for it.
+  (inference-removal-module :removal-clyc-sksi-only-pos
+    (list :sense :pos
+          :arity nil
+          :required-pattern (cons :fort :anything)
+          :exclusive 'removal-clyc-sksi-only-exclusive
+          :required 'removal-clyc-sksi-pos-required
+          :cost 'removal-clyc-sksi-pos-cost
+          :completeness :grossly-incomplete
+          :expand 'removal-clyc-sksi-pos-expand
+          :documentation "[Clyc] EXTENSION :sksi. (<predicate> . <whatever>) for an #$SKSIOnlyPredicate that an
+activated source has: from the source alone, no other removal module is used"
+          :example "(#$age ?PERSON ?AGE), with (#$isa #$age #$SKSIOnlyPredicate)"))
   ;; #$isa has modules of its own, and a predicate that has them is not given
   ;; the modules for every predicate; so one more, for #$isa alone.
   (inference-removal-module :removal-clyc-sksi-isa-pos
