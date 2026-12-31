@@ -6374,9 +6374,9 @@ Function, *not defined*.
 
 ## Other names the API accepts
 
-1097 further names are registered as callable through the API without a
+1110 further names are registered as callable through the API without a
 signature (SubL primitives, iteration macros, and functions of the original
-engine). Clyc defines 967 of them. Where Clyc's own definition has a
+engine). Clyc defines 980 of them. Where Clyc's own definition has a
 documentation string, it is given.
 
 - `*`: Return the product of its arguments. With no args, returns 1.
@@ -6419,6 +6419,10 @@ documentation string, it is given.
 - `arg1-isa`
 - `arg2-format`
 - `arg2-isa`
+- `arg3-isa`
+- `arg4-isa`
+- `arg5-isa`
+- `arg6-isa`
 - `ash`: Shifts integer left by count places preserving sign. - count shifts right.
 - `asin`: Return the arc sine of NUMBER.
 - `assemble-fixnums-to-integer`: The integer whose bytes, lowest first, are BYTES; negative when SIGN is.
@@ -6472,6 +6476,7 @@ documentation string, it is given.
 - `cadr`: Return the 2nd object in a list.
 - `canon-equal-hl-names?`: Whether OBJECT1 and OBJECT2 are the same with their variables left out of account, and have the same number of different variables. Strings are compared without regard to case. (That is what the server answers: it says T for (and (isa ?X ?Y) (genls ?Y ?X)) and (and (isa ?A ?B) (genls ?A ?B)).)
 - `canonicalize-default-el-vars`: [Clyc] EXPRESSION with each variable the system named (?VAR0, ?VAR12; no leading zero) replaced by the HL variable of that number.
+- `canonicalize-el-sentence`: [Clyc] SENTENCE as the canonicalizer makes it, written as an EL sentence again: its clauses in canonical order, each as a formula, joined by #$and when there are several. With CANONICALIZE-VARS? the variables have the canonicalizer's names in place of their own.
 - `canonicalize-hlmt`: [Cyc] Returns the mt that MT denotes, in a canonical form. Will reify the monad if it is a closed nat. Returns NIL if MT is ill-formed.
 - `car`: Return the 1st object in a list.
 - `ccatch-ignore`: BODY, with a throw to TAG caught and not kept.
@@ -6545,6 +6550,7 @@ documentation string, it is given.
 - `create-kb-modification-event-filter` (*not defined*)
 - `create-minimal-formula-template-with-query` (*not defined*)
 - `create-new-formula-template-with-query` (*not defined*)
+- `creation-template-allowable-rules`: [Clyc] The rules forward inference may use while a term is made from TEMPLATE.
 - `creduce`
 - `csetf-delete`: Delete ITEM from the sequence in PLACE.
 - `csome-vector`: BODY for each element of VECTOR until DONE is true.
@@ -6807,6 +6813,7 @@ documentation string, it is given.
 - `denots-of-string`: The terms STRING is a name of in English, by #$prettyString-Canonical and #$prettyString, whatever its case and with the spaces at its ends removed; second value, for each term the predicates that give it. The strings of the KB are not indexed, so the first call reads all 514,000 such assertions (about a second) and later calls use that table until the KB changes.
 - `denots-of-string&pred`: DENOTS-OF-STRING by PREDICATE and the predicates under it only: one entry for each term and predicate.
 - `destroy-hash-table-iterator`
+- `destroy-inference-and-problem-store`: [Clyc] Destroy INFERENCE and the problem store it was worked in.
 - `destroy-problem-store-by-name`
 - `destructuring-bind-must-consp`
 - `destructuring-bind-must-listp`
@@ -6829,6 +6836,7 @@ documentation string, it is given.
 - `do-alist-keys`
 - `do-alist-values`
 - `do-dictionary`
+- `do-gaf-arg-index-naut`: [Clyc] Do BODY with VAR each fact that has the function term NAUT as an argument.
 - `do-id-index`: Iterate over all values in the id-index, binding id/object to the stored key/value.  If the :tombstone is T then tombstones will be iterated as well with value NIL; else they are skipped.
 - `do-kb-suid-table`
 - `do-list`
@@ -6855,6 +6863,7 @@ documentation string, it is given.
 - `echo-stream-output-stream`
 - `eighth`: Return the 8th object in a list or NIL if there is no 8th object.
 - `el-expand-all`: [Cyc] RELATION with every use of a relation that has an #$expansion replaced by it, at any depth: (#$lessThan 1 2) becomes (#$greaterThan 2 1). Nothing is evaluated.
+- `el-lenient-wff-assertible?`: [Clyc] Whether SENTENCE breaks no constraint on what may be asserted in MT, by the lenient check.
 - `el-negate`: The negation of SENTENCE; a negation loses its #$not.
 - `el-variable-p`
 - `el-version`: OBJECT as an EL expression: an assertion as its #$ist sentence, a formula with the function terms inside it written out. A function term alone, and a list that is not a formula, stay as they are.
@@ -6898,6 +6907,7 @@ documentation string, it is given.
 - `fimplies`: True unless A is true and B is not (T or NIL: the server's COR gives T).
 - `fimplies-feature`
 - `find`
+- `find-all-matches-for-regular-expression`: [Clyc] The substrings of STRING that the regular expression PATTERN matches, in order.
 - `find-assertion-cycl`: [Cyc] May return an arbitrary assertion if more than one assertion matches SENTENCE.
 - `find-constant-by-guid`: [Cyc] Return the constant with ID, or NIL if not present.
 - `find-cycl-object-by-compact-hl-external-id-string`: [Cyc] The object whose COMPACT-HL-EXTERNAL-ID-STRING is STRING, or NIL.
@@ -6927,6 +6937,7 @@ documentation string, it is given.
 - `flonum-digit-list` (*not defined*)
 - `floor`: Return number/divisor as an integer, rounded toward negative infinity. The second returned value is the remainder.
 - `focal-term-type-for-topic-type` (*not defined*)
+- `fold-equals`: [Clyc] SENTENCE with the equalities of its conjunctions that give a variable a value folded in.
 - `force-output`
 - `format`: Provides various facilities for formatting output.   CONTROL-STRING contains a string to be output, possibly with embedded   directives, which are flagged with the escape character "~". Directives   generally expand into additional text to be output, usually consuming one   or more of the FORMAT-ARGUMENTS in the process. A few useful directives   are:         ~A or ~nA   Prints one argument as if by PRINC         ~S or ~nS   Prints one argument as if by PRIN1         ~D or ~nD   Prints one argument as a decimal integer         ~%          Does a TERPRI         ~&          Does a FRESH-LINE   where n is the width of the field in which the object is printed.    DESTINATION controls where the result will go. If DESTINATION is T, then   the output is sent to the standard output stream. If it is NIL, then the   output is returned in a string as the value of the call. Otherwise,   DESTINATION must be a stream to which the output will be sent.    Example:   (FORMAT NIL "The answer is ~D." 10) => "The answer is 10."    FORMAT has many additional capabilities not described here. Consult the   manual for details.
 - `fort-for-string`: The constant named STRING, or the function term STRING is the formula of. NIL when there is none.
@@ -7412,6 +7423,7 @@ documentation string, it is given.
 - `template-type-for-focal-term-type` (*not defined*)
 - `temporal-dimension-mt-p`
 - `tenth`: Return the 10th object in a list or NIL if there is no 10th object.
+- `terminate-active-task-process`: [Clyc] End the task TASK-ID of the client GIVEBACK-INFO for REASON, :CANCEL or :ABORT.
 - `terpri`
 - `the-cyclist-is-guest?`: [Cyc] Whether no cyclist, or #$Guest, is the current one.
 - `the-date`
@@ -7428,6 +7440,7 @@ documentation string, it is given.
 - `type-of`: Return the type of OBJECT.
 - `uia-term-phrase-memoized` (*not defined*)
 - `undeclare-inference-removal-module`: Take the removal module NAME out of use. Returns T if there was one.
+- `unify-el-possible`: [Clyc] Whether the EL formulas FORMULA1 and FORMULA2 could be made equal by giving their variables values: a variable goes with anything, lists go together when they are as long as each other and their items go together.
 - `unintern`: Makes SYMBOL no longer present in PACKAGE. If SYMBOL was present then T is returned, otherwise NIL. If PACKAGE is SYMBOL's home package, then it is made uninterned.
 - `union`: Return the union of LIST1 and LIST2.
 - `union-mt-relevance-contexts`: [Clyc] One microtheory that stands for looking in all of MTS: of two, the one that sees the other when one does; otherwise their #$MtUnionFn term.

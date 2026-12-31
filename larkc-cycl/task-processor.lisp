@@ -447,8 +447,60 @@ a reason to stop NOW. Return the reason for not permitted."
         (cache-remove *task-processes-being-worked-on* signature))))
   task-info)
 
-;; (defun task-process-termination-reason-p (reason) ...) -- active declareFunction, no body
-;; (defun terminate-active-task-process (giveback-info reason task-process-pool) ...) -- active declareFunction, no body
+;; [Clyc] The four functions below were declared with no body. RECONSTRUCTED
+;; 2026-12-31 from the request the OpenCyc Java client sends to cancel or
+;; abort one of its requests (CycConnection.cancelCommunication):
+;;   (fif (terminate-active-task-process ID "UUID" :cancel) '(ignore) '(ignore))
+;; and from what is left of the mechanism here: the table of the tasks being
+;; worked on, in which "someone has already left us a reason to stop NOW"
+;; (NOTE-ACTIVE-TASK-PROCESS-DESCRIPTION-IF-PERMITTED), and the handler's
+;; catch of :TERMINATE-PREMATURELY. The declaration's argument names
+;; (giveback-info reason task-process-pool) were the porter's guess; the
+;; client's call fixes them as the task's id, its giveback info (the
+;; client's UUID) and the reason.
+(defun task-process-termination-reason-p (reason)
+  (and (member reason '(:cancel :abort)) t))
+
+(defun signal-terminate-active-task-process (task-id giveback-info reason task-process-pool)
+  "[Clyc] Ask the task TASK-ID of the client GIVEBACK-INFO to end for REASON.
+One that has not begun will not begin; one that is running has its
+inferences interrupted and is reported as ended for REASON when its request
+returns. T when such a task was found running."
+  (declare (ignore task-process-pool))
+  (let ((description (compute-task-process-description task-id giveback-info))
+        (running? nil))
+    (bt:with-recursive-lock-held (*task-processes-being-worked-on-lock*)
+      (ensure-task-process-being-worked-on-initialized)
+      (multiple-value-bind (process found?)
+          (cache-get *task-processes-being-worked-on* description)
+        (cond ((not found?)
+               (cache-set *task-processes-being-worked-on* description reason))
+              ((and (bt:threadp process) (bt:thread-alive-p process))
+               (setf running? t)
+               (clyc-request-thread-termination process reason)))))
+    running?))
+
+(defun signal-abort-active-task-process (task-id giveback-info)
+  (signal-terminate-active-task-process task-id giveback-info :abort nil))
+
+(defun signal-cancel-active-task-process (task-id giveback-info)
+  (signal-terminate-active-task-process task-id giveback-info :cancel nil))
+
+(defun terminate-active-task-process (task-id giveback-info reason)
+  "[Clyc] End the task TASK-ID of the client GIVEBACK-INFO for REASON, :CANCEL or :ABORT."
+  (unless (task-process-termination-reason-p reason)
+    (error "~s is not a reason to end a task (:CANCEL or :ABORT)." reason))
+  (signal-terminate-active-task-process task-id giveback-info reason nil)
+  t)
+
+(defun clyc-task-termination-request-p (request)
+  "[Clyc] Whether the API request REQUEST is one that ends another task. Such
+a request is evaluated without waiting for the request it is to end."
+  (and (consp request)
+       (or (eq (first request) 'terminate-active-task-process)
+           (and (eq (first request) 'fif)
+                (consp (second request))
+                (eq (first (second request)) 'terminate-active-task-process)))))
 
 (defun terminate-active-task-processes (task-giveback-info)
   "[Cyc] Find all of the tasks that are currently running for the passed in task-giveback-info
@@ -457,18 +509,23 @@ and abort their processing tasks."
     (when (cache-p *task-processes-being-worked-on*)
       (let ((cache-var *task-processes-being-worked-on*))
         (do-cache (task-process-description process-handling-task cache-var :newest)
-          ;; Likely extracts giveback-info from the task-process-description
-          (let ((current-giveback-info (missing-larkc 31798)))
+          ;; [Clyc] were (missing-larkc 31798), "likely extracts
+          ;; giveback-info from the task-process-description", and
+          ;; (missing-larkc 31808), "likely signals the task process to
+          ;; terminate via interrupt". RECONSTRUCTED 2026-12-31: a
+          ;; description is (TASK-ID . GIVEBACK-INFO), and the task is asked
+          ;; to end as TERMINATE-ACTIVE-TASK-PROCESS asks it. (A table entry
+          ;; may hold a reason in place of a thread, for a task that was
+          ;; told to end before it began.)
+          (let ((current-giveback-info (and (consp task-process-description)
+                                            (cdr task-process-description))))
             (when (and (equal current-giveback-info task-giveback-info)
+                       (bt:threadp process-handling-task)
                        (bt:thread-alive-p process-handling-task))
-              ;; Likely signals the task process to terminate via interrupt
-              (handler-case (missing-larkc 31808)
+              (handler-case (clyc-request-thread-termination process-handling-task :abort)
                 (error () nil))))))))
   task-giveback-info)
 
-;; (defun signal-terminate-active-task-process (task-id giveback-info reason task-process-pool) ...) -- active declareFunction, no body
-;; (defun signal-abort-active-task-process (task-id giveback-info) ...) -- active declareFunction, no body
-;; (defun signal-cancel-active-task-process (task-id giveback-info) ...) -- active declareFunction, no body
 
 ;; Reconstructed from Internal Constants:
 ;; $list173 = (ANS-VAR &BODY BODY) — arglist
@@ -532,15 +589,28 @@ and abort their processing tasks."
                    (declare (ignore priority))
                    ;; set-process-priority is a no-op in CL
                    (when (null abort-reason)
+                     ;; [Clyc] a request to end left over from a task this
+                     ;; thread worked on before is not for this one
+                     (clyc-take-thread-termination-request (bt:current-thread))
                      (setf abort-reason
                            (catch :terminate-prematurely
                              (let ((err nil))
                                (catch-error-message (err)
-                                 ;; [Clyc] one request at a time; see api-kernel.lisp
-                                 (setf response (with-api-request-lock
-                                                  (eval-with-bindings (ti-bindings task-info) request eval-fn))))
+                                 ;; [Clyc] one request at a time; see api-kernel.lisp.
+                                 ;; A request that ends another task does not
+                                 ;; wait for it.
+                                 (setf response (if (clyc-task-termination-request-p request)
+                                                    (eval-with-bindings (ti-bindings task-info) request eval-fn)
+                                                    (with-api-request-lock
+                                                      (eval-with-bindings (ti-bindings task-info) request eval-fn)))))
                                (setf error-message err))
                              nil))
+                     ;; [Clyc] asked to end while it ran (its inferences were
+                     ;; interrupted): it ends for that reason
+                     (let ((requested (clyc-take-thread-termination-request (bt:current-thread))))
+                       (when (and requested (null abort-reason))
+                         (setf abort-reason requested)
+                         (setf response nil)))
                      (when abort-reason
                        (setf error-message abort-reason))
                      (when (> *task-processor-verbosity* 2)

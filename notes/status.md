@@ -28,7 +28,7 @@ Reconstructions that are guesses, marked RECONSTRUCTED or ASSUMPTION in the sour
 
 `cfasl-sexpr.lisp` is not in the `.asd`. Load it by hand after the system, then call `(cfasl-kb-to-sexpr "/kb/dir/" "out.lisp")` to turn a CFASL KB directory into `ke-assert` forms. `bootstrap-tiny.lisp` (8899 assertions) is that output for cyc-tiny. Nothing loads it automatically.
 
-- The OpenCyc Java client's query worker works against Clyc since 2026-12-25 (`executeQuery`, inference workers with partial results); see `tests.md`, `java-query-test.sh`. `inference-interrupt` and `inference-abort` exist; nothing interrupts a running query from another request, because requests are evaluated one at a time.
+- The OpenCyc Java client's query worker works against Clyc since 2026-12-25 (`executeQuery`, inference workers with partial results); see `tests.md`, `java-query-test.sh`. `inference-interrupt` and `inference-abort` exist. Since 2026-12-31 the client's cancel and abort (`terminate-active-task-process`) end a running query from another request: that one request is let past the one-at-a-time lock and signals the engine's interrupt (`notes/self-checks.md`, last section; `java-cancel-test.sh`).
 
 ## SubL primitives through the API (2026-12-30: recorded in the morning, repaired in the evening)
 

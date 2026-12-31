@@ -223,7 +223,12 @@ and permission notice:
 
 (defun perform-api-request (api-request)
   (reset-fi-error-state)
-  (let ((result (with-api-request-lock (cyc-api-eval api-request))))
+  ;; [Clyc] A request that ends another request (the Java client's cancel
+  ;; and abort, TERMINATE-ACTIVE-TASK-PROCESS) is not made to wait for the
+  ;; request it is to end.
+  (let ((result (if (funcall 'clyc-task-termination-request-p api-request)
+                    (cyc-api-eval api-request)
+                    (with-api-request-lock (cyc-api-eval api-request)))))
     ;; [Clyc] The stripped call (11154) turned an FI error into an API error.
     (when (fi-error-signaled?)
       (reset-fi-error-state))

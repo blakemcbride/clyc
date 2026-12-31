@@ -92,3 +92,163 @@ The OpenCyc KB has no such constant, so there every term is kept."
           (return (nreverse matches)))
         (push (subseq rest start end) matches)
         (setf rest (subseq rest end))))))
+
+;;; Functions the OpenCyc Java client library sends that the OpenCyc 4.0
+;;; server does not define either (CycAccess.java, CycConnection.java,
+;;; CycFormulaSentence.java, InferenceIdentifier.java of its source; the
+;;; library was written for full Cyc). Each is written from the request the
+;;; client makes and what its documentation says it expects back.
+;;; TERMINATE-ACTIVE-TASK-PROCESS, the client's cancel and abort, is in
+;;; task-processor.lisp.
+
+;; CycAccess.getArg3Isas, getArg4Isas: beside ARG1-ISA and ARG2-ISA.
+(defun arg3-isa (relation &optional mt)
+  (argn-isa relation 3 mt))
+
+(defun arg4-isa (relation &optional mt)
+  (argn-isa relation 4 mt))
+
+(defun arg5-isa (relation &optional mt)
+  (argn-isa relation 5 mt))
+
+(defun arg6-isa (relation &optional mt)
+  (argn-isa relation 6 mt))
+
+;; InferenceIdentifier.close. Declared with no body in
+;; inference-datastructures-inference.lisp (one argument).
+(defun destroy-inference-and-problem-store (inference)
+  "[Clyc] Destroy INFERENCE and the problem store it was worked in."
+  (when (valid-inference-p inference)
+    (let ((store (inference-problem-store inference)))
+      (destroy-inference inference)
+      (when (valid-problem-store-p store)
+        (destroy-problem-store store))))
+  nil)
+
+;; CycAccess.getBackchainRules and getForwardChainRules keep the rules whose
+;; consequent "could unify" with a formula the client gives.
+(defun unify-el-possible (formula1 formula2)
+  "[Clyc] Whether the EL formulas FORMULA1 and FORMULA2 could be made equal by
+giving their variables values: a variable goes with anything, lists go
+together when they are as long as each other and their items go together."
+  (cond ((or (el-var? formula1) (el-var? formula2)) t)
+        ((and (consp formula1) (consp formula2))
+         (and (unify-el-possible (car formula1) (car formula2))
+              (unify-el-possible (cdr formula1) (cdr formula2))))
+        ((or (consp formula1) (consp formula2)) nil)
+        (t (and (equal formula1 formula2) t))))
+
+;; CycFormulaSentence.hasWffConstraintViolations: "A false return value does
+;; not mean that this meets all the constraints, but it means that it is not
+;; inconsistent with them."
+(defun el-lenient-wff-assertible? (sentence &optional mt)
+  "[Clyc] Whether SENTENCE breaks no constraint on what may be asserted in MT, by the lenient check."
+  (let ((*wff-mode* :lenient))
+    (el-wff-assertible? sentence mt)))
+
+;; CycFormulaSentence.getCanonicalElSentence: "If two different sentences
+;; yield the same sentence after calling this method (with canonicalizeVars
+;; set to True), then those two sentences are equal at the EL." Declared with
+;; no body in czer-utilities.lisp (two arguments; the client sends a third).
+(defun canonicalize-el-sentence (sentence mt &optional canonicalize-vars?)
+  "[Clyc] SENTENCE as the canonicalizer makes it, written as an EL sentence
+again: its clauses in canonical order, each as a formula, joined by #$and
+when there are several. With CANONICALIZE-VARS? the variables have the
+canonicalizer's names in place of their own."
+  (let ((clauses (canonicalize-cycl sentence mt)))
+    (if (null clauses)
+        sentence
+        (let ((formulas
+                (mapcar (lambda (clause)
+                          (destructuring-bind (cnf &optional blist) clause
+                            (let ((formula (cnf-formula cnf)))
+                              (sublis (mapcar (lambda (pair)
+                                                (cons (cdr pair)
+                                                      (if canonicalize-vars?
+                                                          (default-el-var-for-hl-var (cdr pair))
+                                                          (car pair))))
+                                              blist)
+                                      formula))))
+                        clauses)))
+          (if (rest formulas)
+              (cons #$and formulas)
+              (first formulas))))))
+
+;; CycFormulaSentence.getEqualsFoldedSentence. ASSUMPTION: nothing but the
+;; name and the result's type (a sentence) is known. Taken to mean what
+;; "folding" an equality means: in a conjunction, a conjunct
+;; (#$equals ?VAR TERM) or (#$equals TERM ?VAR), TERM without ?VAR, is taken
+;; out and TERM is written for ?VAR in the others.
+(defun fold-equals (sentence)
+  "[Clyc] SENTENCE with the equalities of its conjunctions that give a variable a value folded in."
+  (labels ((mentions? (variable tree)
+             (or (eq variable tree)
+                 (and (consp tree)
+                      (or (mentions? variable (car tree)) (mentions? variable (cdr tree))))))
+           (binding (conjunct)
+             ;; (VARIABLE . TERM) when CONJUNCT is such an equality
+             (and (consp conjunct) (eq (first conjunct) #$equals) (= 3 (length conjunct))
+                  (let ((a (second conjunct)) (b (third conjunct)))
+                    (cond ((and (el-var? a) (not (mentions? a b))) (cons a b))
+                          ((and (el-var? b) (not (mentions? b a))) (cons b a))))))
+           (fold (form)
+             (cond ((not (consp form)) form)
+                   ((eq (first form) #$and)
+                    (let ((conjuncts (mapcar #'fold (rest form))))
+                      (loop
+                        (let* ((found (find-if #'binding conjuncts))
+                               (pair (and found (binding found))))
+                          ;; the last conjunct is not folded away
+                          (when (or (null pair) (null (rest conjuncts)))
+                            (return))
+                          (setf conjuncts
+                                (subst (cdr pair) (car pair) (remove found conjuncts :count 1)))))
+                      (if (rest conjuncts)
+                          (cons #$and conjuncts)
+                          (first conjuncts))))
+                   (t (cons (first form) (mapcar #'fold (rest form)))))))
+    (fold sentence)))
+
+;; CycAccess.assertSentence with a creation template binds
+;; *FORWARD-INFERENCE-ALLOWED-RULES* to this. Declared with no body in
+;; inference/harness/forward.lisp (one argument). The KB:
+;; (#$creationTemplateAllowableRules TEMPLATE RULE) and
+;; (#$creationTemplateAllowsAllRulesFromMt TEMPLATE MT).
+(defun creation-template-allowable-rules (template)
+  "[Clyc] The rules forward inference may use while a term is made from TEMPLATE."
+  (let ((rules nil))
+    (dolist (rule (ignore-errors
+                   (with-all-mts (pred-values template #$creationTemplateAllowableRules 1 2))))
+      (when (assertion-p rule) (pushnew rule rules)))
+    (dolist (mt (ignore-errors
+                 (with-all-mts (pred-values template #$creationTemplateAllowsAllRulesFromMt 1 2))))
+      (dolist (assertion (ignore-errors (gather-mt-index mt)))
+        (when (and (assertion-p assertion) (rule-assertion? assertion))
+          (pushnew assertion rules))))
+    (nreverse rules)))
+
+(toplevel
+  (dolist (name '(arg3-isa arg4-isa arg5-isa arg6-isa destroy-inference-and-problem-store
+                  unify-el-possible el-lenient-wff-assertible? canonicalize-el-sentence
+                  fold-equals creation-template-allowable-rules terminate-active-task-process
+                  bff-most-general-5 bff-most-general-10 bff-most-general-20
+                  bff-arbitrary-unions bff-cyc-kb-subset-collections
+                  find-all-matches-for-regular-expression))
+    (register-api-predefined-function name)))
+
+;; CycAccess.getGafsForNaut:
+;;   (do-gaf-arg-index-naut (assertion NAUT) ...)
+;; The facts that mention a function term are filed under its stored term;
+;; one that has no stored term is mentioned by none.
+(defmacro do-gaf-arg-index-naut ((var naut &rest keys) &body body)
+  "[Clyc] Do BODY with VAR each fact that has the function term NAUT as an argument."
+  (let ((nart (gensym "NART")) (term (gensym "TERM")))
+    `(let* ((,term ,naut)
+            (,nart (cond ((nart-p ,term) ,term)
+                         ((consp ,term) (ignore-errors (find-nart ,term))))))
+       (when ,nart
+         (do-gaf-arg-index (,var ,nart ,@keys)
+           ,@body)))))
+
+(toplevel
+  (register-api-predefined-macro 'do-gaf-arg-index-naut))

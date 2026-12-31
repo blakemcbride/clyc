@@ -672,6 +672,15 @@ sends them. Strings and characters beyond 7-bit ASCII travel as UTF-8 in both
 directions, on both servers and in the browser, and the journal file is UTF-8
 whatever the locale.
 
+The client can end a request that is running: `SubLWorker.cancel()` and
+`abort()` send `terminate-active-task-process`, which the OpenCyc 4.0 server
+does not define. Clyc signals the engine's interrupt to the inferences of that
+request, which halt at their next step (halt reason `:interrupt`), and the
+client is told CANCELED or ABORTED. A request that runs no inference is not cut
+short. `tools/tests/java-cancel-test.sh` cancels and aborts a sixty-second
+question and makes eight more client calls that OpenCyc itself does not answer
+(`JAVACANCEL 10 of 10`).
+
 The client's own query method works too: `cyc.executeQuery("(#$isa ?X #$GasGiant)",
 "UniverseDataMt", null, 30000)` and `DefaultInferenceWorkerSynch`, with
 inference parameters, status and suspend reason. They ask through

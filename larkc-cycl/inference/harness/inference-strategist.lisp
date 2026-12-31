@@ -528,7 +528,54 @@ initially active."
     (set-inference-metrics-template inference metrics-template))
   inference)
 
+;; [Clyc] NEW 2026-12-31. Which inferences each thread is running, and which
+;; threads have been asked to end their task (TERMINATE-ACTIVE-TASK-PROCESS in
+;; task-processor.lisp, what the Java client sends to cancel or abort a
+;; request). A task is not stopped by interrupting its thread, which could
+;; leave the KB half changed: the engine's own interrupt is signalled, which
+;; the inference notices at its next step (halt reason :INTERRUPT), and the
+;; task processor then reports the task as ended for that reason.
+(defglobal *clyc-thread-inferences*
+    (make-hash-table :test #'eq :weakness :key :synchronized t)
+  "[Clyc] A table from a thread to the inferences it is running, the innermost first.")
+
+(defglobal *clyc-thread-termination-requests*
+    (make-hash-table :test #'eq :weakness :key :synchronized t)
+  "[Clyc] A table from a thread to the reason (:CANCEL or :ABORT) its task was asked to end.")
+
+(defun clyc-signal-inference-interrupt (inference)
+  "[Clyc] Tell the running INFERENCE to stop at its next step."
+  (ignore-errors
+   (when (valid-inference-p inference)
+     (enqueue (bt:current-thread) (inference-interrupting-processes inference))))
+  inference)
+
+(defun clyc-request-thread-termination (thread reason)
+  "[Clyc] Note that the task of THREAD is to end for REASON, and interrupt the inferences it is running."
+  (setf (gethash thread *clyc-thread-termination-requests*) reason)
+  (dolist (inference (gethash thread *clyc-thread-inferences*))
+    (clyc-signal-inference-interrupt inference))
+  reason)
+
+(defun clyc-take-thread-termination-request (thread)
+  "[Clyc] The reason the task of THREAD was asked to end, if any; the request is taken away."
+  (let ((reason (gethash thread *clyc-thread-termination-requests*)))
+    (when reason (remhash thread *clyc-thread-termination-requests*))
+    reason))
+
 (defun inference-run (inference)
+  (declare (type ready-inference inference)
+           (type simplest-inference inference))
+  (let ((thread (bt:current-thread)))
+    (push inference (gethash thread *clyc-thread-inferences*))
+    ;; asked to end before this inference began: it stops at its first step
+    (when (gethash thread *clyc-thread-termination-requests*)
+      (clyc-signal-inference-interrupt inference))
+    (unwind-protect (clyc-inference-run-1 inference)
+      (setf (gethash thread *clyc-thread-inferences*)
+            (remove inference (gethash thread *clyc-thread-inferences*) :count 1)))))
+
+(defun clyc-inference-run-1 (inference)
   (declare (type ready-inference inference)
            (type simplest-inference inference))
   (possibly-enqueue-asked-query-from-inference inference)
@@ -801,8 +848,17 @@ and halt when done (e.g. resource constraints exhausted)
             (strategy-throw-away-uninteresting-set-asides strategy)
             (setf result (simplest-inference-determine-result inference pad?))
             (when (eq :interrupt result)
-              ;; Likely handles interrupt cleanup for the inference
-              (missing-larkc 35762)))
+              ;; [Clyc] was (missing-larkc 35762), "likely handles
+              ;; interrupt cleanup for the inference". RECONSTRUCTED
+              ;; 2026-12-31: the interrupt has been met, so the processes
+              ;; that asked for it are taken off the inference's list (in
+              ;; the original each was also woken; here none waits, see
+              ;; CLYC-SIGNAL-INFERENCE-INTERRUPT). Without it an interrupted
+              ;; inference ended in an error and the halt reason
+              ;; :UNINITIALIZED.
+              (let ((interrupting (inference-interrupting-processes inference)))
+                (loop until (queue-empty-p interrupting)
+                      do (dequeue interrupting)))))
           (setf space-var *resourced-sbhl-marking-spaces*)
           (set-problem-store-sbhl-resource-space store space-var))))
     (must (or (not (eq :exhaust result))
