@@ -6376,7 +6376,7 @@ Function, *not defined*.
 
 1097 further names are registered as callable through the API without a
 signature (SubL primitives, iteration macros, and functions of the original
-engine). Clyc defines 962 of them. Where Clyc's own definition has a
+engine). Clyc defines 967 of them. Where Clyc's own definition has a
 documentation string, it is given.
 
 - `*`: Return the product of its arguments. With no args, returns 1.
@@ -6444,12 +6444,12 @@ documentation string, it is given.
 - `bbf-rtv-all-edges-from-node` (*not defined*)
 - `bbf-script` (*not defined*)
 - `best-string-of-nl-phrase-defn`
-- `bff-arbitrary-unions` (*not defined*)
-- `bff-cyc-kb-subset-collections` (*not defined*)
+- `bff-arbitrary-unions`: [Clyc] TERMS without the collections that are an #$ArbitraryUnion (the microtheory makes no difference on the server), last first.
+- `bff-cyc-kb-subset-collections`: [Clyc] TERMS without the instances of CycKBSubsetCollection, last first. The OpenCyc KB has no such constant, so there every term is kept.
 - `bff-eeld-irrelevant-terms` (*not defined*)
-- `bff-most-general-10` (*not defined*)
-- `bff-most-general-20` (*not defined*)
-- `bff-most-general-5` (*not defined*)
+- `bff-most-general-10`: [Clyc] The ten most general of TERMS, the most general first.
+- `bff-most-general-20`: [Clyc] The twenty most general of TERMS, the most general first.
+- `bff-most-general-5`: [Clyc] The five most general of TERMS, the most general first.
 - `bignump`: Whether OBJECT is an integer that is not a fixnum of the server, which has 24 bits for them.
 - `blue-fetch-uia-blue-event` (*not defined*)
 - `boole`: Bit-wise boolean function on two integers. Function chosen by OP:         0       BOOLE-CLR         1       BOOLE-SET         2       BOOLE-1         3       BOOLE-2         4       BOOLE-C1         5       BOOLE-C2         6       BOOLE-AND         7       BOOLE-IOR         8       BOOLE-XOR         9       BOOLE-EQV         10      BOOLE-NAND         11      BOOLE-NOR         12      BOOLE-ANDC1         13      BOOLE-ANDC2         14      BOOLE-ORC1         15      BOOLE-ORC2
