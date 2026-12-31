@@ -1,0 +1,92 @@
+\chapter{The API servers}
+\label{ch:api}\index{API}
+
+Other programs talk to Clyc by the two protocols of Cyc.
+
+\begin{code}
+tools/clyc.sh --api              # text on port 3601, binary on 3614
+tools/clyc.sh --api=4000         # 4001 and 4014
+\end{code}
+
+At the prompt: \fn{start-api-server} and \fn{start-cfasl-server}, each of
+which returns its port.
+
+\section{The text protocol}\index{ports}
+
+A client sends one form on one line and reads one line back: |200| and the
+result, or |500| and a message in quotes. A connection can carry any number
+of requests.
+
+\begin{code}
+$ echo '(length (all-genls #$Dog #$EverythingPSC))' | nc 127.0.0.1 3601
+200 113
+$ echo '(foo)' | nc 127.0.0.1 3601
+500 "Invalid API Request: FOO is not a valid API function symbol"
+\end{code}
+
+Text is UTF-8. A function term in a result prints as |#<(#$FruitFn
+#$AppleTree)>| and an assertion as |#<AS:SENTENCE:MT>|.
+
+\subsection{From Python}\index{Python}
+
+|examples/clyc_client.py| is a complete client with a parser for results. Its
+three methods:
+
+\begin{code}
+from clyc_client import Clyc
+with Clyc() as clyc:
+    clyc.ask("(?S ?H)", "(#$runsOnHost ?S ?H)", mt="#$SiteMt")
+        # [['#$WebShop', '#$AlderServer'], ...]
+    clyc.tell("(#$monthlyCost #$AlderServer 45)", "#$SiteMt")   # True or False
+    clyc.send("(assertion-count)")                              # the raw text
+\end{code}
+
+\section{The binary protocol and Java}\index{Java}
+
+The binary port speaks CFASL, Cyc's own encoding. The Java client library of
+OpenCyc 4.0 (|org.opencyc.api|) works with it unchanged:
+
+\begin{code}
+CycAccess cyc = new CycAccess("127.0.0.1", 3600);
+cyc.converseList("(new-cyc-query '(#$isa ?X #$GasGiant) #$EverythingPSC)");
+cyc.isa(cyc.getKnownConstantByName("Dog"),
+        cyc.getKnownConstantByName("Collection"));
+cyc.executeQuery("(#$isa ?X #$GasGiant)", "UniverseDataMt", null, 30000);
+\end{code}
+
+Give it the base port, 3600, and it finds the other by itself. Of the 276
+library calls that were compared with the OpenCyc server, 265 give the same
+result.
+
+\section{What a request may say}
+
+A request is a call of an API function. |docs/api-reference.md| lists them
+all with their arguments. Around the calls the control forms of SubL,
+Cyc's Lisp, can be used: \fn*{clet}, \fn*{csetq}, \fn*{cdolist}, \fn*{pwhen},
+\fn*{cand} and so on.
+
+Where SubL and Common Lisp differ, a request has SubL's meaning:
+|(member X LIST #'equal)| takes the test by place, |(/ 7 2)| is 3.5, and
+\fn{remove-duplicates} keeps the first of equals. This holds for requests
+only, not at the prompt.
+
+A constant that does not exist is an unwanted guest here too. Check names
+with |(find-constant "Name")| before you build a request from user input.
+
+\section{Rules for clients}
+
+\begin{itemize}
+\item \textbf{Whoever reaches the port can run code as you.} The servers
+listen on 127.0.0.1 only. Do not change \fn{*tcp-server-bind-host*} unless
+everyone on the network may do anything on your account. To reach Clyc from
+another machine use an SSH tunnel:
+|ssh -L 3601:127.0.0.1:3601 host|.
+\item \textbf{Never paste text from strangers into a request.} Check it
+against what you expect (a number, a known name), as you would with SQL.
+\item \textbf{One at a time.} Requests of all clients are carried out one
+after another. Give each query a |:max-time|, or a slow one holds up the
+rest.
+\item \textbf{Do not change the KB at the prompt} while clients are at work.
+The prompt does not wait its turn.
+\item Changes made by clients go into the journal like your own.
+\end{itemize}

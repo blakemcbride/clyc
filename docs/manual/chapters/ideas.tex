@@ -1,0 +1,165 @@
+\chapter{The main ideas}
+\label{ch:ideas}
+
+Ten ideas carry the whole system. This chapter gives each in a page or less.
+The tutorial then uses them, and chapters~\ref{ch:cycl} to \ref{ch:microtheories} give the details.
+
+\section{Constants}
+
+A \textbf{constant} is a name for one thing: \cyc{PlanetMars}, \cyc{Dog}, \cyc{isa}.
+The |#$| marks it as a name of the KB. Names are global and unique, and
+capitals count. By convention a predicate begins with a small letter and
+everything else with a capital.
+
+A constant means what the KB says about it, and no more. The letters
+D-o-g tell Clyc nothing. That \cyc{Dog} has the comment it has, that it is
+below \cyc{Animal} and apart from \cyc{Cat}: that is its meaning.
+
+\section{Individuals and collections}
+
+Most constants stand for one of two sorts of thing:
+
+\begin{itemize}
+\item
+  an \textbf{individual}: Mars, France, a person, a particular evening;
+\item
+  a \textbf{collection}: the planets, the countries, dogs, events.
+\end{itemize}
+
+Two relations tie them together, and they carry most of the KB:
+
+\begin{code}
+(#$isa #$PlanetMars #$Planet)          ; Mars is one of the planets
+(#$genls #$Dog #$Animal)               ; every dog is an animal
+\end{code}
+
+\cyc{isa} leads from a thing to a collection it is in. \cyc{genls} (``generalises
+to'') leads from a collection to a wider one. What is in the narrow one is in
+the wide one too, however long the chain.
+
+A collection is itself a thing and can be in other collections.
+\cyc{Dog} is an instance of \cyc{BiologicalSpecies}. Rex is a dog, and Rex is not a
+species. If you are unsure which relation you need, try the sentence with
+``is a'': ``Rex is a dog'', ``Dog is a species'' are \cyc{isa}; ``every dog is an
+animal'' is \cyc{genls}.
+
+\section{Predicates and sentences}
+
+A \textbf{predicate} says something of things. A \textbf{sentence} is a predicate with
+its arguments:
+
+\begin{code}
+(#$bordersOn #$France #$Germany)
+(#$greaterThan 7 3)
+\end{code}
+
+It looks like Lisp and is not: nothing is called. To Lisp a sentence is a
+list, so quote it when you type it.
+
+The KB knows for each predicate how many arguments it takes and what kind of
+thing each must be (\cyc{arg1Isa}, \cyc{arg2Isa}). A sentence that breaks this is
+refused.
+
+Sentences are combined with \cyc{and}, \cyc{or}, \cyc{not} and \cyc{implies}. A
+\textbf{variable} is a symbol that starts with a question mark, |?X|.
+
+\section{Function terms}
+
+A \textbf{function} makes a term from other terms. |(#$FruitFn #$AppleTree)| is the
+collection of fruits of apple trees; |(#$YearFn 1969)| is a year. Such a term
+can stand wherever a constant can, so there is no need for a constant
+|TheFruitOfTheAppleTree|. Function names end in |Fn|.
+
+The KB keeps an object for many of these terms. It is called a \textbf{NART}
+(non-atomic reified term) and prints as |#<(#$FruitFn #$AppleTree)>|. A
+function term that is not kept is a \textbf{NAUT}. The difference seldom matters
+to you. Constants and NARTs together are called \textbf{FORT}s.
+
+\section{Microtheories}
+
+Every sentence is stored in a \textbf{microtheory}, a named context. That Mars is
+a planet is in \cyc{UniverseDataMt}. That Krypton is one is in
+\cyc{WorldMythologyMt}.
+
+Microtheories are ordered by \cyc{genlMt}. From a microtheory you see what is
+in it and in all those above it. So contexts can share the general and
+differ in the particular, and they may contradict each other as long as neither
+sees the other.
+
+Every question is asked from some microtheory. Three special ones:
+
+\begin{itemize}
+\item
+  \cyc{UniversalVocabularyMt} holds the definitions of vocabulary;
+\item
+  \cyc{BaseKB} is at the top, seen by nearly all others;
+\item
+  \cyc{EverythingPSC} is not a place but a point of view: from it everything
+  is seen.
+\end{itemize}
+
+\section{Assertions}
+
+A sentence that is stored is an \textbf{assertion}. It has a microtheory, a
+\textbf{truth} (true or false), a \textbf{strength} (\kw{monotonic} for what holds by
+definition, \kw{default} for the rest), and
+the reasons it is there: somebody asserted it, or it was deduced from others.
+
+A sentence without variables or connectives is called a \textbf{GAF} (ground
+atomic formula), which is Cyc's word for a plain fact.
+
+\section{Rules}
+
+An assertion with variables, usually an \cyc{implies}, is a \textbf{rule}:
+
+\begin{code}
+(#$implies (#$and (#$runsOnHost ?SERVICE ?SERVER)
+                  (#$looksAfter ?PERSON ?SERVER))
+           (#$onCallFor ?PERSON ?SERVICE))
+\end{code}
+
+A \textbf{backward} rule is used when a question calls for it. A \textbf{forward} rule
+runs as soon as its conditions are met, and its conclusions are stored. Each
+rule has one of the two directions; backward is the default.
+
+\section{Questions and proofs}
+
+A question is a sentence. The answers are the ways of filling its variables
+for which the engine finds a \textbf{proof}. A proof uses stored facts, the
+taxonomy, computation, and as many rule steps as you allow. By default that
+is none.
+
+Because each answer has a proof, you can always ask what it rests on.
+
+\section{Not proved is not false}
+
+If Clyc finds no proof, it has not found that the sentence is false. It says
+only ``I cannot show it''. That is the \textbf{open world} view: the KB may not know
+everything. To get a real ``no'', something must establish it, for example two
+collections known to be disjoint, or a stored negation. You can also declare
+that all there is to know of a predicate is in the KB; then absence counts as
+falsehood (chapter~\ref{ch:rules}).
+
+The question ``is it unknown?'' can be asked: \cyc{unknownSentence}.
+
+\section{Truth maintenance}
+
+When a deduced fact is stored, its reasons are stored with it. If a reason
+goes, so does the fact, and whatever rested on that. You never have to clean
+up conclusions by hand.
+
+\section{Two languages in one}
+
+What you type is a mixture of two things, and it helps to keep them apart:
+
+\begin{itemize}
+\item
+  \textbf{CycL}, the language of the knowledge: the quoted lists;
+\item
+  \textbf{Lisp}, the language of the machine: \fn{cyc-assert}, \fn{new-cyc-query},
+  |defun|.
+\end{itemize}
+
+CycL has no commands, and Lisp knows no facts. When something goes wrong,
+ask first on which side it went wrong: an error message comes from the Lisp
+side, an unexpected or missing answer from the CycL side.

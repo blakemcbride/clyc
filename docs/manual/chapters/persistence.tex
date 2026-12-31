@@ -1,0 +1,123 @@
+\chapter{Keeping your work}
+\label{ch:persistence}
+
+The KB files of OpenCyc are never changed. What you add lives in memory, and
+is kept in one of four ways.
+
+\begin{reftable}{0.18}{0.76}{Way}{What it is for}
+journal & every change, as it is made; replayed at the next start \\
+world & the whole running system, saved for a quick start \\
+your own files & what you mean the KB to hold, as text (lesson 6) \\
+KB dump & the whole KB in Cyc's own format, to pass on \\
+\end{reftable}
+
+\section{The journal}\index{journal}
+
+|tools/clyc.sh| keeps it for you: |clyc-journal.lisp| beside the |clyc/|
+directory, or the file named by |CLYC_JOURNAL|. Each successful change that
+\emph{you} make is written at once as one line:
+
+\begin{code}
+(:CREATE "SiteMt" "4db8c5b7-78de-49c9-ac95-56d9b1277eca")
+(:ASSERT (#$isa #$SiteMt #$Microtheory) #$UniversalVocabularyMt :DEFAULT NIL)
+\end{code}
+
+What a change causes (conclusions of forward rules, function terms) is not
+written, since it happens again on replay. Refused changes are not written
+either.
+
+\begin{clyc}
+* (defparameter *file*
+    (concatenate 'string (sb-ext:posix-getenv "CLYC_JOURNAL") ".two"))
+*FILE*
+* (close-kb-journal)
+NIL
+* (progn (open-kb-journal *file*) t)
+T
+* (cyc-create-new-ephemeral "JournalTestTerm")
+#$JournalTestTerm
+* (cyc-assert '(#$isa #$JournalTestTerm #$Individual) #$BaseKB)
+T
+* (kb-journal-entry-count *file*)
+2
+\end{clyc}
+
+\fn{open-kb-journal} starts writing to a file, adding to what is there.
+\fn{close-kb-journal} stops. |(replay-kb-journal FILE)| carries out what a
+file holds and returns two numbers, the changes applied and those that
+failed.
+
+The journal is a text file. You may read it, copy it and keep it under
+version control. Two uses:
+
+\begin{itemize}
+\item \textbf{Going back.} Leave Clyc, delete the last lines, delete the world
+file if there is one, and start again.
+\item \textbf{A trial.} Start with |--no-journal|, or with another
+|CLYC_JOURNAL|. Nothing you do then touches your real one.
+\end{itemize}
+
+\subsection{When a replay fails}
+
+A line that cannot be carried out is counted as failed, and the rest goes
+on. The usual cause is an edited journal, for instance one in which a
+constant is no longer created but still used. Replay it by hand to see
+which.
+
+\section{The world}\index{world}
+
+A long journal takes time to replay. A \emph{world} is an image of the whole
+running system, KB and code, of about 700~MB. It starts in a few seconds.
+
+\begin{code}
+(save-world)                     ; at the prompt: saves, and leaves Clyc
+tools/clyc.sh --save-world       ; from the shell
+\end{code}
+
+The next start uses the world and replays only what was added to the journal
+since. The journal stays the full record: never throw it away because you
+have a world.
+
+\begin{itemize}
+\item |--rebuild| discards the world, since it holds the old code. Save a new
+one afterwards.
+\item A world still reads parts of the KB from the OpenCyc files as they are
+needed. Do not move or change those.
+\item A world made with one set of extensions is discarded when you ask for
+fewer.
+\item Connections to databases are closed and passwords dropped before it is
+saved.
+\item A damaged world is set aside with a message, and Clyc starts from the
+KB and the journal.
+\end{itemize}
+
+\section{A KB dump}\index{dump}
+
+\begin{code}
+(dump-kb "/data/my-kb/")         ; an existing, empty directory; note the slash
+\end{code}
+
+writes the KB with all your changes in the format of the OpenCyc files, in
+about 20 seconds and 300~MB. Start from it like this, with a new journal,
+because the old one holds changes the dump already has:
+
+\begin{code}
+CLYC_KB=/data/my-kb/ CLYC_JOURNAL=/data/my-journal.lisp tools/clyc.sh
+\end{code}
+
+Never dump into the directory the KB was loaded from. The OpenCyc 4.0 server
+can load such a dump too, if the files Clyc does not write are added from
+the original; |tools/tests/dumpserver-test.sh| shows how.
+
+\section{The KB as text}
+
+|(export-kb-text "FILE")| writes every assertion as one readable line, 1.9
+million of them, in about two minutes. It is meant for search and for other
+programs. Clyc does not start from it.
+
+\section{Which when}
+
+While you work, the journal does everything by itself. When the start gets
+slow, save a world. When a piece of knowledge is settled, move it to a source
+file. Back up the journal and the source files. All the rest can be made
+again.

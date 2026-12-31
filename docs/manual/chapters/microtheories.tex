@@ -1,0 +1,144 @@
+\chapter{Microtheories and time}
+\label{ch:microtheories}
+
+\section{How they see each other}\index{microtheory}
+
+|(#$genlMt LOWER HIGHER)| lets LOWER see everything that HIGHER sees. From a
+microtheory you see its own assertions and those of all microtheories above.
+
+\begin{clyc}
+* (genl-mt? #$UniverseDataMt #$BaseKB)
+T
+* (min-genl-mts #$UniverseDataMt)
+(#$UniverseDataVocabularyMt)
+* (length (all-genl-mts #$UniverseDataMt))
+44
+\end{clyc}
+
+\begin{reftable}{0.30}{0.64}{Microtheory}{Use}
+\cyc{UniversalVocabularyMt} & definitions of vocabulary: \cyc{isa} and \cyc{genls} of your terms, argument types, comments \\
+\cyc{BaseKB} & general truths; put your own microtheories below it \\
+\cyc{EverythingPSC} & only for asking: everything in view \\
+\cyc{InferencePSC} & only for asking: everything in view, but the facts used in one proof must all be visible from some single microtheory \\
+\cyc{EnglishMt} & English names \\
+\cyc{EnglishParaphraseMt} & patterns for English sentences \\
+\end{reftable}
+
+\section{Making and arranging them}
+
+%run: (mapcar #'cyc-create-new-ephemeral '("GameWorldMt" "GameRulesMt" "HouseRulesMt" "houseLimit"))
+\begin{clyc}
+* (defun make-mt (mt &rest above)
+    (cyc-assert (list #$isa mt #$Microtheory) #$UniversalVocabularyMt)
+    (dolist (a above t)
+      (cyc-assert (list #$genlMt mt a) #$UniversalVocabularyMt)))
+MAKE-MT
+* (make-mt #$GameWorldMt #$BaseKB)
+T
+* (make-mt #$GameRulesMt #$GameWorldMt)
+T
+* (make-mt #$HouseRulesMt #$GameWorldMt)
+T
+\end{clyc}
+
+\cyc*{GameRulesMt} and \cyc*{HouseRulesMt} share what is in
+\cyc*{GameWorldMt} and do not see each other. They may disagree:
+
+%run: (progn (cyc-assert '(#$isa #$houseLimit #$UnaryPredicate) #$UniversalVocabularyMt) (cyc-assert '(#$arg1Isa #$houseLimit #$Integer) #$UniversalVocabularyMt))
+\begin{clyc}
+* (cyc-assert '(#$houseLimit 7) #$GameRulesMt)
+T
+* (cyc-assert '(#$not (#$houseLimit 7)) #$HouseRulesMt)
+T
+* (list (new-cyc-query '(#$houseLimit 7) #$GameRulesMt)
+        (new-cyc-query '(#$not (#$houseLimit 7)) #$HouseRulesMt)
+        (new-cyc-query '(#$houseLimit 7) #$GameWorldMt))
+((NIL) (NIL) NIL)
+\end{clyc}
+
+Seven is the limit in the first, is not the limit in the second (the answer
+is yes to the negated question), and in the third nothing is known.
+
+A good arrangement for a project has three layers: one microtheory for the
+facts that hold in every case, one below it for each case, plan or source of
+information, and vocabulary in \cyc{UniversalVocabularyMt}. Give each source
+its own microtheory. You can then ask what one source says, ask what all say
+together, and throw one away with a single \fn{cyc-kill}.
+
+\section{Asking about microtheories}
+
+\cyc{ist} asks where something holds, and asks in another place from inside
+a question:
+
+\begin{clyc}
+* (new-cyc-query '(#$ist ?MT (#$houseLimit ?N)) #$EverythingPSC)
+(((?MT . #$GameRulesMt) (?N . 7)))
+:EXHAUST-TOTAL
+\end{clyc}
+
+A question can look from several at once:
+
+\begin{clyc}
+* (new-cyc-query '(#$isa ?X #$GasGiant)
+                 '(#$MtUnionFn #$UniverseDataMt #$GameRulesMt)
+                 '(:max-number 2 :return (:template ?X)))
+(#$PlanetJupiter #$PlanetSaturn)
+:MAX-NUMBER
+\end{clyc}
+
+\section{Facts with a time}\index{time!facts with a}
+
+A fact that held only for a while is stored in a microtheory with a time:
+
+\begin{code}
+(#$MtSpace MT (#$MtTimeWithGranularityDimFn INTERVAL #$TimePoint))
+\end{code}
+
+It reads: true in MT at every moment of INTERVAL. The KB has about 14,000
+such facts, Lincoln's life among them:
+
+\begin{clyc}
+* (defun ask-in-year (sentence mt year)
+    (values (new-cyc-query sentence
+              (list #$MtSpace mt
+                    (list #$MtTimeDimFn (list #$YearFn year))))))
+ASK-IN-YEAR
+* (ask-in-year '(#$isa #$AbrahamLincoln #$MaleHuman)
+               #$HistoricalPeopleDataMt 1850)
+(NIL)
+* (ask-in-year '(#$isa #$AbrahamLincoln #$MaleHuman)
+               #$HistoricalPeopleDataMt 1950)
+NIL
+* (values (new-cyc-query '(#$isa #$AbrahamLincoln #$MaleHuman)
+                         #$HistoricalPeopleDataMt))
+NIL
+* (values (new-cyc-query '(#$isa #$AbrahamLincoln #$MaleHuman)
+                         #$EverythingPSC))
+(NIL)
+\end{clyc}
+
+A question that names a time finds the facts whose interval contains it. A
+question in the plain microtheory, with no time, does \emph{not} find them.
+\cyc{EverythingPSC} finds them whatever their time.
+
+Asserting works the same way:
+
+\begin{clyc}
+* (cyc-assert '(#$houseLimit 9)
+              '(#$MtSpace #$GameRulesMt
+                (#$MtTimeWithGranularityDimFn
+                 (#$TimeIntervalInclusiveFn (#$YearFn 2020) (#$YearFn 2022))
+                 #$TimePoint)))
+T
+* (ask-in-year '(#$houseLimit ?N) #$GameRulesMt 2021)
+(((?N . 7)) ((?N . 9)))
+* (ask-in-year '(#$houseLimit ?N) #$GameRulesMt 2024)
+(((?N . 7)))
+\end{clyc}
+
+The 7 was asserted without a time and holds always; the 9 for three years.
+
+Do not leave out the \cyc{TimePoint}. |(#$MtTimeDimFn INTERVAL)| in an
+\emph{assert} says that the fact holds of the interval as a whole, and a
+question about a part of it finds nothing. An interval may also be open:
+|(#$IntervalStartedByFn DATE)| from a date on.

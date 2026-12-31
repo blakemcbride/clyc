@@ -1,0 +1,141 @@
+\chapter{Introduction}
+\label{ch:introduction}
+
+\section{What Clyc is}
+
+Clyc is a program that knows things and can reason about them. You give it
+statements in a formal language: ``Mars is a planet'', ``every planet is an
+astronomical body'', ``if one service needs another and the other fails, the
+first fails''. It stores them, checks them, answers questions from them, and
+draws conclusions.
+
+It does not start empty. With the OpenCyc 4.0 knowledge base loaded it knows
+188,111 named terms and 1,889,842 statements about them: a large part of the
+vocabulary of ordinary knowledge, from animals and planets to dates,
+organisations and computer programs. Your own knowledge is written in the
+same terms and is joined to it from the first sentence.
+
+Clyc is a Common Lisp implementation of \textbf{Cyc}, the project begun by Douglas Lenat
+in 1984 and carried on by the company Cycorp. It is derived from the part of Cycorp's
+engine that was released as open source for the LarKC research project, with
+the parts that were left out rebuilt. The yardstick is Cycorp's own OpenCyc
+4.0 server: the rebuilt parts were made by asking that server questions and
+correcting Clyc until the two agree. What you learn here about Cyc is
+therefore true of Cyc, and most of what is written elsewhere about CycL
+holds here. The developers of Clyc have no affiliation with Cycorp.
+
+\section{What it is good for}
+
+Use Clyc when
+
+\begin{itemize}
+\item
+  the facts are \textbf{connected}, and the interesting answers lie several steps
+  from what was entered;
+\item
+  the \textbf{rules matter as much as the data}, and you want to read, change and
+  explain them;
+\item
+  you need to know \textbf{why} an answer holds. Every answer comes with the
+  statements it rests on;
+\item
+  you need \textbf{general knowledge} beside your own: what is a kind of what,
+  which things cannot be the same, what the parts of a date are;
+\item
+  different \textbf{points of view} have to live side by side without
+  contradicting each other.
+\end{itemize}
+
+Do not use it
+
+\begin{itemize}
+\item
+  as a database. A million rows belong in a database, and Clyc can ask that
+  database for you (chapter~\ref{ch:outside-data});
+\item
+  for statistics, learning from examples or guessing. Clyc proves or does
+  not prove; it has no ``probably'';
+\item
+  to understand English. It puts simple sentences \emph{into} English, but it
+  reads only CycL.
+\end{itemize}
+
+\section{The parts}
+
+\begin{code}
+   Lisp prompt      API servers (text, binary)     KB browser
+        |                     |                        |
+        +---------------------+------------------------+
+                              |
+             questions        |       changes
+                 |            |           |
+         +-------v--------+   |   +-------v-----------------+
+         | inference      |<--+-->| assert, unassert, kill, |
+         | engine         |       | type check, forward     |
+         |                |       | rules, truth maintenance|
+         +-------+--------+       +-------+-----------------+
+                 |                        |
+         +-------v------------------------v-----------------+
+         | knowledge base: terms, assertions, indexes,      |
+         | taxonomy graphs                                  |
+         +-------+------------------------+-----------------+
+                 |                        |
+          OpenCyc KB files         your journal and world
+\end{code}
+
+You can work with Clyc in three ways, and mix them:
+
+\begin{itemize}
+\item
+  at the \textbf{Lisp prompt}, which this manual uses most;
+\item
+  in the \textbf{KB browser}, a set of web pages for looking, asking and editing;
+\item
+  from \textbf{another program}, through the API servers.
+\end{itemize}
+
+\section{How to read this manual}
+
+\begin{itemize}
+\item
+  \textbf{New to Cyc?} Read chapters~\ref{ch:installing} and \ref{ch:ideas}, then do the tutorial, chapters~\ref{ch:tut-exploring} to
+
+  \begin{enumerate}
+    \setcounter{enumi}{8}
+    \item
+    It takes two to three hours and builds one small application.
+  \end{enumerate}
+\item
+  \textbf{In a hurry?} Chapter~\ref{ch:installing}, then chapters~\ref{ch:tut-exploring} and \ref{ch:tut-questions}.
+\item
+  \textbf{You know Cyc?} Chapter~\ref{ch:installing}, the quick reference in appendix~\ref{ch:quick-reference}, and
+  chapter~\ref{ch:differences}, which lists where Clyc and OpenCyc differ.
+\item
+  \textbf{Looking something up?} Chapters~\ref{ch:cycl} to \ref{ch:troubleshooting} are the reference, each about
+  one subject, and they need not be read in order.
+\end{itemize}
+
+You need to know a little Lisp: how to type a form, and what a list and a
+quote are. The examples use hardly more than that.
+
+\subsection{Conventions}
+
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.34\linewidth}>{\raggedright\arraybackslash}p{0.58\linewidth}@{}}
+\toprule
+\textbf{You see} & \textbf{It means} \\
+\midrule
+\endhead
+|* (form)| & what you type at the prompt, without the |*| \\
+lines after it & what Clyc prints \\
+|...| alone on a line & output left out here to save space \\
+\cyc{Name} & a constant of the knowledge base \\
+CAPITALS in a pattern & something for you to fill in \\
+\bottomrule
+\end{longtable}
+
+All examples were run against the OpenCyc 4.0 knowledge base and their
+output copied by a program, not by hand. |docs/manual/run-examples.sh| runs
+them again.
+
+A query returns four values. The third and fourth are NIL unless you ask for
+them, and the examples leave them out then.

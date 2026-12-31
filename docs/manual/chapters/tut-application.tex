@@ -1,0 +1,237 @@
+\chapter{Lesson 6: a small application}
+\label{ch:tut-application}
+
+You now have a working model of a site, typed by hand. To be of use it needs
+three more things: a source file, so that it can be read, changed and built
+again; data that comes from outside; and a way for other programs to ask it.
+
+\section{Put the vocabulary in a file}
+
+A KB you care about should exist as text. The directory |examples/| beside
+this manual has the site's vocabulary, facts and rules as one file,
+|site.lisp|. It begins like this:
+
+\begin{code}
+(in-package :clyc)
+
+(defun ensure-constant (name)
+  "The constant NAME, made now if there is none."
+  (or (find-constant name) (cyc-create-new-ephemeral name)))
+
+(defun must-assert (sentence mt &rest properties)
+  "Assert SENTENCE in MT, or stop and say why not."
+  (or (cyc-assert sentence mt properties)
+      (error "Refused: ~s~%~a" sentence
+             (explanation-of-why-not-wff-assert sentence mt))))
+\end{code}
+
+Two habits are worth copying. \fn{ensure-constant} makes the file safe to load
+twice: asserting what is already there does no harm either. And
+\fn{must-assert} stops at the first refusal and does not let a NIL scroll by.
+
+The names have to exist before the reader meets \cyc*{SiteMt} in a later form
+of the file, so the constants are made first, by name:
+
+\begin{code}
+(mapc #'ensure-constant
+      '("SiteMt" "SiteService" "SiteTechnician" "runsOnHost" ...))
+\end{code}
+
+You can pass the file to Clyc at the start, with no journal, and have the
+same KB every time:
+
+\begin{code}
+tools/clyc.sh --no-journal docs/manual/examples/site.lisp
+\end{code}
+
+Which is better, a file or the journal? The journal keeps what you did, in
+the order you did it, mistakes included. A file says what you mean. Use the
+journal so as to lose nothing while you work, and move what is settled into
+files.
+
+\section{A batch of changes as KE text}
+
+There is also a form for people who do not write Lisp, Cyc's \emph{KE text}. Names
+need no |#$|, and every line ends with a full stop:
+
+\begin{clyc}
+* (ke-text-eval "Constant: DogwoodServer.
+                 In Mt: SiteMt.
+                 isa: ComputerServer.
+                 monthlyCost: 25.
+                 F: (looksAfter TechBruno DogwoodServer)."
+                :create-constants? t)
+((:DONE "Constant: DogwoodServer" "created")
+ (:DONE "isa: ComputerServer" "asserted monotonic, forward")
+ (:DONE "monthlyCost: 25" "asserted default, forward")
+ (:DONE "F: (looksAfter TechBruno DogwoodServer)"
+  "asserted default, forward"))
+* (site-ask '(?H ?C) '(#$and (#$looksAfter #$TechBruno ?H)
+                             (#$monthlyCost ?H ?C)))
+((#$CedarServer 60) (#$DogwoodServer 25))
+\end{clyc}
+
+The first value lists each operation with its result. In the browser the
+page \emph{Compose KE text} takes the same.
+
+\section{Use a table that is not in the KB}
+
+The cost of each service's support contract is kept by someone else, in a
+spreadsheet. Export it as CSV, |examples/contracts.csv|:
+
+\begin{code}
+id,service,vendor,euros
+1,WebShop,Northwind,1200
+2,OrderDatabase,Tableworks,3400
+3,MailService,Postbox,300
+\end{code}
+
+Clyc can answer questions from such a file without copying it into the KB.
+This is one of the extensions, called SKSI, and is off until asked for. (A price predicate called |contractPrice| exists in
+the KB, so this one is |contractEuros|.)
+
+\begin{clyc}
+* (set-clyc-extensions '(:units :event-dates :sksi))
+(:UNITS :EVENT-DATES :SKSI)
+* (mapcar #'cyc-create-new-ephemeral
+          '("SupportContract" "contractService" "contractVendor"
+            "contractEuros"))
+(#$SupportContract #$contractService #$contractVendor #$contractEuros)
+* (cyc-assert '(#$isa #$SupportContract #$Collection)
+              #$UniversalVocabularyMt)
+T
+* (cyc-assert '(#$genls #$SupportContract #$Individual)
+              #$UniversalVocabularyMt)
+T
+* (define-site-predicate #$contractService #$SupportContract
+    #$CharacterString
+    "(#$contractService CONTRACT NAME): CONTRACT covers the service called NAME.")
+(T T T T)
+* (define-site-predicate #$contractVendor #$SupportContract
+    #$CharacterString
+    "(#$contractVendor CONTRACT NAME): CONTRACT is with the firm NAME.")
+(T T T T)
+* (define-site-predicate #$contractEuros #$SupportContract
+    #$NonNegativeInteger
+    "(#$contractEuros CONTRACT EUROS): what CONTRACT costs a year.")
+(T T T T)
+\end{clyc}
+
+One call says what the columns mean, a second names the file, a third turns
+the source on:
+
+%run: (setf *default-pathname-defaults* (pathname (concatenate 'string (sb-ext:posix-getenv "MANUAL_DIR") "/")))
+
+\begin{clyc}[lines=4]
+* (sksi-map-table "ContractKS" :key "id" :content-mt #$SiteMt
+                  :collection #$SupportContract
+                  :columns '(("service" #$contractService)
+                             ("vendor" #$contractVendor)
+                             ("euros" #$contractEuros)))
+#$ContractKS
+#$ContractKS-PS
+#$ContractKS-LS
+* (sksi-register-source #$ContractKS :driver :csv
+                        :file "examples/contracts.csv")
+#$ContractKS
+* (sksi-activate-source #$ContractKS)
+T
+\end{clyc}
+
+(Give the file's full path, or start Clyc in the manual's directory.) Each
+row is now a contract, and the columns are facts about it. Rows join with
+facts of the KB. Which contracts matter when Birch is down?
+
+\begin{clyc}
+* (site-ask '(?NAME ?EUROS)
+            '(#$and (#$contractService ?C ?NAME)
+                    (#$contractEuros ?C ?EUROS)
+                    (#$greaterThan ?EUROS 1000)))
+(("WebShop" 1200) ("OrderDatabase" 3400))
+* (site-ask '(?S ?VENDOR)
+            '(#$and (#$hitByOutageOf ?S #$BirchServer)
+                    (#$constantName ?S ?NAME)
+                    (#$contractService ?C ?NAME)
+                    (#$contractVendor ?C ?VENDOR))
+            1)
+((#$OrderDatabase "Tableworks") (#$WebShop "Northwind"))
+\end{clyc}
+
+Edit the file, ask again, and the answers follow the file. Chapter~\ref{ch:outside-data} covers
+databases, web sources and everything else about tables.
+
+\section{Ask from another program}
+
+Start the text API:
+
+\begin{code}
+(start-api-server)          ; prints 3601, the port
+\end{code}
+
+or start Clyc with |--api|. A client sends one line and reads one line back:
+
+\begin{code}
+echo '(cyc-query (quote (#$isa ?X #$GasGiant)) #$EverythingPSC)' | nc 127.0.0.1 3601
+\end{code}
+
+The directory |examples/| has a client in Python, |clyc_client.py|, of about
+sixty lines. With it a monitoring script can ask what an alarm means:
+
+\begin{code}
+from clyc_client import Clyc
+
+with Clyc() as clyc:
+    down = "BirchServer"
+    for service in clyc.ask("?S", f"(#$hitByOutageOf ?S #${down})",
+                            mt="#$SiteMt", depth=1):
+        print("down:", service)
+\end{code}
+
+\begin{code}
+down: #$OrderDatabase
+down: #$WebShop
+down: #$PaymentService
+down: #$LoginService
+\end{code}
+
+The API runs whatever it is sent. It listens on this machine only, and
+should stay that way (chapter~\ref{ch:api}).
+
+\section{Save your work}
+
+Leave with |(sb-ext:exit)| and start again with the same two variables. The
+last line before the prompt says how many changes were replayed. When the
+journal gets long, |(save-world)| saves the whole system as it stands, and
+the next start takes it from there. Chapter~\ref{ch:persistence} explains both.
+
+The sources of tables are not in the journal, since they are attached from
+Lisp and not from the KB. Put \fn{sksi-register-source} and
+\fn{sksi-activate-source} in a file you load at the start.
+
+\section{Where to go from here}
+
+You have used every main part of the system. The rest of this manual is for
+looking things up. To go deeper:
+
+\begin{itemize}
+\item
+  chapter~\ref{ch:cycl} for the language in full, chapter~\ref{ch:rules} for the other kinds of
+  rule;
+\item
+  chapter~\ref{ch:built-in} before you write a predicate that may exist already;
+\item
+  the step and scenario tests in |tools/tests/*-steps.txt|, which are larger
+  models of the same kind as this one: a shop, an organisation, a zoo.
+\end{itemize}
+
+\section{Exercises}
+
+\begin{enumerate}
+\item
+  One person should not look after two critical servers. Write a rule that
+  reports such a person. Why does it need \cyc{different}?
+\item
+  Write a function \fn{outage-report} that takes a server and prints the
+  services hit, each with the person to
+  call.
+\end{enumerate}

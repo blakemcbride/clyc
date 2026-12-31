@@ -1,0 +1,306 @@
+\chapter{Queries}
+\label{ch:queries}
+
+\section{The function}
+
+\begin{code}
+(new-cyc-query SENTENCE [MT] [PROPERTIES])
+\end{code}
+
+SENTENCE is a CycL sentence, MT the microtheory to ask in (give it always;
+without it the question is asked in \cyc{BaseKB}, which sees little), PROPERTIES a list of keywords
+and values. Four values are returned:
+
+\begin{enumerate}
+\item
+  \textbf{the answers}, in the shape \kw{return} asks for;
+\item
+  \textbf{the halt reason};
+\item
+  \textbf{the inference}, with |:continuable? t|, otherwise NIL;
+\item
+  \textbf{the metrics}, with \kw{metrics}, otherwise NIL.
+\end{enumerate}
+
+\fn{cyc-query} is the same function under its older name.
+
+\section{The answers}
+
+\kw{return} decides their shape. The same question four ways:
+
+\begin{clyc}
+* (new-cyc-query '(#$isa #$PlanetMars ?C) #$UniverseDataMt
+                 '(:max-number 2))
+(((?C . #$SolidPlanetaryBody)) ((?C . #$Resources)))
+:MAX-NUMBER
+* (new-cyc-query '(#$isa #$PlanetMars ?C) #$UniverseDataMt
+                 '(:max-number 2 :return (:template (mars is a ?C))))
+((MARS IS A #$SolidPlanetaryBody) (MARS IS A #$Resources))
+:MAX-NUMBER
+* (new-cyc-query '(#$isa #$PlanetMars ?C) #$UniverseDataMt
+                 '(:max-number 2 :return :supports))
+(((:ISA (#$isa #$PlanetMars #$SolidPlanetaryBody) #$UniverseDataMt
+   :TRUE-DEF))
+ ((:ISA (#$isa #$PlanetMars #$Resources) #$UniverseDataMt :TRUE-DEF)))
+:MAX-NUMBER
+* (new-cyc-query '(#$isa #$PlanetMars ?C) #$UniverseDataMt
+                 '(:max-number 1 :return :bindings-and-supports))
+((((?C . #$SolidPlanetaryBody))
+  ((:ISA (#$isa #$PlanetMars #$SolidPlanetaryBody) #$UniverseDataMt
+    :TRUE-DEF))))
+:MAX-NUMBER
+\end{clyc}
+
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.33\linewidth}>{\raggedright\arraybackslash}p{0.59\linewidth}@{}}
+\toprule
+\textbf{\kw{return}} & \textbf{Each answer is} \\
+\midrule
+\endhead
+\kw{bindings} (default) & a list of pairs |(VARIABLE . VALUE)| \\
+|(:template X)| & X with the variables replaced \\
+\kw{supports} & the list of supports of its proof \\
+\kw{bindings-and-supports} & a list of the two \\
+\bottomrule
+\end{longtable}
+
+To take a value out of bindings use Lisp's |assoc|:
+|(cdr (assoc '?C answer))|. A value that is a function term is itself a
+list, so its pair prints without the dot: |((?C #$FruitFn #$AppleTree))|.
+
+Different answers have different bindings. Two proofs of one binding give
+one answer. Duplicates can appear in a template that leaves a variable out;
+remove them in Lisp.
+
+A sentence without variables that is true gives |(NIL)|, one answer with no
+bindings. In Lisp, therefore, a test is simply |(if (new-cyc-query ...) ...)|.
+
+\section{The halt reason}\index{halt reason}
+
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.44\linewidth}>{\raggedright\arraybackslash}p{0.48\linewidth}@{}}
+\toprule
+\textbf{Reason} & \textbf{Meaning} \\
+\midrule
+\endhead
+|:EXHAUST-TOTAL| & everything allowed was tried. There is nothing more under these limits. \\
+|:MAX-NUMBER| & enough answers were found \\
+|:MAX-TIME| & the time was up \\
+|:MAX-STEP|, |:MAX-PROBLEM-COUNT|, |:MAX-PROOF-COUNT| & that limit was reached \\
+\bottomrule
+\end{longtable}
+
+Two results look alike and are not. |NIL| with |:EXHAUST-TOTAL| means that no
+answer exists within the rule depth and cost limit you gave. |NIL| with
+|:MAX-TIME| means nothing at all.
+
+\section{Properties}\index{query properties}
+
+\subsection{Rules and depth}
+
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.40\linewidth}>{\raggedright\arraybackslash}p{0.52\linewidth}@{}}
+\toprule
+\textbf{Property} & \textbf{Meaning} \\
+\midrule
+\endhead
+|:max-transformation-depth N| & rule steps a proof may use. \textbf{Default 0: no rules.} NIL means no limit; give a time limit with it. \\
+|:inference-mode M| & instead of single limits: \kw{minimal} (no rules), \kw{shallow}, \kw{extended} \\
+|:allowed-rules LIST|, |:forbidden-rules LIST| & only these rule assertions, or any but these \\
+|:allow-hl-predicate-transformation? T| & also use backward rules that conclude \cyc{isa}, \cyc{genls} or \cyc{genlMt} \\
+|:allow-abnormality-checking? NIL| & ignore the exceptions to rules \\
+\bottomrule
+\end{longtable}
+
+The depth counts along a chain, not over the whole proof. In a conjunction
+each part may go that deep.
+
+\subsection{Limits}
+
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.38\linewidth}>{\raggedright\arraybackslash}p{0.54\linewidth}@{}}
+\toprule
+\textbf{Property} & \textbf{Meaning} \\
+\midrule
+\endhead
+|:max-number N| & stop after N answers \\
+|:max-time SECONDS| & stop after so long \\
+|:max-step N| & stop after N steps of the planner \\
+|:max-problem-count N| & stop after N subproblems \\
+|:productivity-limit N| & the most a single lookup may be expected to give. A lookup above it is passed over \textbf{without a sign}. \kw{positive-infinity} for no limit. \\
+|:removal-backtracking-| \newline |productivity-limit N| & try also the other orders of a conjunction whose first step is expected to give at most N (counted as 100 for each expected answer). Default 0: only the cheapest order. \\
+|:forget-extra-results? T| & never return more than \kw{max-number}, even when a step found several at once \\
+\bottomrule
+\end{longtable}
+
+\subsection{What counts as an answer}
+
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.33\linewidth}>{\raggedright\arraybackslash}p{0.59\linewidth}@{}}
+\toprule
+\textbf{Property} & \textbf{Meaning} \\
+\midrule
+\endhead
+|:allow-indeterminate-results? NIL| & leave out answers that are unnamed things (skolem terms) \\
+|:new-terms-allowed? NIL| & leave out function terms the KB does not have yet \\
+|:answer-language :hl| & give NARTs as objects and not as lists \\
+|:conditional-sentence? T| & the sentence is an implication: suppose the first part, then ask the second (below) \\
+|:abduction-allowed? T| & allow parts of the question to be assumed (below) \\
+\bottomrule
+\end{longtable}
+
+\subsection{Tools for the curious}
+
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.29\linewidth}>{\raggedright\arraybackslash}p{0.63\linewidth}@{}}
+\toprule
+\textbf{Property} & \textbf{Meaning} \\
+\midrule
+\endhead
+|:continuable? T| & keep the inference, to be run on (below) \\
+|:metrics LIST| & measure (below) \\
+|:allowed-modules M| & only these inference modules: a name, a list, or |(:not ...)|, |(:or ...)|, |(:and ...)| \\
+|:cache-inference-results? T| & store what rules conclude as deduced facts, so that the next question needs no rules \\
+\bottomrule
+\end{longtable}
+
+A property name Clyc does not know is ignored without a sign, so check the
+spelling. A value of the wrong kind, such as a string for a number, gives no
+answers.
+
+\section{Getting answers a few at a time}
+
+\begin{clyc}
+* (defvar *inference* nil)
+*INFERENCE*
+* (multiple-value-bind (answers why inference)
+      (new-cyc-query '(#$isa ?X #$Planet) #$EverythingPSC
+                     '(:continuable? t :max-number 3
+                       :return (:template ?X)))
+    (setf *inference* inference)
+    (list answers why))
+((#$PlanetTauBooB #$PlanetEarth #$Krypton-ThePlanet) :MAX-NUMBER)
+* (values (continue-inference *inference* '(:max-number 4)))
+(((?X . #$PlanetPluto)) ((?X . #$PlanetUranus)) ((?X . #$PlanetJupiter))
+ ((?X . #$PlanetNeptune)))
+* (continue-inference *inference*)
+(((?X . #$PlanetSaturn)) ((?X . #$PlanetVenus)) ((?X . #$PlanetMercury))
+ ((?X . #$PlanetMars)))
+:EXHAUST-TOTAL
+#<INFERENCE 0>
+NIL
+\end{clyc}
+
+\kw{max-number} counts the answers of each run, and only new answers are given.
+The template of the first call is not carried over: the later runs gave
+bindings. Pass \kw{return} again if you want it.
+A question with \cyc{or} at the top cannot be continued.
+
+\section{Measuring}
+
+\begin{clyc}
+* (nth-value 3 (new-cyc-query
+                '(#$and (#$isa ?X #$Planet) (#$genls ?C #$Planet)
+                        (#$isa ?X ?C))
+                #$EverythingPSC
+                '(:metrics (:answer-count :total-steps :problem-count
+                            :total-time))))
+(37 63 17 30001/1000000)
+\end{clyc}
+
+The names are \kw{answer-count}, \kw{total-steps}, \kw{steps-to-first-answer},
+\kw{steps-to-last-answer}, \kw{problem-count}, \kw{proof-count}, \kw{tactic-count},
+\kw{executed-tactic-count}, \kw{total-time}, \kw{time-to-first-answer} and
+\kw{time-to-last-answer} among others. Times are in seconds.
+
+\section{Supposing: ``what if''}
+
+An implication asked plainly is the truth function ``not A, or B''. To ask
+whether B \emph{follows from} A, add |:conditional-sentence? t|. Clyc then
+supposes A, in a microtheory it makes for the purpose, asks B, and removes
+the supposition:
+
+\begin{clyc}
+* (new-cyc-query '(#$implies (#$isa ?X #$Dog) (#$isa ?X #$Animal))
+                 #$EverythingPSC '(:conditional-sentence? t))
+(NIL)
+:EXHAUST-TOTAL
+* (new-cyc-query '(#$implies (#$isa ?X #$Animal) (#$isa ?X #$Dog))
+                 #$EverythingPSC '(:conditional-sentence? t))
+NIL
+:EXHAUST-TOTAL
+\end{clyc}
+
+The variables stand for ``anything you like''. A \cyc{forAll} at the top is
+answered in the same way:
+
+\begin{clyc}
+* (new-cyc-query '(#$forAll ?X (#$implies (#$isa ?X #$Planet)
+                                          (#$not (#$isa ?X #$Dog))))
+                 #$EverythingPSC)
+(NIL)
+:EXHAUST-TOTAL
+\end{clyc}
+
+\section{Assuming: abduction}\index{abduction}
+
+With |:abduction-allowed? t| a part of the question that cannot be proved
+may be assumed, unless it is known to be false. The support shows what was
+assumed:
+
+\begin{clyc}
+* (new-cyc-query '(#$bordersOn #$France #$Spain) #$BaseKB
+                 '(:abduction-allowed? t :return :supports))
+(((:ABDUCTION (#$bordersOn #$Spain #$France) #$BaseKB :TRUE-DEF)))
+:EXHAUST-TOTAL
+\end{clyc}
+
+Read it as ``true, if \ldots{}''. Never take such an answer for a fact.
+
+\section{Asking the taxonomy directly}
+
+For the hierarchy there are functions which are quicker than a query. MT may
+be left out; then the current microtheory counts, so give it.
+
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.48\linewidth}>{\raggedright\arraybackslash}p{0.44\linewidth}@{}}
+\toprule
+\textbf{Function} & \textbf{Gives} \\
+\midrule
+\endhead
+|(isa? TERM COL MT)| & T or NIL \\
+|(genl? COL COL MT)| & T or NIL \\
+|(genl-predicate? P Q MT)|, |(genl-mt? M N)| & the same for predicates and microtheories \\
+|(disjoint-with? C D MT)| & T when known to be disjoint \\
+|(all-isa TERM MT)|, |(min-isa TERM MT)| & all collections of a term; the lowest ones \\
+|(all-instances COL MT)| & everything in a collection \\
+|(all-genls COL MT)|, |(min-genls COL MT)| & everything above; directly above \\
+|(all-specs COL MT)|, |(max-specs COL MT)| & everything below; directly below \\
+|(why-isa? TERM COL MT)|, |(why-genl? C D MT)| & the chain of links \\
+\bottomrule
+\end{longtable}
+
+\begin{clyc}
+* (length (all-instances #$Planet #$EverythingPSC))
+11
+* (all-isa #$PlanetMars #$BaseKB)
+(#$Thing #$Location-Underspecified #$Trajector-Underspecified #$Individual)
+* (why-isa? #$PlanetMars #$AstronomicalBody #$UniverseDataMt)
+(((#$isa #$PlanetMars #$CelestialBody) :TRUE)
+ ((#$genls #$CelestialBody #$AstronomicalBody) :TRUE))
+\end{clyc}
+
+\section{Writing good questions}
+
+\begin{itemize}
+\item
+  \textbf{Put the most telling condition first}, for the reader. The engine picks
+  its own order.
+\item
+  \textbf{Bind what a computation needs.} |(#$greaterThan ?N 5)| alone has no
+  answers. Inside a conjunction that gives |?N| a value it works.
+\item
+  \textbf{Give both open ends of a transitive predicate something to hold on to},
+  or set \kw{removal-backtracking-productivity-limit} (lesson 4).
+\item
+  \textbf{Set \kw{max-time}} on any question with rules that a user can cause.
+\item
+  \textbf{Limit the depth.} Each level can multiply the work. If depth 1 gives the
+  answers, do not write 5.
+\item
+  \textbf{Ask in the narrowest microtheory that sees the facts.} It is faster and
+  leaves other people's opinions out.
+\end{itemize}

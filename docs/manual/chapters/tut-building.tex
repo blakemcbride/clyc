@@ -1,0 +1,283 @@
+\chapter{Lesson 3: building a knowledge base}
+\label{ch:tut-building}
+
+Now your own knowledge. The subject is a small computer site: three servers,
+the services that run on them, which service needs which other, and the
+people who look after the machines.
+
+\section{Plan the vocabulary}
+
+Decide first what kinds of thing there are and what you want to say about
+them, and look for terms the KB already has. It has \cyc{ComputerServer} for
+the machines and \cyc{Person} for people. It has nothing that fits ``a service
+of this site'' or the relations between them. So the plan is:
+
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.15\linewidth}>{\raggedright\arraybackslash}p{0.12\linewidth}>{\raggedright\arraybackslash}p{0.63\linewidth}@{}}
+\toprule
+\textbf{New term} & \textbf{Kind} & \textbf{Meaning} \\
+\midrule
+\endhead
+|SiteMt| & microtheory & where the facts about the site are kept \\
+|SiteService| & collection & a service the site offers \\
+|SiteTechnician| & collection & a person who looks after servers \\
+|runsOnHost| & predicate & (runsOnHost SERVICE SERVER) \\
+|needsService| & predicate & (needsService SERVICE OTHER): SERVICE fails without OTHER \\
+|looksAfter| & predicate & (looksAfter PERSON SERVER) \\
+|monthlyCost| & predicate & (monthlyCost SERVER EUROS) \\
+\bottomrule
+\end{longtable}
+
+Reusing the KB's terms is not only less work. Everything the KB knows about
+\cyc{ComputerServer} and \cyc{Person} then holds for your machines and people.
+
+By convention a predicate starts with a small letter, everything else with a
+capital, and a microtheory ends in |Mt|. Check that the names are free:
+
+\begin{clyc}
+* (remove nil (mapcar #'find-constant
+                      '("SiteMt" "SiteService" "SiteTechnician" "runsOnHost"
+                        "needsService" "looksAfter" "monthlyCost")))
+NIL
+\end{clyc}
+
+\section{Create the terms}
+
+\fn{cyc-create-new-ephemeral} makes one constant. To make several at once, let
+Lisp do the walking:
+
+\begin{clyc}
+* (mapcar #'cyc-create-new-ephemeral
+          '("SiteMt" "SiteService" "SiteTechnician" "runsOnHost"
+            "needsService" "looksAfter" "monthlyCost"))
+(#$SiteMt #$SiteService #$SiteTechnician #$runsOnHost #$needsService
+ #$looksAfter #$monthlyCost)
+\end{clyc}
+
+A new constant is only a name. Say what each one is with \fn{cyc-assert}, which
+takes a sentence and the microtheory to store it in. Definitions of
+vocabulary belong in \cyc{UniversalVocabularyMt}, which every ordinary
+microtheory sees.
+
+The microtheory:
+
+\begin{clyc}
+* (cyc-assert '(#$isa #$SiteMt #$Microtheory) #$UniversalVocabularyMt)
+T
+* (cyc-assert '(#$genlMt #$SiteMt #$BaseKB) #$UniversalVocabularyMt)
+T
+\end{clyc}
+
+T means the sentence was accepted. The second sentence puts \cyc*{SiteMt} below
+\cyc{BaseKB}, so that it sees the general knowledge.
+
+The collections:
+
+\begin{clyc}
+* (cyc-assert '(#$isa #$SiteService #$Collection) #$UniversalVocabularyMt)
+T
+* (cyc-assert '(#$genls #$SiteService #$Individual) #$UniversalVocabularyMt)
+T
+* (cyc-assert '(#$isa #$SiteTechnician #$Collection) #$UniversalVocabularyMt)
+T
+* (cyc-assert '(#$genls #$SiteTechnician #$Person) #$UniversalVocabularyMt)
+T
+\end{clyc}
+
+The predicates. Each gets its kind, which also says how many arguments it
+has, and the type of each argument. \fn{define-site-predicate} is an ordinary
+Lisp function you write to save typing:
+
+\begin{clyc}
+* (defun define-site-predicate (pred type1 type2 comment)
+    (list (cyc-assert (list #$isa pred #$BinaryPredicate)
+                      #$UniversalVocabularyMt)
+          (cyc-assert (list #$arg1Isa pred type1) #$UniversalVocabularyMt)
+          (cyc-assert (list #$arg2Isa pred type2) #$UniversalVocabularyMt)
+          (cyc-assert (list #$comment pred comment)
+                      #$UniversalVocabularyMt)))
+DEFINE-SITE-PREDICATE
+* (define-site-predicate #$runsOnHost #$SiteService #$ComputerServer
+    "(#$runsOnHost SERVICE SERVER): SERVICE runs on the machine SERVER.")
+(T T T T)
+* (define-site-predicate #$needsService #$SiteService #$SiteService
+    "(#$needsService SERVICE OTHER): SERVICE fails when OTHER fails.")
+(T T T T)
+* (define-site-predicate #$looksAfter #$SiteTechnician #$ComputerServer
+    "(#$looksAfter PERSON SERVER): PERSON repairs SERVER when it breaks.")
+(T T T T)
+* (define-site-predicate #$monthlyCost #$ComputerServer #$NonNegativeInteger
+    "(#$monthlyCost SERVER EUROS): what SERVER costs, in euros a month.")
+(T T T T)
+\end{clyc}
+
+Because the sentences are now built by code, they are written with |list|
+and not with a quote: |pred| has to be evaluated.
+
+Always write the comment. In a month you will need it.
+
+\section{Assert the facts}
+
+The things themselves, all in \cyc*{SiteMt}:
+
+\begin{clyc}
+* (mapcar #'cyc-create-new-ephemeral
+          '("AlderServer" "BirchServer" "CedarServer"
+            "WebShop" "OrderDatabase" "PaymentService" "LoginService"
+            "MailService" "TechAnna" "TechBruno"))
+(#$AlderServer #$BirchServer #$CedarServer #$WebShop #$OrderDatabase
+ #$PaymentService #$LoginService #$MailService #$TechAnna #$TechBruno)
+* (defun site-assert (&rest sentences)
+    (mapcar (lambda (s) (cyc-assert s #$SiteMt)) sentences))
+SITE-ASSERT
+* (site-assert '(#$isa #$AlderServer #$WebServer-Network)
+               '(#$isa #$BirchServer #$DatabaseServer-Network)
+               '(#$isa #$CedarServer #$ComputerServer)
+               '(#$isa #$WebShop #$SiteService)
+               '(#$isa #$OrderDatabase #$SiteService)
+               '(#$isa #$PaymentService #$SiteService)
+               '(#$isa #$LoginService #$SiteService)
+               '(#$isa #$MailService #$SiteService)
+               '(#$isa #$TechAnna #$SiteTechnician)
+               '(#$isa #$TechBruno #$SiteTechnician))
+(T T T T T T T T T T)
+* (site-assert '(#$runsOnHost #$WebShop #$AlderServer)
+               '(#$runsOnHost #$LoginService #$AlderServer)
+               '(#$runsOnHost #$OrderDatabase #$BirchServer)
+               '(#$runsOnHost #$PaymentService #$CedarServer)
+               '(#$runsOnHost #$MailService #$CedarServer))
+(T T T T T)
+* (site-assert '(#$needsService #$WebShop #$LoginService)
+               '(#$needsService #$WebShop #$PaymentService)
+               '(#$needsService #$PaymentService #$OrderDatabase)
+               '(#$needsService #$LoginService #$OrderDatabase))
+(T T T T)
+* (site-assert '(#$looksAfter #$TechAnna #$AlderServer)
+               '(#$looksAfter #$TechAnna #$BirchServer)
+               '(#$looksAfter #$TechBruno #$CedarServer)
+               '(#$monthlyCost #$AlderServer 40)
+               '(#$monthlyCost #$BirchServer 95)
+               '(#$monthlyCost #$CedarServer 60))
+(T T T T T T)
+\end{clyc}
+
+A list of T's: everything was accepted.
+
+\section{Ask it back}
+
+A small function saves typing here too. \fn{site-ask} asks in \cyc*{SiteMt} and
+returns only the answers, in the shape of a template:
+
+\begin{clyc}
+* (defun site-ask (template sentence &optional (depth 0))
+    (values (new-cyc-query sentence #$SiteMt
+                           (list :return (list :template template)
+                                 :max-transformation-depth depth))))
+SITE-ASK
+* (site-ask '?S '(#$runsOnHost ?S #$AlderServer))
+(#$WebShop #$LoginService)
+* (site-ask '(?S ?H) '(#$and (#$needsService #$WebShop ?S)
+                             (#$runsOnHost ?S ?H)))
+((#$LoginService #$AlderServer) (#$PaymentService #$CedarServer))
+* (site-ask '(?H ?C) '(#$and (#$monthlyCost ?H ?C) (#$greaterThan ?C 50)))
+((#$BirchServer 95) (#$CedarServer 60))
+\end{clyc}
+
+You said that Alder is a web server. That it is a \cyc{ComputerServer} follows
+from what the KB already knew:
+
+\begin{clyc}
+* (site-ask '?H '(#$isa ?H #$ComputerServer))
+(#$AlderServer #$BirchServer #$CedarServer)
+\end{clyc}
+
+(|depth| is for lesson 4.)
+
+\section{The KB checks what you say}
+
+A person is not a computer, and the KB can tell:
+
+\begin{clyc}
+* (cyc-assert '(#$runsOnHost #$WebShop #$TechAnna) #$SiteMt)
+NIL
+* (values (princ (explanation-of-why-not-wff-assert
+                  '(#$runsOnHost #$WebShop #$TechAnna) #$SiteMt)))
+Term #$TechAnna is isa-disjoint with arg-isa #$ComputerServer
+applicable to argument 2 of relation #$runsOnHost
+in mt #$SiteMt.
+"Term #$TechAnna is isa-disjoint with arg-isa #$ComputerServer
+applicable to argument 2 of relation #$runsOnHost
+in mt #$SiteMt.
+"
+\end{clyc}
+
+NIL from \fn{cyc-assert} means refused, and nothing was stored. Now the other
+way round. A person is not a service either:
+
+\begin{clyc}
+* (cyc-assert '(#$runsOnHost #$TechAnna #$AlderServer) #$SiteMt)
+T
+\end{clyc}
+
+That was accepted, nonsense or not. A sentence is refused only when an
+argument is \emph{provably} of the wrong kind. About \cyc*{SiteService} you have
+said no more than that its instances are individuals, and Anna is an
+individual. Take the sentence back, and say that a service is not a thing in
+space, as a person is:
+
+\begin{clyc}
+* (cyc-unassert '(#$runsOnHost #$TechAnna #$AlderServer) #$SiteMt)
+T
+* (cyc-assert '(#$disjointWith #$SiteService #$SpatialThing)
+              #$UniversalVocabularyMt)
+T
+* (cyc-assert '(#$runsOnHost #$TechAnna #$AlderServer) #$SiteMt)
+NIL
+\end{clyc}
+
+The more you say about your collections, the more mistakes are caught.
+
+The check uses only what the microtheory sees. \cyc*{SiteMt} does not see the
+astronomy, so it would accept Mars as a service: from there, nothing is
+known about Mars.
+
+\section{Change your mind}
+
+\fn{cyc-unassert} takes a sentence back, and \fn{cyc-edit} replaces one by another
+in a single step. Birch got cheaper:
+
+\begin{clyc}
+* (cyc-edit '(#$monthlyCost #$BirchServer 95)
+            '(#$monthlyCost #$BirchServer 80) #$SiteMt)
+T
+* (site-ask '?C '(#$monthlyCost #$BirchServer ?C))
+(80)
+\end{clyc}
+
+\fn{cyc-kill} removes a term with everything said about it, and there is no
+undo. Use it on your own mistakes:
+
+\begin{clyc}
+* (cyc-create-new-ephemeral "AldreServer")
+#$AldreServer
+* (cyc-kill #$AldreServer)
+T
+* (find-constant "AldreServer")
+NIL
+\end{clyc}
+
+Nothing you have done has touched the KB files. The changes are in memory
+and in the course journal.
+
+\section{Exercises}
+
+\begin{enumerate}
+\item
+  Add a technician Clara who looks after Alder. (Two people may look after
+  one server.)
+\item
+  Which servers does nobody look after? Write the question so that it would
+  find one, even though today there is none.
+\item
+  Which services run on the same server as \cyc*{LoginService}? Leave out
+  \cyc*{LoginService} itself with \cyc{different}.
+\end{enumerate}

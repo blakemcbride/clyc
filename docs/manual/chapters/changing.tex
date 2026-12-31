@@ -1,0 +1,227 @@
+\chapter{Changing the knowledge base}
+\label{ch:changing}
+
+The examples use a microtheory of their own:
+
+\begin{clyc}
+* (progn
+    (cyc-create-new-ephemeral "ManualMt")
+    (cyc-assert '(#$isa #$ManualMt #$Microtheory) #$UniversalVocabularyMt)
+    (cyc-assert '(#$genlMt #$ManualMt #$BaseKB) #$UniversalVocabularyMt))
+T
+\end{clyc}
+
+\section{Terms}
+
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.35\linewidth}>{\raggedright\arraybackslash}p{0.57\linewidth}@{}}
+\toprule
+\textbf{Call} & \textbf{Effect} \\
+\midrule
+\endhead
+|(cyc-create-new-ephemeral NAME)| & make a constant; returns it \\
+|(cyc-find-or-create NAME)| & the constant of that name, made if need be \\
+|(cyc-rename CONSTANT NAME)| & give it another name; everything said of it stays \\
+|(cyc-merge OLD NEW)| & move what was asserted of OLD to NEW, then kill OLD \\
+|(cyc-recreate CONSTANT)| & remove what is said of it, keep the constant \\
+|(cyc-kill TERM)| & remove it with every assertion that mentions it \\
+\bottomrule
+\end{longtable}
+
+If the name is taken, \fn{cyc-create-new-ephemeral} does not complain. It makes
+one with a number at the end of the name, and only the value it returns tells
+you.
+
+\begin{clyc}
+* (cyc-create-new-ephemeral "ManualRex")
+#$ManualRex
+* (defparameter *second* (cyc-create-new-ephemeral "ManualRex"))
+*SECOND*
+* *second*
+#$ManualRex-9
+* (cyc-kill *second*)
+T
+\end{clyc}
+
+A NART is made by the first assertion that uses it. \fn{find-nart} looks one up,
+and \fn{cyc-find-or-create-nart} makes one.
+
+\fn{cyc-kill} reaches far. With the term go all assertions that mention it, all
+NARTs built from it, all conclusions that rested on those, and every term
+declared to depend on it (\cyc{termDependsOn}, \cyc{definingMt}). Look at
+|(length (all-term-assertions TERM))| before you kill anything you did not
+make a minute ago.
+
+\section{Assertions}
+
+\begin{code}
+(cyc-assert SENTENCE MT [PROPERTIES])     ; T if accepted, NIL if refused
+(cyc-unassert SENTENCE MT)
+(cyc-edit OLD NEW [OLD-MT] [NEW-MT])
+\end{code}
+
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.10\linewidth}>{\raggedright\arraybackslash}p{0.29\linewidth}>{\raggedright\arraybackslash}p{0.51\linewidth}@{}}
+\toprule
+\textbf{Property} & \textbf{Values} & \textbf{Default} \\
+\midrule
+\endhead
+\kw{direction} & \kw{forward}, \kw{backward}, \kw{code} & \kw{forward} for a fact, \kw{backward} for a rule \\
+\kw{strength} & \kw{default}, \kw{monotonic} & \kw{default} \\
+\bottomrule
+\end{longtable}
+
+\begin{clyc}
+* (cyc-assert '(#$isa #$ManualRex #$Dog) #$ManualMt)
+T
+* (cyc-assert '(#$comment #$ManualRex "A good dog.") #$ManualMt)
+T
+* (cyc-edit '(#$comment #$ManualRex "A good dog.")
+            '(#$comment #$ManualRex "A very good dog.") #$ManualMt)
+T
+* (comment #$ManualRex #$ManualMt)
+"A very good dog."
+\end{clyc}
+
+\begin{itemize}
+\item
+  Asserting what is there already succeeds and changes nothing.
+\item
+  \fn{cyc-unassert} returns T also when there was nothing to remove.
+\item
+  \fn{cyc-unassert} removes only the statement that somebody \emph{asserted} the
+  sentence. If it also follows from a forward rule, it stays.
+\item
+  \fn{cyc-edit} removes the old sentence only if the new one is accepted.
+\item
+  |(#$ist MT SENTENCE)| as the sentence stores SENTENCE in MT.
+\end{itemize}
+
+\section{Why an assert is refused}
+
+There are two kinds of refusal.
+
+\textbf{The sentence is not well formed.} A wrong number of arguments, an argument
+provably of the wrong kind, something that is no predicate in the
+predicate's place.
+
+\textbf{It contradicts what is known}, for example by putting a thing into two
+disjoint collections:
+
+\begin{clyc}
+* (cyc-assert '(#$isa #$ManualRex #$Cat) #$ManualMt)
+NIL
+* (why-not-wff-assert '(#$isa #$ManualRex #$Cat) #$ManualMt)
+((:CONFLICT-ASSERTING-TRUE-SBHL (#$isa #$ManualRex #$Cat) #$ManualMt))
+\end{clyc}
+
+|(explanation-of-why-not-wff-assert SENTENCE MT)| puts the first kind into
+words.
+
+The check is lenient: what cannot be shown to be wrong is let through. For a
+stricter one, which wants the right type to be \emph{shown}, bind \fn{*wff-mode*}:
+
+\begin{code}
+(let ((*wff-mode* :strict))
+  (cyc-assert SENTENCE MT))
+\end{code}
+
+\section{Truth and strength}\index{truth value}
+
+A fact is stored as true, or with \cyc{not} as false. Of a sentence and its
+negation only one can stand in a microtheory, and the later assert replaces
+the earlier one, whatever the strength of either:
+
+\begin{clyc}
+* (cyc-assert '(#$likesAsFriend #$ManualRex #$ManualRex) #$ManualMt)
+T
+* (cyc-assert '(#$not (#$likesAsFriend #$ManualRex #$ManualRex)) #$ManualMt)
+T
+* (assertion-truth
+   (find-assertion-cycl '(#$likesAsFriend #$ManualRex #$ManualRex) #$ManualMt))
+:FALSE
+\end{clyc}
+
+It is one assertion, and its truth was turned round. With \cyc{isa} and the other taxonomy
+predicates the contrary is refused instead, as you saw.
+
+Strength records how firm a statement is meant to be. Use \kw{monotonic} for
+what holds by definition (``a binary predicate has two arguments'') and leave
+the rest at \kw{default}. It is no lock: it does not stop a later assert of
+the contrary.
+
+\section{Looking at assertions}
+
+\begin{clyc}
+* (defparameter *a*
+    (find-assertion-cycl '(#$isa #$ManualRex #$Dog) #$ManualMt))
+*A*
+* (list (assertion-mt *a*) (assertion-truth *a*) (assertion-strength *a*)
+        (assertion-direction *a*))
+(#$ManualMt :TRUE :DEFAULT :FORWARD)
+* (assertion-el-formula *a*)
+(#$isa #$ManualRex #$Dog)
+\end{clyc}
+
+\fn{find-assertions-cycl} finds the sentence in every microtheory that MT sees.
+|(all-term-assertions TERM)| gives all that mention a term, and
+|(gather-gaf-arg-index TERM N PRED)| the facts of PRED with TERM as argument N:
+
+\begin{clyc}
+* (gather-gaf-arg-index #$Dog 1 #$genls)
+(#<AS:(#$genls #$Dog #$CanisGenus):#$UniversalVocabularyMt>)
+\end{clyc}
+
+\section{Many changes at once}
+
+A loop in Lisp is the simplest way. About ordering:
+
+\begin{itemize}
+\item
+  create all constants first, by name, so that the reader meets no new names;
+\item
+  then vocabulary (\cyc{isa}, \cyc{genls}, argument types);
+\item
+  then rules, then facts. If there are many facts and forward rules, facts
+  first is quicker.
+\end{itemize}
+
+Stop at the first refusal. \fn{must-assert} in |examples/site.lisp| does that.
+
+\textbf{KE text} is Cyc's format for people. |(ke-text-eval STRING)| carries it
+out, and so does the browser:
+
+\begin{code}
+; a comment
+Constant: Rex.
+In Mt: UniversalVocabularyMt.
+isa: Dog DomesticPet.
+comment: "Rex is a dog.".
+In Mt: MyMt.
+F: (likesAsFriend Rex Fido).
+\end{code}
+
+Each expression is a word, a colon, and what it applies to, and ends with a
+full stop. After |Constant:| a predicate followed by several objects makes
+one assertion for each. The reserved words are |Constant|, |In Mt|,
+|Default Mt|, |Truth Value|, |Direction|, |F|, |Enter|, |Delete|, |Rename| and
+|Kill|. Names that do not exist stop the text, unless you pass
+|:create-constants? t|.
+
+\section{Statements about assertions}
+
+Where a predicate wants an assertion, write its sentence inside an \cyc{ist}:
+
+\begin{clyc}
+* (cyc-assert '(#$comment (#$ist #$ManualMt (#$isa #$ManualRex #$Dog))
+                          "Seen by the vet.") #$ManualMt)
+T
+\end{clyc}
+
+It is attached to the assertion and goes when the assertion goes.
+
+\section{Hooks}
+
+Some assertions make things happen. \cyc{genls} changes the taxonomy graphs,
+\cyc{coExtensional} makes two collections each a kind of the other,
+\cyc{rewriteOf} carries facts from one term to another, \cyc{constantName}
+renames. The KB names a function for each such predicate (\cyc{afterAdding},
+\cyc{afterRemoving}), and |docs/kb-hooks.md| lists them all.

@@ -1,0 +1,271 @@
+\chapter{CycL, the language}
+\label{ch:cycl}
+
+This chapter is the reference for what may stand in a sentence. Chapter~\ref{ch:ideas}
+has the ideas.
+
+\section{Terms}
+
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.15\linewidth}>{\raggedright\arraybackslash}p{0.28\linewidth}>{\raggedright\arraybackslash}p{0.47\linewidth}@{}}
+\toprule
+\textbf{Kind of term} & \textbf{Written} & \textbf{Example} \\
+\midrule
+\endhead
+constant & \cyc{Name} & \cyc{PlanetMars} \\
+number & as in Lisp & |42|, |3.5|, |-7| \\
+string & in double quotes & |"Mars"| \\
+variable & symbol with |?| & |?X|, |?SERVER| \\
+function term & list, function first & |(#$FruitFn #$AppleTree)| \\
+quoted term & |(#$Quote TERM)| & the term itself and not what it stands for \\
+\bottomrule
+\end{longtable}
+
+\textbf{Constant names} consist of letters, digits and |-|, |_|, |:|, are at least
+two characters long, and are unique in the whole KB. A name taken from
+elsewhere may carry a prefix, as in \cyc{owl:Thing}.
+
+\textbf{Variables.} Upper or lower case does not matter, since the Lisp reader
+turns |?server| into |?SERVER|. A variable that starts with two question
+marks, |??REST|, marks by convention a value you do not care about. It is
+still reported in the answers; to keep a value out, use \cyc{thereExists} or a
+template.
+
+\textbf{A name that does not exist} is read as a new, empty constant, without a
+warning. Check with \fn{find-constant}.
+
+\textbf{When code builds sentences}, use |list| or a backquote. Both are the same
+to Clyc:
+
+\begin{code}
+(list #$isa term #$Planet)
+`(#$isa ,term #$Planet)
+\end{code}
+
+\subsection{Function terms}
+
+A function has a fixed or variable number of arguments, and the KB states
+what the result is an instance of (\cyc{resultIsa}) or a kind of
+(\cyc{resultGenl}).
+
+\begin{itemize}
+\item
+  A \textbf{reifiable} function (\cyc{ReifiableFunction}) names things. Its terms
+  become objects of the KB, NARTs, the first time they are used in an
+  assertion.
+\item
+  An \textbf{evaluatable} function (\cyc{EvaluatableFunction}) computes:
+  |(#$PlusFn 2 3)|. Use it with \cyc{evaluate}.
+\item
+  The others, such as \cyc{YearFn} or \cyc{Meter}, are neither stored nor
+  computed. Their terms stand for themselves.
+\end{itemize}
+
+\begin{clyc}
+* (find-nart '(#$FruitFn #$AppleTree))
+#<(#$FruitFn #$AppleTree)>
+* (new-cyc-query '(#$genls (#$FruitFn #$AppleTree) ?C) #$BaseKB
+                 '(:return (:template ?C) :max-number 3))
+(#$AccessoryFruit #$SolidFood #$VegetableMatter)
+:MAX-NUMBER
+\end{clyc}
+
+\subsection{Lists and sets}
+
+CycL writes a list as |(#$TheList A B C)| and a set as |(#$TheSet A B C)|; the
+empty ones are \cyc{TheEmptyList} and \cyc{TheEmptySet}. A bare Lisp list is
+always read as a function term.
+
+A set can be given by a condition: |(#$TheSetOf ?X SENTENCE)| is the set of
+everything that satisfies SENTENCE, and |(#$TheCollectionOf ?X SENTENCE)| the
+collection.
+
+\subsection{Quantities and dates}
+
+A quantity is a unit used as a function: |(#$Meter 5)|, |(#$Kilogram 2.5)|,
+|(#$DaysDuration 3)|. With two numbers it is a range: |(#$Meter 1 3)|.
+
+A date nests from the smallest unit to the largest:
+
+\begin{code}
+(#$YearFn 2028)
+(#$MonthFn #$March (#$YearFn 2028))
+(#$DayFn 1 (#$MonthFn #$March (#$YearFn 2028)))
+(#$HourFn 14 (#$DayFn 1 (#$MonthFn #$March (#$YearFn 2028))))
+\end{code}
+
+\cyc{MinuteFn} and \cyc{SecondFn} go on inside.
+
+\section{Sentences}
+
+An \textbf{atomic} sentence is a predicate and its arguments. The number of
+arguments is the predicate's arity; ask with |(arity #$isa)|. A few
+predicates and functions take any number.
+
+\subsection{Connectives}
+
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.36\linewidth}>{\raggedright\arraybackslash}p{0.56\linewidth}@{}}
+\toprule
+\textbf{Sentence} & \textbf{True when} \\
+\midrule
+\endhead
+|(#$not A)| & A is known to be false \\
+|(#$and A B ...)| & all are true \\
+|(#$or A B ...)| & at least one is true \\
+|(#$xor A B)| & exactly one is true \\
+|(#$implies A B)| & B is true whenever A is \\
+|(#$equiv A B)| & each implies the other \\
+\bottomrule
+\end{longtable}
+
+\subsection{Quantifiers}
+
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.46\linewidth}>{\raggedright\arraybackslash}p{0.46\linewidth}@{}}
+\toprule
+\textbf{Sentence} & \textbf{Meaning} \\
+\midrule
+\endhead
+|(#$thereExists ?X A)| & there is something for which A holds \\
+|(#$forAll ?X A)| & A holds for everything \\
+|(#$thereExistExactly N ?X A)|, \cyc{thereExistAtLeast}, \cyc{thereExistAtMost} & for so many. Asked as a question, the number is \textbf{not} checked, here or on the OpenCyc server. \\
+\bottomrule
+\end{longtable}
+
+A free variable in an assertion counts as \cyc{forAll}; that is why rules
+need no quantifier. A free variable in a question asks for its values. Use
+\cyc{thereExists} in a question for a variable whose value you do not want:
+
+\begin{clyc}
+* (new-cyc-query '(#$thereExists ?P
+                    (#$and (#$isa ?P #$Planet)
+                           (#$prettyString-Canonical ?P "Mars")))
+                 #$EverythingPSC)
+(NIL)
+:EXHAUST-TOTAL
+\end{clyc}
+
+\subsection{Sentences about sentences}
+
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.36\linewidth}>{\raggedright\arraybackslash}p{0.56\linewidth}@{}}
+\toprule
+\textbf{Sentence} & \textbf{True when} \\
+\midrule
+\endhead
+|(#$ist MT A)| & A is true in the microtheory MT \\
+|(#$knownSentence A)| & A can be proved \\
+|(#$unknownSentence A)| & A cannot be proved \\
+|(#$assertedSentence A)| & A is stored in the KB \\
+|(#$trueSentence A)| & A is true \\
+|(#$consistent A)| & the negation of A cannot be proved \\
+\bottomrule
+\end{longtable}
+
+\cyc{unknownSentence} needs its variables filled by another part of the
+question, unless they are inside a \cyc{thereExists} or \cyc{TheSetOf} of its own.
+
+\section{The structural vocabulary}
+
+These are the terms you use to say what your own terms are. The KB has a
+comment on each.
+
+\textbf{Kinds of term} (use with \cyc{isa}):
+
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.55\linewidth}>{\raggedright\arraybackslash}p{0.37\linewidth}@{}}
+\toprule
+\textbf{Term} & \textbf{For} \\
+\midrule
+\endhead
+\cyc{Individual} & a thing that is not a collection \\
+\cyc{Collection} & a collection of any sort \\
+\cyc{Microtheory} & a context \\
+\cyc{UnaryPredicate}, \cyc{BinaryPredicate}, \cyc{TernaryPredicate}, \cyc{QuaternaryPredicate} & predicates by number of arguments \\
+\cyc{VariableArityPredicate} & a predicate with any number of arguments \\
+\cyc{UnaryFunction}, \cyc{BinaryFunction}, \ldots{} & functions, likewise \\
+\cyc{ReifiableFunction} & a function whose terms are kept \\
+\bottomrule
+\end{longtable}
+
+\textbf{Properties of a binary predicate} P (use with \cyc{isa}):
+
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.37\linewidth}>{\raggedright\arraybackslash}p{0.23\linewidth}>{\raggedright\arraybackslash}p{0.30\linewidth}@{}}
+\toprule
+\textbf{Collection} & \textbf{If you know} & \textbf{then also} \\
+\midrule
+\endhead
+\cyc{SymmetricBinaryPredicate} & (P a b) & (P b a) \\
+\cyc{AsymmetricBinaryPredicate} & (P a b) & not (P b a) \\
+\cyc{TransitiveBinaryPredicate} & (P a b), (P b c) & (P a c) \\
+\cyc{ReflexiveBinaryPredicate} &  & (P a a) \\
+\cyc{IrreflexiveBinaryPredicate} &  & not (P a a) \\
+\cyc{StrictlyFunctionalSlot} & (P a b) & no other b for that a \\
+\bottomrule
+\end{longtable}
+
+\textbf{Links:}
+
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.33\linewidth}>{\raggedright\arraybackslash}p{0.59\linewidth}@{}}
+\toprule
+\textbf{Sentence} & \textbf{Meaning} \\
+\midrule
+\endhead
+|(#$isa T C)| & T is an instance of C \\
+|(#$genls C D)| & every C is a D \\
+|(#$disjointWith C D)| & nothing is both a C and a D \\
+|(#$genlPreds P Q)| & whenever (P a b), also (Q a b) \\
+|(#$genlInverse P Q)| & whenever (P a b), also (Q b a) \\
+|(#$negationPreds P Q)| & (P a b) and (Q a b) exclude each other \\
+|(#$genlMt M N)| & M sees everything N sees \\
+\bottomrule
+\end{longtable}
+
+\textbf{Arguments of a relation} R (predicate or function), for place N:
+
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.40\linewidth}>{\raggedright\arraybackslash}p{0.52\linewidth}@{}}
+\toprule
+\textbf{Sentence} & \textbf{The argument must} \\
+\midrule
+\endhead
+|(#$arg1Isa R C)|, |(#$argIsa R N C)| & be an instance of C \\
+|(#$arg1Genl R C)|, |(#$argGenl R N C)| & be a kind of C \\
+|(#$arg1QuotedIsa R C)| & be, as an expression, an instance of C \\
+|(#$arg2Format R #$SingleEntry)| & have one value at most for the other arguments \\
+|(#$interArgIsa1-2 R C D)| & if argument 1 is a C, then argument 2 must be a D \\
+|(#$resultIsa F C)|, |(#$resultGenl F C)| & (functions) the result is an instance, or a kind, of C \\
+\bottomrule
+\end{longtable}
+
+\textbf{Documentation:} |(#$comment T "...")| and |(#$prettyString-Canonical T "name")|. In a comment write other terms with their |#$|; the browser makes links of them.
+
+\section{EL and HL}
+
+You will meet these two abbreviations. \textbf{EL}, the epistemological level, is
+CycL as you write it. \textbf{HL}, the heuristic level, is the form in which the
+engine stores it: rules as lists of conditions, function terms as objects,
+variables renamed. The \emph{canonicalizer} converts. It has three visible
+effects:
+
+\begin{itemize}
+\item
+  the conditions of a rule may come back in another order;
+\item
+  a \cyc{thereExists} in a conclusion turns into a term of a new function whose
+  name begins with |SKF-| (chapter~\ref{ch:rules});
+\item
+  two sentences that say the same in a different order, such as
+  |(#$and A B)| and |(#$and B A)| inside a rule, are one assertion.
+\end{itemize}
+
+\section{Common mistakes}
+
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.44\linewidth}>{\raggedright\arraybackslash}p{0.21\linewidth}>{\raggedright\arraybackslash}p{0.25\linewidth}@{}}
+\toprule
+\textbf{Written} & \textbf{Trouble} & \textbf{Right} \\
+\midrule
+\endhead
+|(#$isa #$Dog #$Animal)| & a species is not an animal & |(#$genls #$Dog #$Animal)| \\
+|(#$and (#$isa ?X #$Dog))| in a rule for ``every dog'' & says that everything is a dog & |(#$implies (#$isa ?X #$Dog) ...)| \\
+|(#$not (#$P ?X))| to mean ``not known'' & asks for a proof of falsehood & |(#$unknownSentence ...)| \\
+|'(#$isa ,x #$Dog)| & comma in a plain quote & use a backquote \\
+|(#$age #$Fred 44)| & a number is not a duration & |(#$age #$Fred (#$YearsDuration 44))| \\
+two variables meant to be different things & they may be equal & add |(#$different ?A ?B)| \\
+\bottomrule
+\end{longtable}

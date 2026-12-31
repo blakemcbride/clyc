@@ -1,0 +1,118 @@
+\chapter{Beyond Cyc: the extensions}
+\label{ch:extensions}\index{extensions}
+
+Up to here Clyc answers as OpenCyc does. It can also answer some questions
+OpenCyc cannot. These additions come in groups that can be switched on and
+off, so that you always know whether an answer is Cyc's or Clyc's own.
+
+\begin{longtable}{@{}p{0.16\linewidth}p{0.62\linewidth}p{0.14\linewidth}@{}}
+\toprule \textbf{Group} & \textbf{Adds} & \textbf{Default} \\ \midrule \endhead
+|units| & conversion between units of measure & on \\
+|event-dates| & the order of events, from their dates & on \\
+|qualitative| & relations of time, place and direction that follow from others of their kind & off \\
+|sksi| & questions to tables outside the KB (chapter~\ref{ch:outside-data}) & off \\
+\bottomrule
+\end{longtable}
+
+\begin{code}
+tools/clyc.sh --extensions=units,event-dates,sksi
+tools/clyc.sh --no-extensions            # exactly as Cyc
+\end{code}
+
+In a running Clyc:
+
+\begin{clyc}
+* (clyc-extensions-string)
+"event-dates,units"
+* (set-clyc-extensions '(:units :event-dates :qualitative))
+(:UNITS :EVENT-DATES :QUALITATIVE)
+* (progn (load-clyc-extension-facts) (clyc-extension-enabled? :qualitative))
+T
+\end{clyc}
+
+\fn{set-clyc-extensions} takes the complete list, not an addition to it.
+Some groups have facts of their own; \fn{load-clyc-extension-facts} loads
+them, into \cyc*{ClycExtensionsMt}.
+
+\section{Units}\index{units of measure}
+
+\begin{clyc}
+* (defun ev (term)
+    (first (new-cyc-query (list #$evaluate '?V term) #$BaseKB
+                          '(:return (:template ?V)))))
+EV
+* (ev '(#$QuantityConversionFn #$Meter (#$Mile 1)))
+(#$Meter 1609.344d0)
+* (ev '(#$QuantityConversionFn #$MetersPerSecond (#$KilometersPerHour 36)))
+(#$MetersPerSecond 10.0d0)
+* (ev '(#$PlusFn (#$Inch 6) (#$Foot-UnitOfMeasure 1)))
+(#$Foot-UnitOfMeasure 1.5d0)
+* (values (new-cyc-query '(#$greaterThan (#$Mile 1) (#$Kilometer 1)) #$BaseKB))
+(NIL)
+* (ev '(#$QuantityConversionFn #$Gram (#$Meter 2)))
+NIL
+\end{clyc}
+
+Length, mass, area, volume, speed, energy, power, force, pressure,
+frequency and angle are covered. A prefix or a quotient of units is worked
+out from the way it is written, |(#$Milli #$Gram)| or |(#$PerFn #$Meter
+#$SecondsDuration)|. Unlike units are never converted: the last example gives
+NIL.
+
+With temperatures be clear about what you mean. A point on the scale and a
+difference convert differently:
+
+\begin{clyc}
+* (ev '(#$AbsoluteQuantityConversionFn #$DegreeFahrenheit (#$DegreeCelsius 100)))
+(#$DegreeFahrenheit 212.0d0)
+* (ev '(#$QuantityConversionFn #$DegreeFahrenheit (#$DegreeCelsius 100)))
+(#$DegreeFahrenheit 180.0d0)
+\end{clyc}
+
+\section{Dates of events}\index{events, order of}
+
+From \cyc{startingDate}, \cyc{endingDate} and \cyc{dateOfEvent} facts Clyc works
+out how events lie to each other, as far as the dates decide it and no
+further.
+
+%run: (dolist (n '("MoonLanding-Man" "ShuttleLaunch-Man" "ClassReunion-Man")) (cyc-assert (list #$isa (cyc-create-new-ephemeral n) #$Event) #$BaseKB))
+\begin{clyc}
+* (list (cyc-assert '(#$dateOfEvent #$MoonLanding-Man (#$YearFn 1969)) #$BaseKB)
+        (cyc-assert '(#$dateOfEvent #$ShuttleLaunch-Man (#$YearFn 1981)) #$BaseKB)
+        (cyc-assert '(#$dateOfEvent #$ClassReunion-Man (#$YearFn 1981)) #$BaseKB))
+(T T T)
+* (defun holds? (sentence) (values (new-cyc-query sentence #$BaseKB)))
+HOLDS?
+* (holds? '(#$startsAfterEndingOf #$ShuttleLaunch-Man #$MoonLanding-Man))
+(NIL)
+* (holds? '(#$startsAfterEndingOf #$ShuttleLaunch-Man #$ClassReunion-Man))
+NIL
+* (holds? '(#$not (#$startsAfterEndingOf #$ShuttleLaunch-Man
+                                         #$ClassReunion-Man)))
+NIL
+\end{clyc}
+
+Two events of 1981 may have come in either order, so neither question has an
+answer.
+
+\section{Qualitative reasoning}\index{qualitative reasoning}
+
+With this group on, relations combine. If B starts after A has ended, and C
+lies within B, then C starts after A has ended. The same is done for places
+(\cyc{spatiallySubsumes}, \cyc{spatiallyDisjoint}) and for compass directions
+(\cyc{northOf}, \cyc{eastOf} and so on, on a flat map).
+
+%run: (dolist (n '("AMeeting-Man" "BMeeting-Man" "CMeeting-Man")) (cyc-assert (list #$isa (cyc-create-new-ephemeral n) #$Event) #$BaseKB))
+\begin{clyc}
+* (list (cyc-assert '(#$startsAfterEndingOf #$BMeeting-Man #$AMeeting-Man)
+                    #$BaseKB)
+        (cyc-assert '(#$temporallySubsumes #$BMeeting-Man #$CMeeting-Man)
+                    #$BaseKB))
+(T T)
+* (holds? '(#$startsAfterEndingOf #$CMeeting-Man #$AMeeting-Man))
+(NIL)
+* (holds? '(#$not (#$temporallyIntersects #$CMeeting-Man #$AMeeting-Man)))
+(NIL)
+\end{clyc}
+
+The group is off by default because it is not finished.

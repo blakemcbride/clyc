@@ -1,0 +1,313 @@
+\chapter{What Clyc can work out}
+\label{ch:built-in}
+
+Many predicates and functions of the KB are answered by code and not by
+stored facts. This chapter lists those you are most likely to want. The full
+lists are in |docs/kb-hooks.md| (functions) and |docs/hl-module-status.md|
+(predicates).
+
+A function is used through \cyc{evaluate}. The examples use this helper:
+
+\begin{clyc}
+* (defun ev (term)
+    (first (new-cyc-query (list #$evaluate '?V term) #$BaseKB
+                          '(:return (:template ?V)))))
+EV
+* (ev '(#$PlusFn 2 3))
+5
+\end{clyc}
+
+NIL from it means that the function gave no value, usually because an
+argument was of the wrong kind or in the wrong place.
+
+\section{Numbers}\index{arithmetic}
+
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.66\linewidth}>{\raggedright\arraybackslash}p{0.26\linewidth}@{}}
+\toprule
+\textbf{Function} & \textbf{Value} \\
+\midrule
+\endhead
+|(#$PlusFn A B ...)|, |(#$TimesFn A B ...)| & sum, product \\
+|(#$DifferenceFn A B)|, |(#$QuotientFn A B)| & difference, quotient \\
+|(#$MinusFn A)|, |(#$AbsoluteValueFn A)| & negative, absolute value \\
+|(#$ExponentFn A N)|, |(#$SquareRootFn A)| & power, square root \\
+|(#$LogarithmFn A BASE)| & logarithm \\
+|(#$ModuloFn A B)| & remainder \\
+|(#$RoundUpFn A)|, |(#$RoundDownFn A)|, |(#$RoundClosestFn A)| & rounding \\
+|(#$GreatestCommonDivisorFn A B)|, |(#$LeastCommonMultipleFn A B)| & as named \\
+|(#$Percent A)| & A hundredths \\
+|(#$SineFn (#$Radian A))| and its family & trigonometry \\
+\bottomrule
+\end{longtable}
+
+\begin{clyc}
+* (ev '(#$QuotientFn 7 2))
+3.5d0
+* (ev '(#$ExponentFn 2 10))
+1024
+* (ev '(#$ModuloFn 17 5))
+2
+\end{clyc}
+
+A result that is not whole is a double float; |3.5d0| is how Lisp prints it.
+
+Comparisons are predicates: \cyc{greaterThan}, \cyc{lessThan},
+\cyc{greaterThanOrEqualTo}, \cyc{lessThanOrEqualTo}, \cyc{numericallyEquals}. Both
+sides must have a value. \cyc{integerBetween} can produce values:
+
+\begin{clyc}
+* (new-cyc-query '(#$integerBetween 1 ?X 4) #$BaseKB
+                 '(:return (:template ?X)))
+(1 2 3 4)
+:EXHAUST-TOTAL
+\end{clyc}
+
+\textbf{Over many values.} \cyc{Maximum}, \cyc{Minimum}, \cyc{Average}, \cyc{Median} and
+\cyc{PlusAll} take a set or list and a function to apply to each member first.
+For the members themselves use \cyc{IdentityFn}:
+
+\begin{clyc}
+* (ev '(#$PlusAll (#$TheSet 3 9 4) #$IdentityFn))
+16
+* (ev '(#$Average (#$TheList 3 9 4) #$IdentityFn))
+5.333333333333333d0
+\end{clyc}
+
+A set holds each value once. To add up numbers that may repeat use a list.
+
+\section{Quantities}
+
+Arithmetic and comparison work on quantities of the same unit. Conversion
+between units is an extension that is on by default (chapter~\ref{ch:extensions}).
+
+\begin{clyc}
+* (ev '(#$PlusFn (#$Meter 2) (#$Meter 3)))
+(#$Meter 5)
+* (ev '(#$TimesFn (#$Meter 2) 3))
+(#$Meter 6)
+* (ev '(#$QuantityConversionFn #$HoursDuration (#$MinutesDuration 90)))
+(#$HoursDuration 1.5d0)
+\end{clyc}
+
+\section{Strings}\index{strings}
+
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.49\linewidth}>{\raggedright\arraybackslash}p{0.43\linewidth}@{}}
+\toprule
+\textbf{Function} & \textbf{Value} \\
+\midrule
+\endhead
+|(#$ConcatenateStringsFn A B ...)| & joined \\
+|(#$LengthOfStringFn S)| & length \\
+|(#$SubstringFn S FROM TO)| & part; counting starts at 0, TO is not included \\
+|(#$StringUpcaseFn S)|, |(#$StringDowncaseFn S)| & capitals, small letters \\
+|(#$StringTrimWhiteSpaceFn S)| & without blanks at the ends \\
+|(#$StringReplaceSubstringFn S OLD NEW)| & replaced throughout \\
+|(#$StringToIntegerFn S)|, |(#$IntegerToStringFn N)| & conversion \\
+\bottomrule
+\end{longtable}
+
+\begin{clyc}
+* (ev '(#$SubstringFn "abcdef" 1 3))
+"bc"
+* (ev '(#$StringReplaceSubstringFn "a-b-c" "-" "+"))
+"a+b+c"
+\end{clyc}
+
+Tests: |(#$substring PART WHOLE)|, |(#$prefixSubstring START WHOLE)|,
+|(#$suffixSubstring END WHOLE)|, |(#$stringPrecedes A B)|, and
+\cyc{substring-CaseInsensitive}. With \cyc{constantName} they search by name:
+
+\begin{clyc}
+* (new-cyc-query '(#$and (#$isa ?X #$Planet) (#$constantName ?X ?N)
+                         (#$substring "Ma" ?N))
+                 #$EverythingPSC '(:return (:template ?X)))
+(#$PlanetMars)
+:EXHAUST-TOTAL
+\end{clyc}
+
+\section{Lists and sets}
+
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.66\linewidth}>{\raggedright\arraybackslash}p{0.26\linewidth}@{}}
+\toprule
+\textbf{Function} & \textbf{Value} \\
+\midrule
+\endhead
+|(#$LengthOfListFn L)| & length \\
+|(#$FirstInListFn L)|, |(#$LastInListFn L)|, |(#$RestOfListFn L)| & parts \\
+|(#$NthInListFn L N)| & the Nth, from 1 \\
+|(#$SublistFromToFn L FROM TO)| & part, both ends included \\
+|(#$JoinListsFn L M)|, |(#$ReverseListFn L)| & joined, reversed \\
+|(#$SetOfListMembersFn L)|, |(#$ListOfSetElementsFn S)| & conversion \\
+|(#$SetOrCollectionUnionFn S T)|, |(#$SetOrCollectionIntersection2Fn S T)|, |(#$SetOrCollectionDifferenceFn S T)| & set operations \\
+|(#$MapFunctionOverList F L)| & F applied to each member \\
+\bottomrule
+\end{longtable}
+
+\begin{clyc}
+* (ev '(#$ReverseListFn (#$TheList 1 2 3)))
+(#$TheList 3 2 1)
+* (ev '(#$MapFunctionOverList #$MinusFn (#$TheList 1 2 3)))
+(#$TheList -1 -2 -3)
+* (ev '(#$SetOrCollectionUnionFn (#$TheSet 1 2) (#$TheSet 2 3)))
+(#$TheSet 1 2 3)
+\end{clyc}
+
+Predicates: |(#$elementOf X S)| and |(#$memberOfList X L)| test and also list
+the members; |(#$subsetOf S T)| compares.
+
+\textbf{Counting} is done with \cyc{extentCardinality} on a set given by a
+condition:
+
+\begin{clyc}
+* (new-cyc-query '(#$extentCardinality
+                   (#$TheSetOf ?X (#$isa ?X #$TerrestrialPlanet)) ?N)
+                 #$EverythingPSC)
+(((?N . 4)))
+:EXHAUST-TOTAL
+\end{clyc}
+
+\section{Dates and times}\index{dates}
+
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.61\linewidth}>{\raggedright\arraybackslash}p{0.31\linewidth}@{}}
+\toprule
+\textbf{Function} & \textbf{Value} \\
+\midrule
+\endhead
+|(#$DateAfterFn DATE DURATION)|, |(#$DateBeforeFn DATE DURATION)| & a date so much later or earlier \\
+|(#$TimeElapsedFn FROM TO)| & the time between \\
+|(#$DayOfWeekTypeForDateFn DATE)| & the day of the week \\
+|(#$YearNumberInDateFn DATE)|, |(#$MonthTypeNamedInDateFn DATE)|, |(#$DayNumberInDateFn DATE)| & parts \\
+|(#$DateEncodeStringFn FORMAT DATE)|, |(#$DateDecodeStringFn FORMAT STRING)| & to and from text \\
+\bottomrule
+\end{longtable}
+
+Durations are \cyc{YearsDuration}, \cyc{MonthsDuration}, \cyc{DaysDuration},
+\cyc{HoursDuration}, \cyc{MinutesDuration} and \cyc{SecondsDuration}. There are no
+weeks in date arithmetic, as in Cyc.
+
+\begin{clyc}
+* (ev '(#$DateDecodeStringFn "YYYY-MM-DD" "2028-03-01"))
+(#$DayFn 1 (#$MonthFn #$March (#$YearFn 2028)))
+* (ev '(#$DayOfWeekTypeForDateFn
+        (#$DayFn 1 (#$MonthFn #$March (#$YearFn 2028)))))
+#$Wednesday
+* (ev '(#$TimeElapsedFn (#$YearFn 2002) (#$YearFn 2005)))
+(#$YearsDuration 3)
+\end{clyc}
+
+\textbf{Relations between times}, worked out from the calendar when both are
+given:
+
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.62\linewidth}>{\raggedright\arraybackslash}p{0.30\linewidth}@{}}
+\toprule
+\textbf{Sentence} & \textbf{True when} \\
+\midrule
+\endhead
+|(#$laterThan A B)| & A is after B \\
+|(#$temporallySubsumes A B)| & B lies within A \\
+|(#$temporallyIntersects A B)|, |(#$temporallyDisjoint A B)| & they share some time, or none \\
+|(#$startsAfterEndingOf A B)|, |(#$startsAfterStartingOf A B)|, |(#$endsAfterEndingOf A B)| & as named \\
+|(#$contiguousAfter A B)| & A begins as B ends \\
+\bottomrule
+\end{longtable}
+
+\begin{clyc}
+* (new-cyc-query '(#$temporallySubsumes
+                   (#$YearFn 2028) (#$MonthFn #$March (#$YearFn 2028)))
+                 #$BaseKB)
+(NIL)
+:EXHAUST-TOTAL
+\end{clyc}
+
+\textbf{Now.} |(#$indexicalReferent #$Now ?X)| gives the time to the second,
+and \cyc{Today-Indexical}, \cyc{Yesterday-Indexical} and \cyc{Tomorrow-Indexical}
+the days.
+
+\section{The taxonomy}
+
+\cyc{isa}, \cyc{genls}, \cyc{genlPreds}, \cyc{genlMt} and \cyc{disjointWith} are
+answered by following the graphs, up or down, with either argument open.
+\cyc{nearestIsa} and \cyc{nearestGenls} give the closest only:
+
+\begin{clyc}
+* (new-cyc-query '(#$nearestIsa #$PlanetMars ?C) #$UniverseDataMt
+                 '(:return (:template ?C)))
+(#$CelestialBody #$TerrestrialPlanet)
+:EXHAUST-TOTAL
+\end{clyc}
+
+\cyc{isa} also classifies numbers and strings, by a test:
+
+\begin{clyc}
+* (new-cyc-query '(#$isa 5 #$PositiveInteger) #$BaseKB)
+(NIL)
+:EXHAUST-TOTAL
+\end{clyc}
+
+\section{Facts about every instance}
+
+These stand for whole rules and are quicker than rules, since they need no
+rule step:
+
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.35\linewidth}>{\raggedright\arraybackslash}p{0.57\linewidth}@{}}
+\toprule
+\textbf{Assertion} & \textbf{Meaning} \\
+\midrule
+\endhead
+|(#$relationAllInstance P C V)| & (P x V) for every x in C \\
+|(#$relationInstanceAll P V C)| & (P V x) for every x in C \\
+|(#$relationAllExists P C D)| & for every x in C there is a y in D with (P x y) \\
+|(#$relationExistsAll P C D)| & for every y in D there is an x in C with (P x y) \\
+\bottomrule
+\end{longtable}
+
+With the last two an answer names the unnamed thing by a function term,
+|(#$RelationAllExistsFn x P C D)|.
+
+|(#$transitiveViaArg P Q N)| passes P up a relation: from
+|(#$transitiveViaArg worksIn partOf 2)|, one who works in a room works in
+the building.
+
+\section{Equality}
+
+|(#$equals A B)| is true of one and the same term, and of two terms joined by
+\cyc{rewriteOf}. |(#$different A B ...)| is true when none are the same. Two
+constants with different names count as different, unless the KB says
+otherwise.
+
+\section{Assertions and terms as subjects}
+
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.55\linewidth}>{\raggedright\arraybackslash}p{0.37\linewidth}@{}}
+\toprule
+\textbf{Predicate} & \textbf{About} \\
+\midrule
+\endhead
+\cyc{assertedSentence}, \cyc{ist-Asserted} & what is stored, not inferred \\
+\cyc{assertionMt}, \cyc{assertionDirection}, \cyc{assertionTruth} & an assertion \\
+\cyc{assertionArguments}, \cyc{deductionSupports} & what it rests on \\
+\cyc{constantName}, \cyc{constantGUID} & the name of a constant, its identifier \\
+\cyc{termStrings} & the English names of a term \\
+\cyc{natFunction}, \cyc{natArgument} & the parts of a function term \\
+\bottomrule
+\end{longtable}
+
+\begin{clyc}
+* (new-cyc-query '(#$assertedSentence (#$isa ?X #$GasGiant)) #$EverythingPSC
+                 '(:return (:template ?X)))
+(#$PlanetJupiter #$PlanetSaturn #$PlanetUranus #$PlanetNeptune
+ #$PlanetTauBooB)
+:EXHAUST-TOTAL
+\end{clyc}
+
+\section{A predicate from a condition}
+
+\cyc{Kappa} makes a predicate on the spot, \cyc{Lambda} a function:
+
+\begin{clyc}
+* (new-cyc-query '((#$Kappa (?A) (#$and (#$isa ?A #$Planet)
+                                        (#$prettyString-Canonical ?A "Mars")))
+                   #$PlanetMars)
+                 #$EverythingPSC)
+(NIL)
+:EXHAUST-TOTAL
+\end{clyc}

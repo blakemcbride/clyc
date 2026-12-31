@@ -1,0 +1,184 @@
+\chapter{Installing and starting}
+\label{ch:installing}
+
+\section{What you need}
+
+\begin{itemize}
+\item
+  \textbf{Linux} with \textbf{SBCL}, a Common Lisp compiler. Clyc runs on no other
+  Lisp. It was tested with SBCL 2.6.3.
+\item
+  \textbf{Quicklisp}, the Lisp library manager, in |~/quicklisp/|. The libraries
+  Clyc uses are fetched by it at the first build: alexandria,
+  bordeaux-threads, flexi-streams, named-readtables and usocket-server.
+\item
+  \textbf{The OpenCyc 4.0 release}, for its knowledge base. It is not part of the
+  Clyc repository. Unpack it as |opencyc-4.0/| \emph{beside} the |clyc/|
+  directory.
+\item
+  About \textbf{2 GB of memory} for one running Clyc, and a gigabyte of disk for
+  the KB, more if you save a world (chapter~\ref{ch:persistence}).
+\end{itemize}
+
+The two directories lie side by side:
+
+\begin{code}
+somewhere/
+    clyc/                                      this repository
+    opencyc-4.0/server/cyc/run/units/5022/     the KB files
+\end{code}
+
+If yours is elsewhere, give the directory in the variable |CLYC_KB|.
+
+Nothing of OpenCyc is run. Clyc reads its KB files and nothing else, so you need no
+Java.
+
+\subsection{Installing SBCL and Quicklisp}
+
+SBCL comes with every distribution (|dnf install sbcl|, |apt install sbcl|).
+Quicklisp is installed once for each user:
+
+\begin{code}
+curl -O https://beta.quicklisp.org/quicklisp.lisp
+sbcl --load quicklisp.lisp --eval '(quicklisp-quickstart:install)' --quit
+\end{code}
+
+\section{The first start}
+
+From the |clyc/| directory:
+
+\begin{code}
+tools/clyc.sh
+\end{code}
+
+\begin{code}
+;;; building Clyc ...
+;;; KB loaded: 188,111 constants, 48,238 NARTs, 1,889,842 assertions
+;;; extension facts: 95 asserted
+;;; Clyc extensions: event-dates,units
+*
+\end{code}
+
+The first start compiles the whole system, which takes ten to twenty
+seconds (longer if the libraries have to be fetched first). The result is
+kept in |/tmp|, so later starts take a few seconds, until |/tmp| is emptied.
+
+You are now at the prompt of SBCL, in the package |CLYC|. Try:
+
+\begin{clyc}
+* (new-cyc-query '(#$isa ?X #$GasGiant) #$EverythingPSC)
+(((?X . #$PlanetJupiter)) ((?X . #$PlanetSaturn)) ((?X . #$PlanetUranus))
+ ((?X . #$PlanetNeptune)) ((?X . #$PlanetTauBooB)))
+:EXHAUST-TOTAL
+\end{clyc}
+
+Leave with |(sb-ext:exit)| or Ctrl-D.
+
+\section{Options}
+
+\begin{code}
+tools/clyc.sh [options] [file.lisp ...]
+\end{code}
+
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.30\linewidth}>{\raggedright\arraybackslash}p{0.62\linewidth}@{}}
+\toprule
+\textbf{Option} & \textbf{Effect} \\
+\midrule
+\endhead
+|--rebuild| & compile Clyc again first. Needed after any change to the source; discards the world. \\
+|--browser|, |--browser=BASE| & start the KB browser on port 3602, or BASE+2 \\
+|--api|, |--api=BASE| & start the API servers: text on 3601, binary on 3614, or BASE+1 and BASE+14 \\
+|--no-journal| & do not replay the journal and do not record \\
+|--save-world| & start, save the world, leave (chapter~\ref{ch:persistence}) \\
+|--no-extensions| & answer exactly as Cyc does (chapter~\ref{ch:extensions}) \\
+|--extensions=LIST| & turn on these groups of extensions: names with commas, |all|, |none| or |default| \\
+|file.lisp ...| & load these files after starting \\
+\bottomrule
+\end{longtable}
+
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.11\linewidth}>{\raggedright\arraybackslash}p{0.23\linewidth}>{\raggedright\arraybackslash}p{0.56\linewidth}@{}}
+\toprule
+\textbf{Variable} & \textbf{Meaning} & \textbf{Default} \\
+\midrule
+\endhead
+|CLYC_KB| & directory of the KB files & |opencyc-4.0/server/cyc/run/units/5022/| beside |clyc/| \\
+|CLYC_JOURNAL| & the journal file & |clyc-journal.lisp| beside |clyc/| \\
+|CLYC_WORLD| & the world file & |clyc-world.core| beside |clyc/| \\
+\bottomrule
+\end{longtable}
+
+Set |CLYC_JOURNAL| and |CLYC_WORLD| together, to a pair of files for each
+project. A world remembers how much of its journal it holds, so the two
+belong together.
+
+\section{A better prompt}
+
+The bare SBCL prompt has no line editing. Two remedies:
+
+\begin{itemize}
+\item
+  |rlwrap tools/clyc.sh| gives history and editing with the arrow keys, if
+  you have |rlwrap|;
+\item
+  Emacs with SLIME or SLY gives a proper environment: run |tools/clyc.sh| as
+  the Lisp program (|(setq inferior-lisp-program "/path/to/clyc/tools/clyc.sh")|).
+\end{itemize}
+
+\section{At the prompt}
+
+It is an ordinary Lisp prompt, with one addition: \cyc{Name} reads a constant
+of the KB.
+
+\textbf{After an error} SBCL shows a list of restarts and a prompt like |0]|. Type
+|abort|, or the number of the line that says so, to come back:
+
+\begin{code}
+* (cyc-asert '(#$isa #$Dog #$Collection) #$BaseKB)
+
+debugger invoked on a UNDEFINED-FUNCTION:
+  The function CLYC::CYC-ASERT is undefined.
+...
+0] abort
+*
+\end{code}
+
+\textbf{A question that takes too long} is stopped with Ctrl-C, then |abort|. Better,
+give it a time limit (\kw{max-time}, chapter~\ref{ch:queries}).
+
+\textbf{Long output} can be cut by Lisp itself: |(setf *print-length* 20)|.
+
+\textbf{Do not print} an inference or problem object without
+|(setf *print-circle* t)|. They refer to themselves, and printing would not
+end.
+
+\section{Starting from Lisp}
+
+In a Lisp of your own, without the script:
+
+\begin{code}
+(ql:quickload "clyc")
+(in-package :clyc)
+(system-code-initializations)
+(load-kb "/path/to/units/5022/")        ; the slash at the end matters
+\end{code}
+
+For Quicklisp to find it, put a link to the |clyc/| directory into
+|~/quicklisp/local-projects/|. Started like this Clyc keeps no journal;
+|(open-kb-journal FILE)| starts one.
+
+\section{If it does not start}
+
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.46\linewidth}>{\raggedright\arraybackslash}p{0.46\linewidth}@{}}
+\toprule
+\textbf{Message} & \textbf{What to do} \\
+\midrule
+\endhead
+|sbcl: command not found| & install SBCL \\
+the build ends with a Quicklisp error & is |~/quicklisp/setup.lisp| there? The full log is |/tmp/clyc-build.USER.log| \\
+|;;; Clyc was not started.| after a message about a KB file & the KB directory is missing, incomplete or cut short. The message names the file. Unpack the release again, or set |CLYC_KB| \\
+|Heap exhausted| & too little free memory \\
+|the world ... is damaged| & nothing is lost; Clyc starts from the KB and the journal, and has set the bad file aside \\
+|... changes applied, N failed| & see ``When a replay fails'' in chapter~\ref{ch:persistence} \\
+|Address already in use| & another Clyc or a Cyc server has the port. Use |--api=BASE| or |--browser=BASE| \\
+\bottomrule
+\end{longtable}

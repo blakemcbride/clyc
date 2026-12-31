@@ -1,0 +1,175 @@
+\chapter{Data outside the knowledge base}
+\label{ch:outside-data}\index{SKSI}\index{tables}\index{SQL}\index{CSV}
+
+A table in a file or database can answer questions as if its rows were
+facts of the KB. Nothing is copied: each question fetches the rows it needs.
+Cyc calls this SKSI, semantic knowledge source integration. OpenCyc has the
+words for it and no code, so here it is an extension, off until you turn it
+on:
+
+\begin{code}
+tools/clyc.sh --extensions=units,event-dates,sksi
+\end{code}
+
+\section{Three steps}
+
+\textbf{Describe} the table, \textbf{register} where its rows are, and
+\textbf{activate} it. The file |examples/people.csv|:
+
+\begin{code}
+id,name,age,born,sex
+1,Fred Miller,44,1982-05-01,M
+2,Ann Baker,51,1975-11-20,F
+3,Joe Carter,29,1997-02-11,M
+4,Eva Dunn,,1960-08-30,F
+\end{code}
+
+%run: (setf *default-pathname-defaults* (pathname (concatenate 'string (sb-ext:posix-getenv "MANUAL_DIR") "/")))
+%run: (progn (set-clyc-extensions '(:units :event-dates :sksi)) (cyc-create-new-ephemeral "StaffMt") (cyc-assert (list #$isa (find-constant "StaffMt") #$Microtheory) #$UniversalVocabularyMt) (cyc-assert (list #$genlMt (find-constant "StaffMt") #$BaseKB) #$UniversalVocabularyMt))
+\begin{clyc}
+* (values (sksi-map-table "StaffKS" :key "id" :content-mt #$StaffMt
+            :collection #$Person
+            :columns '(("name" #$nameString)
+                       ("age" #$age #$YearsDuration)
+                       ("born" #$birthDate
+                               (#$SKSIDateDecodeFn :value "YYYY-MM-DD")))))
+#$StaffKS
+* (sksi-register-source #$StaffKS :driver :csv :file "examples/people.csv")
+#$StaffKS
+* (sksi-activate-source #$StaffKS)
+T
+* (new-cyc-query '(#$and (#$nameString ?WHO ?NAME)
+                         (#$age ?WHO (#$YearsDuration ?A))
+                         (#$greaterThan ?A 40))
+                 #$StaffMt '(:return (:template (?NAME ?A))))
+(("Fred Miller" 44) ("Ann Baker" 51))
+:EXHAUST-TOTAL
+\end{clyc}
+
+\fn{sksi-map-table} writes the description into the KB:
+
+\begin{reftable}{0.27}{0.67}{Argument}{Meaning}
+|"StaffKS"| & the name of the source; its constant is made \\
+\kw{key} & the column that tells the rows apart \\
+\kw{collection} & what a row is an instance of \\
+\kw{content-mt} & where the facts are seen: from this microtheory and those below it \\
+\kw{columns} & for each column its name, a predicate, and if need be a function to wrap the value in \\
+\kw{object-function} & the function that makes a term from a key; without it Cyc's \cyc{SourceSchemaObjectFn} is used \\
+\end{reftable}
+
+Each listed column gives a fact |(PREDICATE ROW VALUE)| for each row. An
+empty field gives none:
+
+\begin{clyc}
+* (new-cyc-query '(#$and (#$nameString ?WHO "Eva Dunn") (#$age ?WHO ?A))
+                 #$StaffMt)
+NIL
+:EXHAUST-TOTAL
+* (new-cyc-query '(#$and (#$nameString ?WHO "Eva Dunn") (#$birthDate ?WHO ?D))
+                 #$StaffMt '(:return (:template ?D)))
+((#$DayFn 30 (#$MonthFn #$August (#$YearFn 1960))))
+:EXHAUST-TOTAL
+\end{clyc}
+
+Rows join with facts and rules of the KB like any other fact.
+
+\section{Where rows can come from}
+
+\begin{code}
+;; a CSV file, on this machine or on a web server
+(sksi-register-source #$StaffKS :driver :csv :file "/data/people.csv")
+(sksi-register-source #$StaffKS :driver :csv :url "https://example.org/people.csv")
+;; databases
+(sksi-register-source #$StaffKS :driver :sqlite
+                      :file "/data/people.db" :table "people")
+(sksi-register-source #$StaffKS :driver :postgresql :host "localhost"
+                      :database "hr" :user "reader" :password "..."
+                      :table "people")
+(sksi-register-source #$StaffKS :driver :mysql      ; MySQL and MariaDB
+                      :host "localhost" :database "hr" :user "reader"
+                      :password "..." :table "people")
+;; triples: an N-Triples file, a SPARQL endpoint
+(sksi-register-source #$FactsKS :driver :ntriples :file "/data/facts.nt")
+(sksi-register-source #$FactsKS :driver :sparql :url "https://example.org/sparql")
+;; rows given in Lisp, or by a function of yours
+(sksi-register-source #$StaffKS :driver :memory
+                      :columns '("id" "age") :rows '((1 44) (2 51)))
+(sksi-register-source #$StaffKS :driver :function
+                      :columns '("id" "age") :fetch #'my-fetch)
+\end{code}
+
+\begin{itemize}
+\item In a \textbf{CSV file} the first line names the columns. A file is read
+again when it changes; one from the web after five minutes, or by
+\fn{sksi-refresh-source}.
+\item A \textbf{database} is only read. Clyc sends |SELECT| statements that it
+writes itself, with what the question fixes in the |WHERE|. Conditions on
+several columns or tables of one database go out as a single statement.
+\item |:fetch| is given a list such as |(("age" . 44))| of what the question
+fixes, or NIL, and returns rows. It may return more rows than fit; Clyc
+checks them.
+\end{itemize}
+
+\subsection{Passwords and encryption}\index{passwords}
+
+A connection is not encrypted unless you say |:tls t|, which also checks the
+server's certificate. A password is kept in memory only, is not saved with a
+world, and is not sent in the clear to another machine. Give Clyc a database
+user that can only read.
+
+\section{Codes and mappings}
+
+A column of codes is read through a mapping:
+
+\begin{code}
+(#$usesMapping (#$PhysicalFieldFn #$StaffKS-PS "sex") #$SexCodes)
+(#$codeMapping #$SexCodes "F" #$FemaleHuman)
+(#$codeMapping #$SexCodes "M" #$MaleHuman)
+\end{code}
+
+\section{Descriptions by hand}
+
+\fn{sksi-map-table} covers a table whose rows are things with properties. For
+anything else assert the description yourself: a \emph{physical schema} names
+the columns, a \emph{logical schema} says what they mean
+(\cyc{fieldDecoding}), and \cyc{meaningSentenceOfSchema} gives the sentences
+each row stands for. A table of triples, whose middle column decides what a
+row means, needs \cyc{conditionalMeaningSentenceOfSchema}. Section ``Tables
+outside the KB'' of |docs/using-clyc.md| has complete examples.
+
+\section{Managing sources}
+
+\begin{clyc}
+* (sksi-source-problems #$StaffKS)
+NIL
+\end{clyc}
+
+NIL: nothing is wrong. Otherwise it says what: a column the table does not
+have, a missing microtheory. Ask it first when no answers come.
+
+\begin{reftable}{0.40}{0.54}{Function}{Effect}
+|(sksi-sources)| & list what is attached \\
+|(sksi-deactivate-source KS)| & stop using it; |sksi-activate-source| starts again \\
+|(sksi-unregister-source KS)| & forget it \\
+|(sksi-refresh-source KS)| & read a web file again now \\
+|(sksi-import-source KS MT)| & assert what it says now into MT: a copy that stays \\
+\end{reftable}
+
+Sources are attached from Lisp only. No assertion, API request or browser
+form can make Clyc open a file or a connection. They are not in the journal,
+so attach them in a file you load at the start.
+
+\section{Did the table say so, or the KB?}
+
+|(#$sourceSentence KS SENTENCE)| asks one source alone,
+|(#$sksiSentence SENTENCE)| all sources, and |(#$kbSentence SENTENCE)| the KB
+alone:
+
+\begin{clyc}
+* (values (new-cyc-query '(#$kbSentence (#$nameString ?WHO "Ann Baker"))
+                         #$StaffMt))
+NIL
+* (length (new-cyc-query '(#$sourceSentence #$StaffKS (#$nameString ?WHO ?N))
+                         #$StaffMt))
+4
+\end{clyc}

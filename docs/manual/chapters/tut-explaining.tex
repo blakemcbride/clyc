@@ -1,0 +1,181 @@
+\chapter{Lesson 5: why, and why not}
+\label{ch:tut-explaining}
+
+An answer you cannot check is not worth much. This lesson shows how to see
+what an answer rests on, and what to do when an answer is missing.
+
+\section{Why an answer holds}
+
+|:return :bindings-and-supports| gives with each answer the assertions its
+proof used:
+
+\begin{clyc}
+* (new-cyc-query '(#$onCallFor ?P #$MailService) #$SiteMt
+                 '(:max-transformation-depth 1
+                   :return :bindings-and-supports))
+((((?P . #$TechBruno))
+  (#<AS:(#$implies
+         (#$and (#$looksAfter ?PERSON ?SERVER)
+          (#$runsOnHost ?SERVICE ?SERVER))
+         (#$onCallFor ?PERSON ?SERVICE)):#$SiteMt>
+   #<AS:(#$runsOnHost #$MailService #$CedarServer):#$SiteMt>
+   #<AS:(#$looksAfter #$TechBruno #$CedarServer):#$SiteMt>)))
+:EXHAUST-TOTAL
+\end{clyc}
+
+One answer, with two parts: its bindings, and a list of supports. The
+supports are the rule and the two facts it was used on. \fn{support-sentence}
+gives the bare sentence of a support, and a small function makes a readable
+report:
+
+\begin{clyc}
+* (defun site-why (sentence &optional (depth 1))
+    (dolist (answer (new-cyc-query
+                     sentence #$SiteMt
+                     (list :max-transformation-depth depth
+                           :removal-backtracking-productivity-limit 1000
+                           :return :bindings-and-supports)))
+      (format t "~&~{~a~^, ~}~%"
+              (mapcar (lambda (b) (format nil "~a = ~a" (car b) (cdr b)))
+                      (first answer)))
+      (dolist (s (second answer))
+        (format t "    ~a~%" (generate-phrase (support-sentence s))))))
+SITE-WHY
+* (site-why '(#$hitByOutageOf ?S #$CedarServer))
+?S = #$MailService
+    if ?var0 runs on host ?var1, then ?var0 hit by outage of ?var1
+    Mail Service runs on host Cedar Server
+?S = #$PaymentService
+    if ?var0 runs on host ?var1, then ?var0 hit by outage of ?var1
+    Payment Service runs on host Cedar Server
+?S = #$WebShop
+    if ?var0 depends on service ?var1 and ?var1 runs on host ?var2, then ?var0 hit by outage of ?var2
+    Web Shop needs service Payment Service
+    Payment Service runs on host Cedar Server
+    needsService is a specialized form of dependsOnService
+NIL
+\end{clyc}
+
+\fn{generate-phrase} puts a sentence into English, of a kind. Chapter~\ref{ch:english} shows
+how to give your predicates an English of their own.
+
+Some supports are not assertions but the work of a module:
+
+\begin{clyc}
+* (new-cyc-query '(#$dependsOnService #$WebShop #$OrderDatabase) #$SiteMt
+                 '(:return :supports))
+(((:TRANSITIVITY (#$dependsOnService #$WebShop #$OrderDatabase) #$SiteMt
+   :TRUE-DEF)))
+:EXHAUST-TOTAL
+\end{clyc}
+
+Here the module for transitive predicates followed the chain.
+|:GENLPREDS| and |:ISA| in such lists are the taxonomy modules.
+
+\section{Where a stored fact comes from}
+
+\fn{find-assertion-cycl} finds an assertion by its sentence, and from it you
+can go on:
+
+\begin{clyc}
+* (defparameter *fact*
+    (find-assertion-cycl '(#$isa #$CedarServer #$CriticalServer) #$SiteMt))
+*FACT*
+* *fact*
+#<AS:(#$isa #$CedarServer #$CriticalServer):#$SiteMt>
+* (asserted-assertion? *fact*)
+NIL
+* (deduced-assertion? *fact*)
+T
+* (mapcar #'support-sentence
+          (deduction-supports (first (assertion-arguments *fact*))))
+((#$implies
+  (#$and (#$needsService #$WebShop ?var0) (#$runsOnHost ?var0 ?var1))
+  (#$isa ?var1 #$CriticalServer))
+ (#$needsService #$WebShop #$PaymentService)
+ (#$runsOnHost #$PaymentService #$CedarServer))
+\end{clyc}
+
+It was not asserted. It was deduced, by the forward rule from two facts. In
+the browser the same is one click: an assertion's page says what it follows
+from and what rests on it.
+
+\section{Why there is no answer}
+
+Work through this list in order. Nine times in ten it is one of the first
+three.
+
+\textbf{1. A misspelt name.} \cyc*{WebShopp} is not an error at the prompt. Check
+with \fn{find-constant}. A constant with no assertions is suspicious:
+
+\begin{clyc}
+* (length (all-term-assertions #$WebShop))
+5
+* (length (all-term-assertions #$WebShopp))
+0
+\end{clyc}
+
+\textbf{2. The wrong microtheory.} Ask the same in \cyc{EverythingPSC}. If the
+answer is there, the microtheory you asked in does not see the fact. Then
+\cyc{ist} tells where it is:
+
+\begin{clyc}
+* (new-cyc-query '(#$runsOnHost #$WebShop ?H) #$BaseKB)
+NIL
+:EXHAUST-TOTAL
+* (new-cyc-query '(#$ist ?MT (#$runsOnHost #$WebShop ?H)) #$EverythingPSC)
+(((?MT . #$SiteMt) (?H . #$AlderServer)))
+:EXHAUST-TOTAL
+\end{clyc}
+
+\textbf{3. No rule steps allowed}, or too few. Each rule in a chain takes one.
+
+\textbf{4. A limit.} Look at the halt reason. After |:MAX-TIME| or |:MAX-NUMBER|
+there may be more. A single lookup judged too expensive is left out without
+a word, and the halt reason is still |:EXHAUST-TOTAL|; allow it with
+|:productivity-limit :positive-infinity|.
+
+\textbf{5. The order of a join.} With a transitive predicate in the question, give
+\kw{removal-backtracking-productivity-limit}, as in lesson 4.
+
+\textbf{6. Take the question apart.} Ask each part of a conjunction alone. The
+part that has no answers is the one to look at.
+
+\textbf{7. An error inside the engine} is caught and turns into an empty answer.
+Set \fn{*inference-debug?*} to T and ask again; the error then shows:
+
+\begin{code}
+(setf *inference-debug?* t)
+\end{code}
+
+\section{Why a sentence was refused}
+
+You saw \fn{explanation-of-why-not-wff-assert} in lesson 3.
+\fn{why-not-wff-assert} gives the same as data, for a program:
+
+\begin{clyc}
+* (why-not-wff-assert '(#$monthlyCost #$AlderServer "forty") #$SiteMt)
+((:IFF-DEFN-REJECTS "forty" #$NonNegativeInteger CYC-NON-NEGATIVE-INTEGER)
+ (:MAL-ARG-WRT-COL-DEFN "forty" #$monthlyCost 2 #$NonNegativeInteger
+  #$SiteMt
+  (:AT-CONSTRAINT-GAF
+   #<AS:(#$arg2Isa #$monthlyCost
+         #$NonNegativeInteger):#$UniversalVocabularyMt>)
+  (:WFF-ORIGINAL-FORMULA (#$monthlyCost #$AlderServer "forty"))
+  (:WFF-FORMULA (#$monthlyCost #$AlderServer "forty"))))
+\end{clyc}
+
+If the sentence is well formed and the assert still returns NIL, it
+contradicts something known for certain (chapter~\ref{ch:changing}).
+
+\section{Exercises}
+
+\begin{enumerate}
+\item
+  Use \fn{site-why} on ``who is on call for the web shop?''.
+\item
+  Ask |(#$isa ?X #$SiteService)| in \cyc{BaseKB}. Explain what you get.
+\item
+  |(site-ask '?S '(#$hitByOutageOf ?S #$BirchServer))| gives NIL. Which
+  step of the list finds the reason?
+\end{enumerate}

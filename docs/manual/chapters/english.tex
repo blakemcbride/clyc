@@ -1,0 +1,75 @@
+\chapter{English}
+\label{ch:english}
+
+\section{From CycL to English}
+
+\fn{generate-phrase} words a term or sentence, and \fn{generate-sentence}
+adds a capital letter and a full stop:
+
+\begin{clyc}
+* (generate-sentence '(#$isa #$PlanetMars #$Planet))
+"Mars is a planet."
+* (generate-sentence '(#$bordersOn #$France #$Germany))
+"France borders on Germany."
+* (generate-sentence '(#$implies (#$isa ?X #$Dog) (#$isa ?X #$Animal)))
+"If X is a dog, then X is an animal."
+* (generate-phrase '(#$FruitFn #$AppleTree))
+"fruit of the apple tree"
+* (generate-phrase '(#$DayFn 3 (#$MonthFn #$March (#$YearFn 2001))))
+"March 3, 2001"
+\end{clyc}
+
+This is done with names and fixed patterns. Words are not inflected, so some
+sentences read oddly. They are for checking what you wrote, not for
+publication.
+
+\section{English for your own terms}\index{English names}
+
+Without help, the words come from the name of the constant. Give a term a
+name with \cyc{prettyString-Canonical}, further names with
+\cyc{prettyString}, and a predicate a pattern with \cyc{genFormat}:
+
+%run: (progn (mapcar #'cyc-create-new-ephemeral '("Rover-ManualDog" "Whiskers-ManualCat" "chasesOften")) (cyc-assert '(#$isa #$chasesOften #$BinaryPredicate) #$UniversalVocabularyMt))
+\begin{clyc}
+* (generate-phrase '(#$chasesOften #$Rover-ManualDog #$Whiskers-ManualCat))
+"Rover Manual Dog chases often Whiskers Manual Cat"
+* (cyc-assert '(#$prettyString-Canonical #$Rover-ManualDog "Rover")
+              #$EnglishMt)
+T
+* (cyc-assert '(#$prettyString-Canonical #$Whiskers-ManualCat "Whiskers")
+              #$EnglishMt)
+T
+* (cyc-assert '(#$genFormat #$chasesOften "~a often chases ~a"
+                            #$TheEmptyList)
+              #$EnglishParaphraseMt)
+T
+* (generate-sentence '(#$chasesOften #$Rover-ManualDog #$Whiskers-ManualCat))
+"Rover often chases Whiskers."
+\end{clyc}
+
+Each |~a| stands for the next argument. To use them in another order give
+their numbers in place of the empty list: |(#$TheList 2 1)|. The microtheory
+matters. Patterns are looked for in \cyc{EnglishParaphraseMt}.
+
+\section{From English to terms}
+
+Clyc does not read English. It can find the terms that have a word or phrase
+as a name:
+
+\begin{clyc}
+* (denots-of-string "hot dog")
+(#$HotDog)
+((#$prettyString-Canonical))
+* (denotation-mapper "Mars is a red planet")
+(("Mars" . #$MutilatingSomeone) ("Mars" . #$Ares-TheGod)
+ ("Mars" . #$PlanetMars) ("is a" . #$isa) ("red" . #$Communist)
+ ("red" . #$Red-HairColor) ("red" . #$Red-Side) ("red" . #$Red-TheMovie)
+ ("red" . #$RedColor) ("planet" . #$PlanetInTheSolarSystem)
+ ("planet" . #$Planet))
+NIL
+\end{clyc}
+
+\fn{denotation-mapper} takes a text apart into the longest names it knows and
+gives every meaning of each. Choosing among them is up to you, or to a
+language model that is given the list and asked to write CycL. Check what it
+writes with \fn{why-not-wff-assert} before you assert it.

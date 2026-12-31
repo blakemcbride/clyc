@@ -1,0 +1,85 @@
+\chapter{Quick reference}
+\label{ch:quick-reference}
+
+\section{Starting}
+
+\begin{reftable}{0.40}{0.54}{Command}{Effect}
+|tools/clyc.sh| & start with the KB and your journal \\
+|tools/clyc.sh FILE.lisp| & the same, then load a file \\
+|--no-journal| & neither replay nor record \\
+|--api|, |--browser| & start the servers (|=BASE| for other ports) \\
+|--extensions=LIST|, |--no-extensions| & choose the extensions \\
+|--save-world| & save a world for a quick start \\
+|--rebuild| & compile again after a source change \\
+|(sb-ext:exit)| & leave \\
+\end{reftable}
+
+Environment: |CLYC_KB|, |CLYC_JOURNAL|, |CLYC_WORLD|.
+
+\section{Looking}
+
+\begin{reftable}{0.52}{0.42}{Form}{Gives}
+|(find-constant "Dog")| & the constant, or NIL \\
+|(constant-complete "Plan")| & names that start so \\
+|(constant-apropos "server")| & names that contain it \\
+|(denots-of-string "dog")| & terms with this English name \\
+|(comment #$Dog)| & its documentation \\
+|(all-term-assertions #$Dog)| & all that mentions it \\
+|(min-isa X)|, |(all-isa X)| & what X is an instance of \\
+|(min-genls C)|, |(all-genls C)| & the collections above C \\
+|(max-specs C)|, |(all-specs C)| & the collections below C \\
+|(all-instances C)| & the instances of C \\
+|(isa? X C)|, |(genl? C D)| & test one link \\
+\end{reftable}
+
+The taxonomy functions take a microtheory as an optional last argument.
+
+\section{Asking}
+
+\begin{code}
+(new-cyc-query SENTENCE MT '(:max-transformation-depth 1 :max-time 10))
+\end{code}
+
+\begin{reftable}{0.40}{0.54}{Property}{Meaning}
+|:max-transformation-depth N| & rule steps allowed; 0 without it \\
+|:max-number N| & stop after N answers \\
+|:max-time SECONDS| & stop after this time \\
+|:return (:template X)| & X with its variables filled in \\
+|:return :bindings-and-supports| & answers with their reasons \\
+\end{reftable}
+
+\section{Changing}
+
+\begin{reftable}{0.52}{0.42}{Form}{Does}
+|(cyc-create-new-ephemeral "Name")| & make a constant \\
+|(cyc-assert SENTENCE MT)| & store a sentence; NIL if refused \\
+|(cyc-assert RULE MT '(:direction :forward))| & store a forward rule \\
+|(cyc-unassert SENTENCE MT)| & take it back \\
+|(cyc-kill TERM)| & remove a term and all about it \\
+|(why-not-wff-assert SENTENCE MT)| & why it is refused \\
+|(save-world)| & save the system, and leave \\
+\end{reftable}
+
+\section{CycL}
+
+\begin{code}
+(#$isa THING COLLECTION)              (#$genls NARROW WIDE)
+(#$and A B ...)  (#$or A B ...)       (#$not A)
+(#$implies CONDITION CONCLUSION)      (#$equiv A B)
+(#$thereExists ?X A)                  (#$forAll ?X A)
+(#$unknownSentence A)                 (#$different X Y ...)
+(#$evaluate ?V (#$PlusFn 1 2))        (#$greaterThan X Y)
+(#$ist MT A)                          (#$genlMt LOWER HIGHER)
+(#$exceptWhen CONDITION RULE)         (#$TheList X ...)  (#$TheSet X ...)
+\end{code}
+
+\section{Defining a predicate}
+
+\begin{code}
+(cyc-create-new-ephemeral "worksFor")
+(cyc-assert '(#$isa #$worksFor #$BinaryPredicate) #$UniversalVocabularyMt)
+(cyc-assert '(#$arg1Isa #$worksFor #$Person) #$UniversalVocabularyMt)
+(cyc-assert '(#$arg2Isa #$worksFor #$Organization) #$UniversalVocabularyMt)
+(cyc-assert '(#$comment #$worksFor "(#$worksFor P O): P is employed by O.")
+            #$UniversalVocabularyMt)
+\end{code}

@@ -1,0 +1,92 @@
+\chapter{The KB browser}
+\label{ch:browser}\index{browser}
+
+\begin{code}
+tools/clyc.sh --browser          # or (start-browser-server) at the prompt
+\end{code}
+
+Then open |http://localhost:3602/|. The prompt goes on working. The browser
+can be reached from this machine only.
+
+In its forms write constants with their |#$|. A name the KB does not have is
+reported as an error, not created as at the prompt.
+
+\section{Looking}
+
+\textbf{Find}, in the bar at the top, takes the start of a name, any part of
+it, or an English word, and completes names as you type. An exact name goes
+straight to the term.
+
+\textbf{A term's page} shows its comment and all that is said about it,
+grouped by the place the term has in the sentence and then by predicate. Every
+term is a link. From there you reach:
+
+\begin{reftable}{0.28}{0.66}{Page}{Shows}
+hierarchy & what is above and directly below the term \\
+all above, all below, all instances & the full lists \\
+inherited & what the term has from the terms above it \\
+documentation & comments, English names, who made it and when \\
+definition and facets & a collection's types and subdivisions \\
+similar terms & what shares the most collections with it \\
+applicable relations & predicates that could be used of it, each with an ``ask'' link \\
+assertion history & what was said about it, latest first \\
+index, HL data & how it is stored \\
+\end{reftable}
+
+The box \textbf{Seen from microtheory} limits the page to what that
+microtheory sees. The \textbf{ask} link beside a predicate puts the question
+to the engine, so that inferred answers show as well as stored ones.
+
+\textbf{A microtheory's page} lists what is in it and which microtheories it
+sees.
+
+\textbf{An assertion's page} gives its microtheory, truth, strength and
+direction, says whether it was asserted or deduced, and lists what it rests on
+and what rests on it. \textbf{Justify} shows the whole chain down to what was
+asserted.
+
+\section{Asking}
+
+\textbf{Query} takes a sentence, a microtheory, a rule depth and a number of
+answers, and shows the answers as a table. Tick \textbf{show why} to see what
+each answer rests on. \textbf{Inference parameters} opens the finer settings
+of chapter~\ref{ch:queries}. A query is stopped after 60 seconds. The answers
+can be saved as text or XML.
+
+\textbf{Inference tree} shows what the engine made of a question: each
+subproblem, what was tried on it, and what came of it.
+
+\section{Changing}
+
+\textbf{Edit} has forms to assert and unassert a sentence, and to create,
+rename, merge and kill constants. A refused sentence is answered with the
+reasons. An assertion's page has forms to change or remove that assertion, and
+a constant's page has links to make an instance of it, a special case of it,
+or a term like it.
+
+All changes go through the same functions as at the prompt, with the same
+checks, and into the journal. \textbf{Changes} lists them, newest first.
+
+\section{Tools}
+
+\begin{reftable}{0.28}{0.66}{Tool}{Use}
+Alphabetical index & all constants by name \\
+Hierarchy browser & above and below by any predicate, to a chosen depth \\
+Find assertion & is exactly this sentence stored, and where? \\
+WFF check & could this be asserted? Nothing is changed \\
+Index overlap & assertions that mention all of several terms \\
+Compose KE text & a batch of changes as KE text (chapter~\ref{ch:changing}) \\
+Hypothesize & makes a constant for each variable of a sentence and asserts it: ``what if there were such a thing?'' \\
+Template-based entry & a query and a pattern: one change for each answer, shown first and done when you confirm \\
+Examine a sentence & its English, whether it is well formed, stored, true \\
+Display by date & what was asserted or created between two days \\
+Sources & the attached tables (chapter~\ref{ch:outside-data}) \\
+System, History, Options & counts and running time; what you looked at; lines on a page, time limit, your name for the bookkeeping \\
+\end{reftable}
+
+\section{Safety}
+
+The browser can change the KB, so it guards its door. It listens on
+127.0.0.1 only, refuses requests addressed to any other host name, and
+accepts a change only from its own forms. What you type is read as data and
+cannot run Lisp. There is no login: whoever uses this machine can use it.

@@ -1,0 +1,235 @@
+\chapter{Rules}
+\label{ch:rules}
+
+Lesson 4 introduces rules. This chapter lists every kind, and the ways to
+steer their use. The examples are about birds:
+
+%run: (defun mk (kind names) (dolist (n names) (cyc-assert (list #$isa (cyc-create-new-ephemeral n) kind) #$UniversalVocabularyMt)))
+%run: (progn (mk #$Microtheory '("BirdMt")) (cyc-assert (list #$genlMt (find-constant "BirdMt") #$BaseKB) #$UniversalVocabularyMt))
+%run: (progn (mk #$Collection '("MyBird" "MyPenguin" "MyNest" "AbleFlyer")) (mk #$UnaryPredicate '("canFly" "activeByDay" "activeByNight" "eatsFish" "livesNearWater")) (mk #$BinaryPredicate '("buildsNest" "preysOnBird")))
+%run: (mapcar (lambda (p) (cyc-assert (list #$genls (find-constant (first p)) (second p)) #$UniversalVocabularyMt)) (list (list "MyBird" #$Animal) (list "MyPenguin" (find-constant "MyBird")) (list "MyNest" #$PartiallyTangible)))
+%run: (mapcar #'cyc-create-new-ephemeral '("Tweety-Bird" "Pingu-Bird"))
+\begin{clyc}
+* (defun bird-assert (sentence &rest properties)
+    (cyc-assert sentence #$BirdMt properties))
+BIRD-ASSERT
+* (defun bird-ask (template sentence &rest properties)
+    (values (new-cyc-query sentence #$BirdMt
+                           (append properties
+                                   (list :return (list :template template)
+                                         :max-transformation-depth 1)))))
+BIRD-ASK
+* (bird-assert '(#$isa #$Tweety-Bird #$MyBird))
+T
+* (bird-assert '(#$isa #$Pingu-Bird #$MyPenguin))
+T
+\end{clyc}
+
+(The collections \cyc*{MyBird} and \cyc*{MyPenguin}, a kind of \cyc*{MyBird}, and the
+predicates used below were made as in lesson 3.)
+
+\section{The plain rule}
+
+\begin{code}
+(#$implies CONDITION CONCLUSION)
+\end{code}
+
+CONDITION is an atomic sentence or an \cyc{and} of several, which may contain
+\cyc{or}, \cyc{not}, \cyc{unknownSentence}, \cyc{thereExists} and computed
+predicates such as \cyc{greaterThan}.
+
+\begin{clyc}
+* (bird-assert '(#$implies (#$isa ?B #$MyBird) (#$canFly ?B)))
+T
+* (bird-ask '?B '(#$canFly ?B))
+(#$Pingu-Bird #$Tweety-Bird)
+\end{clyc}
+
+Every variable of the conclusion should occur in the condition.
+
+\section{Forward or backward}\index{rule!forward and backward}
+
+\begin{longtable}{@{}p{0.22\linewidth}p{0.36\linewidth}p{0.36\linewidth}@{}}
+\toprule
+& \textbf{Backward (default)} & \textbf{Forward} \\ \midrule \endhead
+runs & when a question needs it & when a fact fits its condition \\
+conclusions & found again each time & stored, and withdrawn when a support goes \\
+the question & needs \kw{max-transformation-depth} & needs nothing \\
+costs & time at each question & time at each change, and space \\
+good for & large or seldom asked results & small results asked often; \cyc{isa} conclusions \\
+\bottomrule
+\end{longtable}
+
+|'(:direction :forward)| as the third argument of \fn{cyc-assert} makes a
+forward rule. A conclusion is filed in the lowest microtheory that sees all
+of its supports.
+
+Forward rules feed each other: a conclusion may set off the next rule. A
+circle of forward rules that keeps making new function terms would never
+end.
+
+\section{Rules about membership}\index{rule!concluding membership}
+
+A backward rule that concludes \cyc{isa} or \cyc{genls} is \emph{not} used by an
+ordinary question, however deep. Membership is looked up and not derived.
+
+\begin{clyc}
+* (bird-assert '(#$implies (#$canFly ?B) (#$isa ?B #$AbleFlyer)))
+T
+* (bird-ask '?B '(#$isa ?B #$AbleFlyer) :max-transformation-depth 2)
+NIL
+\end{clyc}
+
+There are three ways out:
+
+\begin{enumerate}
+\item make the rule forward. This is the usual choice;
+\item mark the collection, so that such rules are used for it:
+
+\begin{clyc}
+* (cyc-assert '(#$collectionBackchainEncouraged #$AbleFlyer)
+              #$UniversalVocabularyMt)
+T
+* (bird-ask '?B '(#$isa ?B #$AbleFlyer) :max-transformation-depth 2)
+(#$Pingu-Bird #$Tweety-Bird)
+\end{clyc}
+
+\item pass |:allow-hl-predicate-transformation? t| with the question. Do that
+only when the thing asked about is given; with an open variable the engine
+considers every such rule of the KB, which can take very long.
+\end{enumerate}
+
+\section{Exceptions}\index{exceptions}
+
+\begin{code}
+(#$exceptWhen CONDITION RULE)
+(#$exceptFor TERM RULE)
+\end{code}
+
+\begin{clyc}
+* (bird-assert '(#$exceptWhen (#$isa ?B #$MyPenguin)
+                   (#$implies (#$isa ?B #$MyBird) (#$canFly ?B))))
+T
+* (bird-ask '?B '(#$canFly ?B))
+(#$Tweety-Bird)
+* (bird-ask '?B '(#$canFly ?B) :allow-abnormality-checking? nil)
+(#$Pingu-Bird #$Tweety-Bird)
+\end{clyc}
+
+RULE is written as it was asserted, with the same variable names, in the same
+microtheory. If the rule was not there yet, it is made. \cyc{exceptFor} is
+for a rule with one variable and names a single excepted case. The last call
+shows how to ask what would hold without exceptions.
+
+The opposite is a requirement:
+|(#$pragmaticRequirement CONDITION (#$ist MT RULE))| lets RULE be used only
+where CONDITION holds.
+
+To switch off one assertion for a lower microtheory and all below it, assert
+|(#$except (#$ist MT SENTENCE))| there. It works for facts and rules, and
+unasserting it brings the assertion back.
+
+\section{Something exists}
+
+A conclusion may say that there is a thing without naming it:
+
+\begin{clyc}
+* (bird-assert '(#$implies (#$isa ?B #$MyBird)
+                           (#$thereExists ?N
+                             (#$and (#$isa ?N #$MyNest)
+                                    (#$buildsNest ?B ?N)))))
+T
+* (bird-ask '?B '(#$thereExists ?N (#$buildsNest ?B ?N)))
+(#$Pingu-Bird #$Tweety-Bird)
+* (bird-ask '?N '(#$buildsNest #$Tweety-Bird ?N)
+            :allow-indeterminate-results? nil)
+NIL
+\end{clyc}
+
+Each bird has a nest, so the first question has answers. Which nest is
+unknown. If you ask for it without that last property, the answer is a term
+such as |(#$SKF-2163334188 #$Tweety-Bird)|, ``the nest that goes with
+Tweety''. The function is called a \emph{skolem} function\index{skolem function}, made by Clyc for this
+rule.
+
+A \emph{forward} rule with such a conclusion draws nothing: things are not
+invented one after the other. When the relation holds for a whole collection,
+|(#$relationAllExists #$buildsNest #$MyBird #$MyNest)| says the same without
+a rule and needs no rule step.
+
+\section{Negation and alternatives}
+
+An ordinary rule also works in reverse. From ``what eats fish lives near
+water'' and ``Tweety does not live near water'' it follows that Tweety does
+not eat fish:
+
+\begin{clyc}
+* (bird-assert '(#$implies (#$eatsFish ?B) (#$livesNearWater ?B)))
+T
+* (bird-assert '(#$not (#$livesNearWater #$Tweety-Bird)))
+T
+* (bird-ask t '(#$not (#$eatsFish #$Tweety-Bird)))
+(T)
+\end{clyc}
+
+A conclusion may be an \cyc{or}. When all but one of the alternatives are
+known to be false, the last is proved:
+
+\begin{clyc}
+* (bird-assert '(#$implies (#$isa ?B #$MyBird)
+                           (#$or (#$activeByDay ?B) (#$activeByNight ?B))))
+T
+* (bird-assert '(#$not (#$activeByDay #$Tweety-Bird)))
+T
+* (bird-ask '?B '(#$activeByNight ?B))
+(#$Tweety-Bird)
+\end{clyc}
+
+A conclusion may be a \cyc{not}. |(#$equiv A B)| is stored as two rules, one
+each way.
+
+\section{Open and closed world}\index{closed world}
+
+Unless told otherwise, Clyc takes the KB to be incomplete. You can close the
+world for one predicate or collection:
+
+\begin{reftable}{0.44}{0.5}{Assertion}{Meaning}
+|(#$completeExtentAsserted P)| & all that is true of P is stored \\
+|(#$completeExtentEnumerable P)| & all that is true of P can be found \\
+|(#$completeExtentDecidable P)| & for given arguments it can be decided \\
+|(#$completelyEnumerableCollection C)| & all instances of C can be found \\
+|(#$completelyDecidableCollection C)| & membership of C can be decided \\
+\end{reftable}
+
+After any of these a sentence about P or C with nothing open is false when it
+is not found, and |(#$not ...)| of it is true.
+
+|(#$unknownSentence A)| in a rule's condition is another matter. It holds as
+long as A is not proved, so such a conclusion can be undone by more
+knowledge. Backward rules are safest for this, because they look again each
+time.
+
+\section{Steering the search}
+
+\begin{reftable}{0.40}{0.54}{Assertion}{Effect}
+|(#$backchainForbidden P)| & no rule is ever used to prove P \\
+|(#$backchainRequired P)| & P is proved by rules only; stored facts of it are not looked up \\
+|(#$collectionBackchainRequired C)| & the same for membership of C \\
+\end{reftable}
+
+\section{Advice}
+
+\begin{itemize}
+\item \textbf{First look for a property.} Symmetry, transitivity,
+\cyc{genlPreds}, \cyc{genlInverse}, \cyc{relationAllInstance} and
+\cyc{disjointWith} replace the most common rules, and cost no rule step.
+\item \textbf{Say what the variables are.} A condition |(#$isa ?B #$MyBird)|
+keeps a rule away from things it is not meant for.
+\item \textbf{Beware of rules that call themselves.} ``An ancestor of an
+ancestor is an ancestor'' as a backward rule multiplies with each level. Make
+the predicate transitive.
+\item \textbf{Two variables may be the same thing.} Add \cyc{different}
+where they must not.
+\item \textbf{Test both ways}: a case where the rule must fire, and one where
+it must not.
+\end{itemize}

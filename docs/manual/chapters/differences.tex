@@ -1,0 +1,57 @@
+\chapter{Clyc and OpenCyc}
+\label{ch:differences}
+
+Clyc was made by carrying over the part of Cyc's engine that was released for
+the LarKC project, and by writing what was missing until its answers matched
+those of the OpenCyc 4.0 server. This chapter says where they still differ.
+The details and test scores are in |docs/using-clyc.md|, the current state in
+|notes/status.md|.
+
+\section{The same}
+
+The knowledge base, assertion for assertion. CycL. The taxonomy. Questions
+with joins, negation, rules, arithmetic and time. Assert, unassert and kill
+with their checks, forward rules, and the withdrawal of conclusions. Both
+API protocols. Some 130 tests compare the two, and in ordinary use you should
+not notice a difference.
+
+\section{Less than OpenCyc}
+
+\begin{itemize}
+\item \textbf{Some lookup modules are missing.} A few special predicates are
+answered from stored assertions only, so answers can be fewer.
+|docs/hl-module-status.md| lists every module.
+\item \textbf{Some functions named in the KB are missing}, mostly for
+language and outside data. A term built from one is not evaluated.
+\item \textbf{About 1,300 utility functions} of the server's API do not
+exist. |docs/api-reference.md| lists those that do.
+\item \textbf{English} comes from patterns, without inflection.
+\item \textbf{The browser} is simpler.
+\item \textbf{Requests are not carried out in parallel.}
+\item \textbf{Functions that would run any program} from within a question or
+an assertion are left out on purpose.
+\end{itemize}
+
+\section{Different}
+
+\begin{itemize}
+\item In some joins the server gives nothing although each part has answers,
+because of the order in which it searches. Clyc gives the answers.
+\item In a few arithmetic cases, such as the arc sine of 2, the server
+answers with nonsense and Clyc not at all.
+\item When several answers are cut off by \kw{max-number}, which ones you get
+may differ.
+\end{itemize}
+
+\section{More than OpenCyc}
+
+The extensions (chapters~\ref{ch:extensions} and~\ref{ch:outside-data}), the
+journal, saved worlds, text export, and the whole source to read and change.
+With |--no-extensions| the first of these are gone and Clyc answers as Cyc
+does.
+
+\section{Licences}\index{licence}
+
+Clyc is under the GNU Affero General Public License, version 3. If you offer
+a changed Clyc to others over a network, you must offer them its source. The
+OpenCyc knowledge base is under the Apache License 2.0.

@@ -1,5 +1,9 @@
 # Using Clyc with the OpenCyc 4.0 knowledge base
 
+For learning Clyc and for everyday use read the manual,
+[`manual/manual.pdf`](manual/manual.pdf). This file is the detailed record: every
+behaviour, the comparison with the server, and the test scores.
+
 This guide covers running Clyc as a working Cyc: loading a knowledge base,
 asking queries, changing the KB, and checking Clyc against the OpenCyc 4.0
 server. It describes the state of the `master` branch. For the design of each

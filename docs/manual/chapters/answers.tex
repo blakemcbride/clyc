@@ -1,0 +1,240 @@
+\chapter{\texorpdfstring{Appendix~\ref{ch:answers}
+\label{ch:answers}: answers to the exercises}{Appendix answers to the exercises}}
+
+These continue the course's session; where an answer uses \fn{site-ask} or
+another function of the lessons, it is the one defined there.
+
+\section{Lesson 1}
+
+\textbf{1.} The planet is \cyc{PlanetVenus}:
+
+\begin{clyc}
+* (find-constant "PlanetVenus")
+#$PlanetVenus
+* (length (all-term-assertions #$PlanetVenus))
+14
+\end{clyc}
+
+\textbf{2.} \fn{constant-apropos} on ``WebServer'' gives a long list, mostly programs.
+The machines are \cyc{WebServer-Network}:
+
+\begin{clyc}[lines=5]
+* (constant-apropos "WebServer-")
+(#$4DWebServer-TheProgram #$A1WebServer-TheProgram
+ #$AbyssWebServer-TheProgram #$BiblioWebServer-TheProgram
+ #$BoaWebserver-TheProgram #$DPECOnlineCoursewareWebServer-TheProgram
+ #$DinosWebserver-TheProgram #$EssentiaWebServer-TheProgram
+ #$FalconWebServer-TheProgram #$GoAheadWebServer-TheProgram
+...
+* (genl? #$WebServer-Network #$ComputerServer #$EverythingPSC)
+T
+* (comment #$WebServer-Network)
+"A subcollection of #$Computer, whose instances function as
+web servers for instances of #$ComputerNetwork."
+\end{clyc}
+
+\textbf{3.} No, and to the KB nothing can be both: the two collections are
+disjoint. The comment on \cyc{Dog} admits that this is a simplification,
+because the two do interbreed.
+
+\begin{clyc}
+* (genl? #$Wolf #$Dog #$EverythingPSC)
+NIL
+* (disjoint-with? #$Wolf #$Dog #$EverythingPSC)
+T
+\end{clyc}
+
+\section{Lesson 2}
+
+\textbf{1.}
+
+\begin{clyc}
+* (new-cyc-query '(#$and (#$isa ?X #$TerrestrialPlanet)
+                         (#$prettyString-Canonical ?X ?NAME))
+                 #$EverythingPSC
+                 '(:return (:template (?X ?NAME))))
+((#$PlanetMercury "Mercury") (#$PlanetVenus "Venus")
+ (#$PlanetEarth "Earth") (#$PlanetMars "Mars"))
+:EXHAUST-TOTAL
+\end{clyc}
+
+\textbf{2.} Ask with a variable in the place of the collection. The query follows
+\cyc{genls} upwards and gives everything; \fn{min-isa} gives the lowest:
+
+\begin{clyc}[lines=8]
+* (new-cyc-query '(#$isa #$PlanetPluto ?C) #$EverythingPSC
+                 '(:return (:template ?C)))
+((#$SpatialScaleComparableIndividualsFn #$Kilometer) #$rdfs:Resource
+ #$owl:Thing #$Planet #$ShapedObject #$RoundObject
+ (#$CollectionDifferenceFn #$Thing #$PerceptualAgent) #$ExanimateObject
+ #$NaturalTangibleStuff (#$CollectionDifferenceFn #$Thing #$Person)
+ (#$CollectionDifferenceFn #$TemporalThing #$BiologicalLivingObject)
+ #$Agent-Underspecified #$SurfaceRegion-Underspecified
+ #$Landmark-Underspecified #$Region-Underspecified
+ #$Boundary-Underspecified #$SpatialThing-Localized
+...
+* (min-isa #$PlanetPluto #$EverythingPSC)
+(#$Planet #$DwarfPlanet)
+\end{clyc}
+
+\textbf{3.}
+
+\begin{clyc}
+* (new-cyc-query
+   '(#$evaluate ?D (#$TimeElapsedFn
+                    (#$DayFn 1 (#$MonthFn #$January (#$YearFn 2028)))
+                    (#$DayFn 1 (#$MonthFn #$March (#$YearFn 2028)))))
+   #$BaseKB '(:return (:template ?D)))
+((#$DaysDuration 60))
+:EXHAUST-TOTAL
+\end{clyc}
+
+\section{Lesson 3}
+
+\textbf{1.}
+
+\begin{clyc}
+* (cyc-create-new-ephemeral "TechClara")
+#$TechClara
+* (site-assert '(#$isa #$TechClara #$SiteTechnician)
+               '(#$looksAfter #$TechClara #$AlderServer))
+(T T)
+\end{clyc}
+
+\textbf{2.} ``Nobody'' is \cyc{unknownSentence} around \cyc{thereExists}:
+
+\begin{clyc}
+* (site-ask '?H '(#$and (#$isa ?H #$ComputerServer)
+                        (#$unknownSentence
+                         (#$thereExists ?P (#$looksAfter ?P ?H)))))
+NIL
+\end{clyc}
+
+To see that it works, make a server nobody looks after and ask again.
+
+\textbf{3.}
+
+\begin{clyc}
+* (site-ask '?S '(#$and (#$runsOnHost #$LoginService ?H)
+                        (#$runsOnHost ?S ?H)
+                        (#$different ?S #$LoginService)))
+(#$WebShop)
+\end{clyc}
+
+\section{Lesson 4}
+
+\textbf{1.} The rule uses \cyc*{onCallFor} twice, and each of those takes a rule step
+of its own:
+
+\begin{clyc}
+* (cyc-create-new-ephemeral "worksWithTech")
+#$worksWithTech
+* (define-site-predicate #$worksWithTech #$SiteTechnician #$SiteTechnician
+    "(#$worksWithTech A B): the work of A and B depends on each other.")
+(T T T T)
+* (site-assert '(#$implies (#$and (#$onCallFor ?A ?S)
+                                  (#$needsService ?S ?T)
+                                  (#$onCallFor ?B ?T)
+                                  (#$different ?A ?B))
+                           (#$worksWithTech ?A ?B)))
+(T)
+* (site-ask '(?A ?B) '(#$worksWithTech ?A ?B) 1)
+NIL
+* (site-ask '(?A ?B) '(#$worksWithTech ?A ?B) 2)
+((#$TechClara #$TechAnna) (#$TechAnna #$TechClara) (#$TechAnna #$TechBruno)
+ (#$TechClara #$TechBruno) (#$TechBruno #$TechAnna))
+\end{clyc}
+
+Depth 2 is enough: one step for the rule itself and one below it. The two
+\cyc*{onCallFor} conditions stand side by side and each counts from the same
+level.
+
+\textbf{2.} |(#$unknownSentence (#$runsOnHost ?S ?H))| says only that no service is
+\emph{recorded} there. It can be believed when the record is complete, which is
+what |(#$completeExtentAsserted #$runsOnHost)| states.
+
+\textbf{3.} \cyc{TheSetOf} gathers the servers, and \cyc{PlusAll} adds up a function of
+each. There is no function for the cost, only a predicate, so adding up in
+Lisp is simpler:
+
+\begin{clyc}
+* (reduce #'+ (mapcar #'second
+                      (site-ask '(?H ?C) '(#$monthlyCost ?H ?C))))
+205
+\end{clyc}
+
+(The 25 of \cyc*{DogwoodServer} from lesson 6 is in this sum.) Ask for the
+server together with the cost. Two servers with the same price
+would otherwise be one answer.
+
+\section{Lesson 5}
+
+\textbf{1.}
+
+\begin{clyc}
+* (site-why '(#$onCallFor ?P #$WebShop))
+?P = #$TechAnna
+    if ?var0 looks after ?var1 and ?var2 runs on host ?var1, then ?var0 on call for ?var2
+    Web Shop runs on host Alder Server
+    Tech Anna looks after Alder Server
+?P = #$TechClara
+    if ?var0 looks after ?var1 and ?var2 runs on host ?var1, then ?var0 on call for ?var2
+    Web Shop runs on host Alder Server
+    Tech Clara looks after Alder Server
+NIL
+\end{clyc}
+
+\textbf{2.} No answers. The services are declared in \cyc*{SiteMt}, and \cyc{BaseKB}
+does not see it.
+
+\textbf{3.} The third: the call allows no rule steps, since the depth was left
+out.
+
+\section{Lesson 6}
+
+\textbf{1.}
+
+\begin{clyc}
+* (cyc-create-new-ephemeral "overloadedTech")
+#$overloadedTech
+* (cyc-assert '(#$isa #$overloadedTech #$UnaryPredicate)
+              #$UniversalVocabularyMt)
+T
+* (cyc-assert '(#$arg1Isa #$overloadedTech #$SiteTechnician)
+              #$UniversalVocabularyMt)
+T
+* (site-assert '(#$implies (#$and (#$looksAfter ?P ?H1)
+                                  (#$looksAfter ?P ?H2)
+                                  (#$different ?H1 ?H2)
+                                  (#$isa ?H1 #$CriticalServer)
+                                  (#$isa ?H2 #$CriticalServer))
+                           (#$overloadedTech ?P)))
+(T)
+* (site-ask '?P '(#$overloadedTech ?P) 1)
+NIL
+* (site-assert '(#$looksAfter #$TechAnna #$CedarServer))
+(T)
+* (site-ask '?P '(#$overloadedTech ?P) 1)
+(#$TechAnna)
+\end{clyc}
+
+Without \cyc{different} the two variables could both be the same server, and
+everybody who looks after one critical server would be reported.
+
+\textbf{2.}
+
+\begin{clyc}
+* (defun outage-report (server)
+    (dolist (service (site-ask '?S (list #$hitByOutageOf '?S server) 1))
+      (format t "~&~a: call ~{~a~^ or ~}~%"
+              (generate-phrase service)
+              (mapcar #'generate-phrase
+                      (site-ask '?P (list #$onCallFor '?P service) 1)))))
+OUTAGE-REPORT
+* (outage-report #$BirchServer)
+Order Database: call Tech Anna
+Payment Service: call Tech Bruno or Tech Anna
+Login Service: call Tech Anna or Tech Clara
+Web Shop: call Tech Anna or Tech Clara
+NIL
+\end{clyc}

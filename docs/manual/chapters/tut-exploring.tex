@@ -1,0 +1,208 @@
+\chapter{Lesson 1: exploring the knowledge base}
+\label{ch:tut-exploring}
+
+The next six chapters are one course. You look round the knowledge base,
+ask it questions, then build a small application of your own: a description
+of the servers and services of a computer site, which can tell you what an
+outage would bring down and who has to be called. Type every form. Each
+lesson takes twenty to thirty minutes and continues from the one before.
+
+Chapter~\ref{ch:ideas} explains the ideas behind what you type. If a word such as
+\emph{microtheory} is new to you, look there or in the glossary (appendix~\ref{ch:glossary}).
+
+\section{Start a session for the course}
+
+From the |clyc/| directory:
+
+\begin{code}
+export CLYC_JOURNAL=$HOME/course-journal.lisp
+export CLYC_WORLD=$HOME/course-world.core
+tools/clyc.sh
+\end{code}
+
+\begin{code}
+;;; KB loaded: 188,111 constants, 48,238 NARTs, 1,889,842 assertions
+;;; extension facts: 95 asserted
+;;; Clyc extensions: event-dates,units
+*
+\end{code}
+
+The two variables give the course a journal of its own. The journal records
+every change you make, and Clyc replays it at the next start, so you can
+stop after any lesson with |(sb-ext:exit)| and continue later by typing the
+same three lines. Without the variables the changes would go into your
+normal journal.
+
+In this manual a line that begins with |*| is the prompt and what you type
+after it. Do not type the |*|. The lines that follow are what Clyc prints.
+Everything shown was run, and the output is copied from the run.
+
+\section{Find a term}
+
+The knowledge base (KB) has 188,111 constants. A constant is written
+\cyc{Name}, and capital letters count. \fn{find-constant} looks one up:
+
+\begin{clyc}
+* (find-constant "Dog")
+#$Dog
+* (find-constant "Dgo")
+NIL
+\end{clyc}
+
+NIL means there is no such constant. Make a habit of this check, for the
+reason shown here:
+
+\begin{clyc}
+* #$Dgo
+#$Dgo
+\end{clyc}
+
+The reader made a new, empty term on the spot and said nothing. A question
+that uses a misspelt name is therefore not an error. It is a question about
+a term nobody has said anything about, and it has no answers. \textbf{When an
+answer is unexpectedly empty, check the spelling first.}
+
+When you know only part of a name, there are two searches. \fn{constant-complete}
+takes the start of a name, \fn{constant-apropos} any part of it:
+
+\begin{clyc}[lines=6]
+* (constant-complete "PlanetM")
+(#$PlanetMars #$PlanetMercury #$PlanetMoonStudios)
+* (constant-apropos "ComputerServer")
+(#$ComputerServer #$ComputerServerCabinet-BladeServer
+ #$ComputerServerTypeByFunction #$ComputerServerWithChassisFn
+ #$StoringComputerServersForUse #$computerServerWithChassisType)
+\end{clyc}
+
+And when you know only the English, \fn{denots-of-string} gives the terms that
+have the string as a name:
+
+\begin{clyc}
+* (denots-of-string "wolf")
+(#$Wolf)
+((#$prettyString-Canonical))
+* (denots-of-string "hot dog")
+(#$HotDog)
+((#$prettyString-Canonical))
+\end{clyc}
+
+\section{Read about a term}
+
+|comment| gives the KB's own documentation of a term:
+
+\begin{clyc}
+* (comment #$ComputerServer)
+"A specialization of #$Computer. Each instance of this collection provides some service for other computers connected to it via a #$ComputerNetwork, by running instances of #$ServerProgram."
+* (comment #$bordersOn)
+"(#$bordersOn REGION1 REGION2) means that the #$GeographicalRegions REGION1 and REGION2 are physically adjacent to each other and do not overlap, i.e. there is a border between them.  Examples: (#$bordersOn #$CentralUSATimeZone #$MountainUSATimeZone), (#$bordersOn (#$TerritoryFn #$Nepal) (#$TerritoryFn #$Tibet))."
+\end{clyc}
+
+Read the comment before you use a term in a sentence. It says which
+argument is which.
+
+\fn{all-term-assertions} gives every stored sentence that mentions a term.
+\fn{assertion-el-ist-formula} shows an assertion as a sentence together with
+the microtheory it is stored in:
+
+\begin{clyc}
+* (length (all-term-assertions #$PlanetMars))
+12
+* (mapcar #'assertion-el-ist-formula
+          (first-n 4 (all-term-assertions #$PlanetMars)))
+((#$ist #$UniverseDataMt (#$isa #$PlanetMars #$Planet))
+ (#$ist #$SimpleAstronomyDataMt (#$isa #$PlanetMars #$CelestialBody))
+ (#$ist #$UniverseDataMt (#$isa #$PlanetMars #$TerrestrialPlanet))
+ (#$ist #$UniversalVocabularyMt (#$isa #$PlanetMars #$Individual)))
+\end{clyc}
+
+\section{Walk the taxonomy}
+
+Most of the KB hangs on two relations. \cyc{isa} says that a thing is an
+instance of a collection: Mars is a planet. \cyc{genls} says that a collection
+is part of a wider one: every planet is an astronomical body. The functions
+that follow them are fast, because the engine keeps these links as graphs.
+
+What is directly above \cyc{Dog}, and what is \cyc{Dog} itself an instance of?
+
+\begin{clyc}
+* (min-genls #$Dog)
+(#$CanisGenus)
+* (min-isa #$Dog)
+(#$BiologicalSpecies #$DomesticatedAnimalType
+ #$SomeSampleKindsOfMammal-Biology-Topic)
+\end{clyc}
+
+Notice the difference. A dog is an animal, so the collection \cyc{Dog} is
+below \cyc{Animal} by \cyc{genls}. The collection itself is not an animal. It is
+a species, so it is an \emph{instance} of \cyc{BiologicalSpecies}. Mixing the two up is
+the most common beginner's error in CycL.
+
+\fn{genl?} and \fn{isa?} test one link, however long the chain:
+
+\begin{clyc}
+* (genl? #$Dog #$Animal #$EverythingPSC)
+T
+* (isa? #$Dog #$Animal #$EverythingPSC)
+NIL
+* (isa? #$Dog #$BiologicalSpecies #$EverythingPSC)
+T
+\end{clyc}
+
+The last argument is the microtheory to look from. \cyc{EverythingPSC} means
+``with everything in view''. Counts of everything above and below:
+
+\begin{clyc}
+* (length (all-genls #$Dog #$EverythingPSC))
+113
+* (length (all-specs #$Dog #$EverythingPSC))
+265
+\end{clyc}
+
+And the reason for a link:
+
+\begin{clyc}
+* (why-genl? #$Dog #$Animal #$EverythingPSC)
+(((#$genls #$Dog #$DomesticatedAnimal) :TRUE)
+ ((#$genls #$DomesticatedAnimal #$NonPersonAnimal) :TRUE)
+ ((#$genls #$NonPersonAnimal #$Animal) :TRUE)
+ (:ISA (#$isa #$genls #$TransitiveBinaryPredicate) #$UniversalVocabularyMt
+  :TRUE-DEF))
+\end{clyc}
+
+Collections can also be known to have nothing in common. That is how the KB
+can deny things, and how it catches mistakes in what you tell it:
+
+\begin{clyc}
+* (disjoint-with? #$Dog #$Cat #$EverythingPSC)
+T
+* (disjoint-with? #$Dog #$DomesticPet #$EverythingPSC)
+NIL
+\end{clyc}
+
+\section{The same in a browser}
+
+Reading about terms is more comfortable in a web browser. At the prompt:
+
+\begin{code}
+(start-browser-server)
+\end{code}
+
+prints the port number, 3602, and |http://localhost:3602/| is then the KB as
+web pages. Type a name in the Find box; every term on a page is a link. (|tools/clyc.sh --browser| starts it with Clyc.) The prompt keeps working while the browser
+runs. Chapter~\ref{ch:browser} describes the pages.
+
+\section{Exercises}
+
+\begin{enumerate}
+\item
+  Is there a constant for the planet Venus? What is it called, and how many
+  assertions mention it?
+\item
+  What does the KB call the collection of web servers (the machines)? Find
+  it with \fn{constant-apropos} and check with \fn{genl?} that it is a kind of
+  \cyc{ComputerServer}.
+\item
+  Is a wolf a dog, as the KB sees it? Can something be both?
+\end{enumerate}
+
+Answers are in appendix~\ref{ch:answers}.

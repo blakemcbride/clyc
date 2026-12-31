@@ -1,0 +1,54 @@
+\chapter{Glossary}
+\label{ch:glossary}
+
+\begin{description}[style=nextline,leftmargin=1.5em,itemsep=4pt]
+\item[abduction] Answering a question by assuming what is missing.
+\item[arity] The number of arguments of a predicate or function.
+\item[assertion] A sentence stored in the KB, with its microtheory, truth,
+strength, direction and supports.
+\item[atomic sentence] A predicate with its arguments, without connectives.
+\item[backward] Of a rule: used when a question needs it.
+\item[binding] A variable with its value in an answer.
+\item[canonical form] The one form in which the KB stores a sentence, however
+it was written.
+\item[CFASL] The binary format of Cyc's files and of one of its protocols.
+\item[collection] A kind of thing; what \cyc{isa} and \cyc{genls} point to.
+\item[constant] A named term, written |#$Name|.
+\item[CycL] The language of the KB.
+\item[deduction] The record that an assertion follows from others.
+\item[EL, HL] Epistemological level, what people write; heuristic level, what
+the engine stores.
+\item[FORT] A term stored in the KB: a constant or a NART.
+\item[forward] Of a rule: its conclusions are drawn at once and stored.
+\item[GAF] Ground atomic formula, a fact without variables.
+\item[halt reason] Why a query stopped.
+\item[individual] A thing that is not a collection and has no instances.
+\item[journal] The file in which Clyc records your changes.
+\item[KB] Knowledge base.
+\item[literal] One atomic part of a question, or its negation.
+\item[microtheory (MT)] A context: a named group of assertions that hold
+together.
+\item[NART, NAUT] A function term that is stored in the KB as a term of its
+own; one that is only written.
+\item[NAT] Non-atomic term, a function with its arguments, such as
+|(#$FruitFn #$AppleTree)|.
+\item[open and closed world] Whether what cannot be found is unknown or
+false.
+\item[predicate] A relation; its name starts with a small letter.
+\item[PSC] Problem solving context, a microtheory meant only for asking.
+\item[removal] Answering a literal by lookup or computation, without a rule.
+\item[rule] A sentence with \cyc{implies}.
+\item[SBHL] The part of the engine that keeps the taxonomy as graphs.
+\item[skolem function] A function Clyc makes for ``there is a'' in the
+conclusion of a rule.
+\item[SKSI] The link to tables outside the KB.
+\item[strength] Default or monotonic.
+\item[SubL] Cyc's own dialect of Lisp.
+\item[support] Something an answer or a deduction rests on.
+\item[TMS] Truth maintenance: the withdrawal of conclusions whose supports are
+gone.
+\item[transformation] One use of a rule on a literal.
+\item[WFF] Well-formed formula: a sentence with the right number and kinds
+of arguments.
+\item[world] A saved image of the running system.
+\end{description}

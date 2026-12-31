@@ -1,0 +1,59 @@
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{fontspec}
+\setmainfont{Libertinus Serif}
+\setsansfont{Libertinus Sans}
+\setmonofont{DejaVu Sans Mono}[Scale=0.8]
+\usepackage{microtype}
+\usepackage{parskip}
+\usepackage{xcolor}
+\usepackage{array,booktabs,longtable}
+\usepackage{enumitem}
+\setlist{nosep,leftmargin=1.6em}
+\usepackage{fvextra}
+\usepackage{makeidx}
+\makeindex
+\usepackage[hidelinks,bookmarksnumbered]{hyperref}
+\hypersetup{pdftitle={Clyc: Tutorial and User Manual}}
+\newcommand{\monthname}{\ifcase\month\or January\or February\or March\or April\or May\or June\or
+  July\or August\or September\or October\or November\or December\fi}
+\tolerance=9999
+\setlength{\emergencystretch}{4em}
+\raggedbottom
+\usepackage{needspace}
+\usepackage{etoolbox}
+\pretocmd{\section}{\needspace{7\baselineskip}}{}{}
+
+% Names in the text; each use goes into the index.
+%   \cyc{isa}         a constant of the knowledge base, #$isa
+%   \fn{cyc-assert}   a Lisp function or variable
+%   \kw{max-number}   a keyword, :max-number
+%   \cyc* \fn* \kw*   the same without an index entry
+\makeatletter
+\newcommand{\codefont}[1]{\texttt{#1}}
+\newcommand{\cyc}{\@ifstar{\cyc@plain}{\cyc@ix}}
+\newcommand{\cyc@plain}[1]{\codefont{\#\$#1}}
+\newcommand{\cyc@ix}[1]{\codefont{\#\$#1}\index{#1@\texttt{\#\$#1}}}
+\newcommand{\fn}{\@ifstar{\fn@plain}{\fn@ix}}
+\newcommand{\fn@plain}[1]{\codefont{#1}}
+\newcommand{\fn@ix}[1]{\codefont{#1}\index{#1@\texttt{#1}}}
+\newcommand{\kw}{\@ifstar{\kw@plain}{\kw@ix}}
+\newcommand{\kw@plain}[1]{\codefont{:#1}}
+\newcommand{\kw@ix}[1]{\codefont{:#1}\index{#1@\texttt{:#1}}}
+
+% |code| is code in the text.
+\DefineShortVerb{\|}
+\fvset{breaklines,breakanywhere=false}
+
+% Examples that are run (clyc), code that is not (lisp), shell, plain text.
+% The keys lines=N and full speak to run-examples.sh, not to LaTeX.
+\define@key{FV}{lines}{}
+\define@key{FV}{full}[]{}
+\definecolor{exrule}{gray}{0.72}
+\DefineVerbatimEnvironment{clyc}{Verbatim}{fontsize=\small,frame=leftline,framerule=1.2pt,rulecolor=\color{exrule},framesep=8pt}
+\DefineVerbatimEnvironment{code}{Verbatim}{fontsize=\small,xleftmargin=10pt}
+\makeatother
+\newcommand{\menukey}[1]{\textsf{#1}}
+% \begin{reftable}{WIDTH1}{WIDTH2}{HEAD1}{HEAD2} a & b \\ ... \end{reftable}
+\newenvironment{reftable}[4]{%
+  \begin{longtable}{@{}>{\raggedright\arraybackslash}p{#1\linewidth}>{\raggedright\arraybackslash}p{#2\linewidth}@{}}
+  \toprule \textbf{#3} & \textbf{#4} \\ \midrule \endhead}{\bottomrule\end{longtable}}

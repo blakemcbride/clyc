@@ -1,0 +1,53 @@
+% Clyc: Tutorial and User Manual. Build with "make" (XeLaTeX, US Letter).
+% The examples (environment "clyc") are run and rewritten by run-examples.sh.
+\documentclass[11pt,letterpaper,oneside]{book}
+\input{preamble}
+\begin{document}
+\frontmatter
+\begin{titlepage}
+\centering
+\vspace*{2.2in}
+{\Huge\bfseries Clyc\par}
+\vspace{0.3in}
+{\LARGE Tutorial and User Manual\par}
+\vspace{0.6in}
+{\large A Cyc system in Common Lisp,\\ with the OpenCyc 4.0 knowledge base\par}
+\vfill
+{\large \monthname\ \the\year\par}
+\end{titlepage}
+\tableofcontents
+\mainmatter
+\part{Getting started}
+\include{chapters/introduction}
+\include{chapters/installing}
+\include{chapters/ideas}
+\part{Tutorial}
+\include{chapters/tut-exploring}
+\include{chapters/tut-questions}
+\include{chapters/tut-building}
+\include{chapters/tut-rules}
+\include{chapters/tut-explaining}
+\include{chapters/tut-application}
+\part{Reference}
+\include{chapters/cycl}
+\include{chapters/queries}
+\include{chapters/built-in}
+\include{chapters/changing}
+\include{chapters/rules}
+\include{chapters/microtheories}
+\include{chapters/persistence}
+\include{chapters/browser}
+\include{chapters/api}
+\include{chapters/english}
+\include{chapters/extensions}
+\include{chapters/outside-data}
+\include{chapters/troubleshooting}
+\include{chapters/differences}
+\appendix
+\part{Appendices}
+\include{chapters/quick-reference}
+\include{chapters/glossary}
+\include{chapters/answers}
+\backmatter
+\printindex
+\end{document}

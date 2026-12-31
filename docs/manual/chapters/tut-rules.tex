@@ -1,0 +1,318 @@
+\chapter{Lesson 4: rules}
+\label{ch:tut-rules}
+
+So far Clyc gives back what you put in, joined up. A rule lets it conclude
+something new.
+
+\section{A backward rule}
+
+Whom do you call when a service fails? The person who looks after the
+machine it runs on. A good name would be |responsibleFor|, but look first:
+
+\begin{clyc}
+* (find-constant "responsibleFor")
+#$responsibleFor
+\end{clyc}
+
+The KB has a predicate of that name, with a meaning of its own. Had you not
+looked, \fn{cyc-create-new-ephemeral} would have made a constant called
+\cyc*{responsibleFor-1} or the like, and told you only by the value it returned.
+Take a name that is free:
+
+\begin{clyc}
+* (cyc-create-new-ephemeral "onCallFor")
+#$onCallFor
+* (define-site-predicate #$onCallFor #$SiteTechnician #$SiteService
+    "(#$onCallFor PERSON SERVICE): call PERSON when SERVICE fails.")
+(T T T T)
+* (site-assert '(#$implies (#$and (#$runsOnHost ?SERVICE ?SERVER)
+                                  (#$looksAfter ?PERSON ?SERVER))
+                           (#$onCallFor ?PERSON ?SERVICE)))
+(T)
+\end{clyc}
+
+(If you started Clyc again since lesson 3, type the definitions of
+\fn{define-site-predicate}, \fn{site-assert} and \fn{site-ask} once more. The journal
+keeps the KB, not your Lisp functions. Lesson 6 puts them in a file.)
+
+Ask:
+
+\begin{clyc}
+* (site-ask '(?P ?S) '(#$onCallFor ?P ?S))
+NIL
+\end{clyc}
+
+Nothing. A question uses no rules unless you allow it. The property is
+\kw{max-transformation-depth}, the number of rule steps one proof may take;
+it is the third argument of \fn{site-ask}:
+
+\begin{clyc}
+* (site-ask '(?P ?S) '(#$onCallFor ?P ?S) 1)
+((#$TechAnna #$WebShop) (#$TechAnna #$LoginService)
+ (#$TechAnna #$OrderDatabase) (#$TechBruno #$PaymentService)
+ (#$TechBruno #$MailService))
+* (site-ask '?P '(#$onCallFor ?P #$MailService) 1)
+(#$TechBruno)
+\end{clyc}
+
+These facts are stored nowhere. A \emph{backward} rule, the usual kind, is used
+when a question needs it.
+
+\section{Chains}
+
+The web shop needs the login service, which needs the order database. If the
+database fails, the shop fails, though nobody said so directly. ``Depends on,
+however far down the chain'' is a \emph{transitive} relation, and Cyc has a
+collection for such predicates:
+
+\begin{clyc}
+* (cyc-create-new-ephemeral "dependsOnService")
+#$dependsOnService
+* (define-site-predicate #$dependsOnService #$SiteService #$SiteService
+    "(#$dependsOnService S OTHER): S fails, at once or in the end, when OTHER fails.")
+(T T T T)
+* (cyc-assert '(#$isa #$dependsOnService #$TransitiveBinaryPredicate)
+              #$UniversalVocabularyMt)
+T
+* (cyc-assert '(#$genlPreds #$needsService #$dependsOnService)
+              #$UniversalVocabularyMt)
+T
+* (site-ask '?S '(#$dependsOnService #$WebShop ?S))
+(#$LoginService #$PaymentService #$OrderDatabase)
+* (site-ask '?S '(#$dependsOnService ?S #$OrderDatabase))
+(#$PaymentService #$LoginService #$WebShop)
+\end{clyc}
+
+\cyc{genlPreds} is to predicates what \cyc{genls} is to collections: whatever
+\cyc*{needsService} holds of, \cyc*{dependsOnService} holds of too. No rule was
+needed, so no depth was needed either. When a property of a predicate says
+what you mean, prefer it to a rule: it is faster and always on.
+
+\section{What does an outage bring down?}
+
+A service is hit by the failure of a server if it runs there, or if it
+depends on a service that does. Two rules for one predicate:
+
+\begin{clyc}
+* (cyc-create-new-ephemeral "hitByOutageOf")
+#$hitByOutageOf
+* (define-site-predicate #$hitByOutageOf #$SiteService #$ComputerServer
+    "(#$hitByOutageOf SERVICE SERVER): SERVICE fails when SERVER is down.")
+(T T T T)
+* (site-assert '(#$implies (#$runsOnHost ?S ?H) (#$hitByOutageOf ?S ?H))
+               '(#$implies (#$and (#$dependsOnService ?S ?OTHER)
+                                  (#$runsOnHost ?OTHER ?H))
+                           (#$hitByOutageOf ?S ?H)))
+(T T)
+* (site-ask '?S '(#$hitByOutageOf ?S #$BirchServer) 1)
+(#$OrderDatabase #$PaymentService #$LoginService)
+\end{clyc}
+
+Look closely. The database runs on Birch, and the shop depends on the
+database; you asked that a moment ago. The shop should be in the list, and
+it is not.
+
+\section{An answer that was missing}
+
+This is the one real trap in asking Cyc, so it is worth ten minutes. Ask the
+second rule's condition by itself, and then its first part alone:
+
+\begin{clyc}
+* (site-ask '(?S ?OTHER) '(#$and (#$dependsOnService ?S ?OTHER)
+                                 (#$runsOnHost ?OTHER #$BirchServer)))
+((#$LoginService #$OrderDatabase) (#$PaymentService #$OrderDatabase))
+* (site-ask '(?S ?OTHER) '(#$dependsOnService ?S ?OTHER))
+((#$WebShop #$LoginService) (#$WebShop #$PaymentService)
+ (#$PaymentService #$OrderDatabase) (#$LoginService #$OrderDatabase))
+\end{clyc}
+
+With \emph{both} places open, a transitive predicate gives only the links that
+are stored, not every pair that follows from them. (On a large hierarchy all
+pairs would be millions.) With one place filled it gives everything. In the
+conjunction the engine is free to start at either end. It takes the order it
+expects to be cheapest, here the open \cyc*{dependsOnService} first, and so
+misses the shop. The OpenCyc server gives the same three answers.
+
+The property \kw{removal-backtracking-productivity-limit} makes the engine try
+the other orders too, as long as their first step is not expected to cost
+more than the limit. Put it into \fn{site-ask} for good:
+
+\begin{clyc}
+* (defun site-ask (template sentence &optional (depth 0))
+    (values (new-cyc-query
+             sentence #$SiteMt
+             (list :return (list :template template)
+                   :max-transformation-depth depth
+                   :removal-backtracking-productivity-limit 1000))))
+SITE-ASK
+* (site-ask '?S '(#$hitByOutageOf ?S #$BirchServer) 1)
+(#$OrderDatabase #$PaymentService #$LoginService #$WebShop)
+* (site-ask '?S '(#$hitByOutageOf ?S #$CedarServer) 1)
+(#$PaymentService #$MailService #$WebShop)
+\end{clyc}
+
+If Birch goes down, only the mail survives.
+
+The lesson is general. Try a new question on a case whose answer you know,
+and when transitive predicates are joined with other conditions, give this
+limit.
+
+\section{Joining rules and facts}
+
+Whom do you call when the shop is down? Anyone on call for something it
+depends on:
+
+\begin{clyc}
+* (site-ask '(?P ?S) '(#$and (#$dependsOnService #$WebShop ?S)
+                             (#$onCallFor ?P ?S))
+            1)
+((#$TechAnna #$LoginService) (#$TechAnna #$OrderDatabase)
+ (#$TechBruno #$PaymentService))
+\end{clyc}
+
+\section{A forward rule}
+
+A \emph{forward} rule works at the other end. It runs when it is asserted and
+again whenever a new fact fits, and what it concludes is stored. Let the
+servers that carry something the shop depends on be marked as critical:
+
+\begin{clyc}
+* (cyc-create-new-ephemeral "CriticalServer")
+#$CriticalServer
+* (cyc-assert '(#$isa #$CriticalServer #$Collection) #$UniversalVocabularyMt)
+T
+* (cyc-assert '(#$genls #$CriticalServer #$ComputerServer)
+              #$UniversalVocabularyMt)
+T
+* (cyc-assert '(#$implies (#$and (#$needsService #$WebShop ?S)
+                                 (#$runsOnHost ?S ?H))
+                          (#$isa ?H #$CriticalServer))
+              #$SiteMt '(:direction :forward))
+T
+* (site-ask '?H '(#$isa ?H #$CriticalServer))
+(#$AlderServer #$CedarServer)
+\end{clyc}
+
+The conclusions are there without any rule step in the question. Use a
+forward rule when the conclusion is asked for often and the facts change
+seldom. Use a backward rule otherwise. A forward rule is also the usual
+choice for conclusions about \cyc{isa}: an ordinary question does not use
+backward rules to prove membership of a collection.
+
+\section{Conclusions are withdrawn}
+
+Move the payment service from Cedar to Alder:
+
+\begin{clyc}
+* (cyc-edit '(#$runsOnHost #$PaymentService #$CedarServer)
+            '(#$runsOnHost #$PaymentService #$AlderServer) #$SiteMt)
+T
+* (site-ask '?H '(#$isa ?H #$CriticalServer))
+(#$AlderServer)
+\end{clyc}
+
+Cedar is not critical any more. Nobody removed that fact. Clyc keeps, with
+every conclusion, a record of what it rests on, and withdraws it when the
+support goes. This is called truth maintenance. Move the service back:
+
+\begin{clyc}
+* (cyc-edit '(#$runsOnHost #$PaymentService #$AlderServer)
+            '(#$runsOnHost #$PaymentService #$CedarServer) #$SiteMt)
+T
+* (site-ask '?H '(#$isa ?H #$CriticalServer))
+(#$AlderServer #$CedarServer)
+\end{clyc}
+
+\section{Exceptions}
+
+Bruno goes on holiday. While he is away he is on call for nothing, whatever
+his machines run. A rule in Cyc holds \emph{by default}, and an
+exception takes cases out of it:
+
+\begin{clyc}
+* (cyc-create-new-ephemeral "TechnicianOnLeave")
+#$TechnicianOnLeave
+* (cyc-assert '(#$isa #$TechnicianOnLeave #$Collection)
+              #$UniversalVocabularyMt)
+T
+* (cyc-assert '(#$genls #$TechnicianOnLeave #$SiteTechnician)
+              #$UniversalVocabularyMt)
+T
+* (site-assert '(#$exceptWhen (#$isa ?PERSON #$TechnicianOnLeave)
+                  (#$implies (#$and (#$runsOnHost ?SERVICE ?SERVER)
+                                    (#$looksAfter ?PERSON ?SERVER))
+                             (#$onCallFor ?PERSON ?SERVICE))))
+(T)
+* (site-ask '?P '(#$onCallFor ?P #$MailService) 1)
+(#$TechBruno)
+* (site-assert '(#$isa #$TechBruno #$TechnicianOnLeave))
+(T)
+* (site-ask '?P '(#$onCallFor ?P #$MailService) 1)
+NIL
+\end{clyc}
+
+The rule inside \cyc{exceptWhen} is written exactly as it was asserted, with
+the same variable names. Bruno comes back:
+
+\begin{clyc}
+* (cyc-unassert '(#$isa #$TechBruno #$TechnicianOnLeave) #$SiteMt)
+T
+* (site-ask '?P '(#$onCallFor ?P #$MailService) 1)
+(#$TechBruno)
+\end{clyc}
+
+\section{Not known, and known not}
+
+Does the mail service need the order database?
+
+\begin{clyc}
+* (new-cyc-query '(#$needsService #$MailService #$OrderDatabase) #$SiteMt)
+NIL
+:EXHAUST-TOTAL
+* (new-cyc-query '(#$not (#$needsService #$MailService #$OrderDatabase))
+                 #$SiteMt)
+NIL
+:EXHAUST-TOTAL
+\end{clyc}
+
+Neither the sentence nor its negation can be proved. Cyc does not take what
+it cannot prove to be false: perhaps you forgot to say it. This is the \emph{open
+world} view, and for general knowledge it is the right one.
+
+For your own site you may be sure that you have listed every need. Then say
+so:
+
+\begin{clyc}
+* (cyc-assert '(#$completeExtentAsserted #$needsService) #$SiteMt)
+T
+* (new-cyc-query '(#$not (#$needsService #$MailService #$OrderDatabase))
+                 #$SiteMt)
+(NIL)
+:EXHAUST-TOTAL
+\end{clyc}
+
+Now what is not listed is known to be false, for this one predicate.
+
+A single negative fact can be asserted like any other:
+
+\begin{clyc}
+* (site-assert '(#$not (#$looksAfter #$TechBruno #$BirchServer)))
+(T)
+* (new-cyc-query '(#$not (#$looksAfter #$TechBruno #$BirchServer)) #$SiteMt)
+(NIL)
+:EXHAUST-TOTAL
+\end{clyc}
+
+\section{Exercises}
+
+\begin{enumerate}
+\item
+  Write a rule for |worksWith|: two technicians work together when one is on
+  call for a service that needs a service the other is on call for. What depth does the question need?
+\item
+  A server is |idle| when nothing runs on it. Why can this not be written
+  as a rule with \cyc{unknownSentence} and be believed? When could it?
+\item
+  What does the site cost in all? (Look up \cyc{PlusAll} and
+  \cyc{TheSetOf} in chapter~\ref{ch:built-in}, or add the answers up in Lisp.)
+\end{enumerate}

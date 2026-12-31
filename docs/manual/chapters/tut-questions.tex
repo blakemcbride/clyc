@@ -1,0 +1,199 @@
+\chapter{Lesson 2: asking questions}
+\label{ch:tut-questions}
+
+\section{One question}
+
+\fn{new-cyc-query} takes a sentence and a microtheory to ask it in. A symbol
+that starts with a question mark is a variable:
+
+|clyc {full} * (new-cyc-query '(#$isa ?X #$GasGiant) #$EverythingPSC) (((?X . #$PlanetJupiter)) ((?X . #$PlanetSaturn)) ((?X . #$PlanetUranus))  ((?X . #$PlanetNeptune)) ((?X . #$PlanetTauBooB))) :EXHAUST-TOTAL NIL NIL|
+
+Do not forget the quote before the sentence.
+
+Four values come back:
+
+\begin{enumerate}
+\item
+  the list of answers. Each answer is a list of \emph{bindings}, pairs of a
+  variable and its value;
+\item
+  the halt reason. |:EXHAUST-TOTAL| means the engine looked at everything
+  it was allowed to look at;
+\item
+  the inference itself, when you ask to keep it (chapter~\ref{ch:queries});
+\item
+  measurements, when you ask for them.
+\end{enumerate}
+
+The last two are nearly always NIL, and from here on the manual leaves them
+out when they are.
+
+A sentence without variables is a yes-or-no question:
+
+\begin{clyc}
+* (new-cyc-query '(#$isa #$PlanetMars #$Planet) #$EverythingPSC)
+(NIL)
+:EXHAUST-TOTAL
+* (new-cyc-query '(#$isa #$PlanetMars #$GasGiant) #$EverythingPSC)
+NIL
+:EXHAUST-TOTAL
+\end{clyc}
+
+|(NIL)| is yes: one answer, with no bindings in it. |NIL| is no answer. It
+does not mean ``no''; it means ``I cannot prove it''. Lesson 4 comes back to this.
+
+\section{Shape the answers}
+
+The third argument is a list of properties. \kw{return} with a template gives
+back just what you want to see, and \kw{max-number} stops early:
+
+\begin{clyc}
+* (new-cyc-query '(#$isa ?X #$GasGiant) #$EverythingPSC
+                 '(:return (:template ?X)))
+(#$PlanetJupiter #$PlanetSaturn #$PlanetUranus #$PlanetNeptune
+ #$PlanetTauBooB)
+:EXHAUST-TOTAL
+* (new-cyc-query '(#$isa ?X #$GasGiant) #$EverythingPSC
+                 '(:return (:template ?X) :max-number 2))
+(#$PlanetJupiter #$PlanetSaturn)
+:MAX-NUMBER
+\end{clyc}
+
+The halt reason tells the two apart: after |:MAX-NUMBER| there may be more.
+
+\section{Join two conditions}
+
+\cyc{and} joins sentences. A variable that stands in both must have the same
+value in both:
+
+\begin{clyc}
+* (new-cyc-query '(#$and (#$isa ?X #$GasGiant)
+                         (#$prettyString-Canonical ?X ?NAME))
+                 #$EverythingPSC
+                 '(:return (:template (?X ?NAME))))
+((#$PlanetJupiter "Jupiter") (#$PlanetSaturn "Saturn")
+ (#$PlanetUranus "Uranus") (#$PlanetNeptune "Neptune")
+ (#$PlanetTauBooB "Tau Boo b"))
+:EXHAUST-TOTAL
+\end{clyc}
+
+\cyc{or} takes either:
+
+\begin{clyc}
+* (new-cyc-query '(#$or (#$isa ?X #$GasGiant) (#$isa ?X #$DwarfPlanet))
+                 #$EverythingPSC
+                 '(:return (:template ?X)))
+(#$PlanetJupiter #$PlanetSaturn #$PlanetUranus #$PlanetNeptune
+ #$PlanetTauBooB #$TNO-2003UB313 #$PlanetPluto #$Ceres)
+:EXHAUST-TOTAL
+\end{clyc}
+
+\cyc{unknownSentence} is true of a sentence that cannot be proved, which makes
+``all but'' questions possible. The planets not known to be in our own solar
+system:
+
+\begin{clyc}
+* (new-cyc-query '(#$and (#$isa ?X #$Planet)
+                         (#$unknownSentence
+                          (#$isa ?X #$PlanetInTheSolarSystem)))
+                 #$EverythingPSC
+                 '(:return (:template ?X)))
+(#$PlanetTauBooB #$Krypton-ThePlanet #$PlanetPluto)
+:EXHAUST-TOTAL
+\end{clyc}
+
+\section{Compute}
+
+Some predicates and functions are worked out and not looked up.
+\cyc{evaluate} gives the value of an expression:
+
+\begin{clyc}
+* (new-cyc-query '(#$evaluate ?N (#$PlusFn 2 (#$TimesFn 4 5))) #$BaseKB)
+(((?N . 22)))
+:EXHAUST-TOTAL
+* (new-cyc-query '(#$greaterThan 7 3) #$BaseKB)
+(NIL)
+:EXHAUST-TOTAL
+* (new-cyc-query '(#$evaluate ?D (#$DateAfterFn
+                                  (#$DayFn 28 (#$MonthFn #$February
+                                                         (#$YearFn 2028)))
+                                  (#$DaysDuration 2)))
+                 #$BaseKB '(:return (:template ?D)))
+((#$DayFn 1 (#$MonthFn #$March (#$YearFn 2028))))
+:EXHAUST-TOTAL
+\end{clyc}
+
+2028 is a leap year, so two days after 28 February is 1 March. Dates are
+function terms: a function applied to arguments. Chapter~\ref{ch:built-in} lists what can
+be computed.
+
+\section{A question that seems to have no answer}
+
+Ask for all persons:
+
+\begin{clyc}
+* (new-cyc-query '(#$isa ?X #$Person) #$EverythingPSC)
+NIL
+:EXHAUST-TOTAL
+\end{clyc}
+
+Nothing, and yet there are thousands. To protect you from questions that
+would run for ever, the engine refuses any single lookup it expects to cost
+too much. Raise that limit and they are there:
+
+\begin{clyc}
+* (length (new-cyc-query '(#$isa ?X #$Person) #$EverythingPSC
+                         '(:productivity-limit :positive-infinity)))
+12877
+\end{clyc}
+
+So an empty answer has three common causes: a misspelt name, a microtheory
+that does not see the facts, and a limit. The second is next.
+
+\section{Where you ask matters}
+
+Every fact is stored in a microtheory, a named context. A question sees the
+facts of its own microtheory and of those above it.
+
+\begin{clyc}
+* (new-cyc-query '(#$isa ?X #$Planet) #$UniverseDataMt
+                 '(:return (:template ?X)))
+(#$PlanetTauBooB #$PlanetEarth #$PlanetPluto #$PlanetUranus #$PlanetJupiter
+ #$PlanetNeptune #$PlanetSaturn #$PlanetVenus #$PlanetMercury #$PlanetMars)
+:EXHAUST-TOTAL
+* (new-cyc-query '(#$isa ?X #$Planet) #$BaseKB
+                 '(:return (:template ?X)))
+NIL
+:EXHAUST-TOTAL
+\end{clyc}
+
+\cyc{UniverseDataMt} holds the astronomy. \cyc{BaseKB} is near the top, holds
+only the most general knowledge, and does not see it. And one planet is seen
+from neither:
+
+\begin{clyc}
+* (new-cyc-query '(#$ist ?MT (#$isa #$Krypton-ThePlanet #$Planet))
+                 #$EverythingPSC)
+(((?MT . #$WorldMythologyMt)))
+:EXHAUST-TOTAL
+\end{clyc}
+
+\cyc{ist} asks where a sentence is true. Superman's home planet is a planet in
+mythology and not in astronomy.
+
+Ask in \cyc{EverythingPSC} while you explore. Ask in a particular microtheory
+when it matters whose facts you use.
+
+\section{Exercises}
+
+\begin{enumerate}
+\item
+  List the terrestrial planets (\cyc{TerrestrialPlanet}) with their English
+  names.
+\item
+  Of which collections is \cyc{PlanetPluto} an instance? (A variable may
+  stand for the collection.) Which of them are the most specific?
+\item
+  How many days are there between 1 January and 1 March 2028?
+  \cyc{TimeElapsedFn} takes two dates.
+\end{enumerate}

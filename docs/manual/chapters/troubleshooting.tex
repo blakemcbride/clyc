@@ -1,0 +1,122 @@
+\chapter{When something goes wrong}
+\label{ch:troubleshooting}\index{troubleshooting}
+
+Problems with starting are in chapter~\ref{ch:installing}.
+
+\section{No answer, or too few}
+
+Go down this list in order. The first three explain most cases.
+
+\begin{enumerate}
+\item \textbf{A misspelt name.} At the prompt an unknown |#$Name| makes a
+new empty term without a word. \fn{find-constant} with the name as a string
+gives NIL for a name the KB does not have:
+
+\begin{clyc}
+* (list (find-constant "Planet") (find-constant "Plannet"))
+(#$Planet NIL)
+\end{clyc}
+
+\item \textbf{No rule steps allowed.} Rules are not used unless
+\kw{max-transformation-depth} is 1 or more.
+\item \textbf{The wrong microtheory.} Ask in \cyc{EverythingPSC}. If the
+answer appears, find out where it lives:
+
+\begin{clyc}
+* (new-cyc-query '(#$isa #$PlanetMars #$TerrestrialPlanet) #$BaseKB)
+NIL
+:EXHAUST-TOTAL
+* (new-cyc-query '(#$isa #$PlanetMars #$TerrestrialPlanet) #$EverythingPSC)
+(NIL)
+:EXHAUST-TOTAL
+* (new-cyc-query '(#$ist-Asserted ?MT (#$isa #$PlanetMars #$TerrestrialPlanet))
+                 #$EverythingPSC)
+(((?MT . #$UniverseDataMt)))
+:EXHAUST-TOTAL
+\end{clyc}
+
+\item \textbf{A limit was reached.} Look at the second value, the halt
+reason. Only |:EXHAUST-TOTAL| means that everything allowed was tried.
+\item \textbf{The rule concludes membership.} A backward rule for \cyc{isa} or
+\cyc{genls} is not used by itself (chapter~\ref{ch:rules}).
+\item \textbf{A fact with a time.} It is not seen from the plain microtheory
+(chapter~\ref{ch:microtheories}).
+\item \textbf{The order of the search.} In a question with several parts one
+part may list less when open than it accepts when asked about one thing
+(lesson 4, ``An answer that was missing''). Ask again with
+|:removal-backtracking-productivity-limit 1000|.
+\item \textbf{A misspelt property.} An unknown keyword among the query
+properties is ignored without a word.
+\item \textbf{An error inside the engine.} An inference module that fails
+gives no answer instead of an error. The halt reason |:UNINITIALIZED| is a
+sign of it. |(setf *inference-debug?* t)| lets the error through to the
+prompt; set it back to NIL afterwards.
+\end{enumerate}
+
+Then take the question apart. Ask each part of an \cyc{and} alone, with the
+values you expect filled in, until one fails.
+
+\section{A wrong answer}
+
+Ask why (lesson 5). The supports lead to the assertion or rule that is
+wrong. If it is yours, correct it at the source: a conclusion goes by itself
+when its support goes. If it belongs to the KB, use \cyc{except} in your own
+microtheory rather than unasserting it.
+
+\section{An assert is refused}\index{assert, refused}
+
+\fn{cyc-assert} returns NIL. Ask for the reason:
+
+\begin{clyc}
+* (why-not-wff-assert '(#$isa #$PlanetMars) #$BaseKB)
+((:VIOLATED-ARITY #$arity #$isa 2 (#$isa #$PlanetMars)
+  (:WFF-ORIGINAL-FORMULA (#$isa #$PlanetMars))
+  (:WFF-FORMULA (#$isa #$PlanetMars))))
+\end{clyc}
+
+The usual causes are the wrong number of arguments, an argument of the wrong
+kind, a term that has no \cyc{isa} yet, a collection where an individual
+belongs, and a contradiction with the taxonomy. A new term needs its \cyc{isa}
+\emph{before} it is used, visible from the microtheory you assert in.
+
+\section{It takes too long}\index{slow queries}
+
+\begin{itemize}
+\item Stop it with Ctrl-C and |abort|. Always give |:max-time| with a rule
+depth above 1.
+\item Raise the depth one step at a time.
+\item Put into the question what narrows it most: a named thing rather than
+a variable, an \cyc{isa} for each open variable.
+\item Look for a rule that calls itself (chapter~\ref{ch:rules}).
+\item Use a forward rule for what is asked often and changes little.
+\end{itemize}
+
+\section{Trouble at the prompt}
+
+\begin{reftable}{0.40}{0.54}{You see}{Meaning}
+|0]| or |1]| as the prompt & the debugger after an error. Type |abort| \\
+|The variable ... is unbound| & a sentence without its quote |'| \\
+|The function ... is undefined| & a misspelt function, or a quote missing before a list \\
+|missing-larkc| with a number & this part of Cyc was never released, and Clyc has no version of its own yet \\
+output without end & a structure that refers to itself. Ctrl-C, |abort|, then |(setf *print-circle* t)| \\
+|Heap exhausted| & too much memory in use. Leave and start again; the journal has your changes \\
+\end{reftable}
+
+\section{Undoing a mistake}\index{undoing}
+
+A single assertion: \fn{cyc-unassert}. A term with all that was said about
+it: \fn{cyc-kill}. More than that: go back in the journal
+(chapter~\ref{ch:persistence}). The KB files themselves are never changed, so
+nothing you do can damage them.
+
+\section{Reporting a fault}
+
+Say what you asserted and asked, as a short file that starts from the plain
+KB and that you can run with
+
+\begin{code}
+tools/clyc.sh --no-journal --no-extensions fault.lisp
+\end{code}
+
+and say what you expected. If the OpenCyc server is at hand, its answer helps
+most.
