@@ -643,6 +643,26 @@ that paging through it scans the KB once.")
             (if (constant-p term) "c" "n")
             (if (constant-p term) (browser-escape (constant-name term)) (nart-id term))
             (browser-escape (or (browser-parameter "mt" parameters) "")))
+    ;; [Clyc] 2026-12-31: an index of what follows, as the left frame of
+    ;; Cyc's browser gives: each argument place with its predicates and
+    ;; their counts, each a link to its list further down
+    (unless (browser-seen-mts parameters)
+      (let ((argnums (sort (copy-list (ignore-errors (key-gaf-arg-index term))) #'<)))
+        (when argnums
+          (write-string "<div class=mt style=\"border:1px solid #8884;padding:.4em .7em;margin:.6em 0\"><b>Index</b>" body)
+          (dolist (argnum argnums)
+            (format body "<br>Arg ~d: " argnum)
+            (loop for pred in (sort (copy-list (key-gaf-arg-index term argnum)) #'string<
+                                    :key #'browser-predicate-order)
+                  for first? = t then nil
+                  do (format body "~:[, ~;~]<a class=cycl href=\"#a~d-~a\">~a</a> (~:d)"
+                             first? argnum
+                             (browser-url-encode (if (constant-p pred) (constant-name pred) (princ-to-string (nart-id pred))))
+                             (browser-escape (if (constant-p pred)
+                                                 (constant-name pred)
+                                                 (let ((*print-pretty* nil)) (princ-to-string (nart-el-formula pred)))))
+                             (num-gaf-arg-index term argnum pred))))
+          (write-string "</div>" body))))
     ;; GAFs by the argument place the term fills and then by predicate
     (dolist (argnum (sort (copy-list (ignore-errors (key-gaf-arg-index term))) #'<))
       (format body "<h2>As argument ~d</h2>" argnum)
@@ -655,7 +675,9 @@ that paging through it scans the KB once.")
                                                (gather-gaf-arg-index term argnum pred))))
                (count (if seen-mts (length assertions) (num-gaf-arg-index term argnum pred))))
          (when (plusp count)
-          (format body "<h3 class=cycl>~a <span class=n>~:d</span>~a</h3><ul>"
+          (format body "<h3 class=cycl id=\"a~d-~a\">~a <span class=n>~:d</span>~a</h3><ul>"
+                  argnum
+                  (browser-url-encode (if (constant-p pred) (constant-name pred) (princ-to-string (nart-id pred))))
                   (browser-term-html pred) count
                   (browser-literal-query-link term argnum pred))
           (loop for assertion in (if seen-mts assertions (gather-gaf-arg-index term argnum pred))
