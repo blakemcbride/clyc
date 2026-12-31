@@ -1234,6 +1234,13 @@ Each question becomes one `SELECT` over one triple pattern. An `https`
 address is encrypted and its certificate checked; `:graph` names one graph,
 `:user` and `:password` sign in by HTTP Basic.
 
+A conjunction whose literals one database table answers, with comparisons
+among their values, is sent as one `SELECT`: `(#$and (#$ageInYears ?P ?A)
+(#$residesIn ?P ?C) (#$greaterThan ?A 60))` is a self-join with `age > 60` in
+its `WHERE`. This is done when the statement gives the whole answer (the KB
+has no facts of those predicates and one source has them); otherwise the
+literals are asked one by one.
+
 A join asks a store for many rows and then for single ones among them; the
 rows a store gave are therefore used again for narrower questions for ten
 seconds (`*sksi-row-cache-seconds*`; 0 to see the store afresh each time).
@@ -1283,8 +1290,8 @@ only what a source says, leaving out facts asserted in the KB;
 true when the sources could say it and do not. Say that a source knows the
 whole of a predicate with `(#$schemaCompleteExtentKnown #$PeopleLS
 #$ageInYears)`, and `(#$not (#$ageInYears #$Fred 44))` is answered. Not there:
-web pages as sources, a whole conjunction sent to a source as one query,
-writing to a source,
+web pages as sources, a join of two tables or of an endpoint's triples as
+one query, writing to a source,
 `#$fieldEncoding`.
 
 ## Checking Clyc against the server

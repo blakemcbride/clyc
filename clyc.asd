@@ -663,6 +663,7 @@ and permission notice:
                                      (:file "clyc-sksi-mysql") ;; [Clyc] new: MySQL as an SKSI source
                                      (:file "clyc-sksi-sparql") ;; [Clyc] new: a SPARQL endpoint as an SKSI source
                                      (:file "clyc-sksi-kb") ;; [Clyc] new: a source's place read from the KB, its columns written into it
+                                     (:file "clyc-sksi-join") ;; [Clyc] new: a whole conjunction as one SQL statement
                                      (:file "hl-storage-module-declarations")
                                      (:file "bookkeeping-store")
                                      (:file "dumper")

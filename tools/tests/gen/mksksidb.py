@@ -85,6 +85,9 @@ def smean(pred, iri, obj, kind):
 smean('rage', 'age', slv('#$Thing', 1), 'literal'); smean('rname', 'name', slv('#$Thing', 1), 'literal')
 smean('rsalary', 'salary', slv('#$Thing', 1), 'literal'); smean('rlives', 'livesIn', slv('*city*', 1), 'iri')
 A('(list *fav* (list *cfn* "http://ex.org/city/AUS"))', '*mt*')
+# count the statements the conjunction module sends
+L.append('(defvar *sk-statements* 0)')
+L.append('(sb-int:encapsulate (quote sksi-db-run-statement) (quote count) (lambda (f source statement) (incf *sk-statements*) (funcall f source statement)))')
 exp = []
 def out(tag, form, value):
     L.append('(format t "~&SK %s ~a~%%" (handler-case (let ((v %s)) (if (stringp v) v (prin1-to-string v))) (error (e) (list :error (remove #\\Newline (princ-to-string e))))))' % (tag, form))
@@ -134,6 +137,21 @@ def questions(t):
     out(t + '-next-year', ids('(list *next* (quote ?P) %d)' % (A30 + 1)), idl(a30))
     out(t + '-join-kb', n('(list #$and (list *fav* (quote ?C)) (list *lives* (quote ?P) (quote ?C)) (list *age* (quote ?P) (quote ?A)))'), len([p for p in people if p[3] in ('AUS', 'ELP')]))
     out(t + '-older', ids('(list #$and (list *age* (quote ?P) (quote ?A)) (list #$greaterThan (quote ?A) 70))'), idl([p[0] for p in people if p[2] > 70]))
+    # whole conjunctions as one statement
+    Q1 = '(list #$and (list *age* (quote ?P) (quote ?A)) (list #$greaterThan (quote ?A) 70))'
+    out(t + '-stmt-compare', ids(Q1), idl([p[0] for p in people if p[2] > 70]))
+    out(t + '-stmt-compare-used', '(let ((*sk-statements* 0)) %s *sk-statements*)' % ids(Q1), 1)
+    out(t + '-stmt-two-literals', ids('(list #$and (list *age* (quote ?P) (quote ?A)) (list *name* (quote ?P) (quote ?N)) (list #$lessThanOrEqualTo (quote ?A) 30))'), idl([p[0] for p in people if p[2] <= 30]))
+    out(t + '-stmt-self-join', '(length (new-cyc-query (list #$and (list *age* (quote ?P) (quote ?A)) (list *age* (quote ?Q) (quote ?B)) (list *lives* (quote ?P) (quote ?C)) (list *lives* (quote ?Q) (quote ?C)) (list #$greaterThan (quote ?A) (quote ?B)) (list #$greaterThan (quote ?B) 74)) *qmt*))', len([1 for p in people for q in people if p[3] and p[3] == q[3] and p[2] > q[2] > 74]))
+    out(t + '-stmt-bound', ids('(list #$and (list *lives* (quote ?P) (list *cfn* "AUS")) (list *age* (quote ?P) (quote ?A)) (list #$lessThan (quote ?A) 40))'), idl([p[0] for p in people if p[3] == 'AUS' and p[2] < 40]))
+    out(t + '-stmt-salary', ids('(list #$and (list *salary* (quote ?P) (quote ?S)) (list #$greaterThanOrEqualTo (quote ?S) 45000.5d0) (list #$lessThan (quote ?S) 90000))'), idl([p[0] for p in people if 45000.5 <= p[4] < 90000]))
+    out(t + '-stmt-equal-numbers', n('(list #$and (list *age* (quote ?P) (quote ?A)) (list *salary* (quote ?P) (quote ?S)) (list #$numericallyEquals (quote ?A) (quote ?S)))'), 0)
+    out(t + '-stmt-word-compared', n('(list #$and (list *name* (quote ?P) (quote ?N)) (list #$greaterThan (quote ?N) 5))'), 0)
+    out(t + '-stmt-none', n('(list #$and (list *age* (quote ?P) (quote ?A)) (list #$greaterThan (quote ?A) 500))'), 0)
+    # (a literal of the KB first: what is left of the conjunction for each of its answers goes as a statement)
+    out(t + '-stmt-with-a-kb-literal', n('(list #$and (list *fav* (quote ?C)) (list *lives* (quote ?P) (quote ?C)) (list *age* (quote ?P) (quote ?A)) (list #$greaterThan (quote ?A) 40))'), len([p for p in people if p[3] in ('AUS', 'ELP') and p[2] > 40]))
+    out(t + '-stmt-not-through-a-function', '(let ((*sk-statements* 0)) (list %s *sk-statements*))' % n('(list #$and (list *next* (quote ?P) (quote ?A)) (list #$greaterThan (quote ?A) 70))'), '(%d 0)' % len([p for p in people if p[2] + 1 > 70]))
+    out(t + '-stmt-off-with-the-group', '(progn (set-clyc-extensions nil) (prog1 %s (set-clyc-extensions (list :sksi))))' % n(Q1), 0)
     out(t + '-queryable', n('(list #$sksiSourceQueryable *pks*)'), 1)
     out(t + '-many-single-rows', '(let ((*sksi-row-cache-seconds* 0)) (loop for i from 1 to 120 count (= 1 (length (new-cyc-query (list *age* (list *pfn* i) (quote ?A)) *qmt*)))))', 120)
     out(t + '-join-in-the-store', n('(list #$and (list *age* (quote ?P) (quote ?A)) (list *lives* (quote ?P) (quote ?C)) (list *name* (quote ?P) (quote ?N)))'), len([p for p in people if p[3]]))
