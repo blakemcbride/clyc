@@ -389,8 +389,9 @@ PREDICATE-NAME that have ARG in place ARGNUM, in any microtheory."
        (stringp (third object))))
 
 (defun sksi-source-description (ks)
-  "A list of (MEANING-SENTENCE DECODINGS) for KS, one for each meaning
-sentence of each of its logical schemas; DECODINGS is an alist from a logical
+  "A list of (MEANING-SENTENCE DECODINGS [CONDITION]) for KS, one for each
+meaning sentence of each of its logical schemas (CONDITION for a conditional
+one); DECODINGS is an alist from a logical
 value term to the expression over the columns that gives it. And as a second
 value the microtheories its content is seen from."
   (let ((state (list (assertion-count) (id-index-next-id *assertion-from-id*))))
@@ -402,6 +403,7 @@ value the microtheories its content is seen from."
                (logical-schemas (sksi-kb-values "logicalSchemaSourceMap" ks 2 1))
                (decoding-facts (sksi-kb-facts "fieldDecoding"))
                (meaning-facts (sksi-kb-facts "meaningSentenceOfSchema"))
+               (conditional-facts (sksi-kb-facts "conditionalMeaningSentenceOfSchema"))
                (meanings nil))
           (dolist (logical-schema logical-schemas)
             (let ((decodings
@@ -412,7 +414,19 @@ value the microtheories its content is seen from."
                             collect (cons logical-value expression))))
               (loop for (nil schema sentence) in meaning-facts
                     do (when (and (equal schema logical-schema) (consp sentence))
-                         (push (list sentence decodings) meanings)))))
+                         (push (list sentence decodings) meanings)))
+              ;; (#$conditionalMeaningSentenceOfSchema LS CONDITION LS SENTENCE):
+              ;; SENTENCE holds for the rows for which CONDITION does. The
+              ;; first schema may be written as a set of one.
+              (loop for fact in conditional-facts
+                    do (when (= 5 (length fact))
+                         (destructuring-bind (condition-schema condition schema sentence) (rest fact)
+                           (when (and (equal schema logical-schema)
+                                      (consp sentence)
+                                      (consp condition)
+                                      (or (equal condition-schema logical-schema)
+                                          (equal condition-schema (list #$TheSet logical-schema))))
+                             (push (list sentence decodings condition) meanings)))))))
           (setf entry (list (nreverse meanings) (sksi-kb-values "contentMt" ks 1 2))
                 (gethash ks (cdr *sksi-description-cache*)) entry)))
       (values (first entry) (second entry)))))
@@ -518,34 +532,91 @@ does not show how it was made."
              (some #'sksi-evaluated-expression? (rest expression))))
         (t nil)))
 
+(defun sksi-ground (form decodings row)
+  "FORM with every logical value replaced by its value in ROW; :MISSING when
+one has no decoding or a column it needs is empty or absent."
+  (catch :sksi-missing
+    (labels ((walk (object)
+               (cond ((sksi-logical-value-p object)
+                      (let ((cell (assoc object decodings :test #'equal)))
+                        (if cell
+                            (sksi-decode (cdr cell) row)
+                            (throw :sksi-missing :missing))))
+                     ((consp object)
+                      (cons (walk (car object)) (walk (cdr object))))
+                     (t object))))
+      (walk form))))
+
+(defun sksi-condition-conjuncts (condition)
+  (cond ((null condition) nil)
+        ((and (consp condition) (eq (first condition) #$and))
+         (mapcan #'sksi-condition-conjuncts (copy-list (rest condition))))
+        (t (list condition))))
+
+(defun sksi-condition-constraints (condition decodings)
+  "The column values CONDITION fixes: from each conjunct (#$equals LOGICAL-VALUE
+VALUE), either way round, whose logical value is a column as it stands."
+  (let ((constraints nil))
+    (dolist (conjunct (sksi-condition-conjuncts condition))
+      (when (and (consp conjunct) (eq (first conjunct) #$equals) (= 3 (length conjunct)))
+        (destructuring-bind (a b) (rest conjunct)
+          (when (sksi-logical-value-p b) (rotatef a b))
+          (let ((expression (and (sksi-logical-value-p a)
+                                 (cdr (assoc a decodings :test #'equal)))))
+            (when (and (sksi-physical-value-p expression)
+                       (or (stringp b) (numberp b)))
+              (push (cons (third expression) b) constraints))))))
+    (nreverse constraints)))
+
+(defvar *sksi-condition-depth* 0
+  "How many conditions of meaning sentences are being asked inside one another.")
+
+(defun sksi-condition-holds? (condition decodings row cache)
+  "Whether CONDITION is true of ROW. An #$equals between two values is
+compared here; anything else is asked as a question in the microtheory in
+view, once for each different sentence (CACHE)."
+  (dolist (conjunct (sksi-condition-conjuncts condition) t)
+    (let ((ground (sksi-ground conjunct decodings row)))
+      (unless (and (consp ground)
+                   (if (and (eq (first ground) #$equals) (= 3 (length ground))
+                            (atom (second ground)) (atom (third ground)))
+                       (sksi-values-equal? (second ground) (third ground))
+                       (multiple-value-bind (answer found?) (gethash ground cache)
+                         (if found?
+                             answer
+                             (setf (gethash ground cache)
+                                   (and (< *sksi-condition-depth* 3)
+                                        (let ((*sksi-condition-depth* (1+ *sksi-condition-depth*))
+                                              (*currently-active-problem* nil)
+                                              (*currently-executing-tactic* nil))
+                                          (ignore-errors (removal-ask ground *mt*)))
+                                        t))))))
+        (return nil)))))
+
 (defun sksi-sentences-for (asent)
   "The ground sentences that the active, visible sources give for the
 literal ASENT, each with the source it came from: a list of (SENTENCE . KS)."
   (let ((results nil)
-        (seen (make-hash-table :test #'equal)))
+        (seen (make-hash-table :test #'equal))
+        (conditions (make-hash-table :test #'equal)))
     (dolist (source *sksi-sources*)
       (when (and (sksi-source-active? source)
                  (sksi-source-visible? (sksi-source-ks source)))
-        (loop for (sentence decodings) in (sksi-source-description (sksi-source-ks source))
+        (loop for (sentence decodings condition) in (sksi-source-description (sksi-source-ks source))
               do (when (and (eq (first sentence) (first asent))
                             (= (length sentence) (length asent)))
                    (let ((constraints (sksi-column-constraints asent sentence decodings)))
                      (unless (eq constraints :fail)
-                       (dolist (row (sksi-source-matching-rows source constraints))
-                         (let ((ground
-                                 (catch :sksi-missing
-                                   (labels ((walk (object)
-                                              (cond ((sksi-logical-value-p object)
-                                                     (let ((cell (assoc object decodings :test #'equal)))
-                                                       (if cell
-                                                           (sksi-decode (cdr cell) row)
-                                                           (throw :sksi-missing :missing))))
-                                                    ((consp object)
-                                                     (cons (walk (car object)) (walk (cdr object))))
-                                                    (t object))))
-                                     (walk sentence)))))
+                       (dolist (row (sksi-source-matching-rows
+                                     source
+                                     (union constraints
+                                            (sksi-condition-constraints condition decodings)
+                                            :test #'equal)))
+                         (let ((ground (sksi-ground sentence decodings row)))
                            (when (and (consp ground)
-                                      (not (gethash ground seen)))
+                                      (not (gethash ground seen))
+                                      (or (null condition)
+                                          (sksi-condition-holds? condition decodings row conditions)))
                              (setf (gethash ground seen) t)
                              ;; a function term the KB has stored is given
                              ;; as the stored term, so that it meets the
@@ -585,11 +656,14 @@ function is not asked (it would be asked again for the answer)."
     (dolist (source *sksi-sources*)
       (when (and (sksi-source-active? source)
                  (sksi-source-visible? (sksi-source-ks source)))
-        (loop for (sentence decodings) in (sksi-source-description (sksi-source-ks source))
+        (loop for (sentence decodings condition) in (sksi-source-description (sksi-source-ks source))
               do (when (and (eq (first sentence) (first asent))
                             (= (length sentence) (length asent)))
                    (let ((constraints (sksi-column-constraints asent sentence decodings)))
                      (unless (eq constraints :fail)
+                       (setf constraints (union constraints
+                                                (sksi-condition-constraints condition decodings)
+                                                :test #'equal))
                        (incf total
                              (if (eq :function (sksi-source-driver source))
                                  (if constraints
@@ -721,26 +795,24 @@ source gives it, leaving out what is only asserted in the KB"
            (format out "<tr><th>Every row says</th><td>~a</td></tr></table>"
                    (if meanings
                        (format nil "~{~a~^<br>~}"
-                               (mapcar (lambda (meaning) (browser-term-html (first meaning))) meanings))
+                               (mapcar (lambda (meaning)
+                                         (if (third meaning)
+                                             (format nil "~a, when ~a" (browser-term-html (first meaning))
+                                                     (browser-term-html (third meaning)))
+                                             (browser-term-html (first meaning))))
+                                       meanings))
                        "nothing: it has no #$meaningSentenceOfSchema fact"))
            (when (and meanings rows)
              (format out "<p>The first rows as sentences:</p><ul>")
              (loop for row in rows
                    repeat *sksi-browser-sample*
                    do (let ((alist (mapcar #'cons columns row)))
-                        (loop for (sentence decodings) in meanings
-                              do (let ((ground
-                                         (catch :sksi-missing
-                                           (labels ((walk (object)
-                                                      (cond ((sksi-logical-value-p object)
-                                                             (let ((cell (assoc object decodings :test #'equal)))
-                                                               (if cell
-                                                                   (sksi-decode (cdr cell) alist)
-                                                                   (throw :sksi-missing :missing))))
-                                                            ((consp object)
-                                                             (cons (walk (car object)) (walk (cdr object))))
-                                                            (t object))))
-                                             (walk sentence)))))
-                                   (when (consp ground)
+                        (loop for (sentence decodings condition) in meanings
+                              do (let ((ground (sksi-ground sentence decodings alist)))
+                                   (when (and (consp ground)
+                                              (or (null condition)
+                                                  (ignore-errors
+                                                   (sksi-condition-holds? condition decodings alist
+                                                                          (make-hash-table :test #'equal)))))
                                      (format out "<li>~a</li>" (browser-term-html ground)))))))
              (format out "</ul>"))))))))

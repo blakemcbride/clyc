@@ -1193,6 +1193,22 @@ reached (Clyc itself opens no connection):
 WHERE "age" = 44`), with names and strings quoted safely; with
 `:parameters? t` it leaves `?` for the values and returns them apart.
 
+A row can mean different things by what is in it. With a table of triples
+(columns `s`, `p`, `o`), say that a row means `#$birthPlace` only when its
+middle column says so:
+
+```lisp
+(cyc-assert '(#$conditionalMeaningSentenceOfSchema (#$TheSet #$TriplesLS)
+              (#$equals (#$TheLogicalFieldValueFn #$TriplesLS #$CharacterString 1) "born")
+              #$TriplesLS
+              (#$birthPlace (#$TheLogicalFieldValueFn #$TriplesLS #$Person 1)
+                            (#$TheLogicalFieldValueFn #$TriplesLS #$City 1)))
+            #$UniversalVocabularyMt)
+```
+
+The condition may also be a sentence for the KB to answer, or an `#$and` of
+several.
+
 A source is seen only from its content microtheory and those below it. A
 decoding may use an evaluatable function (`(#$PlusFn <column> 1)`). Questions
 join tables with each other and with facts in the KB. Rows are attached from

@@ -39,4 +39,4 @@ for want, text in sqls:
 if len(sqls)!=10: print('SKSIEXT differs: %d SQL statements, wanted 10'%len(sqls))
 print('SKSIEXT %d of %d'%(ok+sqlok,len(exp)+10))
 PY
-rm -f "${W:?}"/people.json "${W:?}"/people.csv "${W:?}"/cities.csv "${W:?}"/sksiext.lisp "${W:?}"/sksiext.expected "${W:?}"/got; rmdir "${W:?}" 2>/dev/null
+rm -f "${W:?}"/triples.csv "${W:?}"/people.json "${W:?}"/people.csv "${W:?}"/cities.csv "${W:?}"/sksiext.lisp "${W:?}"/sksiext.expected "${W:?}"/got; rmdir "${W:?}" 2>/dev/null
