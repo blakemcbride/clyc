@@ -857,8 +857,12 @@ value the microtheories its content is seen from."
               ;; are instances of COLLECTION. Its objects are the logical
               ;; values decoded as (#$SourceSchemaObjectFn KS LS id) or
               ;; (#$SchemaObjectFn LS id).
-              (let ((collections (sksi-kb-values "schemaIsa" logical-schema 1 2)))
-                (when collections
+              ;; (#$schemaGenls LS COLLECTION): "an instantiation of SCHEMA
+              ;; has COLLECTION as its #$genls", the same for a schema whose
+              ;; objects are collections.
+              (let ((collections (sksi-kb-values "schemaIsa" logical-schema 1 2))
+                    (genls-collections (sksi-kb-values "schemaGenls" logical-schema 1 2)))
+                (when (or collections genls-collections)
                   (loop for (logical-value . expression) in decodings
                         do (when (and (sksi-logical-value-p logical-value)
                                       (consp expression)
@@ -867,7 +871,24 @@ value the microtheories its content is seen from."
                                           (and (eq (first expression) (find-constant "SchemaObjectFn"))
                                                (equal (second expression) logical-schema))))
                              (dolist (collection collections)
-                               (push (list (list #$isa logical-value collection) decodings) meanings))))))
+                               (push (list (list #$isa logical-value collection) decodings) meanings))
+                             (dolist (collection genls-collections)
+                               (push (list (list #$genls logical-value collection) decodings) meanings))))))
+              ;; (#$correspondingSKSIPredicate BASE SKSI-PRED LS): "within the
+              ;; context of the logical schema LS, interpretations for the
+              ;; predicate BASE-PRED can be obtained via looking at the
+              ;; SKS-backed predicate SKSI-PRED": each meaning sentence of
+              ;; SKSI-PRED in this schema is one of BASE too.
+              (loop for fact in (sksi-kb-facts "correspondingSKSIPredicate")
+                    do (when (and (= 4 (length fact))
+                                  (equal (fourth fact) logical-schema)
+                                  (fort-p (second fact)))
+                         (loop for (nil schema sentence) in meaning-facts
+                               do (when (and (equal schema logical-schema)
+                                             (consp sentence)
+                                             (equal (first sentence) (third fact)))
+                                    (push (list (cons (second fact) (rest sentence)) decodings)
+                                          meanings)))))
               ;; (#$conditionalMeaningSentenceOfSchema LS CONDITION LS SENTENCE):
               ;; SENTENCE holds for the rows for which CONDITION does. The
               ;; first schema may be written as a set of one.

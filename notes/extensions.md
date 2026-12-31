@@ -251,3 +251,4 @@ Three things were asked of the KB once per row and are now kept in small tables 
 - `(#$logicalPhysicalSchemaMap LS PS)`: a logical schema belongs to a source through its physical schema too, without `#$logicalSchemaSourceMap` (the KB's path source, physical schema, logical schema, meaning sentence).
 - `(#$resultSetCardinality PS SELECT-SET WHERE-SET NUM)`: for a source whose rows are not here (a function, a database, an endpoint) a question that fixes exactly the columns of WHERE-SET costs NUM, in place of the guess of 10 (`sksi-kb-cardinality`).
 - Tests: 27 lines in `sksiext-test.sh` (259 of 259).
+- Later the same day: `(#$correspondingSKSIPredicate BASE SKSI-PRED LS)` makes each meaning sentence of SKSI-PRED in LS one of BASE too, and `(#$schemaGenls LS COLLECTION)` gives `(#$genls OBJECT COLLECTION)` for the schema's objects, as `#$schemaIsa` gives `#$isa`. Nine lines in `sksiext-test.sh` (268 of 268).

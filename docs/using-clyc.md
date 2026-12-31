@@ -1309,7 +1309,9 @@ The rows can be asked for as they are, without their meaning:
 a column, and `(#$rowInSourceClaims KS (#$and (#$fieldValue ... ?A)
 (#$fieldValue ... ?B)))` the values of one row together. A logical schema
 may be tied to the source directly (`#$logicalSchemaSourceMap`) or to its
-physical schema (`#$logicalPhysicalSchemaMap`). For a database or a function
+physical schema (`#$logicalPhysicalSchemaMap`).
+`(#$correspondingSKSIPredicate BASE SKSI-PRED LS)` lets questions on BASE be
+answered by the schema's sentences of SKSI-PRED. For a database or a function
 source, `(#$resultSetCardinality PS SELECT-SET WHERE-SET N)` tells the
 planner how many rows a question that fixes the columns of WHERE-SET gives.
 
