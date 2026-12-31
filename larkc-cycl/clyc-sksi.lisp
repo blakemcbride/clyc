@@ -567,9 +567,33 @@ literal ASENT, each with the source it came from: a list of (SENTENCE . KS)."
        (member (atomic-sentence-predicate asent) (sksi-predicates))
        t))
 
+(defparameter *sksi-function-source-cost* '(10 . 1000)
+  "What a question to a source behind a function is taken to cost: with a
+column fixed, and with none. The function is not called to find out.")
+
+(defun sksi-cost-estimate (asent)
+  "About how many sentences the sources give for ASENT. A source behind a
+function is not asked (it would be asked again for the answer)."
+  (let ((total 0))
+    (dolist (source *sksi-sources*)
+      (when (and (sksi-source-active? source)
+                 (sksi-source-visible? (sksi-source-ks source)))
+        (loop for (sentence decodings) in (sksi-source-description (sksi-source-ks source))
+              do (when (and (eq (first sentence) (first asent))
+                            (= (length sentence) (length asent)))
+                   (let ((constraints (sksi-column-constraints asent sentence decodings)))
+                     (unless (eq constraints :fail)
+                       (incf total
+                             (if (eq :function (sksi-source-driver source))
+                                 (if constraints
+                                     (car *sksi-function-source-cost*)
+                                     (cdr *sksi-function-source-cost*))
+                                 (length (sksi-source-matching-rows source constraints))))))))))
+    total))
+
 (defun removal-clyc-sksi-pos-cost (asent &optional sense)
   (declare (ignore sense))
-  (max 1 (length (ignore-errors (sksi-sentences-for asent)))))
+  (max 1 (or (ignore-errors (sksi-cost-estimate asent)) 1)))
 
 (defun removal-clyc-sksi-pos-expand (asent &optional sense)
   (declare (ignore sense))

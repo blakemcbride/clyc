@@ -166,6 +166,8 @@ L.append('(sksi-register-source *pks* :driver :function :columns (list "id" "nam
 L.append('(sksi-activate-source *pks*)')
 out('fn-age-of-17', '(new-cyc-query (list *age* (list *pfn* 17) (quote ?A)) *qmt*)', '(((?A . %d)))' % people[16][2])
 out('fn-asked-for-one-row', '(and (member (list (cons "id" 17)) *sk-asked* :test (function equal)) (notany (function null) *sk-asked*))', 'T')
+L.append('(setf *sk-asked* nil)')
+out('fn-asked-once', '(progn (new-cyc-query (list *age* (list *pfn* 23) (quote ?A)) *qmt*) (length *sk-asked*))', 1)
 out('fn-age-is', ids('(list *age* (quote ?P) %d)' % people[4][2]), idl(a30))
 out('fn-join', ids('(list #$and (list *lives* (quote ?P) (quote ?C)) (list *cname* (quote ?C) "Dallas"))'), idl([p[0] for p in people if p[3] == 'DAL']))
 out('fn-all', n('(list *age* (quote ?P) (quote ?A))'), len(people))
