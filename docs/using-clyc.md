@@ -859,6 +859,10 @@ BASE+2. It is new code, not a port of Cyc's browser, which LarKC did not ship.
     with a tick, and done only when confirmed.
   - **System** (`/system`): counts, running time, the journal file, the
     extensions that are on.
+  - **Inference tree** (`/inference`, also linked from the query page's
+    answers): the question is asked and what the engine made of it is listed:
+    each problem (a set of literals to prove), its state, its proofs and the
+    tactics tried on it with the module of each.
   - **Examine a sentence** (`/sentence`): for any sentence, its English,
     whether it is well formed, where it is asserted, and whether it is true
     (or how many answers it has) with one rule step.
@@ -952,7 +956,7 @@ The text you type is read with `*read-eval*` off, so `#.` cannot run code.
 Requests take the same lock as API requests, one at a time.
 
 `tools/tests/browser-tools-ill-test.sh` sends the tool pages about ten thousand requests that are not what they expect (none may be answered with an error inside Clyc or echo a script tag).
-`tools/tests/browser-tools-test.sh` checks the tool pages and the assertion page's actions (178 checks, port 3722).
+`tools/tests/browser-tools-test.sh` checks the tool pages and the assertion page's actions (183 checks, port 3722).
 `tools/tests/browser-test.sh` starts a browser on port 3702, fetches each
 kind of page, runs the edit forms against a scratch journal and prints a line
 for each of its 47 checks.

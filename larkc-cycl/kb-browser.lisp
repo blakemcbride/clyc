@@ -1242,6 +1242,8 @@ that paging through it scans the KB once.")
           (format body "<h2>~:d answer~:p <span class=n>~(~a~), ~,2f s</span></h2>"
                   (length answers) halt-reason
                   (/ (- (get-internal-real-time) start) internal-time-units-per-second))
+          (format body "<p class=mt><a href=\"/inference?s=~a&amp;mt=~a&amp;depth=~d\">Examine the inference tree</a></p>"
+                  (browser-url-encode text) (browser-url-encode (or mt-text "EverythingPSC")) (or depth 0))
           (when answers
             (let ((link (format nil "/query?~{~a=~a~^&amp;~}"
                                 (loop for (key . value) in parameters

@@ -1651,6 +1651,87 @@ the argument place of the higher term."
       (table "Instances" (below #$isa)))
     (browser-page "Definition" (get-output-stream-string body))))
 
+;;; The inference tree of a query (Cyc's query tool: "Examine the inference
+;;; tree"): the problems the inference made, each with its literals, its
+;;; state, its proofs and the tactics tried on it.
+
+(defparameter *browser-inference-problems* 300 "The most problems of a store that are listed.")
+
+(defun browser-problem-query-html (problem)
+  "The literals of PROBLEM's question, the negated ones marked."
+  (let ((parts nil))
+    (dolist (clause (ignore-errors (problem-query problem)))
+      (when (consp clause)
+        (destructuring-bind (&optional negatives positives &rest rest) clause
+          (declare (ignore rest))
+          (flet ((literal (contextualized negated?)
+                   (let ((asent (if (and (consp contextualized) (= 2 (length contextualized)))
+                                    (second contextualized)
+                                    contextualized)))
+                     (push (format nil "~:[~;<span class=mt>not</span> ~]~a"
+                                   negated? (browser-term-html asent))
+                           parts))))
+            (dolist (literal negatives) (literal literal t))
+            (dolist (literal positives) (literal literal nil))))))
+    (format nil "~{~a~^ <span class=mt>and</span> ~}" (nreverse parts))))
+
+(defun browser-inference-page (parameters)
+  (let* ((text (browser-parameter "s" parameters))
+         (mt-text (browser-parameter "mt" parameters))
+         (depth (let ((value (browser-parameter "depth" parameters)))
+                  (if (and value (plusp (length value))) (browser-integer value) 0)))
+         (body (make-string-output-stream)))
+    (unless (<= 0 depth 10) (browser-refuse "The rule depth is from 0 to 10."))
+    (format body "<h1>Inference tree</h1><form action=\"/inference\">~
+                  <p><label>Sentence<br><textarea name=s rows=3 class=cycl>~a</textarea></label></p>~
+                  <p><label>Microtheory <input type=text name=mt size=30 value=\"~a\"></label> ~
+                  <label>Rule depth <input type=text name=depth size=3 value=\"~d\"></label> ~
+                  <input type=submit value=\"Ask and show the tree\"></p></form>~
+                  <p class=mt>The question is asked and what the inference engine made of it is listed: each problem ~
+                  (a set of literals to prove), how far it got, how many proofs it has, and the tactics tried on it ~
+                  with the module of each.</p>"
+            (browser-escape (or text "")) (browser-escape (or mt-text "EverythingPSC")) depth)
+    (when (and text (plusp (length (string-trim " " text))))
+      (let* ((sentence (browser-read-cycl text))
+             (mt (browser-read-mt mt-text))
+             (start (get-internal-real-time)))
+        (with-api-request-lock
+          (multiple-value-bind (answers halt-reason inference)
+              (sb-ext:with-timeout *browser-query-seconds*
+                (new-cyc-query sentence mt (list :max-transformation-depth depth :browsable? t)))
+            (unwind-protect
+                 (let ((store (and inference (ignore-errors (inference-problem-store inference)))))
+                   (format body "<h2>~:d answer~:p <span class=n>~(~a~), ~,2f s</span></h2>"
+                           (length answers) halt-reason
+                           (/ (- (get-internal-real-time) start) internal-time-units-per-second))
+                   (if (null store)
+                       (write-string "<p>The inference kept no problem store.</p>" body)
+                       (let ((shown 0))
+                         (format body "<p>~:d problem~:p, ~:d link~:p, ~:d tactic~:p, ~:d proof~:p.</p>~
+                                       <table><tr><th>Problem</th><th>Literals</th><th>State</th><th>Proofs</th><th>Tactics</th></tr>"
+                                 (problem-store-problem-count store)
+                                 (or (ignore-errors (problem-store-link-count store)) 0)
+                                 (or (ignore-errors (problem-store-tactic-count store)) 0)
+                                 (or (ignore-errors (problem-store-proof-count store)) 0))
+                         (do-problem-store-problems (id problem store)
+                           (when (< shown *browser-inference-problems*)
+                             (incf shown)
+                             (format body "<tr><td>~d</td><td class=cycl>~a</td><td>~(~a~)</td><td>~d</td><td class=mt>~{~a~^<br>~}</td></tr>"
+                                     id (browser-problem-query-html problem)
+                                     (ignore-errors (problem-status problem))
+                                     (or (ignore-errors (problem-proof-count problem)) 0)
+                                     (mapcar (lambda (tactic)
+                                               (browser-escape
+                                                (format nil "~(~a~) (~(~a~))"
+                                                        (ignore-errors (tactic-hl-module-name tactic))
+                                                        (ignore-errors (tactic-status tactic)))))
+                                             (ignore-errors (problem-tactics problem))))))
+                         (write-string "</table>" body)
+                         (when (> (problem-store-problem-count store) shown)
+                           (format body "<p class=mt>The first ~:d problems are shown.</p>" shown)))))
+              (when inference (ignore-errors (destroy-inference inference))))))))
+    (browser-page "Inference tree" (get-output-stream-string body))))
+
 ;;; The list of tools
 
 (defun browser-tools-page ()
@@ -1666,6 +1747,7 @@ the argument place of the higher term."
                  "/hypothesize" "Hypothesize" "What if a sentence were true: constants for its variables, and the sentence asserted."
                  "/toe" "Template-based entry" "The answers of a query put through a template: a batch of asserts, unasserts, blasts or kills."
                  "/system" "System" "What is running: counts, journal, extensions."
+                 "/inference" "Inference tree" "A question asked, and the problems, tactics and proofs the inference made of it."
                  "/sentence" "Examine a sentence" "Any sentence: its English, whether it is well formed, where it is asserted, whether it is true."
                  "/find" "Find assertion" "The assertions that say exactly a given sentence."
                  "/hb" "Hierarchy browser" "What is above and below a term by any binary predicate, to a chosen height and depth."
@@ -1707,5 +1789,6 @@ the argument place of the higher term."
         ((string= path "/diagnose") (values "200 OK" (with-browser-kb (browser-diagnose-page parameters))))
         ((string= path "/doc") (values "200 OK" (with-browser-kb (browser-doc-page parameters))))
         ((string= path "/facets") (values "200 OK" (with-browser-kb (browser-facets-page parameters))))
+        ((string= path "/inference") (values "200 OK" (with-browser-kb (browser-inference-page parameters))))
         ((string= path "/overlap") (values "200 OK" (with-browser-kb (browser-overlap-page parameters))))
         (t (values "404 Not Found" (browser-page "Not found" "<p>No such page.</p>")))))

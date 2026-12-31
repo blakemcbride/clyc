@@ -191,6 +191,11 @@ check "the assertion's page offers to assert meta" "Assert meta" "$U/assertion?i
 post "the note is unasserted again" "Unasserted" --data-urlencode action=unassert --data-urlencode 'sentence=(#$comment (#$ist #$UniversalVocabularyMt (#$isa #$Dog #$BiologicalSpecies)) "A note on this fact.")' --data-urlencode mt=UniversalVocabularyMt
 post "repropagate" "Forward inference was run from" --data-urlencode action=repropagate --data-urlencode 'sentence=(#$isa #$Dog #$BiologicalSpecies)' --data-urlencode mt=UniversalVocabularyMt
 post "repropagate of what is not asserted" "is not asserted in that microtheory" --data-urlencode action=repropagate --data-urlencode 'sentence=(#$isa #$Dog #$Planet)' --data-urlencode mt=UniversalVocabularyMt
+check "inference tree: the store's figures" "answers exhaust-total" -G "$U/inference" --data-urlencode 's=(#$isa ?X #$GasGiant)' --data-urlencode mt=UniverseDataMt
+check "inference tree: a problem with its tactic" "removal-" -G "$U/inference" --data-urlencode 's=(#$isa ?X #$GasGiant)' --data-urlencode mt=UniverseDataMt
+check "inference tree: a conjunction makes more problems" "Tactics" -G "$U/inference" --data-urlencode 's=(#$and (#$isa ?X #$GasGiant) (#$isa ?X #$Planet))' --data-urlencode depth=1
+code  "inference tree: a depth out of range" 400 "$U/inference?s=%28%23%24isa+%3FX+%23%24GasGiant%29&depth=99"
+check "the query page links to the inference tree" "Examine the inference tree" -G "$U/query" --data-urlencode 's=(#$isa ?X #$GasGiant)'
 check "term page: links to create" "create similar | create instance | create spec" "$U/term?c=Dog"
 lacks "term page of an individual: no create instance" "create instance" "$U/term?c=PlanetMars"
 check "create instance form" "( isa NEW Dog )" "$U/create?c=Dog&kind=instance"
