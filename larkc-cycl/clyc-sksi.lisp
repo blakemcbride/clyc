@@ -696,16 +696,29 @@ value the microtheories its content is seen from."
         (let* ((physical-schemas (sksi-kb-values "physicalSchemaSourceMap" ks 2 1))
                (logical-schemas (sksi-kb-values "logicalSchemaSourceMap" ks 2 1))
                (decoding-facts (sksi-kb-facts "fieldDecoding"))
+               (encoding-facts (sksi-kb-facts "fieldEncoding"))
                (meaning-facts (sksi-kb-facts "meaningSentenceOfSchema"))
                (conditional-facts (sksi-kb-facts "conditionalMeaningSentenceOfSchema"))
                (meanings nil))
           (dolist (logical-schema logical-schemas)
-            (let ((decodings
-                    (loop for (nil schema logical-value physical-schema expression) in decoding-facts
-                          when (and (equal schema logical-schema)
-                                    (member physical-schema physical-schemas :test #'equal)
-                                    (sksi-logical-value-p logical-value))
-                            collect (cons logical-value expression))))
+            (let* ((decodings
+                     (loop for (nil schema logical-value physical-schema expression) in decoding-facts
+                           when (and (equal schema logical-schema)
+                                     (member physical-schema physical-schemas :test #'equal)
+                                     (sksi-logical-value-p logical-value))
+                             collect (cons logical-value expression)))
+                   ;; (#$fieldEncoding PS (#$ThePhysicalFieldValueFn PS "col") LS EXPR):
+                   ;; the column's value from the logical values. Kept in the
+                   ;; same list under a key no logical value equals.
+                   (encodings
+                     (loop for (nil physical-schema physical-value schema expression) in encoding-facts
+                           when (and (equal schema logical-schema)
+                                     (member physical-schema physical-schemas :test #'equal)
+                                     (sksi-physical-value-p physical-value))
+                             collect (cons (third physical-value) expression)))
+                   (decodings (if encodings
+                                  (append decodings (list (cons :encodings encodings)))
+                                  decodings)))
               (loop for (nil schema sentence) in meaning-facts
                     do (when (and (equal schema logical-schema) (consp sentence))
                          (push (list sentence decodings) meanings)))
@@ -819,6 +832,23 @@ cannot be a case of SENTENCE at all."
                              do (when (or (stringp column-value) (numberp column-value))
                                   (pushnew (cons (third physical) column-value) columns
                                            :test #'equal))))))))
+      ;; a column the KB gives an encoding for: its value reckoned from the
+      ;; logical values, when all those the expression names are fixed. This
+      ;; is how an argument whose decoding is evaluated (and so cannot be
+      ;; read backwards) still narrows what is fetched.
+      (loop for (column . expression) in (cdr (assoc :encodings decodings))
+            do (unless (assoc column columns :test #'string=)
+                 (let ((value
+                         (catch :sksi-missing
+                           (labels ((walk (object)
+                                      (cond ((sksi-logical-value-p object)
+                                             (let ((cell (assoc object logical :test #'equal)))
+                                               (if cell (cdr cell) (throw :sksi-missing :missing))))
+                                            ((consp object) (cons (walk (car object)) (walk (cdr object))))
+                                            (t object))))
+                             (ignore-errors (sksi-evaluate (walk expression)))))))
+                   (when (or (stringp value) (numberp value))
+                     (push (cons column (if (numberp value) (sksi-normal-number value) value)) columns)))))
       columns)))
 
 (defun some-tree-find-if (test tree)

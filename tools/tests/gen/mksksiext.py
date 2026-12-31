@@ -168,6 +168,15 @@ out('join-three', n('(list #$and (list *fav* (quote ?C)) (list *lives* (quote ?P
 out('older-than-60', ids('(list #$and (list *age* (quote ?P) (quote ?A)) (list #$greaterThan (quote ?A) 60))'), idl([p[0] for p in people if p[2] > 60]))
 out('next-year', ids('(list *next* (quote ?P) %d)' % (people[4][2] + 1)), idl(a30))
 out('next-of-17', '(new-cyc-query (list *next* (list *pfn* 17) (quote ?A)) *qmt*)', '(((?A . %d)))' % (people[16][2] + 1))
+# a field encoding: the column from the logical value, so that an argument
+# whose decoding is evaluated still narrows what is fetched
+out('encoding-none-yet', '(let ((m (find *next* (sksi-source-description *pks*) :key (lambda (m) (first (first m)))))) (sksi-column-constraints (list *next* (quote ?P) %d) (first m) (second m)))' % (people[4][2] + 1), 'NIL')
+A('(list #$fieldEncoding *pps* %s *pls* (list #$DifferenceFn %s 1))' % (pv('pps', 'age'), lv('pls', '#$Integer', 2)))
+out('encoding-narrows', '(let ((m (find *next* (sksi-source-description *pks*) :key (lambda (m) (first (first m)))))) (sksi-column-constraints (list *next* (quote ?P) %d) (first m) (second m)))' % (people[4][2] + 1), '(("age" . %d))' % people[4][2])
+out('encoding-same-answers', ids('(list *next* (quote ?P) %d)' % (people[4][2] + 1)), idl(a30))
+out('encoding-open-question', n('(list *next* (quote ?P) (quote ?A))'), len(people))
+out('encoding-other-predicate', ids('(list *age* (quote ?P) %d)' % people[4][2]), idl(a30))
+out('encoding-nothing', n('(list *next* (quote ?P) 500)'), 0)
 out('salary-90000', ids('(list *salary* (quote ?P) (list *money* 90000))'), idl([p[0] for p in people if p[4] == 90000]))
 out('salary-decimal', ids('(list *salary* (quote ?P) (list *money* 45000.5d0))'), idl([p[0] for p in people if p[4] == 45000.5]))
 out('rich', ids('(list #$and (list *salary* (quote ?P) (list *money* (quote ?S))) (list #$greaterThan (quote ?S) 100000))'), idl([p[0] for p in people if p[4] > 100000]))
