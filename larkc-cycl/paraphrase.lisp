@@ -365,6 +365,26 @@ predicate keeps its own name)."
 (defvar *pph-domain-mt* (list #$MtSpace #$CyclishParaphraseMt (list #$MtTimeDimFn #$Now))
   "The microtheory a paraphrase takes its facts from; the server's value.")
 
+;; [Clyc] NEW 2026-12-30. Variables the API registers as ones a client may
+;; bind and that had no value here, so that reading one, or binding it around
+;; a request, signalled "unbound". The values are those the OpenCyc 4.0
+;; server gives for them (asked by name). Clyc's paraphrase reads none of
+;; them yet.
+(defvar *pph-language-mt* (list #$MtSpace #$CyclishParaphraseMt (list #$MtTimeDimFn #$Now))
+  "The microtheory a paraphrase takes its words from; the server's value.")
+(defvar *pph-addressee* :unknown)
+(defvar *pph-speaker* :unknown)
+(defvar *pph-link-arg0?* nil)
+(defvar *pph-maximize-links?* nil)
+(defvar *pph-replace-bulleted-list-tags?* nil)
+(defvar *pph-terse-mt-scope?* nil)
+(defvar *pph-use-bulleted-lists?* nil)
+(defvar *pph-use-indexical-dates?* t)
+(defvar *pph-use-smart-variable-replacement?* t)
+(defvar *pph-use-title-capitalization?* nil)
+(defvar *paraphrase-precision* nil)
+(defvar *it-verbose* t)
+
 (defvar *lexicon-lookup-mt*
   (list #$MtSpace #$AllEnglishValidatedLexicalMicrotheoryPSC #$AnytimePSC)
   "The microtheory words are looked up in; the server's value.")
