@@ -437,10 +437,11 @@ argument is shown."
                          (member omit-argnum '(1 2)))
                     (nth (- 3 omit-argnum) formula)
                     formula)))
-    (format nil "<li><span class=cycl>~a</span> <span class=mt>in ~a <a href=\"/assertion?id=~d\">detail</a></span></li>"
+    (format nil "<li><span class=cycl>~a</span> <span class=mt>in ~a <a href=\"/assertion?id=~d\">detail</a></span>~a</li>"
             (browser-term-html shown)
             (browser-term-html (assertion-mt assertion))
-            (assertion-id assertion))))
+            (assertion-id assertion)
+            (browser-english-html assertion))))
 
 (defun browser-predicate-order (pred)
   (let ((position (position pred (list #$isa #$genls #$comment #$genlMt #$genlPreds))))
@@ -632,6 +633,9 @@ that paging through it scans the KB once.")
     (when (and (fort-p term) (browser-hierarchy-kind term))
       (format body "<p><a href=\"/hier?~a\">Its place in the hierarchy</a> | ~
                     <a href=\"/inherited?~a\">What it has from what is above it</a></p>"
+              term-parameters term-parameters))
+    (when (fort-p term)
+      (format body "<p><a href=\"/doc?~a\">Documentation</a> | <a href=\"/facets?~a\">Definition and facets</a></p>"
               term-parameters term-parameters))
     (when (and (fort-p term) (ignore-errors (isa? term #$Microtheory)))
       (format body "<p><a href=\"/mt?~a\">The assertions in this microtheory</a></p>"
@@ -954,12 +958,26 @@ that paging through it scans the KB once.")
       (format body "<p class=mt>The first ~d are shown.</p>" *browser-page-size*))
     (browser-page "Rules" (get-output-stream-string body))))
 
+;; [Clyc] 2026-12-31: Cyc's "Show Assertions in English", set on /options
+(defvar *browser-show-english?* nil
+  "When true, each listed assertion has its English paraphrase beneath it.")
+
+(defun browser-english-html (assertion)
+  "The English of ASSERTION as a line to put under it, or the empty string."
+  (if *browser-show-english?*
+      (let ((english (ignore-errors (generate-sentence (assertion-el-formula assertion)))))
+        (if (and (stringp english) (plusp (length english)))
+            (format nil "<br><span class=mt>~a</span>" (browser-escape english))
+            ""))
+      ""))
+
 (defun browser-support-html (support)
   (cond ((assertion-p support)
-         (format nil "<span class=cycl>~a</span> <span class=mt>in ~a <a href=\"/assertion?id=~d\">detail</a></span>"
+         (format nil "<span class=cycl>~a</span> <span class=mt>in ~a <a href=\"/assertion?id=~d\">detail</a></span>~a"
                  (browser-term-html (ignore-errors (assertion-el-formula support)))
                  (browser-term-html (assertion-mt support))
-                 (assertion-id support)))
+                 (assertion-id support)
+                 (browser-english-html support)))
         ((and (consp support) (keywordp (first support)))
          (format nil "<span class=mt>~(~a~)</span> <span class=cycl>~a</span>"
                  (first support) (browser-term-html (second support))))

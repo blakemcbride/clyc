@@ -1121,6 +1121,7 @@ the argument place of the higher term."
           (setf *browser-page-size* page
                 *browser-inline-count* inline
                 *browser-query-seconds* seconds
+                *browser-show-english?* (and (browser-parameter "english" parameters) t)
                 message "<p class=ok>Set, until Clyc is started again.</p>"))))
     (browser-page
      "Options"
@@ -1129,8 +1130,10 @@ the argument place of the higher term."
                   <p><label>Assertions and terms on one page <input type=text name=page size=6 value=\"~d\"></label></p>~
                   <p><label>Assertions under each predicate of a term's page <input type=text name=inline size=6 value=\"~d\"></label></p>~
                   <p><label>Seconds a query may take <input type=text name=seconds size=6 value=\"~d\"></label></p>~
+                  <p><label><input type=checkbox name=english value=1~:[~; checked~]> Show each listed assertion in English as well</label></p>~
                   <p><input type=submit value=Set></p></form>"
-             message *browser-token* *browser-page-size* *browser-inline-count* *browser-query-seconds*))))
+             message *browser-token* *browser-page-size* *browser-inline-count* *browser-query-seconds*
+             *browser-show-english?*))))
 
 ;;; Hypothesize: "what if this were true?" (Cyc's browser: cb-hypothesize).
 ;;; A constant HYP-NAME-NUMBER is made for each variable of the sentence and
@@ -1521,6 +1524,133 @@ the argument place of the higher term."
      (format nil "<h1>Diagnosis of assertion ~d</h1><p>~a</p><table>~{~a~}</table>"
              id (browser-support-html assertion) (reverse rows)))))
 
+;;; A comment's text with the constants it names as links, as Cyc's
+;;; browser shows a comment.
+(defun browser-comment-html (text)
+  (if (not (stringp text))
+      (browser-term-html text)
+      (with-output-to-string (out)
+        (let ((start 0) (length (length text)))
+          (flet ((name-char? (char) (or (alphanumericp char) (member char '(#\- #\_)))))
+            (loop while (< start length)
+                  do (let ((end start))
+                       (loop while (and (< end length) (name-char? (char text end))) do (incf end))
+                       (if (= end start)
+                           (progn (write-string (browser-escape (string (char text start))) out)
+                                  (incf start))
+                           (let* ((word (string-right-trim "-" (subseq text start end)))
+                                  (constant (and (> (length word) 2)
+                                                 (some #'upper-case-p word)
+                                                 (find-constant word))))
+                             (if constant
+                                 (format out "<a href=\"~a\">~a</a>"
+                                         (browser-term-url constant) (browser-escape word))
+                                 (write-string (browser-escape word) out))
+                             (setf start (+ start (max 1 (length word)))))))))))))
+
+;;; Documentation of a term (Cyc's browser: cb-doc): when it was made, its
+;;; Semantic Web names and its comments.
+
+(defun browser-values-by-mt (term pred)
+  "((mt value ...) ...) for the assertions (PRED TERM value), in the order of the index."
+  (let ((groups nil))
+    (dolist (assertion (ignore-errors (gather-gaf-arg-index term 1 pred)))
+      (let ((group (assoc (assertion-mt assertion) groups)))
+        (if group
+            (push (gaf-arg2 assertion) (cdr group))
+            (push (list (assertion-mt assertion) (gaf-arg2 assertion)) groups))))
+    (mapcar (lambda (group) (cons (car group) (reverse (cdr group)))) (nreverse groups))))
+
+(defun browser-doc-page (parameters)
+  (let* ((term (browser-requested-term parameters))
+         (body (make-string-output-stream))
+         (made (ignore-errors (creation-time term)))
+         (who (ignore-errors (creator term)))
+         (external (ignore-errors (compact-hl-external-id-string term))))
+    (format body "<h1>Documentation of <span class=cycl>~a</span></h1><p><a href=\"~a\">The term's page</a></p>"
+            (browser-term-html term) (browser-term-url term))
+    (when (or (integerp made) who)
+      (format body "<p>Created~@[ on ~a~]~@[ by <span class=cycl>~a</span>~]</p>"
+              (and (integerp made) (browser-date-text made))
+              (and who (browser-term-html who))))
+    (when (stringp external)
+      (format body "<h2>Semantic Web names</h2><table><tr><th>OpenCyc</th><td>http://sw.opencyc.org/concept/~a</td></tr>~
+                    ~@[<tr><th>readable OpenCyc</th><td>http://sw.opencyc.org/concept/en/~a</td></tr>~]~
+                    <tr><th>Cyc</th><td>http://sw.cyc.com/concept/~a</td></tr></table>"
+              (browser-escape external)
+              (and (constant-p term) (browser-escape (constant-name term)))
+              (browser-escape external)))
+    (let ((comments (browser-values-by-mt term #$comment)))
+      (if comments
+          (loop for (mt . texts) in comments
+                do (format body "<h2>Comment <span class=mt>in ~a</span></h2>" (browser-term-html mt))
+                   (dolist (text texts)
+                     (format body "<p>~a</p>" (browser-comment-html text))))
+          (write-string "<p class=mt>It has no comment.</p>" body)))
+    (let ((names nil))
+      (dolist (pred-name '("prettyString-Canonical" "prettyString" "nameString"))
+        (let ((pred (find-constant pred-name)))
+          (when pred
+            (loop for (nil . values) in (browser-values-by-mt term pred)
+                  do (dolist (value values)
+                       (when (stringp value) (pushnew value names :test #'string=)))))))
+      (when names
+        (format body "<h2>English names</h2><p>~{~a~^, ~}</p>" (mapcar #'browser-escape (reverse names)))))
+    (browser-page "Documentation" (get-output-stream-string body))))
+
+;;; Definition and facets (Cyc's browser: cb-facet): the comment, what the
+;;; term is an instance and a spec of by microtheory, and for a collection
+;;; its specs sorted under its facets (#$facets-Generic), the rest, and its
+;;; instances.
+
+(defparameter *browser-facet-count* 300)
+
+(defun browser-facets-page (parameters)
+  (let* ((term (browser-requested-term parameters))
+         (body (make-string-output-stream)))
+    (format body "<h1>Definition of <span class=cycl>~a</span></h1><p><a href=\"~a\">The term's page</a></p>"
+            (browser-term-html term) (browser-term-url term))
+    (loop for (nil . texts) in (browser-values-by-mt term #$comment)
+          do (dolist (text texts) (format body "<p>~a</p>" (browser-comment-html text))))
+    (flet ((table (title rows)
+             ;; ROWS: ((value . mt) ...)
+             (when rows
+               (format body "<h2>~a <span class=n>~:d</span></h2><table>" title (length rows))
+               (loop for (value . mt) in rows
+                     repeat *browser-facet-count*
+                     do (format body "<tr><td class=cycl>~a</td><td class=mt>~@[~a~]</td></tr>"
+                                (browser-term-html value) (and mt (browser-term-html mt))))
+               (when (> (length rows) *browser-facet-count*)
+                 (format body "<tr><td class=mt>The first ~:d are shown.</td><td></td></tr>" *browser-facet-count*))
+               (write-string "</table>" body)))
+           (rows-of (groups)
+             (loop for (mt . values) in groups
+                   append (mapcar (lambda (value) (cons value mt)) values)))
+           (below (pred)
+             (mapcar (lambda (assertion) (cons (gaf-arg1 assertion) (assertion-mt assertion)))
+                     (ignore-errors (gather-gaf-arg-index term 2 pred)))))
+      (table "isa" (rows-of (browser-values-by-mt term #$isa)))
+      (table "genls" (rows-of (browser-values-by-mt term #$genls)))
+      (let* ((specs (below #$genls))
+             (facet-pred (find-constant "facets-Generic"))
+             (facets (and facet-pred (rows-of (browser-values-by-mt term facet-pred))))
+             (faceted nil))
+        (loop for (facet . mt) in facets
+              do (let ((members (remove-if-not (lambda (row)
+                                                 (ignore-errors (isa? (car row) facet #$EverythingPSC)))
+                                               specs)))
+                   (setf faceted (append members faceted))
+                   (format body "<h2>Specs by the facet <span class=cycl>~a</span> <span class=n>~:d</span> <span class=mt>~a</span></h2>"
+                           (browser-term-html facet) (length members) (browser-term-html mt))
+                   (if members
+                       (format body "<p class=cycl>~{~a~^<br>~}</p>"
+                               (mapcar (lambda (row) (browser-term-html (car row))) members))
+                       (write-string "<p class=mt>None of its direct specs.</p>" body))))
+        (table (if facets "Specs under no facet" "Specs")
+               (remove-if (lambda (row) (member row faceted)) specs)))
+      (table "Instances" (below #$isa)))
+    (browser-page "Definition" (get-output-stream-string body))))
+
 ;;; The list of tools
 
 (defun browser-tools-page ()
@@ -1575,5 +1705,7 @@ the argument place of the higher term."
         ((string= path "/sentence") (values "200 OK" (with-browser-kb (browser-sentence-page parameters))))
         ((string= path "/describe") (values "200 OK" (with-browser-kb (browser-describe-page parameters))))
         ((string= path "/diagnose") (values "200 OK" (with-browser-kb (browser-diagnose-page parameters))))
+        ((string= path "/doc") (values "200 OK" (with-browser-kb (browser-doc-page parameters))))
+        ((string= path "/facets") (values "200 OK" (with-browser-kb (browser-facets-page parameters))))
         ((string= path "/overlap") (values "200 OK" (with-browser-kb (browser-overlap-page parameters))))
         (t (values "404 Not Found" (browser-page "Not found" "<p>No such page.</p>")))))

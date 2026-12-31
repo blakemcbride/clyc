@@ -868,7 +868,8 @@ BASE+2. It is new code, not a port of Cyc's browser, which LarKC did not ship.
     through all of them and takes about six seconds.
   - **Options** (`/options`): how many lines a page shows, how many
     assertions stand under each predicate of a term's page, and how long a
-    query may take, until Clyc is started again.
+    query may take, and whether each listed assertion is also shown in English,
+  until Clyc is started again.
   - **History** (`/history`): the terms, assertions and sentences looked at
     since the browser started.
   The Find box completes a name while you type it (`/complete?q=`). A term's
@@ -913,6 +914,13 @@ BASE+2. It is new code, not a port of Cyc's browser, which LarKC did not ship.
   from its sentence and under each term it mentions.
 - An assertion's page lists what is **said about it** (the assertions that
   have it as an argument).
+- **Documentation** (`/doc?c=Dog`, linked from a term's page): when and by
+  whom the term was made, its Semantic Web names, its comments with the
+  constants they name as links, and its English names.
+- **Definition and facets** (`/facets?c=Dog`): the comment, what the term is
+  an instance and a spec of with the microtheory of each, and for a
+  collection its direct specs under each of its facets (`#$facets-Generic`),
+  the specs under no facet, and its instances.
 - **Create from a term**: a constant's page has links to create an instance
   of it (a collection), a spec of it (`#$genls`, `#$genlPreds` or `#$genlMt`
   by its kind) and a constant similar to it: a list of its asserted facts,
@@ -940,7 +948,7 @@ The text you type is read with `*read-eval*` off, so `#.` cannot run code.
 Requests take the same lock as API requests, one at a time.
 
 `tools/tests/browser-tools-ill-test.sh` sends the tool pages about ten thousand requests that are not what they expect (none may be answered with an error inside Clyc or echo a script tag).
-`tools/tests/browser-tools-test.sh` checks the tool pages and the assertion page's actions (161 checks, port 3722).
+`tools/tests/browser-tools-test.sh` checks the tool pages and the assertion page's actions (172 checks, port 3722).
 `tools/tests/browser-test.sh` starts a browser on port 3702, fetches each
 kind of page, runs the edit forms against a scratch journal and prints a line
 for each of its 47 checks.
