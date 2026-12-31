@@ -75,6 +75,11 @@ lacks "inferred index leaves out the hierarchy's own links" "( genls TameAnimal 
 check "inferred index of a predicate" "negationPreds" "$U/inherited?c=biologicalMother"
 check "inferred index of an individual" "no collection, predicate or microtheory" "$U/inherited?c=PlanetMars"
 check "term page links to the inferred index" "What it has from what is above it" "$U/term?c=Dog"
+check "query page has the inference parameters" "Inference engine mode" $U/query
+check "query with inference parameters" "5 answers" -G "$U/query" --data-urlencode 's=(#$isa ?X #$GasGiant)' --data-urlencode time=5 --data-urlencode lang=hl --data-urlencode abn=no --data-urlencode mode=minimal --data-urlencode uniq=proof
+check "query with a choice that is none" "is not a choice" -G "$U/query" --data-urlencode 's=(#$isa ?X #$GasGiant)' --data-urlencode mode=silly
+code  "query with a bad number" 400 -G "$U/query" --data-urlencode 's=(#$isa ?X #$GasGiant)' --data-urlencode time=soon
+curl -s -G "$U/query" --data-urlencode 's=(#$isa ?X #$GasGiant)' --data-urlencode mode=shallow | grep -q '<details open>' && echo "ok   a chosen parameter keeps the section open" || echo "FAIL a chosen parameter keeps the section open"
 check "term page: links to create" "create similar | create instance | create spec" "$U/term?c=Dog"
 lacks "term page of an individual: no create instance" "create instance" "$U/term?c=PlanetMars"
 check "create instance form" "( isa NEW Dog )" "$U/create?c=Dog&kind=instance"

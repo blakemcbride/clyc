@@ -720,6 +720,82 @@ the argument place of the higher term."
                      (write-string "</ul>" body))))))))
     (browser-page "Inherited" (get-output-stream-string body))))
 
+;;; More parameters for the query page, after the "Inference Parameters" of
+;;; Cyc's query tool. Each is left to the engine's default unless chosen.
+;;; Not offered: evaluation of SubL performatives (Clyc has none, on purpose).
+
+(defparameter *browser-query-parameters*
+  ;; (form-name label kind property . choices)
+  '(("time" "Time cutoff, seconds" :integer :max-time)
+    ("pdepth" "Proof depth at most" :integer :max-proof-depth)
+    ("problems" "Problems at most" :integer :max-problem-count)
+    ("prod" "Productivity limit" :integer :productivity-limit)
+    ("mode" "Inference engine mode" :choice :inference-mode :minimal :shallow :extended :maximal)
+    ("tcm" "Transitive closure mode" :choice :transitive-closure-mode :none :focused :all)
+    ("uniq" "Answers differ by" :choice :result-uniqueness :bindings :proof)
+    ("lang" "Answer language" :choice :answer-language :el :hl)
+    ("newterms" "Introduce new terms" :boolean :new-terms-allowed?)
+    ("hlpred" "HL predicate transformation" :boolean :allow-hl-predicate-transformation?)
+    ("unbound" "Unbound predicate rule backchaining" :boolean :allow-unbound-predicate-transformation?)
+    ("evalpred" "Evaluatable predicate transformation" :boolean :allow-evaluatable-predicate-transformation?)
+    ("nbf" "Negation by failure" :boolean :negation-by-failure?)
+    ("cmin" "Completeness meta-knowledge" :boolean :completeness-minimization-allowed?)
+    ("abn" "Abnormality checking" :boolean :allow-abnormality-checking?)
+    ("indet" "Bindings to indeterminates" :boolean :allow-indeterminate-results?)))
+
+(defun browser-query-extra-properties (parameters)
+  "The query properties chosen in the extra parameters of the query form."
+  (let ((properties nil))
+    (dolist (entry *browser-query-parameters*)
+      (destructuring-bind (name label kind property &rest choices) entry
+        (declare (ignore label))
+        (let ((text (browser-parameter name parameters)))
+          (when (and text (plusp (length text)))
+            (ecase kind
+              (:integer
+               (let ((number (browser-integer text)))
+                 (when (eq property :max-time)
+                   (setf number (min number *browser-query-seconds*)))
+                 (setf properties (list* property number properties))))
+              (:choice
+               (let ((choice (find text choices :test #'string-equal :key #'symbol-name)))
+                 (unless choice (browser-refuse "~a is not a choice for ~a." text name))
+                 (setf properties (list* property choice properties))))
+              (:boolean
+               (cond ((string-equal text "yes") (setf properties (list* property t properties)))
+                     ((string-equal text "no") (setf properties (list* property nil properties)))
+                     (t (browser-refuse "~a takes yes or no." name)))))))))
+    properties))
+
+(defun browser-query-extra-form (parameters)
+  "The form fields for the extra parameters, folded away unless one is set."
+  (with-output-to-string (out)
+    (format out "<details~:[~; open~]><summary>Inference parameters</summary><p>"
+            (some (lambda (entry)
+                    (let ((text (browser-parameter (first entry) parameters)))
+                      (and text (plusp (length text)))))
+                  *browser-query-parameters*))
+    (dolist (entry *browser-query-parameters*)
+      (destructuring-bind (name label kind property &rest choices) entry
+        (declare (ignore property))
+        (let ((text (or (browser-parameter name parameters) "")))
+          (ecase kind
+            (:integer
+             (format out "<label>~a <input type=text name=~a size=7 value=\"~a\"></label><br>"
+                     label name (browser-escape text)))
+            (:choice
+             (format out "<label>~a <select name=~a><option value=\"\">default</option>~
+                          ~{<option~:[~; selected~]>~(~a~)</option>~}</select></label><br>"
+                     label name
+                     (loop for choice in choices
+                           collect (string-equal text (symbol-name choice))
+                           collect choice)))
+            (:boolean
+             (format out "<label>~a <select name=~a><option value=\"\">default</option>~
+                          <option~:[~; selected~]>yes</option><option~:[~; selected~]>no</option></select></label><br>"
+                     label name (string-equal text "yes") (string-equal text "no")))))))
+    (write-string "</p></details>" out)))
+
 ;;; The list of tools
 
 (defun browser-tools-page ()

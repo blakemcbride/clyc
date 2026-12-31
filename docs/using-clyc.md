@@ -800,6 +800,13 @@ BASE+2. It is new code, not a port of Cyc's browser, which LarKC did not ship.
   table. With "show why" ticked each answer also lists what its proof rests
   on: assertions (linked) and facts worked out by the taxonomy or another
   module. A query is stopped after 60 seconds (`*browser-query-seconds*`).
+  Under "Inference parameters" are more of the settings of Cyc's query tool,
+  each left to the engine's default unless chosen: time cutoff, proof depth,
+  number of problems, productivity limit, engine mode, transitive closure
+  mode, whether answers differ by bindings or by proof, answer language, and
+  yes or no for new terms, the three kinds of predicate transformation,
+  negation by failure, completeness meta-knowledge, abnormality checking and
+  bindings to indeterminates.
 - **Tools** (`/tools`, in the bar at the top) lists the pages below, after the
   tool list of Cyc's own browser:
   - **Alphabetical index** (`/alpha`, `/alpha?start=Dog`): every constant in
@@ -857,7 +864,7 @@ requests to a local port:
 The text you type is read with `*read-eval*` off, so `#.` cannot run code.
 Requests take the same lock as API requests, one at a time.
 
-`tools/tests/browser-tools-test.sh` checks the tool pages and the assertion page's actions (75 checks, port 3722).
+`tools/tests/browser-tools-test.sh` checks the tool pages and the assertion page's actions (80 checks, port 3722).
 `tools/tests/browser-test.sh` starts a browser on port 3702, fetches each
 kind of page, runs the edit forms against a scratch journal and prints a line
 for each of its 47 checks.

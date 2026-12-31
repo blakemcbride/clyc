@@ -1039,17 +1039,20 @@ that paging through it scans the KB once.")
                   <label>Rule depth <input type=text name=depth size=2 value=\"~d\"></label> ~
                   <label>At most <input type=text name=max size=5 value=\"~@[~d~]\"> answers</label> ~
                   <label><input type=checkbox name=why value=1~:[~; checked~]> show why</label> ~
-                  <input type=submit value=Ask></p></form>~
+                  <input type=submit value=Ask></p>~a</form>~
                   <p class=mt>Example: (#$and (#$isa ?X #$Planet) (#$comment ?X ?C)). ~
                   The microtheory defaults to EverythingPSC, which sees all of them.</p>"
             (browser-escape (or text "")) (browser-escape (or mt-text "EverythingPSC"))
-            (or depth 0) max-number why?)
+            (or depth 0) max-number why?
+            ;; [Clyc] 2026-12-31: more of the parameters of Cyc's query tool
+            (browser-query-extra-form parameters))
     (when text
       (let* ((sentence (browser-read-cycl text))
              (mt (browser-read-mt mt-text))
              (properties (append (list :max-transformation-depth (or depth 0))
                                  (and max-number (list :max-number max-number))
-                                 (and why? (list :return :bindings-and-supports))))
+                                 (and why? (list :return :bindings-and-supports))
+                                 (browser-query-extra-properties parameters)))
              (start (get-internal-real-time)))
         (multiple-value-bind (answers halt-reason)
             (with-api-request-lock
