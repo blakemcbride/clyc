@@ -239,6 +239,7 @@ two and normalizing introduced no new variables; otherwise NIL."
   "Answer SENTENCE, a #$forAll or an #$implies, by supposing: see the comment
 above."
   (let ((made nil)
+        (stand-ins nil)                 ; (term . variable) for each universal
         (hypothetical-mt nil)
         (contradiction? nil)
         (for-all? (eq (first sentence) #$forAll))
@@ -292,7 +293,40 @@ above."
                (let ((term (new-hypothetical-constant
                             (hypothetical-term-prefix variable sentence))))
                  (push term made)
+                 (push (cons term variable) stand-ins)
                  term))
+             ;; [Clyc] 2026-12-30 (steps test schoolscen). When the new term
+             ;; cannot be supposed to satisfy the antecedent because the
+             ;; antecedent is closed (a #$completeExtentAsserted predicate,
+             ;; #$elementOf a #$TheSet), "the sentence then holds" was wrong:
+             ;; every such universal came out true, "all of s2's courses are
+             ;; passed" as well as "all of s6's courses are labs". The server
+             ;; answers these by going through what satisfies the antecedent
+             ;; and asking the consequent of each, without rules; with
+             ;; nothing satisfying it the sentence holds. A variable left
+             ;; open in the consequent gives no answer (server).
+             (exhaust (implication)
+               (let* ((open (sublis stand-ins implication))
+                      (variables (mapcar #'cdr stand-ins))
+                      (properties (list* :max-transformation-depth 0
+                                         (loop for (property value) on plain-properties by #'cddr
+                                               unless (member property '(:max-transformation-depth :max-number :return))
+                                                 append (list property value))))
+                      (rows (cl:remove-duplicates
+                             (mapcar (lambda (answer)
+                                       (loop for variable in variables
+                                             for pair = (assoc variable answer)
+                                             when pair collect pair))
+                                     (ignore-errors (new-cyc-query (second open) mt properties)))
+                             :test #'equal)))
+                 (if (every (lambda (row)
+                              (let ((instance (sublis row (third open))))
+                                (and (null (sentence-free-variables instance))
+                                     (ignore-errors
+                                      (new-cyc-query instance mt (list* :max-number 1 properties))))))
+                            rows)
+                     (values (list nil) :exhaust-total nil nil)
+                     (values nil :exhaust-total nil nil))))
              (ask (sentence)
                (cond ((and (hypothetical-query-sentence? sentence)
                            (eq (first sentence) #$forAll))
@@ -320,7 +354,9 @@ above."
                         (setf sentence (subst (stand-in variable sentence) variable sentence)))
                       (suppose (second sentence))
                       (if contradiction?
-                          (values (list nil) :exhaust-total nil nil)
+                          (if (and for-all? stand-ins)
+                              (exhaust sentence)
+                              (values (list nil) :exhaust-total nil nil))
                           (new-cyc-query (third sentence)
                                          (if (and hypothetical-mt real-mt?) hypothetical-mt mt)
                                          ;; Under a #$forAll the consequent is

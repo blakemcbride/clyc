@@ -967,7 +967,14 @@ value; an error counts as yes."
   (make-hash-table :test #'eq :weakness :key :synchronized t)
   "transformation link -> the join-ordered links it has a residual link for")
 
-(defparameter *clyc-residual-joins-only?* t)
+;; [Clyc] 2026-12-30 (steps test schoolscen): switched off. With it a join
+;; of a literal a rule proves and a transitive one, (#$and (passed ?S ?K)
+;; (prereq ?L ?K)), had only the answers of the residual conjunction, in
+;; which the open (prereq ?L ?K) is looked up first and gives the stored
+;; pairs alone: 8 answers where the server has 15 (7 and 5 for two more). The
+;; server joins the rule's proofs of (passed ?S ?K) with (prereq ?L k) for
+;; each k, which has the whole closure.
+(defparameter *clyc-residual-joins-only?* nil)
 
 (defun clyc-proof-goes-by-residual-link? (proof link)
   (and *clyc-residual-joins-only?*
