@@ -286,7 +286,12 @@ evaluation is off."
   "Take ELEMENT out of the list stored under KEY."
   (multiple-value-bind (value found?) (gethash key dictionary)
     (when found?
-      (setf (gethash key dictionary) (remove element value :test test))))
+      ;; [Clyc] 2026-12-30 (utildirect): when the last element goes the key
+      ;; goes with it, as on the server
+      (let ((left (remove element value :test test)))
+        (if left
+            (setf (gethash key dictionary) left)
+            (remhash key dictionary)))))
   dictionary)
 
 (defun clear-dictionary (dictionary)

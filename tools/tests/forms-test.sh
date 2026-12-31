@@ -33,7 +33,11 @@ fi
         (t (prin1 x out))))
 (defun ft-line (n value) (format t "~%(:A ~d " n) (ft-write value *standard-output*) (format t ")~%"))
 L
+  # With a file NAME-viaapi beside the forms, Clyc evaluates each form as its
+  # API server would (cyc-api-eval), not as Lisp source: SubL's argument
+  # order for make-hash-table and make-string is known only there.
   i=0; while IFS= read -r q; do i=$((i+1))
+    if [ -e $T/$n-viaapi ]; then q="(cyc-api-eval (quote $q))"; fi
     printf '(handler-case (ft-line %d %s) (error (e) (format t "~%%(:A %d :ERROR ~a)~%%" (remove #\\Newline (princ-to-string e)))))\n' "$i" "$q" "$i"
   done < $T/$n-forms.txt; } > $W/ask.lisp
 $C/clyc/tools/run-forms.sh $W/ask.lisp ${FORMS_TIMEOUT:-600} 100000000 | grep '^(:A' > $W/clyc.txt

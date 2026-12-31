@@ -68,6 +68,30 @@ and permission notice:
                (push (list 'quote rest) segments))
              (cons 'append (nreverse segments))))))
 
+;; [Clyc] NEW 2026-12-30 (forms test utildirect). Two functions of SubL take
+;; their arguments by place where Lisp takes keywords: (make-hash-table SIZE
+;; &optional TEST) and (make-string SIZE &optional CHAR), the string filled
+;; with spaces when no character is given. A request in SubL's form is
+;; turned to these; one in Lisp's form (keywords, or no argument) is left.
+(defun clyc-subl-make-hash-table (size &optional (test #'eql) area)
+  (declare (ignore area))
+  (make-hash-table :size (if (and (integerp size) (<= 0 size 1000000)) (max size 1) 16)
+                   :test (or test #'eql)))
+
+(defun clyc-subl-make-string (size &optional (char #\Space))
+  (make-string size :initial-element char))
+
+(defun clyc-api-subl-argument-order (form)
+  (cond ((and (clyc-api-marker? (car form) "MAKE-HASH-TABLE")
+              (consp (cdr form))
+              (not (keywordp (second form))))
+         (cons 'clyc-subl-make-hash-table (cdr form)))
+        ((and (clyc-api-marker? (car form) "MAKE-STRING")
+              (consp (cdr form))
+              (or (null (cddr form)) (not (keywordp (third form)))))
+         (cons 'clyc-subl-make-string (cdr form)))
+        (t form)))
+
 (defun clyc-api-expand-backquotes (form)
   (cond ((atom form) form)
         ((eq (car form) 'quote) form)
@@ -88,7 +112,7 @@ and permission notice:
              (let ((expanded (nreverse result)))
                (when rest
                  (setf (cdr (last expanded)) rest))
-               expanded)))))
+               (clyc-api-subl-argument-order expanded))))))
 
 ;; [Clyc] NEW. The OpenCyc Java client deals with a backquote in a command
 ;; itself: it sends (read-from-string "<the command as text>") and expects
