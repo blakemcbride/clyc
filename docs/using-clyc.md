@@ -724,6 +724,25 @@ Only the functions the client library calls at connection time and those in
 this guide have been tried; the library's many convenience methods each call
 some Cyc function by name, and one that Clyc lacks comes back as an error.
 
+A request is SubL, and where SubL and Lisp differ a request gets SubL's
+meaning, checked against the OpenCyc server (tests `sublpos`, `sublsem`,
+`utildirect`):
+
+- Arguments by place where Lisp takes keywords: `(member X LIST #'equal)`,
+  `(sort LIST #'< #'first)`, `(find X LIST #'eql #'first 0 2)`,
+  `(remove-duplicates LIST #'equal)`, `(string-upcase S 2 4)`,
+  `(parse-integer S 0 nil 16)`, `(make-hash-table 10 #'equal)`,
+  `(make-string 3 #\a)`. Lisp's own keyword form is accepted too.
+- No ratios and no single floats: `(/ 7 2)` is 3.5, `(/ 6 3)` is 2,
+  `(expt 2 -1)` is 0.5, `(float 1)` is 1.0, `(sqrt 9)` is 3.
+- `remove-duplicates` keeps the first of equal elements, and `union` puts
+  what is new in its second list in front of the first.
+- `(fboundp 'first)` is T, `putf` adds at the end, and `ccatch` gives the
+  value thrown.
+
+This holds for requests only. At the Lisp prompt, and in Clyc's own code, the
+same names are Lisp's.
+
 Two cautions:
 
 - The servers evaluate whatever they are sent, as the Cyc API does, so anyone
