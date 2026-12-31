@@ -769,10 +769,10 @@ PREDICATE-NAME that have ARG in place ARGNUM, in any microtheory."
     (nreverse facts)))
 
 (defun sksi-logical-value-p (object)
-  (and (consp object) (eq (first object) (find-constant "TheLogicalFieldValueFn"))))
+  (and (consp object) (eq (first object) #$TheLogicalFieldValueFn)))
 
 (defun sksi-physical-value-p (object)
-  (and (consp object) (eq (first object) (find-constant "ThePhysicalFieldValueFn"))
+  (and (consp object) (eq (first object) #$ThePhysicalFieldValueFn)
        (stringp (third object))))
 
 (defun sksi-source-description (ks)
@@ -912,6 +912,37 @@ microtheory in view."
 ;;; ------------------------------------------------------------------
 ;;; From a row to sentences
 
+(defvar *sksi-reifiable-cache* (cons nil nil)
+  "The KB state and, for it, a table from a function to whether its terms are stored as NARTs.")
+
+(defun sksi-reifiable-functor? (fort)
+  (let ((state (list (assertion-count) (id-index-next-id *assertion-from-id*))))
+    (unless (equal state (car *sksi-reifiable-cache*))
+      (setf *sksi-reifiable-cache* (cons state (make-hash-table :test #'eq))))
+    (multiple-value-bind (value found?) (gethash fort (cdr *sksi-reifiable-cache*))
+      (if found?
+          value
+          (setf (gethash fort (cdr *sksi-reifiable-cache*))
+                (and (ignore-errors (reifiable-functor? fort)) t))))))
+
+(defun sksi-nart-substitute (sentence)
+  "SENTENCE with each function term that is stored in the KB replaced by its
+NART, as NART-SUBSTITUTE gives it. That function asks of every function term
+whether its function is reifiable, by a walk of the hierarchy; for the rows
+of a source that was two thirds of the time of a join. Here the answer is
+remembered for each function until the KB changes, and a sentence with no
+term of a reifiable function is given back as it is."
+  (labels ((needs? (object)
+             (and (consp object)
+                  (or (and (fort-p (car object)) (sksi-reifiable-functor? (car object)))
+                      (some #'needs? (and (listp (cdr object)) (listp (cdr (last object))) object))))))
+    (if (some #'needs? (rest sentence))
+        (or (ignore-errors (nart-substitute sentence)) sentence)
+        sentence)))
+
+(defvar *sksi-evaluating-cache* (cons nil nil)
+  "The KB state and, for it, a table from a function to whether its terms are worked out.")
+
 (defun sksi-evaluating-function? (fort)
   "Whether FORT is a function whose terms are worked out: evaluatable, with
 an evaluation function that is defined. #$SourceSchemaObjectFn and
@@ -919,9 +950,19 @@ an evaluation function that is defined. #$SourceSchemaObjectFn and
 for them is not defined (nor on the OpenCyc server): such a term stands for
 the object as it is written."
   (and (fort-p fort)
-       (ignore-errors (evaluatable-function-p fort))
-       (let ((function (ignore-errors (evaluation-function fort))))
-         (and function (symbolp function) (fboundp function)))))
+       ;; remembered until the KB changes: it is asked for every term of
+       ;; every row that is made into a sentence, and the answer walks the
+       ;; hierarchy
+       (let ((state (list (assertion-count) (id-index-next-id *assertion-from-id*))))
+         (unless (equal state (car *sksi-evaluating-cache*))
+           (setf *sksi-evaluating-cache* (cons state (make-hash-table :test #'eq))))
+         (multiple-value-bind (value found?) (gethash fort (cdr *sksi-evaluating-cache*))
+           (if found?
+               value
+               (setf (gethash fort (cdr *sksi-evaluating-cache*))
+                     (and (ignore-errors (evaluatable-function-p fort))
+                          (let ((function (ignore-errors (evaluation-function fort))))
+                            (and function (symbolp function) (fboundp function) t)))))))))
 
 (defun sksi-evaluate (term)
   "TERM with every evaluatable function term in it worked out, the innermost first."
@@ -932,7 +973,7 @@ the object as it is written."
               (cond ((and valid? (not (null value))) value)
                     ;; a column that should hold a date and does not: the
                     ;; row says nothing through it
-                    ((eq (first inner) (find-constant "SKSIDateDecodeFn"))
+                    ((eq (first inner) #$SKSIDateDecodeFn)
                      (throw :sksi-missing :missing))
                     (t inner)))
             inner))
@@ -1182,7 +1223,7 @@ literal ASENT, each with the source it came from: a list of (SENTENCE . KS)."
                              ;; a function term the KB has stored is given
                              ;; as the stored term, so that it meets the
                              ;; facts about it
-                             (push (cons (or (ignore-errors (nart-substitute ground)) ground)
+                             (push (cons (sksi-nart-substitute ground)
                                          (sksi-source-ks source))
                                    results))))))))))
     (nreverse results)))
@@ -1207,15 +1248,31 @@ literal ASENT, each with the source it came from: a list of (SENTENCE . KS)."
        (member (atomic-sentence-predicate asent) (sksi-predicates))
        t))
 
+(defvar *sksi-only-cache* (cons nil nil)
+  "The KB state and, for it, a table from a predicate to whether it is an #$SKSIOnlyPredicate.")
+
+(defun sksi-only-predicate? (predicate)
+  "Whether PREDICATE is an #$SKSIOnlyPredicate; remembered until the KB
+changes (the question is put for every literal of every join over a source,
+and walking the hierarchy each time was most of such a join's time)."
+  (let ((state (list (assertion-count) (id-index-next-id *assertion-from-id*))))
+    (unless (equal state (car *sksi-only-cache*))
+      (setf *sksi-only-cache* (cons state (make-hash-table :test #'eq))))
+    (multiple-value-bind (value found?) (gethash predicate (cdr *sksi-only-cache*))
+      (if found?
+          value
+          (setf (gethash predicate (cdr *sksi-only-cache*))
+                (let ((collection (find-constant "SKSIOnlyPredicate")))
+                  (and collection
+                       (ignore-errors (with-every-mt-relevant (isa? predicate collection)))
+                       t)))))))
+
 (defun removal-clyc-sksi-only-exclusive (asent &optional sense)
   (declare (ignore sense))
-  (let ((predicate (atomic-sentence-predicate asent))
-        (collection (find-constant "SKSIOnlyPredicate")))
-    (and collection
-         (fort-p predicate)
+  (let ((predicate (atomic-sentence-predicate asent)))
+    (and (fort-p predicate)
          (removal-clyc-sksi-pos-required asent)
-         (ignore-errors (with-every-mt-relevant (isa? predicate collection)))
-         t)))
+         (sksi-only-predicate? predicate))))
 
 (defparameter *sksi-function-source-cost* '(10 . 1000)
   "What a question to a source behind a function is taken to cost: with a

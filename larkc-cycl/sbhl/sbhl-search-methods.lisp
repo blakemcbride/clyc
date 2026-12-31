@@ -1095,6 +1095,23 @@ true closures of each of NODES. If CANDIDATES are provided, the answer will subs
 (defun sbhl-predicate-relation-p (module node1 node2 &optional mt tv)
   "[Cyc] @return booleanp; whether there is a forward true path from NODE1 to NODE2."
   (declare (type (satisfies sbhl-module-p) module))
+  ;; [Clyc] RECONSTRUCTED 2026-12-31. SBHL-CACHE-USE-POSSIBLE-P had no
+  ;; caller in the port, and its fellow for several nodes is called just so
+  ;; in SBHL-ANY-WITH-PREDICATE-RELATION-P below: the caches of the dump
+  ;; (what is an instance or a spec of some eighty much-asked nodes, such as
+  ;; #$ReifiableFunction) were kept up on every change and read by almost
+  ;; nothing, and every such question walked the graph. NART-SUBSTITUTE asks
+  ;; one for each function term of each proof of a join. Only for a plain
+  ;; yes or no: not when a truth value is named or a justification wanted.
+  ;; Cache and search were compared before this was put in: 3.6 million
+  ;; pairs under four views, and after each of sixteen asserts, unasserts
+  ;; and kills, with no difference (notes/port-bugs.md).
+  (when (and (null tv) (not *sbhl-justification-search-p*))
+    (let ((pred (get-sbhl-module-link-pred module)))
+      (when (sbhl-cache-use-possible-p pred node1 node2)
+        (return-from sbhl-predicate-relation-p
+          (possibly-with-sbhl-mt-relevance (mt)
+            (and (sbhl-cached-predicate-relation-p pred node1 node2) t))))))
   (let* ((result nil)
          (*sbhl-search-module* module)
          (*sbhl-search-module-type* (get-sbhl-module-type module))

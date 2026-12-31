@@ -314,3 +314,7 @@ Asked with `prin1-to-string`, `princ-to-string` and `format`. A NART and an asse
 ## `format` in a request (2026-12-30, forms test `sublfmt`, 43 of 43)
 
 Fifty directives asked of both (`~a ~s ~d` with widths, padding and signs, `~x ~o ~b`, `~f`, `~c`, `~%`, `~&`, `~~`, `~{ ~}` with `~^`, `~[ ~]`, `~:[ ~]`, `~p`, `~r` and its variants, `~( ~)`, `~*`, `~t`, `~?`, `~v`): 43 the same at once and kept. The seven left out: the server has no `~e` ("not yet implemented"); a float prints with a capital `E` there (`1.0E10`; here `1.0e10`); a ratio written in a request is read as a float (`1/2` is 0.5); `(format nil "~a")` with no argument gives "NIL" there and an error here; two malformed directives are errors on both with different words.
+
+## The hierarchy caches against the graph (2026-12-31)
+
+`tools/tests/sbhl-cache-test.sh` (about a minute): `sbhl-cached-predicate-relation-p` against `sbhl-predicate-relation-p` with `*suspend-sbhl-cache-use?*` T, for a sample of all terms with every cached node of the five predicates under four views, and for new terms after each of sixteen KB changes. 3,724,528 comparisons, none differ. `sbhl-predicate-relation-p` reads the caches since this date, so a difference here is a wrong answer everywhere.

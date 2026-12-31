@@ -848,8 +848,30 @@ SET-ASIDE? holds of every one."
 (defun balanced-strategy-chooses-to-set-aside-connected-conjunction-link-wrt-removal? (strategy link)
   (let ((tactic (connected-conjunction-link-tactic link)))
     (when (balanced-strategy-chooses-to-set-aside-tactic? strategy tactic :removal)
+      (return-from balanced-strategy-chooses-to-set-aside-connected-conjunction-link-wrt-removal? t))
+    ;; [Clyc] NEW 2026-12-31, from the server's stores (notes/planner.md, the
+    ;; last section). A plain join lists each of its two parts by itself. Its
+    ;; productivity as the strategy keeps it is the greater part's divided by
+    ;; eight, so a join whose one part cannot be listed under the
+    ;; productivity limit still looked cheap, was taken before the join
+    ;; orders, found nothing, and the question ended without an answer:
+    ;; (and (arity ?X ?N) (arg1Isa ?X Person)), where listing #$arity has
+    ;; productivity 2,632,700, gave nothing here and 821 answers on the
+    ;; server. The server takes that join at a limit of 2,700,000 and not at
+    ;; 2,600,000 (it works the preferred join order then), at rule depth 0
+    ;; and 1 alike: the limit is held against the part, not the eighth.
+    (when (and (join-tactic-p tactic)
+               (clyc-join-tactic-part-exceeds-productivity-limit? tactic strategy))
       (return-from balanced-strategy-chooses-to-set-aside-connected-conjunction-link-wrt-removal? t)))
   nil)
+
+(defun clyc-join-tactic-part-exceeds-productivity-limit? (join-tactic strategy)
+  "[Clyc] Whether listing one of the two parts of JOIN-TACTIC has a productivity over the limit of STRATEGY."
+  (let ((productivity-limit (strategy-productivity-limit strategy)))
+    (and (not (infinite-productivity-p productivity-limit))
+         (let ((productivity (ignore-errors (tactic-max-removal-productivity join-tactic strategy))))
+           (and productivity
+                (productivity-> productivity productivity-limit))))))
 
 ;; (defun balanced-strategy-chooses-to-totally-set-aside-tactic? (strategy tactic &optional problem-already-considered? thrown-away-already-considered?) ...) -- active declareFunction, no body
 ;; (defun balanced-strategy-chooses-to-totally-throw-away-tactic? (strategy tactic &optional problem-already-considered? thrown-away-already-considered?) ...) -- active declareFunction, no body

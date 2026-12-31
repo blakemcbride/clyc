@@ -475,7 +475,7 @@ connection when it fails."
                                                         (mapcar #'cons columns
                                                                 (subseq row start (+ start (length columns)))))))
                                           (if (consp ground)
-                                              (or (ignore-errors (nart-substitute ground)) ground)
+                                              (sksi-nart-substitute ground)
                                               (throw :sksi-join-none nil))))
                                       ;; a comparison: filled in below
                                       :compare)))))
