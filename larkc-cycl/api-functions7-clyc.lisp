@@ -318,7 +318,7 @@ canonicalizer's names in place of their own."
 ;;; [Clyc] NEW 2026-12-31: FI-HYPOTHESIZE and FI-PROVE, declared with no
 ;;; body in fi.lisp. At the server's own prompt they only queue the request
 ;;; (:QUEUED); what they do was learned through its API port
-;;; (tools/tests/fiprove-test.sh, notes/kb-editing.md).
+;;; (tools/tests/apiport-test.sh fiprove, notes/kb-editing.md).
 
 (defun clyc-hypothesis-open? (tree)
   (or (el-var? tree)

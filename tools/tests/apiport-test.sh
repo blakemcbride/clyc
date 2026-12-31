@@ -1,15 +1,20 @@
 #!/bin/bash
-# fiprove-test.sh [--server]: FI-PROVE and FI-HYPOTHESIZE on Clyc and on the
-# OpenCyc 4.0 server. At the server's own prompt these only queue the request
-# (:QUEUED), so both systems are asked through the text API port, one form to
-# a line (fiprove-forms.txt). --server starts the server with start.sh (API
-# ports on 127.0.0.1 only), asks it and rewrites fiprove-server.txt; it stops
-# only the server it started. Without it Clyc is started on base port 3660
-# (CLYC_FROZEN_CORE, or a rebuild) with a temporary journal and world.
-# The number in a made constant's name is left out of the comparison and a
-# list is compared in any order. Prints FIPROVE n of m.
+# apiport-test.sh NAME [--server]: the forms of NAME-forms.txt (one to a
+# line) on Clyc and on the OpenCyc 4.0 server, both asked through the text
+# API port. This is the way to compare what the server's own prompt will not
+# do: there the FI functions (fi-assert, fi-ask, fi-prove, fi-hypothesize ...)
+# only queue the request (:QUEUED). An undefined function or an error comes
+# back as a 500 line (compared as "500" only) and never stops the server.
+# --server starts the server with start.sh (API ports on 127.0.0.1 only), asks
+# it and rewrites NAME-server.txt; it stops only the server it started.
+# Without it Clyc is started on base port 3660 (CLYC_FROZEN_CORE, or a
+# rebuild) with a temporary journal and world. The forms run in order on one
+# connection, so later ones see what earlier ones made. The number at the end
+# of a made constant's name is left out of the comparison and a list is
+# compared in any order. Prints APIPORT NAME n of m.
+name=$1; shift
 here=$(cd "$(dirname "$0")" && pwd); top=$(dirname "$(dirname "$(dirname "$here")")")
-out=$(mktemp -d /tmp/clyc-fiprove.XXXXXX)
+out=$(mktemp -d /tmp/clyc-apiport.XXXXXX)
 trap 'rm -rf "${out:?}"' EXIT
 ask() { # ask FORMS REPLIES PORT
   exec 3<>/dev/tcp/127.0.0.1/$3 || return 1
@@ -33,7 +38,7 @@ ask() { # ask FORMS REPLIES PORT
 ready() { # ready PORT: wait until the text port answers
   for i in $(seq 1 150); do
     sleep 2
-    if exec 5<>/dev/tcp/127.0.0.1/$1 2>/dev/null; then
+    if { exec 5<>/dev/tcp/127.0.0.1/$1; } 2>/dev/null; then
       printf '(+ 1 2)\n' >&5 2>/dev/null
       if IFS= read -r -t 3 r <&5 && [ "${r:0:3}" = 200 ]; then exec 5>&-; return 0; fi
       exec 5>&- 2>/dev/null
@@ -42,23 +47,26 @@ ready() { # ready PORT: wait until the text port answers
   return 1
 }
 if [ "$1" = --server ]; then
+  # start.sh needs these four ports on 127.0.0.1; something of the user's may hold one
+  busy=$(ss -ltn 2>/dev/null | grep -E '127\.0\.0\.1:(3600|3601|3602|3614) ' | awk '{print $4}' | tr '\n' ' ')
+  if [ -n "$busy" ]; then echo "apiport-test.sh: in use, the server cannot start: $busy"; exit 1; fi
   before=$(pgrep -f cyc.jar | sort)
   (cd "$top/opencyc-4.0" && sleep 400 | timeout 420 ./start.sh > "$out/server.log" 2>&1 &)
-  if ready 3601; then ask "$here/fiprove-forms.txt" "$out/replies.txt" 3601 && cp "$out/replies.txt" "$here/fiprove-server.txt"; else echo "server not ready"; fi
+  if ready 3601; then ask "$here/$name-forms.txt" "$out/replies.txt" 3601 && cp "$out/replies.txt" "$here/$name-server.txt"; else echo "server not ready"; fi
   for pid in $(pgrep -f cyc.jar | sort); do
     echo "$before" | grep -qx "$pid" || kill "$pid"
   done
-  wc -l < "$here/fiprove-server.txt"
+  wc -l < "$here/$name-server.txt"
   exit
 fi
 base=3660
 export CLYC_JOURNAL=$out/journal.lisp CLYC_WORLD=$out/world.core
 rb=--rebuild; [ -n "$CLYC_FROZEN_CORE" ] && rb=
 (sleep 500 2>/dev/null) | "$top/clyc/tools/clyc.sh" --no-extensions $rb --no-journal --api=$base > "$out/clyc.log" 2>&1 &
-if ready $((base+1)); then ask "$here/fiprove-forms.txt" "$out/clyc.txt" $((base+1)); else echo "Clyc not ready"; fi
+if ready $((base+1)); then ask "$here/$name-forms.txt" "$out/clyc.txt" $((base+1)); else echo "Clyc not ready"; fi
 pid=$(ss -ltnp 2>/dev/null | grep ":$((base+1)) " | grep -o 'pid=[0-9]*' | head -1 | cut -d= -f2)
 [ -n "$pid" ] && kill "$pid"
-python3 - "$here/fiprove-forms.txt" "$here/fiprove-server.txt" "$out/clyc.txt" <<'PY'
+python3 - "$here/$name-forms.txt" "$here/$name-server.txt" "$out/clyc.txt" "$name" <<'PY'
 import re, sys
 def norm(line):
     line = re.sub(r'(#\$[A-Za-z][A-Za-z0-9-]*?)-\d+\b', r'\1-N', line.strip())
@@ -93,5 +101,5 @@ for i, form in enumerate(forms):
         same += 1
     else:
         print('F', form); print('S', s[:400]); print('C', c[:400])
-print('FIPROVE %d of %d' % (same, len(forms)))
+print('APIPORT %s %d of %d' % (sys.argv[4], same, len(forms)))
 PY

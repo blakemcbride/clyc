@@ -990,7 +990,7 @@ Found by the sweep `defnsweep1` to `3` (every collection with a definition test 
 - The server says `(#$isa #$BaseKB #$MonadicMicrotheory)` and `(#$isa #$Dog #$SubLTemplate)`, each with the support `(:DEFN ...)`, and `(#$not (#$isa #$Dog #$MonadicMicrotheory))`: a `#$defnIff` decides for a constant too, where `#$isa` does not give the collection. `removal-isa-defn-pos-expand` had been written to find nothing ("no definition in the KB admits a constant"); it now adds the node when the collection has an if-and-only-if test (none of the seven the server lacks) that admits the term, and `removal-isa-defn-neg-expand` the negation when it rejects it.
 - `cyc-set-of-type-sufficient` is also the test of collections that are no `(#$SetOfTypeFn T)` term (`#$PointSet`, `#$SetOfSets` and fourteen more). There the server takes the empty set `(#$TheSet)` and nothing else; Clyc took nothing.
 
-## `fi-prove` and `fi-hypothesize` (2026-12-31, `tools/tests/fiprove-test.sh`, 41 of 41)
+## `fi-prove` and `fi-hypothesize` (2026-12-31, `tools/tests/apiport-test.sh fiprove`, 41 of 41)
 
 Both were declared with no body. At the server's prompt they only queue the request (`:QUEUED`), so the server was asked through its text API port (3601; `start.sh` without `--isolated` puts the ports on 127.0.0.1 only), where an undefined function or an error comes back as a `500` line and nothing drops into the debugger. The test asks both systems that way. (One call hung the server: a name prefix with a space in it.)
 
