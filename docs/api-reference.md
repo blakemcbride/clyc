@@ -6376,7 +6376,7 @@ Function, *not defined*.
 
 1097 further names are registered as callable through the API without a
 signature (SubL primitives, iteration macros, and functions of the original
-engine). Clyc defines 958 of them. Where Clyc's own definition has a
+engine). Clyc defines 962 of them. Where Clyc's own definition has a
 documentation string, it is given.
 
 - `*`: Return the product of its arguments. With no args, returns 1.
@@ -6693,10 +6693,10 @@ documentation string, it is given.
 - `cyc-set-of-type-sufficient`
 - `cyc-significant-digits`
 - `cyc-sine`
-- `cyc-sksi-source-accessible` (*not defined*)
-- `cyc-sksi-source-activated` (*not defined*)
-- `cyc-sksi-source-queryable` (*not defined*)
-- `cyc-sksi-source-registered` (*not defined*)
+- `cyc-sksi-source-accessible`: #$evaluationDefn for #$sksiSourceAccessible
+- `cyc-sksi-source-activated`: #$evaluationDefn for #$sksiSourceActivated
+- `cyc-sksi-source-queryable`: #$evaluationDefn for #$sksiSourceQueryable
+- `cyc-sksi-source-registered`: #$evaluationDefn for #$sksiSourceRegistered
 - `cyc-sqrt`
 - `cyc-string-concat`
 - `cyc-string-to-integer`
@@ -6798,7 +6798,7 @@ documentation string, it is given.
 - `define-inference-test` (*not defined*)
 - `defns`: [Clyc] The names of the functions that define membership of COL: those of #$defnIff, then #$defnSufficient, then #$defnNecessary.
 - `delete`: Return a sequence formed by destructively removing the specified ITEM from   the given SEQUENCE.
-- `delete-duplicates`: The elements of SEQUENCE are examined, and if any two match, one is    discarded. The resulting sequence, which may be formed by destroying the    given sequence, is returned.     The :TEST-NOT argument is deprecated.
+- `delete-duplicates`
 - `delete-external-kb-modification-event-filter-listener` (*not defined*)
 - `delete-if`: Return a sequence formed by destructively removing the elements satisfying   the specified PREDICATE from the given SEQUENCE.
 - `delete-kb-modification-event-filter` (*not defined*)
@@ -7293,7 +7293,7 @@ documentation string, it is given.
 - `remhash`: Remove the entry in HASH-TABLE associated with KEY. Return T if there was such an entry, or NIL if not.
 - `removal-ask`: [Cyc] Perform an exhaustive removal-only ask of HL-level ASENT in MT. If MT is NIL, *default-ask-mt* is used. TRUTH indicates the truth of asent, either :TRUE or :FALSE. @return 0 ; a list of tuples of the form : (bindings hl-supports) @return 1 ; query-halt-reason-p @return 2 ; metrics values, if :metrics specified in QUERY-PROPERTIES
 - `remove`: Return a copy of SEQUENCE with elements satisfying the test (default is    EQL) with ITEM removed.
-- `remove-duplicates`: The elements of SEQUENCE are compared pairwise, and if any two match,    the one occurring earlier is discarded, unless FROM-END is true, in    which case the one later in the sequence is discarded. The resulting    sequence is returned.     The :TEST-NOT argument is deprecated.
+- `remove-duplicates`
 - `remove-external-kb-modification-event-filter-listener` (*not defined*)
 - `remove-if`: Return a copy of sequence with elements satisfying PREDICATE removed.
 - `remove-if-not`: Return a copy of sequence with elements not satisfying PREDICATE removed.
@@ -7443,7 +7443,7 @@ documentation string, it is given.
 - `vector`: Construct a SIMPLE-VECTOR from the given objects.
 - `vectorp`: Return true if OBJECT is a VECTOR, and NIL otherwise.
 - `warn`: Warn about a situation by signalling a condition formed by DATUM and    ARGUMENTS. While the condition is being signaled, a MUFFLE-WARNING restart    exists that causes WARN to immediately return NIL.
-- `warn-on-errors`: BODY, with an error turned into a warning.
+- `warn-on-errors`: BODY, with an error turned into a warning. The value is NIL.
 - `wff-query?`: [Cyc] Is FORMULA a well-formed CycL query in MT wrt syntax and arity?
 - `wff?`
 - `whitespace-1-char-p` (*not defined*)

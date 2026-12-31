@@ -1174,7 +1174,9 @@ The first line of the file names the columns. A field not in quotes that is
 written as a number is a number; every other field is a string; an empty
 field says nothing. The file is read again when it changes.
 `:driver :memory :columns '("id" "age") :rows '((1 44) (2 51))` takes the
-rows from Lisp. `(sksi-sources)` lists what is attached (the browser shows
+rows from Lisp. `(#$sksiSourceQueryable #$PeopleKS)` can be asked in a query
+(also `#$sksiSourceRegistered`, `#$sksiSourceActivated`,
+`#$sksiSourceAccessible`). `(sksi-sources)` lists what is attached (the browser shows
 the same on its page `/sources`),
 `sksi-deactivate-source` and `sksi-unregister-source` take a source away.
 

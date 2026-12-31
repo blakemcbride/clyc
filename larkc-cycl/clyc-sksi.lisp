@@ -910,6 +910,42 @@ source gives it, leaving out what is only asserted in the KB"
           :example "(#$sksiSentence (#$age ?PERSON ?AGE))")))
 
 ;;; ------------------------------------------------------------------
+;;; The four predicates of the KB that say how a source stands. The KB names
+;;; these functions as their #$evaluationDefn; the OpenCyc server does not
+;;; define them, so with the group off the sentences stay unanswered, as there.
+
+(defun sksi-status-source (ks)
+  (unless (clyc-extension-enabled? :sksi)
+    (throw-unevaluatable))
+  (sksi-find-source ks))
+
+(defun sksi-source-accessible? (source)
+  "Whether the rows of SOURCE can be had now: a file is there to be read; a
+table in memory always; a function is taken to be (it is not called)."
+  (and source
+       (case (sksi-source-driver source)
+         ((:csv :ntriples) (and (probe-file (sksi-source-file source)) t))
+         (t t))))
+
+(defun cyc-sksi-source-registered (ks)
+  "#$evaluationDefn for #$sksiSourceRegistered"
+  (and (sksi-status-source ks) t))
+
+(defun cyc-sksi-source-activated (ks)
+  "#$evaluationDefn for #$sksiSourceActivated"
+  (let ((source (sksi-status-source ks)))
+    (and source (sksi-source-active? source) t)))
+
+(defun cyc-sksi-source-accessible (ks)
+  "#$evaluationDefn for #$sksiSourceAccessible"
+  (sksi-source-accessible? (sksi-status-source ks)))
+
+(defun cyc-sksi-source-queryable (ks)
+  "#$evaluationDefn for #$sksiSourceQueryable"
+  (let ((source (sksi-status-source ks)))
+    (and source (sksi-source-active? source) (sksi-source-accessible? source) t)))
+
+;;; ------------------------------------------------------------------
 ;;; The browser's page of sources (read only; sources are attached from Lisp)
 
 (defparameter *sksi-browser-sample* 10 "The most rows the sources page shows as sentences.")
