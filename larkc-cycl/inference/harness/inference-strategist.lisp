@@ -541,7 +541,16 @@ initially active."
     (catch-inference-abort suspend-status
       (with-inference-error-handling suspend-status
         (set-inference-status inference :running)
-        (setf suspend-status (simplest-inference-run-handler inference))))
+        ;; [Clyc] 2026-12-31: each run has its own proof bubbling state. A
+        ;; question asked from inside another one's bubbling (the check of
+        ;; a rule's exception, ABNORMALITY-CHECK-INTERNAL) took over the
+        ;; outer depth; past *MAX-PROOF-BUBBLING-DEPTH* its proof went on
+        ;; the outer list of deferred proofs, it had no answer, the
+        ;; exception was taken not to hold and the excepted rule gave an
+        ;; answer (steps-test.sh tmi6: 1 or 2 answers by order of search).
+        (setf suspend-status (let ((*proof-bubbling-depth* 0)
+                                   (*deferred-bubbling-proofs* :none))
+                               (simplest-inference-run-handler inference)))))
     (when (valid-inference-p inference)
       (inference-suspend inference suspend-status))
     inference))

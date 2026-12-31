@@ -444,3 +444,19 @@ at. Now 10,355 problems and 26,212 links; `cupjoin` 62 s (337), same 38 of
 the answers the server has only at depth 3 (as in C08 before). Open: that
 question itself (`(p0 ?X) (r1 ?X ?Y) (p1 ?Y)`, also `tmk3`), and the 10,355
 against the server's 2,985.
+
+## A nested question lost its answer in the outer one's bubbling (2026-12-31)
+
+`tmi6`, `(p0 ?X) (r1 ?X ?Y) (p1 ?Y)` at depth 2: 1 or 2 answers for the same
+question, by what was asked before (after `clear-all-transformation-rule-statistics`
+always 2). The second answer rests on a rule whose `#$exceptWhen` holds. How
+it was followed: `:return :bindings-and-supports` named the rule;
+`sb-int:encapsulate` on `rule-bindings-abnormal?` showed the same rule and
+bindings abnormal 104 times and not abnormal 4 times; the same on
+`new-cyc-query` for `#$abnormal` sentences showed the 4 ending
+`:exhaust-total` with no answer; asked again on the spot with `:browsable? t`
+the condition's problem was good and the root had no proof. The check is
+asked from `reject-abnormal-subproofs`, inside the outer question's
+`bubble-up-proof`, and `*proof-bubbling-depth*` was the outer one's: past 50
+the nested proof went on the outer `*deferred-bubbling-proofs*`. `inference-run`
+now binds both anew. `tmi6` 18 of 28 again, and steadily.
