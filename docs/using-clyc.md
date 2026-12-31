@@ -872,8 +872,13 @@ BASE+2. It is new code, not a port of Cyc's browser, which LarKC did not ship.
     through all of them and takes about six seconds.
   - **Options** (`/options`): how many lines a page shows, how many
     assertions stand under each predicate of a term's page, and how long a
-    query may take, and whether each listed assertion is also shown in English,
-  until Clyc is started again.
+    query may take, whether each listed assertion is also shown in English,
+    and the cyclist whose name changes carry, until Clyc is started again.
+    With a cyclist set (a constant that is a cyclist, such as `Guest`) an
+    assertion made through the browser is stamped with that name and the
+    time, as `ke-assert` stamps one; the stamp is written to the journal
+    (`:timestamp`) and comes back on replay. This is a name for the
+    bookkeeping, not a login.
   - **History** (`/history`): the terms, assertions and sentences looked at
     since the browser started.
   The Find box completes a name while you type it (`/complete?q=`). A term's
@@ -959,7 +964,7 @@ The text you type is read with `*read-eval*` off, so `#.` cannot run code.
 Requests take the same lock as API requests, one at a time.
 
 `tools/tests/browser-tools-ill-test.sh` sends the tool pages about twelve thousand requests that are not what they expect (none may be answered with an error inside Clyc or echo a script tag).
-`tools/tests/browser-tools-test.sh` checks the tool pages and the assertion page's actions (189 checks, port 3722).
+`tools/tests/browser-tools-test.sh` checks the tool pages and the assertion page's actions (197 checks, port 3722).
 `tools/tests/browser-test.sh` starts a browser on port 3702, fetches each
 kind of page, runs the edit forms against a scratch journal and prints a line
 for each of its 47 checks.

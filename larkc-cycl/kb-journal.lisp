@@ -39,6 +39,7 @@
 ;;;   (:unassert <sentence> <mt>)
 ;;;   (:kill <term>)
 ;;;   (:rename "OldName" "NewName")
+;;;   (:timestamp <sentence> <mt> <cyclist> <date> <purpose> <second>)
 ;;;   (:merge <term that goes> <term that is kept>)
 ;;;   (:rewrite <term> <term>)
 ;;;   (:remove-all <sentence> <mt>)
@@ -197,6 +198,15 @@ Returns the number applied and the number that failed."
                                    supports)))
            (and (every #'assertion-p assertions)
                 (cyc-remove-argument sentence assertions mt)))))
+      ;; [Clyc] NEW 2026-12-31: who asserted a sentence and when
+      (:timestamp
+       (destructuring-bind (sentence mt cyclist date why second) args
+         (let ((assertions (find-kb-assertions sentence mt)))
+           (dolist (assertion assertions)
+             (when (and (asserted-assertion? assertion)
+                        (not (asserted-assertion-timestamped? assertion)))
+               (timestamp-asserted-assertion assertion cyclist date why second)))
+           (and assertions t))))
       (:recreate
        (destructuring-bind (name) args
          (let ((constant (find-constant name)))

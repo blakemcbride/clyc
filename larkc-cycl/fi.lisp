@@ -823,7 +823,19 @@ commutative binary predicate; else NIL."
              (when (asserted-assertion? assertion)
                (if (asserted-assertion-timestamped? assertion)
                    (signal-fi-warning '(:already-timestamped))
-                   (timestamp-asserted-assertion assertion cyclist time why second)))))))
+                   (progn
+                     (timestamp-asserted-assertion assertion cyclist time why second)
+                     ;; [Clyc] NEW 2026-12-31: the stamp goes into the
+                     ;; journal too, or a KB brought back from the journal
+                     ;; would not say who asserted what and when.
+                     (when (zerop *kb-journal-depth*)
+                       (ignore-errors
+                        (kb-journal-write
+                         (list :timestamp
+                               (kb-journal-term (assertion-el-formula assertion))
+                               (kb-journal-term (assertion-mt assertion))
+                               (kb-journal-term cyclist) time
+                               (and why (kb-journal-term why)) second)))))))))))
       (setf ans (not (fi-error-signaled?)))
       (setf *fi-last-assertions-asserted* nil))
     ans))

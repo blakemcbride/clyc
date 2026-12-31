@@ -958,6 +958,20 @@ that paging through it scans the KB once.")
       (format body "<p class=mt>The first ~d are shown.</p>" *browser-page-size*))
     (browser-page "Rules" (get-output-stream-string body))))
 
+;; [Clyc] 2026-12-31: as the assert tool of Cyc's browser (KE-ASSERT) does,
+;; an assertion made here is stamped with the cyclist of the options page
+;; and the time. With no cyclist set nothing is stamped.
+(defun browser-stamp (sentence mt)
+  (let ((cyclist (ignore-errors (the-cyclist))))
+    (when (fort-p cyclist)
+      (ignore-errors
+       (let ((*fi-last-assertions-asserted*
+               (remove-if #'asserted-assertion-timestamped?
+                          (remove-if-not #'asserted-assertion?
+                                         (with-browser-kb (browser-find-assertions sentence mt))))))
+         (when *fi-last-assertions-asserted*
+           (fi-timestamp-assertion-int cyclist (the-date) nil (the-second))))))))
+
 (defun browser-differ-in-strings-only? (old new)
   "True when NEW is OLD with one or more of its strings changed and nothing else."
   (let ((changed? nil))
@@ -1448,6 +1462,8 @@ that paging through it scans the KB once.")
                                  ((equal action "blast") (fi-blast sentence mt))
                                  ((equal action "tms") (cyc-tms-reconsider-sentence sentence mt))
                                  (t (cyc-unassert sentence mt)))))
+               (when (and done? (equal action "assert"))
+                 (browser-stamp sentence mt))
                (format nil "<p class=~a>~a ~a in ~a.</p>~a"
                        (if done? "ok" "err")
                        (cond ((not done?) "The KB did not accept:")
@@ -1504,6 +1520,8 @@ that paging through it scans the KB once.")
                              (cyc-edit old-sentence sentence old-mt mt
                                        (list :strength strength :direction direction))))
                     (new (and done? (first (browser-find-assertions sentence mt)))))
+               (when (and done? (not typo?) (not reassert?))
+                 (browser-stamp sentence mt))
                (when (and typo? new)
                  (ignore-errors
                   (when old-by (set-assertion-asserted-by new old-by))

@@ -202,6 +202,16 @@ post "fix a typo" "Changed to ( comment PlanetMars" --data-urlencode action=chan
 check "the fixed comment is there" "The red planet." "$U/term?c=PlanetMars"
 lacks "the typo is gone" "planett" "$U/term?c=PlanetMars"
 post "the comment is taken away again" "Unasserted" --data-urlencode action=unassert --data-urlencode 'sentence=(#$comment #$PlanetMars "The red planet.")' --data-urlencode mt=UniverseDataMt
+code  "options: a cyclist that is none is refused" 400 -X POST $U/options --data-urlencode "token=$token" --data-urlencode page=200 --data-urlencode inline=12 --data-urlencode seconds=60 --data-urlencode cyclist=PlanetMars
+check "options: the cyclist is set" "Set, until Clyc is started again" -X POST $U/options --data-urlencode "token=$token" --data-urlencode page=200 --data-urlencode inline=12 --data-urlencode seconds=60 --data-urlencode cyclist=Guest
+check "the system page names the cyclist" "Cyclist Guest" $U/system
+post "an assertion by the cyclist" "Asserted" --data-urlencode action=assert --data-urlencode 'sentence=(#$comment #$PlanetMars "Asserted by a named cyclist.")' --data-urlencode mt=UniverseDataMt
+cycid=$(curl -s -G "$U/find" --data-urlencode 's=(#$comment #$PlanetMars "Asserted by a named cyclist.")' | grep -o 'assertion?id=[0-9]*' | head -1 | cut -d= -f2)
+check "the assertion carries the cyclist's name" "Guest" "$U/assertion?id=$cycid"
+grep -q ':TIMESTAMP (#\$comment #\$PlanetMars "Asserted by a named cyclist.")' $W/journal.lisp && echo "ok   the journal has the stamp" || echo "FAIL the journal has the stamp"
+post "that assertion is taken away" "Unasserted" --data-urlencode action=unassert --data-urlencode 'sentence=(#$comment #$PlanetMars "Asserted by a named cyclist.")' --data-urlencode mt=UniverseDataMt
+curl -s -o /dev/null -X POST $U/options --data-urlencode "token=$token" --data-urlencode page=200 --data-urlencode inline=12 --data-urlencode seconds=60
+check "the cyclist is nobody again" "Cyclist nobody" $U/system
 check "term page: links to create" "create similar | create instance | create spec" "$U/term?c=Dog"
 lacks "term page of an individual: no create instance" "create instance" "$U/term?c=PlanetMars"
 check "create instance form" "( isa NEW Dog )" "$U/create?c=Dog&kind=instance"
@@ -218,7 +228,7 @@ post "create similar" "with 4 assertions like those of PlanetMars" --data-urlenc
 check "the similar constant has the copied facts" "TerrestrialPlanet" "$U/term?c=BrowserToolsMars"
 for n in BrowserToolsRex BrowserToolsPoodle BrowserToolsMars; do curl -s -o /dev/null -X POST $U/edit --data-urlencode "token=$token" --data-urlencode action=kill --data-urlencode name=$n; done
 post "kill" "Killed" --data-urlencode action=kill --data-urlencode name=BrowserToolsThing
-[ "$(grep -c . $W/journal.lisp)" = 56 ] && echo "ok   journal has the 56 changes" || echo "FAIL journal: $(grep -c . $W/journal.lisp) lines"
+[ "$(grep -c . $W/journal.lisp)" = 59 ] && echo "ok   journal has the 59 changes" || echo "FAIL journal: $(grep -c . $W/journal.lisp) lines"
 code  "foreign Host header is refused on a tool page" 403 -H 'Host: example.com' $U/tools
 # Stop the one process this script started: the one listening on its port.
 pid=$(ss -ltnpH "sport = :$port" 2>/dev/null | grep -o 'pid=[0-9]*' | head -1 | cut -d= -f2)

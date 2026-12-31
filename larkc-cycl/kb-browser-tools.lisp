@@ -1118,6 +1118,18 @@ the argument place of the higher term."
         (let ((page (number-of "page" 10 2000))
               (inline (number-of "inline" 1 200))
               (seconds (number-of "seconds" 1 600)))
+          ;; [Clyc] 2026-12-31: whose name the changes carry. This is a
+          ;; name for the bookkeeping, as SET-THE-CYCLIST gives it, and no
+          ;; login: who may change the KB is settled by the loopback
+          ;; address and the token alone.
+          (let ((name (string-trim " " (or (browser-parameter "cyclist" parameters) ""))))
+            (cond ((string= name "") (setf *the-cyclist* nil))
+                  ;; SET-THE-CYCLIST takes #$Guest for what is no cyclist
+                  ((not (let ((constant (find-constant name)))
+                          (and constant
+                               (ignore-errors (cyclist? constant))
+                               (set-the-cyclist constant))))
+                   (browser-refuse "~a is not a cyclist in the KB." name))))
           (setf *browser-page-size* page
                 *browser-inline-count* inline
                 *browser-query-seconds* seconds
@@ -1131,9 +1143,13 @@ the argument place of the higher term."
                   <p><label>Assertions under each predicate of a term's page <input type=text name=inline size=6 value=\"~d\"></label></p>~
                   <p><label>Seconds a query may take <input type=text name=seconds size=6 value=\"~d\"></label></p>~
                   <p><label><input type=checkbox name=english value=1~:[~; checked~]> Show each listed assertion in English as well</label></p>~
+                  <p><label>Changes are recorded as made by the cyclist <input type=text name=cyclist size=28 value=\"~a\"></label> ~
+                  <span class=mt>a constant that is a cyclist, such as Guest; empty for nobody</span></p>~
                   <p><input type=submit value=Set></p></form>"
              message *browser-token* *browser-page-size* *browser-inline-count* *browser-query-seconds*
-             *browser-show-english?*))))
+             *browser-show-english?*
+             (let ((cyclist (ignore-errors (the-cyclist))))
+               (if (constant-p cyclist) (browser-escape (constant-name cyclist)) ""))))))
 
 ;;; Hypothesize: "what if this were true?" (Cyc's browser: cb-hypothesize).
 ;;; A constant HYP-NAME-NUMBER is made for each variable of the sentence and
@@ -1320,6 +1336,8 @@ the argument place of the higher term."
                    "Running since" (format nil "~d-~2,'0d-~2,'0d ~2,'0d:~2,'0d:~2,'0d (~:d minutes)"
                                            year month day hour minute second
                                            (floor (- (get-universal-time) *browser-start-time*) 60))
+                   "Cyclist" (let ((cyclist (ignore-errors (the-cyclist))))
+                               (if cyclist (browser-term-html cyclist) "nobody (set on the options page)"))
                    "Journal" (if (and (boundp '*kb-journal-file*) (symbol-value '*kb-journal-file*))
                                  (browser-escape (princ-to-string (symbol-value '*kb-journal-file*)))
                                  "none open: changes are not recorded")
