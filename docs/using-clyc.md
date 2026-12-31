@@ -1180,8 +1180,38 @@ rows from Lisp. `(#$sksiSourceQueryable #$PeopleKS)` can be asked in a query
 the same on its page `/sources`),
 `sksi-deactivate-source` and `sksi-unregister-source` take a source away.
 
-A source can also be a function of yours, which is how a database is
-reached (Clyc itself opens no connection):
+A table of a database is a source too. Three kinds are built in:
+
+```lisp
+(sksi-register-source #$PeopleKS :driver :sqlite
+  :file "/data/people.db" :table "people")
+(sksi-register-source #$PeopleKS :driver :postgresql
+  :host "localhost" :database "hr" :user "reader" :password "..." :table "people")
+(sksi-register-source #$PeopleKS :driver :mysql      ; MySQL and MariaDB
+  :host "localhost" :database "hr" :user "reader" :password "..." :table "people")
+```
+
+The connection is made when the source is registered, so a wrong name or
+password shows there, and the column names are read from the table. Each
+question becomes one `SELECT` with what the question fixes in its `WHERE`;
+nothing else is ever sent, the session is set read only, and the SQLite file
+is opened read only. `:port` defaults to 5432 and 3306; `:table` may be
+`"schema.table"`. A `NULL` says nothing; a whole number is an integer however
+the column stores it. More than 200,000 rows for one question
+(`*sksi-max-rows*`) is an error.
+
+What to know about the connection: it is not encrypted (there is no TLS), so
+use it on this machine, on a network you trust, or through a tunnel. Signing
+in works by PostgreSQL's SCRAM-SHA-256 and MD5 and by MySQL's
+`caching_sha2_password` and `mysql_native_password`, none of which sends the
+password itself. A server that wants the password in the clear gets it only
+on this machine, unless you pass `:allow-cleartext-password t`. The password
+is kept in memory only: `save-world` closes the connections and drops the
+passwords, so register a database source again after starting a world.
+SQLite needs the library `libsqlite3` on the machine; it is loaded when the
+first such source is registered.
+
+For any other store a source can be a function of yours:
 
 ```lisp
 (sksi-register-source #$PeopleKS :driver :function
@@ -1217,10 +1247,10 @@ an IRI is its text, a literal its text, or a number when it is typed as one.
 A source is seen only from its content microtheory and those below it. A
 decoding may use an evaluatable function (`(#$PlusFn <column> 1)`). Questions
 join tables with each other and with facts in the KB. Rows are attached from
-Lisp only: nothing asserted in the KB makes Clyc open a file, and Clyc
-connects to no database. `(#$sksiSentence (#$ageInYears ?WHO ?AGE))` gives
+Lisp only: nothing asserted in the KB, and nothing sent to the API servers
+or the browser, makes Clyc open a file or a connection. `(#$sksiSentence (#$ageInYears ?WHO ?AGE))` gives
 only what a source says, leaving out facts asserted in the KB. Not there:
-a database driver of Clyc's own, SPARQL and web sources, writing to a source,
+TLS for the database connections, SPARQL and web sources, writing to a source,
 `#$fieldEncoding`.
 
 ## Checking Clyc against the server

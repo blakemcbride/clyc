@@ -105,6 +105,9 @@ the open journal are counted as contained in it."
           (if journal
               (kb-journal-entry-count journal)
               *world-journal-entries*)))
+  ;; [Clyc] EXTENSION :sksi: a world holds no database connection and no password
+  (when (fboundp 'sksi-before-save-world)
+    (funcall 'sksi-before-save-world))
   (setf *world-saved-at* (get-universal-time))
   ;; [Clyc] beside the world, which groups of extensions it holds and which
   ;; are the default: the start script reads this before it starts a world

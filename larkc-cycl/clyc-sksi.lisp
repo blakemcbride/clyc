@@ -41,23 +41,30 @@
 ;;;
 ;;; What the KB does NOT decide here is where the rows come from. A source is
 ;;; attached from Lisp, by whoever runs Clyc (SKSI-REGISTER-SOURCE): a table in
-;;; memory, or a CSV file that Clyc reads itself. The KB's connection
-;;; predicates (#$serverOfSKS, #$passwordForSKS and the rest) are not acted
-;;; on: an asserted sentence never makes Clyc open a file or a connection.
-;;; Clyc starts no other program and connects to nothing.
+;;; memory, a file that Clyc reads itself, a function, or a database (the
+;;; drivers are in clyc-sksi-db.lisp and clyc-sksi-mysql.lisp). The KB's
+;;; connection predicates (#$serverOfSKS, #$passwordForSKS and the rest) are
+;;; not acted on: an asserted sentence never makes Clyc open a file or a
+;;; connection, and SKSI-REGISTER-SOURCE is no API function, so a client of
+;;; the API servers or the browser cannot attach a source either. Clyc starts
+;;; no other program.
 
 ;;; ------------------------------------------------------------------
 ;;; Sources
 
 (defstruct (sksi-source (:conc-name sksi-source-))
   ks                ; the #$StructuredKnowledgeSource constant
-  driver            ; :memory, :csv, :ntriples or :function
+  driver            ; :memory, :csv, :ntriples, :function, :sqlite, :postgresql or :mysql
   columns           ; column names, in order
   rows              ; for :memory, a list of rows (lists of values)
   file              ; for :csv and :ntriples, the pathname
   file-date         ; the write date of FILE when ROWS-CACHE was read
   rows-cache
   fetch             ; for :function, a function from the constraints to rows
+  table             ; for a database, the name of the table
+  spec              ; for a database, a plist: :file, or :host :port :database :user :password
+  handle            ; for a database, the open connection or NIL
+  (lock (bt:make-lock "sksi source")) ; one user of the connection at a time
   indexes           ; (ROWS . alist from a column position to its index)
   active?)
 
@@ -80,7 +87,9 @@
       (error "~s is no constant for a structured knowledge source." designator))
     ks))
 
-(defun sksi-register-source (ks &key (driver :memory) columns rows file fetch)
+(defun sksi-register-source (ks &key (driver :memory) columns rows file fetch
+                                  table host port database user password
+                                  allow-cleartext-password)
   "Attach the rows of the source KS (a constant or its name). DRIVER :MEMORY
 takes COLUMNS (a list of names) and ROWS (a list of lists of values); DRIVER
 :CSV takes FILE, whose first line gives the column names. DRIVER :NTRIPLES
@@ -90,7 +99,14 @@ takes COLUMNS and FETCH, a function of one argument, a list of (COLUMN-NAME .
 VALUE) that the rows wanted must have (NIL for every row), which returns rows
 as lists of values in the order of COLUMNS; it may return more rows than were
 asked for, and is called for each question. With it any store that Lisp code
-can read becomes a source (see SKSI-SQL-SELECT for one that speaks SQL). The
+can read becomes a source (see SKSI-SQL-SELECT for one that speaks SQL).
+A database: DRIVER :SQLITE takes FILE and TABLE (the file is opened read
+only, through libsqlite3); DRIVER :POSTGRESQL and DRIVER :MYSQL take TABLE,
+DATABASE, USER, PASSWORD, HOST (\"localhost\" if not given) and PORT (5432,
+3306). The connection is made at once, so a wrong name or password is an
+error here; COLUMNS may be left out and are then read from the table. The
+connection is not encrypted, and a password is sent in the clear only to
+this machine unless ALLOW-CLEARTEXT-PASSWORD is given. The
 source answers nothing until it is activated (SKSI-ACTIVATE-SOURCE) and the :sksi extension
 group is on. Returns the constant."
   (let ((ks (sksi-ks ks)))
@@ -107,7 +123,41 @@ group is on. Returns the constant."
        (unless (and (listp columns) columns (every #'stringp columns))
          (error "Give the column names as a list of strings."))
        (unless (or (functionp fetch) (and (symbolp fetch) fetch (fboundp fetch)))
-         (error "Give FETCH, a function from the constraints to the rows."))))
+         (error "Give FETCH, a function from the constraints to the rows.")))
+      (:sqlite
+       (sksi-check-table-name table)
+       (unless (and file (probe-file file))
+         (error "There is no file ~a." file)))
+      ((:postgresql :mysql)
+       (sksi-check-table-name table)
+       (unless (and (stringp database) (stringp user))
+         (error "Give :DATABASE and :USER, strings."))
+       (unless (or (null password) (stringp password))
+         (error "The password must be a string."))
+       (unless (or (null host) (stringp host))
+         (error "The host must be a string."))
+       (unless (or (null port) (typep port '(integer 1 65535)))
+         (error "The port must be a number from 1 to 65535."))))
+    (when (and columns (not (and (listp columns) (every #'stringp columns))))
+      (error "Give the column names as a list of strings."))
+    (let ((old (sksi-find-source ks)))
+      (when (and old (sksi-database-driver-p (sksi-source-driver old)))
+        (ignore-errors (sksi-db-close old))))
+    (when (sksi-database-driver-p driver)
+      (let ((source (make-sksi-source
+                     :ks ks :driver driver :columns (copy-list columns) :table table
+                     :spec (if (eq driver :sqlite)
+                               (list :file (truename file))
+                               (list :host (or host "localhost")
+                                     :port (or port (if (eq driver :mysql) 3306 5432))
+                                     :database database :user user :password password
+                                     :allow-cleartext-password allow-cleartext-password)))))
+        ;; connect now: what is wrong shows here, and the columns are read
+        (bt:with-lock-held ((sksi-source-lock source))
+          (sksi-db-open source))
+        (setf *sksi-sources* (remove ks *sksi-sources* :key #'sksi-source-ks))
+        (push source *sksi-sources*)
+        (return-from sksi-register-source ks)))
     (setf *sksi-sources* (remove ks *sksi-sources* :key #'sksi-source-ks))
     (push (make-sksi-source :ks ks :driver driver :columns (copy-list columns)
                             :rows rows :file (and file (truename file)) :fetch fetch)
@@ -115,7 +165,10 @@ group is on. Returns the constant."
     ks))
 
 (defun sksi-unregister-source (ks)
-  (let ((ks (sksi-ks ks)))
+  (let* ((ks (sksi-ks ks))
+         (old (sksi-find-source ks)))
+    (when (and old (sksi-database-driver-p (sksi-source-driver old)))
+      (ignore-errors (sksi-db-close old)))
     (setf *sksi-sources* (remove ks *sksi-sources* :key #'sksi-source-ks))
     ks))
 
@@ -137,7 +190,8 @@ the count is NIL for a source that is asked through a function."
             (list (sksi-source-ks source) (sksi-source-driver source)
                   (and (sksi-source-active? source) t)
                   (ignore-errors (sksi-source-column-names source))
-                  (and (not (eq :function (sksi-source-driver source)))
+                  (and (not (member (sksi-source-driver source)
+                                    '(:function :sqlite :postgresql :mysql)))
                        (ignore-errors (length (sksi-source-all-rows source))))))
           (reverse *sksi-sources*)))
 
@@ -162,9 +216,19 @@ the count is NIL for a source that is asked through a function."
                   (fraction (if (string= fraction-text "")
                                 0
                                 (/ (parse-integer fraction-text) (expt 10 (length fraction-text))))))
+             ;; a whole number is given as one however it is written
+             ;; (90000.0 is 90000), so that it meets the 90000 of a question
              (* (if (char= (char text 0) #\-) -1 1)
-                (coerce (+ whole fraction) 'double-float))))
+                (if (zerop fraction)
+                    whole
+                    (coerce (+ whole fraction) 'double-float)))))
           (t nil))))
+
+(defun sksi-normal-number (number)
+  "NUMBER as a source gives it: a float that is a whole number as the integer."
+  (if (and (floatp number) (< (abs number) 1d15) (= number (ffloor number)))
+      (round number)
+      number))
 
 (defun sksi-csv-records (text)
   "TEXT as a list of records, each a list of (STRING . QUOTED?) fields."
@@ -390,6 +454,7 @@ is no triple."
   (case (sksi-source-driver source)
     ((:csv :ntriples) (sksi-source-rows-cache source))
     (:function (sksi-source-fetch-rows source nil))
+    ((:sqlite :postgresql :mysql) (sksi-db-fetch source nil))
     (t (sksi-source-rows source))))
 
 (defun sksi-source-fetch-rows (source constraints)
@@ -437,6 +502,8 @@ of (COLUMN-NAME . VALUE). A row is an alist from column name to value."
                        ;; tested here all the same
                        ((eq :function (sksi-source-driver source))
                         (sksi-source-fetch-rows source constraints))
+                       ((sksi-database-driver-p (sksi-source-driver source))
+                        (sksi-db-fetch source constraints))
                        ((null tests) (sksi-source-all-rows source))
                        (t
                          ;; the first constraint through the index of its column
@@ -818,7 +885,8 @@ function is not asked (it would be asked again for the answer)."
                                                 (sksi-condition-constraints condition decodings)
                                                 :test #'equal))
                        (incf total
-                             (if (eq :function (sksi-source-driver source))
+                             (if (member (sksi-source-driver source)
+                                         '(:function :sqlite :postgresql :mysql))
                                  (if constraints
                                      (car *sksi-function-source-cost*)
                                      (cdr *sksi-function-source-cost*))
@@ -925,6 +993,9 @@ table in memory always; a function is taken to be (it is not called)."
   (and source
        (case (sksi-source-driver source)
          ((:csv :ntriples) (and (probe-file (sksi-source-file source)) t))
+         ;; a database: one row is asked for
+         ((:sqlite :postgresql :mysql)
+          (and (ignore-errors (sksi-db-ping source)) t))
          (t t))))
 
 (defun cyc-sksi-source-registered (ks)
@@ -961,7 +1032,9 @@ table in memory always; a function is taken to be (it is not called)."
             (format out "<p>No source is attached. A source is described in the KB and attached from Lisp with <code>sksi-register-source</code>; see the user guide.</p>")))
      (dolist (source (reverse *sksi-sources*))
        (let* ((ks (sksi-source-ks source))
-              (function? (eq :function (sksi-source-driver source)))
+              (function? (and (member (sksi-source-driver source)
+                                      '(:function :sqlite :postgresql :mysql))
+                              t))
               (rows (and (not function?) (ignore-errors (sksi-source-all-rows source))))
               (columns (ignore-errors (sksi-source-column-names source))))
          (format out "<h2>~a</h2><table>" (browser-term-html ks))
@@ -969,6 +1042,7 @@ table in memory always; a function is taken to be (it is not called)."
                  (case (sksi-source-driver source)
                    ((:csv :ntriples) (browser-escape (format nil "the file ~a" (sksi-source-file source))))
                    (:function "a Lisp function, asked for each question")
+                   ((:sqlite :postgresql :mysql) (browser-escape (sksi-db-describe source)))
                    (t "a table in memory")))
          (format out "<tr><th>State</th><td>~a</td></tr>"
                  (if (sksi-source-active? source) "active" "attached, not active"))

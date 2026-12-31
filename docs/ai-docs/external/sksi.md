@@ -4,7 +4,7 @@
 
 In this port SKSI is **almost entirely missing**. The project [README.md](../../README.md) calls it out explicitly: *"SKSI - Not included, a very minimal set of hooks remains."* What survives is a single file — [`larkc-cycl/sksi/sksi-macros.lisp`](../../larkc-cycl/sksi/sksi-macros.lisp) — containing the macro layer that the rest of the (stripped) SKSI module would have bound around its real work.
 
-**Since 2026-12-31** Clyc has a small SKSI of its own, as extension group `:sksi` in `larkc-cycl/clyc-sksi.lisp` (new code, not a port: the OpenCyc 4.0 server has no SKSI functions either). It reads a source's description from the KB (`#$fieldDecoding`, `#$meaningSentenceOfSchema`, `#$contentMt`) and answers literals from a CSV file or a table in memory attached from Lisp. See `notes/extensions.md`. What follows describes the ported remnant and the full design.
+**Since 2026-12-31** Clyc has a small SKSI of its own, as extension group `:sksi` in `larkc-cycl/clyc-sksi.lisp` (new code, not a port: the OpenCyc 4.0 server has no SKSI functions either). It reads a source's description from the KB (`#$fieldDecoding`, `#$meaningSentenceOfSchema`, `#$contentMt`) and answers literals from a CSV or N-Triples file, a table in memory, a Lisp function, or a table of a SQLite, PostgreSQL or MySQL database, attached from Lisp. See `notes/extensions.md`. What follows describes the ported remnant and the full design.
 
 The Java original of the full SKSI module lives under `larkc-java/.../com/cyc/cycjava/cycl/sksi/`, but everything beneath it has been LarKC-stripped. The macros in `sksi-macros.lisp` are a hint at the shape of the surrounding system, not a working module on their own.
 

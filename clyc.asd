@@ -658,6 +658,8 @@ and permission notice:
                                      (:file "qualitative-network") ;; [Clyc] new: the engine of the qualitative extension
                                      (:file "clyc-qualitative") ;; [Clyc] new: the qualitative extension, time
                                      (:file "clyc-sksi") ;; [Clyc] new: the SKSI extension (tables outside the KB)
+                                     (:file "clyc-sksi-db") ;; [Clyc] new: SQLite and PostgreSQL as SKSI sources
+                                     (:file "clyc-sksi-mysql") ;; [Clyc] new: MySQL as an SKSI source
                                      (:file "hl-storage-module-declarations")
                                      (:file "bookkeeping-store")
                                      (:file "dumper")
