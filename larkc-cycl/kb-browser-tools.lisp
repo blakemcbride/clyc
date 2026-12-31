@@ -1933,6 +1933,7 @@ the id for a function term, the name of a keyword, a number as it is."
                  "/hypothesize" "Hypothesize" "What if a sentence were true: constants for its variables, and the sentence asserted."
                  "/toe" "Template-based entry" "The answers of a query put through a template: a batch of asserts, unasserts, blasts or kills."
                  "/system" "System" "What is running: counts, journal, extensions."
+                 "/sources" "Sources outside the KB" "The tables attached to Clyc (the SKSI extension): where their rows come from and what they say."
                  "/inference" "Inference tree" "A question asked, and the problems, tactics and proofs the inference made of it."
                  "/sentence" "Examine a sentence" "Any sentence: its English, whether it is well formed, where it is asserted, whether it is true."
                  "/find" "Find assertion" "The assertions that say exactly a given sentence."
@@ -1969,6 +1970,7 @@ the id for a function term, the name of a keyword, a number as it is."
         ((string= path "/hypothesize") (values "200 OK" (browser-hypothesize-page http-method parameters)))
         ((string= path "/toe") (values "200 OK" (browser-toe-page http-method parameters)))
         ((string= path "/system") (values "200 OK" (browser-system-page)))
+        ((string= path "/sources") (values "200 OK" (browser-sksi-sources-page)))
         ((string= path "/similarity") (values "200 OK" (with-browser-kb (browser-similarity-page parameters))))
         ((string= path "/sentence") (values "200 OK" (with-browser-kb (browser-sentence-page parameters))))
         ((string= path "/describe") (values "200 OK" (with-browser-kb (browser-describe-page parameters))))

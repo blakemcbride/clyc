@@ -563,3 +563,63 @@ activated source whose description in the KB has a meaning sentence
           :documentation "[Clyc] EXTENSION :sksi. (#$sksiSentence <sentence>): the sentence as a registered and activated
 source gives it, leaving out what is only asserted in the KB"
           :example "(#$sksiSentence (#$age ?PERSON ?AGE))")))
+
+;;; ------------------------------------------------------------------
+;;; The browser's page of sources (read only; sources are attached from Lisp)
+
+(defparameter *sksi-browser-sample* 10 "The most rows the sources page shows as sentences.")
+
+(defun browser-sksi-sources-page ()
+  (browser-page
+   "Sources outside the KB"
+   (with-output-to-string (out)
+     (format out "<h1>Sources outside the KB</h1>")
+     (cond ((not (clyc-extension-enabled? :sksi))
+            (format out "<p>The extension group <code>sksi</code> is off, so no source answers. Start Clyc with <code>--extensions=units,event-dates,sksi</code>.</p>"))
+           ((null *sksi-sources*)
+            (format out "<p>No source is attached. A source is described in the KB and attached from Lisp with <code>sksi-register-source</code>; see the user guide.</p>")))
+     (dolist (source (reverse *sksi-sources*))
+       (let* ((ks (sksi-source-ks source))
+              (rows (ignore-errors (sksi-source-all-rows source)))
+              (columns (ignore-errors (sksi-source-column-names source))))
+         (format out "<h2>~a</h2><table>" (browser-term-html ks))
+         (format out "<tr><th>Rows from</th><td>~a</td></tr>"
+                 (if (eq :csv (sksi-source-driver source))
+                     (browser-escape (format nil "the file ~a" (sksi-source-file source)))
+                     "a table in memory"))
+         (format out "<tr><th>State</th><td>~a</td></tr>"
+                 (if (sksi-source-active? source) "active" "attached, not active"))
+         (format out "<tr><th>Columns</th><td>~a</td></tr>"
+                 (browser-escape (format nil "~{~a~^, ~}" columns)))
+         (format out "<tr><th>Rows</th><td>~:d</td></tr>" (length rows))
+         (multiple-value-bind (meanings content-mts) (ignore-errors (sksi-source-description ks))
+           (format out "<tr><th>Seen from</th><td>~a</td></tr>"
+                   (if content-mts
+                       (format nil "~{~a~^, ~}" (mapcar #'browser-term-html content-mts))
+                       "nowhere: it has no #$contentMt fact"))
+           (format out "<tr><th>Every row says</th><td>~a</td></tr></table>"
+                   (if meanings
+                       (format nil "~{~a~^<br>~}"
+                               (mapcar (lambda (meaning) (browser-term-html (first meaning))) meanings))
+                       "nothing: it has no #$meaningSentenceOfSchema fact"))
+           (when (and meanings rows)
+             (format out "<p>The first rows as sentences:</p><ul>")
+             (loop for row in rows
+                   repeat *sksi-browser-sample*
+                   do (let ((alist (mapcar #'cons columns row)))
+                        (loop for (sentence decodings) in meanings
+                              do (let ((ground
+                                         (catch :sksi-missing
+                                           (labels ((walk (object)
+                                                      (cond ((sksi-logical-value-p object)
+                                                             (let ((cell (assoc object decodings :test #'equal)))
+                                                               (if cell
+                                                                   (sksi-decode (cdr cell) alist)
+                                                                   (throw :sksi-missing :missing))))
+                                                            ((consp object)
+                                                             (cons (walk (car object)) (walk (cdr object))))
+                                                            (t object))))
+                                             (walk sentence)))))
+                                   (when (consp ground)
+                                     (format out "<li>~a</li>" (browser-term-html ground)))))))
+             (format out "</ul>"))))))))
