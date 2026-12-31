@@ -848,38 +848,85 @@ the argument place of the higher term."
                     (browser-term-parameters term) (+ start *browser-page-size*) *browser-page-size*))))
     (browser-page "Assertion history" (get-output-stream-string body))))
 
+(defun browser-when-date (text what)
+  "The date TEXT writes (2010-07-21 or 20100721) as the number 20100721."
+  (let ((digits (remove #\- (string-trim " " text))))
+    (unless (and (= 8 (length digits)) (every #'digit-char-p digits))
+      (browser-refuse "~a is written like 2010-07-21." what))
+    (parse-integer digits)))
+
 (defun browser-when-page (parameters)
-  (let* ((text (string-trim " " (or (browser-parameter "date" parameters) "")))
-         (digits (remove #\- text))
+  "Constants or assertions by the date they were made (Cyc's Display by Date)."
+  (let* ((date (browser-parameter "date" parameters))
+         (from-text (string-trim " " (or (browser-parameter "from" parameters) date "")))
+         (to-text (string-trim " " (or (browser-parameter "to" parameters) date "")))
+         (constants? (equal (browser-parameter "kind" parameters) "constants"))
+         (by-name (string-trim " " (or (browser-parameter "by" parameters) "")))
          (start (browser-integer (or (browser-parameter "start" parameters) "0")))
          (body (make-string-output-stream)))
-    (format body "<h1>Asserted on a day</h1><form action=\"/when\">~
-                  <p><label>Date <input type=text name=date size=12 value=\"~a\" placeholder=\"2010-07-21\"></label> ~
+    (format body "<h1>Display by date</h1><form action=\"/when\">~
+                  <p><label><input type=radio name=kind value=assertions~:[ checked~;~]> assertions</label> ~
+                  <label><input type=radio name=kind value=constants~:[~; checked~]> constants</label></p>~
+                  <p><label>From <input type=text name=from size=12 value=\"~a\" placeholder=\"2010-07-21\"></label> ~
+                  <label>to <input type=text name=to size=12 value=\"~a\"></label> ~
+                  <label>by cyclist <input type=text name=by size=28 value=\"~a\"></label> ~
                   <input type=submit value=Show></p></form>~
-                  <p class=mt>The assertions made on that day, by the date kept with each. ~
-                  This goes through every assertion and takes a few seconds.</p>"
-            (browser-escape text))
-    (when (plusp (length text))
-      (unless (and (= 8 (length digits)) (every #'digit-char-p digits))
-        (browser-refuse "A date is written 2010-07-21."))
-      (let ((date (parse-integer digits))
-            (found nil))
-        (do-assertions (assertion nil)
-          (when (eql date (ignore-errors (asserted-when assertion)))
-            (push assertion found)))
-        (setf found (sort found #'<
-                          :key (lambda (assertion)
-                                 (let ((second (ignore-errors (asserted-second assertion))))
-                                   (if (integerp second) second 0)))))
-        (format body "<h2>~:d assertion~:p on ~a</h2><ul>" (length found) (browser-date-text date))
-        (loop for assertion in (nthcdr start found)
-              repeat *browser-page-size*
-              do (write-string (browser-dated-assertion-html assertion) body))
-        (write-string "</ul>" body)
-        (when (> (length found) (+ start *browser-page-size*))
-          (format body "<p><a href=\"/when?date=~a&amp;start=~d\">next ~d</a></p>"
-                  digits (+ start *browser-page-size*) *browser-page-size*))))
-    (browser-page "Asserted on a day" (get-output-stream-string body))))
+                  <p class=mt>What was made between the two days, both included; the second day may be left empty ~
+                  for one day only. For assertions this goes through all of them and takes a few seconds.</p>"
+            constants? constants?
+            (browser-escape from-text) (browser-escape to-text) (browser-escape by-name))
+    (when (plusp (length from-text))
+      (let* ((from (browser-when-date from-text "The first day"))
+             (to (if (plusp (length to-text)) (browser-when-date to-text "The last day") from))
+             (by (and (plusp (length by-name))
+                      (or (find-constant (if (and (> (length by-name) 2) (string= "#$" by-name :end2 2))
+                                             (subseq by-name 2)
+                                             by-name))
+                          (error 'browser-not-found
+                                 :text (format nil "There is no constant named ~a." by-name)))))
+             (query (format nil "kind=~:[assertions~;constants~]&amp;from=~d&amp;to=~d~@[&amp;by=~a~]"
+                            constants? from to (and by (browser-url-encode (constant-name by))))))
+        (when (< to from) (browser-refuse "The last day is before the first."))
+        (if constants?
+            (let ((found nil))
+              (do-constants (constant nil)
+                (let ((made (ignore-errors (creation-time constant))))
+                  (when (and (integerp made) (<= from made to)
+                             (or (null by) (eq by (ignore-errors (creator constant)))))
+                    (push (cons made constant) found))))
+              (setf found (sort found #'< :key #'car))
+              (format body "<h2>~:d constant~:p</h2><ul>" (length found))
+              (loop for (made . constant) in (nthcdr start found)
+                    repeat *browser-page-size*
+                    do (format body "<li><span class=mt>~a</span> <span class=cycl>~a</span>~@[ <span class=mt>by ~a</span>~]</li>"
+                               (browser-date-text made) (browser-term-html constant)
+                               (let ((who (ignore-errors (creator constant))))
+                                 (and who (browser-term-html who)))))
+              (write-string "</ul>" body)
+              (when (> (length found) (+ start *browser-page-size*))
+                (format body "<p><a href=\"/when?~a&amp;start=~d\">next ~d</a></p>"
+                        query (+ start *browser-page-size*) *browser-page-size*)))
+            (let ((found nil))
+              (do-assertions (assertion nil)
+                (let ((made (ignore-errors (asserted-when assertion))))
+                  (when (and (integerp made) (<= from made to)
+                             (or (null by) (eq by (ignore-errors (asserted-by assertion)))))
+                    (push assertion found))))
+              (setf found (sort found #'<
+                                :key (lambda (assertion)
+                                       (+ (* 1000000 (asserted-when assertion))
+                                          (let ((second (ignore-errors (asserted-second assertion))))
+                                            (if (integerp second) second 0))))))
+              (format body "<h2>~:d assertion~:p ~:[from ~a to ~a~;on ~a~]</h2><ul>"
+                      (length found) (= from to) (browser-date-text from) (browser-date-text to))
+              (loop for assertion in (nthcdr start found)
+                    repeat *browser-page-size*
+                    do (write-string (browser-dated-assertion-html assertion) body))
+              (write-string "</ul>" body)
+              (when (> (length found) (+ start *browser-page-size*))
+                (format body "<p><a href=\"/when?~a&amp;start=~d\">next ~d</a></p>"
+                        query (+ start *browser-page-size*) *browser-page-size*))))))
+    (browser-page "Display by date" (get-output-stream-string body))))
 
 ;;; Compose KE Text: a batch of changes written as text (ke-text.lisp)
 
@@ -928,6 +975,163 @@ the argument place of the higher term."
                (write-string "</table>" body)))))
     (browser-page "Compose KE text" (get-output-stream-string body))))
 
+;;; Applicable relations: the relations a term could be an argument of, by
+;;; argument place (Cyc's browser: cb-applicable-relations). A relation is
+;;; listed for a place when the term is an instance of a collection the
+;;; relation asks of that place.
+
+(defparameter *browser-applicable-count* 300 "The most relations listed for one argument place.")
+
+(defun browser-applicable-relations (term)
+  "((argnum (relation . collection) ...) ...), the more specific collections first."
+  (let* ((collections (remove-if-not #'fort-p (ignore-errors (all-isa term))))
+         (depth (make-hash-table :test #'eq))
+         (places nil))
+    (dolist (collection collections)
+      (setf (gethash collection depth) (length (ignore-errors (all-genls collection)))))
+    (loop for argnum from 1 to 5
+          for arg-pred in (list #$arg1Isa #$arg2Isa #$arg3Isa #$arg4Isa #$arg5Isa)
+          do (let ((found (make-hash-table :test #'eq)))
+               (dolist (collection collections)
+                 (dolist (assertion (ignore-errors (gather-gaf-arg-index collection 2 arg-pred)))
+                   (let ((relation (ignore-errors (gaf-arg1 assertion))))
+                     (when (and (fort-p relation)
+                                (> (gethash collection depth 0)
+                                   (gethash (gethash relation found) depth -1)))
+                       (setf (gethash relation found) collection))))
+                 (dolist (assertion (ignore-errors (gather-gaf-arg-index collection 3 #$argIsa)))
+                   (let ((relation (ignore-errors (gaf-arg1 assertion))))
+                     (when (and (fort-p relation)
+                                (eql argnum (ignore-errors (gaf-arg2 assertion)))
+                                (> (gethash collection depth 0)
+                                   (gethash (gethash relation found) depth -1)))
+                       (setf (gethash relation found) collection)))))
+               (when (plusp (hash-table-count found))
+                 (let ((rows nil))
+                   (maphash (lambda (relation collection) (push (cons relation collection) rows)) found)
+                   (push (cons argnum
+                               (sort rows (lambda (a b)
+                                            (let ((da (gethash (cdr a) depth 0))
+                                                  (db (gethash (cdr b) depth 0)))
+                                              (if (/= da db)
+                                                  (> da db)
+                                                  (string-lessp (princ-to-string (car a))
+                                                                (princ-to-string (car b))))))))
+                         places)))))
+    (nreverse places)))
+
+(defun browser-applicable-page (parameters)
+  (let* ((term (browser-requested-term parameters))
+         (places (browser-applicable-relations term))
+         (body (make-string-output-stream)))
+    (format body "<h1>Relations that <span class=cycl>~a</span> could be an argument of</h1>~
+                  <p><a href=\"~a\">The term's page</a></p>~
+                  <p class=mt>A relation is listed under a place when the term is an instance of a collection ~
+                  the relation asks of that place (shown after it), the most specific first. ~
+                  &quot;ask&quot; puts the relation with this term to every microtheory.</p>"
+            (browser-term-html term) (browser-term-url term))
+    (if (null places)
+        (write-string "<p>None.</p>" body)
+        (dolist (place places)
+          (destructuring-bind (argnum &rest rows) place
+            (format body "<h2>Arg ~d <span class=n>~:d</span></h2><ul>" argnum (length rows))
+            (loop for (relation . collection) in rows
+                  repeat *browser-applicable-count*
+                  do (format body "<li><span class=cycl>~a</span>~a <span class=mt>~a</span></li>"
+                             (browser-term-html relation)
+                             (if (ignore-errors (predicate? relation))
+                                 (browser-literal-query-link term argnum relation)
+                                 "")
+                             (browser-term-html collection)))
+            (when (> (length rows) *browser-applicable-count*)
+              (format body "<li class=mt>The first ~:d are shown.</li>" *browser-applicable-count*))
+            (write-string "</ul>" body))))
+    (browser-page "Applicable relations" (get-output-stream-string body))))
+
+;;; Justify: the whole chain of what an assertion rests on (the assertion
+;;; page shows the nearest step only).
+
+(defparameter *browser-justify-depth* 8)
+
+(defun browser-justify-write (assertion depth seen out)
+  (write-string "<ul>" out)
+  (dolist (argument (ignore-errors (assertion-arguments assertion)))
+    (if (asserted-argument-p argument)
+        (write-string "<li class=mt>asserted</li>" out)
+        (progn
+          (write-string "<li><span class=mt>deduced from</span><ul>" out)
+          (dolist (support (ignore-errors (deduction-supports argument)))
+            (format out "<li>~a" (browser-support-html support))
+            (when (assertion-p support)
+              (cond ((gethash support seen)
+                     (write-string " <span class=mt>(see above)</span>" out))
+                    ((<= depth 1)
+                     (write-string " <span class=mt>...</span>" out))
+                    (t
+                     (setf (gethash support seen) t)
+                     (browser-justify-write support (1- depth) seen out))))
+            (write-string "</li>" out))
+          (write-string "</ul></li>" out))))
+  (write-string "</ul>" out))
+
+(defun browser-justify-page (parameters)
+  (let* ((id (browser-integer (or (browser-parameter "id" parameters) "")))
+         (assertion (or (find-assertion-by-id id)
+                        (error 'browser-not-found :text (format nil "There is no assertion ~d." id))))
+         (body (make-string-output-stream))
+         (seen (make-hash-table :test #'eq)))
+    (setf (gethash assertion seen) t)
+    (format body "<h1>Justification of assertion ~d</h1><p>~a</p>~
+                  <p class=mt>Everything it rests on, step by step, down to what was asserted.</p>"
+            id (browser-support-html assertion))
+    (browser-justify-write assertion *browser-justify-depth* seen body)
+    (browser-page "Justify" (get-output-stream-string body))))
+
+;;; Recreate: take away everything said with a constant and keep the constant
+
+(defun browser-recreate-page (parameters)
+  (let ((term (browser-requested-term parameters)))
+    (unless (constant-p term) (browser-refuse "Only a constant can be recreated."))
+    (browser-page
+     "Recreate"
+     (format nil "<h1>Recreate <span class=cycl>~a</span></h1>~
+                  <p>This removes the ~:d assertion~:p that mention the constant and keeps the constant itself, ~
+                  with its name. It cannot be taken back.</p>~
+                  <form method=post action=\"/edit\"><input type=hidden name=token value=\"~a\">~
+                  <input type=hidden name=action value=recreate><input type=hidden name=name value=\"~a\">~
+                  <input type=submit value=\"Yes, recreate\"> <a href=\"~a\">No</a></form>"
+             (browser-term-html term) (or (ignore-errors (num-index term)) 0)
+             *browser-token* (browser-escape (constant-name term)) (browser-term-url term)))))
+
+;;; Options: how much the pages show
+
+(defun browser-options-page (http-method parameters)
+  (let ((message ""))
+    (when (string= http-method "POST")
+      (unless (equal (browser-parameter "token" parameters) *browser-token*)
+        (error "The form's token is missing or wrong; reload the page and try again."))
+      (flet ((number-of (name low high)
+               (let ((value (browser-integer (or (browser-parameter name parameters) ""))))
+                 (unless (<= low value high)
+                   (browser-refuse "~a must be from ~d to ~d." name low high))
+                 value)))
+        (let ((page (number-of "page" 10 2000))
+              (inline (number-of "inline" 1 200))
+              (seconds (number-of "seconds" 1 600)))
+          (setf *browser-page-size* page
+                *browser-inline-count* inline
+                *browser-query-seconds* seconds
+                message "<p class=ok>Set, until Clyc is started again.</p>"))))
+    (browser-page
+     "Options"
+     (format nil "<h1>Browser options</h1>~a<form method=post action=\"/options\">~
+                  <input type=hidden name=token value=\"~a\">~
+                  <p><label>Assertions and terms on one page <input type=text name=page size=6 value=\"~d\"></label></p>~
+                  <p><label>Assertions under each predicate of a term's page <input type=text name=inline size=6 value=\"~d\"></label></p>~
+                  <p><label>Seconds a query may take <input type=text name=seconds size=6 value=\"~d\"></label></p>~
+                  <p><input type=submit value=Set></p></form>"
+             message *browser-token* *browser-page-size* *browser-inline-count* *browser-query-seconds*))))
+
 ;;; The list of tools
 
 (defun browser-tools-page ()
@@ -947,7 +1151,8 @@ the argument place of the higher term."
                  "/query" "Query" "Ask a sentence, with rule depth and reasons."
                  "/journal" "Changes" "What has been changed, from the journal."
                  "/wff" "WFF check" "Whether a sentence is well formed, and why not."
-                 "/when" "When" "The assertions made on a given day."))))
+                 "/when" "Display by date" "The assertions or constants made between two days, by anyone or by one cyclist."
+                 "/options" "Options" "How much the pages show, and how long a query may take."))))
 
 ;;; The pages of this file, by path. Called by BROWSER-DISPATCH for a path it
 ;;; does not know itself.
@@ -966,5 +1171,9 @@ the argument place of the higher term."
         ((string= path "/chronology") (values "200 OK" (with-browser-kb (browser-chronology-page parameters))))
         ((string= path "/when") (values "200 OK" (with-browser-kb (browser-when-page parameters))))
         ((string= path "/compose") (values "200 OK" (browser-compose-page http-method parameters)))
+        ((string= path "/applicable") (values "200 OK" (with-browser-kb (browser-applicable-page parameters))))
+        ((string= path "/justify") (values "200 OK" (with-browser-kb (browser-justify-page parameters))))
+        ((string= path "/recreate") (values "200 OK" (with-browser-kb (browser-recreate-page parameters))))
+        ((string= path "/options") (values "200 OK" (browser-options-page http-method parameters)))
         ((string= path "/overlap") (values "200 OK" (with-browser-kb (browser-overlap-page parameters))))
         (t (values "404 Not Found" (browser-page "Not found" "<p>No such page.</p>")))))

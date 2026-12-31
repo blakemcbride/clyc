@@ -604,11 +604,13 @@ that paging through it scans the KB once.")
                       ~:[~; | <a href=\"/create?c=~a&amp;kind=instance\">create instance</a>~]~
                       ~:[~; | <a href=\"/create?c=~a&amp;kind=spec\">create spec</a>~] | ~
                       <a href=\"/edit?name=~a\">rename, merge or kill</a> | ~
-                      <a href=\"/chronology?c=~a\">assertion history</a></p>"
+                      <a href=\"/recreate?c=~a\">recreate</a> | ~
+                      <a href=\"/chronology?c=~a\">assertion history</a> | ~
+                      <a href=\"/applicable?c=~a\">applicable relations</a></p>"
                 name
                 (ignore-errors (isa? term #$Collection)) name
                 (browser-hierarchy-kind term) name
-                name name)))
+                name name name name)))
     (write-string (browser-relation-table-html term) body)
     (when (and (fort-p term) (browser-hierarchy-kind term))
       (format body "<p><a href=\"/hier?~a\">Its place in the hierarchy</a> | ~
@@ -959,7 +961,8 @@ that paging through it scans the KB once.")
                     <a href=\"/query?s=~a&amp;mt=~a\">Query similar</a> | ~
                     <a href=\"/edit?sentence=~a&amp;mt=~a\">Assert similar</a></p>"
               sentence-text mt-text sentence-text sentence-text mt-text sentence-text mt-text))
-    (write-string "<h2>Why it is in the KB</h2><ul>" body)
+    (format body "<h2>Why it is in the KB</h2>~:[~;<p class=mt><a href=\"/justify?id=~d\">Justify</a>: the whole chain, down to what was asserted</p>~]<ul>"
+            (notevery #'asserted-argument-p (assertion-arguments assertion)) id)
     (dolist (argument (assertion-arguments assertion))
       (if (asserted-argument-p argument)
           (write-string "<li>It was asserted.</li>" body)
@@ -1174,8 +1177,39 @@ that paging through it scans the KB once.")
       (cond ((equal action "create")
              (unless (and name (valid-constant-name-p name)) (browser-refuse "Not a valid constant name."))
              (when (find-constant name) (browser-refuse "~a exists already." name))
-             (let ((constant (cyc-create-new-ephemeral name)))
-               (format nil "<p class=ok>Created <span class=cycl>~a</span>.</p>"
+             ;; [Clyc] 2026-12-31: with the two fields of Cyc's Categorize
+             ;; Term: a collection it is an instance of, one it specializes
+             (let* ((isa-name (browser-parameter "isa" parameters))
+                    (genls-name (browser-parameter "genls" parameters))
+                    (isa-col (and isa-name (plusp (length isa-name))
+                                  (or (find-constant isa-name)
+                                      (browser-refuse "There is no constant named ~a." isa-name))))
+                    (genls-col (and genls-name (plusp (length genls-name))
+                                    (or (find-constant genls-name)
+                                        (browser-refuse "There is no constant named ~a." genls-name))))
+                    (cat-mt (and (or isa-col genls-col)
+                                 (browser-read-mt (let ((text (browser-parameter "catmt" parameters)))
+                                                    (if (and text (plusp (length text))) text "UniversalVocabularyMt")))))
+                    (constant (cyc-create-new-ephemeral name))
+                    (notes nil))
+               (loop for (pred collection) in (list (list #$isa isa-col) (list #$genls genls-col))
+                     do (when collection
+                          (let ((sentence (list pred constant collection)))
+                            (push (if (cyc-assert sentence cat-mt)
+                                      (format nil "<p class=ok>Asserted ~a in ~a.</p>"
+                                              (browser-cycl sentence) (browser-cycl cat-mt))
+                                      (format nil "<p class=err>The KB did not accept ~a in ~a.</p>~a"
+                                              (browser-cycl sentence) (browser-cycl cat-mt)
+                                              (browser-refusal-html sentence cat-mt)))
+                                  notes))))
+               (format nil "<p class=ok>Created <span class=cycl>~a</span>.</p>~{~a~}"
+                       (browser-term-html constant) (reverse notes))))
+            ;; [Clyc] 2026-12-31: Cyc's Recreate (CYC-RECREATE)
+            ((equal action "recreate")
+             (let ((constant (or (and name (find-constant name))
+                                 (browser-refuse "There is no constant named ~a." name))))
+               (cyc-recreate constant)
+               (format nil "<p class=ok>Recreated <span class=cycl>~a</span>: every assertion that mentioned it is gone.</p>"
                        (browser-term-html constant))))
             ((equal action "kill")
              (let ((constant (or (and name (find-constant name))
@@ -1294,7 +1328,10 @@ that paging through it scans the KB once.")
                   <input type=submit value=Do></p></form>~
                   <h2>Create a constant</h2><form method=post action=\"/edit\">~
                   <input type=hidden name=token value=\"~a\"><input type=hidden name=action value=create>~
-                  <p><label>Name <input type=text name=name size=30></label> <input type=submit value=Create></p></form>~
+                  <p><label>Name <input type=text name=name size=30></label> <input type=submit value=Create></p>~
+                  <p class=mt>and, if wanted, at once: <label>instance of <input type=text name=isa size=24></label> ~
+                  <label>specialization of <input type=text name=genls size=24></label> ~
+                  <label>in microtheory <input type=text name=catmt size=24 value=\"UniversalVocabularyMt\"></label></p></form>~
                   <h2>Kill a constant</h2><form method=post action=\"/edit\">~
                   <input type=hidden name=token value=\"~a\"><input type=hidden name=action value=kill>~
                   <p><label>Name <input type=text name=name size=30 value=\"~a\"></label> <input type=submit value=Kill> ~

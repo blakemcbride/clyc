@@ -6,7 +6,7 @@
 # listening on the port already.
 top=$(cd "$(dirname "$0")/../../.." && pwd); base=${1:-3720}; port=$((base+2)); U=http://localhost:$port
 W=$(mktemp -d /tmp/clyc-browser.XXXXXX)
-(sleep 260 | CLYC_WORLD=$W/none.core CLYC_JOURNAL=$W/journal.lisp timeout 270 "$top/clyc/tools/clyc.sh" --no-extensions --browser=$base > $W/log 2>&1) &
+(sleep 400 | CLYC_WORLD=$W/none.core CLYC_JOURNAL=$W/journal.lisp timeout 410 "$top/clyc/tools/clyc.sh" --no-extensions --browser=$base > $W/log 2>&1) &
 for i in $(seq 1 60); do curl -s -o /dev/null $U/ && break; sleep 2; done
 text() { curl -s -m 60 "$@" | sed 's/<style>[^<]*<\/style>//; s/<script>.*<\/script>//' | tr '\n' ' ' | sed 's/<[^>]*>/ /g; s/&quot;/"/g; s/  */ /g'; }
 check() { name=$1; want=$2; shift 2; if text "$@" | grep -q -F "$want"; then echo "ok   $name"; else echo "FAIL $name (wanted: $want)"; fi; }
@@ -116,6 +116,29 @@ ke "KE text: a predicate before any constant" "comes before any Constant: direct
 ke "KE text is not read by the Lisp reader" "is not a constant name" --data-urlencode 'text=Constant: Dog. conceptuallyRelated: #.(cl:print 1).'
 ke "KE text: rename and kill" "2 done, 0 not" --data-urlencode 'text=Rename: BrowserKeRex "BrowserKeRex2". Kill: BrowserKeRex2.'
 code "the killed constant is gone" 404 "$U/term?c=BrowserKeRex2"
+check "applicable relations by argument place" "planetHasAxialPole" "$U/applicable?c=PlanetMars"
+check "applicable relations name the place" "Arg 2" "$U/applicable?c=PlanetMars"
+check "term page links to the applicable relations" "applicable relations" "$U/term?c=Dog"
+check "display by date: constants of two days" "91 constants" "$U/when?kind=constants&from=2010-07-21&to=2010-07-22"
+check "display by date: one cyclist" "405 assertions on 2010-07-21" "$U/when?from=2010-07-21&by=CycTermLearner-2010Edition"
+check "display by date: a span" "assertions from 2010-07-21 to 2010-07-22" "$U/when?from=2010-07-21&to=2010-07-22"
+code  "display by date: days the wrong way round" 400 "$U/when?from=2010-07-22&to=2010-07-21"
+code  "display by date: an unknown cyclist" 404 "$U/when?from=2010-07-21&by=NoSuchCyclistAtAll"
+check "justify goes down the chain" "( implies ( argIsa ?RELN 1 ?COL) ( arg1Isa ?RELN ?COL))" "$U/justify?id=48383"
+check "a deduced assertion links to its justification" "Justify" "$U/assertion?id=48383"
+lacks "an asserted one does not" "Justify" "$U/assertion?id=865911"
+check "options page" "Seconds a query may take" $U/options
+check "options without the token are refused" "token is missing or wrong" -X POST $U/options --data-urlencode page=50 --data-urlencode inline=5 --data-urlencode seconds=30
+check "options are set" "Set, until Clyc is started again" -X POST $U/options --data-urlencode "token=$token" --data-urlencode page=150 --data-urlencode inline=12 --data-urlencode seconds=60
+code  "an option out of range is refused" 400 -X POST $U/options --data-urlencode "token=$token" --data-urlencode page=5 --data-urlencode inline=12 --data-urlencode seconds=60
+check "the page size is in force" "From 1 to 150" $U/alpha
+curl -s -o /dev/null -X POST $U/options --data-urlencode "token=$token" --data-urlencode page=200 --data-urlencode inline=12 --data-urlencode seconds=60
+post "create and categorise" "Asserted ( genls BrowserToolsKind Dog )" --data-urlencode action=create --data-urlencode name=BrowserToolsKind --data-urlencode isa=Collection --data-urlencode genls=Dog --data-urlencode catmt=UniversalVocabularyMt
+curl -s "$U/recreate?c=BrowserToolsKind" | grep -q 'value="Yes, recreate"' && echo "ok   recreate asks first" || echo "FAIL recreate asks first"
+post "recreate" "Recreated" --data-urlencode action=recreate --data-urlencode name=BrowserToolsKind
+lacks "the recreated constant has no facts" "As argument 1" "$U/term?c=BrowserToolsKind"
+code  "the recreated constant is still there" 200 "$U/term?c=BrowserToolsKind"
+curl -s -o /dev/null -X POST $U/edit --data-urlencode "token=$token" --data-urlencode action=kill --data-urlencode name=BrowserToolsKind
 check "term page: links to create" "create similar | create instance | create spec" "$U/term?c=Dog"
 lacks "term page of an individual: no create instance" "create instance" "$U/term?c=PlanetMars"
 check "create instance form" "( isa NEW Dog )" "$U/create?c=Dog&kind=instance"
@@ -132,7 +155,7 @@ post "create similar" "with 4 assertions like those of PlanetMars" --data-urlenc
 check "the similar constant has the copied facts" "TerrestrialPlanet" "$U/term?c=BrowserToolsMars"
 for n in BrowserToolsRex BrowserToolsPoodle BrowserToolsMars; do curl -s -o /dev/null -X POST $U/edit --data-urlencode "token=$token" --data-urlencode action=kill --data-urlencode name=$n; done
 post "kill" "Killed" --data-urlencode action=kill --data-urlencode name=BrowserToolsThing
-[ "$(grep -c . $W/journal.lisp)" = 32 ] && echo "ok   journal has the 32 changes" || echo "FAIL journal: $(grep -c . $W/journal.lisp) lines"
+[ "$(grep -c . $W/journal.lisp)" = 37 ] && echo "ok   journal has the 37 changes" || echo "FAIL journal: $(grep -c . $W/journal.lisp) lines"
 code  "foreign Host header is refused on a tool page" 403 -H 'Host: example.com' $U/tools
 # Stop the one process this script started: the one listening on its port.
 pid=$(ss -ltnpH "sport = :$port" 2>/dev/null | grep -o 'pid=[0-9]*' | head -1 | cut -d= -f2)

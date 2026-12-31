@@ -843,9 +843,13 @@ BASE+2. It is new code, not a port of Cyc's browser, which LarKC did not ship.
     text unless the box to make constants is ticked. From Lisp:
     `(ke-text-eval TEXT :create-constants? T :check-existing? T)`. The text is
     never given to the Lisp reader.
-  - **When** (`/when?date=2010-07-21`): the assertions made on a day, in
-    order of time, with who made them. It goes through every assertion and
-    takes about six seconds.
+  - **Display by date** (`/when?from=2010-07-21&to=2010-07-22`): the
+    assertions or the constants (`kind=constants`) made between two days, by
+    anyone or by one cyclist (`by=`), in order of time. For assertions it goes
+    through all of them and takes about six seconds.
+  - **Options** (`/options`): how many lines a page shows, how many
+    assertions stand under each predicate of a term's page, and how long a
+    query may take, until Clyc is started again.
   - **History** (`/history`): the terms, assertions and sentences looked at
     since the browser started.
   The Find box completes a name while you type it (`/complete?q=`). A term's
@@ -867,6 +871,15 @@ BASE+2. It is new code, not a port of Cyc's browser, which LarKC did not ship.
   (`&kind=gafs`, `&kind=rules`).
 - **Blast**, on an assertion's page, removes the assertion with everything it
   rests on in its microtheory, asserted or deduced (`fi-blast`).
+- **Applicable relations** (`/applicable?c=PlanetMars`, linked from a term's
+  page): the relations the term could be an argument of, by argument place,
+  with the collection each asks for and an "ask" link.
+- **Justify** (`/justify?id=`, linked from a deduced assertion's page): the
+  whole chain of what the assertion rests on, down to what was asserted.
+- **Recreate** (linked from a constant's page, after a question): removes
+  every assertion that mentions the constant and keeps the constant.
+- The form that creates a constant can also say at once what it is an
+  instance of and what it specializes.
 - **Create from a term**: a constant's page has links to create an instance
   of it (a collection), a spec of it (`#$genls`, `#$genlPreds` or `#$genlMt`
   by its kind) and a constant similar to it: a list of its asserted facts,
@@ -893,7 +906,7 @@ requests to a local port:
 The text you type is read with `*read-eval*` off, so `#.` cannot run code.
 Requests take the same lock as API requests, one at a time.
 
-`tools/tests/browser-tools-test.sh` checks the tool pages and the assertion page's actions (109 checks, port 3722).
+`tools/tests/browser-tools-test.sh` checks the tool pages and the assertion page's actions (130 checks, port 3722).
 `tools/tests/browser-test.sh` starts a browser on port 3702, fetches each
 kind of page, runs the edit forms against a scratch journal and prints a line
 for each of its 47 checks.
