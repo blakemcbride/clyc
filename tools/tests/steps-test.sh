@@ -12,7 +12,7 @@ if [ "$2" = --server ]; then
   timeout 300 $C/opencyc-4.0/start.sh --isolated < $T/$n-server.subl 2>&1 | grep '^(:' | sed 's/ *\[Time: [0-9.]* secs\] *$//; s/ *$//' | uniq > $T/$n-server.out
 fi
 W=$(mktemp /tmp/clyc-steps.XXXXXX)
-$C/clyc/tools/run-forms.sh $T/$n-clyc.lisp 400 100000 | grep '^(:' | sed 's/ *$//' > $W
+$C/clyc/tools/run-forms.sh $T/$n-clyc.lisp 600 100000 | grep '^(:' | sed 's/ *$//' > $W
 # A skolem function's name ends in a random number on both systems.
 sed -i 's/SKF-[0-9]*/SKF-N/g' $W
 paste -d'\n' <(sed 's/SKF-[0-9]*/SKF-N/g' $T/$n-server.out) $W | awk 'NR%2==1{s=$0;next}{ if (s==$0) m++; else if (s ~ / \.\.\.\)$/ && substr($0,1,length(s)-4)==substr(s,1,length(s)-4)) m++; else {print "S " s; print "C " $0} } END{print "SAME " m+0 " of " NR/2}'
