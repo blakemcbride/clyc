@@ -1185,7 +1185,13 @@ schema (what they mean):
             #$UniversalVocabularyMt)
 ```
 
-(`#$PeopleKS`, `#$PersonNumberFn`, `#$ageInYears` and the rest are terms you make.) Then
+(`#$PeopleKS`, `#$PersonNumberFn`, `#$ageInYears` and the rest are terms you make.)
+One trap, Cyc's own: a decoding that wraps a column in a function whose
+argument is typed, such as `(#$YearsDuration (#$ThePhysicalFieldValueFn
+#$PeoplePS "age"))`, is refused as ill-formed until the KB knows the column's
+term. Attach the rows first and call `(sksi-reify-physical-schema #$PeopleKS
+:mt #$UniversalVocabularyMt)`, which asserts the columns, then assert such
+decodings. (`sksi-map-table` does this itself.) Then
 attach the rows and turn the source on:
 
 ```lisp
