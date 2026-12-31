@@ -422,3 +422,25 @@ The slow questions of `tmk3` and `tmi6` (found with a timed wrapper round
 at 9), `tmk3` 127 s and `tmi6` 82 s (about 300 s) with the same scores; 7
 and 8 give `cupjoin` 37. The last `cupjoin` line needs 9, so the cap stays;
 the cost is in the number of problems opened, not in the limit test.
+
+## The same conjunction as many problems: variables ranked before the sort (2026-12-31)
+
+`cupjoin`'s slow questions (three `beat` literals at depth 2, 56 to 150 s;
+the server: seconds). The server's store for the cycle question, read with
+`:browsable? t`, has 2,985 problems; Clyc's had 34,014 (149,098 links). Both
+stores printed one problem a line and compared: 2,472 of the server's are in
+Clyc's word for word, so the search is the same; but of Clyc's 29,892
+conjunctions of 13 and more literals only 11,046 are distinct when the order
+of literals and the numbers of variables are left out (the server: 1,964 and
+1,915). `canonicalize-problem-query` is the ported sort; where no literal is
+fixed or uniquely constrained it falls back on the variables' numbers, so
+`(won ?0 ?1) (won ?2 ?3) (lost ?2 ?1) (lost ?4 ?3)` and the same with the two
+`won` literals exchanged stayed two problems. `clyc-variable-ranks`
+(`inference-czer.lisp`, switch `*clyc-rank-variables-in-sort?*`) gives each
+variable a rank from the literals it stands in, before its number is looked
+at. Now 10,355 problems and 26,212 links; `cupjoin` 62 s (337), same 38 of
+38; `tmz6` 19 s. `tmi6` is 15 of 28 (18): its three-literal question at depth
+2 no longer runs into its 20 s limit in steps C06, C07 and C09 and shows there
+the answers the server has only at depth 3 (as in C08 before). Open: that
+question itself (`(p0 ?X) (r1 ?X ?Y) (p1 ?Y)`, also `tmk3`), and the 10,355
+against the server's 2,985.

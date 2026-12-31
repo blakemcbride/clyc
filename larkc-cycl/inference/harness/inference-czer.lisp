@@ -182,9 +182,92 @@ and permission notice:
                 sorted-contextualized-dnf-clauses))
         (inference-sort-contextualized-clauses (nreverse sorted-contextualized-dnf-clauses)))))
 
+;; [Clyc] NEW 2026-12-31. Where the sort below finds no literal that is fixed
+;; or uniquely constrained it falls back on the numbers of the variables, so
+;; the same conjunction reached with other numbers was sorted otherwise and
+;; became another problem: of 29,892 conjunctions of 13 and more literals in
+;; one store 11,046 were distinct (steps-test.sh cupjoin, three (beat ...)
+;; literals at depth 2; the server's 1,964 were 1,915). A variable now gets a
+;; rank from the literals it stands in (colour refinement: sense, predicate,
+;; other terms, its places, and the ranks of the variables beside it, four
+;; rounds), which does not depend on the numbers; the numbers break ties only.
+(defparameter *clyc-rank-variables-in-sort?* t)
+(defparameter *clyc-variable-ranks* nil)
+
+(declaim (inline clyc-rank-mix))
+(defun clyc-rank-mix (a b)
+  (logand (+ (* (logand a #xFFFFFFFFFF) 1000003) b (ash a -11)) #xFFFFFFFFFFFFFF))
+
+(defun clyc-rank-leaf (x ranks)
+  (cond ((variable-p x) (gethash x ranks 0))
+        ((constant-p x) (+ 1000 (or (ignore-errors (constant-suid x)) 0)))
+        ((nart-p x) (+ 100000000 (or (ignore-errors (nart-id x)) 0)))
+        ((null x) 3)
+        (t (+ 7 (cl:sxhash x)))))
+
+(defun clyc-rank-tree (x ranks)
+  (if (consp x)
+      (let ((h 11))
+        (loop for rest = x then (cdr rest)
+              while (consp rest)
+              do (setf h (clyc-rank-mix h (clyc-rank-tree (car rest) ranks)))
+              finally (when rest (setf h (clyc-rank-mix h (clyc-rank-leaf rest ranks)))))
+        (clyc-rank-mix h 13))
+      (clyc-rank-leaf x ranks)))
+
+(defun clyc-rank-places (x var)
+  "A number for the places of VAR in the tree X; 0 when it is not in it."
+  (let ((n 0) (h 0))
+    (labels ((walk (y)
+               (cond ((consp y)
+                      (loop for rest = y then (cdr rest)
+                            while (consp rest)
+                            do (walk (car rest))
+                            finally (when rest (walk rest))))
+                     (t (incf n)
+                        (when (eq y var)
+                          (setf h (clyc-rank-mix (+ h 1) n)))))))
+      (walk x))
+    h))
+
+(defun clyc-variable-ranks (neg-lits pos-lits)
+  (let ((ranks (make-hash-table :test #'eq))
+        (vars nil))
+    (labels ((collect (y)
+               (cond ((consp y) (collect (car y)) (collect (cdr y)))
+                     ((and (variable-p y) (not (gethash y ranks)))
+                      (setf (gethash y ranks) 1)
+                      (push y vars)))))
+      (collect neg-lits)
+      (collect pos-lits))
+    (when (cdr vars)
+      (dotimes (round 4)
+        (let ((new nil))
+          (dolist (var vars)
+            (let ((sigs nil))
+              (dolist (lit neg-lits)
+                (let ((places (clyc-rank-places lit var)))
+                  (unless (eql 0 places)
+                    (push (clyc-rank-mix (clyc-rank-mix 5 (clyc-rank-tree lit ranks)) places) sigs))))
+              (dolist (lit pos-lits)
+                (let ((places (clyc-rank-places lit var)))
+                  (unless (eql 0 places)
+                    (push (clyc-rank-mix (clyc-rank-mix 9 (clyc-rank-tree lit ranks)) places) sigs))))
+              (let ((h (gethash var ranks)))
+                (dolist (sig (sort sigs #'<))
+                  (setf h (clyc-rank-mix h sig)))
+                (push (cons var (+ 2 h)) new))))
+          (dolist (pair new)
+            (setf (gethash (car pair) ranks) (cdr pair)))))
+      ranks)))
+
 (defun inference-sort-contextualized-clause-literals (contextualized-clause)
   (let* ((neg-lits (contextualized-neg-lits contextualized-clause))
          (pos-lits (contextualized-pos-lits contextualized-clause))
+         (*clyc-variable-ranks* (and *clyc-rank-variables-in-sort?*
+                                     (or (cdr neg-lits) (cdr pos-lits)
+                                         (and neg-lits pos-lits))
+                                     (clyc-variable-ranks neg-lits pos-lits)))
          (new-neg-lits (inference-sort-contextualized-literals neg-lits))
          (new-pos-lits (inference-sort-contextualized-literals pos-lits)))
     (if (and (eq neg-lits new-neg-lits)
@@ -262,7 +345,13 @@ and permission notice:
             ((variable-p term1)
              (if *inference-sort-principled?*
                  nil
-                 (< (variable-id term1) (variable-id term2))))
+                 ;; [Clyc] the rank a variable has from the literals it is
+                 ;; in comes before its number (CLYC-VARIABLE-RANKS)
+                 (let ((r1 (and *clyc-variable-ranks* (gethash term1 *clyc-variable-ranks*)))
+                       (r2 (and *clyc-variable-ranks* (gethash term2 *clyc-variable-ranks*))))
+                   (if (and r1 r2 (/= r1 r2))
+                       (< r1 r2)
+                       (< (variable-id term1) (variable-id term2))))))
             ((el-var? term1) nil)
             ((permissible-keyword-var? term1) nil)
             ((el-formula-p term1)
