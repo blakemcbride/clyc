@@ -6,7 +6,7 @@
 # listening on the port already.
 top=$(cd "$(dirname "$0")/../../.." && pwd); base=${1:-3720}; port=$((base+2)); U=http://localhost:$port
 W=$(mktemp -d /tmp/clyc-browser.XXXXXX)
-(sleep 150 | CLYC_WORLD=$W/none.core CLYC_JOURNAL=$W/journal.lisp timeout 160 "$top/clyc/tools/clyc.sh" --no-extensions --browser=$base > $W/log 2>&1) &
+(sleep 200 | CLYC_WORLD=$W/none.core CLYC_JOURNAL=$W/journal.lisp timeout 210 "$top/clyc/tools/clyc.sh" --no-extensions --browser=$base > $W/log 2>&1) &
 for i in $(seq 1 60); do curl -s -o /dev/null $U/ && break; sleep 2; done
 text() { curl -s -m 60 "$@" | sed 's/<style>[^<]*<\/style>//; s/<script>.*<\/script>//' | tr '\n' ' ' | sed 's/<[^>]*>/ /g; s/&quot;/"/g; s/  */ /g'; }
 check() { name=$1; want=$2; shift 2; if text "$@" | grep -q -F "$want"; then echo "ok   $name"; else echo "FAIL $name (wanted: $want)"; fi; }
@@ -58,8 +58,23 @@ check "the old one is still there" "GasGiant" "$U/term?c=BrowserToolsThing"
 post "change of an assertion that is not there is refused" "no longer in the KB" --data-urlencode action=change --data-urlencode 'oldsentence=(#$isa #$BrowserToolsThing #$Planet)' --data-urlencode oldmt=BaseKB --data-urlencode 'sentence=(#$isa #$BrowserToolsThing #$Planet)' --data-urlencode mt=BaseKB
 post "reassert" "Reasserted" --data-urlencode action=reassert --data-urlencode 'sentence=(#$isa #$BrowserToolsThing #$GasGiant)' --data-urlencode mt=BaseKB
 check "a change without the token is refused" "token is missing or wrong" -X POST $U/edit --data-urlencode action=reassert --data-urlencode 'sentence=(#$isa #$BrowserToolsThing #$GasGiant)' --data-urlencode mt=BaseKB
+check "term page: links to create" "create similar | create instance | create spec" "$U/term?c=Dog"
+lacks "term page of an individual: no create instance" "create instance" "$U/term?c=PlanetMars"
+check "create instance form" "( isa NEW Dog )" "$U/create?c=Dog&kind=instance"
+check "create spec form of a predicate" "( genlPreds NEW relatives )" "$U/create?c=relatives&kind=spec"
+check "create similar lists the assertions" "( isa PlanetMars Planet )" "$U/similar?c=PlanetMars"
+curl -s "$U/edit?name=Dog" | grep -q 'name=name size=30 value="Dog"' && echo "ok   edit page takes a name" || echo "FAIL edit page takes a name"
+post "create instance" "asserted ( isa BrowserToolsRex Dog )" --data-urlencode action=createunder --data-urlencode kind=instance --data-urlencode from=Dog --data-urlencode name=BrowserToolsRex --data-urlencode mt=UniversalVocabularyMt
+post "create spec" "asserted ( genls BrowserToolsPoodle Dog )" --data-urlencode action=createunder --data-urlencode kind=spec --data-urlencode from=Dog --data-urlencode name=BrowserToolsPoodle --data-urlencode mt=UniversalVocabularyMt
+post "create spec of an individual is refused" "was not created" --data-urlencode action=createunder --data-urlencode kind=spec --data-urlencode from=PlanetMars --data-urlencode name=BrowserToolsBad --data-urlencode mt=UniversalVocabularyMt
+code  "the refused constant is not there" 404 "$U/term?c=BrowserToolsBad"
+post "create under an existing name is refused" "exists already" --data-urlencode action=createunder --data-urlencode kind=spec --data-urlencode from=Dog --data-urlencode name=Dog
+ids=$(curl -s "$U/similar?c=PlanetMars" | grep -o 'name=a value=[0-9]*' | head -4 | sed 's/.*=//' | sed 's/^/--data-urlencode a=/' | tr '\n' ' ')
+post "create similar" "with 4 assertions like those of PlanetMars" --data-urlencode action=similar --data-urlencode from=PlanetMars --data-urlencode name=BrowserToolsMars $ids
+check "the similar constant has the copied facts" "TerrestrialPlanet" "$U/term?c=BrowserToolsMars"
+for n in BrowserToolsRex BrowserToolsPoodle BrowserToolsMars; do curl -s -o /dev/null -X POST $U/edit --data-urlencode "token=$token" --data-urlencode action=kill --data-urlencode name=$n; done
 post "kill" "Killed" --data-urlencode action=kill --data-urlencode name=BrowserToolsThing
-[ "$(grep -c . $W/journal.lisp)" = 7 ] && echo "ok   journal has the 7 changes" || echo "FAIL journal: $(grep -c . $W/journal.lisp) lines"
+[ "$(grep -c . $W/journal.lisp)" = 21 ] && echo "ok   journal has the 21 changes" || echo "FAIL journal: $(grep -c . $W/journal.lisp) lines"
 code  "foreign Host header is refused on a tool page" 403 -H 'Host: example.com' $U/tools
 # Stop the one process this script started: the one listening on its port.
 pid=$(ss -ltnpH "sport = :$port" 2>/dev/null | grep -o 'pid=[0-9]*' | head -1 | cut -d= -f2)

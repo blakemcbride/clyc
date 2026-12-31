@@ -819,6 +819,12 @@ BASE+2. It is new code, not a port of Cyc's browser, which LarKC did not ship.
   so shows what is inferred too. Cyc's SubL interactor and its loading of
   transcript, partition and API files are left out on purpose: they would let
   a web page run Lisp or read files.
+- **Create from a term**: a constant's page has links to create an instance
+  of it (a collection), a spec of it (`#$genls`, `#$genlPreds` or `#$genlMt`
+  by its kind) and a constant similar to it: a list of its asserted facts,
+  those of its kind ticked, which are asserted again with the new name in
+  place of the old. If the KB refuses the new term's first fact the constant
+  is not kept.
 - **Edit** has forms to assert and unassert a sentence, create a constant and
   kill one. They call the functions described under "Changing the KB", so the
   same checks apply and the changes go into the journal.
@@ -839,7 +845,7 @@ requests to a local port:
 The text you type is read with `*read-eval*` off, so `#.` cannot run code.
 Requests take the same lock as API requests, one at a time.
 
-`tools/tests/browser-tools-test.sh` checks the tool pages and the assertion page's actions (45 checks, port 3722).
+`tools/tests/browser-tools-test.sh` checks the tool pages and the assertion page's actions (58 checks, port 3722).
 `tools/tests/browser-test.sh` starts a browser on port 3702, fetches each
 kind of page, runs the edit forms against a scratch journal and prints a line
 for each of its 47 checks.

@@ -392,6 +392,112 @@ term, every assertion that reads the same."
                        (write-string "</ul>" body))))))))
     (browser-page "Index overlap" (get-output-stream-string body))))
 
+;;; Create a term under another one, or one like another one
+
+(defun browser-under-predicate (term kind)
+  "The predicate that puts a new term under TERM: #$isa for an instance, and
+for a spec what the kind of TERM asks for."
+  (if (equal kind "instance")
+      #$isa
+      (case (browser-hierarchy-kind term)
+        (:predicate #$genlPreds)
+        (:microtheory #$genlMt)
+        (t #$genls))))
+
+(defun browser-create-page (parameters)
+  (let* ((term (browser-requested-term parameters))
+         (kind (if (equal (browser-parameter "kind" parameters) "instance") "instance" "spec"))
+         (pred (browser-under-predicate term kind)))
+    (unless (constant-p term)
+      (browser-refuse "A term can be created under a constant only."))
+    (browser-page
+     (format nil "Create ~a" kind)
+     (format nil "<h1>Create ~a of <span class=cycl>~a</span></h1>~
+                  <form method=post action=\"/edit\"><input type=hidden name=token value=\"~a\">~
+                  <input type=hidden name=action value=createunder><input type=hidden name=kind value=~a>~
+                  <input type=hidden name=from value=\"~a\">~
+                  <p><label>Name of the new constant <input type=text name=name size=34></label></p>~
+                  <p><label>Microtheory <input type=text name=mt size=34 value=\"UniversalVocabularyMt\"></label> ~
+                  <input type=submit value=Create></p></form>~
+                  <p class=mt>Creates the constant and asserts <span class=cycl>(~a NEW ~a)</span> in the microtheory. ~
+                  If the KB does not accept that, the constant is not kept.</p>"
+             kind (browser-term-html term) *browser-token* kind
+             (browser-escape (constant-name term))
+             (browser-term-html pred) (browser-term-html term)))))
+
+(defun browser-similar-page (parameters)
+  (let* ((term (browser-requested-term parameters))
+         (body (make-string-output-stream))
+         (shown 0))
+    (unless (constant-p term)
+      (browser-refuse "A similar term can be created for a constant only."))
+    (format body "<h1>Create a constant similar to <span class=cycl>~a</span></h1>~
+                  <form method=post action=\"/edit\"><input type=hidden name=token value=\"~a\">~
+                  <input type=hidden name=action value=similar><input type=hidden name=from value=\"~a\">~
+                  <p><label>Name of the new constant <input type=text name=name size=34></label> ~
+                  <input type=submit value=Create></p>~
+                  <p class=mt>The ticked assertions are asserted again with the new constant in place of ~
+                  this one, each in its own microtheory.</p><ul style=\"list-style:none;padding-left:0\">"
+            (browser-term-html term) *browser-token* (browser-escape (constant-name term)))
+    (dolist (assertion (remove-duplicates (ignore-errors (all-term-assertions term))))
+      (when (and (< shown *browser-page-size*)
+                 (assertion-p assertion)
+                 (ignore-errors (gaf-assertion? assertion))
+                 (some #'asserted-argument-p (assertion-arguments assertion))
+                 (not (eq #$termOfUnit (ignore-errors (gaf-predicate assertion)))))
+        (incf shown)
+        (format body "<li><label><input type=checkbox name=a value=~d~:[~; checked~]> <span class=cycl>~a</span> ~
+                      <span class=mt>in ~a</span></label></li>"
+                (assertion-id assertion)
+                ;; what says what kind of thing it is, is ticked to begin with
+                (member (ignore-errors (gaf-predicate assertion)) (list #$isa #$genls #$genlPreds #$genlMt))
+                (browser-term-html (ignore-errors (assertion-el-formula assertion)))
+                (browser-term-html (assertion-mt assertion)))))
+    (write-string "</ul></form>" body)
+    (browser-page "Create similar" (get-output-stream-string body))))
+
+(defun browser-do-create-from (action name parameters)
+  "The actions createunder and similar of BROWSER-DO-EDIT (which holds the lock)."
+  (let* ((from-name (browser-parameter "from" parameters))
+         (from (or (and from-name (find-constant from-name))
+                   (browser-refuse "There is no constant named ~a." from-name))))
+    (unless (and name (valid-constant-name-p name)) (browser-refuse "Not a valid constant name."))
+    (when (find-constant name) (browser-refuse "~a exists already." name))
+    (cond ((equal action "createunder")
+           (let* ((kind (browser-parameter "kind" parameters))
+                  (pred (browser-under-predicate from kind))
+                  (mt (browser-read-mt (or (browser-parameter "mt" parameters) "UniversalVocabularyMt")))
+                  (constant (cyc-create-new-ephemeral name))
+                  (sentence (list pred constant from)))
+             (if (cyc-assert sentence mt)
+                 (format nil "<p class=ok>Created <span class=cycl>~a</span> and asserted ~a in ~a.</p>"
+                         (browser-term-html constant) (browser-cycl sentence) (browser-cycl mt))
+                 (let ((why (browser-refusal-html sentence mt)))
+                   (cyc-kill constant)
+                   (format nil "<p class=err>The KB did not accept <span class=cycl>(~a ~a ~a)</span> in ~a; ~a was not created.</p>~a"
+                           (browser-term-html pred) (browser-escape name) (browser-term-html from)
+                           (browser-cycl mt) (browser-escape name) why)))))
+          (t
+           (let* ((ids (loop for (key . value) in parameters
+                             when (equal key "a") collect (browser-integer value)))
+                  (constant (cyc-create-new-ephemeral name))
+                  (done 0)
+                  (refused nil))
+             (dolist (id ids)
+               (let ((assertion (find-assertion-by-id id)))
+                 (when (and assertion (browser-mentions? from (ignore-errors (assertion-el-formula assertion))))
+                   (let ((sentence (subst constant from (copy-tree (assertion-el-formula assertion))))
+                         (mt (assertion-mt assertion)))
+                     (if (ignore-errors
+                          (cyc-assert sentence mt (list :strength (assertion-strength assertion)
+                                                        :direction (assertion-direction assertion))))
+                         (incf done)
+                         (push sentence refused))))))
+             (format nil "<p class=ok>Created <span class=cycl>~a</span> with ~:d assertion~:p like those of ~a.</p>~
+                          ~@[<p class=err>Not accepted:</p><ul>~{<li class=cycl>~a</li>~}</ul>~]"
+                     (browser-term-html constant) done (browser-term-html from)
+                     (mapcar #'browser-term-html (reverse refused))))))))
+
 ;;; The list of tools
 
 (defun browser-tools-page ()
@@ -421,5 +527,7 @@ term, every assertion that reads the same."
         ((string= path "/history") (values "200 OK" (browser-history-page http-method parameters)))
         ((string= path "/find") (values "200 OK" (with-browser-kb (browser-find-page parameters))))
         ((string= path "/wff") (values "200 OK" (with-browser-kb (browser-wff-page parameters))))
+        ((string= path "/create") (values "200 OK" (with-browser-kb (browser-create-page parameters))))
+        ((string= path "/similar") (values "200 OK" (with-browser-kb (browser-similar-page parameters))))
         ((string= path "/overlap") (values "200 OK" (with-browser-kb (browser-overlap-page parameters))))
         (t (values "404 Not Found" (browser-page "Not found" "<p>No such page.</p>")))))

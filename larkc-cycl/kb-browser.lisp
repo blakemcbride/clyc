@@ -584,6 +584,17 @@ that paging through it scans the KB once.")
         (format body "<p>~a</p>" (browser-escape comment))))
     (let ((total (ignore-errors (num-index term))))
       (format body "<p class=mt>~:d assertion~:p indexed on this term.</p>" (or total 0)))
+    ;; [Clyc] 2026-12-31: the actions Cyc's browser has at the top of a term's index
+    (when (constant-p term)
+      (let ((name (browser-url-encode (constant-name term))))
+        (format body "<p class=mt><a href=\"/similar?c=~a\">create similar</a>~
+                      ~:[~; | <a href=\"/create?c=~a&amp;kind=instance\">create instance</a>~]~
+                      ~:[~; | <a href=\"/create?c=~a&amp;kind=spec\">create spec</a>~] | ~
+                      <a href=\"/edit?name=~a\">rename, merge or kill</a></p>"
+                name
+                (ignore-errors (isa? term #$Collection)) name
+                (browser-hierarchy-kind term) name
+                name)))
     (write-string (browser-relation-table-html term) body)
     (when (and (fort-p term) (browser-hierarchy-kind term))
       (format body "<p><a href=\"/hier?~a\">Its place in the hierarchy</a></p>" term-parameters))
@@ -1219,10 +1230,15 @@ that paging through it scans the KB once.")
                        (browser-cycl sentence) (browser-cycl mt)
                        (and new (assertion-id new))
                        (if done? "" (browser-refusal-html sentence mt)))))
+            ;; [Clyc] 2026-12-31: create a term under another, or like another
+            ((member action '("createunder" "similar") :test #'equal)
+             (browser-do-create-from action name parameters))
             (t (browser-refuse "Unknown action."))))))
 
 (defun browser-edit-page (parameters result)
-  (let ((token *browser-token*))
+  (let ((token *browser-token*)
+        ;; [Clyc] 2026-12-31: a term's page links here with its name
+        (name (browser-escape (or (browser-parameter "name" parameters) ""))))
     (browser-page
      "Edit"
      (format nil "<h1>Change the KB</h1>~@[~a~]~
@@ -1238,18 +1254,18 @@ that paging through it scans the KB once.")
                   <p><label>Name <input type=text name=name size=30></label> <input type=submit value=Create></p></form>~
                   <h2>Kill a constant</h2><form method=post action=\"/edit\">~
                   <input type=hidden name=token value=\"~a\"><input type=hidden name=action value=kill>~
-                  <p><label>Name <input type=text name=name size=30></label> <input type=submit value=Kill> ~
+                  <p><label>Name <input type=text name=name size=30 value=\"~a\"></label> <input type=submit value=Kill> ~
                   <span class=mt>removes it and every assertion that mentions it</span></p></form>~
                   <h2>Rename a constant</h2><form method=post action=\"/edit\">~
                   <input type=hidden name=token value=\"~a\"><input type=hidden name=action value=rename>~
-                  <p><label>Name <input type=text name=name size=30></label> ~
+                  <p><label>Name <input type=text name=name size=30 value=\"~a\"></label> ~
                   <label>New name <input type=text name=newname size=30></label> <input type=submit value=Rename></p></form>~
                   <h2>Merge one constant into another</h2><form method=post action=\"/edit\">~
                   <input type=hidden name=token value=\"~a\"><input type=hidden name=action value=merge>~
-                  <p><label>The one that goes <input type=text name=name size=30></label> ~
+                  <p><label>The one that goes <input type=text name=name size=30 value=\"~a\"></label> ~
                   <label>The one that is kept <input type=text name=newname size=30></label> <input type=submit value=Merge> ~
                   <span class=mt>moves the facts of the first to the second and removes the first</span></p></form>"
              result token
              (browser-escape (or (browser-parameter "sentence" parameters) ""))
              (browser-escape (or (browser-parameter "mt" parameters) "BaseKB"))
-             token token token token))))
+             token token name token name token name))))
