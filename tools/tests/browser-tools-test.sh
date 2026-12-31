@@ -216,6 +216,10 @@ post "a rule to rename the variables of" "Asserted" --data-urlencode action=asse
 post "rename variables: a bad name is refused" "is no variable name" --data-urlencode action=renamevars --data-urlencode 'sentence=(#$implies (#$isa ?X #$GasGiant) (#$isa ?X #$Planet))' --data-urlencode mt=UniverseDataMt --data-urlencode 'vX=9 lives'
 post "rename variables" "Variables renamed: ( implies ( isa ?GIANT GasGiant ) ( isa ?GIANT Planet ))" --data-urlencode action=renamevars --data-urlencode 'sentence=(#$implies (#$isa ?X #$GasGiant) (#$isa ?X #$Planet))' --data-urlencode mt=UniverseDataMt --data-urlencode vX=giant
 post "the renamed rule is taken away" "Unasserted" --data-urlencode action=unassert --data-urlencode 'sentence=(#$implies (#$isa ?GIANT #$GasGiant) (#$isa ?GIANT #$Planet))' --data-urlencode mt=UniverseDataMt
+check "the whole index of a term" "All GAFs 14 Arg 1 14" "$U/index?c=PlanetVenus"
+check "the index of a predicate has its extent and rules" "Predicate extent" "$U/index?c=arg1Isa"
+curl -s "$U/index?c=Dog&out=text" | head -1 | grep -q '^total [0-9]*$'  && echo "ok   the index as text" || echo "FAIL the index as text"
+check "term page links to the whole index" "The whole index" "$U/term?c=Dog"
 check "term page: links to create" "create similar | create instance | create spec" "$U/term?c=Dog"
 lacks "term page of an individual: no create instance" "create instance" "$U/term?c=PlanetMars"
 check "create instance form" "( isa NEW Dog )" "$U/create?c=Dog&kind=instance"

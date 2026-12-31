@@ -635,8 +635,9 @@ that paging through it scans the KB once.")
                     <a href=\"/inherited?~a\">What it has from what is above it</a></p>"
               term-parameters term-parameters))
     (when (fort-p term)
-      (format body "<p><a href=\"/doc?~a\">Documentation</a> | <a href=\"/facets?~a\">Definition and facets</a></p>"
-              term-parameters term-parameters))
+      (format body "<p><a href=\"/doc?~a\">Documentation</a> | <a href=\"/facets?~a\">Definition and facets</a> | ~
+                    <a href=\"/index?~a\">The whole index</a></p>"
+              term-parameters term-parameters term-parameters))
     (when (and (fort-p term) (ignore-errors (isa? term #$Microtheory)))
       (format body "<p><a href=\"/mt?~a\">The assertions in this microtheory</a></p>"
               term-parameters))

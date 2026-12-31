@@ -1,0 +1,3148 @@
+Dog total 188
+Dog gaf-arg 174
+Dog gaf-arg 1 31
+Dog gaf-arg 1 c13712 6
+Dog gaf-arg 1 c13712 c73879 4
+Dog gaf-arg 1 c13712 c7900 1
+Dog gaf-arg 1 c13712 c89111 1
+Dog gaf-arg 1 c73351 2
+Dog gaf-arg 1 c73351 c108240 1
+Dog gaf-arg 1 c73351 c127348 1
+Dog gaf-arg 1 c0 2
+Dog gaf-arg 1 c0 c73879 1
+Dog gaf-arg 1 c0 c62460 1
+Dog gaf-arg 1 c268 1
+Dog gaf-arg 1 c99638 3
+Dog gaf-arg 1 c99638 nart21788 1
+Dog gaf-arg 1 c99638 nart41655 2
+Dog gaf-arg 1 c29866 2
+Dog gaf-arg 1 c18191 11
+Dog gaf-arg 1 c95841 1
+Dog gaf-arg 1 c1880 1
+Dog gaf-arg 1 c15834 2
+Dog gaf-arg 1 c15834 nart42871 1
+Dog gaf-arg 1 c15834 nart42456 1
+Dog gaf-arg 2 143
+Dog gaf-arg 2 c13712 2
+Dog gaf-arg 2 c13712 c73879 1
+Dog gaf-arg 2 c13712 c16865 1
+Dog gaf-arg 2 c0 129
+Dog gaf-arg 2 c0 c73879 121
+Dog gaf-arg 2 c0 c8323 6
+Dog gaf-arg 2 c0 c62457 2
+Dog gaf-arg 2 c3161 4
+Dog gaf-arg 2 c13818 1
+Dog gaf-arg 2 c27263 7
+Dog nart-arg 12
+Dog nart-arg 1 6
+Dog nart-arg 1 c15582 1
+Dog nart-arg 1 c15581 1
+Dog nart-arg 1 c16873 1
+Dog nart-arg 1 c31140 1
+Dog nart-arg 1 c31160 2
+Dog nart-arg 2 2
+Dog nart-arg 2 c52044 1
+Dog nart-arg 2 c8272 1
+Dog nart-arg 3 4
+Dog nart-arg 3 c31160 4
+Dog other 2
+isa total 526403
+isa gaf-arg 433
+isa gaf-arg 1 76
+isa gaf-arg 1 c13712 20
+isa gaf-arg 1 c13712 c49866 1
+isa gaf-arg 1 c13712 c73879 14
+isa gaf-arg 1 c13712 c51667 1
+isa gaf-arg 1 c13712 c86968 1
+isa gaf-arg 1 c13712 c89111 1
+isa gaf-arg 1 c13712 nart32541 1
+isa gaf-arg 1 c13712 nart42939 1
+isa gaf-arg 1 c73351 5
+isa gaf-arg 1 c73351 c15704 2
+isa gaf-arg 1 c73351 c51667 2
+isa gaf-arg 1 c73351 c132138 1
+isa gaf-arg 1 c14846 2
+isa gaf-arg 1 c14847 3
+isa gaf-arg 1 c14847 c73879 2
+isa gaf-arg 1 c14847 c8323 1
+isa gaf-arg 1 c14850 3
+isa gaf-arg 1 c1634 2
+isa gaf-arg 1 c1634 c49866 1
+isa gaf-arg 1 c1634 c73879 1
+isa gaf-arg 1 c50364 6
+isa gaf-arg 1 c50364 c49866 2
+isa gaf-arg 1 c50364 c73879 2
+isa gaf-arg 1 c50364 c8323 2
+isa gaf-arg 1 c50366 2
+isa gaf-arg 1 c50366 c73879 1
+isa gaf-arg 1 c50366 c8323 1
+isa gaf-arg 1 c4097 2
+isa gaf-arg 1 c4097 c73879 1
+isa gaf-arg 1 c4097 c8323 1
+isa gaf-arg 1 c4098 2
+isa gaf-arg 1 c4098 c73879 1
+isa gaf-arg 1 c4098 c8323 1
+isa gaf-arg 1 c15250 2
+isa gaf-arg 1 c15250 c73879 1
+isa gaf-arg 1 c15250 c8323 1
+isa gaf-arg 1 c6 4
+isa gaf-arg 1 c6 c49878 3
+isa gaf-arg 1 c6 c73879 1
+isa gaf-arg 1 c14424 2
+isa gaf-arg 1 c268 1
+isa gaf-arg 1 c15471 1
+isa gaf-arg 1 c62726 1
+isa gaf-arg 1 c15470 1
+isa gaf-arg 1 c55201 2
+isa gaf-arg 1 c18926 1
+isa gaf-arg 1 c83844 1
+isa gaf-arg 1 c50220 1
+isa gaf-arg 1 c15752 1
+isa gaf-arg 1 c30292 1
+isa gaf-arg 1 c48468 1
+isa gaf-arg 1 c21067 1
+isa gaf-arg 1 c15257 1
+isa gaf-arg 1 c17835 1
+isa gaf-arg 1 c14637 1
+isa gaf-arg 1 c95841 1
+isa gaf-arg 1 c14890 1
+isa gaf-arg 1 c105820 1
+isa gaf-arg 1 c18030 1
+isa gaf-arg 1 c31114 1
+isa gaf-arg 2 357
+isa gaf-arg 2 c14846 201
+isa gaf-arg 2 c14846 c73879 198
+isa gaf-arg 2 c14846 c80773 1
+isa gaf-arg 2 c14846 c26495 1
+isa gaf-arg 2 c14846 nart42939 1
+isa gaf-arg 2 c14847 22
+isa gaf-arg 2 c14847 c73879 21
+isa gaf-arg 2 c14847 c8323 1
+isa gaf-arg 2 c14848 1
+isa gaf-arg 2 c28223 4
+isa gaf-arg 2 c49024 1
+isa gaf-arg 2 c31114 128
+isa gaf-arg 2 c31114 c73879 127
+isa gaf-arg 2 c31114 c26495 1
+isa nart-arg 81
+isa nart-arg 1 66
+isa nart-arg 1 c77203 1
+isa nart-arg 1 c182396 2
+isa nart-arg 1 c182701 55
+isa nart-arg 1 c182393 1
+isa nart-arg 1 c182676 5
+isa nart-arg 1 c98102 1
+isa nart-arg 1 c101701 1
+isa nart-arg 2 15
+isa nart-arg 2 c51490 1
+isa nart-arg 2 c31140 12
+isa nart-arg 2 c31160 2
+isa predicate-extent 525613
+genls total 204281
+genls gaf-arg 1327
+genls gaf-arg 1 90
+genls gaf-arg 1 c13712 21
+genls gaf-arg 1 c13712 c49866 1
+genls gaf-arg 1 c13712 c73879 15
+genls gaf-arg 1 c13712 c8323 1
+genls gaf-arg 1 c13712 c51667 1
+genls gaf-arg 1 c13712 c123494 1
+genls gaf-arg 1 c13712 c86968 1
+genls gaf-arg 1 c13712 c89111 1
+genls gaf-arg 1 c73351 4
+genls gaf-arg 1 c73351 c15704 2
+genls gaf-arg 1 c73351 c51667 2
+genls gaf-arg 1 c14846 2
+genls gaf-arg 1 c14847 3
+genls gaf-arg 1 c14850 1
+genls gaf-arg 1 c1634 2
+genls gaf-arg 1 c1634 c49866 1
+genls gaf-arg 1 c1634 c73879 1
+genls gaf-arg 1 c50364 6
+genls gaf-arg 1 c50364 c49866 2
+genls gaf-arg 1 c50364 c73879 2
+genls gaf-arg 1 c50364 c8323 2
+genls gaf-arg 1 c50366 2
+genls gaf-arg 1 c4097 2
+genls gaf-arg 1 c4097 c73879 1
+genls gaf-arg 1 c4097 c8323 1
+genls gaf-arg 1 c15252 1
+genls gaf-arg 1 c4098 2
+genls gaf-arg 1 c4098 c73879 1
+genls gaf-arg 1 c4098 c8323 1
+genls gaf-arg 1 c15250 1
+genls gaf-arg 1 c18170 1
+genls gaf-arg 1 c6 4
+genls gaf-arg 1 c6 c49878 2
+genls gaf-arg 1 c6 c73879 1
+genls gaf-arg 1 c6 c8323 1
+genls gaf-arg 1 c14424 4
+genls gaf-arg 1 c14424 c49878 3
+genls gaf-arg 1 c14424 c8323 1
+genls gaf-arg 1 c268 1
+genls gaf-arg 1 c15471 1
+genls gaf-arg 1 c15470 1
+genls gaf-arg 1 c55201 2
+genls gaf-arg 1 c48480 2
+genls gaf-arg 1 c48480 c96092 1
+genls gaf-arg 1 c48480 c123494 1
+genls gaf-arg 1 c18926 1
+genls gaf-arg 1 c1608 1
+genls gaf-arg 1 c30292 1
+genls gaf-arg 1 c48468 1
+genls gaf-arg 1 c21067 3
+genls gaf-arg 1 c21067 c73879 1
+genls gaf-arg 1 c21067 c131532 2
+genls gaf-arg 1 c15257 2
+genls gaf-arg 1 c15258 1
+genls gaf-arg 1 c17835 1
+genls gaf-arg 1 c18191 7
+genls gaf-arg 1 c95841 1
+genls gaf-arg 1 c15936 2
+genls gaf-arg 1 c20402 1
+genls gaf-arg 1 c14890 1
+genls gaf-arg 1 c105820 1
+genls gaf-arg 1 c18030 1
+genls gaf-arg 1 c18031 1
+genls gaf-arg 1 c31114 1
+genls gaf-arg 2 1237
+genls gaf-arg 2 c14846 45
+genls gaf-arg 2 c14846 c73879 43
+genls gaf-arg 2 c14846 c8323 1
+genls gaf-arg 2 c14846 c26315 1
+genls gaf-arg 2 c14847 21
+genls gaf-arg 2 c14847 c73879 20
+genls gaf-arg 2 c14847 c62275 1
+genls gaf-arg 2 c14848 1
+genls gaf-arg 2 c18030 598
+genls gaf-arg 2 c18030 c73879 485
+genls gaf-arg 2 c18030 c8323 50
+genls gaf-arg 2 c18030 c9954 1
+genls gaf-arg 2 c18030 c26409 4
+genls gaf-arg 2 c18030 c54325 25
+genls gaf-arg 2 c18030 c34021 1
+genls gaf-arg 2 c18030 c58380 1
+genls gaf-arg 2 c18030 c26134 3
+genls gaf-arg 2 c18030 c13694 5
+genls gaf-arg 2 c18030 c8026 1
+genls gaf-arg 2 c18030 c63603 1
+genls gaf-arg 2 c18030 c15902 1
+genls gaf-arg 2 c18030 c26495 5
+genls gaf-arg 2 c18030 c11009 1
+genls gaf-arg 2 c18030 c14009 1
+genls gaf-arg 2 c18030 c126779 2
+genls gaf-arg 2 c18030 c63034 11
+genls gaf-arg 2 c18031 567
+genls gaf-arg 2 c18031 c73879 440
+genls gaf-arg 2 c18031 c8323 100
+genls gaf-arg 2 c18031 c15104 5
+genls gaf-arg 2 c18031 c7900 1
+genls gaf-arg 2 c18031 c54325 1
+genls gaf-arg 2 c18031 c7055 1
+genls gaf-arg 2 c18031 c58380 1
+genls gaf-arg 2 c18031 c26134 4
+genls gaf-arg 2 c18031 c26495 1
+genls gaf-arg 2 c18031 c12037 2
+genls gaf-arg 2 c18031 c62040 1
+genls gaf-arg 2 c18031 c14009 2
+genls gaf-arg 2 c18031 c58095 1
+genls gaf-arg 2 c18031 c56046 4
+genls gaf-arg 2 c18031 c57896 1
+genls gaf-arg 2 c18031 c104781 2
+genls gaf-arg 2 c31114 5
+genls nart-arg 24
+genls nart-arg 1 2
+genls nart-arg 1 c77203 1
+genls nart-arg 1 c98102 1
+genls nart-arg 2 22
+genls nart-arg 2 c31140 22
+genls predicate-extent 202821
+genls predicate-extent c49866 12
+genls predicate-extent c49878 16
+genls predicate-extent c73877 163
+genls predicate-extent c73878 18
+genls predicate-extent c73879 99925
+genls predicate-extent c8323 29408
+genls predicate-extent c134389 2
+genls predicate-extent c134072 1
+genls predicate-extent c54452 1
+genls predicate-extent c71018 2
+genls predicate-extent c63921 13
+genls predicate-extent c15104 79
+genls predicate-extent c61515 54
+genls predicate-extent c73431 3
+genls predicate-extent c83753 1227
+genls predicate-extent c7642 7
+genls predicate-extent c62358 5
+genls predicate-extent c55858 2
+genls predicate-extent c88995 136
+genls predicate-extent c10249 9
+genls predicate-extent c51562 11
+genls predicate-extent c62786 2
+genls predicate-extent c26236 3
+genls predicate-extent c7562 260
+genls predicate-extent c62771 166
+genls predicate-extent c65521 14
+genls predicate-extent c65518 21
+genls predicate-extent c108183 19
+genls predicate-extent c9954 15
+genls predicate-extent c123491 1
+genls predicate-extent c61508 103
+genls predicate-extent c62035 9
+genls predicate-extent c185043 11
+genls predicate-extent c62434 4
+genls predicate-extent c7900 694
+genls predicate-extent c62457 188
+genls predicate-extent c15704 11
+genls predicate-extent c8195 13
+genls predicate-extent c62463 5
+genls predicate-extent c58315 3
+genls predicate-extent c57262 75
+genls predicate-extent c62807 13
+genls predicate-extent c57263 1
+genls predicate-extent c7613 1
+genls predicate-extent c66446 9
+genls predicate-extent c81566 5
+genls predicate-extent c26409 8
+genls predicate-extent c111770 3
+genls predicate-extent c21440 36
+genls predicate-extent c21441 19
+genls predicate-extent c20164 12
+genls predicate-extent c62213 3
+genls predicate-extent c107565 5
+genls predicate-extent c81743 70
+genls predicate-extent c185137 9
+genls predicate-extent c61425 136
+genls predicate-extent c62037 349
+genls predicate-extent c12319 10
+genls predicate-extent c185293 1
+genls predicate-extent c188021 1
+genls predicate-extent c67105 7
+genls predicate-extent c67104 7
+genls predicate-extent c50684 1
+genls predicate-extent c6783 99
+genls predicate-extent c62952 4
+genls predicate-extent c56253 42
+genls predicate-extent c63349 1
+genls predicate-extent c27906 3
+genls predicate-extent c62956 17
+genls predicate-extent c48422 6
+genls predicate-extent c56252 6
+genls predicate-extent c15555 18
+genls predicate-extent c68375 1
+genls predicate-extent c35903 4
+genls predicate-extent c57867 19
+genls predicate-extent c34021 13
+genls predicate-extent c62953 9
+genls predicate-extent c60929 317
+genls predicate-extent c26600 3
+genls predicate-extent c58926 8
+genls predicate-extent c66417 3
+genls predicate-extent c66416 15
+genls predicate-extent c84080 8
+genls predicate-extent c60508 1
+genls predicate-extent c80773 16
+genls predicate-extent c86169 1
+genls predicate-extent c51667 23
+genls predicate-extent c86163 117
+genls predicate-extent c86501 564
+genls predicate-extent c15692 7
+genls predicate-extent c127348 10
+genls predicate-extent c131532 9
+genls predicate-extent c112574 540
+genls predicate-extent c30298 1
+genls predicate-extent c185286 3
+genls predicate-extent c84249 5
+genls predicate-extent c62461 9
+genls predicate-extent c62460 2
+genls predicate-extent c18434 14
+genls predicate-extent c62456 1
+genls predicate-extent c64067 20
+genls predicate-extent c19600 1
+genls predicate-extent c60337 6
+genls predicate-extent c7055 11
+genls predicate-extent c19820 5
+genls predicate-extent c69319 279
+genls predicate-extent c100521 12
+genls predicate-extent c50402 4
+genls predicate-extent c6059 30
+genls predicate-extent c65520 3
+genls predicate-extent c65519 5
+genls predicate-extent c176728 2
+genls predicate-extent c56516 1
+genls predicate-extent c63097 1
+genls predicate-extent c134448 3
+genls predicate-extent c101669 1
+genls predicate-extent c101417 1
+genls predicate-extent c31556 3
+genls predicate-extent c142253 50981
+genls predicate-extent c111368 5
+genls predicate-extent c60338 3
+genls predicate-extent c26134 63
+genls predicate-extent c5918 1
+genls predicate-extent c124670 1
+genls predicate-extent c66510 442
+genls predicate-extent c8123 25
+genls predicate-extent c62354 9
+genls predicate-extent c70999 2
+genls predicate-extent c57607 15
+genls predicate-extent c13694 390
+genls predicate-extent c69643 2
+genls predicate-extent c14737 85
+genls predicate-extent c62902 4
+genls predicate-extent c56291 59
+genls predicate-extent c62721 25
+genls predicate-extent c14632 12
+genls predicate-extent c6449 21
+genls predicate-extent c62901 8
+genls predicate-extent c8026 805
+genls predicate-extent c104423 1
+genls predicate-extent c18949 31
+genls predicate-extent c13762 24
+genls predicate-extent c62787 17
+genls predicate-extent c15262 5
+genls predicate-extent c62425 14
+genls predicate-extent c141270 1
+genls predicate-extent c66405 4
+genls predicate-extent c61471 1
+genls predicate-extent c21257 17
+genls predicate-extent c100615 6
+genls predicate-extent c6958 202
+genls predicate-extent c19449 4
+genls predicate-extent c82733 12
+genls predicate-extent c20422 2
+genls predicate-extent c11325 6
+genls predicate-extent c133405 21
+genls predicate-extent c127918 1
+genls predicate-extent c62465 3
+genls predicate-extent c30370 3
+genls predicate-extent c142242 2
+genls predicate-extent c142243 3
+genls predicate-extent c186228 2
+genls predicate-extent c127195 1
+genls predicate-extent c61793 330
+genls predicate-extent c8433 3
+genls predicate-extent c41206 29
+genls predicate-extent c20812 73
+genls predicate-extent c15694 6
+genls predicate-extent c106474 121
+genls predicate-extent c70796 1
+genls predicate-extent c123197 19
+genls predicate-extent c62440 3
+genls predicate-extent c62435 2
+genls predicate-extent c62275 101
+genls predicate-extent c62276 2
+genls predicate-extent c25270 13
+genls predicate-extent c63602 46
+genls predicate-extent c63603 293
+genls predicate-extent c65002 5
+genls predicate-extent c64600 4
+genls predicate-extent c15902 533
+genls predicate-extent c26495 120
+genls predicate-extent c19043 77
+genls predicate-extent c19044 143
+genls predicate-extent c12476 2
+genls predicate-extent c12037 14
+genls predicate-extent c62040 86
+genls predicate-extent c62041 1
+genls predicate-extent c26237 5
+genls predicate-extent c142221 7
+genls predicate-extent c27186 4
+genls predicate-extent c11160 1
+genls predicate-extent c185291 1
+genls predicate-extent c6448 125
+genls predicate-extent c62100 162
+genls predicate-extent c185318 3
+genls predicate-extent c9619 8
+genls predicate-extent c18515 5
+genls predicate-extent c61080 16
+genls predicate-extent c62038 12
+genls predicate-extent c83689 4
+genls predicate-extent c56553 2
+genls predicate-extent c94355 3
+genls predicate-extent c15056 295
+genls predicate-extent c62421 53
+genls predicate-extent c6431 3
+genls predicate-extent c14525 12
+genls predicate-extent c141469 5
+genls predicate-extent c96199 6
+genls predicate-extent c98140 22
+genls predicate-extent c61509 21
+genls predicate-extent c62036 3
+genls predicate-extent c15693 14
+genls predicate-extent c63278 5
+genls predicate-extent c63277 13
+genls predicate-extent c13715 19
+genls predicate-extent c69728 1
+genls predicate-extent c51561 1
+genls predicate-extent c68832 7
+genls predicate-extent c61649 6
+genls predicate-extent c16865 28
+genls predicate-extent c14895 36
+genls predicate-extent c62987 38
+genls predicate-extent c8950 3
+genls predicate-extent c14009 107
+genls predicate-extent c57374 164
+genls predicate-extent c62424 48
+genls predicate-extent c58095 14
+genls predicate-extent c68327 1
+genls predicate-extent c59256 2
+genls predicate-extent c61081 14
+genls predicate-extent c62042 10
+genls predicate-extent c30338 4
+genls predicate-extent c8906 200
+genls predicate-extent c62777 160
+genls predicate-extent c56046 67
+genls predicate-extent c62791 4
+genls predicate-extent c66524 13
+genls predicate-extent c66523 24
+genls predicate-extent c68663 1
+genls predicate-extent c180038 2
+genls predicate-extent c7390 1
+genls predicate-extent c21103 79
+genls predicate-extent c179334 1
+genls predicate-extent c113086 2
+genls predicate-extent c125524 6
+genls predicate-extent c72567 2
+genls predicate-extent c100148 1
+genls predicate-extent c92726 10
+genls predicate-extent c185126 3
+genls predicate-extent c48423 4
+genls predicate-extent c141353 2
+genls predicate-extent c126779 18
+genls predicate-extent c5985 126
+genls predicate-extent c9368 2
+genls predicate-extent c99744 3
+genls predicate-extent c68514 1
+genls predicate-extent c9149 163
+genls predicate-extent c103417 2
+genls predicate-extent c30182 2
+genls predicate-extent c57896 28
+genls predicate-extent c13196 1
+genls predicate-extent c62418 2
+genls predicate-extent c113443 6
+genls predicate-extent c104737 4
+genls predicate-extent c20281 31
+genls predicate-extent c98252 7
+genls predicate-extent c102257 3
+genls predicate-extent c185295 1
+genls predicate-extent c89032 2
+genls predicate-extent c94576 36
+genls predicate-extent c185046 4
+genls predicate-extent c96107 13
+genls predicate-extent c89111 370
+genls predicate-extent c17554 14
+genls predicate-extent c62253 13
+genls predicate-extent c57817 14
+genls predicate-extent c57816 13
+genls predicate-extent c13249 7
+genls predicate-extent c109871 7
+genls predicate-extent c18462 107
+genls predicate-extent c82456 2
+genls predicate-extent c8268 79
+genls predicate-extent c61761 1
+genls predicate-extent c61760 3
+genls predicate-extent c56552 6
+genls predicate-extent c66525 2
+genls predicate-extent c114046 6
+genls predicate-extent c16854 37
+genls predicate-extent c62784 8
+genls predicate-extent c49050 1
+genls predicate-extent c8340 6
+genls predicate-extent c7644 1
+genls predicate-extent c62229 12
+genls predicate-extent c26315 567
+genls predicate-extent c9046 290
+genls predicate-extent c91138 1
+genls predicate-extent c101777 1
+genls predicate-extent c60505 6
+genls predicate-extent c6335 9
+genls predicate-extent c18461 286
+genls predicate-extent c26140 5
+genls predicate-extent c84079 14
+genls predicate-extent c11713 63
+genls predicate-extent c57852 7
+genls predicate-extent c62391 4
+genls predicate-extent c68875 2
+genls predicate-extent c68874 161
+genls predicate-extent c26479 6
+genls predicate-extent c26141 6
+genls predicate-extent c53837 53
+genls predicate-extent nart45184 1
+genls predicate-extent nart29413 1
+genls predicate-extent nart38895 1
+genls predicate-extent nart32033 1
+genls predicate-extent nart31748 1
+genls predicate-extent nart23602 1
+genls predicate-extent nart32130 1
+genls predicate-extent nart30069 45
+genls predicate-extent nart21788 6
+genls predicate-extent nart31272 19
+genls predicate-extent nart32541 18
+genls predicate-extent nart29646 5
+genls predicate-extent nart29647 7
+genls predicate-extent nart15513 16
+genls predicate-extent nart30325 204
+genls predicate-extent nart30952 6125
+genls predicate-extent nart15500 6
+genls predicate-extent nart24128 1
+genls predicate-extent nart17427 1
+genls predicate-extent nart45678 19
+genls predicate-extent nart45679 19
+genls predicate-extent nart43317 17
+genls predicate-extent nart42875 5
+genls predicate-extent nart42608 13
+genls predicate-extent nart47893 1
+genls predicate-extent nart47881 1
+genls predicate-extent nart48019 2
+genls predicate-extent nart48020 7
+genls predicate-extent nart48085 1
+genls predicate-extent nart48080 1
+genls predicate-extent nart48112 1
+genls predicate-extent nart48100 2
+genls predicate-extent nart48105 2
+genls predicate-extent nart48053 1
+genls predicate-extent nart48054 1
+genls predicate-extent nart48197 3
+genls predicate-extent nart47687 4
+genls predicate-extent nart47689 2
+genls predicate-extent nart47690 1
+genls predicate-extent nart47661 3
+genls predicate-extent nart47660 2
+genls predicate-extent nart47697 2
+genls predicate-extent nart47706 1
+genls predicate-extent nart30339 101
+genls predicate-extent nart43850 4
+genls predicate-extent nart26737 6
+genls predicate-extent nart42940 1
+genls predicate-extent nart43285 3
+genls predicate-extent nart13949 1
+genls predicate-extent nart2259 1
+genls predicate-extent nart39370 6
+genls predicate-extent nart30229 427
+genls predicate-rule 64
+genls predicate-rule NEG 39
+genls predicate-rule NEG c49866 2
+genls predicate-rule NEG c73879 1
+genls predicate-rule NEG c8323 33
+genls predicate-rule NEG c8323 FORWARD 1
+genls predicate-rule NEG c8323 BACKWARD 22
+genls predicate-rule NEG c8323 CODE 10
+genls predicate-rule NEG c131532 2
+genls predicate-rule NEG c60260 1
+genls predicate-rule POS 25
+genls predicate-rule POS c49866 2
+genls predicate-rule POS c73877 2
+genls predicate-rule POS c73879 1
+genls predicate-rule POS c8323 19
+genls predicate-rule POS c8323 FORWARD 2
+genls predicate-rule POS c8323 CODE 2
+genls predicate-rule POS c8323 BACKWARD 15
+genls predicate-rule POS c60260 1
+genls other 45
+BaseKB total 8915
+BaseKB gaf-arg 8891
+BaseKB gaf-arg 1 10
+BaseKB gaf-arg 1 c13712 3
+BaseKB gaf-arg 1 c13712 c73879 1
+BaseKB gaf-arg 1 c13712 c8323 1
+BaseKB gaf-arg 1 c13712 c89111 1
+BaseKB gaf-arg 1 c5908 3
+BaseKB gaf-arg 1 c268 1
+BaseKB gaf-arg 1 c30292 1
+BaseKB gaf-arg 1 c18191 1
+BaseKB gaf-arg 1 c95841 1
+BaseKB gaf-arg 2 8879
+BaseKB gaf-arg 2 c5908 8855
+BaseKB gaf-arg 2 c5908 c73879 8278
+BaseKB gaf-arg 2 c5908 c8323 576
+BaseKB gaf-arg 2 c5908 c12319 1
+BaseKB gaf-arg 2 c74032 2
+BaseKB gaf-arg 2 c28928 12
+BaseKB gaf-arg 2 c74031 10
+BaseKB gaf-arg 3 2
+BaseKB gaf-arg 3 c20402 2
+BaseKB genl-mt-rule 1
+BaseKB genl-mt-rule POS 1
+BaseKB genl-mt-rule POS c8323 1
+BaseKB other 23
+UniverseDataMt total 64
+UniverseDataMt gaf-arg 11
+UniverseDataMt gaf-arg 1 9
+UniverseDataMt gaf-arg 1 c13712 2
+UniverseDataMt gaf-arg 1 c5908 5
+UniverseDataMt gaf-arg 1 c5908 c73879 3
+UniverseDataMt gaf-arg 1 c5908 c8323 2
+UniverseDataMt gaf-arg 1 c268 1
+UniverseDataMt gaf-arg 1 c95841 1
+UniverseDataMt gaf-arg 2 2
+UniverseDataMt gaf-arg 2 c5908 2
+UniverseDataMt ist 53
+JuvenileFn total 44
+JuvenileFn gaf-arg 22
+JuvenileFn gaf-arg 1 21
+JuvenileFn gaf-arg 1 c13712 6
+JuvenileFn gaf-arg 1 c13712 c73879 3
+JuvenileFn gaf-arg 1 c13712 c89111 3
+JuvenileFn gaf-arg 1 c5820 1
+JuvenileFn gaf-arg 1 c13818 2
+JuvenileFn gaf-arg 1 c13818 c73879 1
+JuvenileFn gaf-arg 1 c13818 c8323 1
+JuvenileFn gaf-arg 1 c26489 1
+JuvenileFn gaf-arg 1 c1634 1
+JuvenileFn gaf-arg 1 c50364 1
+JuvenileFn gaf-arg 1 c50366 1
+JuvenileFn gaf-arg 1 c4097 1
+JuvenileFn gaf-arg 1 c15252 1
+JuvenileFn gaf-arg 1 c268 1
+JuvenileFn gaf-arg 1 c61629 1
+JuvenileFn gaf-arg 1 c18845 2
+JuvenileFn gaf-arg 1 c18845 c73879 1
+JuvenileFn gaf-arg 1 c18845 c8323 1
+JuvenileFn gaf-arg 1 c95841 1
+JuvenileFn gaf-arg 1 c95948 1
+JuvenileFn gaf-arg 2 1
+JuvenileFn gaf-arg 2 c31066 1
+JuvenileFn function-extent 22
+PlanetMars total 12
+PlanetMars gaf-arg 12
+PlanetMars gaf-arg 1 12
+PlanetMars gaf-arg 1 c13712 7
+PlanetMars gaf-arg 1 c13712 c73879 1
+PlanetMars gaf-arg 1 c13712 c104532 1
+PlanetMars gaf-arg 1 c13712 c61770 1
+PlanetMars gaf-arg 1 c13712 c61771 1
+PlanetMars gaf-arg 1 c13712 c7880 3
+PlanetMars gaf-arg 1 c268 1
+PlanetMars gaf-arg 1 c99638 2
+PlanetMars gaf-arg 1 c99638 c104532 1
+PlanetMars gaf-arg 1 c99638 c61770 1
+PlanetMars gaf-arg 1 c95841 1
+PlanetMars gaf-arg 1 c15834 1
+Person total 6108
+Person gaf-arg 5817
+Person gaf-arg 1 99
+Person gaf-arg 1 c13712 12
+Person gaf-arg 1 c13712 c73879 4
+Person gaf-arg 1 c13712 c8323 1
+Person gaf-arg 1 c13712 c83753 1
+Person gaf-arg 1 c13712 c7900 1
+Person gaf-arg 1 c13712 c15704 1
+Person gaf-arg 1 c13712 c112465 1
+Person gaf-arg 1 c13712 c13694 1
+Person gaf-arg 1 c13712 c82733 1
+Person gaf-arg 1 c13712 c89111 1
+Person gaf-arg 1 c73351 4
+Person gaf-arg 1 c73351 c73879 1
+Person gaf-arg 1 c73351 c8323 1
+Person gaf-arg 1 c73351 c15704 2
+Person gaf-arg 1 c0 10
+Person gaf-arg 1 c0 c73879 3
+Person gaf-arg 1 c0 c8323 4
+Person gaf-arg 1 c0 c83753 1
+Person gaf-arg 1 c0 c8026 1
+Person gaf-arg 1 c0 c26315 1
+Person gaf-arg 1 c3161 20
+Person gaf-arg 1 c3161 c73879 13
+Person gaf-arg 1 c3161 c8323 4
+Person gaf-arg 1 c3161 c83753 1
+Person gaf-arg 1 c3161 c65521 1
+Person gaf-arg 1 c3161 c13694 1
+Person gaf-arg 1 c268 1
+Person gaf-arg 1 c99638 2
+Person gaf-arg 1 c52733 6
+Person gaf-arg 1 c52733 c73879 4
+Person gaf-arg 1 c52733 c66416 1
+Person gaf-arg 1 c52733 c8026 1
+Person gaf-arg 1 c29866 24
+Person gaf-arg 1 c29866 c73879 18
+Person gaf-arg 1 c29866 c8323 1
+Person gaf-arg 1 c29866 c63921 1
+Person gaf-arg 1 c29866 c66416 1
+Person gaf-arg 1 c29866 c62354 1
+Person gaf-arg 1 c29866 c8026 2
+Person gaf-arg 1 c29889 1
+Person gaf-arg 1 c3259 1
+Person gaf-arg 1 c18191 9
+Person gaf-arg 1 c95841 1
+Person gaf-arg 1 c15937 5
+Person gaf-arg 1 c15937 c73879 3
+Person gaf-arg 1 c15937 c8323 1
+Person gaf-arg 1 c15937 c8026 1
+Person gaf-arg 1 c15834 3
+Person gaf-arg 1 c15834 c109966 1
+Person gaf-arg 1 c15834 nart42871 1
+Person gaf-arg 1 c15834 nart42456 1
+Person gaf-arg 2 5004
+Person gaf-arg 2 c13712 2726
+Person gaf-arg 2 c13712 c73879 7
+Person gaf-arg 2 c13712 c8323 9
+Person gaf-arg 2 c13712 c101363 2
+Person gaf-arg 2 c13712 c101408 2
+Person gaf-arg 2 c13712 c101362 2
+Person gaf-arg 2 c13712 c86501 33
+Person gaf-arg 2 c13712 c57607 2
+Person gaf-arg 2 c13712 c134066 18
+Person gaf-arg 2 c13712 c8026 1
+Person gaf-arg 2 c13712 c123224 10
+Person gaf-arg 2 c13712 c41206 24
+Person gaf-arg 2 c13712 c16865 1333
+Person gaf-arg 2 c13712 c50600 2
+Person gaf-arg 2 c13712 c114046 33
+Person gaf-arg 2 c13712 nart30102 1
+Person gaf-arg 2 c13712 nart17427 1
+Person gaf-arg 2 c13712 nart47652 2
+Person gaf-arg 2 c13712 nart47698 1
+Person gaf-arg 2 c13712 nart47700 1
+Person gaf-arg 2 c13712 nart47719 1
+Person gaf-arg 2 c13712 nart47710 1
+Person gaf-arg 2 c13712 nart47716 1
+Person gaf-arg 2 c13712 nart47727 1
+Person gaf-arg 2 c13712 nart47735 1
+Person gaf-arg 2 c13712 nart47731 1
+Person gaf-arg 2 c13712 nart33120 9
+Person gaf-arg 2 c13712 nart30229 19
+Person gaf-arg 2 c0 1174
+Person gaf-arg 2 c0 c73879 475
+Person gaf-arg 2 c0 c8323 422
+Person gaf-arg 2 c0 c63921 2
+Person gaf-arg 2 c0 c83753 30
+Person gaf-arg 2 c0 c7900 1
+Person gaf-arg 2 c0 c34021 1
+Person gaf-arg 2 c0 c66417 3
+Person gaf-arg 2 c0 c66416 14
+Person gaf-arg 2 c0 c86501 21
+Person gaf-arg 2 c0 c19820 3
+Person gaf-arg 2 c0 c8123 3
+Person gaf-arg 2 c0 c62354 3
+Person gaf-arg 2 c0 c13694 2
+Person gaf-arg 2 c0 c8026 16
+Person gaf-arg 2 c0 c12037 1
+Person gaf-arg 2 c0 c6431 1
+Person gaf-arg 2 c0 c13715 1
+Person gaf-arg 2 c0 c16865 7
+Person gaf-arg 2 c0 c62987 10
+Person gaf-arg 2 c0 c66524 2
+Person gaf-arg 2 c0 c18462 4
+Person gaf-arg 2 c0 c26315 9
+Person gaf-arg 2 c0 c18461 31
+Person gaf-arg 2 c0 c11713 2
+Person gaf-arg 2 c0 c57852 1
+Person gaf-arg 2 c0 c68875 2
+Person gaf-arg 2 c0 c68874 100
+Person gaf-arg 2 c0 nart30069 1
+Person gaf-arg 2 c0 nart32541 1
+Person gaf-arg 2 c0 nart30229 2
+Person gaf-arg 2 c3161 1
+Person gaf-arg 2 c15252 36
+Person gaf-arg 2 c4097 248
+Person gaf-arg 2 c4097 c73879 219
+Person gaf-arg 2 c4097 c8323 6
+Person gaf-arg 2 c4097 c113235 1
+Person gaf-arg 2 c4097 c26134 1
+Person gaf-arg 2 c4097 c13694 2
+Person gaf-arg 2 c4097 c8026 1
+Person gaf-arg 2 c4097 c63277 6
+Person gaf-arg 2 c4097 nart30069 10
+Person gaf-arg 2 c4097 nart32541 1
+Person gaf-arg 2 c4097 nart29420 1
+Person gaf-arg 2 c15250 37
+Person gaf-arg 2 c4098 343
+Person gaf-arg 2 c4098 c73879 289
+Person gaf-arg 2 c4098 c8323 10
+Person gaf-arg 2 c4098 c58380 7
+Person gaf-arg 2 c4098 c113235 1
+Person gaf-arg 2 c4098 c8026 3
+Person gaf-arg 2 c4098 c15902 1
+Person gaf-arg 2 c4098 c104737 1
+Person gaf-arg 2 c4098 nart30069 13
+Person gaf-arg 2 c4098 nart32541 18
+Person gaf-arg 2 c11244 7
+Person gaf-arg 2 c4101 6
+Person gaf-arg 2 c4101 c73879 5
+Person gaf-arg 2 c4101 c63277 1
+Person gaf-arg 2 c15496 4
+Person gaf-arg 2 c15496 c73879 3
+Person gaf-arg 2 c15496 c104737 1
+Person gaf-arg 2 c99638 368
+Person gaf-arg 2 c99638 nart21788 295
+Person gaf-arg 2 c99638 nart41655 73
+Person gaf-arg 2 c13818 12
+Person gaf-arg 2 c13818 c73879 11
+Person gaf-arg 2 c13818 c62354 1
+Person gaf-arg 2 c5820 1
+Person gaf-arg 2 c27263 41
+Person gaf-arg 2 c27263 c73879 33
+Person gaf-arg 2 c27263 c8323 1
+Person gaf-arg 2 c27263 c63921 2
+Person gaf-arg 2 c27263 c83753 1
+Person gaf-arg 2 c27263 c66416 1
+Person gaf-arg 2 c27263 c62354 1
+Person gaf-arg 2 c27263 c8026 2
+Person gaf-arg 3 702
+Person gaf-arg 3 c50366 84
+Person gaf-arg 3 c50366 c73879 83
+Person gaf-arg 3 c50366 c104737 1
+Person gaf-arg 3 c50364 592
+Person gaf-arg 3 c50364 c73879 514
+Person gaf-arg 3 c50364 c8323 16
+Person gaf-arg 3 c50364 c58380 7
+Person gaf-arg 3 c50364 c113235 2
+Person gaf-arg 3 c50364 c26134 1
+Person gaf-arg 3 c50364 c13694 2
+Person gaf-arg 3 c50364 c8026 4
+Person gaf-arg 3 c50364 c15902 1
+Person gaf-arg 3 c50364 c63277 1
+Person gaf-arg 3 c50364 c104737 1
+Person gaf-arg 3 c50364 nart30069 23
+Person gaf-arg 3 c50364 nart32541 19
+Person gaf-arg 3 c50364 nart29420 1
+Person gaf-arg 3 c94189 26
+Person gaf-arg 3 c94189 c73879 24
+Person gaf-arg 3 c94189 c15902 1
+Person gaf-arg 3 c94189 nart29420 1
+Person gaf-arg 4 10
+Person gaf-arg 4 c109991 1
+Person gaf-arg 4 c105821 9
+Person gaf-arg 5 2
+Person gaf-arg 5 c105821 1
+Person gaf-arg 5 c105822 1
+Person nart-arg 274
+Person nart-arg 1 209
+Person nart-arg 1 c130325 1
+Person nart-arg 1 c54979 3
+Person nart-arg 1 c50563 3
+Person nart-arg 1 c28950 5
+Person nart-arg 1 c12960 1
+Person nart-arg 1 c11688 1
+Person nart-arg 1 c112616 1
+Person nart-arg 1 c141875 1
+Person nart-arg 1 c16516 1
+Person nart-arg 1 c51315 1
+Person nart-arg 1 c72230 1
+Person nart-arg 1 c130390 1
+Person nart-arg 1 c16684 1
+Person nart-arg 1 c16849 2
+Person nart-arg 1 c9531 1
+Person nart-arg 1 c17005 1
+Person nart-arg 1 c89580 1
+Person nart-arg 1 c31145 11
+Person nart-arg 1 c31161 121
+Person nart-arg 1 c31140 22
+Person nart-arg 1 c31160 22
+Person nart-arg 1 c72214 1
+Person nart-arg 1 c130394 1
+Person nart-arg 1 c5181 1
+Person nart-arg 1 c17826 1
+Person nart-arg 1 c11717 1
+Person nart-arg 1 c124849 2
+Person nart-arg 2 15
+Person nart-arg 2 c124850 2
+Person nart-arg 2 c100158 1
+Person nart-arg 2 c54979 3
+Person nart-arg 2 c50563 1
+Person nart-arg 2 c52044 1
+Person nart-arg 2 c90510 6
+Person nart-arg 2 c31065 1
+Person nart-arg 3 50
+Person nart-arg 3 c31161 23
+Person nart-arg 3 c31140 2
+Person nart-arg 3 c31160 25
+Person other 17
+likesAsFriend total 46
+likesAsFriend gaf-arg 45
+likesAsFriend gaf-arg 1 42
+likesAsFriend gaf-arg 1 c13712 17
+likesAsFriend gaf-arg 1 c13712 c73879 13
+likesAsFriend gaf-arg 1 c13712 c26134 1
+likesAsFriend gaf-arg 1 c13712 c89111 3
+likesAsFriend gaf-arg 1 c73351 1
+likesAsFriend gaf-arg 1 c14846 2
+likesAsFriend gaf-arg 1 c14850 1
+likesAsFriend gaf-arg 1 c1634 1
+likesAsFriend gaf-arg 1 c50364 2
+likesAsFriend gaf-arg 1 c4097 1
+likesAsFriend gaf-arg 1 c4098 1
+likesAsFriend gaf-arg 1 c268 1
+likesAsFriend gaf-arg 1 c15471 1
+likesAsFriend gaf-arg 1 c15470 1
+likesAsFriend gaf-arg 1 c55201 2
+likesAsFriend gaf-arg 1 c55201 c73879 1
+likesAsFriend gaf-arg 1 c55201 c63922 1
+likesAsFriend gaf-arg 1 c17835 1
+likesAsFriend gaf-arg 1 c18191 8
+likesAsFriend gaf-arg 1 c95841 1
+likesAsFriend gaf-arg 1 c31114 1
+likesAsFriend gaf-arg 2 3
+likesAsFriend gaf-arg 2 c14846 3
+likesAsFriend nart-arg 1
+likesAsFriend nart-arg 2 1
+likesAsFriend nart-arg 2 c31161 1
+Collection total 27538
+Collection gaf-arg 27508
+Collection gaf-arg 1 43
+Collection gaf-arg 1 c13712 10
+Collection gaf-arg 1 c13712 c49866 1
+Collection gaf-arg 1 c13712 c73879 8
+Collection gaf-arg 1 c13712 c89111 1
+Collection gaf-arg 1 c73351 1
+Collection gaf-arg 1 c0 7
+Collection gaf-arg 1 c0 c49866 1
+Collection gaf-arg 1 c0 c73877 1
+Collection gaf-arg 1 c0 c73879 3
+Collection gaf-arg 1 c0 c8323 2
+Collection gaf-arg 1 c3161 2
+Collection gaf-arg 1 c3161 c49866 1
+Collection gaf-arg 1 c3161 c73879 1
+Collection gaf-arg 1 c268 1
+Collection gaf-arg 1 c74032 1
+Collection gaf-arg 1 c73942 1
+Collection gaf-arg 1 c30292 1
+Collection gaf-arg 1 c3259 2
+Collection gaf-arg 1 c18191 15
+Collection gaf-arg 1 c95841 1
+Collection gaf-arg 1 c15834 1
+Collection gaf-arg 2 24473
+Collection gaf-arg 2 c13712 20841
+Collection gaf-arg 2 c13712 c49866 19
+Collection gaf-arg 2 c13712 c49878 9
+Collection gaf-arg 2 c13712 c73877 140
+Collection gaf-arg 2 c13712 c73878 29
+Collection gaf-arg 2 c13712 c73879 20644
+Collection gaf-arg 2 c0 242
+Collection gaf-arg 2 c15252 4
+Collection gaf-arg 2 c15252 c73879 3
+Collection gaf-arg 2 c15252 c8323 1
+Collection gaf-arg 2 c4097 1062
+Collection gaf-arg 2 c4097 c73877 1
+Collection gaf-arg 2 c4097 c73878 1
+Collection gaf-arg 2 c4097 c73879 979
+Collection gaf-arg 2 c4097 c8323 40
+Collection gaf-arg 2 c4097 c98467 2
+Collection gaf-arg 2 c4097 c54325 15
+Collection gaf-arg 2 c4097 c80773 2
+Collection gaf-arg 2 c4097 c26134 7
+Collection gaf-arg 2 c4097 c62275 1
+Collection gaf-arg 2 c4097 c63603 2
+Collection gaf-arg 2 c4097 c26495 3
+Collection gaf-arg 2 c4097 c19044 3
+Collection gaf-arg 2 c4097 c63808 1
+Collection gaf-arg 2 c4097 c62490 2
+Collection gaf-arg 2 c4097 c57896 1
+Collection gaf-arg 2 c4097 c26315 1
+Collection gaf-arg 2 c4097 nart42939 1
+Collection gaf-arg 2 c15250 6
+Collection gaf-arg 2 c15250 c73879 5
+Collection gaf-arg 2 c15250 c8323 1
+Collection gaf-arg 2 c4098 1240
+Collection gaf-arg 2 c4098 c73879 1149
+Collection gaf-arg 2 c4098 c8323 68
+Collection gaf-arg 2 c4098 c63921 1
+Collection gaf-arg 2 c4098 c54325 2
+Collection gaf-arg 2 c4098 c80773 1
+Collection gaf-arg 2 c4098 c60260 1
+Collection gaf-arg 2 c4098 c26134 8
+Collection gaf-arg 2 c4098 c62275 1
+Collection gaf-arg 2 c4098 c19044 1
+Collection gaf-arg 2 c4098 c62490 1
+Collection gaf-arg 2 c4098 c26315 5
+Collection gaf-arg 2 c4098 nart32541 1
+Collection gaf-arg 2 c4098 nart42939 1
+Collection gaf-arg 2 c11244 9
+Collection gaf-arg 2 c4101 514
+Collection gaf-arg 2 c4101 c73879 507
+Collection gaf-arg 2 c4101 c8323 3
+Collection gaf-arg 2 c4101 c15704 2
+Collection gaf-arg 2 c4101 c26134 1
+Collection gaf-arg 2 c4101 c27186 1
+Collection gaf-arg 2 c15496 1
+Collection gaf-arg 2 c5267 83
+Collection gaf-arg 2 c5753 51
+Collection gaf-arg 2 c15837 10
+Collection gaf-arg 2 c95295 1
+Collection gaf-arg 2 c28223 4
+Collection gaf-arg 2 c20402 1
+Collection gaf-arg 2 c13818 3
+Collection gaf-arg 2 c5820 398
+Collection gaf-arg 2 c5820 c73879 396
+Collection gaf-arg 2 c5820 c8323 2
+Collection gaf-arg 2 c27263 3
+Collection gaf-arg 3 2992
+Collection gaf-arg 3 c50366 20
+Collection gaf-arg 3 c50366 c73879 18
+Collection gaf-arg 3 c50366 c8323 2
+Collection gaf-arg 3 c50364 2967
+Collection gaf-arg 3 c50364 c49866 8
+Collection gaf-arg 3 c50364 c49878 1
+Collection gaf-arg 3 c50364 c73879 2779
+Collection gaf-arg 3 c50364 c8323 111
+Collection gaf-arg 3 c50364 c63921 1
+Collection gaf-arg 3 c50364 c98467 2
+Collection gaf-arg 3 c50364 c15704 2
+Collection gaf-arg 3 c50364 c54325 17
+Collection gaf-arg 3 c50364 c80773 3
+Collection gaf-arg 3 c50364 c60260 1
+Collection gaf-arg 3 c50364 c26134 16
+Collection gaf-arg 3 c50364 c62275 2
+Collection gaf-arg 3 c50364 c63603 2
+Collection gaf-arg 3 c50364 c26495 3
+Collection gaf-arg 3 c50364 c19044 4
+Collection gaf-arg 3 c50364 c27186 1
+Collection gaf-arg 3 c50364 c63808 1
+Collection gaf-arg 3 c50364 c62490 3
+Collection gaf-arg 3 c50364 c57896 1
+Collection gaf-arg 3 c50364 c26315 6
+Collection gaf-arg 3 c50364 nart32541 1
+Collection gaf-arg 3 c50364 nart42939 2
+Collection gaf-arg 3 c20402 5
+Collection gaf-arg 3 c20402 c73879 1
+Collection gaf-arg 3 c20402 c8323 4
+Collection nart-arg 9
+Collection nart-arg 1 8
+Collection nart-arg 1 c54979 1
+Collection nart-arg 1 c59153 1
+Collection nart-arg 1 c29143 1
+Collection nart-arg 1 c31145 1
+Collection nart-arg 1 c31140 4
+Collection nart-arg 2 1
+Collection nart-arg 2 c17827 1
+Collection isa-rule 4
+Collection isa-rule NEG 4
+Collection isa-rule NEG c8323 4
+Collection isa-rule NEG c8323 FORWARD 1
+Collection isa-rule NEG c8323 BACKWARD 3
+Collection genls-rule 1
+Collection genls-rule NEG 1
+Collection genls-rule NEG c8323 1
+Collection other 16
+mother total 45
+mother gaf-arg 44
+mother gaf-arg 1 38
+mother gaf-arg 1 c13712 12
+mother gaf-arg 1 c13712 c73879 8
+mother gaf-arg 1 c13712 c26134 1
+mother gaf-arg 1 c13712 c8269 1
+mother gaf-arg 1 c13712 c16865 1
+mother gaf-arg 1 c13712 c89111 1
+mother gaf-arg 1 c73351 2
+mother gaf-arg 1 c73351 c15704 1
+mother gaf-arg 1 c73351 nart30069 1
+mother gaf-arg 1 c14846 1
+mother gaf-arg 1 c14847 1
+mother gaf-arg 1 c14848 1
+mother gaf-arg 1 c1634 1
+mother gaf-arg 1 c50364 4
+mother gaf-arg 1 c50364 c73879 2
+mother gaf-arg 1 c50364 nart30069 2
+mother gaf-arg 1 c4097 2
+mother gaf-arg 1 c4097 c73879 1
+mother gaf-arg 1 c4097 nart30069 1
+mother gaf-arg 1 c4098 2
+mother gaf-arg 1 c4098 c73879 1
+mother gaf-arg 1 c4098 nart30069 1
+mother gaf-arg 1 c268 1
+mother gaf-arg 1 c15470 1
+mother gaf-arg 1 c55201 1
+mother gaf-arg 1 c18191 7
+mother gaf-arg 1 c95841 1
+mother gaf-arg 1 c49024 1
+mother gaf-arg 2 6
+mother gaf-arg 2 c14846 4
+mother gaf-arg 2 c14848 1
+mother gaf-arg 2 c15939 1
+mother nart-arg 1
+mother nart-arg 2 1
+mother nart-arg 2 c31161 1
+FruitFn total 91
+FruitFn gaf-arg 15
+FruitFn gaf-arg 1 15
+FruitFn gaf-arg 1 c13712 4
+FruitFn gaf-arg 1 c13712 c73879 3
+FruitFn gaf-arg 1 c13712 c89111 1
+FruitFn gaf-arg 1 c5820 1
+FruitFn gaf-arg 1 c13818 1
+FruitFn gaf-arg 1 c1634 1
+FruitFn gaf-arg 1 c50364 1
+FruitFn gaf-arg 1 c50366 1
+FruitFn gaf-arg 1 c4097 1
+FruitFn gaf-arg 1 c15252 1
+FruitFn gaf-arg 1 c268 1
+FruitFn gaf-arg 1 c61629 1
+FruitFn gaf-arg 1 c18845 1
+FruitFn gaf-arg 1 c95841 1
+FruitFn function-extent 76
+Guest total 9
+Guest gaf-arg 6
+Guest gaf-arg 1 6
+Guest gaf-arg 1 c13712 3
+Guest gaf-arg 1 c13712 c73879 1
+Guest gaf-arg 1 c13712 c71859 2
+Guest gaf-arg 1 c73351 1
+Guest gaf-arg 1 c268 1
+Guest gaf-arg 1 c95841 1
+Guest nart-arg 3
+Guest nart-arg 1 1
+Guest nart-arg 1 c97820 1
+Guest nart-arg 2 2
+Guest nart-arg 2 c113209 1
+Guest nart-arg 2 c113207 1
+comment total 106610
+comment gaf-arg 40
+comment gaf-arg 1 37
+comment gaf-arg 1 c13712 9
+comment gaf-arg 1 c13712 c73879 6
+comment gaf-arg 1 c13712 c98467 1
+comment gaf-arg 1 c13712 c86968 1
+comment gaf-arg 1 c13712 c89111 1
+comment gaf-arg 1 c73351 3
+comment gaf-arg 1 c73351 c73879 1
+comment gaf-arg 1 c73351 c15704 2
+comment gaf-arg 1 c1634 1
+comment gaf-arg 1 c50364 2
+comment gaf-arg 1 c94032 2
+comment gaf-arg 1 c4097 1
+comment gaf-arg 1 c94031 1
+comment gaf-arg 1 c4098 1
+comment gaf-arg 1 c94030 1
+comment gaf-arg 1 c6 1
+comment gaf-arg 1 c14424 1
+comment gaf-arg 1 c268 1
+comment gaf-arg 1 c15471 1
+comment gaf-arg 1 c15470 1
+comment gaf-arg 1 c55201 2
+comment gaf-arg 1 c48480 1
+comment gaf-arg 1 c18926 1
+comment gaf-arg 1 c15752 1
+comment gaf-arg 1 c14637 1
+comment gaf-arg 1 c18191 1
+comment gaf-arg 1 c95841 1
+comment gaf-arg 1 c21448 3
+comment gaf-arg 1 c21448 c73879 2
+comment gaf-arg 1 c21448 c8323 1
+comment gaf-arg 2 3
+comment gaf-arg 2 c14846 3
+comment nart-arg 2
+comment nart-arg 2 2
+comment nart-arg 2 c100156 2
+comment predicate-extent 106568
+comment predicate-extent c49878 1
+comment predicate-extent c73877 16
+comment predicate-extent c73878 17
+comment predicate-extent c73879 59471
+comment predicate-extent c8323 2131
+comment predicate-extent c96031 1
+comment predicate-extent c15420 1
+comment predicate-extent c63922 14
+comment predicate-extent c63921 7
+comment predicate-extent c15104 5
+comment predicate-extent c61515 8
+comment predicate-extent c60808 1
+comment predicate-extent c73431 1
+comment predicate-extent c56336 1
+comment predicate-extent c62358 3
+comment predicate-extent c55858 4
+comment predicate-extent c60867 1
+comment predicate-extent c60329 1
+comment predicate-extent c88995 4
+comment predicate-extent c10249 66
+comment predicate-extent c98467 95
+comment predicate-extent c51562 30
+comment predicate-extent c62786 1
+comment predicate-extent c7562 15
+comment predicate-extent c62771 7
+comment predicate-extent c71340 8
+comment predicate-extent c65521 17
+comment predicate-extent c65518 1
+comment predicate-extent c58756 1
+comment predicate-extent c8078 23
+comment predicate-extent c60342 1
+comment predicate-extent c101445 39
+comment predicate-extent c9954 5
+comment predicate-extent c61508 13
+comment predicate-extent c62035 4
+comment predicate-extent c16001 3
+comment predicate-extent c7900 9
+comment predicate-extent c62457 33
+comment predicate-extent c15704 62
+comment predicate-extent c62463 2
+comment predicate-extent c57262 2
+comment predicate-extent c62807 4
+comment predicate-extent c15944 1
+comment predicate-extent c7613 8
+comment predicate-extent c66446 8
+comment predicate-extent c81566 6
+comment predicate-extent c26409 67
+comment predicate-extent c5917 1
+comment predicate-extent c83161 2
+comment predicate-extent c21440 4
+comment predicate-extent c21441 9
+comment predicate-extent c96835 9
+comment predicate-extent c20164 9
+comment predicate-extent c69697 19
+comment predicate-extent c60339 1
+comment predicate-extent c54325 1
+comment predicate-extent c62213 6
+comment predicate-extent c29864 1
+comment predicate-extent c107565 1
+comment predicate-extent c61425 7
+comment predicate-extent c62037 15
+comment predicate-extent c12319 7
+comment predicate-extent c188021 1
+comment predicate-extent c67105 8
+comment predicate-extent c67104 4
+comment predicate-extent c130973 3
+comment predicate-extent c8715 5
+comment predicate-extent c60868 1
+comment predicate-extent c60682 1
+comment predicate-extent c61892 1
+comment predicate-extent c6783 38
+comment predicate-extent c62952 11
+comment predicate-extent c56253 1
+comment predicate-extent c62956 13
+comment predicate-extent c48422 26
+comment predicate-extent c56252 24
+comment predicate-extent c56483 1
+comment predicate-extent c15555 29
+comment predicate-extent c35903 10
+comment predicate-extent c57867 1591
+comment predicate-extent c34021 9
+comment predicate-extent c62953 55
+comment predicate-extent c60929 1
+comment predicate-extent c58926 6
+comment predicate-extent c62335 2
+comment predicate-extent c62792 1
+comment predicate-extent c104764 2
+comment predicate-extent c94492 9
+comment predicate-extent c66417 1
+comment predicate-extent c66416 10
+comment predicate-extent c84080 1
+comment predicate-extent c80773 123
+comment predicate-extent c86169 1
+comment predicate-extent c51667 80
+comment predicate-extent c86134 3
+comment predicate-extent c86163 9
+comment predicate-extent c86501 1
+comment predicate-extent c81344 17
+comment predicate-extent c71859 2
+comment predicate-extent c15692 6
+comment predicate-extent c132109 1
+comment predicate-extent c99748 1
+comment predicate-extent c106773 1
+comment predicate-extent c30298 4
+comment predicate-extent c56335 2
+comment predicate-extent c61861 3
+comment predicate-extent c101911 1
+comment predicate-extent c101912 1
+comment predicate-extent c108347 5
+comment predicate-extent c62461 1
+comment predicate-extent c18434 3
+comment predicate-extent c20488 17
+comment predicate-extent c29490 17
+comment predicate-extent c61742 75
+comment predicate-extent c66688 1
+comment predicate-extent c60337 222
+comment predicate-extent c7055 80
+comment predicate-extent c15751 3
+comment predicate-extent c68457 1
+comment predicate-extent c19820 2
+comment predicate-extent c69319 202
+comment predicate-extent c50402 19
+comment predicate-extent c6059 54
+comment predicate-extent c65520 2
+comment predicate-extent c65519 2
+comment predicate-extent c94115 31
+comment predicate-extent c63096 23
+comment predicate-extent c63098 1
+comment predicate-extent c101669 2
+comment predicate-extent c81714 68
+comment predicate-extent c85732 2
+comment predicate-extent c31556 1
+comment predicate-extent c142253 34074
+comment predicate-extent c60338 3
+comment predicate-extent c26134 551
+comment predicate-extent c61082 1
+comment predicate-extent c180577 1
+comment predicate-extent c61745 1
+comment predicate-extent c66510 4
+comment predicate-extent c8123 5
+comment predicate-extent c62354 18
+comment predicate-extent c66556 1
+comment predicate-extent c66555 1
+comment predicate-extent c70998 1
+comment predicate-extent c57607 4
+comment predicate-extent c47269 37
+comment predicate-extent c56484 26
+comment predicate-extent c13694 199
+comment predicate-extent c14737 2
+comment predicate-extent c56291 45
+comment predicate-extent c62721 13
+comment predicate-extent c6449 2
+comment predicate-extent c62901 1
+comment predicate-extent c8026 92
+comment predicate-extent c89910 4
+comment predicate-extent c18949 3
+comment predicate-extent c13762 18
+comment predicate-extent c62787 18
+comment predicate-extent c15262 3
+comment predicate-extent c62425 22
+comment predicate-extent c66404 1
+comment predicate-extent c61471 7
+comment predicate-extent c21257 58
+comment predicate-extent c60330 1
+comment predicate-extent c41205 1
+comment predicate-extent c26128 1
+comment predicate-extent c6958 26
+comment predicate-extent c19449 4
+comment predicate-extent c82733 13
+comment predicate-extent c104755 2
+comment predicate-extent c104758 2
+comment predicate-extent c20422 9
+comment predicate-extent c15010 108
+comment predicate-extent c62948 675
+comment predicate-extent c30370 3
+comment predicate-extent c61793 13
+comment predicate-extent c30297 1
+comment predicate-extent c41206 70
+comment predicate-extent c20812 36
+comment predicate-extent c70739 1
+comment predicate-extent c15694 18
+comment predicate-extent c123197 2
+comment predicate-extent c62275 7
+comment predicate-extent c25270 13
+comment predicate-extent c63602 1
+comment predicate-extent c63603 80
+comment predicate-extent c65002 27
+comment predicate-extent c61727 1
+comment predicate-extent c15902 215
+comment predicate-extent c26495 436
+comment predicate-extent c19043 35
+comment predicate-extent c19044 122
+comment predicate-extent c12037 2
+comment predicate-extent c62041 11
+comment predicate-extent c26237 4
+comment predicate-extent c91397 2
+comment predicate-extent c27186 8
+comment predicate-extent c11160 2
+comment predicate-extent c11009 1
+comment predicate-extent c62334 1
+comment predicate-extent c6448 45
+comment predicate-extent c62100 31
+comment predicate-extent c9619 13
+comment predicate-extent c62102 3
+comment predicate-extent c18515 13
+comment predicate-extent c61080 5
+comment predicate-extent c62038 8
+comment predicate-extent c53349 2
+comment predicate-extent c60343 1
+comment predicate-extent c101770 10
+comment predicate-extent c56994 23
+comment predicate-extent c15056 5
+comment predicate-extent c27562 1
+comment predicate-extent c61741 7
+comment predicate-extent c104761 2
+comment predicate-extent c73702 1
+comment predicate-extent c98140 3
+comment predicate-extent c15693 175
+comment predicate-extent c63278 13
+comment predicate-extent c63277 10
+comment predicate-extent c13715 76
+comment predicate-extent c7043 2
+comment predicate-extent c63809 5
+comment predicate-extent c63808 64
+comment predicate-extent c83810 26
+comment predicate-extent c68832 2
+comment predicate-extent c61649 8
+comment predicate-extent c16865 301
+comment predicate-extent c14895 74
+comment predicate-extent c62987 33
+comment predicate-extent c8950 3
+comment predicate-extent c62776 12
+comment predicate-extent c57374 2
+comment predicate-extent c62424 3
+comment predicate-extent c58095 1
+comment predicate-extent c59256 7
+comment predicate-extent c61081 2
+comment predicate-extent c30338 1
+comment predicate-extent c8906 22
+comment predicate-extent c62777 22
+comment predicate-extent c66524 4
+comment predicate-extent c66523 25
+comment predicate-extent c33346 42
+comment predicate-extent c21103 1
+comment predicate-extent c113086 1
+comment predicate-extent c58418 1
+comment predicate-extent c49456 3
+comment predicate-extent c62490 2
+comment predicate-extent c60364 1
+comment predicate-extent c60363 1
+comment predicate-extent c60361 2
+comment predicate-extent c71760 5
+comment predicate-extent c73846 1
+comment predicate-extent c58750 1
+comment predicate-extent c56611 5
+comment predicate-extent c54810 2
+comment predicate-extent c176595 1
+comment predicate-extent c72567 2
+comment predicate-extent c72566 18
+comment predicate-extent c92726 9
+comment predicate-extent c60340 1
+comment predicate-extent c185126 1
+comment predicate-extent c48423 1
+comment predicate-extent c126779 1
+comment predicate-extent c5985 1
+comment predicate-extent c61757 4
+comment predicate-extent c56208 1
+comment predicate-extent c72677 9
+comment predicate-extent c60341 1
+comment predicate-extent c68514 2
+comment predicate-extent c142125 3
+comment predicate-extent c83688 1
+comment predicate-extent c9149 27
+comment predicate-extent c49556 1
+comment predicate-extent c30182 3
+comment predicate-extent c57896 135
+comment predicate-extent c62260 15
+comment predicate-extent c20281 140
+comment predicate-extent c98252 2
+comment predicate-extent c94576 63
+comment predicate-extent c30024 3
+comment predicate-extent c50600 1
+comment predicate-extent c81204 1
+comment predicate-extent c17554 19
+comment predicate-extent c62253 8
+comment predicate-extent c57817 35
+comment predicate-extent c57816 23
+comment predicate-extent c13249 3
+comment predicate-extent c29029 2
+comment predicate-extent c60506 1
+comment predicate-extent c109871 7
+comment predicate-extent c18462 228
+comment predicate-extent c82456 33
+comment predicate-extent c109093 1
+comment predicate-extent c61664 7
+comment predicate-extent c57955 9
+comment predicate-extent c63103 65
+comment predicate-extent c8268 10
+comment predicate-extent c7880 11
+comment predicate-extent c61756 39
+comment predicate-extent c61760 2
+comment predicate-extent c56552 12
+comment predicate-extent c16854 2
+comment predicate-extent c49050 2
+comment predicate-extent c26315 64
+comment predicate-extent c9046 16
+comment predicate-extent c91138 9
+comment predicate-extent c60505 6
+comment predicate-extent c25244 8
+comment predicate-extent c18461 990
+comment predicate-extent c26140 61
+comment predicate-extent c11713 10
+comment predicate-extent c57852 446
+comment predicate-extent c62391 108
+comment predicate-extent c141772 1
+comment predicate-extent c68875 24
+comment predicate-extent c68874 87
+comment predicate-extent c26479 16
+comment predicate-extent c26141 2
+comment predicate-extent c62950 1
+comment predicate-extent c53837 18
+comment predicate-extent nart3832 1
+comment predicate-extent nart30069 23
+comment predicate-extent nart32541 4
+comment predicate-extent nart29646 31
+comment predicate-extent nart22691 1
+comment predicate-extent nart23310 2
+comment predicate-extent nart6786 1
+comment predicate-extent nart17427 1
+comment predicate-extent nart45759 8
+comment predicate-extent nart46090 2
+comment predicate-extent nart27478 1
+comment predicate-extent nart31746 8
+comment predicate-extent nart32032 20
+comment predicate-extent nart30038 2
+comment predicate-extent nart30107 3
+comment predicate-extent nart30000 2
+genlMt total 25456
+genlMt gaf-arg 81
+genlMt gaf-arg 1 50
+genlMt gaf-arg 1 c13712 14
+genlMt gaf-arg 1 c13712 c49866 1
+genlMt gaf-arg 1 c13712 c73879 9
+genlMt gaf-arg 1 c13712 c51667 1
+genlMt gaf-arg 1 c13712 c89111 3
+genlMt gaf-arg 1 c73351 3
+genlMt gaf-arg 1 c73351 c15704 1
+genlMt gaf-arg 1 c73351 c51667 2
+genlMt gaf-arg 1 c14846 2
+genlMt gaf-arg 1 c14846 c73879 1
+genlMt gaf-arg 1 c14846 c86163 1
+genlMt gaf-arg 1 c14847 2
+genlMt gaf-arg 1 c14847 c73879 1
+genlMt gaf-arg 1 c14847 c8323 1
+genlMt gaf-arg 1 c1634 2
+genlMt gaf-arg 1 c1634 c49866 1
+genlMt gaf-arg 1 c1634 c73879 1
+genlMt gaf-arg 1 c50364 6
+genlMt gaf-arg 1 c50364 c49866 2
+genlMt gaf-arg 1 c50364 c73879 2
+genlMt gaf-arg 1 c50364 c8323 2
+genlMt gaf-arg 1 c4097 2
+genlMt gaf-arg 1 c4097 c73879 1
+genlMt gaf-arg 1 c4097 c8323 1
+genlMt gaf-arg 1 c4098 2
+genlMt gaf-arg 1 c4098 c73879 1
+genlMt gaf-arg 1 c4098 c8323 1
+genlMt gaf-arg 1 c18170 1
+genlMt gaf-arg 1 c6 2
+genlMt gaf-arg 1 c14424 2
+genlMt gaf-arg 1 c268 1
+genlMt gaf-arg 1 c15471 1
+genlMt gaf-arg 1 c15470 1
+genlMt gaf-arg 1 c55201 2
+genlMt gaf-arg 1 c52002 1
+genlMt gaf-arg 1 c1608 1
+genlMt gaf-arg 1 c17835 1
+genlMt gaf-arg 1 c14637 1
+genlMt gaf-arg 1 c74031 1
+genlMt gaf-arg 1 c20402 1
+genlMt gaf-arg 1 c31114 1
+genlMt gaf-arg 2 31
+genlMt gaf-arg 2 c14846 14
+genlMt gaf-arg 2 c14847 6
+genlMt gaf-arg 2 c14847 c73879 5
+genlMt gaf-arg 2 c14847 c8323 1
+genlMt gaf-arg 2 c18030 3
+genlMt gaf-arg 2 c18030 c73879 2
+genlMt gaf-arg 2 c18030 c8323 1
+genlMt gaf-arg 2 c18031 7
+genlMt gaf-arg 2 c31114 1
+genlMt nart-arg 2
+genlMt nart-arg 1 2
+genlMt nart-arg 1 c77203 1
+genlMt nart-arg 1 c98102 1
+genlMt predicate-extent 25358
+genlMt predicate-extent c73879 24735
+genlMt predicate-extent c8323 622
+genlMt predicate-extent c12319 1
+genlMt predicate-rule 12
+genlMt predicate-rule NEG 6
+genlMt predicate-rule NEG c49866 1
+genlMt predicate-rule NEG c73879 1
+genlMt predicate-rule NEG c8323 3
+genlMt predicate-rule NEG c8323 BACKWARD 1
+genlMt predicate-rule NEG c8323 CODE 2
+genlMt predicate-rule NEG c41205 1
+genlMt predicate-rule POS 6
+genlMt predicate-rule POS c49866 1
+genlMt predicate-rule POS c73879 5
+genlMt predicate-rule POS c73879 BACKWARD 1
+genlMt predicate-rule POS c73879 CODE 4
+genlMt other 3
+City total 8194
+City gaf-arg 8178
+City gaf-arg 1 40
+City gaf-arg 1 c13712 9
+City gaf-arg 1 c13712 c73879 2
+City gaf-arg 1 c13712 c8323 1
+City gaf-arg 1 c13712 c112574 1
+City gaf-arg 1 c13712 c18434 1
+City gaf-arg 1 c13712 c66510 1
+City gaf-arg 1 c13712 c62354 1
+City gaf-arg 1 c13712 c89910 1
+City gaf-arg 1 c13712 c89111 1
+City gaf-arg 1 c73351 2
+City gaf-arg 1 c73351 c73879 1
+City gaf-arg 1 c73351 c15704 1
+City gaf-arg 1 c0 12
+City gaf-arg 1 c0 c73879 2
+City gaf-arg 1 c0 c8323 2
+City gaf-arg 1 c0 c112574 6
+City gaf-arg 1 c0 c66510 1
+City gaf-arg 1 c0 nart30952 1
+City gaf-arg 1 c3161 1
+City gaf-arg 1 c268 1
+City gaf-arg 1 c99638 1
+City gaf-arg 1 c29889 1
+City gaf-arg 1 c18191 9
+City gaf-arg 1 c95841 1
+City gaf-arg 1 c15649 1
+City gaf-arg 1 c15834 2
+City gaf-arg 1 c15834 nart42871 1
+City gaf-arg 1 c15834 nart42456 1
+City gaf-arg 2 8082
+City gaf-arg 2 c13712 7992
+City gaf-arg 2 c13712 c8323 624
+City gaf-arg 2 c13712 c8078 1
+City gaf-arg 2 c13712 c21440 14
+City gaf-arg 2 c13712 c86501 3
+City gaf-arg 2 c13712 c20488 5
+City gaf-arg 2 c13712 c63096 3
+City gaf-arg 2 c13712 c5918 4
+City gaf-arg 2 c13712 c8123 7
+City gaf-arg 2 c13712 c72403 24
+City gaf-arg 2 c13712 c91955 1
+City gaf-arg 2 c13712 c15693 12
+City gaf-arg 2 c13712 c56611 1
+City gaf-arg 2 c13712 c94576 1
+City gaf-arg 2 c13712 c18462 1353
+City gaf-arg 2 c13712 c18461 741
+City gaf-arg 2 c13712 c68875 2
+City gaf-arg 2 c13712 c68874 5041
+City gaf-arg 2 c13712 nart30229 1
+City gaf-arg 2 c0 22
+City gaf-arg 2 c0 c73879 11
+City gaf-arg 2 c0 c62042 1
+City gaf-arg 2 c0 c18461 1
+City gaf-arg 2 c0 c68874 9
+City gaf-arg 2 c3161 3
+City gaf-arg 2 c4097 28
+City gaf-arg 2 c15250 1
+City gaf-arg 2 c4098 27
+City gaf-arg 2 c4098 c73879 25
+City gaf-arg 2 c4098 c8323 1
+City gaf-arg 2 c4098 nart32541 1
+City gaf-arg 2 c99638 5
+City gaf-arg 2 c99638 c73879 2
+City gaf-arg 2 c99638 c62042 2
+City gaf-arg 2 c99638 nart41655 1
+City gaf-arg 2 c13818 1
+City gaf-arg 2 c5820 1
+City gaf-arg 2 c15649 1
+City gaf-arg 2 c27263 1
+City gaf-arg 3 56
+City gaf-arg 3 c50366 1
+City gaf-arg 3 c50364 55
+City gaf-arg 3 c50364 c73879 53
+City gaf-arg 3 c50364 c8323 1
+City gaf-arg 3 c50364 nart32541 1
+City nart-arg 6
+City nart-arg 1 2
+City nart-arg 1 c16516 1
+City nart-arg 1 c58914 1
+City nart-arg 2 2
+City nart-arg 2 c100158 1
+City nart-arg 2 c124849 1
+City nart-arg 3 2
+City nart-arg 3 c31161 1
+City nart-arg 3 c31160 1
+City other 10
+CityOfParisFrance total 69
+CityOfParisFrance gaf-arg 67
+CityOfParisFrance gaf-arg 1 22
+CityOfParisFrance gaf-arg 1 c13712 8
+CityOfParisFrance gaf-arg 1 c13712 c73879 1
+CityOfParisFrance gaf-arg 1 c13712 c63096 1
+CityOfParisFrance gaf-arg 1 c13712 c18461 2
+CityOfParisFrance gaf-arg 1 c13712 c68874 1
+CityOfParisFrance gaf-arg 1 c268 2
+CityOfParisFrance gaf-arg 1 c99638 9
+CityOfParisFrance gaf-arg 1 c99638 c6335 8
+CityOfParisFrance gaf-arg 1 c99638 c18461 1
+CityOfParisFrance gaf-arg 1 c18191 1
+CityOfParisFrance gaf-arg 1 c95841 1
+CityOfParisFrance gaf-arg 1 c15834 1
+CityOfParisFrance gaf-arg 2 45
+CityOfParisFrance gaf-arg 2 c99638 45
+CityOfParisFrance gaf-arg 2 c99638 c63096 22
+CityOfParisFrance gaf-arg 2 c99638 c21257 1
+CityOfParisFrance gaf-arg 2 c99638 c30370 1
+CityOfParisFrance gaf-arg 2 c99638 c15693 2
+CityOfParisFrance gaf-arg 2 c99638 c56552 7
+CityOfParisFrance gaf-arg 2 c99638 c18461 11
+CityOfParisFrance nart-arg 2
+CityOfParisFrance nart-arg 1 2
+CityOfParisFrance nart-arg 1 c59075 1
+CityOfParisFrance nart-arg 1 c18440 1
+France total 520
+France gaf-arg 403
+France gaf-arg 1 99
+France gaf-arg 1 c13712 17
+France gaf-arg 1 c13712 c73879 2
+France gaf-arg 1 c13712 c21440 2
+France gaf-arg 1 c13712 c21257 1
+France gaf-arg 1 c13712 c89111 2
+France gaf-arg 1 c13712 c18461 2
+France gaf-arg 1 c13712 c68874 1
+France gaf-arg 1 c73351 2
+France gaf-arg 1 c268 1
+France gaf-arg 1 c99638 74
+France gaf-arg 1 c99638 c21440 47
+France gaf-arg 1 c99638 c21441 8
+France gaf-arg 1 c99638 c21257 6
+France gaf-arg 1 c99638 c6335 8
+France gaf-arg 1 c99638 c68874 1
+France gaf-arg 1 c18191 3
+France gaf-arg 1 c95841 1
+France gaf-arg 1 c15834 1
+France gaf-arg 2 304
+France gaf-arg 2 c99638 304
+France gaf-arg 2 c99638 c63097 18
+France gaf-arg 2 c99638 c63096 60
+France gaf-arg 2 c99638 c21257 2
+France gaf-arg 2 c99638 c30370 10
+France gaf-arg 2 c99638 c56553 9
+France gaf-arg 2 c99638 c15693 2
+France gaf-arg 2 c99638 c16865 7
+France gaf-arg 2 c99638 c56552 8
+France gaf-arg 2 c99638 c6335 21
+France gaf-arg 2 c99638 c18461 146
+France gaf-arg 2 c99638 c57852 3
+France gaf-arg 2 c99638 c68875 3
+France nart-arg 115
+France nart-arg 1 14
+France nart-arg 1 c20495 1
+France nart-arg 1 c52465 1
+France nart-arg 1 c20492 1
+France nart-arg 1 c19679 1
+France nart-arg 1 c49799 1
+France nart-arg 1 c12683 1
+France nart-arg 1 c10405 1
+France nart-arg 1 c80886 1
+France nart-arg 1 c106512 1
+France nart-arg 1 c26552 1
+France nart-arg 1 c20496 1
+France nart-arg 1 c10462 1
+France nart-arg 1 c18440 1
+France nart-arg 1 c93601 1
+France nart-arg 2 95
+France nart-arg 2 c19436 95
+France nart-arg 3 6
+France nart-arg 3 c31145 1
+France nart-arg 3 c31140 5
+France other 2
+Microtheory total 2167
+Microtheory gaf-arg 2163
+Microtheory gaf-arg 1 41
+Microtheory gaf-arg 1 c13712 9
+Microtheory gaf-arg 1 c13712 c49866 1
+Microtheory gaf-arg 1 c13712 c73879 4
+Microtheory gaf-arg 1 c13712 c15704 1
+Microtheory gaf-arg 1 c13712 c89910 1
+Microtheory gaf-arg 1 c13712 c89111 2
+Microtheory gaf-arg 1 c0 3
+Microtheory gaf-arg 1 c3161 15
+Microtheory gaf-arg 1 c3161 c49866 1
+Microtheory gaf-arg 1 c3161 c73879 14
+Microtheory gaf-arg 1 c268 1
+Microtheory gaf-arg 1 c74032 1
+Microtheory gaf-arg 1 c83846 1
+Microtheory gaf-arg 1 c73942 1
+Microtheory gaf-arg 1 c29866 1
+Microtheory gaf-arg 1 c3259 2
+Microtheory gaf-arg 1 c18191 5
+Microtheory gaf-arg 1 c95841 1
+Microtheory gaf-arg 1 c15834 1
+Microtheory gaf-arg 2 1793
+Microtheory gaf-arg 2 c13712 1352
+Microtheory gaf-arg 2 c13712 c49866 1
+Microtheory gaf-arg 2 c13712 c49878 1
+Microtheory gaf-arg 2 c13712 c73879 1350
+Microtheory gaf-arg 2 c0 68
+Microtheory gaf-arg 2 c0 c73877 2
+Microtheory gaf-arg 2 c0 c73879 65
+Microtheory gaf-arg 2 c0 c26315 1
+Microtheory gaf-arg 2 c3161 2
+Microtheory gaf-arg 2 c3161 c49866 1
+Microtheory gaf-arg 2 c3161 c73879 1
+Microtheory gaf-arg 2 c15252 2
+Microtheory gaf-arg 2 c4097 135
+Microtheory gaf-arg 2 c4097 c73879 130
+Microtheory gaf-arg 2 c4097 c8323 5
+Microtheory gaf-arg 2 c4098 147
+Microtheory gaf-arg 2 c4098 c73879 141
+Microtheory gaf-arg 2 c4098 c8323 6
+Microtheory gaf-arg 2 c4101 32
+Microtheory gaf-arg 2 c4101 c73879 27
+Microtheory gaf-arg 2 c4101 c8323 3
+Microtheory gaf-arg 2 c4101 c80773 1
+Microtheory gaf-arg 2 c4101 c20422 1
+Microtheory gaf-arg 2 c5267 10
+Microtheory gaf-arg 2 c1593 2
+Microtheory gaf-arg 2 c20402 2
+Microtheory gaf-arg 2 c5820 38
+Microtheory gaf-arg 2 c5820 c73879 36
+Microtheory gaf-arg 2 c5820 c8323 2
+Microtheory gaf-arg 2 c27263 3
+Microtheory gaf-arg 3 329
+Microtheory gaf-arg 3 c50366 2
+Microtheory gaf-arg 3 c50364 327
+Microtheory gaf-arg 3 c50364 c49866 3
+Microtheory gaf-arg 3 c50364 c73879 308
+Microtheory gaf-arg 3 c50364 c8323 14
+Microtheory gaf-arg 3 c50364 c80773 1
+Microtheory gaf-arg 3 c50364 c20422 1
+Microtheory nart-arg 1
+Microtheory nart-arg 1 1
+Microtheory nart-arg 1 c29143 1
+Microtheory isa-rule 2
+Microtheory isa-rule NEG 2
+Microtheory isa-rule NEG c8323 2
+Microtheory isa-rule NEG c8323 BACKWARD 1
+Microtheory isa-rule NEG c8323 FORWARD 1
+Microtheory other 1
+eatsWillingly total 13
+eatsWillingly gaf-arg 13
+eatsWillingly gaf-arg 1 13
+eatsWillingly gaf-arg 1 c13712 3
+eatsWillingly gaf-arg 1 c13712 c73879 2
+eatsWillingly gaf-arg 1 c13712 c89111 1
+eatsWillingly gaf-arg 1 c1634 1
+eatsWillingly gaf-arg 1 c50364 2
+eatsWillingly gaf-arg 1 c50366 1
+eatsWillingly gaf-arg 1 c4097 1
+eatsWillingly gaf-arg 1 c4098 1
+eatsWillingly gaf-arg 1 c15250 1
+eatsWillingly gaf-arg 1 c268 1
+eatsWillingly gaf-arg 1 c17835 1
+eatsWillingly gaf-arg 1 c18030 1
+TheSet total 1638
+TheSet gaf-arg 14
+TheSet gaf-arg 1 13
+TheSet gaf-arg 1 c13712 7
+TheSet gaf-arg 1 c13712 c73879 5
+TheSet gaf-arg 1 c13712 c98467 1
+TheSet gaf-arg 1 c13712 c89111 1
+TheSet gaf-arg 1 c5820 2
+TheSet gaf-arg 1 c5820 c73879 1
+TheSet gaf-arg 1 c5820 c8323 1
+TheSet gaf-arg 1 c26530 1
+TheSet gaf-arg 1 c1593 1
+TheSet gaf-arg 1 c268 1
+TheSet gaf-arg 1 c95948 1
+TheSet gaf-arg 2 1
+TheSet gaf-arg 2 c62452 1
+TheSet other 1624
+Individual total 69946
+Individual gaf-arg 69921
+Individual gaf-arg 1 41
+Individual gaf-arg 1 c13712 11
+Individual gaf-arg 1 c13712 c49866 1
+Individual gaf-arg 1 c13712 c73879 5
+Individual gaf-arg 1 c13712 c8323 2
+Individual gaf-arg 1 c13712 c89910 1
+Individual gaf-arg 1 c13712 c86968 1
+Individual gaf-arg 1 c13712 c89111 1
+Individual gaf-arg 1 c0 3
+Individual gaf-arg 1 c0 c49866 1
+Individual gaf-arg 1 c0 c73879 1
+Individual gaf-arg 1 c0 nart30952 1
+Individual gaf-arg 1 c3161 1
+Individual gaf-arg 1 c15481 1
+Individual gaf-arg 1 c268 1
+Individual gaf-arg 1 c99638 1
+Individual gaf-arg 1 c74032 1
+Individual gaf-arg 1 c73942 1
+Individual gaf-arg 1 c52733 1
+Individual gaf-arg 1 c29866 2
+Individual gaf-arg 1 c30292 1
+Individual gaf-arg 1 c18191 11
+Individual gaf-arg 1 c95841 1
+Individual gaf-arg 1 c15937 2
+Individual gaf-arg 1 c15834 3
+Individual gaf-arg 1 c15834 nart42871 2
+Individual gaf-arg 1 c15834 nart42456 1
+Individual gaf-arg 2 69274
+Individual gaf-arg 2 c13712 66785
+Individual gaf-arg 2 c0 1640
+Individual gaf-arg 2 c0 c73879 1638
+Individual gaf-arg 2 c0 c26315 2
+Individual gaf-arg 2 c3161 1
+Individual gaf-arg 2 c15252 88
+Individual gaf-arg 2 c4097 199
+Individual gaf-arg 2 c4097 c73879 189
+Individual gaf-arg 2 c4097 c8323 5
+Individual gaf-arg 2 c4097 c58926 2
+Individual gaf-arg 2 c4097 c49456 1
+Individual gaf-arg 2 c4097 nart30952 2
+Individual gaf-arg 2 c15250 90
+Individual gaf-arg 2 c15250 c73879 88
+Individual gaf-arg 2 c15250 c8323 2
+Individual gaf-arg 2 c4098 169
+Individual gaf-arg 2 c4098 c73879 155
+Individual gaf-arg 2 c4098 c8323 3
+Individual gaf-arg 2 c4098 c58926 3
+Individual gaf-arg 2 c4098 c26134 2
+Individual gaf-arg 2 c4098 nart32541 4
+Individual gaf-arg 2 c4098 nart30952 2
+Individual gaf-arg 2 c11244 16
+Individual gaf-arg 2 c4101 25
+Individual gaf-arg 2 c4101 c73879 24
+Individual gaf-arg 2 c4101 c106474 1
+Individual gaf-arg 2 c15496 3
+Individual gaf-arg 2 c5267 5
+Individual gaf-arg 2 c5267 c73879 4
+Individual gaf-arg 2 c5267 c8323 1
+Individual gaf-arg 2 c15497 4
+Individual gaf-arg 2 c5753 2
+Individual gaf-arg 2 c99638 9
+Individual gaf-arg 2 c13818 32
+Individual gaf-arg 2 c5820 193
+Individual gaf-arg 2 c5820 c73879 76
+Individual gaf-arg 2 c5820 c8323 87
+Individual gaf-arg 2 c5820 c62100 4
+Individual gaf-arg 2 c5820 c68875 26
+Individual gaf-arg 2 c27263 13
+Individual gaf-arg 3 606
+Individual gaf-arg 3 c50366 201
+Individual gaf-arg 3 c50366 c73879 199
+Individual gaf-arg 3 c50366 c8323 2
+Individual gaf-arg 3 c50364 405
+Individual gaf-arg 3 c50364 c73879 379
+Individual gaf-arg 3 c50364 c8323 9
+Individual gaf-arg 3 c50364 c58926 5
+Individual gaf-arg 3 c50364 c26134 2
+Individual gaf-arg 3 c50364 c106474 1
+Individual gaf-arg 3 c50364 c49456 1
+Individual gaf-arg 3 c50364 nart32541 4
+Individual gaf-arg 3 c50364 nart30952 4
+Individual nart-arg 24
+Individual nart-arg 1 21
+Individual nart-arg 1 c50563 1
+Individual nart-arg 1 c29143 1
+Individual nart-arg 1 c31145 10
+Individual nart-arg 1 c31161 8
+Individual nart-arg 1 c31140 1
+Individual nart-arg 2 1
+Individual nart-arg 2 c17827 1
+Individual nart-arg 3 2
+Individual nart-arg 3 c31161 2
+Individual genls-rule 1
+Individual genls-rule NEG 1
+Individual genls-rule NEG c8323 1
+BiologyMt total 14858
+BiologyMt gaf-arg 40
+BiologyMt gaf-arg 1 11
+BiologyMt gaf-arg 1 c13712 3
+BiologyMt gaf-arg 1 c13712 c73879 2
+BiologyMt gaf-arg 1 c13712 c8323 1
+BiologyMt gaf-arg 1 c5908 6
+BiologyMt gaf-arg 1 c5908 c73879 5
+BiologyMt gaf-arg 1 c5908 c8323 1
+BiologyMt gaf-arg 1 c268 1
+BiologyMt gaf-arg 1 c95841 1
+BiologyMt gaf-arg 2 29
+BiologyMt gaf-arg 2 c5908 29
+BiologyMt other 9
+BiologyMt ist 14809
+arg1Isa total 25843
+arg1Isa gaf-arg 39
+arg1Isa gaf-arg 1 34
+arg1Isa gaf-arg 1 c13712 7
+arg1Isa gaf-arg 1 c13712 c73877 1
+arg1Isa gaf-arg 1 c13712 c73879 3
+arg1Isa gaf-arg 1 c13712 c8323 1
+arg1Isa gaf-arg 1 c13712 c86968 1
+arg1Isa gaf-arg 1 c13712 c89111 1
+arg1Isa gaf-arg 1 c73351 1
+arg1Isa gaf-arg 1 c14846 1
+arg1Isa gaf-arg 1 c14850 1
+arg1Isa gaf-arg 1 c1634 1
+arg1Isa gaf-arg 1 c50364 2
+arg1Isa gaf-arg 1 c50366 1
+arg1Isa gaf-arg 1 c4097 1
+arg1Isa gaf-arg 1 c4098 1
+arg1Isa gaf-arg 1 c15250 1
+arg1Isa gaf-arg 1 c6 2
+arg1Isa gaf-arg 1 c6 c73878 1
+arg1Isa gaf-arg 1 c6 c73879 1
+arg1Isa gaf-arg 1 c14424 1
+arg1Isa gaf-arg 1 c268 1
+arg1Isa gaf-arg 1 c15471 1
+arg1Isa gaf-arg 1 c15470 1
+arg1Isa gaf-arg 1 c55201 2
+arg1Isa gaf-arg 1 c48480 1
+arg1Isa gaf-arg 1 c18926 1
+arg1Isa gaf-arg 1 c17804 2
+arg1Isa gaf-arg 1 c17804 c73877 1
+arg1Isa gaf-arg 1 c17804 c73879 1
+arg1Isa gaf-arg 1 c14637 1
+arg1Isa gaf-arg 1 c20402 2
+arg1Isa gaf-arg 1 c18030 2
+arg1Isa gaf-arg 1 c18030 c73879 1
+arg1Isa gaf-arg 1 c18030 c8323 1
+arg1Isa gaf-arg 2 5
+arg1Isa gaf-arg 2 c14846 4
+arg1Isa gaf-arg 2 c15937 1
+arg1Isa nart-arg 1
+arg1Isa nart-arg 1 1
+arg1Isa nart-arg 1 c98102 1
+arg1Isa predicate-extent 25777
+arg1Isa predicate-extent c73877 6
+arg1Isa predicate-extent c73878 7
+arg1Isa predicate-extent c73879 22646
+arg1Isa predicate-extent c73880 4
+arg1Isa predicate-extent c8323 977
+arg1Isa predicate-extent c112074 2
+arg1Isa predicate-extent c63922 1
+arg1Isa predicate-extent c63921 5
+arg1Isa predicate-extent c98467 53
+arg1Isa predicate-extent c7562 9
+arg1Isa predicate-extent c62771 1
+arg1Isa predicate-extent c65518 1
+arg1Isa predicate-extent c58756 1
+arg1Isa predicate-extent c62457 9
+arg1Isa predicate-extent c15704 23
+arg1Isa predicate-extent c81566 2
+arg1Isa predicate-extent c21441 3
+arg1Isa predicate-extent c96835 3
+arg1Isa predicate-extent c125420 4
+arg1Isa predicate-extent c54325 16
+arg1Isa predicate-extent c62213 5
+arg1Isa predicate-extent c62037 1
+arg1Isa predicate-extent c6783 289
+arg1Isa predicate-extent c15555 6
+arg1Isa predicate-extent c34021 605
+arg1Isa predicate-extent c62953 1
+arg1Isa predicate-extent c58926 10
+arg1Isa predicate-extent c94492 1
+arg1Isa predicate-extent c80773 7
+arg1Isa predicate-extent c51667 4
+arg1Isa predicate-extent c86163 2
+arg1Isa predicate-extent c127348 2
+arg1Isa predicate-extent c131532 2
+arg1Isa predicate-extent c112574 1
+arg1Isa predicate-extent c61861 2
+arg1Isa predicate-extent c18434 5
+arg1Isa predicate-extent c60337 3
+arg1Isa predicate-extent c7055 1
+arg1Isa predicate-extent c15751 3
+arg1Isa predicate-extent c60260 1
+arg1Isa predicate-extent c109966 3
+arg1Isa predicate-extent c58380 11
+arg1Isa predicate-extent c142253 4
+arg1Isa predicate-extent c113235 2
+arg1Isa predicate-extent c60338 2
+arg1Isa predicate-extent c26134 195
+arg1Isa predicate-extent c62081 1
+arg1Isa predicate-extent c124678 6
+arg1Isa predicate-extent c66555 1
+arg1Isa predicate-extent c13694 4
+arg1Isa predicate-extent c8026 4
+arg1Isa predicate-extent c61471 2
+arg1Isa predicate-extent c21257 2
+arg1Isa predicate-extent c6958 4
+arg1Isa predicate-extent c20422 5
+arg1Isa predicate-extent c123494 1
+arg1Isa predicate-extent c30370 1
+arg1Isa predicate-extent c61793 1
+arg1Isa predicate-extent c20812 2
+arg1Isa predicate-extent c106474 10
+arg1Isa predicate-extent c62275 1
+arg1Isa predicate-extent c63603 12
+arg1Isa predicate-extent c135086 1
+arg1Isa predicate-extent c15902 19
+arg1Isa predicate-extent c26495 9
+arg1Isa predicate-extent c19043 9
+arg1Isa predicate-extent c19044 6
+arg1Isa predicate-extent c27186 6
+arg1Isa predicate-extent c62100 1
+arg1Isa predicate-extent c62102 4
+arg1Isa predicate-extent c18515 2
+arg1Isa predicate-extent c83689 4
+arg1Isa predicate-extent c66595 1
+arg1Isa predicate-extent c94355 1
+arg1Isa predicate-extent c63277 6
+arg1Isa predicate-extent c13715 1
+arg1Isa predicate-extent c63809 5
+arg1Isa predicate-extent c63808 36
+arg1Isa predicate-extent c68832 1
+arg1Isa predicate-extent c59256 5
+arg1Isa predicate-extent c33346 28
+arg1Isa predicate-extent c113086 18
+arg1Isa predicate-extent c49456 1
+arg1Isa predicate-extent c62490 2
+arg1Isa predicate-extent c60361 1
+arg1Isa predicate-extent c176595 2
+arg1Isa predicate-extent c72567 2
+arg1Isa predicate-extent c126779 1
+arg1Isa predicate-extent c63034 47
+arg1Isa predicate-extent c68514 1
+arg1Isa predicate-extent c57896 23
+arg1Isa predicate-extent c104737 62
+arg1Isa predicate-extent c20281 29
+arg1Isa predicate-extent c102329 1
+arg1Isa predicate-extent c102328 1
+arg1Isa predicate-extent c109871 2
+arg1Isa predicate-extent c8268 1
+arg1Isa predicate-extent c16854 14
+arg1Isa predicate-extent c26315 22
+arg1Isa predicate-extent c104781 1
+arg1Isa predicate-extent c18461 3
+arg1Isa predicate-extent c53837 3
+arg1Isa predicate-extent nart30069 55
+arg1Isa predicate-extent nart32541 236
+arg1Isa predicate-extent nart29646 57
+arg1Isa predicate-extent nart30952 6
+arg1Isa predicate-extent nart43400 17
+arg1Isa predicate-extent nart29420 2
+arg1Isa predicate-extent nart29455 4
+arg1Isa predicate-extent nart27478 1
+arg1Isa predicate-extent nart30199 9
+arg1Isa predicate-extent nart27457 1
+arg1Isa predicate-extent nart27479 5
+arg1Isa predicate-extent nart42939 3
+arg1Isa predicate-rule 23
+arg1Isa predicate-rule NEG 17
+arg1Isa predicate-rule NEG c73879 2
+arg1Isa predicate-rule NEG c8323 15
+arg1Isa predicate-rule NEG c8323 FORWARD 4
+arg1Isa predicate-rule NEG c8323 BACKWARD 11
+arg1Isa predicate-rule POS 6
+arg1Isa predicate-rule POS c73879 2
+arg1Isa predicate-rule POS c8323 4
+arg1Isa predicate-rule POS c8323 BACKWARD 2
+arg1Isa predicate-rule POS c8323 CODE 2
+arg1Isa other 3
+disjointWith total 37840
+disjointWith gaf-arg 59
+disjointWith gaf-arg 1 47
+disjointWith gaf-arg 1 c13712 13
+disjointWith gaf-arg 1 c13712 c49866 1
+disjointWith gaf-arg 1 c13712 c73877 1
+disjointWith gaf-arg 1 c13712 c73879 9
+disjointWith gaf-arg 1 c13712 c86968 1
+disjointWith gaf-arg 1 c13712 c89111 1
+disjointWith gaf-arg 1 c73351 3
+disjointWith gaf-arg 1 c73351 c15704 2
+disjointWith gaf-arg 1 c73351 c51667 1
+disjointWith gaf-arg 1 c14846 1
+disjointWith gaf-arg 1 c14847 1
+disjointWith gaf-arg 1 c14850 1
+disjointWith gaf-arg 1 c1634 2
+disjointWith gaf-arg 1 c1634 c49866 1
+disjointWith gaf-arg 1 c1634 c73879 1
+disjointWith gaf-arg 1 c50364 4
+disjointWith gaf-arg 1 c50364 c49866 2
+disjointWith gaf-arg 1 c50364 c73879 2
+disjointWith gaf-arg 1 c50366 2
+disjointWith gaf-arg 1 c4097 1
+disjointWith gaf-arg 1 c15252 1
+disjointWith gaf-arg 1 c4098 1
+disjointWith gaf-arg 1 c15250 1
+disjointWith gaf-arg 1 c6 2
+disjointWith gaf-arg 1 c6 c49878 1
+disjointWith gaf-arg 1 c6 c73879 1
+disjointWith gaf-arg 1 c14424 1
+disjointWith gaf-arg 1 c268 1
+disjointWith gaf-arg 1 c15471 1
+disjointWith gaf-arg 1 c15470 1
+disjointWith gaf-arg 1 c55201 2
+disjointWith gaf-arg 1 c48480 1
+disjointWith gaf-arg 1 c1608 1
+disjointWith gaf-arg 1 c14637 1
+disjointWith gaf-arg 1 c14890 2
+disjointWith gaf-arg 1 c18031 2
+disjointWith gaf-arg 1 c31114 1
+disjointWith gaf-arg 2 12
+disjointWith gaf-arg 2 c14846 10
+disjointWith gaf-arg 2 c14847 1
+disjointWith gaf-arg 2 c14850 1
+disjointWith nart-arg 1
+disjointWith nart-arg 1 1
+disjointWith nart-arg 1 c98102 1
+disjointWith predicate-extent 37747
+disjointWith predicate-extent c49866 9
+disjointWith predicate-extent c49878 3
+disjointWith predicate-extent c73879 6309
+disjointWith predicate-extent c8323 1205
+disjointWith predicate-extent c71017 2
+disjointWith predicate-extent c63922 27
+disjointWith predicate-extent c15104 11
+disjointWith predicate-extent c83753 10
+disjointWith predicate-extent c10249 7
+disjointWith predicate-extent c51562 7
+disjointWith predicate-extent c7562 151
+disjointWith predicate-extent c62771 2
+disjointWith predicate-extent c65521 11
+disjointWith predicate-extent c108183 1
+disjointWith predicate-extent c61508 705
+disjointWith predicate-extent c185043 10
+disjointWith predicate-extent c62434 4
+disjointWith predicate-extent c62437 1
+disjointWith predicate-extent c16001 3
+disjointWith predicate-extent c106540 1
+disjointWith predicate-extent c7900 12982
+disjointWith predicate-extent c62457 4
+disjointWith predicate-extent c15704 2
+disjointWith predicate-extent c8195 227
+disjointWith predicate-extent c58315 79
+disjointWith predicate-extent c57262 2
+disjointWith predicate-extent c57263 5
+disjointWith predicate-extent c7613 2
+disjointWith predicate-extent c26409 3
+disjointWith predicate-extent c111770 79
+disjointWith predicate-extent c61425 93
+disjointWith predicate-extent c62037 3
+disjointWith predicate-extent c12319 3
+disjointWith predicate-extent c67105 1
+disjointWith predicate-extent c27906 1
+disjointWith predicate-extent c48422 1
+disjointWith predicate-extent c56252 2
+disjointWith predicate-extent c15555 1
+disjointWith predicate-extent c34021 1
+disjointWith predicate-extent c6119 1
+disjointWith predicate-extent c84080 1
+disjointWith predicate-extent c60508 10
+disjointWith predicate-extent c51667 1
+disjointWith predicate-extent c86163 1
+disjointWith predicate-extent c50565 1
+disjointWith predicate-extent c127348 1502
+disjointWith predicate-extent c56335 3
+disjointWith predicate-extent c84249 1
+disjointWith predicate-extent c62456 2
+disjointWith predicate-extent c64067 11
+disjointWith predicate-extent c7055 1
+disjointWith predicate-extent c100521 272
+disjointWith predicate-extent c6059 1
+disjointWith predicate-extent c18053 5
+disjointWith predicate-extent c134448 970
+disjointWith predicate-extent c142253 3
+disjointWith predicate-extent c111368 1
+disjointWith predicate-extent c26134 6
+disjointWith predicate-extent c8123 12
+disjointWith predicate-extent c70998 14
+disjointWith predicate-extent c70999 3
+disjointWith predicate-extent c13694 137
+disjointWith predicate-extent c14737 5
+disjointWith predicate-extent c62902 4
+disjointWith predicate-extent c56291 2
+disjointWith predicate-extent c62721 1
+disjointWith predicate-extent c6449 317
+disjointWith predicate-extent c134068 8
+disjointWith predicate-extent c8026 62
+disjointWith predicate-extent c133404 7
+disjointWith predicate-extent c104532 1
+disjointWith predicate-extent c15262 8
+disjointWith predicate-extent c62425 3
+disjointWith predicate-extent c21257 2
+disjointWith predicate-extent c100799 1
+disjointWith predicate-extent c100615 1
+disjointWith predicate-extent c6958 2
+disjointWith predicate-extent c82733 229
+disjointWith predicate-extent c133405 3
+disjointWith predicate-extent c61793 8
+disjointWith predicate-extent c41206 2
+disjointWith predicate-extent c20812 1
+disjointWith predicate-extent c15694 2
+disjointWith predicate-extent c106474 13
+disjointWith predicate-extent c62440 74
+disjointWith predicate-extent c62435 147
+disjointWith predicate-extent c62436 7
+disjointWith predicate-extent c62275 5041
+disjointWith predicate-extent c25270 25
+disjointWith predicate-extent c63602 4
+disjointWith predicate-extent c63603 21
+disjointWith predicate-extent c65002 2
+disjointWith predicate-extent c15902 8
+disjointWith predicate-extent c26495 17
+disjointWith predicate-extent c19043 5
+disjointWith predicate-extent c19044 327
+disjointWith predicate-extent c62040 2261
+disjointWith predicate-extent c27186 10
+disjointWith predicate-extent c62334 1
+disjointWith predicate-extent c6448 33
+disjointWith predicate-extent c62100 2
+disjointWith predicate-extent c185318 4
+disjointWith predicate-extent c61080 5
+disjointWith predicate-extent c15056 1
+disjointWith predicate-extent c6431 3
+disjointWith predicate-extent c14525 1
+disjointWith predicate-extent c66768 1
+disjointWith predicate-extent c96199 1
+disjointWith predicate-extent c98140 1
+disjointWith predicate-extent c62036 3
+disjointWith predicate-extent c13715 2
+disjointWith predicate-extent c61649 2
+disjointWith predicate-extent c14009 1
+disjointWith predicate-extent c58095 1
+disjointWith predicate-extent c68703 2
+disjointWith predicate-extent c18435 2
+disjointWith predicate-extent c61081 2
+disjointWith predicate-extent c62042 1
+disjointWith predicate-extent c8906 11
+disjointWith predicate-extent c62777 2
+disjointWith predicate-extent c56046 9
+disjointWith predicate-extent c62791 1
+disjointWith predicate-extent c66524 1
+disjointWith predicate-extent c180038 1
+disjointWith predicate-extent c77460 72
+disjointWith predicate-extent c141353 2
+disjointWith predicate-extent c126779 1
+disjointWith predicate-extent c5985 1
+disjointWith predicate-extent c9149 8
+disjointWith predicate-extent c20281 3
+disjointWith predicate-extent c94576 1
+disjointWith predicate-extent c17554 2
+disjointWith predicate-extent c181772 10
+disjointWith predicate-extent c57817 5
+disjointWith predicate-extent c8268 17
+disjointWith predicate-extent c56552 1
+disjointWith predicate-extent c66525 8
+disjointWith predicate-extent c16854 268
+disjointWith predicate-extent c62229 12
+disjointWith predicate-extent c26315 1
+disjointWith predicate-extent c9046 3
+disjointWith predicate-extent c60505 2
+disjointWith predicate-extent c18461 16
+disjointWith predicate-extent c60507 12
+disjointWith predicate-extent c68875 2
+disjointWith predicate-extent c26479 1
+disjointWith predicate-extent c26141 2
+disjointWith predicate-extent c53837 1
+disjointWith predicate-extent nart38895 4
+disjointWith predicate-extent nart15513 2
+disjointWith predicate-extent nart30952 59
+disjointWith predicate-extent nart15500 1
+disjointWith predicate-extent nart46236 111
+disjointWith predicate-extent nart46238 1491
+disjointWith predicate-extent nart46237 54
+disjointWith predicate-extent nart43317 182
+disjointWith predicate-extent nart48019 1
+disjointWith predicate-extent nart48020 56
+disjointWith predicate-extent nart48054 1
+disjointWith predicate-extent nart43850 1521
+disjointWith predicate-extent nart45152 5
+disjointWith predicate-extent nart30229 149
+disjointWith predicate-rule 28
+disjointWith predicate-rule NEG 23
+disjointWith predicate-rule NEG c49866 1
+disjointWith predicate-rule NEG c73879 2
+disjointWith predicate-rule NEG c8323 20
+disjointWith predicate-rule NEG c8323 FORWARD 2
+disjointWith predicate-rule NEG c8323 BACKWARD 17
+disjointWith predicate-rule NEG c8323 CODE 1
+disjointWith predicate-rule POS 5
+disjointWith predicate-rule POS c49866 1
+disjointWith predicate-rule POS c8323 4
+disjointWith predicate-rule POS c8323 BACKWARD 1
+disjointWith predicate-rule POS c8323 CODE 3
+disjointWith other 5
+Cat total 35
+Cat gaf-arg 27
+Cat gaf-arg 1 20
+Cat gaf-arg 1 c13712 3
+Cat gaf-arg 1 c73351 1
+Cat gaf-arg 1 c0 2
+Cat gaf-arg 1 c0 c73879 1
+Cat gaf-arg 1 c0 c26315 1
+Cat gaf-arg 1 c268 1
+Cat gaf-arg 1 c99638 2
+Cat gaf-arg 1 c99638 nart21788 1
+Cat gaf-arg 1 c99638 nart41655 1
+Cat gaf-arg 1 c18191 5
+Cat gaf-arg 1 c95841 1
+Cat gaf-arg 1 c1880 1
+Cat gaf-arg 1 c15834 4
+Cat gaf-arg 1 c15834 nart42871 3
+Cat gaf-arg 1 c15834 nart42456 1
+Cat gaf-arg 2 7
+Cat gaf-arg 2 c0 6
+Cat gaf-arg 2 c0 c73879 1
+Cat gaf-arg 2 c0 c8323 3
+Cat gaf-arg 2 c0 c7900 1
+Cat gaf-arg 2 c0 c62457 1
+Cat gaf-arg 2 c27263 1
+Cat nart-arg 8
+Cat nart-arg 1 6
+Cat nart-arg 1 c61747 1
+Cat nart-arg 1 c16516 1
+Cat nart-arg 1 c15581 1
+Cat nart-arg 1 c16873 1
+Cat nart-arg 1 c15583 1
+Cat nart-arg 1 c31160 1
+Cat nart-arg 3 2
+Cat nart-arg 3 c31160 2
+Planet total 46
+Planet gaf-arg 43
+Planet gaf-arg 1 16
+Planet gaf-arg 1 c13712 6
+Planet gaf-arg 1 c13712 c73879 3
+Planet gaf-arg 1 c13712 c112574 1
+Planet gaf-arg 1 c13712 c89910 1
+Planet gaf-arg 1 c13712 c89111 1
+Planet gaf-arg 1 c0 4
+Planet gaf-arg 1 c0 c73879 2
+Planet gaf-arg 1 c0 c112574 1
+Planet gaf-arg 1 c0 c6448 1
+Planet gaf-arg 1 c3161 2
+Planet gaf-arg 1 c3161 c73879 1
+Planet gaf-arg 1 c3161 c104532 1
+Planet gaf-arg 1 c268 1
+Planet gaf-arg 1 c18191 1
+Planet gaf-arg 1 c95841 1
+Planet gaf-arg 1 c15834 1
+Planet gaf-arg 2 25
+Planet gaf-arg 2 c13712 17
+Planet gaf-arg 2 c13712 c30298 1
+Planet gaf-arg 2 c13712 c61771 8
+Planet gaf-arg 2 c13712 c7880 7
+Planet gaf-arg 2 c13712 c11713 1
+Planet gaf-arg 2 c0 5
+Planet gaf-arg 2 c0 c73879 3
+Planet gaf-arg 2 c0 c8323 2
+Planet gaf-arg 2 c3161 1
+Planet gaf-arg 2 c4097 2
+Planet gaf-arg 2 c4097 c73879 1
+Planet gaf-arg 2 c4097 c8323 1
+Planet gaf-arg 3 2
+Planet gaf-arg 3 c50364 2
+Planet gaf-arg 3 c50364 c73879 1
+Planet gaf-arg 3 c50364 c8323 1
+Planet nart-arg 3
+Planet nart-arg 1 3
+Planet nart-arg 1 c130390 1
+Planet nart-arg 1 c131992 1
+Planet nart-arg 1 c130393 1
+GasGiant total 16
+GasGiant gaf-arg 16
+GasGiant gaf-arg 1 11
+GasGiant gaf-arg 1 c13712 2
+GasGiant gaf-arg 1 c73351 1
+GasGiant gaf-arg 1 c0 2
+GasGiant gaf-arg 1 c268 1
+GasGiant gaf-arg 1 c18191 3
+GasGiant gaf-arg 1 c95841 1
+GasGiant gaf-arg 1 c15834 1
+GasGiant gaf-arg 2 5
+GasGiant gaf-arg 2 c13712 5
+PlusFn total 36
+PlusFn gaf-arg 18
+PlusFn gaf-arg 1 18
+PlusFn gaf-arg 1 c13712 10
+PlusFn gaf-arg 1 c13712 c73879 6
+PlusFn gaf-arg 1 c13712 c72567 1
+PlusFn gaf-arg 1 c13712 c89111 3
+PlusFn gaf-arg 1 c5820 1
+PlusFn gaf-arg 1 c26530 1
+PlusFn gaf-arg 1 c1593 1
+PlusFn gaf-arg 1 c268 1
+PlusFn gaf-arg 1 c1594 1
+PlusFn gaf-arg 1 c60887 1
+PlusFn gaf-arg 1 c15752 1
+PlusFn gaf-arg 1 c14637 1
+PlusFn other 18
+holdsIn total 20
+holdsIn gaf-arg 16
+holdsIn gaf-arg 1 15
+holdsIn gaf-arg 1 c13712 4
+holdsIn gaf-arg 1 c13712 c73879 3
+holdsIn gaf-arg 1 c13712 c89111 1
+holdsIn gaf-arg 1 c14846 1
+holdsIn gaf-arg 1 c1634 1
+holdsIn gaf-arg 1 c50364 1
+holdsIn gaf-arg 1 c94032 1
+holdsIn gaf-arg 1 c4097 1
+holdsIn gaf-arg 1 c94030 1
+holdsIn gaf-arg 1 c268 1
+holdsIn gaf-arg 1 c21448 1
+holdsIn gaf-arg 1 c14890 2
+holdsIn gaf-arg 1 c18030 1
+holdsIn gaf-arg 2 1
+holdsIn gaf-arg 2 c27157 1
+holdsIn predicate-rule 4
+holdsIn predicate-rule NEG 3
+holdsIn predicate-rule NEG c8323 3
+holdsIn predicate-rule POS 3
+holdsIn predicate-rule POS c8323 2
+holdsIn predicate-rule POS c41205 1
+abnormal total 20
+abnormal gaf-arg 16
+abnormal gaf-arg 1 14
+abnormal gaf-arg 1 c13712 4
+abnormal gaf-arg 1 c13712 c73879 3
+abnormal gaf-arg 1 c13712 c89111 1
+abnormal gaf-arg 1 c1634 1
+abnormal gaf-arg 1 c50364 1
+abnormal gaf-arg 1 c94032 1
+abnormal gaf-arg 1 c4097 1
+abnormal gaf-arg 1 c94030 1
+abnormal gaf-arg 1 c268 1
+abnormal gaf-arg 1 c28223 2
+abnormal gaf-arg 1 c17835 1
+abnormal gaf-arg 1 c21448 1
+abnormal gaf-arg 2 2
+abnormal gaf-arg 2 c28223 2
+abnormal predicate-extent 4
+termOfUnit total 48313
+termOfUnit gaf-arg 55
+termOfUnit gaf-arg 1 55
+termOfUnit gaf-arg 1 c13712 9
+termOfUnit gaf-arg 1 c13712 c49878 1
+termOfUnit gaf-arg 1 c13712 c73879 6
+termOfUnit gaf-arg 1 c13712 c8323 1
+termOfUnit gaf-arg 1 c13712 c89111 1
+termOfUnit gaf-arg 1 c73351 3
+termOfUnit gaf-arg 1 c73351 c15704 1
+termOfUnit gaf-arg 1 c73351 c51667 2
+termOfUnit gaf-arg 1 c1634 2
+termOfUnit gaf-arg 1 c1634 c49878 1
+termOfUnit gaf-arg 1 c1634 c73879 1
+termOfUnit gaf-arg 1 c50364 2
+termOfUnit gaf-arg 1 c94032 3
+termOfUnit gaf-arg 1 c94032 c49878 1
+termOfUnit gaf-arg 1 c94032 c73879 2
+termOfUnit gaf-arg 1 c4097 1
+termOfUnit gaf-arg 1 c94031 1
+termOfUnit gaf-arg 1 c4098 1
+termOfUnit gaf-arg 1 c94030 2
+termOfUnit gaf-arg 1 c94030 c49878 1
+termOfUnit gaf-arg 1 c94030 c73879 1
+termOfUnit gaf-arg 1 c6 1
+termOfUnit gaf-arg 1 c14424 1
+termOfUnit gaf-arg 1 c268 1
+termOfUnit gaf-arg 1 c13194 1
+termOfUnit gaf-arg 1 c15471 2
+termOfUnit gaf-arg 1 c15470 1
+termOfUnit gaf-arg 1 c55201 3
+termOfUnit gaf-arg 1 c48480 2
+termOfUnit gaf-arg 1 c48480 c73878 1
+termOfUnit gaf-arg 1 c48480 c73879 1
+termOfUnit gaf-arg 1 c83842 1
+termOfUnit gaf-arg 1 c18926 1
+termOfUnit gaf-arg 1 c83844 2
+termOfUnit gaf-arg 1 c52002 1
+termOfUnit gaf-arg 1 c28928 1
+termOfUnit gaf-arg 1 c15752 1
+termOfUnit gaf-arg 1 c30292 1
+termOfUnit gaf-arg 1 c17835 1
+termOfUnit gaf-arg 1 c74031 1
+termOfUnit gaf-arg 1 c21448 4
+termOfUnit gaf-arg 1 c21448 c73879 2
+termOfUnit gaf-arg 1 c21448 c8323 2
+termOfUnit gaf-arg 1 c16095 1
+termOfUnit gaf-arg 1 c73886 2
+termOfUnit gaf-arg 1 c78465 2
+termOfUnit nart-arg 1
+termOfUnit nart-arg 1 1
+termOfUnit nart-arg 1 c49784 1
+termOfUnit predicate-extent 48244
+termOfUnit predicate-rule 13
+termOfUnit predicate-rule NEG 13
+termOfUnit predicate-rule NEG c73879 2
+termOfUnit predicate-rule NEG c8323 11
+termOfUnit predicate-rule NEG c8323 FORWARD 6
+termOfUnit predicate-rule NEG c8323 CODE 4
+termOfUnit predicate-rule NEG c8323 BACKWARD 1
+Lenat total 56
+Lenat gaf-arg 47
+Lenat gaf-arg 1 47
+Lenat gaf-arg 1 c13712 26
+Lenat gaf-arg 1 c13712 c73879 1
+Lenat gaf-arg 1 c13712 c101363 3
+Lenat gaf-arg 1 c13712 c101408 3
+Lenat gaf-arg 1 c13712 c101362 3
+Lenat gaf-arg 1 c13712 c71859 1
+Lenat gaf-arg 1 c13712 c15692 7
+Lenat gaf-arg 1 c13712 c16865 1
+Lenat gaf-arg 1 c268 1
+Lenat gaf-arg 1 c18191 19
+Lenat gaf-arg 1 c95841 1
+Lenat nart-arg 9
+Lenat nart-arg 1 7
+Lenat nart-arg 1 c107975 1
+Lenat nart-arg 1 c97666 3
+Lenat nart-arg 1 c107969 1
+Lenat nart-arg 1 c127952 1
+Lenat nart-arg 1 c97820 1
+Lenat nart-arg 2 2
+Lenat nart-arg 2 c113209 1
+Lenat nart-arg 2 c113207 1
+HumanCyclist total 64
+HumanCyclist gaf-arg 64
+HumanCyclist gaf-arg 1 18
+HumanCyclist gaf-arg 1 c13712 4
+HumanCyclist gaf-arg 1 c13712 c73877 1
+HumanCyclist gaf-arg 1 c13712 c73879 3
+HumanCyclist gaf-arg 1 c0 6
+HumanCyclist gaf-arg 1 c0 c73877 1
+HumanCyclist gaf-arg 1 c0 c73879 3
+HumanCyclist gaf-arg 1 c0 c8323 1
+HumanCyclist gaf-arg 1 c0 c15692 1
+HumanCyclist gaf-arg 1 c3161 1
+HumanCyclist gaf-arg 1 c268 1
+HumanCyclist gaf-arg 1 c18929 1
+HumanCyclist gaf-arg 1 c28928 1
+HumanCyclist gaf-arg 1 c18191 3
+HumanCyclist gaf-arg 1 c95841 1
+HumanCyclist gaf-arg 2 30
+HumanCyclist gaf-arg 2 c13712 11
+HumanCyclist gaf-arg 2 c13712 c8323 1
+HumanCyclist gaf-arg 2 c13712 c71859 8
+HumanCyclist gaf-arg 2 c0 3
+HumanCyclist gaf-arg 2 c4097 6
+HumanCyclist gaf-arg 2 c4097 c73879 5
+HumanCyclist gaf-arg 2 c4097 c20281 1
+HumanCyclist gaf-arg 2 c4098 8
+HumanCyclist gaf-arg 2 c4098 c73879 5
+HumanCyclist gaf-arg 2 c4098 c15704 1
+HumanCyclist gaf-arg 2 c4098 c20281 2
+HumanCyclist gaf-arg 2 c4101 2
+HumanCyclist gaf-arg 3 16
+HumanCyclist gaf-arg 3 c50364 16
+HumanCyclist gaf-arg 3 c50364 c73879 12
+HumanCyclist gaf-arg 3 c50364 c15704 1
+HumanCyclist gaf-arg 3 c50364 c20281 3
+different total 127
+different gaf-arg 52
+different gaf-arg 1 34
+different gaf-arg 1 c13712 7
+different gaf-arg 1 c13712 c73879 5
+different gaf-arg 1 c13712 c72567 1
+different gaf-arg 1 c13712 c89111 1
+different gaf-arg 1 c73351 2
+different gaf-arg 1 c73351 c51667 1
+different gaf-arg 1 c73351 nart30069 1
+different gaf-arg 1 c14846 1
+different gaf-arg 1 c26530 1
+different gaf-arg 1 c1593 1
+different gaf-arg 1 c1594 1
+different gaf-arg 1 c268 1
+different gaf-arg 1 c15471 1
+different gaf-arg 1 c15470 1
+different gaf-arg 1 c15469 1
+different gaf-arg 1 c15478 1
+different gaf-arg 1 c15493 1
+different gaf-arg 1 c15835 1
+different gaf-arg 1 c55201 6
+different gaf-arg 1 c55201 c73879 5
+different gaf-arg 1 c55201 c8323 1
+different gaf-arg 1 c48480 2
+different gaf-arg 1 c48480 c73878 1
+different gaf-arg 1 c48480 c113642 1
+different gaf-arg 1 c30292 1
+different gaf-arg 1 c18191 3
+different gaf-arg 1 c95841 1
+different gaf-arg 1 c14890 1
+different gaf-arg 2 17
+different gaf-arg 2 c14846 17
+different gaf-arg 2 c14846 c73879 15
+different gaf-arg 2 c14846 c58380 2
+different gaf-arg 3 1
+different gaf-arg 3 c20402 1
+different predicate-rule 63
+different predicate-rule NEG 58
+different predicate-rule NEG c73877 2
+different predicate-rule NEG c73879 6
+different predicate-rule NEG c73879 FORWARD 4
+different predicate-rule NEG c73879 BACKWARD 2
+different predicate-rule NEG c8323 48
+different predicate-rule NEG c8323 FORWARD 12
+different predicate-rule NEG c8323 BACKWARD 26
+different predicate-rule NEG c8323 CODE 10
+different predicate-rule NEG c15104 1
+different predicate-rule NEG c26134 1
+different predicate-rule POS 5
+different predicate-rule POS c8323 5
+different predicate-rule POS c8323 CODE 1
+different predicate-rule POS c8323 BACKWARD 4
+different other 12
+MtSpace total 24
+MtSpace gaf-arg 7
+MtSpace gaf-arg 1 7
+MtSpace gaf-arg 1 c13712 4
+MtSpace gaf-arg 1 c5820 1
+MtSpace gaf-arg 1 c1593 1
+MtSpace gaf-arg 1 c268 1
+MtSpace other 17
+performedBy total 196
+performedBy gaf-arg 121
+performedBy gaf-arg 1 64
+performedBy gaf-arg 1 c13712 11
+performedBy gaf-arg 1 c13712 c73879 7
+performedBy gaf-arg 1 c13712 c26134 1
+performedBy gaf-arg 1 c13712 c82733 1
+performedBy gaf-arg 1 c13712 c89111 2
+performedBy gaf-arg 1 c73351 4
+performedBy gaf-arg 1 c73351 c73879 1
+performedBy gaf-arg 1 c73351 c15704 1
+performedBy gaf-arg 1 c73351 c127348 1
+performedBy gaf-arg 1 c73351 nart30069 1
+performedBy gaf-arg 1 c14846 4
+performedBy gaf-arg 1 c14847 1
+performedBy gaf-arg 1 c14850 3
+performedBy gaf-arg 1 c14850 c73879 2
+performedBy gaf-arg 1 c14850 c65002 1
+performedBy gaf-arg 1 c1634 1
+performedBy gaf-arg 1 c50364 5
+performedBy gaf-arg 1 c50364 c73879 2
+performedBy gaf-arg 1 c50364 c8323 1
+performedBy gaf-arg 1 c50364 c104737 2
+performedBy gaf-arg 1 c4097 2
+performedBy gaf-arg 1 c4097 c73879 1
+performedBy gaf-arg 1 c4097 c8323 1
+performedBy gaf-arg 1 c4098 3
+performedBy gaf-arg 1 c4098 c73879 1
+performedBy gaf-arg 1 c4098 c104737 2
+performedBy gaf-arg 1 c6 1
+performedBy gaf-arg 1 c14424 1
+performedBy gaf-arg 1 c268 1
+performedBy gaf-arg 1 c15471 1
+performedBy gaf-arg 1 c15470 1
+performedBy gaf-arg 1 c55201 2
+performedBy gaf-arg 1 c94189 1
+performedBy gaf-arg 1 c17835 2
+performedBy gaf-arg 1 c17835 c73879 1
+performedBy gaf-arg 1 c17835 c8323 1
+performedBy gaf-arg 1 c18191 19
+performedBy gaf-arg 1 c95841 1
+performedBy gaf-arg 2 57
+performedBy gaf-arg 2 c14846 42
+performedBy gaf-arg 2 c14846 c73879 40
+performedBy gaf-arg 2 c14846 c26495 1
+performedBy gaf-arg 2 c14846 c83688 1
+performedBy gaf-arg 2 c14850 1
+performedBy gaf-arg 2 c65895 5
+performedBy gaf-arg 2 c31114 9
+performedBy nart-arg 59
+performedBy nart-arg 1 1
+performedBy nart-arg 1 c100764 1
+performedBy nart-arg 2 58
+performedBy nart-arg 2 c31145 1
+performedBy nart-arg 2 c31161 4
+performedBy nart-arg 2 c31140 7
+performedBy nart-arg 2 c31160 46
+performedBy other 16
+Event total 2729
+Event gaf-arg 2696
+Event gaf-arg 1 56
+Event gaf-arg 1 c13712 11
+Event gaf-arg 1 c13712 c73879 3
+Event gaf-arg 1 c13712 c8323 1
+Event gaf-arg 1 c13712 c112574 1
+Event gaf-arg 1 c13712 c7055 2
+Event gaf-arg 1 c13712 c86968 1
+Event gaf-arg 1 c13712 c89111 3
+Event gaf-arg 1 c73351 5
+Event gaf-arg 1 c73351 c15704 3
+Event gaf-arg 1 c73351 c127348 1
+Event gaf-arg 1 c73351 nart30069 1
+Event gaf-arg 1 c0 7
+Event gaf-arg 1 c0 c73879 2
+Event gaf-arg 1 c0 c8323 2
+Event gaf-arg 1 c0 c112574 3
+Event gaf-arg 1 c3161 6
+Event gaf-arg 1 c268 1
+Event gaf-arg 1 c99638 1
+Event gaf-arg 1 c18191 19
+Event gaf-arg 1 c95841 1
+Event gaf-arg 1 c65895 1
+Event gaf-arg 1 c15834 4
+Event gaf-arg 1 c15834 nart42871 3
+Event gaf-arg 1 c15834 nart42456 1
+Event gaf-arg 2 1766
+Event gaf-arg 2 c13712 68
+Event gaf-arg 2 c13712 c73879 21
+Event gaf-arg 2 c13712 c8323 1
+Event gaf-arg 2 c13712 c13694 1
+Event gaf-arg 2 c13712 c5985 1
+Event gaf-arg 2 c13712 c26140 44
+Event gaf-arg 2 c0 722
+Event gaf-arg 2 c0 c73879 124
+Event gaf-arg 2 c0 c8323 565
+Event gaf-arg 2 c0 c61508 3
+Event gaf-arg 2 c0 c86501 15
+Event gaf-arg 2 c0 c112574 5
+Event gaf-arg 2 c0 c13694 2
+Event gaf-arg 2 c0 c14737 1
+Event gaf-arg 2 c0 c15902 2
+Event gaf-arg 2 c0 c19043 1
+Event gaf-arg 2 c0 c19044 1
+Event gaf-arg 2 c0 c26237 1
+Event gaf-arg 2 c0 c26315 1
+Event gaf-arg 2 c0 c68874 1
+Event gaf-arg 2 c15252 228
+Event gaf-arg 2 c15252 c73879 218
+Event gaf-arg 2 c15252 c8323 4
+Event gaf-arg 2 c15252 c26134 6
+Event gaf-arg 2 c4097 243
+Event gaf-arg 2 c4097 c73879 224
+Event gaf-arg 2 c4097 c8323 9
+Event gaf-arg 2 c4097 c63921 1
+Event gaf-arg 2 c4097 c62457 1
+Event gaf-arg 2 c4097 c62100 1
+Event gaf-arg 2 c4097 c33346 4
+Event gaf-arg 2 c4097 nart30952 3
+Event gaf-arg 2 c15250 181
+Event gaf-arg 2 c15250 c73879 175
+Event gaf-arg 2 c15250 c8323 3
+Event gaf-arg 2 c15250 c62457 1
+Event gaf-arg 2 c15250 c62490 1
+Event gaf-arg 2 c15250 nart30069 1
+Event gaf-arg 2 c4098 93
+Event gaf-arg 2 c4098 c73879 84
+Event gaf-arg 2 c4098 c8323 3
+Event gaf-arg 2 c4098 nart32541 6
+Event gaf-arg 2 c11244 93
+Event gaf-arg 2 c11244 c73879 92
+Event gaf-arg 2 c11244 c62457 1
+Event gaf-arg 2 c4101 20
+Event gaf-arg 2 c15496 6
+Event gaf-arg 2 c5267 3
+Event gaf-arg 2 c15497 2
+Event gaf-arg 2 c5753 1
+Event gaf-arg 2 c15837 1
+Event gaf-arg 2 c15482 2
+Event gaf-arg 2 c15482 c73879 1
+Event gaf-arg 2 c15482 c8323 1
+Event gaf-arg 2 c99638 49
+Event gaf-arg 2 c99638 nart21788 43
+Event gaf-arg 2 c99638 nart41655 6
+Event gaf-arg 2 c13818 38
+Event gaf-arg 2 c5820 6
+Event gaf-arg 2 c27263 10
+Event gaf-arg 2 c27263 c73879 9
+Event gaf-arg 2 c27263 c7642 1
+Event gaf-arg 3 874
+Event gaf-arg 3 c50777 1
+Event gaf-arg 3 c50366 512
+Event gaf-arg 3 c50366 c73879 494
+Event gaf-arg 3 c50366 c8323 8
+Event gaf-arg 3 c50366 c62457 2
+Event gaf-arg 3 c50366 c26134 6
+Event gaf-arg 3 c50366 c62490 1
+Event gaf-arg 3 c50366 nart30069 1
+Event gaf-arg 3 c50364 361
+Event gaf-arg 3 c50364 c73879 332
+Event gaf-arg 3 c50364 c8323 13
+Event gaf-arg 3 c50364 c63921 1
+Event gaf-arg 3 c50364 c62457 1
+Event gaf-arg 3 c50364 c62100 1
+Event gaf-arg 3 c50364 c33346 4
+Event gaf-arg 3 c50364 nart32541 6
+Event gaf-arg 3 c50364 nart30952 3
+Event nart-arg 22
+Event nart-arg 1 15
+Event nart-arg 1 c135005 1
+Event nart-arg 1 c16516 1
+Event nart-arg 1 c133601 1
+Event nart-arg 1 c59153 1
+Event nart-arg 1 c31145 1
+Event nart-arg 1 c31161 3
+Event nart-arg 1 c31140 3
+Event nart-arg 1 c31160 3
+Event nart-arg 1 c17826 1
+Event nart-arg 2 1
+Event nart-arg 2 c100158 1
+Event nart-arg 3 6
+Event nart-arg 3 c31161 4
+Event nart-arg 3 c31160 2
+Event other 11
+SubcollectionOfWithRelationToFn total 1557
+SubcollectionOfWithRelationToFn gaf-arg 21
+SubcollectionOfWithRelationToFn gaf-arg 1 20
+SubcollectionOfWithRelationToFn gaf-arg 1 c13712 6
+SubcollectionOfWithRelationToFn gaf-arg 1 c13712 c73879 5
+SubcollectionOfWithRelationToFn gaf-arg 1 c13712 c86968 1
+SubcollectionOfWithRelationToFn gaf-arg 1 c73351 1
+SubcollectionOfWithRelationToFn gaf-arg 1 c5820 1
+SubcollectionOfWithRelationToFn gaf-arg 1 c26489 1
+SubcollectionOfWithRelationToFn gaf-arg 1 c1634 1
+SubcollectionOfWithRelationToFn gaf-arg 1 c50364 3
+SubcollectionOfWithRelationToFn gaf-arg 1 c50366 1
+SubcollectionOfWithRelationToFn gaf-arg 1 c4097 1
+SubcollectionOfWithRelationToFn gaf-arg 1 c15252 1
+SubcollectionOfWithRelationToFn gaf-arg 1 c4098 1
+SubcollectionOfWithRelationToFn gaf-arg 1 c4101 1
+SubcollectionOfWithRelationToFn gaf-arg 1 c268 1
+SubcollectionOfWithRelationToFn gaf-arg 1 c61629 1
+SubcollectionOfWithRelationToFn gaf-arg 2 1
+SubcollectionOfWithRelationToFn gaf-arg 2 c31066 1
+SubcollectionOfWithRelationToFn function-extent 1536
+prettyString total 372405
+prettyString gaf-arg 30
+prettyString gaf-arg 1 27
+prettyString gaf-arg 1 c13712 4
+prettyString gaf-arg 1 c13712 c73879 2
+prettyString gaf-arg 1 c13712 c8323 2
+prettyString gaf-arg 1 c73351 3
+prettyString gaf-arg 1 c14846 1
+prettyString gaf-arg 1 c1634 1
+prettyString gaf-arg 1 c50364 3
+prettyString gaf-arg 1 c94032 1
+prettyString gaf-arg 1 c4097 1
+prettyString gaf-arg 1 c4098 2
+prettyString gaf-arg 1 c94030 1
+prettyString gaf-arg 1 c6 1
+prettyString gaf-arg 1 c14424 1
+prettyString gaf-arg 1 c268 1
+prettyString gaf-arg 1 c15471 1
+prettyString gaf-arg 1 c15470 1
+prettyString gaf-arg 1 c55201 2
+prettyString gaf-arg 1 c15752 1
+prettyString gaf-arg 1 c30292 1
+prettyString gaf-arg 1 c21448 1
+prettyString gaf-arg 2 3
+prettyString gaf-arg 2 c14846 3
+prettyString gaf-arg 2 c14846 c73879 2
+prettyString gaf-arg 2 c14846 c8323 1
+prettyString predicate-extent 372373
+prettyString predicate-extent c8323 1
+prettyString predicate-extent c15704 19
+prettyString predicate-extent c26600 12
+prettyString predicate-extent c7055 372337
+prettyString predicate-extent c60338 1
+prettyString predicate-extent c26134 3
+prettyString predicate-rule 1
+prettyString predicate-rule POS 1
+prettyString predicate-rule POS c26134 1
+prettyString other 1
+EnglishMt total 47
+EnglishMt gaf-arg 47
+EnglishMt gaf-arg 1 16
+EnglishMt gaf-arg 1 c13712 4
+EnglishMt gaf-arg 1 c13712 c73879 1
+EnglishMt gaf-arg 1 c13712 c8323 3
+EnglishMt gaf-arg 1 c5908 10
+EnglishMt gaf-arg 1 c5908 c73879 8
+EnglishMt gaf-arg 1 c5908 c8323 2
+EnglishMt gaf-arg 1 c268 1
+EnglishMt gaf-arg 1 c95841 1
+EnglishMt gaf-arg 2 31
+EnglishMt gaf-arg 2 c5908 31
+QuantitySlot total 762
+QuantitySlot gaf-arg 761
+QuantitySlot gaf-arg 1 14
+QuantitySlot gaf-arg 1 c13712 5
+QuantitySlot gaf-arg 1 c13712 c73879 2
+QuantitySlot gaf-arg 1 c13712 c8323 1
+QuantitySlot gaf-arg 1 c13712 c89111 2
+QuantitySlot gaf-arg 1 c0 4
+QuantitySlot gaf-arg 1 c268 1
+QuantitySlot gaf-arg 1 c18191 3
+QuantitySlot gaf-arg 1 c95841 1
+QuantitySlot gaf-arg 2 641
+QuantitySlot gaf-arg 2 c13712 527
+QuantitySlot gaf-arg 2 c0 6
+QuantitySlot gaf-arg 2 c4097 30
+QuantitySlot gaf-arg 2 c4098 32
+QuantitySlot gaf-arg 2 c4098 c73879 31
+QuantitySlot gaf-arg 2 c4098 c8323 1
+QuantitySlot gaf-arg 2 c4101 23
+QuantitySlot gaf-arg 2 c5267 8
+QuantitySlot gaf-arg 2 c5753 6
+QuantitySlot gaf-arg 2 c15837 4
+QuantitySlot gaf-arg 2 c95295 2
+QuantitySlot gaf-arg 2 c178401 1
+QuantitySlot gaf-arg 2 c5820 2
+QuantitySlot gaf-arg 3 106
+QuantitySlot gaf-arg 3 c50364 106
+QuantitySlot gaf-arg 3 c50364 c73879 105
+QuantitySlot gaf-arg 3 c50364 c8323 1
+QuantitySlot nart-arg 1
+QuantitySlot nart-arg 2 1
+QuantitySlot nart-arg 2 c90315 1
+relationAllExists total 167
+relationAllExists gaf-arg 38
+relationAllExists gaf-arg 1 32
+relationAllExists gaf-arg 1 c13712 5
+relationAllExists gaf-arg 1 c13712 c73879 1
+relationAllExists gaf-arg 1 c13712 c8323 1
+relationAllExists gaf-arg 1 c13712 c86968 1
+relationAllExists gaf-arg 1 c13712 c89111 1
+relationAllExists gaf-arg 1 c13712 c26315 1
+relationAllExists gaf-arg 1 c73351 1
+relationAllExists gaf-arg 1 c14846 1
+relationAllExists gaf-arg 1 c1634 1
+relationAllExists gaf-arg 1 c50364 3
+relationAllExists gaf-arg 1 c50366 2
+relationAllExists gaf-arg 1 c4097 1
+relationAllExists gaf-arg 1 c4098 1
+relationAllExists gaf-arg 1 c15250 1
+relationAllExists gaf-arg 1 c4101 1
+relationAllExists gaf-arg 1 c11244 1
+relationAllExists gaf-arg 1 c268 1
+relationAllExists gaf-arg 1 c15471 1
+relationAllExists gaf-arg 1 c15470 1
+relationAllExists gaf-arg 1 c15469 1
+relationAllExists gaf-arg 1 c55201 3
+relationAllExists gaf-arg 1 c48480 2
+relationAllExists gaf-arg 1 c48480 c184269 1
+relationAllExists gaf-arg 1 c48480 nart47939 1
+relationAllExists gaf-arg 1 c1608 1
+relationAllExists gaf-arg 1 c15752 1
+relationAllExists gaf-arg 1 c18030 2
+relationAllExists gaf-arg 1 c18031 1
+relationAllExists gaf-arg 2 6
+relationAllExists gaf-arg 2 c14846 5
+relationAllExists gaf-arg 2 c14850 1
+relationAllExists nart-arg 14
+relationAllExists nart-arg 1 14
+relationAllExists nart-arg 1 c72003 14
+relationAllExists predicate-extent 7
+relationAllExists predicate-extent c73879 2
+relationAllExists predicate-extent c8323 3
+relationAllExists predicate-extent c131532 2
+relationAllExists predicate-rule 24
+relationAllExists predicate-rule NEG 16
+relationAllExists predicate-rule NEG c8323 16
+relationAllExists predicate-rule NEG c8323 CODE 2
+relationAllExists predicate-rule NEG c8323 BACKWARD 14
+relationAllExists predicate-rule POS 8
+relationAllExists predicate-rule POS c8323 8
+relationAllExists predicate-rule POS c8323 FORWARD 1
+relationAllExists predicate-rule POS c8323 BACKWARD 7
+relationAllExists other 84
+Water total 117
+Water gaf-arg 104
+Water gaf-arg 1 52
+Water gaf-arg 1 c13712 11
+Water gaf-arg 1 c13712 c73879 9
+Water gaf-arg 1 c13712 c15704 1
+Water gaf-arg 1 c13712 c89111 1
+Water gaf-arg 1 c73351 1
+Water gaf-arg 1 c0 3
+Water gaf-arg 1 c0 c73879 2
+Water gaf-arg 1 c0 c6448 1
+Water gaf-arg 1 c3161 30
+Water gaf-arg 1 c3161 c73879 29
+Water gaf-arg 1 c3161 c63603 1
+Water gaf-arg 1 c268 1
+Water gaf-arg 1 c18191 4
+Water gaf-arg 1 c95841 1
+Water gaf-arg 1 c15834 1
+Water gaf-arg 2 50
+Water gaf-arg 2 c0 32
+Water gaf-arg 2 c0 c73879 5
+Water gaf-arg 2 c0 c8323 23
+Water gaf-arg 2 c0 c6448 1
+Water gaf-arg 2 c0 c62100 3
+Water gaf-arg 2 c3161 15
+Water gaf-arg 2 c4097 1
+Water gaf-arg 2 c4098 1
+Water gaf-arg 2 c15649 1
+Water gaf-arg 3 2
+Water gaf-arg 3 c50364 2
+Water nart-arg 12
+Water nart-arg 1 10
+Water nart-arg 1 c187697 1
+Water nart-arg 1 c11807 1
+Water nart-arg 1 c11809 1
+Water nart-arg 1 c20267 1
+Water nart-arg 1 c11816 1
+Water nart-arg 1 c11838 1
+Water nart-arg 1 c142361 1
+Water nart-arg 1 c11806 1
+Water nart-arg 1 c31161 1
+Water nart-arg 1 c31140 1
+Water nart-arg 3 2
+Water nart-arg 3 c31160 2
+Water other 1
+nearestIsa total 18
+nearestIsa gaf-arg 16
+nearestIsa gaf-arg 1 16
+nearestIsa gaf-arg 1 c13712 3
+nearestIsa gaf-arg 1 c73351 1
+nearestIsa gaf-arg 1 c14846 1
+nearestIsa gaf-arg 1 c1634 1
+nearestIsa gaf-arg 1 c50364 2
+nearestIsa gaf-arg 1 c50366 1
+nearestIsa gaf-arg 1 c4097 1
+nearestIsa gaf-arg 1 c4098 1
+nearestIsa gaf-arg 1 c15250 1
+nearestIsa gaf-arg 1 c6 1
+nearestIsa gaf-arg 1 c268 1
+nearestIsa gaf-arg 1 c48480 1
+nearestIsa gaf-arg 1 c21385 1
+nearestIsa predicate-rule 2
+nearestIsa predicate-rule POS 2
+nearestIsa predicate-rule POS c8323 2

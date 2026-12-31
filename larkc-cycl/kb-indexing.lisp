@@ -402,6 +402,25 @@ CUTOFF: non-negative-integer-p; a number beyond which to stop counting relevant 
                             (relevant-num-predicate-rule-index pred :neg)))))))
     num))
 
+;; [Clyc] RECONSTRUCTED 2026-12-31. The Java has one stripped function for each
+;; kind of rule index (SIMPLE-KEY-PREDICATE-RULE-INDEX and its fellows, the
+;; missing-larkc numbers 30237 to 30242); they differ in the matcher only.
+(defun clyc-simple-rule-index-keys (assertion keys matcher term sense mt)
+  "KEYS with the key ASSERTION gives at the level below TERM SENSE MT of a rule
+index: a sense when SENSE is not given, a microtheory when MT is not, a
+direction when both are. MATCHER is the MATCHES-...-RULE-INDEX function."
+  (cond ((null sense)
+         (dolist (a-sense *valid-senses*)
+           (when (funcall matcher assertion term a-sense)
+             (pushnew a-sense keys))))
+        ((null mt)
+         (when (funcall matcher assertion term sense)
+           (pushnew (assertion-mt assertion) keys :test #'hlmt-equal)))
+        (t
+         (when (funcall matcher assertion term sense mt)
+           (pushnew (assertion-direction assertion) keys))))
+  keys)
+
 (defun key-predicate-rule-index (pred &optional sense mt)
   "[Cyc] Return a list of the keys to the next index level below PRED SENSE MT."
   (let ((keys nil))
@@ -411,7 +430,10 @@ CUTOFF: non-negative-integer-p; a number beyond which to stop counting relevant 
           ;; 30242 likely (setf keys (simple-key-predicate-rule-index ass keys pred sense mt))
           ;; [Clyc] 2026-12-29: only a rule gives a key here; a term with
           ;; none has no keys (the server answers NIL, apifort)
-          (when (rule-assertion? ass) (missing-larkc 30242)))
+          ;; [Clyc] RECONSTRUCTED 2026-12-31 (browser-index-test: the server's
+          ;; index frame lists these keys for a term with a simple index)
+          (when (rule-assertion? ass)
+            (setf keys (clyc-simple-rule-index-keys ass keys #'matches-predicate-rule-index pred sense mt))))
         (let ((next-level-subindex (get-predicate-rule-subindex pred sense mt)))
           (when (intermediate-index-p next-level-subindex)
             (setf keys (intermediate-index-keys next-level-subindex)))))
@@ -441,7 +463,15 @@ CUTOFF: non-negative-integer-p; a number beyond which to stop counting relevant 
           ;; 30235 likely (setf keys (simple-key-decontextualized-ist-predicate-rule-index ass keys pred sense))
           ;; [Clyc] 2026-12-29: only a rule gives a key here; a term with
           ;; none has no keys (the server answers NIL, apifort)
-          (when (rule-assertion? ass) (missing-larkc 30235)))
+          ;; [Clyc] RECONSTRUCTED 2026-12-31: the senses, or below a sense
+          ;; the directions
+          (when (rule-assertion? ass)
+            (if (null sense)
+                (dolist (a-sense *valid-senses*)
+                  (when (matches-decontextualized-ist-predicate-rule-index ass pred a-sense)
+                    (pushnew a-sense keys)))
+                (when (matches-decontextualized-ist-predicate-rule-index ass pred sense)
+                  (pushnew (assertion-direction ass) keys)))))
         (let ((next-level-subindex (get-decontextualized-ist-predicate-rule-subindex pred sense)))
           (when (intermediate-index-p next-level-subindex)
             (setf keys (intermediate-index-keys next-level-subindex)))))
@@ -460,7 +490,10 @@ CUTOFF: non-negative-integer-p; a number beyond which to stop counting relevant 
           ;; 30239 likely (setf keys (simple-key-isa-rule-index ass keys col sense mt))
           ;; [Clyc] 2026-12-29: only a rule gives a key here; a term with
           ;; none has no keys (the server answers NIL, apifort)
-          (when (rule-assertion? ass) (missing-larkc 30239)))
+          ;; [Clyc] RECONSTRUCTED 2026-12-31 (browser-index-test: the server's
+          ;; index frame lists these keys for a term with a simple index)
+          (when (rule-assertion? ass)
+            (setf keys (clyc-simple-rule-index-keys ass keys #'matches-isa-rule-index col sense mt))))
         (let ((next-level-subindex (get-isa-rule-subindex col sense mt)))
           (when (intermediate-index-p next-level-subindex)
             (setf keys (intermediate-index-keys next-level-subindex)))))
@@ -523,7 +556,10 @@ CUTOFF: non-negative-integer-p; a number beyond which to stop counting relevant 
           ;; 30238 likely (setf keys (simple-key-genls-rule-index ass keys col sense mt))
           ;; [Clyc] 2026-12-29: only a rule gives a key here; a term with
           ;; none has no keys (the server answers NIL, apifort)
-          (when (rule-assertion? ass) (missing-larkc 30238)))
+          ;; [Clyc] RECONSTRUCTED 2026-12-31 (browser-index-test: the server's
+          ;; index frame lists these keys for a term with a simple index)
+          (when (rule-assertion? ass)
+            (setf keys (clyc-simple-rule-index-keys ass keys #'matches-genls-rule-index col sense mt))))
         (let ((next-level-subindex (get-genls-rule-subindex col sense mt)))
           (when (intermediate-index-p next-level-subindex)
             (setf keys (intermediate-index-keys next-level-subindex)))))
@@ -548,7 +584,10 @@ CUTOFF: non-negative-integer-p; a number beyond which to stop counting relevant 
           ;; 30237 likely (setf keys (simple-key-genl-mt-rule-index ass keys col sense mt))
           ;; [Clyc] 2026-12-29: only a rule gives a key here; a term with
           ;; none has no keys (the server answers NIL, apifort)
-          (when (rule-assertion? ass) (missing-larkc 30237)))
+          ;; [Clyc] RECONSTRUCTED 2026-12-31 (browser-index-test: the server's
+          ;; index frame lists these keys for a term with a simple index)
+          (when (rule-assertion? ass)
+            (setf keys (clyc-simple-rule-index-keys ass keys #'matches-genl-mt-rule-index col sense mt))))
         (let ((next-level-subindex (get-genl-mt-rule-subindex col sense mt)))
           (when (intermediate-index-p next-level-subindex)
             (setf keys (intermediate-index-keys next-level-subindex)))))
@@ -567,7 +606,14 @@ CUTOFF: non-negative-integer-p; a number beyond which to stop counting relevant 
           ;; 30236 likely (setf keys (simple-key-function-rule-index ass keys func mt))
           ;; [Clyc] 2026-12-29: only a rule gives a key here; a term with
           ;; none has no keys (the server answers NIL, apifort)
-          (when (rule-assertion? ass) (missing-larkc 30236)))
+          ;; [Clyc] RECONSTRUCTED 2026-12-31: the microtheories, or below
+          ;; one the directions
+          (when (rule-assertion? ass)
+            (if (null mt)
+                (when (matches-function-rule-index ass func)
+                  (pushnew (assertion-mt ass) keys :test #'hlmt-equal))
+                (when (matches-function-rule-index ass func mt)
+                  (pushnew (assertion-direction ass) keys)))))
         (let ((next-level-subindex (get-function-rule-subindex func mt)))
           (when (intermediate-index-p next-level-subindex)
             (setf keys (intermediate-index-keys next-level-subindex)))))

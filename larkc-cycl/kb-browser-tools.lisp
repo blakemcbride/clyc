@@ -1751,6 +1751,113 @@ the argument place of the higher term."
               (when inference (ignore-errors (destroy-inference inference))))))))
     (browser-page "Inference tree" (get-output-stream-string body))))
 
+;;; The whole index of a term (Cyc's browser: the legacy index frame): every
+;;; way the term is indexed with the count at each level -- as an argument of
+;;; a GAF by place, predicate and microtheory; as an argument of a function
+;;; term; its extent as a predicate or function; the rules that mention it by
+;;; kind, side, microtheory and direction; the rest; and what is in it when
+;;; it is a microtheory.
+
+(defun browser-index-entries (term)
+  "((DEPTH KIND KEYS LABEL COUNT) ...) for TERM, in the order of the page.
+KEYS are the index keys below the term: numbers, :POS or :NEG, :FORWARD and
+so on, and terms."
+  (let ((entries nil))
+    (labels ((add (depth kind keys label count)
+               (when (and (integerp count) (plusp count))
+                 (push (list depth kind keys label count) entries)))
+             (name (key)
+               (cond ((eq key :pos) "Consequent")
+                     ((eq key :neg) "Antecedent")
+                     ((keywordp key) (string-capitalize (symbol-name key)))
+                     (t key)))
+             (rules (kind title count-function key-function)
+               ;; sense, microtheory, direction
+               (let ((total (ignore-errors (funcall count-function term))))
+                 (when (and (integerp total) (plusp total))
+                   (add 0 kind nil title total)
+                   (dolist (sense '(:neg :pos))
+                     (let ((n (ignore-errors (funcall count-function term sense))))
+                       (when (and (integerp n) (plusp n))
+                         (add 1 kind (list sense) (name sense) n)
+                         (dolist (mt (ignore-errors (funcall key-function term sense)))
+                           (add 2 kind (list sense mt) mt
+                                (ignore-errors (funcall count-function term sense mt)))
+                           (dolist (direction '(:forward :backward :code))
+                             (add 3 kind (list sense mt direction) (name direction)
+                                  (ignore-errors (funcall count-function term sense mt direction))))))))))))
+      (add 0 :total nil "All KB assertions" (ignore-errors (num-index term)))
+      ;; GAFs by argument place, predicate, microtheory
+      (add 0 :gaf-arg nil "All GAFs" (ignore-errors (num-gaf-arg-index term)))
+      (dolist (argnum (sort (copy-list (ignore-errors (key-gaf-arg-index term))) #'<))
+        (add 1 :gaf-arg (list argnum) (format nil "Arg ~d" argnum) (num-gaf-arg-index term argnum))
+        (dolist (pred (sort (copy-list (key-gaf-arg-index term argnum)) #'string< :key #'browser-predicate-order))
+          (add 2 :gaf-arg (list argnum pred) pred (num-gaf-arg-index term argnum pred))
+          (dolist (mt (ignore-errors (key-gaf-arg-index term argnum pred)))
+            (add 3 :gaf-arg (list argnum pred mt) mt (num-gaf-arg-index term argnum pred mt)))))
+      ;; function terms it is an argument of
+      (add 0 :nart-arg nil "All NARTs" (ignore-errors (num-nart-arg-index term)))
+      (dolist (argnum (sort (copy-list (ignore-errors (key-nart-arg-index term))) #'<))
+        (add 1 :nart-arg (list argnum) (format nil "Arg ~d" argnum) (num-nart-arg-index term argnum))
+        (dolist (function (ignore-errors (key-nart-arg-index term argnum)))
+          (add 2 :nart-arg (list argnum function) function (num-nart-arg-index term argnum function))))
+      ;; extents
+      (when (fort-p term)
+        (add 0 :predicate-extent nil "Predicate extent" (ignore-errors (num-predicate-extent-index term)))
+        (when (plusp (or (ignore-errors (num-predicate-extent-index term)) 0))
+          (dolist (mt (ignore-errors (key-predicate-extent-index term)))
+            (add 1 :predicate-extent (list mt) mt (ignore-errors (num-predicate-extent-index term mt)))))
+        (add 0 :function-extent nil "Function extent" (ignore-errors (num-function-extent-index term)))
+        ;; rules
+        (rules :predicate-rule "All rules" #'num-predicate-rule-index #'key-predicate-rule-index)
+        (rules :isa-rule "All isa rules" #'num-isa-rule-index #'key-isa-rule-index)
+        (rules :genls-rule "All genls rules" #'num-genls-rule-index #'key-genls-rule-index)
+        (rules :genl-mt-rule "All genlMt rules" #'num-genl-mt-rule-index #'key-genl-mt-rule-index))
+      (add 0 :other nil "Miscellaneous" (ignore-errors (num-other-index term)))
+      (when (and (fort-p term) (ignore-errors (isa? term #$Microtheory)))
+        (add 0 :ist nil "Microtheory contents" (ignore-errors (num-mt-index term)))))
+    (nreverse entries)))
+
+(defun browser-index-key-text (key)
+  "KEY as the comparison test writes it: c and the id for a constant, nart and
+the id for a function term, the name of a keyword, a number as it is."
+  (cond ((constant-p key) (format nil "c~d" (constant-internal-id key)))
+        ((nart-p key) (format nil "nart~d" (nart-id key)))
+        ((keywordp key) (symbol-name key))
+        ((integerp key) (princ-to-string key))
+        (t "naut")))
+
+(defun browser-index-page (parameters)
+  "The page, or with out=text one line for each entry: kind, keys, count."
+  (let* ((term (browser-requested-term parameters))
+         (entries (browser-index-entries term)))
+    (if (equal (browser-parameter "out" parameters) "text")
+        (values "200 OK"
+                (with-output-to-string (out)
+                  (loop for (nil kind keys nil count) in entries
+                        do (format out "~(~a~)~{ ~a~} ~d~%" kind (mapcar #'browser-index-key-text keys) count)))
+                "text/plain; charset=utf-8")
+        (let ((body (make-string-output-stream))
+              (term-parameters (if (constant-p term)
+                                   (format nil "c=~a" (browser-url-encode (constant-name term)))
+                                   (format nil "n=~d" (nart-id term)))))
+          (format body "<h1>Index of <span class=cycl>~a</span></h1><p><a href=\"~a\">The term's page</a></p>~
+                        <p class=mt>Every way the term is indexed, with the number of assertions at each level.</p>"
+                  (browser-term-html term) (browser-term-url term))
+          (loop for (depth kind keys label count) in entries
+                do (format body "<div style=\"margin-left:~dem\">~a <span class=n>~:d</span></div>"
+                           (* 2 depth)
+                           (cond ((and (eq kind :gaf-arg) (= depth 2) (fort-p label))
+                                  (format nil "<span class=cycl>~a</span> <a class=mt href=\"/gafs?~a&amp;arg=~d&amp;pred=~a\">list</a>"
+                                          (browser-term-html label) term-parameters (first keys)
+                                          (browser-url-encode
+                                           (if (constant-p label) (constant-name label) (princ-to-string (nart-id label))))))
+                                 ((stringp label)
+                                  (if (zerop depth) (format nil "<b>~a</b>" label) label))
+                                 (t (format nil "<span class=cycl>~a</span>" (browser-term-html label))))
+                           count))
+          (values "200 OK" (browser-page "Index" (get-output-stream-string body)) nil)))))
+
 ;;; The list of tools
 
 (defun browser-tools-page ()
@@ -1809,5 +1916,8 @@ the argument place of the higher term."
         ((string= path "/doc") (values "200 OK" (with-browser-kb (browser-doc-page parameters))))
         ((string= path "/facets") (values "200 OK" (with-browser-kb (browser-facets-page parameters))))
         ((string= path "/inference") (values "200 OK" (with-browser-kb (browser-inference-page parameters))))
+        ((string= path "/index")
+         (multiple-value-bind (status content type) (with-browser-kb (browser-index-page parameters))
+           (if type (values status content type) (values status content))))
         ((string= path "/overlap") (values "200 OK" (with-browser-kb (browser-overlap-page parameters))))
         (t (values "404 Not Found" (browser-page "Not found" "<p>No such page.</p>")))))
