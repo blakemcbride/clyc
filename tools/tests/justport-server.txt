@@ -1,0 +1,36 @@
+200 #$JpCol
+200 T
+200 T
+200 #$jpP
+200 T
+200 T
+200 #$jpQ
+200 T
+200 T
+200 #$JpA
+200 T
+200 T
+200 T
+200 ((:ASSERTION (#$implies (#$jpP ?var0) (#$jpQ ?var0)) #$BaseKB) (:ASSERTION (#$jpP #$JpA) #$BaseKB))
+200 ((:ASSERTION (#$jpP #$JpA) #$BaseKB))
+200 T
+200 ((:ASSERTION (#$jpQ #$JpA) #$BaseKB))
+200 T
+200 ((:ASSERTION (#$implies (#$isa ?var0 #$JpCol) (#$jpQ ?var0)) #$BaseKB) (:ISA (#$isa #$JpA #$JpCol) #$BaseKB))
+200 T
+200 ((:ASSERTION (#$implies (#$isa ?var0 #$JpCol) (#$jpQ ?var0)) #$BaseKB) (:ISA (#$isa #$JpA #$JpCol) #$BaseKB))
+200 ((:ASSERTION (#$implies (#$isa ?var0 #$JpCol) (#$jpQ ?var0)) #$BaseKB) (:ISA (#$isa #$JpA #$JpCol) #$BaseKB))
+200 NIL
+200 NIL
+200 ((:ASSERTION (#$isa #$JpA #$JpCol) #$BaseKB))
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+500 "Expected a cons, got 5 "
+200 T
+200 ((:ASSERTION (#$implies (#$and (#$jpP ?var0) (#$isa ?var0 #$JpCol)) (#$isa ?var0 #$Agent-Generic)) #$BaseKB) (:ASSERTION (#$jpP #$JpA) #$BaseKB) (:ISA (#$isa #$JpA #$JpCol) #$BaseKB))
+200 T
+200 T
+200 T
+200 T

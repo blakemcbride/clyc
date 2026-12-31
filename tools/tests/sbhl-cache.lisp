@@ -7,6 +7,8 @@
 ;;; two: new terms, after each of sixteen asserts, unasserts and kills.
 (in-package :clyc)
 (defvar *diff* 0) (defvar *asked* 0) (defvar *shown* 0)
+;; terms of the KB itself, for the last step
+(defvar *extra* nil)
 (defun search-says (pred sub node)
   ;; the caches set aside: the graph is walked
   (let ((*suspend-sbhl-cache-use?* t) (*sbhl-justification-search-p* nil))
@@ -36,7 +38,7 @@
       (let ((nodes (let ((l nil)) (do-set (n (get-cached-nodes-set-for-pred pred)) (push n l)) l)))
         (dolist (view (list :all #$BaseKB #$UniversalVocabularyMt *m1* *m2*))
           (dolist (node nodes)
-            (dolist (sub (append *terms* (list #$Dog #$isa #$genls #$PlusFn #$MotherFn #$BaseKB)))
+            (dolist (sub (append *terms* (remove-if-not #'valid-fort? *extra*) (list #$Dog #$isa #$genls #$PlusFn #$MotherFn #$BaseKB)))
               (incf *asked*)
               (let ((a (if (eq view :all) (with-all-mts (cache-says pred sub node)) (with-inference-mt-relevance view (cache-says pred sub node))))
                     (b (if (eq view :all) (with-all-mts (search-says pred sub node)) (with-inference-mt-relevance view (search-says pred sub node)))))
@@ -62,4 +64,11 @@
   (st "kill-col" (cyc-kill c1))
   (st "kill-mt" (cyc-kill *m1*))
   (st "kill-rest" (dolist (x (list f1 f2 c2 p1 p2 x1 x2 *m2*)) (cyc-kill x))))
+;; 2026-12-31: a collection of the KB itself is killed, whose instances have
+;; other types in other microtheories (the cache lost six relations here
+;; that still held; notes/port-bugs.md)
+(setf *extra* (with-all-mts (append (subseq (all-instances #$TransitiveBinaryPredicate) 0 300)
+                                    (all-specs #$TransitiveBinaryPredicate))))
+(st "kb-before" nil)
+(st "kill-kb-collection" (cyc-kill #$TransitiveBinaryPredicate))
 (format t "~&(:CACHE :total ~d :differ ~d :cache-in-use ~a)~%" *asked* *diff* (check-sbhl-caches?))

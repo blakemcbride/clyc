@@ -560,7 +560,17 @@ a walk of the graph.")
                                                                term1 cached-relation))
                          (setf retracted? t)
                          (retract-from-sbhl-cache pred cached-relation term1 mt))))
-                   v-cache))))
+                   v-cache))
+        ;; [Clyc] 2026-12-31: the cache names for each relation only the
+        ;; most general microtheories it holds in. When the link in such a
+        ;; microtheory goes, the relation may still hold in another by
+        ;; another link, which was never written down: after
+        ;; (cyc-kill #$TransitiveBinaryPredicate) the cache had lost
+        ;; (#$isa #$genlMultiMediaFeatures #$Predicate), which
+        ;; #$MultiMediaAnalysisMt still gives. So when something was taken
+        ;; out, the relations of the term are found again from the graph.
+        (when (and retracted? (fort-p term1) (valid-fort? term1))
+          (reset-cached-sbhl-relations-for-node pred term1))))
     retracted?))
 
 (defun recache-sbhl-caches? ()

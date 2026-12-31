@@ -726,20 +726,42 @@ first is the formula in a list when it is asserted in MT itself, else NIL."
     (values (and assertion (list formula))
             (and assertion t))))
 
+;; [Clyc] 2026-12-31 (apiport test justport): rewritten from the server's
+;; answers through its API port. It gives the supports of one argument, the
+;; first in the assertion's list: ((:ASSERTION FORMULA MT)) when that one is
+;; the asserting itself, else what it was deduced from, as a flat list of
+;; (:ASSERTION FORMULA MT) for an assertion (a rule with the engine's own
+;; variable names, ?var0) and (MODULE SENTENCE MT) for another support,
+;; ((:ISA (#$isa A COL) MT)). A rule's own formula gives NIL. This one gave
+;; a list for each argument, with the support objects themselves in it.
+(defun clyc-fi-support (support)
+  (cond ((assertion-p support)
+         (list :assertion
+               (or (ignore-errors (assertion-formula support))
+                   (ignore-errors (assertion-el-formula support)))
+               (assertion-mt support)))
+        (t (let ((hl-support (cond ((hl-support-p support) support)
+                                   ((kb-hl-support-p support)
+                                    (ignore-errors (kb-hl-support-hl-support support))))))
+             (if hl-support
+                 (list (hl-support-module hl-support)
+                       (hl-support-sentence hl-support)
+                       (hl-support-mt hl-support))
+                 support)))))
+
 (defun fi-justify (formula mt &optional backchain)
-  "The supports of the assertion of FORMULA in MT: for each of its arguments,
-(:ASSERTION FORMULA MT) when it is asserted, or the list of what it was
-deduced from."
+  "The supports of the first argument of the assertion of FORMULA in MT:
+((:ASSERTION FORMULA MT)) when it is asserted, or what it was deduced from."
   (declare (ignore backchain))
-  ;; [Clyc] 2026-12-30 (fiapi): an asserted argument is given as the server
-  ;; gives it, and a formula that is not in MT leaves a warning.
+  (clyc-fi-expect (consp formula) "a cons" formula)
   (let ((assertion (ignore-errors (find-assertion-cycl formula mt))))
-    (cond (assertion
-           (mapcar (lambda (argument)
-                     (if (asserted-argument-p argument)
-                         (list :assertion formula mt)
-                         (copy-list (deduction-supports argument))))
-                   (assertion-arguments assertion)))
+    (cond ((and assertion (gaf-assertion? assertion))
+           (let ((argument (first (assertion-arguments assertion))))
+             (cond ((null argument) nil)
+                   ((asserted-argument-p argument)
+                    (list (list :assertion formula mt)))
+                   (t (mapcar #'clyc-fi-support (deduction-supports argument))))))
+          (assertion nil)
           (t
            (signal-fi-warning (list :assertion-not-present
                                     "Formula ~S in mt ~S is not in the KB"

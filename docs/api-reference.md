@@ -6890,7 +6890,7 @@ documentation string, it is given.
 - `fi-create-skolem` (*not defined*)
 - `fi-denotation`: [Cyc] The terms STRING denotes.
 - `fi-hypothesize`: [Clyc] Suppose FORMULA in MT: for each variable of its facts (a literal standing alone, not one of a rule) a new constant is made, named NAME-PREFIX-TYPE-N after the narrowest collection the formula lays on the variable (Term when it lays none), and the formula is asserted of those constants. The bindings of variable to constant are returned, ((T . T)) when there was no variable to bind, NIL when the formula cannot be supposed (ill formed, or the terms could not be of their types).
-- `fi-justify`: The supports of the assertion of FORMULA in MT: for each of its arguments, (:ASSERTION FORMULA MT) when it is asserted, or the list of what it was deduced from.
+- `fi-justify`: The supports of the first argument of the assertion of FORMULA in MT: ((:ASSERTION FORMULA MT)) when it is asserted, or what it was deduced from.
 - `fi-merge`
 - `fi-prove`: [Clyc] Try to prove FORMULA in MT. For (#$implies A B) the antecedent A is supposed in a new hypothetical context below MT (FI-HYPOTHESIZE) and B is asked there of the supposed terms; the answer is that query's: (NIL) when B follows and has no variable left, a list of bindings, or NIL. An antecedent that cannot be supposed proves the implication: (NIL). Anything else is asked as it stands. The context and its terms are left in the KB, as on the server.
 - `fi-reassert`: Assert FORMULA in MT again: remove what is there and assert it afresh.
@@ -7172,7 +7172,7 @@ documentation string, it is given.
 - `nconc2`
 - `new-bookkeeping-info`: [Cyc] Constructs a plist from any or all of the arguments passed in, suitable for passing to @xref with-bookkeeping-info
 - `new-constant-name-spec-p`
-- `new-cyc-query`: [Cyc] Creates, runs, and destroys an inference.  Returns the results, whose format is specified by the :return property of QUERY-PROPERTIES. If :problem-store is specified in QUERY-PROPERTIES, uses that store, otherwise creates a new one and destroys it afterwards. @param QUERY-PROPERTIES query-properties-p; see the definition of   query-properties-p for explanations of all query properties. @return 0 results, format specified by :return property @return 1 query-halt-reason-p, why the query halted @return 2 nil or inference-p; the inference object used to carry out this inference, if the inference was specified to be :continuable? or :browsable?.  This inference object can be examined or continued. One example use of the inference object is for sharing a problem store; one can extract the problem store from the inference  (@see inference-problem-store), and then start a new cyc query passing in the :problem-store property with the value you got from the first inference.  Don't forget to @xref destroy-problem-store when you're done. @return 3 metrics, format specified by :metrics property
+- `new-cyc-query`: [Cyc] Creates, runs, and destroys an inference. Returns the results, why the query halted, the inference when it is kept, and the metrics.
 - `new-dictionary`
 - `new-guid`: Generate a new random GUID.
 - `new-reader-writer-lock`

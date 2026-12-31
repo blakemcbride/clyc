@@ -1,0 +1,123 @@
+200 #$RpBird
+200 T
+200 T
+200 #$RpPenguin
+200 T
+200 T
+200 #$RpThing
+200 T
+200 T
+200 T
+200 #$rpFlies
+200 T
+200 T
+200 #$rpSwims
+200 T
+200 T
+200 #$rpHas
+200 T
+200 T
+200 #$rpNear
+200 T
+200 T
+200 T
+200 T
+200 #$RpTweety
+200 T
+200 #$RpPingu
+200 T
+200 #$RpRock
+200 T
+200 #$RpWings
+200 T
+200 T
+200 NIL
+200 (NIL)
+200 (((?X . #$RpPingu)) ((?X . #$ThePrototypicalRpPenguin)) ((?X . #$RpTweety)) ((?X . #$ThePrototypicalRpBird)))
+200 (((?X . #$RpPingu)) ((?X . #$ThePrototypicalRpPenguin)) ((?X . #$RpTweety)) ((?X . #$ThePrototypicalRpBird)))
+200 NIL
+200 T
+200 (((?X . #$RpTweety)) ((?X . #$ThePrototypicalRpBird)))
+200 NIL
+200 NIL
+200 T
+200 (((?X . #$RpPingu)) ((?X . #$RpTweety)) ((?X . #$ThePrototypicalRpBird)))
+200 T
+200 T
+200 T
+200 (((?X . #$RpTweety)) ((?X . #$ThePrototypicalRpBird)))
+200 (((?X . #$RpPingu)))
+200 T
+200 T
+200 (((?X . #$RpPingu) (?Y . #$RpWings)))
+200 T
+200 (((?X . #$RpRock) (?Y . #$RpWings)) ((?X . #$RpPingu) (?Y . #$RpWings)))
+200 2
+200 T
+200 (((?X . #$RpPingu) (?Y . #$RpWings)))
+200 T
+200 T
+200 T
+200 (((?X . #$RpRock) (?Y . #$RpWings)) ((?X . #$RpPingu) (?Y . #$RpWings)))
+200 T
+200 (((?X . #$RpPingu) (?Y . #$RpWings)))
+200 T
+200 T
+200 T
+200 (((?X . #$RpPingu) (?Y . #$RpTweety)) ((?X . #$RpTweety) (?Y . #$RpPingu)))
+200 T
+200 NIL
+200 T
+200 (((?X . #$ThePrototypicalRpPenguin)) ((?X . #$RpPingu)))
+200 #$RpPongo
+200 T
+200 (((?X . #$RpPongo)) ((?X . #$ThePrototypicalRpPenguin)) ((?X . #$RpPingu)))
+200 T
+200 (((?X . #$RpPongo)) ((?X . #$ThePrototypicalRpPenguin)) ((?X . #$RpPingu)))
+200 NIL
+200 T
+200 T
+200 T
+200 NIL
+200 T
+200 (((?X . #$RpRock)) ((?X . #$RpPongo)) ((?X . #$ThePrototypicalRpPenguin)) ((?X . #$RpPingu)))
+200 T
+200 NIL
+200 0
+200 NIL
+200 (NIL)
+200 NIL
+200 NIL
+200 (NIL)
+200 (NIL)
+200 (((?X . #$RpTweety)) ((?X . #$ThePrototypicalRpBird)))
+200 NIL
+200 T
+200 T
+200 (((?W . #$RpTweety)) ((?W #$SKF-5679051828 #$RpWings)))
+200 (((?W . #$RpTweety)) ((?W #$SKF-5679051828 #$RpWings)))
+200 (((?A . #$RpTweety) (?B . #$RpWings)) ((?A . #$RpWings) (?B . #$RpTweety)) ((?A #$SKF-5679051828 #$RpRock) (?B . #$RpRock)) ((?A . #$RpRock) (?B #$SKF-5679051828 #$RpRock)))
+500 "Formula    (#$implies (#$rpFlies ?X) (#$rpFlies ?X))  in #$BaseKB was a tautology. "
+500 "Formula    (#$implies (#$rpFlies ?X) (#$isa ?X 5))  was not well formed because:  Term 5 violates arg-isa #$Collection applicable to argument 2 of relation #$isa in mt #$BaseKB. Term 5 violates arg-isa #$Collection applicable to argument 2 of relation #$isa in mt #$BaseKB. Term 5 violates arg-isa #$Collection applicable to argument 2 of relation #$isa (via #<(#$InverseBinaryPredicateFn #$isa)>) in mt #$BaseKB. Term 5 violates arg-isa #$Collection applicable to argument 2 of relation #$isa (via #<(#$InverseBinaryPredicateFn #$isa)>) in mt #$BaseKB. Term 5 violates #$defnSufficient \"CYC-SET-OF-TYPE-SUFFICIENT\" of collection #$SetOrCollection applicable to arg 2 of #$isa (via #$elementOf) in mt #$BaseKB. Term 5 violates arg-isa #$SetOrCollection applicable to argument 2 of relation #$isa (via #$elementOf) in mt #$BaseKB. "
+500 "Formula    (#$implies (#$rpFlies ?X ?Y) (#$rpSwims ?X))  was not well formed because:  The #$arity of #$rpFlies is 1. "
+200 T
+200 T
+200 T
+200 T
+200 (NIL)
+200 T
+200 (((?X . #$RpTweety) (?Y . #$RpRock)))
+200 (NIL)
+200 T
+200 T
+200 T
+200 T
+200 T
+200 T
+200 T
+200 T
+200 T
+200 T
+200 T
+200 (#$RP-PennTag #$RPG-7 #$RPG-NonPlayerCharacter #$RPG-PlayerCharacter #$RPM-TheProgram #$RPSRealtyTrust-Corporation #$Rpc-Cmsd-TheProgram #$Rpc-Mountd-TheProgram #$Rpc-Nfsd-TheProgram #$Rpc-autofsd-TheProgram #$Rpc-lockd-TheProgram #$Rpc-nisd-TheProgram #$Rpc-rstatd-TheProgram #$Rpc-rwalld-TheProgram #$Rpc-statd-TheProgram #$Rpc-ttdbserverd-TheProgram #$RpcLocator-TheProgram #$RpcRequestForwardingFault #$Rpcbind-TheProgram #$Rpcgen-TheProgram #$Rpcltscm-Dll-TheLibrary #$Rpcss-TheProgram #$Rpm2cpio-TheProgram #$Rpm_query-TheProgram #$rPChoiceDeterminesVMAttribute)
+200 (#$RP-PennTag #$RPG-7 #$RPG-NonPlayerCharacter #$RPG-PlayerCharacter #$RPM-TheProgram #$RPSRealtyTrust-Corporation #$Rpc-Cmsd-TheProgram #$Rpc-Mountd-TheProgram #$Rpc-Nfsd-TheProgram #$Rpc-autofsd-TheProgram #$Rpc-lockd-TheProgram #$Rpc-nisd-TheProgram #$Rpc-rstatd-TheProgram #$Rpc-rwalld-TheProgram #$Rpc-statd-TheProgram #$Rpc-ttdbserverd-TheProgram #$RpcLocator-TheProgram #$RpcRequestForwardingFault #$Rpcbind-TheProgram #$Rpcgen-TheProgram #$Rpcltscm-Dll-TheLibrary #$Rpcss-TheProgram #$Rpm2cpio-TheProgram #$Rpm_query-TheProgram #$rPChoiceDeterminesVMAttribute)
