@@ -225,7 +225,7 @@ apigt      SAME 171 of 180
 apilist    SAME 252 of 252
 colwt      SAME 8 of 8
 apiform    SAME 314 of 316
-apistr     SAME 379 of 385
+apistr     SAME 381 of 385
 apiobj     SAME 858 of 858
 defnsrv    SAME 8 of 9
 openwff    SAME 50 of 50
@@ -261,6 +261,11 @@ evalall    SAME 514 of 562
 apizero3   SAME 45 of 49
 diffuna    SAME 32 of 35
 illops     SAME 8 of 8
+illops2    SAME 19 of 19
+illops3    SAME 33 of 35
+illq       SAME 50 of 66
+apiill1    SAME 737 of 754
+apiill2    SAME 458 of 496
 assert     SAME 21 of 21
 nart       SAME 10 of 10
 hooks      SAME 6 of 6
@@ -707,7 +712,7 @@ tmw7       SAME 34 of 34
 tmw8       SAME 25 of 28
 tmi1       SAME 34 of 34
 tmi2       SAME 28 of 28
-tmi3       SAME 34 of 34
+tmi3       SAME 33 of 34
 tmi4       SAME 34 of 34
 tmi5       SAME 28 of 28
 tmi6       SAME 19 of 28
@@ -962,6 +967,7 @@ qualopen   QUALOPEN 3 of 3
 planrows   PLANROWS 11 of 11
 dumpkb     DUMPKB 7 of 7 (280M written) 
 journalops JOURNALOPS ok: 51 entries (:ADD-ARGUMENT :ASSERT :CREATE :MERGE :REMOVE-ALL :REMOVE-ARGUMENT :RENAME :UNASSERT ) replayed, same counts 
+journalbad JOURNALBAD ok: 6 good entries applied, 7 bad ones passed over 
 CACHESOPS kbcaches   176380 compared, 0 differences
 CACHESOPS atcache    416142 compared, 0 differences
 CACHESOPS somewhere  3840 compared, 0 differences
@@ -970,7 +976,10 @@ CACHESOPS sbhlcache  95363 compared, 0 differences
 CACHESOPS NEWFACTS tried 4160 found 4160 missed 0 unindexed 0
 CACHESOPS TMSCHK assertions 1883340 without-arguments 5 dead-supports 0 dead-dependents 0
 apijournal APIJOURNAL 6 of 6 (12:  1 :ADD-ARGUMENT 5 :ASSERT 3 :CREATE 1 :MERGE 1 :REMOVE-ALL 1 :RENAME  journal entries) 
-errkind    ERRKIND-TIMEOUT gt-min-superiors-excluding ERRKIND-TIMEOUT gt-redundant-inferiors ERRKIND-TIMEOUT gt-redundant-superiors 
+errkind    ERRKIND-SUMMARY 1559 functions in the table, 6180 calls, 0 faults, 0 timeouts 
+apiill     APIILL 40 of 40 
+apipar     APIPARALLEL ok: 6 clients at once, 270 questions, then 234 changes with 72 questions 
+biginput   BIGINPUT 18 of 18 
 sbhlcache  SBHLCACHE 95373 questions, 0 differences 
 sbhlgraph  SBHLGRAPH 77320 comparisons, 0 differences 
 somewhere  SOMEWHERE 3840 sets compared, 0 differences 
@@ -1018,13 +1027,13 @@ LOST ((#$implies (#$and (?PRED . ?ARGS) (#$argGenl ?PRED ?N ?COL) (#$argN ?ARGN 
 == module-sweep
 ASKED 6325 ERRKINDS 0
 == eval-sweep
-ASKED 7938 ANSWERED 632 ERRKINDS 0
+ASKED 7938 ANSWERED 633 ERRKINDS 0
 FUNCTIONS 249
 == assert-sweep
 ASSERT preds 97 tried 4378 accepted 229 removed 229 errkinds 0 left-behind -3
 LOST 1 by (#$isa #$Collection #$Collection)
 == api-ill-sweep
-API terms 24 calls 4029 errors 63 kinds 63
+API terms 24 calls 4029 errors 36 kinds 36
 == logic2-sweep
 LOGIC facts 261 asked 6786 wrong 14 errors 0
 KIND ELEMENT-OF 6
@@ -1048,6 +1057,6 @@ JOURNAL replayed 341 failed 0
 JOURNAL replayed constants 188199 narts 48239 assertions 1890130 new 208
 JOURNAL only-in-first 0 only-in-replay 0
 ;;; world started: 188,172 constants, 48,238 NARTs, 1,890,025 assertions
-;;; journal /tmp/clyc-journal.CtQTGm/j.lisp: 171 changes applied
+;;; journal /tmp/clyc-journal.Gn7FUd/j.lisp: 171 changes applied
 JOURNAL from-world constants 188199 narts 48239 assertions 1890130 new 208
 JOURNAL world: only-in-first 0 only-from-world 0
