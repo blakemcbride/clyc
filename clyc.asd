@@ -661,6 +661,7 @@ and permission notice:
                                      (:file "clyc-sksi-tls") ;; [Clyc] new: encrypted connections for SKSI sources, through libssl
                                      (:file "clyc-sksi-db") ;; [Clyc] new: SQLite and PostgreSQL as SKSI sources
                                      (:file "clyc-sksi-mysql") ;; [Clyc] new: MySQL as an SKSI source
+                                     (:file "clyc-sksi-sparql") ;; [Clyc] new: a SPARQL endpoint as an SKSI source
                                      (:file "hl-storage-module-declarations")
                                      (:file "bookkeeping-store")
                                      (:file "dumper")

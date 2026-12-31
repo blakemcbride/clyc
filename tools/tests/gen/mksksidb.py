@@ -24,11 +24,23 @@ with open(os.path.join(d, 'people.sql'), 'w', encoding='utf-8') as f:
     f.write('CREATE TABLE people (id integer NOT NULL PRIMARY KEY, name varchar(200) NOT NULL, age integer, city varchar(10), salary double precision);\n')
     for p in people: f.write('INSERT INTO people (id, name, age, city, salary) VALUES (%s);\n' % ', '.join(q(v) for v in p))
     f.write('CREATE TABLE empty_table (a integer);\n')
+# the same people as RDF, for the SPARQL endpoint
+def ntlit(v): return '"%s"' % v.replace('\\', '\\\\').replace('"', '\\"')
+with open(os.path.join(d, 'people.nt'), 'w', encoding='utf-8') as f:
+    X = 'http://www.w3.org/2001/XMLSchema#'
+    for i, name, age, city, salary in people:
+        S = '<http://ex.org/person/%d>' % i
+        f.write('%s <http://ex.org/name> %s%s .\n' % (S, ntlit(name), '@en' if i % 3 == 0 else ''))
+        f.write('%s <http://ex.org/age> "%d"^^<%sinteger> .\n' % (S, age, X))
+        f.write('%s <http://ex.org/salary> "%s"^^<%sdouble> .\n' % (S, repr(salary), X))
+        if city: f.write('%s <http://ex.org/livesIn> <http://ex.org/city/%s> .\n' % (S, city))
+        if i % 20 == 0: f.write('%s <http://ex.org/livesIn> "somewhere" .\n' % S)
 db = sqlite3.connect(os.path.join(d, 'people.db'))
 db.executescript(open(os.path.join(d, 'people.sql'), encoding='utf-8').read()); db.commit(); db.close()
 
 terms = [('mt', 'ClycDbContentMt'), ('qmt', 'ClycDbQueryMt'), ('pks', 'ClycDbPeopleKS'), ('pps', 'ClycDbPeoplePS'), ('pls', 'ClycDbPeopleLS'),
          ('person', 'ClycDbPerson'), ('city', 'ClycDbCity'), ('pfn', 'ClycDbPersonFn'), ('cfn', 'ClycDbCityFn'),
+         ('sks', 'ClycDbRdfKS'), ('sps', 'ClycDbRdfPS'), ('sls', 'ClycDbRdfLS'), ('rage', 'clycDbRdfAge'), ('rname', 'clycDbRdfName'), ('rlives', 'clycDbRdfLivesIn'), ('rsalary', 'clycDbRdfSalary'),
          ('age', 'clycDbAge'), ('name', 'clycDbName'), ('lives', 'clycDbLivesIn'), ('next', 'clycDbAgeNextYear'), ('salary', 'clycDbSalary'), ('fav', 'clycDbFavourite')]
 L = ['(in-package :clyc)',
      '(setf *print-pretty* nil *print-circle* nil *read-default-float-format* (quote double-float))',
@@ -47,7 +59,7 @@ for c in ('person', 'city'):
 for fn, col in (('pfn', 'person'), ('cfn', 'city')):
     A('(list #$isa *%s* #$UnaryFunction)' % fn); A('(list #$isa *%s* #$UnreifiableFunction)' % fn)
     A('(list #$arity *%s* 1)' % fn); A('(list #$arg1Isa *%s* #$Thing)' % fn); A('(list #$resultIsa *%s* *%s*)' % (fn, col))
-for p in ('age', 'name', 'lives', 'next', 'salary'):
+for p in ('age', 'name', 'lives', 'next', 'salary', 'rage', 'rname', 'rlives', 'rsalary'):
     A('(list #$isa *%s* #$BinaryPredicate)' % p); A('(list #$arity *%s* 2)' % p)
 A('(list #$isa *fav* #$UnaryPredicate)'); A('(list #$arity *fav* 1)')
 A('(list #$isa *pks* #$StructuredKnowledgeSource)'); A('(list #$isa *pps* #$PhysicalSchema)'); A('(list #$isa *pls* #$LogicalSchema)')
@@ -60,6 +72,18 @@ dec('*city*', 1, '(list *cfn* %s)' % pv('city')); dec('#$Integer', 2, '(list #$P
 mean('(list *age* %s %s)' % (P, lv('#$Integer', 1))); mean('(list *name* %s %s)' % (P, lv('#$CharacterString', 1)))
 mean('(list *lives* %s %s)' % (P, lv('*city*', 1))); mean('(list *next* %s %s)' % (P, lv('#$Integer', 2))); mean('(list *salary* %s %s)' % (P, lv('#$Integer', 3)))
 A('(list *fav* (list *cfn* "AUS"))', '*mt*'); A('(list *fav* (list *cfn* "ELP"))', '*mt*')
+# the endpoint's triples: a predicate of the store is a predicate here when the column p says so
+A('(list #$isa *sks* #$StructuredKnowledgeSource)'); A('(list #$isa *sps* #$PhysicalSchema)'); A('(list #$isa *sls* #$LogicalSchema)')
+A('(list #$physicalSchemaSourceMap *sps* *sks*)'); A('(list #$logicalSchemaSourceMap *sls* *sks*)'); A('(list #$contentMt *sks* *mt*)')
+def slv(col, n): return '(list #$TheLogicalFieldValueFn *sls* %s %d)' % (col, n)
+def spv(name): return '(list #$ThePhysicalFieldValueFn *sps* "%s")' % name
+for col, n_, e in (('*person*', 1, '(list *pfn* %s)' % spv('s')), ('*city*', 1, '(list *cfn* %s)' % spv('o')), ('#$Thing', 1, spv('o')), ('#$CharacterString', 1, spv('p')), ('#$CharacterString', 2, spv('otype'))):
+    A('(list #$fieldDecoding *sls* %s *sps* %s)' % (slv(col, n_), e))
+def smean(pred, iri, obj, kind):
+    A('(list #$conditionalMeaningSentenceOfSchema (list #$TheSet *sls*) (list #$and (list #$equals %s "http://ex.org/%s") (list #$equals %s "%s")) *sls* (list *%s* %s %s))' % (slv('#$CharacterString', 1), iri, slv('#$CharacterString', 2), kind, pred, slv('*person*', 1), obj))
+smean('rage', 'age', slv('#$Thing', 1), 'literal'); smean('rname', 'name', slv('#$Thing', 1), 'literal')
+smean('rsalary', 'salary', slv('#$Thing', 1), 'literal'); smean('rlives', 'livesIn', slv('*city*', 1), 'iri')
+A('(list *fav* (list *cfn* "http://ex.org/city/AUS"))', '*mt*')
 exp = []
 def out(tag, form, value):
     L.append('(format t "~&SK %s ~a~%%" (handler-case (let ((v %s)) (if (stringp v) v (prin1-to-string v))) (error (e) (list :error (remove #\\Newline (princ-to-string e))))))' % (tag, form))
@@ -160,6 +184,57 @@ for spec in drivers:
         L.append(reg(base + ' :user "clyctrust"')); L.append('(sksi-activate-source *pks*)')
         out('postgresql-read-only', '(handler-case (progn (sksi-pg-simple (sksi-source-handle (sksi-find-source *pks*)) "DELETE FROM people") :deleted) (error () :refused))', ':REFUSED')
         out('postgresql-still-there', n('(list *age* (quote ?P) (quote ?A))'), len(people))
+    elif kind == 'sparql':
+        url = 'http://127.0.0.1:%s' % port
+        def sreg(extra): return '(sksi-register-source *sks* :driver :sparql %s)' % extra
+        def srefused(tag, extra): out(tag, '(handler-case (progn %s :accepted) (error () :refused))' % sreg(extra), ':REFUSED')
+        def per(i): return '(list *pfn* "http://ex.org/person/%d")' % i
+        def squestions(t):
+            out(t + '-age-all', n('(list *rage* (quote ?P) (quote ?A))'), len(people))
+            out(t + '-age-of-17', '(new-cyc-query (list *rage* %s (quote ?A)) *qmt*)' % per(17), '(((?A . %d)))' % people[16][2])
+            out(t + '-age-is', n('(list *rage* (quote ?P) %d)' % A30), len(a30))
+            out(t + '-age-true', n('(list *rage* %s %d)' % (per(17), people[16][2])), 1)
+            out(t + '-age-false', n('(list *rage* %s %d)' % (per(17), people[16][2] + 1)), 0)
+            out(t + '-nobody', n('(list *rage* %s (quote ?A))' % per(9999)), 0)
+            out(t + '-no-iri', n('(list *rage* (list *pfn* "not an <iri>") (quote ?A))'), 0)
+            for i in sorted(special):
+                out(t + '-name-%d' % i, '(new-cyc-query (list *rname* (quote ?P) %s) *qmt*)' % ls(special[i]), '(((?P #$ClycDbPersonFn "http://ex.org/person/%d")))' % i)
+            out(t + '-name-of-43', '(equal (new-cyc-query (list *rname* %s (quote ?N)) *qmt*) (list (list (cons (quote ?N) %s))))' % (per(43), ls(special[43])), 'T')
+            out(t + '-lives-all', n('(list *rlives* (quote ?P) (quote ?C))'), len([p for p in people if p[3]]))
+            out(t + '-lives-aus', n('(list *rlives* (quote ?P) (list *cfn* "http://ex.org/city/AUS"))'), len([p for p in people if p[3] == 'AUS']))
+            out(t + '-a-literal-is-no-city', n('(list *rlives* (quote ?P) (list *cfn* "somewhere"))'), 0)
+            out(t + '-salary-decimal', n('(list *rsalary* (quote ?P) 45000.5d0)'), len([p for p in people if p[4] == 45000.5]))
+            out(t + '-salary-whole', n('(list *rsalary* (quote ?P) 90000)'), len([p for p in people if p[4] == 90000]))
+            out(t + '-join-kb', n('(list #$and (list *fav* (quote ?C)) (list *rlives* (quote ?P) (quote ?C)) (list *rage* (quote ?P) (quote ?A)))'), len([p for p in people if p[3] == 'AUS']))
+            out(t + '-queryable', n('(list #$sksiSourceQueryable *sks*)'), 1)
+        L.append(sreg(':url "%s/sparql"' % url)); L.append('(sksi-activate-source *sks*)')
+        squestions('sparql')
+        out('sparql-described', '(and (search "the SPARQL endpoint http://127.0.0.1" (browser-sksi-sources-page)) t)', 'T')
+        out('sparql-chunked', '(progn %s (sksi-activate-source *sks*) %s)' % (sreg(':url "%s/chunked"' % url), n('(list *rage* (quote ?P) (quote ?A))')), len(people))
+        out('sparql-signed-in', '(progn %s (sksi-activate-source *sks*) %s)' % (sreg(':url "%s/auth" :user "clyc" :password "secret-sp"' % url), n('(list *rage* (quote ?P) (quote ?A))')), len(people))
+        out('sparql-password-not-shown', '(list (search "secret" (prin1-to-string (sksi-sources))) (search "secret" (browser-sksi-sources-page)))', '(NIL NIL)')
+        srefused('sparql-wrong-password', ':url "%s/auth" :user "clyc" :password "wrong"' % url)
+        srefused('sparql-no-password', ':url "%s/auth"' % url)
+        srefused('sparql-error', ':url "%s/error"' % url)
+        srefused('sparql-redirect-not-followed', ':url "%s/redirect"' % url)
+        srefused('sparql-nobody-listens', ':url "http://127.0.0.1:1/sparql"')
+        srefused('sparql-not-http', ':url "ftp://127.0.0.1/sparql"')
+        srefused('sparql-user-in-address', ':url "http://clyc:secret-sp@127.0.0.1:%s/auth"' % port)
+        srefused('sparql-tls-on-http', ':url "%s/sparql" :tls t' % url)
+        if len(parts) > 3:
+            hs = 'https://localhost:%s/sparql' % parts[2]
+            L.append(sreg(':url "%s" :tls-ca-file "%s"' % (hs, parts[3]))); L.append('(sksi-activate-source *sks*)')
+            squestions('sparql-https')
+            out('sparql-https-described', '(and (search "encrypted, the certificate checked" (browser-sksi-sources-page)) t)', 'T')
+            srefused('sparql-https-unknown-authority', ':url "%s"' % hs)
+            out('sparql-https-not-checked', '(progn %s (sksi-activate-source *sks*) %s)' % (sreg(':url "%s" :tls :no-verify' % hs), n('(list *rage* (quote ?P) (quote ?A))')), len(people))
+            srefused('sparql-https-plain-server', ':url "https://127.0.0.1:%s/sparql" :tls :no-verify' % port)
+        out('sparql-query-text', '(sksi-sparql-query (list (cons "p" "http://ex.org/age") (cons "otype" "literal") (cons "o" 44)))', 'SELECT ?s ?p ?o WHERE { VALUES ?p { <http://ex.org/age> } ?s ?p ?o . FILTER(?o = 44) } LIMIT 200001')
+        out('sparql-query-text-string', '(sksi-sparql-query (list (cons "s" "http://ex.org/a") (cons "o" "a \\"b\\" \\\\ c")) "http://ex.org/g" 5)', 'SELECT ?s ?p ?o FROM <http://ex.org/g> WHERE { VALUES ?s { <http://ex.org/a> } ?s ?p ?o . FILTER(str(?o) = "a \\"b\\" \\\\ c") } LIMIT 5')
+        out('sparql-query-text-none', '(list (sksi-sparql-query (list (cons "p" "no iri"))) (sksi-sparql-query (list (cons "s" "a:b> } DROP ALL #"))) (sksi-sparql-query (list (cons "otype" "other"))))', '(:NONE :NONE :NONE)')
+        out('json', r'''(let ((r (sksi-json-parse "{\"a\": [1, -2.5, 1e3, true, false, null, \"x\\n\\u00e9\\ud83d\\ude00\"], \"b\": {}}"))) (list (equalp (subseq (cdr (first r)) 0 6) (vector 1 -2.5d0 1000 :true :false :null)) (string= (aref (cdr (first r)) 6) (format nil "x~a~a~a" (code-char 10) (code-char 233) (code-char 128512))) (car (second r)) (cdr (second r))))''', '(T T "b" NIL)')
+        for name, text in (('open', '{\\"a\\": '), ('trailing', '[1] 2'), ('word', 'nul'), ('lisp', '#.(print 1)'), ('half', '\\"\\\\ud83d\\"'), ('deep', '[' * 100)):
+            out('json-refuses-' + name, '(handler-case (sksi-json-parse "%s") (error () :refused))' % text, ':REFUSED')
     elif kind in ('mysql', 'mariadb'):
         base = ':mysql :host "127.0.0.1" :port %s :database "clyctest" :table "people" :user "clyc"' % port
         L.append(reg(base + ' :password "secret-my"')); L.append('(sksi-activate-source *pks*)')
@@ -178,7 +253,7 @@ for spec in drivers:
         out(kind + '-one-statement', '(handler-case (progn (sksi-mysql-query (sksi-source-handle (sksi-find-source *pks*)) "SELECT 1; SELECT 2") :ran) (error () :refused))', ':REFUSED')
         out(kind + '-read-only', '(handler-case (progn (sksi-mysql-query (sksi-source-handle (sksi-find-source *pks*)) "DELETE FROM people") :deleted) (error () :refused))', ':REFUSED')
         out(kind + '-still-there', n('(list *age* (quote ?P) (quote ?A))'), len(people))
-out('before-save', '(progn (sksi-before-save-world) (let ((s (sksi-find-source *pks*))) (list (getf (sksi-source-spec s) :password) (sksi-source-handle s) (sksi-source-active? s))))', '(NIL NIL NIL)')
+out('before-save', '(progn (sksi-before-save-world) (list (length *sksi-sources*) (loop for s in *sksi-sources* always (and (null (getf (sksi-source-spec s) :password)) (null (sksi-source-handle s)) (not (sksi-source-active? s))))))', '(%d T)' % ((1 if [k for k in drivers if not k.startswith('sparql')] else 0) + (1 if [k for k in drivers if k.startswith('sparql')] else 0)))
 open(os.path.join(d, 'sksidb.lisp'), 'w', encoding='utf-8').write('\n'.join(L) + '\n')
 open(os.path.join(d, 'sksidb.expected'), 'w', encoding='utf-8').write('\n'.join(exp) + '\n')
 print(len(exp))

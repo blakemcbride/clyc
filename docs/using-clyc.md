@@ -1214,6 +1214,17 @@ passwords, so register a database source again after starting a world.
 SQLite needs the library `libsqlite3` on the machine; it is loaded when the
 first such source is registered.
 
+A SPARQL endpoint is a source of triples, with the same four columns as an
+N-Triples file (`s`, `p`, `o`, `otype`), so one description serves both:
+
+```lisp
+(sksi-register-source #$TriplesKS :driver :sparql :url "https://example.org/sparql")
+```
+
+Each question becomes one `SELECT` over one triple pattern. An `https`
+address is encrypted and its certificate checked; `:graph` names one graph,
+`:user` and `:password` sign in by HTTP Basic.
+
 For any other store a source can be a function of yours:
 
 ```lisp
@@ -1253,7 +1264,8 @@ join tables with each other and with facts in the KB. Rows are attached from
 Lisp only: nothing asserted in the KB, and nothing sent to the API servers
 or the browser, makes Clyc open a file or a connection. `(#$sksiSentence (#$ageInYears ?WHO ?AGE))` gives
 only what a source says, leaving out facts asserted in the KB. Not there:
-SPARQL and web sources, writing to a source,
+web pages as sources, a whole conjunction sent to a source as one query,
+writing to a source,
 `#$fieldEncoding`.
 
 ## Checking Clyc against the server

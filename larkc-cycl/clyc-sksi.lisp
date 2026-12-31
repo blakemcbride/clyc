@@ -54,7 +54,7 @@
 
 (defstruct (sksi-source (:conc-name sksi-source-))
   ks                ; the #$StructuredKnowledgeSource constant
-  driver            ; :memory, :csv, :ntriples, :function, :sqlite, :postgresql or :mysql
+  driver            ; :memory, :csv, :ntriples, :function, :sqlite, :postgresql, :mysql or :sparql
   columns           ; column names, in order
   rows              ; for :memory, a list of rows (lists of values)
   file              ; for :csv and :ntriples, the pathname
@@ -89,7 +89,8 @@
 
 (defun sksi-register-source (ks &key (driver :memory) columns rows file fetch
                                   table host port database user password
-                                  allow-cleartext-password tls tls-ca-file)
+                                  allow-cleartext-password tls tls-ca-file
+                                  url graph)
   "Attach the rows of the source KS (a constant or its name). DRIVER :MEMORY
 takes COLUMNS (a list of names) and ROWS (a list of lists of values); DRIVER
 :CSV takes FILE, whose first line gives the column names. DRIVER :NTRIPLES
@@ -108,7 +109,11 @@ error here; COLUMNS may be left out and are then read from the table. The
 connection is encrypted when TLS is T (the server's certificate is then
 checked against the authorities this machine trusts, or those of the PEM
 file TLS-CA-FILE, and against the host's name) or :NO-VERIFY (encrypted, the
-certificate not checked). A password is sent in the clear only to this
+certificate not checked). DRIVER :SPARQL takes URL, the http or https
+address of a SPARQL endpoint, and gives its triples as rows of the columns
+\"s\", \"p\", \"o\" and \"otype\", as :NTRIPLES does; GRAPH names one graph of
+the store, USER and PASSWORD sign in by HTTP Basic. An https address is
+encrypted with the certificate checked unless TLS is :NO-VERIFY. A password is sent in the clear only to this
 machine or over a checked encrypted connection, unless
 ALLOW-CLEARTEXT-PASSWORD is given. The
 source answers nothing until it is activated (SKSI-ACTIVATE-SOURCE) and the :sksi extension
@@ -132,6 +137,19 @@ group is on. Returns the constant."
        (sksi-check-table-name table)
        (unless (and file (probe-file file))
          (error "There is no file ~a." file)))
+      (:sparql
+       (unless (stringp url) (error "Give :URL, the address of the endpoint."))
+       (let ((parsed (sksi-parse-url url)))
+         (when (and tls (string= "http" (getf parsed :scheme)))
+           (error "For an encrypted connection give an https address."))
+         (when (and (string= "https" (getf parsed :scheme)) (null tls))
+           (setf tls t)))
+       (sksi-tls-mode tls)
+       (when (and tls-ca-file (not (probe-file tls-ca-file)))
+         (error "There is no file ~a." tls-ca-file))
+       (unless (and (or (null user) (stringp user)) (or (null password) (stringp password))
+                    (or (null graph) (stringp graph)))
+         (error "The user, the password and the graph must be strings.")))
       ((:postgresql :mysql)
        (sksi-check-table-name table)
        (unless (and (stringp database) (stringp user))
@@ -153,14 +171,20 @@ group is on. Returns the constant."
     (when (sksi-database-driver-p driver)
       (let ((source (make-sksi-source
                      :ks ks :driver driver :columns (copy-list columns) :table table
-                     :spec (if (eq driver :sqlite)
-                               (list :file (truename file))
+                     :spec (case driver
+                             (:sqlite (list :file (truename file)))
+                             (:sparql (append (sksi-parse-url url)
+                                              (list :graph graph :user user :password password
+                                                    :allow-cleartext-password allow-cleartext-password
+                                                    :tls (sksi-tls-mode tls)
+                                                    :tls-ca-file (and tls-ca-file (truename tls-ca-file)))))
+                             (t
                                (list :host (or host "localhost")
                                      :port (or port (if (eq driver :mysql) 3306 5432))
                                      :database database :user user :password password
                                      :allow-cleartext-password allow-cleartext-password
                                      :tls (sksi-tls-mode tls)
-                                     :tls-ca-file (and tls-ca-file (truename tls-ca-file)))))))
+                                     :tls-ca-file (and tls-ca-file (truename tls-ca-file))))))))
         ;; connect now: what is wrong shows here, and the columns are read
         (bt:with-lock-held ((sksi-source-lock source))
           (sksi-db-open source))
@@ -200,7 +224,7 @@ the count is NIL for a source that is asked through a function."
                   (and (sksi-source-active? source) t)
                   (ignore-errors (sksi-source-column-names source))
                   (and (not (member (sksi-source-driver source)
-                                    '(:function :sqlite :postgresql :mysql)))
+                                    '(:function :sqlite :postgresql :mysql :sparql)))
                        (ignore-errors (length (sksi-source-all-rows source))))))
           (reverse *sksi-sources*)))
 
@@ -463,7 +487,7 @@ is no triple."
   (case (sksi-source-driver source)
     ((:csv :ntriples) (sksi-source-rows-cache source))
     (:function (sksi-source-fetch-rows source nil))
-    ((:sqlite :postgresql :mysql) (sksi-db-fetch source nil))
+    ((:sqlite :postgresql :mysql :sparql) (sksi-db-fetch source nil))
     (t (sksi-source-rows source))))
 
 (defun sksi-source-fetch-rows (source constraints)
@@ -895,7 +919,7 @@ function is not asked (it would be asked again for the answer)."
                                                 :test #'equal))
                        (incf total
                              (if (member (sksi-source-driver source)
-                                         '(:function :sqlite :postgresql :mysql))
+                                         '(:function :sqlite :postgresql :mysql :sparql))
                                  (if constraints
                                      (car *sksi-function-source-cost*)
                                      (cdr *sksi-function-source-cost*))
@@ -1003,7 +1027,7 @@ table in memory always; a function is taken to be (it is not called)."
        (case (sksi-source-driver source)
          ((:csv :ntriples) (and (probe-file (sksi-source-file source)) t))
          ;; a database: one row is asked for
-         ((:sqlite :postgresql :mysql)
+         ((:sqlite :postgresql :mysql :sparql)
           (and (ignore-errors (sksi-db-ping source)) t))
          (t t))))
 
@@ -1042,7 +1066,7 @@ table in memory always; a function is taken to be (it is not called)."
      (dolist (source (reverse *sksi-sources*))
        (let* ((ks (sksi-source-ks source))
               (function? (and (member (sksi-source-driver source)
-                                      '(:function :sqlite :postgresql :mysql))
+                                      '(:function :sqlite :postgresql :mysql :sparql))
                               t))
               (rows (and (not function?) (ignore-errors (sksi-source-all-rows source))))
               (columns (ignore-errors (sksi-source-column-names source))))
@@ -1051,7 +1075,7 @@ table in memory always; a function is taken to be (it is not called)."
                  (case (sksi-source-driver source)
                    ((:csv :ntriples) (browser-escape (format nil "the file ~a" (sksi-source-file source))))
                    (:function "a Lisp function, asked for each question")
-                   ((:sqlite :postgresql :mysql) (browser-escape (sksi-db-describe source)))
+                   ((:sqlite :postgresql :mysql :sparql) (browser-escape (sksi-db-describe source)))
                    (t "a table in memory")))
          (format out "<tr><th>State</th><td>~a</td></tr>"
                  (if (sksi-source-active? source) "active" "attached, not active"))

@@ -240,7 +240,8 @@ length in bits as 64 bits)."
   (:documentation "The database could not compare a value of the question with
 a column (a word where the column holds numbers): no row has it."))
 
-(defparameter *sksi-database-drivers* '(:sqlite :postgresql :mysql))
+(defparameter *sksi-database-drivers* '(:sqlite :postgresql :mysql :sparql)
+  "The drivers that ask a store outside for the rows of each question.")
 
 (defparameter *sksi-connect-timeout* 10 "Seconds to wait for a database server to accept a connection.")
 (defparameter *sksi-statement-timeout* 30 "Seconds a database server is given for one statement.")
@@ -289,7 +290,8 @@ and the text is written as one, else the string."
   (ecase (sksi-source-driver source)
     (:sqlite (sksi-sqlite-open source))
     (:postgresql (sksi-postgresql-open source))
-    (:mysql (sksi-mysql-open source))))
+    (:mysql (sksi-mysql-open source))
+    (:sparql (sksi-sparql-open source))))
 
 (defun sksi-db-close (source)
   (let ((handle (sksi-source-handle source)))
@@ -299,7 +301,8 @@ and the text is written as one, else the string."
        (ecase (sksi-source-driver source)
          (:sqlite (sksi-sqlite-close handle))
          (:postgresql (sksi-postgresql-close handle))
-         (:mysql (sksi-mysql-close handle)))))
+         (:mysql (sksi-mysql-close handle))
+         (:sparql nil))))
     nil))
 
 (defun sksi-db-select (source constraints)
@@ -308,7 +311,8 @@ the order of the source's columns. At most *SKSI-MAX-ROWS*; more is an error."
   (ecase (sksi-source-driver source)
     (:sqlite (sksi-sqlite-select source constraints))
     (:postgresql (sksi-postgresql-select source constraints))
-    (:mysql (sksi-mysql-select source constraints))))
+    (:mysql (sksi-mysql-select source constraints))
+    (:sparql (sksi-sparql-select source constraints))))
 
 (defun sksi-db-fetch (source constraints)
   "SKSI-DB-SELECT on the open connection of SOURCE, one caller at a time. A
@@ -339,6 +343,12 @@ new one (a server may have dropped an idle connection)."
     (ecase (sksi-source-driver source)
       (:sqlite (format nil "the table ~a of the SQLite file ~a"
                        (sksi-source-table source) (getf spec :file)))
+      (:sparql (format nil "the SPARQL endpoint ~a://~a:~d~a~@[, graph ~a~]~@[, as ~a~], ~a"
+                       (getf spec :scheme) (getf spec :host) (getf spec :port) (getf spec :path)
+                       (getf spec :graph) (getf spec :user)
+                       (cond ((string/= "https" (getf spec :scheme)) "not encrypted")
+                             ((eq :verify (getf spec :tls)) "encrypted, the certificate checked")
+                             (t "encrypted, the certificate not checked"))))
       ((:postgresql :mysql)
        (format nil "the table ~a of the ~a database ~a on ~a, port ~d, as ~a, ~a"
                (sksi-source-table source)
@@ -365,7 +375,8 @@ new one (a server may have dropped an idle connection)."
     (ecase (sksi-source-driver source)
       (:sqlite (sksi-sqlite-query (sksi-source-handle source) "SELECT 1" nil))
       (:postgresql (sksi-pg-query (sksi-source-handle source) "SELECT 1" nil))
-      (:mysql (sksi-mysql-query (sksi-source-handle source) "SELECT 1")))))
+      (:mysql (sksi-mysql-query (sksi-source-handle source) "SELECT 1"))
+      (:sparql (sksi-sparql-select source nil)))))
 
 (defun sksi-before-save-world ()
   "Close every database connection and forget the passwords: a saved world
