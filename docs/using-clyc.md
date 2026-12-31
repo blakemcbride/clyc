@@ -958,7 +958,7 @@ requests to a local port:
 The text you type is read with `*read-eval*` off, so `#.` cannot run code.
 Requests take the same lock as API requests, one at a time.
 
-`tools/tests/browser-tools-ill-test.sh` sends the tool pages about ten thousand requests that are not what they expect (none may be answered with an error inside Clyc or echo a script tag).
+`tools/tests/browser-tools-ill-test.sh` sends the tool pages about twelve thousand requests that are not what they expect (none may be answered with an error inside Clyc or echo a script tag).
 `tools/tests/browser-tools-test.sh` checks the tool pages and the assertion page's actions (189 checks, port 3722).
 `tools/tests/browser-test.sh` starts a browser on port 3702, fetches each
 kind of page, runs the edit forms against a scratch journal and prints a line
