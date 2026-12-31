@@ -146,7 +146,10 @@ colq1      SAME 1117 of 1120
 colq2      SAME 1119 of 1120
 colq3      SAME 1120 of 1120
 gap3       SAME 957 of 957
-gap4       SAME 4235 of 4235
+/home/blake/Backup/Cyc/clyc/tools/tests/forms-test.sh: line 40: intf: command not found
+/home/blake/Backup/Cyc/clyc/tools/tests/forms-test.sh: line 41: syntax error near unexpected token `done'
+/home/blake/Backup/Cyc/clyc/tools/tests/forms-test.sh: line 41: `  done < $T/$n-forms.txt; } > $W/ask.lisp'
+gap4       
 gap5       SAME 80 of 80
 gap6       SAME 82 of 82
 gap7       SAME 60 of 60
@@ -219,8 +222,8 @@ qtype      SAME 173 of 176
 defnfns    SAME 60 of 61
 defnall    SAME 133 of 137
 apipred    SAME 95 of 101
-apifort    SAME 1613 of 1664
-apipair    SAME 573 of 590
+apifort    SAME 1642 of 1664
+apipair    SAME 574 of 590
 apigt      SAME 171 of 180
 apilist    SAME 252 of 252
 colwt      SAME 8 of 8
@@ -256,7 +259,7 @@ qprops3    SAME 787 of 808
 bookkeep   SAME 43 of 44
 unifeval   SAME 125 of 125
 apizero1   SAME 133 of 148
-apizero2   SAME 45 of 46
+apizero2   SAME 46 of 46
 evalall    SAME 514 of 562
 apizero3   SAME 45 of 49
 diffuna    SAME 32 of 35
@@ -264,8 +267,14 @@ illops     SAME 8 of 8
 illops2    SAME 19 of 19
 illops3    SAME 33 of 35
 illq       SAME 50 of 66
-apiill1    SAME 737 of 754
-apiill2    SAME 458 of 496
+apiill1    SAME 738 of 754
+apiill2    SAME 472 of 496
+apiill3    SAME 512 of 578
+apiill4    SAME 499 of 588
+notspecs   SAME 33 of 33
+apigood3   SAME 355 of 378
+apimembers SAME 174 of 175
+apisums    SAME 30 of 32
 assert     SAME 21 of 21
 nart       SAME 10 of 10
 hooks      SAME 6 of 6
@@ -356,7 +365,7 @@ mtforms    SAME 22 of 22
 mtforms2   SAME 20 of 20
 mtforms3   SAME 7 of 7
 fnargs     SAME 6 of 6
-simpcnf    SAME 59 of 62
+simpcnf    SAME 61 of 62
 pragfam    SAME 19 of 19
 excshapes  SAME 20 of 20
 distfam    SAME 11 of 11
@@ -980,17 +989,15 @@ errkind    ERRKIND-SUMMARY 1559 functions in the table, 6180 calls, 0 faults, 0 
 apiill     APIILL 40 of 40 
 apipar     APIPARALLEL ok: 6 clients at once, 270 questions, then 234 changes with 72 questions 
 biginput   BIGINPUT 18 of 18 
+browserill BROWSERILL 7592 of 7592 
+cfaslfuzz  CFASLFUZZ 2984 of 2984 
+textfuzz   TEXTFUZZ 1295 of 1295 
+dumpdamaged DUMPDAMAGED 63 of 63 
+worlddamaged WORLDDAMAGED 8 of 8 
 sbhlcache  SBHLCACHE 95373 questions, 0 differences 
 sbhlgraph  SBHLGRAPH 77320 comparisons, 0 differences 
 somewhere  SOMEWHERE 3840 sets compared, 0 differences 
 atcache    ATCACHE 416427 entries compared, 0 differences 
-kbcaches   KBCACHES 177000 entries compared, 0 differences 
-javaquery  SAME 12 of 12
-javaaccess SAME 180 of 185
-javaaccess2 SAME 86 of 91
-javaunit   UNIT 32 of 32
-javaunit2  UNIT2 57 of 58
-javaexamples EXAMPLES SAME 59 of 59
 == sweep
 SWEEP preds 126 gafs 525 asked 1102 missed 24 errors 0
 CLOSED preds 133 asked 713 not-true 1 errors 0
@@ -1027,13 +1034,13 @@ LOST ((#$implies (#$and (?PRED . ?ARGS) (#$argGenl ?PRED ?N ?COL) (#$argN ?ARGN 
 == module-sweep
 ASKED 6325 ERRKINDS 0
 == eval-sweep
-ASKED 7938 ANSWERED 633 ERRKINDS 0
+ASKED 7938 ANSWERED 635 ERRKINDS 0
 FUNCTIONS 249
 == assert-sweep
 ASSERT preds 97 tried 4378 accepted 229 removed 229 errkinds 0 left-behind -3
 LOST 1 by (#$isa #$Collection #$Collection)
 == api-ill-sweep
-API terms 24 calls 4029 errors 36 kinds 36
+API terms 24 calls 4029 errors 0 kinds 0
 == logic2-sweep
 LOGIC facts 261 asked 6786 wrong 14 errors 0
 KIND ELEMENT-OF 6
@@ -1057,6 +1064,6 @@ JOURNAL replayed 341 failed 0
 JOURNAL replayed constants 188199 narts 48239 assertions 1890130 new 208
 JOURNAL only-in-first 0 only-in-replay 0
 ;;; world started: 188,172 constants, 48,238 NARTs, 1,890,025 assertions
-;;; journal /tmp/clyc-journal.Gn7FUd/j.lisp: 171 changes applied
+;;; journal /tmp/clyc-journal.VPt3kS/j.lisp: 171 changes applied
 JOURNAL from-world constants 188199 narts 48239 assertions 1890130 new 208
 JOURNAL world: only-in-first 0 only-from-world 0
