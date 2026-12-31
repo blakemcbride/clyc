@@ -37,7 +37,7 @@ terms = [('mt', 'ClycSkContentMt'), ('qmt', 'ClycSkQueryMt'), ('other', 'ClycSkO
          ('pfn', 'ClycSkPersonFn'), ('cfn', 'ClycSkCityFn'), ('money', 'ClycSkMoneyFn'),
          ('age', 'clycSkAge'), ('name', 'clycSkName'), ('lives', 'clycSkLivesIn'), ('next', 'clycSkAgeNextYear'),
          ('salary', 'clycSkSalary'), ('cname', 'clycSkCityName'), ('pop', 'clycSkPopulation'),
-         ('fav', 'clycSkFavourite'), ('tag', 'clycSkTag')]
+         ('fav', 'clycSkFavourite'), ('tag', 'clycSkTag'), ('rfn', 'ClycSkRegionFn'), ('home', 'clycSkHome')]
 L = ['(in-package :clyc)',
      '(setf *print-pretty* nil *print-circle* nil *read-default-float-format* (quote double-float))',
      '(set-clyc-extensions (list :sksi))',
@@ -57,7 +57,9 @@ for fn, col in (('pfn', 'person'), ('cfn', 'city'), ('money', None)):
     A('(list #$isa *%s* #$UnaryFunction)' % fn); A('(list #$isa *%s* #$UnreifiableFunction)' % fn)
     A('(list #$arity *%s* 1)' % fn); A('(list #$arg1Isa *%s* #$Thing)' % fn)
     A('(list #$resultIsa *%s* %s)' % (fn, '*%s*' % col if col else '#$Individual'))
-for p in ('age', 'name', 'lives', 'next', 'salary', 'cname', 'pop', 'tag'):
+A('(list #$isa *rfn* #$UnaryFunction)'); A('(list #$isa *rfn* #$ReifiableFunction)'); A('(list #$arity *rfn* 1)')
+A('(list #$arg1Isa *rfn* #$Thing)'); A('(list #$resultIsa *rfn* *city*)')
+for p in ('age', 'name', 'lives', 'next', 'salary', 'cname', 'pop', 'tag', 'home'):
     A('(list #$isa *%s* #$BinaryPredicate)' % p); A('(list #$arity *%s* 2)' % p)
 A('(list #$isa *fav* #$UnaryPredicate)'); A('(list #$arity *fav* 1)')
 for ks, ps, ls in (('pks', 'pps', 'pls'), ('cks', 'cps', 'cls'), ('mks', 'mps', 'mls')):
@@ -82,6 +84,8 @@ mean('pls', '(list *lives* %s %s)' % (P, lv('pls', '*city*', 1)))
 mean('pls', '(list *next* %s %s)' % (P, lv('pls', '#$Integer', 2)))
 mean('pls', '(list *salary* %s %s)' % (P, lv('pls', '#$Individual', 1)))
 mean('pls', '(list #$isa %s *person*)' % P)
+dec('pls', 'pps', '*city*', 2, '(list *rfn* %s)' % pv('pps', 'city'))
+mean('pls', '(list *home* %s %s)' % (P, lv('pls', '*city*', 2)))
 C = lv('cls', '*city*', 1)
 dec('cls', 'cps', '*city*', 1, '(list *cfn* %s)' % pv('cps', 'code'))
 dec('cls', 'cps', '#$CharacterString', 1, pv('cps', 'cityname'))
@@ -141,6 +145,13 @@ out('kb-and-source', n('(list *cname* (quote ?C) (quote ?N))'), len(cities) + 1)
 out('source-only', n('(list #$sksiSentence (list *cname* (quote ?C) (quote ?N)))'), len(cities))
 out('source-only-kb-fact', n('(list #$sksiSentence (list *cname* (list *cfn* "KBO") (quote ?N)))'), 0)
 out('source-only-one', '(new-cyc-query (list #$sksiSentence (list *cname* (list *cfn* "ELP") (quote ?N))) *qmt*)', '(((?N . "El Paso")))')
+# a function term the KB has stored (a NART) and the same term made from a row
+A('(list *fav* (list *rfn* "DAL"))', '*mt*')
+dal = [p[0] for p in people if p[3] == 'DAL']
+out('nart-is-stored', '(and (nart-p (find-nart (list *rfn* "DAL"))) t)', 'T')
+out('nart-join', ids('(list #$and (list *fav* (quote ?C)) (list *home* (quote ?P) (quote ?C)))'), idl(dal))
+out('nart-bound', ids('(list *home* (quote ?P) (list *rfn* "DAL"))'), idl(dal))
+out('nart-answer', '(new-cyc-query (list *home* (list *pfn* %d) (quote ?C)) *qmt*)' % dal[0], '(((?C #$ClycSkRegionFn "DAL")))')
 out('memory', n('(list *tag* (quote ?K) (quote ?V))'), 2)
 out('memory-one', '(new-cyc-query (list *tag* 2 (quote ?V)) *qmt*)', '(((?V . "two")))')
 L.append('(sksi-register-source *mks* :driver :memory :columns (list "k" "v") :rows (list (list 1 "one") (list 2 "two") (list 3 "three")))')

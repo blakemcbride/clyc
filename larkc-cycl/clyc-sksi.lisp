@@ -477,7 +477,9 @@ stands for anything, equals VALUE; :FAIL when it cannot."
 backwards where they can be read so (an expression that is evaluated cannot;
 such an argument is tested after the rows are fetched). :FAIL when ASENT
 cannot be a case of SENTENCE at all."
-  (let ((logical nil))
+  (let ((logical nil)
+        ;; a stored function term (a NART) is matched as it is written
+        (asent (or (ignore-errors (nart-expand asent)) asent)))
     ;; the logical values the bound arguments fix
     (loop for pattern in sentence
           for value in asent
@@ -545,7 +547,12 @@ literal ASENT, each with the source it came from: a list of (SENTENCE . KS)."
                            (when (and (consp ground)
                                       (not (gethash ground seen)))
                              (setf (gethash ground seen) t)
-                             (push (cons ground (sksi-source-ks source)) results))))))))))
+                             ;; a function term the KB has stored is given
+                             ;; as the stored term, so that it meets the
+                             ;; facts about it
+                             (push (cons (or (ignore-errors (nart-substitute ground)) ground)
+                                         (sksi-source-ks source))
+                                   results))))))))))
     (nreverse results)))
 
 ;;; ------------------------------------------------------------------
