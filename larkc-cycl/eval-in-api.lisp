@@ -183,8 +183,110 @@ place as SubL has them: REQUIRED arguments, then one for each of KEYWORDS."
                    (not (and (keywordp (car extra)) (evenp (length extra)))))
           `(clyc-subl-positional-call (function ,(car form)) ,required ',(cdr entry) ,@args))))))
 
+;; [Clyc] NEW 2026-12-30 (forms test sublsem). Where SubL's arithmetic
+;; differs from Lisp's, a request gets SubL's, asked of the OpenCyc 4.0
+;; server: there are no ratios ((/ 7 2) is 3.5, (/ 6 3) is 2, (expt 2 -1) is
+;; 0.5), a float is always a double ((float 1) is 1.0 and (exp 1) is
+;; 2.718281828459045, where Lisp gives single floats that print as 1.0f0),
+;; and the square root of a whole square is whole ((sqrt 9) is 3). FBOUNDP
+;; answers T, PUTF adds a new property at the end, and CCATCH gives the
+;; value thrown, or the value of its body when nothing is thrown.
+(defun clyc-subl-number (number)
+  (cond ((integerp number) number)
+        ((rationalp number) (coerce number 'double-float))
+        ((floatp number) (coerce number 'double-float))
+        (t number)))
+
+(defun clyc-subl-divide (number &rest more)
+  (when (some (lambda (n) (and (realp n) (zerop n))) (if more more (list number)))
+    (error "Attempt to divide ~a by 0." (if more number 1)))
+  (clyc-subl-number (apply #'/ number more)))
+
+(defun clyc-subl-expt (base power)
+  (clyc-subl-number (expt (clyc-subl-number base) (clyc-subl-number power))))
+
+(defun clyc-subl-sqrt (number)
+  (cond ((not (realp number)) (error "~s is not of type: NUMBER." number))
+        ((minusp number) (error "Can only take square-root of non-negative numbers"))
+        ((and (integerp number) (= number (expt (isqrt number) 2))) (isqrt number))
+        (t (sqrt (coerce number 'double-float)))))
+
+(defun clyc-subl-float (number &optional prototype)
+  (declare (ignore prototype))
+  (coerce number 'double-float))
+
+(defun clyc-subl-double-function (function)
+  (lambda (&rest numbers)
+    (clyc-subl-number
+     (apply function (mapcar (lambda (n) (if (realp n) (coerce n 'double-float) n)) numbers)))))
+
+(macrolet ((define (name function)
+             `(setf (symbol-function ',name) (clyc-subl-double-function ,function))))
+  (define clyc-subl-exp #'exp)
+  (define clyc-subl-log #'log)
+  (define clyc-subl-sin #'sin)
+  (define clyc-subl-cos #'cos)
+  (define clyc-subl-tan #'tan)
+  (define clyc-subl-atan #'atan)
+  (define clyc-subl-asin #'asin)
+  (define clyc-subl-acos #'acos))
+
+;; A float prints with a capital E on the server ((princ-to-string 1.0e10) is
+;; "1.0E10").
+(defun clyc-subl-float-text (object text)
+  (if (floatp object) (string-upcase text) text))
+
+(defun clyc-subl-princ-to-string (object)
+  (clyc-subl-float-text object (princ-to-string object)))
+
+(defun clyc-subl-prin1-to-string (object)
+  (clyc-subl-float-text object (prin1-to-string object)))
+
+(defun clyc-subl-fboundp (symbol)
+  (and (fboundp symbol) t))
+
+(defun clyc-subl-putf (plist indicator value)
+  (loop for cell on plist by #'cddr
+        when (eq indicator (car cell))
+          do (setf (cadr cell) value)
+             (return-from clyc-subl-putf plist))
+  (append plist (list indicator value)))
+
+(defmacro clyc-subl-ccatch (tag var &body body)
+  (let ((finished (gensym "FINISHED")) (value (gensym "VALUE")))
+    `(let* ((,finished nil)
+            (,value (catch ,tag (prog1 (progn ,@body) (setq ,finished t)))))
+       (unless ,finished (setq ,var ,value))
+       ,value)))
+
+(defparameter *clyc-subl-replacements*
+  (let ((table (make-hash-table :test #'equal)))
+    (loop for (name replacement)
+            on '("/" clyc-subl-divide "EXPT" clyc-subl-expt "SQRT" clyc-subl-sqrt
+                 "FLOAT" clyc-subl-float "EXP" clyc-subl-exp "LOG" clyc-subl-log
+                 "SIN" clyc-subl-sin "COS" clyc-subl-cos "TAN" clyc-subl-tan
+                 "ATAN" clyc-subl-atan "ASIN" clyc-subl-asin "ACOS" clyc-subl-acos
+                 "FBOUNDP" clyc-subl-fboundp "PUTF" clyc-subl-putf "CCATCH" clyc-subl-ccatch
+                 "PRINC-TO-STRING" clyc-subl-princ-to-string
+                 "PRIN1-TO-STRING" clyc-subl-prin1-to-string)
+          by #'cddr
+          do (setf (gethash name table) replacement))
+    table))
+
+(defun clyc-subl-replacement (symbol)
+  (and (symbolp symbol) symbol
+       (eq (find-symbol (symbol-name symbol) :clyc) symbol)
+       (gethash (symbol-name symbol) *clyc-subl-replacements*)))
+
 (defun clyc-api-subl-argument-order (form)
-  (cond ((clyc-api-subl-positional-form form))
+  (cond ((clyc-subl-replacement (car form))
+         (cons (clyc-subl-replacement (car form)) (cdr form)))
+        ;; #'SQRT handed to MAPCAR and the like
+        ((and (eq (car form) 'function) (consp (cdr form)) (null (cddr form))
+              (clyc-subl-replacement (second form))
+              (not (macro-function (clyc-subl-replacement (second form)))))
+         (list 'function (clyc-subl-replacement (second form))))
+        ((clyc-api-subl-positional-form form))
         ((and (clyc-api-marker? (car form) "MAKE-HASH-TABLE")
               (consp (cdr form))
               (not (keywordp (second form))))

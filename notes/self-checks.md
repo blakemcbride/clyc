@@ -279,3 +279,18 @@ A request to the API is SubL, and SubL takes by place what Lisp takes by keyword
 - Only requests are changed (what `cyc-api-eval` evaluates); Clyc's own code calls Lisp's functions as before. A forms test sees it with a `NAME-viaapi` file.
 - Not copied: on the server `(member X LIST nil #'first)` signals (NIL is no function), where `find` with NIL for the test works; `substitute` and `substitute-if` take a COUNT and ignore it (`remove` and `delete` honour theirs); `(subst-if 9 #'evenp TREE)` signals.
 - A test line that agreed only because both systems signalled: `utildirect` 10 sorted keywords with `#'string-lessp` (an error on the server) by `(sort KEYS F #'first)` (an error in Clyc until now). It sorts by number now. An `:ERROR` on both sides is worth a look when a test is written.
+
+## SubL's arithmetic and other meanings in a request (2026-12-30, forms test `sublsem`, 61 of 61)
+
+61 forms of plain SubL sent as requests: arithmetic, comparison, printing, lists, strings, characters, symbols, the control macros (`pcond`, `pcase`, `cdotimes`, `cdolist`, `cdo`, `csome`, `ccatch`, `cunwind-protect`), `format`, the reader, hash tables, property lists, vectors, mapping. 34 of 51 at the first run. Where Lisp's answer differed, a request now gets SubL's (`eval-in-api.lisp`, `*clyc-subl-replacements*`: the function named in a call, or in `#'NAME`, is exchanged for Clyc's version of SubL's):
+
+- **No ratios.** `(/ 7 2)` is 3.5, `(/ 6 3)` is 2, `(/ 1 3)` is 0.3333333333333333, `(expt 2 -1)` is 0.5. Lisp answered `7/2`, which no client can read. Division by zero says "Attempt to divide 10 by 0."
+- **A float is always a double.** `(float 1)`, `(exp 1)`, `(log 100 10)`, `(sin 0)`, `(atan 1 1)` gave Lisp's single floats, printed as `1.0f0` and `2.7182817f0`.
+- `(sqrt 9)` is 3, a whole number, `(sqrt 10)` 3.1622776601683795, and the root of a negative number is an error.
+- `(princ-to-string 1.0e10)` is "1.0E10", with a capital E.
+- `(fboundp 'first)` is T (Lisp gave the function object, which cannot be sent).
+- `(putf PLIST KEY VALUE)` adds a new property at the end.
+- `(ccatch TAG VAR BODY)` gives the value thrown and sets VAR to it, or gives the value of BODY and leaves VAR alone. Clyc's gave NIL.
+- The same on both without any change: floor, ceiling, round (a half to the even side), truncate, mod, rem, the type predicates, list and string functions, characters, `intern`, `format` with `~a ~s ~d ~f ~x ~b ~c ~r ~{ ~}`, the reader, hash tables, `getf`, `assoc`, vectors, `mapcar`, `apply`, multiple values.
+- Not copied, the server being narrower or wrong: comparisons take two numbers only there (`(< 1 2 3)` is an error), `gcd` and `lcm` take one argument, `(format nil "~e" X)` is "not yet implemented", `(+ 4611686018427387904 4611686018427387904)` overflows to a negative number, `(string/= "a" "b")` is T (Lisp gives the place, 0), `(remhash K TABLE)` gives the value removed, `(multiple-value-list (values))` is `(NIL)`, `(random 1.0)` is 0.
+- A trap: two forms with `remhash` or `clrhash` inside `catch-error-message` stopped the server (dropped by the probe after its timeout); the same calls outside it answer.
