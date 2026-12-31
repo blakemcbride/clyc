@@ -701,10 +701,18 @@ Same condition-variable wakeup mechanism as process-wait."
                              :timeout (min remaining 1)))))))
 
 (defun construct-filename (dir-list filename &optional ext rel?)
-  (princ-to-string (make-pathname :directory (cons (if rel? :relative :absolute) dir-list)
-                                  :name (if ext
-                                            (concatenate 'string filename "." ext)
-                                            filename))))
+  ;; [Clyc] 2026-12-30 (forms test fistamp): built as text. Through
+  ;; MAKE-PATHNAME the dot of the extension came back escaped ("/a/b/c\\.txt"),
+  ;; which names no file; the server gives "/a/b/c.txt".
+  (with-output-to-string (out)
+    (unless rel? (write-string "/" out))
+    (dolist (dir dir-list)
+      (write-string (string dir) out)
+      (write-string "/" out))
+    (write-string filename out)
+    (when ext
+      (write-string "." out)
+      (write-string ext out))))
 
 (defun seed-random (&optional seed)
   (setf *random-state* (if seed
