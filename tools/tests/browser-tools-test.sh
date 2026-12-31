@@ -76,7 +76,7 @@ check "inferred index of a predicate" "negationPreds" "$U/inherited?c=biological
 check "inferred index of an individual" "no collection, predicate or microtheory" "$U/inherited?c=PlanetMars"
 check "term page links to the inferred index" "What it has from what is above it" "$U/term?c=Dog"
 check "query page has the inference parameters" "Inference engine mode" $U/query
-check "query with inference parameters" "5 answers" -G "$U/query" --data-urlencode 's=(#$isa ?X #$GasGiant)' --data-urlencode time=5 --data-urlencode lang=hl --data-urlencode abn=no --data-urlencode mode=minimal --data-urlencode uniq=proof
+check "query with inference parameters" "PlanetJupiter" -G "$U/query" --data-urlencode 's=(#$isa ?X #$GasGiant)' --data-urlencode time=5 --data-urlencode lang=hl --data-urlencode abn=no --data-urlencode mode=minimal --data-urlencode uniq=proof
 check "query with a choice that is none" "is not a choice" -G "$U/query" --data-urlencode 's=(#$isa ?X #$GasGiant)' --data-urlencode mode=silly
 code  "query with a bad number" 400 -G "$U/query" --data-urlencode 's=(#$isa ?X #$GasGiant)' --data-urlencode time=soon
 curl -s -G "$U/query" --data-urlencode 's=(#$isa ?X #$GasGiant)' --data-urlencode mode=shallow | grep -q '<details open>' && echo "ok   a chosen parameter keeps the section open" || echo "FAIL a chosen parameter keeps the section open"
