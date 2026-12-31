@@ -251,3 +251,11 @@ The text API port under what the Lisp reader finds odd, about 190 requests (circ
   - Left, Clyc taking all the server takes and more (listed in `arity-test.lisp`): `fi-reassert`, `gather-nart-arg-index`, `gentemp-constant`.
 - Now 933 of 933. The forms test `arityopt` (81 of 81) asks the server and Clyc the calls with the new arguments.
 - Traps met: a message of the server can carry a Java stack trace after its first line (take `(subseq msg 0 (position #\Newline msg))`); `DEFINE-DEFN` must not give every defn function an optional argument (only four have one on the server).
+
+## The API's macros (2026-12-30, forms test `macrouse`, 93 of 93)
+
+116 names are in the API's macro tables; 111 are macros in Clyc, and 30 of those were used by no test. `macrouse` uses the ones that neither open a connection nor a file: `do-dictionary`, `do-gaf-arg-index` (with `:index`, `:predicate`, `:truth`, `:direction`, `:done`), `do-predicate-rule-index`, `do-term-index`, `do-all-quoted-instances`, `with-input-from-string`, `silently`, `warn-on-errors`, `with-lock-held`, `with-inference-mt-relevance`, `within-assert`, `without-wff-semantics`, the `assert-` type checks (no effect on either system), `api-bq-list`, `with-precise-paraphrase-on` and `-off`, and the feature macros. 39 of 42 at the first run.
+
+- `(warn-on-errors FORM)` is NIL on the server whatever FORM gives; Clyc gave FORM's value.
+- **The feature macros (`fcase-feature`, `pcase-feature`, `pwhen-feature`, `fif-feature`, `feature-match`...) test the features of Cyc, not of the Lisp underneath.** The server's `*features*` (asked): `:cyc-api-lockdown :cyc-browser :cyc-date :cyc-event :cyc-grapher :cyc-html :cyc-lexicon :cyc-opencyc :cyc-pph :cyc-quant :cyc-reformulator :cyc-regex :cyc-time :cyc-wordnet :sl2java`; `:unix` and `:linux` are none. Clyc tested SBCL's `*features*`, so `(fcase-feature (:cyc-opencyc 1))` was NIL. It tests `*clyc-cyc-features*`, that list, now. A clause `(t VALUE)` is no default on the server (NIL); `(otherwise VALUE)` is.
+- Not defined in Clyc and not on the server either: `cdolist-done`, `do-rule-index`. On the server and not here: `old-do-id-index`, `with-paraphrase-mappings`, `with-paraphrase-precision`.

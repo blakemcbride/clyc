@@ -1724,8 +1724,10 @@ number of that constant or assertion, if there is one."
   `(if ,test (ignore-errors ,@body) (progn ,@body)))
 
 (defmacro warn-on-errors (&body body)
-  "BODY, with an error turned into a warning."
-  `(handler-case (progn ,@body)
+  "BODY, with an error turned into a warning. The value is NIL."
+  ;; [Clyc] 2026-12-30 (macrouse): NIL also when there is no error, as on
+  ;; the server ((warn-on-errors (+ 1 2)) is NIL).
+  `(handler-case (progn ,@body nil)
      (error (e) (warn "~A" e) nil)))
 
 (defmacro possibly-warn-on-errors (test &body body)
@@ -1761,10 +1763,19 @@ number of that constant or assertion, if there is one."
 (defmacro with-default-error-handling (&body body) `(progn ,@body))
 (defmacro with-sublisp-error-handling (&body body) `(progn ,@body))
 
+;; [Clyc] 2026-12-30 (forms test macrouse): the features of the OpenCyc 4.0
+;; server (its *FEATURES*, asked). The feature macros of the API test these,
+;; not the features of the Lisp underneath: on the server :UNIX and :LINUX
+;; are no features, :CYC-OPENCYC and :CYC-LEXICON are.
+(defparameter *clyc-cyc-features*
+  '(:cyc-api-lockdown :cyc-browser :cyc-date :cyc-event :cyc-grapher :cyc-html
+    :cyc-lexicon :cyc-opencyc :cyc-pph :cyc-quant :cyc-reformulator :cyc-regex
+    :cyc-time :cyc-wordnet :sl2java))
+
 (defun clyc-feature-expression-true? (expression)
   "Is EXPRESSION (a feature, or one built with :AND, :OR and :NOT) true of
-this Lisp's *FEATURES*?"
-  (cond ((atom expression) (and (member expression *features*) t))
+the features of OpenCyc?"
+  (cond ((atom expression) (and (member expression *clyc-cyc-features*) t))
         ((member (car expression) '(:not not))
          (not (clyc-feature-expression-true? (cadr expression))))
         ((member (car expression) '(:and and))
