@@ -1,0 +1,88 @@
+200 #$NfA
+200 T
+200 #$NfB
+200 T
+200 #$NfC
+200 T
+200 #$NfCol
+200 T
+200 T
+200 #$NfFn
+200 T
+200 T
+200 T
+200 T
+200 NIL
+200 (NIL)
+200 #<(#$NfFn #$NfA)>
+200 T
+200 T
+200 (((?S . "the thing of A")))
+200 NIL
+200 (((?N #$NfFn #$NfA)))
+200 (((?F . #$NfFn)))
+200 (((?A . #$NfA)))
+200 (NIL)
+200 (NIL)
+200 #<(#$NfFn #$NfB)>
+200 T
+200 T
+200 T
+200 (((?W #$NfFn #$NfB)))
+200 (((?W . #$NfA) (?Z . #$NfB)))
+500 "Formula    (#$isa (#$NfFn 5) #$NfCol)  was not well formed because:  Term 5 violates arg-isa #$Dog applicable to argument 1 of relation #$NfFn in mt #$BaseKB. "
+500 "Formula    (#$isa (#$NfFn #$NfA #$NfB) #$NfCol)  was not well formed because:  The #$arity of #$NfFn is 1. The predicate #$isa got the malformed argument list  ((#$NfFn #$NfA #$NfB) #$NfCol). "
+500 "Formula    (#$isa (#$NfFn) #$NfCol)  was not well formed because:  The #$arity of #$NfFn is 1. The predicate #$isa got the malformed argument list  ((#$NfFn) #$NfCol). "
+500 "Formula    (#$isa (#$NfFn #$Cat) #$NfCol)  was not well formed because:  Term #$Cat is isa-disjoint with arg-isa #$Dog applicable to argument 1 of relation #$NfFn in mt #$BaseKB. "
+200 T
+200 #<(#$NfFn #<(#$NfFn #$NfA)>)>
+200 T
+200 (((?X . #$NfC)) ((?X #$NfFn #$NfA)))
+200 (((?X . #$NfC)) ((?X #$NfFn #$NfA)))
+200 #$NfUn
+200 T
+200 T
+200 T
+500 "Formula    (#$comment (#$NfUn #$NfA) \"unreified\")  was not well formed because:  Term (#$NfUn #$NfA) violates #$quotedDefnIff CYCL-INDEXED-TERM? of collection #$CycLIndexedTerm applicable to arg 1 of #$comment in mt #$BaseKB. Term (#$NfUn #$NfA) violates defns of arg-quoted-isa #$CycLIndexedTerm applicable to argument 1 of relation #$comment in mt #$BaseKB. "
+200 NIL
+200 NIL
+200 (NIL)
+200 T
+200 T
+200 (((?W #$NfUn #$NfA)))
+200 #$NfBin
+200 T
+200 T
+200 T
+200 T
+200 T
+200 T
+200 T
+200 NIL
+200 NIL
+200 T
+200 (((?S . "pair2")))
+200 2
+200 #$NfFnTwo
+200 (((?S . "the thing of A")))
+200 T
+200 #<(#$NfFnTwo #$NfB)>
+200 NIL
+200 NIL
+200 (((?X . #$NfC)))
+200 T
+200 NIL
+200 NIL
+200 NIL
+500 "Formula    (#$isa #$NfB (#$NfUn #$NfB))  was not well formed because:  Term (#$NfUn #$NfB) is isa-disjoint with arg-isa #$SetOrCollection applicable to argument 2 of relation #$isa (via #$elementOf) in mt #$BaseKB. Term (#$NfUn #$NfB) is isa-disjoint with arg-isa #$Collection applicable to argument 2 of relation #$isa in mt #$BaseKB. Term (#$NfUn #$NfB) is isa-disjoint with arg-isa #$Collection applicable to argument 2 of relation #$isa in mt #$BaseKB. Term (#$NfUn #$NfB) is isa-disjoint with arg-isa #$Collection applicable to argument 2 of relation #$isa (via #<(#$InverseBinaryPredicateFn #$isa)>) in mt #$BaseKB. Term (#$NfUn #$NfB) is isa-disjoint with arg-isa #$Collection applicable to argument 2 of relation #$isa (via #<(#$InverseBinaryPredicateFn #$isa)>) in mt #$BaseKB. "
+500 "Formula    (#$genls (#$NfUn #$NfB) #$Dog)  was not well formed because:  Term (#$NfUn #$NfB) is isa-disjoint with arg-isa #$SetOrCollection applicable to argument 1 of relation #$genls (via #$most) in mt #$BaseKB. Term (#$NfUn #$NfB) is isa-disjoint with arg-isa #$SetOrCollection applicable to argument 1 of relation #$genls (via #$most) in mt #$BaseKB. Term (#$NfUn #$NfB) is isa-disjoint with arg-isa #$SetOrCollection applicable to argument 1 of relation #$genls (via #$subsetOf) in mt #$BaseKB. Term (#$NfUn #$NfB) is isa-disjoint with arg-isa #$SetOrCollection applicable to argument 1 of relation #$genls (via #<(#$InverseBinaryPredicateFn #$subsetOf)>) in mt #$BaseKB. Term (#$NfUn #$NfB) is isa-disjoint with arg-isa #$Collection applicable to argument 1 of relation #$genls in mt #$BaseKB. Term (#$NfUn #$NfB) is isa-disjoint with arg-isa #$Collection applicable to argument 1 of relation #$genls in mt #$BaseKB. Term (#$NfUn #$NfB) is isa-disjoint with arg-isa #$Collection applicable to argument 1 of relation #$genls (via #$specs) in mt #$BaseKB. Term (#$NfUn #$NfB) is isa-disjoint with arg-isa #$Collection applicable to argument 1 of relation #$genls (via #$specs) in mt #$BaseKB. Term (#$NfUn #$NfB) is isa-disjoint with arg-isa #$Collection applicable to argument 1 of relation #$genls (via #<(#$InverseBinaryPredicateFn #$genls)>) in mt #$BaseKB. Term (#$NfUn #$NfB) is isa-disjoint with arg-isa #$Collection applicable to argument 1 of relation #$genls (via #<(#$InverseBinaryPredicateFn #$genls)>) in mt #$BaseKB. "
+200 T
+500 "Formula    (#$comment #$NfB (#$PlusFn 1 2))  was not well formed because:  Term (#$PlusFn 1 2) is isa-disjoint with arg-isa #$CharacterString applicable to argument 2 of relation #$comment in mt #$BaseKB. Term (#$PlusFn 1 2) violates #$quotedDefnIff CYC-SYSTEM-STRING-P of collection #$SubLString applicable to arg 2 of #$comment in mt #$BaseKB. Term (#$PlusFn 1 2) violates defns of arg-quoted-isa #$SubLString applicable to argument 2 of relation #$comment in mt #$BaseKB. "
+500 "Formula    (#$isa (#$PlusFn 1 2) #$Integer)  was not well formed because:  (#$PlusFn 1 2) is known not to be an instance of #$Integer in mt #$BaseKB. "
+500 "Formula    (#$arity #$NfUn (#$PlusFn 1 0))  was not well formed because:  Term (#$PlusFn 1 0) violates #$defnIff CYC-NON-NEGATIVE-INTEGER of collection #$NonNegativeInteger applicable to arg 2 of #$arity in mt #$BaseKB. Term (#$PlusFn 1 0) is isa-disjoint with arg-isa #$NonNegativeInteger applicable to argument 2 of relation #$arity in mt #$BaseKB. Term (#$PlusFn 1 0) violates #$defnIff CYC-INTEGER of collection #$Integer applicable to arg 2 of #$arity in mt #$BaseKB. Term (#$PlusFn 1 0) is isa-disjoint with arg-isa #$Integer applicable to argument 2 of relation #$arity in mt #$BaseKB. Term (#$PlusFn 1 0) violates #$quotedDefnIff CYC-NON-NEGATIVE-INTEGER of collection #$SubLNonNegativeInteger applicable to arg 2 of #$arity in mt #$BaseKB. Term (#$PlusFn 1 0) violates defns of arg-quoted-isa #$SubLNonNegativeInteger applicable to argument 2 of relation #$arity in mt #$BaseKB. "
+200 T
+200 T
+200 T
+200 T
+200 T
+200 (#$NF-LinkType #$NFC-Central-Football #$NFC-East-Football #$NFC-North-Football #$NFC-South-Football #$NFC-West-Football #$NFCChampionshipGame #$NFCLEAN-TheProgram #$NFLBlitz-TheGame #$NFLChampionshipFootballHostedByTroyAikman-TheGame #$NFLCheerleader #$NFLDotCom-WorldWideWebSite #$NFLEurope #$NFLFever2000-TheGame #$NFLFootballPro99-TheGame #$NFLGame #$NFLGame-10241 #$NFLGameDaySeries-TheGame #$NFLGamePeriod #$NFLGameTeamSummaryScore #$NFLMathProPacks-TheGame #$NFLPostSeason #$NFLPostSeasonGame #$NFLPreSeason #$NFLPreSeasonGame #$NFLProBowl #$NFLQuarterbackClubSeries-TheGame #$NFLRegularSeason #$NFLRegularSeasonGame #$NFLRulesFootball #$NFLSeason #$NFLShowdown-TradingCardGame #$NFLTeam #$NFn #$Nfrd-TheProgram #$Nfsstat-TheProgram)

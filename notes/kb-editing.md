@@ -1021,3 +1021,11 @@ Through the API port the server answers `500 "Formula (#$isa ?X) was not well fo
 
 - `propport`, 181 of 181 at the first run: new predicates that are irreflexive, asymmetric, symmetric, reflexive, transitive, anti-transitive, anti-symmetric, single-valued by `#$arg1Format` and `#$arg2Format`, `#$FunctionalPredicate`, with `#$negationPreds`, `#$negationInverse`, `#$genlPreds`, `#$genlInverse`, `#$completeExtentAsserted`, `#$equals` and `#$different`: what may be asserted, what is refused, and what a question and its negation give.
 - `sdcport2`, 121 of 123: a new `#$DisjointCollectionType` and a new `#$SiblingDisjointCollectionType` with their instances and collections under those. Both systems refuse an instance or a spec of two members of the first kind at any depth and take one of the second kind. Left, the server's: after taking `(#$isa X S2)` for an X in the sibling S1 it still answers the question `(#$not (#$isa X S2))` with yes; and with `(#$siblingDisjointExceptions K4 K5)`, where its own `sdc?` and `disjoint-with?` say NIL, it refuses `(#$isa E K5)` for an E in K4. Clyc takes that and gives no answer to the first.
+
+## Function terms through the API port (2026-12-31, `apiport-test.sh nartport`, 83 of 88)
+
+Reified and unreified functions of one and two arguments on new terms: when the term is made (`find-nart` before and after the first question and the first fact), `#$resultIsa`, `#$termOfUnit`, `#$natFunction`, `#$natArgument`, nesting, `#$equals` with a function term, wrong argument count and type, renaming the function, killing an argument and killing the function. The same on both systems but for:
+
+- `(fi-ask '(#$comment (FN ?X) ?S) MT)`, a function term with a variable in it, with no backchaining: NIL on the server, answered here (three lines). Fuller, kept.
+- A function made a `#$CommutativeRelation` after `(FN A B)` and `(FN B A)` each got a fact: asked for `(FN B A)` the server gives that term's fact and Clyc the fact of `(FN A B)`, having put the arguments in order.
+- `(#$isa (#$PlusFn 1 2) #$Integer)`: refused by the server ("known not to be an instance of #$Integer"), taken here.
