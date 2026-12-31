@@ -110,6 +110,9 @@ this file do not hold for it."
                                                     (cdr (assoc pattern decodings :test #'equal))))
                                    (column (and expression (sksi-join-single-column expression))))
                               (unless column (return-from sksi-join-literal-plan nil))
+                              ;; a column with a code mapping is not compared in the store
+                              (when (assoc column (cdr (assoc :mappings decodings)) :test #'string=)
+                                (return-from sksi-join-literal-plan nil))
                               (let ((entry (list (if (sksi-physical-value-p expression) :bare :term)
                                                  column (sksi-join-template expression)))
                                     (old (assoc arg variables)))

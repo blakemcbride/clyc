@@ -747,6 +747,20 @@ value the microtheories its content is seen from."
                (encoding-facts (sksi-kb-facts "fieldEncoding"))
                (meaning-facts (sksi-kb-facts "meaningSentenceOfSchema"))
                (conditional-facts (sksi-kb-facts "conditionalMeaningSentenceOfSchema"))
+               ;; code mappings: (#$usesMapping (#$PhysicalFieldFn PS "col") MAP)
+               ;; and (#$codeMapping MAP CODE DENOTATION). An alist from a
+               ;; column's name to its (CODE . DENOTATION) pairs.
+               (mappings
+                 (let ((code-facts (sksi-kb-facts "codeMapping"))
+                       (field-fn (find-constant "PhysicalFieldFn")))
+                   (loop for (nil field map) in (sksi-kb-facts "usesMapping")
+                         when (and (consp field) (eq (first field) field-fn)
+                                   (member (second field) physical-schemas :test #'equal)
+                                   (stringp (third field)))
+                           collect (cons (third field)
+                                         (loop for (nil code-map code denotation) in code-facts
+                                               when (equal code-map map)
+                                                 collect (cons code denotation))))))
                (meanings nil))
           (dolist (logical-schema logical-schemas)
             (let* ((decodings
@@ -766,6 +780,9 @@ value the microtheories its content is seen from."
                              collect (cons (third physical-value) expression)))
                    (decodings (if encodings
                                   (append decodings (list (cons :encodings encodings)))
+                                  decodings))
+                   (decodings (if mappings
+                                  (append decodings (list (cons :mappings mappings)))
                                   decodings)))
               (loop for (nil schema sentence) in meaning-facts
                     do (when (and (equal schema logical-schema) (consp sentence))
@@ -788,6 +805,20 @@ value the microtheories its content is seen from."
                              (append
                               (loop for schema in logical-schemas
                                     append (sksi-kb-values "schemaCompleteExtentKnown" schema 1 2))
+                              ;; (#$completeObjectSchema LS): every predicate
+                              ;; of its meaning sentences (not #$isa)
+                              (loop for schema in logical-schemas
+                                    when (sksi-kb-values "completeObjectSchema" schema 1 0)
+                                      append (remove #$isa
+                                                     (append
+                                                      (loop for (nil s sentence) in meaning-facts
+                                                            when (and (equal s schema) (consp sentence))
+                                                              collect (first sentence))
+                                                      (loop for fact in conditional-facts
+                                                            when (and (= 5 (length fact))
+                                                                      (equal (fourth fact) schema)
+                                                                      (consp (fifth fact)))
+                                                              collect (first (fifth fact))))))
                               (loop for (nil schema sentence) in (sksi-kb-facts "contentSentenceOfSchema")
                                     when (and (member schema logical-schemas :test #'equal)
                                               (consp sentence) (= 2 (length sentence))
@@ -876,10 +907,14 @@ cannot be a case of SENTENCE at all."
                  (when (and expression (not (sksi-evaluated-expression? expression)))
                    (let ((matched (sksi-match expression value #'sksi-physical-value-p nil)))
                      (unless (eq matched :fail)
-                       (loop for (physical . column-value) in matched
-                             do (when (or (stringp column-value) (numberp column-value))
-                                  (pushnew (cons (third physical) column-value) columns
-                                           :test #'equal))))))))
+                       (loop for (physical . value) in matched
+                             do (multiple-value-bind (column-value found?)
+                                    (sksi-code-for (third physical) value decodings)
+                                  ;; a coded column asked for what no code denotes
+                                  (unless found? (return-from sksi-column-constraints :fail))
+                                  (when (or (stringp column-value) (numberp column-value))
+                                    (pushnew (cons (third physical) column-value) columns
+                                             :test #'equal)))))))))
       ;; a column the KB gives an encoding for: its value reckoned from the
       ;; logical values, when all those the expression names are fixed. This
       ;; is how an argument whose decoding is evaluated (and so cannot be
@@ -918,7 +953,18 @@ does not show how it was made."
   "FORM with every logical value replaced by its value in ROW; :MISSING when
 one has no decoding or a column it needs is empty or absent."
   (catch :sksi-missing
-    (labels ((walk (object)
+    (let* ((mappings (cdr (assoc :mappings decodings)))
+           ;; a column with a code mapping: its value is what the code
+           ;; denotes; a code the mapping does not have says nothing
+           (row (if mappings
+                    (loop for cell in row
+                          for mapping = (assoc (car cell) mappings :test #'string=)
+                          if mapping
+                            append (let ((pair (assoc (cdr cell) (cdr mapping) :test #'sksi-values-equal?)))
+                                     (and pair (list (cons (car cell) (cdr pair)))))
+                          else collect cell)
+                    row)))
+     (labels ((walk (object)
                (cond ((sksi-logical-value-p object)
                       (let ((cell (assoc object decodings :test #'equal)))
                         (if cell
@@ -927,7 +973,17 @@ one has no decoding or a column it needs is empty or absent."
                      ((consp object)
                       (cons (walk (car object)) (walk (cdr object))))
                      (t object))))
-      (walk form))))
+      (walk form)))))
+
+(defun sksi-code-for (column value decodings)
+  "Two values: what the column COLUMN holds for VALUE, and whether there is
+such a thing. A column with a code mapping holds the code that denotes VALUE
+(none: nothing); any other holds VALUE itself."
+  (let ((mapping (assoc column (cdr (assoc :mappings decodings)) :test #'string=)))
+    (if mapping
+        (let ((pair (rassoc value (cdr mapping) :test #'sksi-values-equal?)))
+          (if pair (values (car pair) t) (values nil nil)))
+        (values value t))))
 
 (defun sksi-condition-conjuncts (condition)
   (cond ((null condition) nil)
@@ -945,9 +1001,11 @@ VALUE), either way round, whose logical value is a column as it stands."
           (when (sksi-logical-value-p b) (rotatef a b))
           (let ((expression (and (sksi-logical-value-p a)
                                  (cdr (assoc a decodings :test #'equal)))))
-            (when (and (sksi-physical-value-p expression)
-                       (or (stringp b) (numberp b)))
-              (push (cons (third expression) b) constraints))))))
+            (when (sksi-physical-value-p expression)
+              (multiple-value-bind (column-value found?)
+                  (sksi-code-for (third expression) b decodings)
+                (when (and found? (or (stringp column-value) (numberp column-value)))
+                  (push (cons (third expression) column-value) constraints))))))))
     (nreverse constraints)))
 
 (defvar *sksi-condition-depth* 0

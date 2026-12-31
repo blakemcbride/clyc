@@ -40,6 +40,8 @@ terms = [('mt', 'ClycSkContentMt'), ('qmt', 'ClycSkQueryMt'), ('other', 'ClycSkO
          ('fav', 'clycSkFavourite'), ('tag', 'clycSkTag'), ('rfn', 'ClycSkRegionFn'), ('home', 'clycSkHome'),
          ('tks', 'ClycSkTriplesKS'), ('tps', 'ClycSkTriplesPS'), ('tls', 'ClycSkTriplesLS'),
          ('nks', 'ClycSkRdfKS'), ('nps', 'ClycSkRdfPS'), ('nls', 'ClycSkRdfLS'), ('nborn', 'clycSkRdfBornIn'),
+         ('gks', 'ClycSkGradeKS'), ('gps', 'ClycSkGradePS'), ('gls', 'ClycSkGradeLS'), ('gmap', 'ClycSkGradeMapping'), ('smap', 'ClycSkLevelMapping'),
+         ('grade', 'clycSkGrade'), ('level', 'clycSkLevel'), ('gcol', 'ClycSkGradeType'), ('ga', 'ClycSkGradeGood'), ('gb', 'ClycSkGradeFair'), ('gc', 'ClycSkGradePoor'), ('gd', 'ClycSkGradeUnused'),
          ('born', 'clycSkBornIn'), ('knows', 'clycSkKnows'), ('favborn', 'clycSkBornInFavourite')]
 L = ['(in-package :clyc)',
      '(setf *print-pretty* nil *print-circle* nil *read-default-float-format* (quote double-float))',
@@ -62,10 +64,10 @@ for fn, col in (('pfn', 'person'), ('cfn', 'city'), ('money', None)):
     A('(list #$resultIsa *%s* %s)' % (fn, '*%s*' % col if col else '#$Individual'))
 A('(list #$isa *rfn* #$UnaryFunction)'); A('(list #$isa *rfn* #$ReifiableFunction)'); A('(list #$arity *rfn* 1)')
 A('(list #$arg1Isa *rfn* #$Thing)'); A('(list #$resultIsa *rfn* *city*)')
-for p in ('age', 'name', 'lives', 'next', 'salary', 'cname', 'pop', 'tag', 'home', 'born', 'knows', 'favborn', 'nborn'):
+for p in ('grade', 'level', 'age', 'name', 'lives', 'next', 'salary', 'cname', 'pop', 'tag', 'home', 'born', 'knows', 'favborn', 'nborn'):
     A('(list #$isa *%s* #$BinaryPredicate)' % p); A('(list #$arity *%s* 2)' % p)
 A('(list #$isa *fav* #$UnaryPredicate)'); A('(list #$arity *fav* 1)')
-for ks, ps, ls in (('pks', 'pps', 'pls'), ('cks', 'cps', 'cls'), ('mks', 'mps', 'mls'), ('tks', 'tps', 'tls'), ('nks', 'nps', 'nls')):
+for ks, ps, ls in (('gks', 'gps', 'gls'), ('pks', 'pps', 'pls'), ('cks', 'cps', 'cls'), ('mks', 'mps', 'mls'), ('tks', 'tps', 'tls'), ('nks', 'nps', 'nls')):
     A('(list #$isa *%s* #$StructuredKnowledgeSource)' % ks)
     A('(list #$isa *%s* #$PhysicalSchema)' % ps); A('(list #$isa *%s* #$LogicalSchema)' % ls)
     A('(list #$physicalSchemaSourceMap *%s* *%s*)' % (ps, ks))
@@ -137,6 +139,22 @@ L.append('(sksi-register-source *tks* :driver :csv :file "%s")' % os.path.join(d
 L.append('(sksi-register-source *pks* :driver :csv :file "%s")' % os.path.join(d, 'people.csv'))
 L.append('(sksi-register-source *cks* :driver :csv :file "%s")' % os.path.join(d, 'cities.csv'))
 L.append('(sksi-register-source *mks* :driver :memory :columns (list "k" "v") :rows (list (list 1 "one") (list 2 "two")))')
+# a table with coded columns: a letter that denotes a term, a number that denotes a word
+grades = [(i, random.choice('ABCX'), random.choice([1, 2, 3])) for i in range(1, 41)]
+A('(list #$isa *gcol* #$Collection)')
+for g in ('ga', 'gb', 'gc', 'gd'): A('(list #$isa *%s* *gcol*)' % g)
+for m in ('gmap', 'smap'): A('(list #$isa *%s* #$ReifiedMapping)' % m)
+for code, g in (('A', 'ga'), ('B', 'gb'), ('C', 'gc')): A('(list #$codeMapping *gmap* "%s" *%s*)' % (code, g))
+for code, w in ((1, 'low'), (2, 'middle'), (3, 'high')): A('(list #$codeMapping *smap* %d "%s")' % (code, w))
+A('(list #$usesMapping (list #$PhysicalFieldFn *gps* "grade") *gmap*)'); A('(list #$usesMapping (list #$PhysicalFieldFn *gps* "level") *smap*)')
+GP = lv('gls', '*person*', 1)
+dec('gls', 'gps', '*person*', 1, '(list *pfn* %s)' % pv('gps', 'id'))
+dec('gls', 'gps', '*gcol*', 1, pv('gps', 'grade'))
+dec('gls', 'gps', '#$CharacterString', 1, pv('gps', 'level'))
+mean('gls', '(list *grade* %s %s)' % (GP, lv('gls', '*gcol*', 1)))
+mean('gls', '(list *level* %s %s)' % (GP, lv('gls', '#$CharacterString', 1)))
+L.append('(sksi-register-source *gks* :driver :memory :columns (list "id" "grade" "level") :rows (list %s))' % ' '.join('(list %d "%s" %d)' % g for g in grades))
+L.append('(sksi-activate-source *gks*)')
 exp = []
 def out(tag, form, value):
     L.append('(format t "~&SK %s ~a~%%" (handler-case (let ((v %s)) (if (stringp v) v (prin1-to-string v))) (error (e) (list :error (remove #\\Newline (princ-to-string e))))))' % (tag, form))
@@ -148,8 +166,8 @@ def idl(xs): return ','.join(str(x) for x in sorted(xs)) if xs else ''
 ALL = '(:productivity-limit :positive-infinity)'
 out('before-activation', n('(list *age* (quote ?P) (quote ?A))'), 0)
 for k in ('pks', 'cks', 'mks', 'tks', 'nks'): L.append('(sksi-activate-source *%s*)' % k)
-out('sources', '(length (sksi-sources))', 5)
-out('rows', '(sort (mapcar (function fifth) (sksi-sources)) (function <))', '(2 %d %d %d %d)' % (len(cities), len(people), len(triples), len(triples) + 3))
+out('sources', '(length (sksi-sources))', 6)
+out('rows', '(sort (mapcar (function fifth) (sksi-sources)) (function <))', '(2 %d %d %d %d %d)' % (len(cities), len(grades), len(people), len(triples), len(triples) + 3))
 out('age-all', n('(list *age* (quote ?P) (quote ?A))'), len(people))
 out('age-of-17', '(new-cyc-query (list *age* (list *pfn* 17) (quote ?A)) *qmt*)', '(((?A . %d)))' % people[16][2])
 a30 = [p[0] for p in people if p[2] == people[4][2]]
@@ -168,6 +186,20 @@ out('join-three', n('(list #$and (list *fav* (quote ?C)) (list *lives* (quote ?P
 out('older-than-60', ids('(list #$and (list *age* (quote ?P) (quote ?A)) (list #$greaterThan (quote ?A) 60))'), idl([p[0] for p in people if p[2] > 60]))
 out('next-year', ids('(list *next* (quote ?P) %d)' % (people[4][2] + 1)), idl(a30))
 out('next-of-17', '(new-cyc-query (list *next* (list *pfn* 17) (quote ?A)) *qmt*)', '(((?A . %d)))' % (people[16][2] + 1))
+# code mappings
+out('code-all', n('(list *grade* (quote ?P) (quote ?G))'), len([g for g in grades if g[1] != 'X']))
+out('code-good', ids('(list *grade* (quote ?P) *ga*)'), idl([g[0] for g in grades if g[1] == 'A']))
+out('code-of-5', '(equal (new-cyc-query (list *grade* (list *pfn* 5) (quote ?G)) *qmt*) %s)' % ('(list (list (cons (quote ?G) *%s*)))' % {'A': 'ga', 'B': 'gb', 'C': 'gc'}[grades[4][1]] if grades[4][1] != 'X' else 'nil'), 'T')
+out('code-no-such-code', n('(list *grade* (quote ?P) *gd*)'), 0)
+out('code-not-the-letter', n('(list *grade* (quote ?P) "A")'), 0)
+out('code-number-to-word', ids('(list *level* (quote ?P) "high")'), idl([g[0] for g in grades if g[2] == 3]))
+out('code-not-the-number', n('(list *level* (quote ?P) 3)'), 0)
+out('code-join', ids('(list #$and (list *grade* (quote ?P) *ga*) (list *level* (quote ?P) "low"))'), idl([g[0] for g in grades if g[1] == 'A' and g[2] == 1]))
+out('code-constraint', '(let ((m (find *grade* (sksi-source-description *gks*) :key (lambda (m) (first (first m)))))) (list (sksi-column-constraints (list *grade* (quote ?P) *gb*) (first m) (second m)) (sksi-column-constraints (list *grade* (quote ?P) *gd*) (first m) (second m))))', '((("grade" . "B")) :FAIL)')
+# a schema said to be complete as a whole
+out('object-schema-not-yet', n('(list #$not (list *level* (list *pfn* 5) "%s"))' % {1: 'high', 2: 'high', 3: 'low'}[grades[4][2]]), 0)
+A('(list #$completeObjectSchema *gls*)')
+out('object-schema-complete', '(list %s %s)' % (n('(list #$not (list *level* (list *pfn* 5) "%s"))' % {1: 'high', 2: 'high', 3: 'low'}[grades[4][2]]), n('(list #$not (list *level* (list *pfn* 5) "%s"))' % {1: 'low', 2: 'middle', 3: 'high'}[grades[4][2]])), '(1 0)')
 # a field encoding: the column from the logical value, so that an argument
 # whose decoding is evaluated still narrows what is fetched
 out('encoding-none-yet', '(let ((m (find *next* (sksi-source-description *pks*) :key (lambda (m) (first (first m)))))) (sksi-column-constraints (list *next* (quote ?P) %d) (first m) (second m)))' % (people[4][2] + 1), 'NIL')

@@ -1223,6 +1223,11 @@ connects with it; you repeat the host so that a fact someone else asserted
 cannot send your password elsewhere. `(sksi-reify-physical-schema #$PeopleKS :mt MT)`
 writes the table's columns into the KB as `#$PhysicalFieldFn` terms.
 
+A column of codes is read through a mapping: assert `(#$usesMapping
+(#$PhysicalFieldFn #$PeoplePS "sex") #$SexCodes)` and `(#$codeMapping
+#$SexCodes "F" #$FemaleHuman)`, and the decoding of that column gives the
+term, in answers and in questions.
+
 A CSV or N-Triples file on a web server is a source as well:
 `(sksi-register-source #$PeopleKS :driver :csv :url "https://example.org/people.csv")`.
 It is fetched once, kept, and fetched again after `*sksi-web-refresh-seconds*`
