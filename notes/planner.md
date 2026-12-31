@@ -460,3 +460,30 @@ asked from `reject-abnormal-subproofs`, inside the outer question's
 `bubble-up-proof`, and `*proof-bubbling-depth*` was the outer one's: past 50
 the nested proof went on the outer `*deferred-bubbling-proofs*`. `inference-run`
 now binds both anew. `tmi6` 18 of 28 again, and steadily.
+
+## Depths stood against the wrong literals of a join's side (2026-12-31)
+
+`tmi6` C13, `(p0 ?X) (r1 ?X ?Y) (p1 ?Y)` at depth 1: 5 answers, the server
+4. The fifth needs `(p3 b)` by a rule under the rule for `(p1 b)`: two steps.
+The store (`:browsable? t`, each problem with
+`problem-min-transformation-depth-signature`) had the rule's antecedent
+`(p0 ?X) (p3 ?X)` at depths (0 0); a wrapper on
+`set-problem-min-transformation-depth-signature` for that problem showed
+(1 1) from the transformation link, then (1 0) and (0 0) from join-ordered
+links. `new-subclause-pqds` takes the depths of a join's side in the order
+its literals have in the conjunction; the side is a problem with its own
+sorted literals, and where the two orders differ the depths move to other
+literals, and the least of several wrong signatures is 0 everywhere.
+`clyc-join-ordered-side-mtds` now matches literal by literal (as a split
+does) for the focal and the non-focal side, and `clyc-residual-conjunction-mtds`
+uses it for the non-focal depths. `tmi6` 25 of 28 in 58 s (18, 293 s), `tmk3`
+24 of 28 in 10 s (22, 311 s): the rule steps too deep were also most of the
+time.
+
+What is left in `tmk3` (C19 to C23, the three-literal question at depth 2: 5
+answers, the server 7, Clyc 7 at depth 3): `(p0 d)` needs `(p1 d)`, which
+needs `(r0 b d)`, which needs the rule from `(r1 d b)`: three steps on one
+literal. The server reaches it at depth 2 because the open `(r0 ?X ?Y)` is
+also a problem at depth 1 elsewhere in the store (the antecedent of the rule
+for the question's `r1` literal) and a problem has the least depth of all
+the ways to it. Recorded, not copied: Clyc's count is the stricter one.

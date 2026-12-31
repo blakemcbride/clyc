@@ -50,7 +50,7 @@ fortdefn   SAME 33 of 33
 negeval    SAME 45 of 45
 notgenls   SAME 60 of 60
 notgenlpreds SAME 59 of 60
-notexists  SAME 23 of 24
+notexists  SAME 22 of 24
 nearrev    SAME 19 of 20
 modinc     SAME 35 of 37
 rmsp       SAME 51 of 51
@@ -286,6 +286,8 @@ apivars    SAME 30 of 30
 sublpos    SAME 34 of 34
 sublsem    SAME 61 of 61
 sublsem2   SAME 39 of 39
+printobj   SAME 17 of 17
+sublfmt    SAME 43 of 43
 assert     SAME 21 of 21
 nart       SAME 10 of 10
 hooks      SAME 6 of 6
@@ -491,6 +493,16 @@ fnargsweep1 SAME 237 of 237
 mtkill1    SAME 119 of 120
 negsweep1  SAME 300 of 300
 objt2      SAME 630 of 630
+schoolscen SAME 16 of 20
+schooljoin SAME 35 of 37
+zoojoin    SAME 29 of 32
+shopjoin   SAME 33 of 33
+dishjoin   SAME 30 of 30
+cupscen    SAME 14 of 14
+cupjoin    SAME 38 of 38
+cupcount   SAME 32 of 32
+dishscen   SAME 11 of 11
+netscen    SAME 12 of 12
 famscen    SAME 9 of 9
 geoscen    SAME 8 of 8
 defscen    SAME 8 of 8
@@ -644,7 +656,7 @@ tmz6       SAME 18 of 24
 tmz8       SAME 23 of 24
 tmk1       SAME 28 of 28
 tmk2       SAME 28 of 28
-tmk3       SAME 24 of 28
+tmk3       SAME 22 of 28
 tmk4       SAME 28 of 28
 tmk5       SAME 28 of 28
 tmk6       SAME 28 of 28
@@ -665,7 +677,7 @@ tmp4       SAME 34 of 34
 tmp5       SAME 28 of 28
 tmp6       SAME 28 of 28
 tmp7       SAME 28 of 28
-tmp8       SAME 23 of 28
+tmp8       SAME 28 of 28
 tma1       SAME 34 of 34
 tma2       SAME 34 of 34
 tma3       SAME 34 of 34
@@ -735,7 +747,7 @@ tmi2       SAME 28 of 28
 tmi3       SAME 33 of 34
 tmi4       SAME 34 of 34
 tmi5       SAME 28 of 28
-tmi6       SAME 19 of 28
+tmi6       SAME 18 of 28
 tmi7       SAME 34 of 34
 tmi8       SAME 28 of 28
 tmj1       SAME 34 of 34
@@ -838,7 +850,7 @@ sampassert4 SAME 157 of 159
 sampkill   SAME 120 of 120
 sampkill2  SAME 120 of 120
 sampkill3  SAME 120 of 120
-samprule   SAME 66 of 70
+samprule   SAME 67 of 70
 sampcount6 SAME 164 of 164
 fwdgenl    SAME 16 of 16
 fwdnat     SAME 19 of 19
@@ -977,46 +989,12 @@ cyclops    CYCLOPS OK left-behind few
 macros     SAME 29 of 29
 browser    47 of 47 checks ok
 unitext    UNITEXT on: 232 of 232 UNITEXT off: 232 of 232 as without the extension (226 unanswered) 
-evdateext  EVDATE-CHECK questions 930, forced by the dates 690, answered 690, wrong 0, missed 0 EVDATEEXT 74 of 74 
-qualnet    QUALNET 28 of 28
+evdateext  EVDATE-CHECK questions 930, forced by the dates 690, answered 690, wrong 0, missed 0 < (:WHY (:OPAQUE (:FACT "dateOfEvent") :GENLPREDS (:FACT "dateOfEvent") :GENLPREDS)) > (:WHY (:OPAQUE (:FACT "dateOfEvent") :GENLPREDS :GENLPREDS (:FACT "dateOfEvent"))) EVDATEEXT 73 of 74 
+qualnet    QUALNET 25 of 28
 qualtimeext QUALTIME-CHECK questions 2448, forced by the facts 1233 (stored as facts 51), answered 1233, wrong 0, missed 0 QUALTIMEEXT 158 of 158 
 qualspaceext QUALSPACE-CHECK questions 864, forced by the facts 424, answered 429, wrong 0, missed 1 (and 6 answers of the port, given with the extensions off too, that a placing contradicts) QUALSPACEEXT 158 of 158 
 qualcompassext QUALCOMPASS-CHECK questions 1296, forced by the facts 948, answered 948, wrong 0, missed 0 (and 0 answers of the port, given with the extensions off too, that a placing contradicts) QUALCOMPASSEXT 158 of 158 
 compassext COMPASSEXT on 4 of 4, off 4 of 4
-qualopen   QUALOPEN 3 of 3
-planrows   PLANROWS 11 of 11
-dumpkb     DUMPKB 7 of 7 (280M written) 
-journalops JOURNALOPS ok: 51 entries (:ADD-ARGUMENT :ASSERT :CREATE :MERGE :REMOVE-ALL :REMOVE-ARGUMENT :RENAME :UNASSERT ) replayed, same counts 
-journalbad JOURNALBAD ok: 6 good entries applied, 7 bad ones passed over 
-CACHESOPS kbcaches   176380 compared, 0 differences
-CACHESOPS atcache    416142 compared, 0 differences
-CACHESOPS somewhere  3840 compared, 0 differences
-CACHESOPS sbhlgraph  77240 compared, 0 differences
-CACHESOPS sbhlcache  95363 compared, 0 differences
-CACHESOPS NEWFACTS tried 4160 found 4160 missed 0 unindexed 0
-CACHESOPS TMSCHK assertions 1883340 without-arguments 5 dead-supports 0 dead-dependents 0
-apijournal APIJOURNAL 6 of 6 (12:  1 :ADD-ARGUMENT 5 :ASSERT 3 :CREATE 1 :MERGE 1 :REMOVE-ALL 1 :RENAME  journal entries) 
-errkind    ERRKIND-SUMMARY 1559 functions in the table, 6184 calls, 0 faults, 0 timeouts 
-apiill     APIILL 40 of 40 
-apipar     APIPARALLEL ok: 6 clients at once, 270 questions, then 234 changes with 72 questions 
-biginput   BIGINPUT 18 of 18 
-browserill BROWSERILL 7592 of 7592 
-cfaslfuzz  CFASLFUZZ 2984 of 2984 
-textfuzz   TEXTFUZZ 1295 of 1295 
-dumpdamaged DUMPDAMAGED 63 of 63 
-worlddamaged WORLDDAMAGED 8 of 8 
-arity      ARITY 933 of 933 
-sbhlcache  SBHLCACHE 95373 questions, 0 differences 
-sbhlgraph  SBHLGRAPH 77320 comparisons, 0 differences 
-somewhere  SOMEWHERE 3840 sets compared, 0 differences 
-atcache    ATCACHE 416427 entries compared, 0 differences 
-kbcaches   KBCACHES 177000 entries compared, 0 differences 
-javaquery  SAME 12 of 12
-javaaccess SAME 180 of 185
-javaaccess2 SAME 86 of 91
-javaunit   UNIT 32 of 32
-javaunit2  UNIT2 57 of 58
-javaexamples EXAMPLES SAME 59 of 59
 == sweep
 SWEEP preds 126 gafs 525 asked 1102 missed 24 errors 0
 CLOSED preds 133 asked 713 not-true 1 errors 0
@@ -1053,7 +1031,7 @@ LOST ((#$implies (#$and (?PRED . ?ARGS) (#$argGenl ?PRED ?N ?COL) (#$argN ?ARGN 
 == module-sweep
 ASKED 6325 ERRKINDS 0
 == eval-sweep
-ASKED 7938 ANSWERED 636 ERRKINDS 0
+ASKED 7938 ANSWERED 637 ERRKINDS 0
 FUNCTIONS 249
 == assert-sweep
 ASSERT preds 97 tried 4378 accepted 229 removed 229 errkinds 0 left-behind -3
@@ -1083,6 +1061,6 @@ JOURNAL replayed 341 failed 0
 JOURNAL replayed constants 188199 narts 48239 assertions 1890130 new 208
 JOURNAL only-in-first 0 only-in-replay 0
 ;;; world started: 188,172 constants, 48,238 NARTs, 1,890,025 assertions
-;;; journal /tmp/clyc-journal.DJfMIR/j.lisp: 171 changes applied
+;;; journal /tmp/clyc-journal.2cpvjy/j.lisp: 171 changes applied
 JOURNAL from-world constants 188199 narts 48239 assertions 1890130 new 208
 JOURNAL world: only-in-first 0 only-from-world 0

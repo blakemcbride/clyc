@@ -150,7 +150,14 @@ and permission notice:
     (when (and motivation clauses mapped (consp parent-mtds)
                (singleton? (problem-query (mapped-problem-problem mapped))))
       (let* ((focal-mtds (join-ordered-link-focal-mtds jo-link parent-mtds))
-             (non-focal-mtds (join-ordered-link-non-focal-mtds jo-link parent-mtds))
+             ;; [Clyc] 2026-12-31: in the order of the non-focal problem's
+             ;; own literals, which is the order of (SECOND CLAUSES)
+             (non-focal-mtds (let ((ported (join-ordered-link-non-focal-mtds jo-link parent-mtds)))
+                               (if (join-ordered-link-has-non-focal-mapped-problem? jo-link)
+                                   (clyc-join-ordered-side-mtds
+                                    jo-link (join-ordered-link-non-focal-mapped-problem jo-link)
+                                    parent-mtds ported)
+                                   ported)))
              (focal-depth (and focal-mtds
                                (ignore-errors
                                 (let ((*transformation-depth-computation* :counterintuitive))
@@ -234,13 +241,45 @@ and permission notice:
                   (and (consp mtds) (not (tree-find :uninitialized mtds))))
           (propagate-min-transformation-depth-signature focal-problem mtds inference))))
     (when focal-mtds
+      (setf focal-mtds (clyc-join-ordered-side-mtds
+                        jo-link (join-ordered-link-focal-mapped-problem jo-link)
+                        parent-mtds focal-mtds))
       (propagate-min-transformation-depth-signature focal-problem focal-mtds inference)
       (when (join-ordered-link-has-non-focal-mapped-problem? jo-link)
         (let* ((non-focal-problem (join-ordered-link-non-focal-problem jo-link))
                (non-focal-mtds (join-ordered-link-non-focal-mtds jo-link parent-mtds)))
           (when non-focal-mtds
+            (setf non-focal-mtds (clyc-join-ordered-side-mtds
+                                  jo-link (join-ordered-link-non-focal-mapped-problem jo-link)
+                                  parent-mtds non-focal-mtds))
             (propagate-min-transformation-depth-signature non-focal-problem non-focal-mtds inference))))))
   nil)
+
+;; [Clyc] NEW 2026-12-31. NEW-SUBCLAUSE-PQDS gives the depths of a side of a
+;; join in the order its literals have in the conjunction; the side is a
+;; problem of its own, whose literals are sorted for themselves, and the two
+;; orders need not agree. Then a depth stood against the wrong literal: of
+;; (p3 ?X) (r1 ?Y ?X) (p0 ?X) (p0 ?Y) with depths (1 0 1 0) the rest without
+;; (p0 ?Y) is the problem (p0 ?X) (p3 ?X) (r1 ?Y ?X) and got (1 0 1), and the
+;; least of several such gave (p0 ?X) (p3 ?X), the antecedent of a rule,
+;; depth 0, so a rule was used on (p3 ?X) one step too deep (steps-test.sh
+;; tmi6 C13: 5 answers at depth 1, the server 4). A side of two or more
+;; literals now gets its depths literal by literal, as under a split.
+(defparameter *clyc-match-join-side-depths?* t)
+
+(defun clyc-join-ordered-side-mtds (jo-link mapped-problem parent-mtds ported-mtds)
+  (if (and *clyc-match-join-side-depths?*
+           mapped-problem
+           (consp ported-mtds)
+           (consp parent-mtds))
+      (let ((mtds (ignore-errors
+                   (intern-problem-query-depth-signature
+                    (split-problem-conjunct-mtds
+                     (problem-link-supported-problem jo-link) mapped-problem parent-mtds)))))
+        (if (and (consp mtds) (not (tree-find :uninitialized mtds)))
+            mtds
+            ported-mtds))
+      ported-mtds))
 
 (defun join-ordered-link-focal-mtds (jo-link parent-mtds)
   (let ((focal-spec (join-ordered-link-focal-supporting-problem-spec jo-link)))
