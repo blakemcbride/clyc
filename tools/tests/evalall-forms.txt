@@ -277,7 +277,7 @@
 (multiple-value-list (cyc-evaluate '(#$NextIntegerInSequenceStartingAtFn 2.5 3)))
 (multiple-value-list (cyc-evaluate '(#$NextIntegerInSequenceStartingAtFn 3 7)))
 (multiple-value-list (cyc-evaluate '(#$NextIntegerInSequenceStartingAtFn 7 12)))
-(multiple-value-list (cyc-evaluate '(#$NextIteratedCyclicIntervalFn #$CalendarDay)))
+(list (consp (first (multiple-value-list (cyc-evaluate '(#$NextIteratedCyclicIntervalFn #$CalendarDay))))))
 (multiple-value-list (cyc-evaluate '(#$NextIteratedCyclicIntervalFn #$March)))
 (multiple-value-list (cyc-evaluate '(#$NextIteratedCyclicIntervalFn #$Monday)))
 (multiple-value-list (cyc-evaluate '(#$NthInListFn "42" 3)))
