@@ -197,6 +197,15 @@ schema and the logical schema. Attach the rows with SKSI-REGISTER-SOURCE."
         (note (list #$logicalSchemaSourceMap ls ks))
         (note (list #$logicalPhysicalSchemaMap ls ps))
         (when content-mt (note (list #$contentMt ks content-mt)))
+        ;; the fields of the physical schema first, as Cyc's own workflow
+        ;; has them: this makes the term for each column's value known to
+        ;; the KB, without which a decoding that wraps the column in a
+        ;; function with typed arguments ((#$YearsDuration <age>)) is
+        ;; refused as ill-formed (so on the OpenCyc server too; asked)
+        (dolist (column (remove-duplicates (cons key (mapcar #'first columns)) :test #'string=))
+          (let ((field (list #$PhysicalFieldFn ps column)))
+            (note (list #$physicalFields ps field))
+            (note (list #$indexicalForPhysicalField field (physical column)))))
         (let ((object (logical)))
           (note (list #$fieldDecoding ls object ps
                       (if object-function

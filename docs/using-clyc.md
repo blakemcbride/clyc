@@ -1143,13 +1143,17 @@ writes the description into the KB.
 ```lisp
 (sksi-map-table "PeopleKS" :key "id" :content-mt #$PeopleMt
                 :collection #$Person
-                :columns '(("age" #$ageInYears) ("city" #$residesIn #$CityNamedFn)))
+                :columns '(("name" #$nameString) ("age" #$age #$YearsDuration)))
 (sksi-register-source #$PeopleKS :driver :csv :file "/data/people.csv")
 (sksi-activate-source #$PeopleKS)
-(new-cyc-query '(#$ageInYears ?WHO 44) #$PeopleMt)
+(new-cyc-query '(#$age ?WHO (#$YearsDuration 44)) #$PeopleMt)
+(new-cyc-query '(#$and (#$nameString ?WHO ?NAME) (#$age ?WHO (#$YearsDuration ?A))
+                       (#$greaterThan ?A 40))
+               #$PeopleMt)
 ```
 
-Each row is the object `(#$SourceSchemaObjectFn #$PeopleKS #$PeopleKS-LS <id>)`
+(`#$PeopleMt` is a microtheory you make; the file has the columns `id`, `name`
+and `age`.) Each row is the object `(#$SourceSchemaObjectFn #$PeopleKS #$PeopleKS-LS <id>)`
 (or `(F <id>)` with `:object-function F`), an instance of the collection, and
 each column listed gives `(PREDICATE <object> <value>)`, the value wrapped in
 the function if one is named. `(sksi-source-problems #$PeopleKS)` says what is
