@@ -82,7 +82,7 @@ See `notes/extensions.md` and the section "Beyond Cyc" of `docs/using-clyc.md`.
 
 ## Activity
 
-This is a very active repository. The fork began on 21 December 2026 and had about 980 commits in its first eleven days, on top of the 27 of the original project. Work goes on daily: a fault is found by comparing with the server, followed down to its cause, fixed, and the test that showed it is added to the regression set. Expect frequent changes to the engine, the tests and the notes.
+This is a very active repository. The fork began on 21 December 2026 and had about 1,020 commits in its first eleven days, on top of the 27 of the original project. Work goes on daily: a fault is found by comparing with the server, followed down to its cause, fixed, and the test that showed it is added to the regression set. Expect frequent changes to the engine, the tests and the notes.
 
 ## Where to start
 
