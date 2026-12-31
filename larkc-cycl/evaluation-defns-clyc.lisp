@@ -75,7 +75,11 @@ they arrived as one list of arguments and not as one argument that is a list."
   (cons #$TheSet (remove-duplicates items :test #'equal :from-end t)))
 
 (defun evaluation-make-list (items)
-  (cons #$TheList items))
+  ;; [Clyc] 2026-12-30 (forms test evdirect): a list with nothing in it is
+  ;; #$TheEmptyList on the server, by name and through the evaluator
+  ;; ((#$RestOfListFn (#$TheList 1)), (#$ReverseListFn (#$TheList)),
+  ;; (#$JoinListsFn (#$TheList) (#$TheList))).
+  (if items (cons #$TheList items) #$TheEmptyList))
 
 ;;; Numbers
 

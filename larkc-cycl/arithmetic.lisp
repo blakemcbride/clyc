@@ -437,9 +437,10 @@ an evaluatable function."
           (throw-unevaluatable)))))
 
 (defun cyc-list-concatenate (&rest args)
-  (cons #$TheList
-        (loop for list in (arithmetic-args args)
-              append (arithmetic-el-list-items list))))
+  ;; [Clyc] 2026-12-30: nothing joined is #$TheEmptyList, as on the server
+  (let ((items (loop for list in (arithmetic-args args)
+                     append (arithmetic-el-list-items list))))
+    (if items (cons #$TheList items) #$TheEmptyList)))
 
 ;;; Strings
 
