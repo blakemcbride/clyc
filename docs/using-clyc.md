@@ -1288,7 +1288,9 @@ A conjunction whose literals the tables of one database answer, with comparisons
 among their values, is sent as one `SELECT`: `(#$and (#$ageInYears ?P ?A)
 (#$residesIn ?P ?C) (#$greaterThan ?A 60))` is a self-join with `age > 60` in
 its `WHERE`; for a SPARQL endpoint it is one query of several triple
-patterns. This is done when the statement gives the whole answer (the KB
+patterns; over files and tables in memory the rows are joined in Lisp by
+hashing, which keeps a join over a file of a hundred thousand rows to a
+fraction of a second. This is done when the statement gives the whole answer (the KB
 has no facts of those predicates and one source has them); otherwise the
 literals are asked one by one.
 

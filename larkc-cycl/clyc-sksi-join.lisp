@@ -30,6 +30,8 @@
 ;;;
 ;;; It is done only where the statement gives the whole answer, so that the
 ;;; engine need not also join literal by literal:
+;;; (Sources whose rows are here, files, tables in memory and functions, get
+;;; the same plan and are joined in Lisp: SKSI-LOCAL-JOIN-ROWS.)
 ;;;  - the question is one conjunction of positive literals, each either a
 ;;;    comparison or a literal that exactly one meaning sentence of exactly
 ;;;    one active source in view answers, and all of the same database (one
@@ -93,7 +95,8 @@ this file do not hold for it."
                    (incf count)
                    (setf found (cons source meaning))))))
     (when (and (= count 1)
-               (member (sksi-source-driver (car found)) '(:sqlite :postgresql :mysql :sparql))
+               (member (sksi-source-driver (car found))
+                       '(:sqlite :postgresql :mysql :sparql :csv :ntriples :memory :function))
                (fort-p predicate)
                (zerop (or (ignore-errors (with-every-mt-relevant (num-predicate-extent-index predicate))) 1)))
       (destructuring-bind (source sentence decodings &optional condition) found
@@ -126,10 +129,111 @@ this file do not hold for it."
                   :constraints (union constraints condition-constraints :test #'equal)
                   :variables (nreverse variables))))))))
 
+(defparameter *sksi-local-drivers* '(:csv :ntriples :memory :function)
+  "The kinds of source whose rows Clyc holds or fetches itself; a conjunction over them is joined here.")
+
+(defun sksi-local-source? (source)
+  (and (member (sksi-source-driver source) *sksi-local-drivers*) t))
+
 (defun sksi-same-database? (a b)
   (or (eq a b)
-      (and (eq (sksi-source-driver a) (sksi-source-driver b))
+      (and (not (sksi-local-source? a))
+           (eq (sksi-source-driver a) (sksi-source-driver b))
            (equal (sksi-source-spec a) (sksi-source-spec b)))))
+
+(defun sksi-joinable? (a b)
+  "Whether literals of the sources A and B can be answered together: tables
+of one database or one endpoint (one statement), or two sources whose rows
+are here (files, tables in memory, functions), which are joined in Lisp."
+  (or (sksi-same-database? a b)
+      (and (sksi-local-source? a) (sksi-local-source? b))))
+
+;;; The same plan for sources whose rows are here. The engine would join
+;;; them literal by literal, one small problem for each row of the first
+;;; literal: with a file of 150,000 rows that either passes the productivity
+;;; limit (and then the question gives nothing, without a word) or, with the
+;;; limit lifted, takes minutes. Here the rows of each literal are fetched
+;;; once and joined by hashing on the columns the shared variables stand in.
+
+(defun sksi-local-join-rows (plan)
+  "The rows of PLAN over local sources, in the shape a database gives them
+for SKSI-JOIN-STATEMENT: for each table literal in order, the values of all
+the columns of its source."
+  (let* ((literals (getf plan :literals))
+         (tables (remove-if-not (lambda (literal) (eq :table (first literal))) literals))
+         (comparisons (remove-if-not (lambda (literal) (eq :compare (first literal))) literals))
+         ;; for each table literal: (ALIAS ROWS VARIABLE-COLUMNS)
+         (parts (mapcar (lambda (literal)
+                          (destructuring-bind (asent literal-plan alias) (rest literal)
+                            (declare (ignore asent))
+                            (list alias
+                                  (sksi-source-matching-rows (getf literal-plan :source)
+                                                             (getf literal-plan :constraints))
+                                  (loop for (variable nil column) in (getf literal-plan :variables)
+                                        collect (cons variable column)))))
+                        tables))
+         (bound nil)      ; variable to (ALIAS . COLUMN), where a tuple has its value
+         (tuples (list nil)) ; each an alist from ALIAS to its row
+         (pending comparisons))
+    (labels ((value (tuple variable)
+               (let ((place (cdr (assoc variable bound))))
+                 (cdr (assoc (cdr place) (cdr (assoc (car place) tuple)) :test #'string=))))
+             (nothing? (value) (or (null value) (equal value "")))
+             (comparison-ready? (literal)
+               (every (lambda (arg) (or (realp arg) (assoc arg bound))) (rest (second literal))))
+             (comparison-holds? (literal tuple)
+               (destructuring-bind (asent operator) (rest literal)
+                 (flet ((side (arg) (if (realp arg) arg (value tuple arg))))
+                   (sksi-compare-values operator (side (second asent)) (side (third asent))))))
+             (filter ()
+               (let ((ready (remove-if-not #'comparison-ready? pending)))
+                 (when ready
+                   (setf pending (set-difference pending ready))
+                   (setf tuples (remove-if-not (lambda (tuple)
+                                                 (every (lambda (literal) (comparison-holds? literal tuple)) ready))
+                                               tuples))))))
+      (loop while parts
+            do (let* ((sharing (remove-if-not (lambda (part) (some (lambda (pair) (assoc (car pair) bound)) (third part)))
+                                              parts))
+                      ;; the next literal: one that shares a variable with
+                      ;; what is joined so far, the one with the fewest rows
+                      (part (first (sort (copy-list (or sharing parts)) #'< :key (lambda (part) (length (second part))))))
+                      (alias (first part))
+                      (shared (remove-if-not (lambda (pair) (assoc (car pair) bound)) (third part)))
+                      (joined nil) (count 0))
+                 (setf parts (remove part parts))
+                 (flet ((add (tuple row)
+                          (when (> (incf count) *sksi-max-rows*)
+                            (error "A conjunction over the sources gives more than ~:d rows." *sksi-max-rows*))
+                          (push (acons alias row tuple) joined)))
+                   (if (null shared)
+                       ;; nothing in common (or the first literal): every pair
+                       (dolist (tuple tuples)
+                         (dolist (row (second part)) (add tuple row)))
+                       (let ((table (make-hash-table :test #'equal)))
+                         (dolist (row (second part))
+                           (let ((key (loop for (nil . column) in shared
+                                            for value = (cdr (assoc column row :test #'string=))
+                                            if (nothing? value) do (return :nothing)
+                                            collect (sksi-index-key value))))
+                             (unless (eq key :nothing) (push row (gethash key table)))))
+                         (dolist (tuple tuples)
+                           (let ((key (loop for (variable) in shared
+                                            for value = (value tuple variable)
+                                            if (nothing? value) do (return :nothing)
+                                            collect (sksi-index-key value))))
+                             (unless (eq key :nothing)
+                               (dolist (row (gethash key table)) (add tuple row))))))))
+                 (setf tuples joined)
+                 (loop for (variable . column) in (third part)
+                       do (unless (assoc variable bound)
+                            (push (cons variable (cons alias column)) bound)))
+                 (filter)))
+      ;; as a database gives them: the columns of each literal, in the literals' order
+      (mapcar (lambda (tuple)
+                (loop for literal in tables
+                      append (mapcar #'cdr (cdr (assoc (fourth literal) tuple)))))
+              tuples))))
 
 (defun sksi-join-table-name (source)
   (if (eq :sqlite (sksi-source-driver source))
@@ -146,10 +250,7 @@ TEMPLATE), its first place)."
              (not *sksi-suppress?*)
              (null *sksi-only-source*)
              (null (neg-lits contextualized-dnf-clause))
-             (some (lambda (source)
-                     (and (sksi-source-active? source)
-                          (member (sksi-source-driver source) '(:sqlite :postgresql :mysql :sparql))))
-                   *sksi-sources*))
+             (some #'sksi-source-active? *sksi-sources*))
     (let ((literals nil) (source nil) (variables nil) (alias 0) (tables 0) (comparisons 0))
       (dolist (contextualized-asent (pos-lits contextualized-dnf-clause))
         (let* ((asent (second contextualized-asent))
@@ -168,7 +269,7 @@ TEMPLATE), its first place)."
                    ;; one table, or tables of one database (the same file, or
                    ;; the same server, database and user): one connection
                    (cond ((null source) (setf source (getf plan :source)))
-                         ((not (sksi-same-database? source (getf plan :source)))
+                         ((not (sksi-joinable? source (getf plan :source)))
                           (return-from sksi-join-plan nil)))
                    (incf alias) (incf tables)
                    (loop for (variable kind column template) in (getf plan :variables)
@@ -353,10 +454,13 @@ connection when it fails."
                                                               (getf (third literal) :source))))))))
              (asents (mapcar #'second literals))
              (seen (make-hash-table :test #'equal)))
-        (dolist (row (if (eq :sparql (sksi-source-driver source))
-                         ;; an endpoint: one query of several triple patterns
-                         (sksi-run-sparql-join source plan)
-                         (sksi-db-run-statement source (sksi-join-statement plan))))
+        (dolist (row (cond ((sksi-local-source? source)
+                            ;; the rows are here: joined in Lisp
+                            (sksi-local-join-rows plan))
+                           ((eq :sparql (sksi-source-driver source))
+                            ;; an endpoint: one query of several triple patterns
+                            (sksi-run-sparql-join source plan))
+                           (t (sksi-db-run-statement source (sksi-join-statement plan)))))
           (let ((grounds
                   (catch :sksi-join-none
                     (loop for literal in literals
