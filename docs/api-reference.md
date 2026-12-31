@@ -2218,7 +2218,7 @@ Function.
 (fi-lookup formula mt) => ((list consp) booleanp)
 ```
 
-[Cyc] Returns two values when looking up the EL FORMULA in the microtheory MT. The first value returned is a list of HL formulas resulting from the canonicalization of the EL FORMULA. The second is T iff every one of them is in the KB.
+[Cyc] Returns two values when looking up the EL FORMULA in the microtheory MT. The first is the formula in a list when it is asserted in MT itself, else NIL.
 
 ### `fi-rename`
 
@@ -6882,7 +6882,7 @@ documentation string, it is given.
 - `fequiv`: True when A and B are both true or both false.
 - `fi-create-skolem` (*not defined*)
 - `fi-denotation` (*not defined*)
-- `fi-justify`: The supports of the assertion of FORMULA in MT: for each of its arguments, :ASSERTED or the list of what it was deduced from.
+- `fi-justify`: The supports of the assertion of FORMULA in MT: for each of its arguments, (:ASSERTION FORMULA MT) when it is asserted, or the list of what it was deduced from.
 - `fi-merge`
 - `fi-reassert`: Assert FORMULA in MT again: remove what is there and assert it afresh.
 - `fi-timestamp-assertion`: Record who made the assertions last asserted through this interface, and when.

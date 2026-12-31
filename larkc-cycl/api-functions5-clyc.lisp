@@ -2230,3 +2230,23 @@ and all their specs."
 (defun max-sdc (col &optional mt)
   "[Cyc] The maximal collections that are sibling-disjoint with COL."
   (sdc col mt))
+
+;;; [Clyc] RECONSTRUCTED 2026-12-30 (forms test fiapi): SAFE-FI, which fi.lisp
+;;; has without a body. On the server the FI functions called by name
+;;; (FI-FIND, FI-ASK...) only queue their work for the agenda and answer
+;;; :QUEUED; SAFE-FI with the operation as a keyword does it at once, and is
+;;; the one way to see what an FI operation answers there. Here it calls the
+;;; FI-...-INT function of the operation. The operations that evaluate a form
+;;; are not offered.
+(defun safe-fi (op &rest args)
+  "[Cyc] Perform the FI operation OP (a keyword: :find, :ask, :assert...) on ARGS now."
+  (let* ((offered? (and (keywordp op) (not (member op '(:eval :local-eval)))))
+         (int-function (and offered? (find-symbol (format nil "FI-~a-INT" (symbol-name op)) :clyc)))
+         ;; (an operation whose -INT function the release lacks is done by
+         ;; the function of its name, which works at once here)
+         (function (cond ((and int-function (fboundp int-function)) int-function)
+                         (offered? (let ((plain (find-symbol (format nil "FI-~a" (symbol-name op)) :clyc)))
+                                     (and plain (fboundp plain) plain))))))
+    (unless function
+      (error "~s is not an FI operation." op))
+    (apply function args)))

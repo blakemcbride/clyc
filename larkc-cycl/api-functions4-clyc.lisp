@@ -705,24 +705,35 @@ the KB; the assertion goes with its last argument."
   t)
 
 (defun fi-lookup (formula mt)
-  "[Cyc] Returns two values when looking up the EL FORMULA in the microtheory MT. The first value returned is a list of HL formulas resulting from the canonicalization of the EL FORMULA. The second is T iff every one of them is in the KB."
-  (let* ((canonical (canonicalize-cycl-sentence formula mt))
-         (clauses (and (consp canonical) (mapcar #'first canonical)))
-         (assertions (find-kb-assertions formula mt)))
-    (values (mapcar (lambda (clause) (list clause mt)) clauses)
-            (and assertions t))))
+  "[Cyc] Returns two values when looking up the EL FORMULA in the microtheory MT. The
+first is the formula in a list when it is asserted in MT itself, else NIL."
+  ;; [Clyc] 2026-12-30 (forms test fiapi, by SAFE-FI on the server): the
+  ;; formula in a list when it stands in MT itself, NIL when it does not
+  ;; (another microtheory, a formula that only follows, one that is false).
+  ;; Before, the canonical clauses came back whether it was there or not.
+  (let ((assertion (ignore-errors (find-assertion-cycl formula mt))))
+    (values (and assertion (list formula))
+            (and assertion t))))
 
 (defun fi-justify (formula mt &optional backchain)
   "The supports of the assertion of FORMULA in MT: for each of its arguments,
-:ASSERTED or the list of what it was deduced from."
+(:ASSERTION FORMULA MT) when it is asserted, or the list of what it was
+deduced from."
   (declare (ignore backchain))
-  (let ((assertion (find-assertion-cycl formula mt)))
-    (when assertion
-      (mapcar (lambda (argument)
-                (if (asserted-argument-p argument)
-                    :asserted
-                    (copy-list (deduction-supports argument))))
-              (assertion-arguments assertion)))))
+  ;; [Clyc] 2026-12-30 (fiapi): an asserted argument is given as the server
+  ;; gives it, and a formula that is not in MT leaves a warning.
+  (let ((assertion (ignore-errors (find-assertion-cycl formula mt))))
+    (cond (assertion
+           (mapcar (lambda (argument)
+                     (if (asserted-argument-p argument)
+                         (list :assertion formula mt)
+                         (copy-list (deduction-supports argument))))
+                   (assertion-arguments assertion)))
+          (t
+           (signal-fi-warning (list :assertion-not-present
+                                    "Formula ~S in mt ~S is not in the KB"
+                                    formula mt))
+           nil))))
 
 ;;; Continuing a query
 
