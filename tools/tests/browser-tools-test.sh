@@ -196,6 +196,12 @@ check "inference tree: a problem with its tactic" "removal-" -G "$U/inference" -
 check "inference tree: a conjunction makes more problems" "Tactics" -G "$U/inference" --data-urlencode 's=(#$and (#$isa ?X #$GasGiant) (#$isa ?X #$Planet))' --data-urlencode depth=1
 code  "inference tree: a depth out of range" 400 "$U/inference?s=%28%23%24isa+%3FX+%23%24GasGiant%29&depth=99"
 check "the query page links to the inference tree" "Examine the inference tree" -G "$U/query" --data-urlencode 's=(#$isa ?X #$GasGiant)'
+post "a comment to fix" "Asserted" --data-urlencode action=assert --data-urlencode 'sentence=(#$comment #$PlanetMars "The red planett.")' --data-urlencode mt=UniverseDataMt
+post "a typo fix that changes more is refused" "changes a string of the sentence and nothing else" --data-urlencode action=change --data-urlencode typo=1 --data-urlencode 'oldsentence=(#$comment #$PlanetMars "The red planett.")' --data-urlencode oldmt=UniverseDataMt --data-urlencode 'sentence=(#$comment #$PlanetVenus "The red planet.")' --data-urlencode mt=UniverseDataMt
+post "fix a typo" "Changed to ( comment PlanetMars" --data-urlencode action=change --data-urlencode typo=1 --data-urlencode 'oldsentence=(#$comment #$PlanetMars "The red planett.")' --data-urlencode oldmt=UniverseDataMt --data-urlencode 'sentence=(#$comment #$PlanetMars "The red planet.")' --data-urlencode mt=UniverseDataMt
+check "the fixed comment is there" "The red planet." "$U/term?c=PlanetMars"
+lacks "the typo is gone" "planett" "$U/term?c=PlanetMars"
+post "the comment is taken away again" "Unasserted" --data-urlencode action=unassert --data-urlencode 'sentence=(#$comment #$PlanetMars "The red planet.")' --data-urlencode mt=UniverseDataMt
 check "term page: links to create" "create similar | create instance | create spec" "$U/term?c=Dog"
 lacks "term page of an individual: no create instance" "create instance" "$U/term?c=PlanetMars"
 check "create instance form" "( isa NEW Dog )" "$U/create?c=Dog&kind=instance"
@@ -212,7 +218,7 @@ post "create similar" "with 4 assertions like those of PlanetMars" --data-urlenc
 check "the similar constant has the copied facts" "TerrestrialPlanet" "$U/term?c=BrowserToolsMars"
 for n in BrowserToolsRex BrowserToolsPoodle BrowserToolsMars; do curl -s -o /dev/null -X POST $U/edit --data-urlencode "token=$token" --data-urlencode action=kill --data-urlencode name=$n; done
 post "kill" "Killed" --data-urlencode action=kill --data-urlencode name=BrowserToolsThing
-[ "$(grep -c . $W/journal.lisp)" = 52 ] && echo "ok   journal has the 52 changes" || echo "FAIL journal: $(grep -c . $W/journal.lisp) lines"
+[ "$(grep -c . $W/journal.lisp)" = 56 ] && echo "ok   journal has the 56 changes" || echo "FAIL journal: $(grep -c . $W/journal.lisp) lines"
 code  "foreign Host header is refused on a tool page" 403 -H 'Host: example.com' $U/tools
 # Stop the one process this script started: the one listening on its port.
 pid=$(ss -ltnpH "sport = :$port" 2>/dev/null | grep -o 'pid=[0-9]*' | head -1 | cut -d= -f2)

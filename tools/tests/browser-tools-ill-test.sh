@@ -6,14 +6,14 @@
 # back as it came, and the home page must still come afterwards. Then the
 # forms that change something are posted with the token and ill text. Base
 # port 3790; the KB and journal are scratch. Prints the requests that fail and
-# BROWSERTOOLSILL n of m. Takes about eight minutes.
+# BROWSERTOOLSILL n of m. Takes about twelve minutes.
 top=$(cd "$(dirname "$0")/../../.." && pwd); base=${1:-3790}; port=$((base+2)); U=http://localhost:$port
 W=$(mktemp -d /tmp/clyc-browserill.XXXXXX)
-(sleep 880 | CLYC_WORLD=$W/none.core CLYC_JOURNAL=$W/journal.lisp timeout 890 "$top/clyc/tools/clyc.sh" --no-extensions --browser=$base > $W/log 2>&1) &
+(sleep 1180 | CLYC_WORLD=$W/none.core CLYC_JOURNAL=$W/journal.lisp timeout 1190 "$top/clyc/tools/clyc.sh" --no-extensions --browser=$base > $W/log 2>&1) &
 for i in $(seq 1 90); do curl -s -o /dev/null $U/ && break; sleep 2; done
 long=$(printf 'A%.0s' $(seq 1 3000))
 values=("" "0" "-5" "99999999999999999999" "NoSuchTermZz" "Dog" "%28%23%24isa+%3FX" "%28" "%29%29" "%22" "%00" "%zz" "<script>" "$long" "%28%23%24isa+%3FX+%23%24Planet%29" "isa" "2010-07-21" "ALL")
-pages="tools alpha complete history find wff overlap hb inherited chronology when applicable justify recreate options similarity sentence compose hypothesize toe system create similar"
+pages="tools alpha complete history find wff overlap hb inherited chronology when applicable justify recreate options similarity sentence compose hypothesize toe system create similar describe diagnose doc facets inference"
 n=0; ok=0
 good() { case "$1" in 200|302|303|400|403|404|405|414) return 0;; *) return 1;; esac; }
 try() { n=$((n+1)); got=$(curl -s -m 60 -o /dev/null -w '%{http_code}' "$1"); if good "$got"; then ok=$((ok+1)); else echo "BROWSERTOOLSILL $got ${1:0:150}"; fi; }
@@ -35,7 +35,7 @@ for page in compose hypothesize toe options history; do
     for v in "${pvalues[@]}"; do tryp $page --data-urlencode "$field=$v"; done
   done
 done
-for action in change reassert blast tms createunder similar recreate; do
+for action in change reassert blast tms repropagate createunder similar recreate; do
   for field in sentence mt oldsentence oldmt name from kind strength direction a; do
     for v in "" "5" "(" "#.(+ 1 2)" "NoSuchTermZz" "(#\$isa #\$Dog)" "<script>" "$long"; do tryp edit --data-urlencode "action=$action" --data-urlencode "$field=$v"; done
   done

@@ -960,7 +960,11 @@ does not replay it all; see "The world" in the guide.
   strings, sets, time), the kinds of rule (existentials, exceptions,
   disjunctions), the API servers and the browser.
 - `tools/clyc.sh --browser` and then `http://localhost:3602/`: the KB as
-  web pages, with a query form.
+  web pages. Every term and assertion has a page; there is a query form
+  with the reasons for each answer and the inference tree, forms to assert,
+  change and remove, KE Text for a batch of changes, a hierarchy browser,
+  and the other tools of Cyc's own browser ("The browser" in the user
+  guide lists them).
 - [overview.md](overview.md): how the parts of the system fit together,
   and where each is documented.
 - [api-reference.md](api-reference.md): every function the API accepts.

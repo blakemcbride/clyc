@@ -958,6 +958,18 @@ that paging through it scans the KB once.")
       (format body "<p class=mt>The first ~d are shown.</p>" *browser-page-size*))
     (browser-page "Rules" (get-output-stream-string body))))
 
+(defun browser-differ-in-strings-only? (old new)
+  "True when NEW is OLD with one or more of its strings changed and nothing else."
+  (let ((changed? nil))
+    (labels ((same? (a b)
+               (cond ((and (stringp a) (stringp b))
+                      (unless (string= a b) (setf changed? t))
+                      t)
+                     ((and (consp a) (consp b))
+                      (and (same? (car a) (car b)) (same? (cdr a) (cdr b))))
+                     (t (equal a b)))))
+      (and (same? old new) changed?))))
+
 ;; [Clyc] 2026-12-31: Cyc's "Show Assertions in English", set on /options
 (defvar *browser-show-english?* nil
   "When true, each listed assertion has its English paraphrase beneath it.")
@@ -1069,7 +1081,8 @@ that paging through it scans the KB once.")
                       <option value=backward~:[~; selected~]>backward</option>~
                       <option value=forward~:[~; selected~]>forward</option>~
                       <option value=code~:[~; selected~]>code</option></select></label> ~
-                      <input type=submit value=\"Change it\"></p></form>~
+                      <input type=submit value=\"Change it\"></p>~
+                      <p><label><input type=checkbox name=typo value=1> it is only a typo in a string: keep who asserted it and when</label></p></form>~
                       <form method=post action=\"/edit\">~
                       <input type=hidden name=token value=\"~a\"><input type=hidden name=action value=reassert>~
                       <input type=hidden name=sentence value=\"~a\"><input type=hidden name=mt value=\"~a\">~
@@ -1474,9 +1487,28 @@ that paging through it scans the KB once.")
                                        ((equal text "backward") :backward)
                                        ((equal text "code") :code)
                                        (t (assertion-direction old)))))
-                    (done? (cyc-edit old-sentence sentence old-mt mt
-                                     (list :strength strength :direction direction)))
+                    ;; [Clyc] 2026-12-31: Cyc's "Fix Typo": the sentences
+                    ;; may differ in a string only, nothing else changes,
+                    ;; and the new assertion keeps the old one's bookkeeping
+                    (typo? (and (not reassert?) (browser-parameter "typo" parameters) t))
+                    (old-by (and typo? (ignore-errors (asserted-by old))))
+                    (old-when (and typo? (ignore-errors (asserted-when old))))
+                    (old-second (and typo? (ignore-errors (asserted-second old))))
+                    (done? (progn
+                             (when typo?
+                               (unless (and (equal mt old-mt)
+                                            (eq strength (assertion-strength old))
+                                            (eq direction (assertion-direction old))
+                                            (browser-differ-in-strings-only? old-sentence sentence))
+                                 (browser-refuse "A typo fix changes a string of the sentence and nothing else.")))
+                             (cyc-edit old-sentence sentence old-mt mt
+                                       (list :strength strength :direction direction))))
                     (new (and done? (first (browser-find-assertions sentence mt)))))
+               (when (and typo? new)
+                 (ignore-errors
+                  (when old-by (set-assertion-asserted-by new old-by))
+                  (when old-when (set-assertion-asserted-when new old-when))
+                  (when old-second (set-assertion-asserted-second new old-second))))
                (format nil "<p class=~a>~a ~a in ~a~@[ (<a href=\"/assertion?id=~d\">the assertion</a>)~].</p>~a"
                        (if done? "ok" "err")
                        (cond ((not done?) "The KB did not accept:")
