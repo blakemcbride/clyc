@@ -2287,3 +2287,39 @@ Hook up the indexing for the new deduction."
       (when (and (deduction-p deduction) strength (not (eq strength :default)))
         (kb-set-deduction-strength deduction strength))
       deduction)))
+
+;;; [Clyc] RECONSTRUCTED 2026-12-30 (forms test apinew1): three of the 56 API
+;;; names that the OpenCyc 4.0 server has and Clyc did not define (found by
+;;; asking the server FBOUNDP of every name the API reference marks "not
+;;; defined"; their argument counts by calling each with five arguments, which
+;;; makes the server name them).
+(defun cyc-researchcyc-feature ()
+  "[Cyc] Whether this is a ResearchCyc image: it is not."
+  nil)
+
+(defun fi-denotation-int (string)
+  ;; On the server (safe-fi :denotation STRING) is what (denots-of-string
+  ;; STRING) gives, for all 18 strings tried, and what is no string leaves
+  ;; the error (:ARG-ERROR "Expected a string, got ~S" OBJECT).
+  (reset-fi-error-state)
+  (cond ((stringp string) (values (denots-of-string string)))
+        (t (signal-fi-error (list :arg-error "Expected a string, got ~S" string))
+           nil)))
+
+(defun fi-denotation (string)
+  "[Cyc] The terms STRING denotes."
+  (fi-denotation-int string))
+
+(defun inference-answer-minimal-abduction-count (inference-answer)
+  "[Cyc] The fewest abduced supports among the justifications of INFERENCE-ANSWER."
+  ;; ASSUMPTION: an abduced support is an HL support of the module
+  ;; :ABDUCTION. The server gives 0 for an answer with none.
+  (let ((best nil))
+    (dolist (justification (inference-answer-justifications inference-answer))
+      (let ((n (count-if (lambda (support)
+                           (and (hl-support-p support)
+                                (eq (hl-support-module support) :abduction)))
+                         (inference-answer-justification-supports justification))))
+        (when (or (null best) (< n best))
+          (setf best n))))
+    (or best 0)))

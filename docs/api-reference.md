@@ -6376,7 +6376,7 @@ Function, *not defined*.
 
 1097 further names are registered as callable through the API without a
 signature (SubL primitives, iteration macros, and functions of the original
-engine). Clyc defines 955 of them. Where Clyc's own definition has a
+engine). Clyc defines 958 of them. Where Clyc's own definition has a
 documentation string, it is given.
 
 - `*`: Return the product of its arguments. With no args, returns 1.
@@ -6676,7 +6676,7 @@ documentation string, it is given.
 - `cyc-relation-args-list`
 - `cyc-relation-expression-arity`
 - `cyc-replace-substring`
-- `cyc-researchcyc-feature` (*not defined*)
+- `cyc-researchcyc-feature`: [Cyc] Whether this is a ResearchCyc image: it is not.
 - `cyc-round-closest`
 - `cyc-round-down`
 - `cyc-round-up`
@@ -6881,7 +6881,7 @@ documentation string, it is given.
 - `feature-match`
 - `fequiv`: True when A and B are both true or both false.
 - `fi-create-skolem` (*not defined*)
-- `fi-denotation` (*not defined*)
+- `fi-denotation`: [Cyc] The terms STRING denotes.
 - `fi-justify`: The supports of the assertion of FORMULA in MT: for each of its arguments, (:ASSERTION FORMULA MT) when it is asserted, or the list of what it was deduced from.
 - `fi-merge`
 - `fi-reassert`: Assert FORMULA in MT again: remove what is there and assert it afresh.
@@ -7050,7 +7050,7 @@ documentation string, it is given.
 - `inference-all-answers`
 - `inference-answer-justification-supports`
 - `inference-answer-justifications`
-- `inference-answer-minimal-abduction-count` (*not defined*)
+- `inference-answer-minimal-abduction-count`: [Cyc] The fewest abduced supports among the justifications of INFERENCE-ANSWER.
 - `inference-input-el-query`
 - `inference-removal-module`: [Cyc] Declare an inference removal module named NAME with properties in PLIST.
 - `infinity-p`
