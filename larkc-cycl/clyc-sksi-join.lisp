@@ -58,6 +58,62 @@
   (and (constant-p predicate)
        (cdr (assoc (constant-name predicate) *sksi-comparison-operators* :test #'string=))))
 
+;;; [Clyc] The other comparisons the KB says a source can make
+;;; (#$SKSISupportedComparisonPredicate) and Clyc can work out: these are not
+;;; written into the statement (text is compared differently from one database
+;;; to the next), they are checked here on each row the statement returns.
+;;; The predicates "intended to only be solved via an external knowledge
+;;; source" (#$sksiEquals, #$sksiDifferent, #$sksiEqualsAny, #$sksiLaterThan,
+;;; #$sksiLaterThanOrCooriginatingWith) have no other meaning than this: a
+;;; question with one of them is answered only as part of such a conjunction.
+;;; #$equals itself stays with the engine, which also knows the equalities
+;;; the KB asserts.
+(defparameter *sksi-checked-comparisons*
+  '(("sksiEquals" . :equal) ("sksiDifferent" . :not-equal) ("sksiEqualsAny" . :equal-any)
+    ("sksiLaterThan" . "laterThan")
+    ("sksiLaterThanOrCooriginatingWith" . "startsNoEarlierThanStartingOf")
+    ("different" . "different") ("laterThan" . "laterThan")
+    ("substring" . "substring") ("substring-CaseInsensitive" . "substring-CaseInsensitive")
+    ("stringSubword" . "stringSubword")
+    ("prefixSubstring" . "prefixSubstring") ("suffixSubstring" . "suffixSubstring"))
+  "The comparison predicates checked on the rows of a statement, by name: each
+with :EQUAL, :NOT-EQUAL or :EQUAL-ANY, or the name of the predicate whose
+evaluation decides it.")
+
+(defun sksi-checked-comparison (predicate)
+  (and (constant-p predicate)
+       (cdr (assoc (constant-name predicate) *sksi-checked-comparisons* :test #'string=))))
+
+(defun sksi-comparison-side (term)
+  "TERM worked out, when it is a term of a function that evaluates."
+  (if (consp term)
+      (or (ignore-errors (catch :sksi-missing (sksi-evaluate term))) term)
+      term))
+
+(defun sksi-checked-comparison-holds? (check sentence)
+  "Whether the closed comparison SENTENCE holds, by CHECK of *SKSI-CHECKED-COMPARISONS*."
+  (let ((a (second sentence)) (b (third sentence)))
+    (case check
+      (:equal (sksi-values-equal? (sksi-comparison-side a) (sksi-comparison-side b)))
+      (:not-equal (not (sksi-values-equal? (sksi-comparison-side a) (sksi-comparison-side b))))
+      (:equal-any
+       (and (consp b)
+            (member (first b) (list #$TheSet #$TheList))
+            (let ((value (sksi-comparison-side a)))
+              (and (some (lambda (element) (sksi-values-equal? value (sksi-comparison-side element)))
+                         (rest b))
+                   t))))
+      (t (let ((predicate (and (stringp check) (find-constant check))))
+           (and predicate
+                (multiple-value-bind (value valid?)
+                    (ignore-errors (cyc-evaluate (list predicate a b)))
+                  (and valid? value t))))))))
+
+(defun sksi-tree-variables (tree)
+  (cond ((variable-p tree) (list tree))
+        ((consp tree) (union (sksi-tree-variables (car tree)) (sksi-tree-variables (cdr tree))))
+        (t nil)))
+
 (defun sksi-join-single-column (expression)
   "The one column EXPRESSION is made of, when it is a term with exactly one
 physical value in it and nothing to evaluate; else NIL."
@@ -161,7 +217,10 @@ for SKSI-JOIN-STATEMENT: for each table literal in order, the values of all
 the columns of its source."
   (let* ((literals (getf plan :literals))
          (tables (remove-if-not (lambda (literal) (eq :table (first literal))) literals))
-         (comparisons (remove-if-not (lambda (literal) (eq :compare (first literal))) literals))
+         (comparisons (remove-if-not (lambda (literal)
+                                       (and (eq :compare (first literal))
+                                            (not (eq :check (third literal)))))
+                                     literals))
          ;; for each table literal: (ALIAS ROWS VARIABLE-COLUMNS)
          (parts (mapcar (lambda (literal)
                           (destructuring-bind (asent literal-plan alias) (rest literal)
@@ -182,7 +241,8 @@ the columns of its source."
              (comparison-ready? (literal)
                (every (lambda (arg) (or (realp arg) (assoc arg bound))) (rest (second literal))))
              (comparison-holds? (literal tuple)
-               (destructuring-bind (asent operator) (rest literal)
+               (destructuring-bind (asent operator &optional check) (rest literal)
+                 (declare (ignore check))
                  (flet ((side (arg) (if (realp arg) arg (value tuple arg))))
                    (sksi-compare-values operator (side (second asent)) (side (third asent))))))
              (filter ()
@@ -259,6 +319,12 @@ TEMPLATE), its first place)."
           (cond (operator
                  (incf comparisons)
                  (push (list :compare asent operator) literals))
+                ((and (consp asent) (= 3 (length asent))
+                      (sksi-checked-comparison (first asent)))
+                 ;; checked on the rows, not written into the statement
+                 (incf comparisons)
+                 (push (list :compare asent :check (sksi-checked-comparison (first asent)))
+                       literals))
                 (t
                  (let ((plan (and (consp asent) (ignore-errors (sksi-join-literal-plan asent)))))
                    (unless plan (return-from sksi-join-plan nil))
@@ -288,6 +354,11 @@ TEMPLATE), its first place)."
                  ;; a comparison compares numbers and variables that are columns
                  (every (lambda (literal)
                           (or (eq (first literal) :table)
+                              ;; a checked comparison: every variable of it
+                              ;; is given by a table literal
+                              (and (eq (third literal) :check)
+                                   (every (lambda (variable) (assoc variable variables))
+                                          (sksi-tree-variables (second literal))))
                               (every (lambda (arg)
                                        (or (realp arg)
                                            (let ((place (assoc arg variables)))
@@ -320,13 +391,15 @@ TEMPLATE), its first place)."
                           (also (format nil "~a = ~a" (place alias column)
                                         (place (second first-place) (fourth first-place)))))))))
           (:compare
-           (destructuring-bind (asent operator) (rest literal)
+           (destructuring-bind (asent operator &optional check) (rest literal)
+             (declare (ignore check))
              (flet ((side (arg)
                       (if (realp arg)
                           (sksi-sql-literal arg)
                           (let ((first-place (assoc arg variables)))
                             (place (second first-place) (fourth first-place))))))
-               (also (format nil "~a ~a ~a" (side (second asent)) operator (side (third asent))))))))))
+               (unless (eq operator :check)
+                 (also (format nil "~a ~a ~a" (side (second asent)) operator (side (third asent)))))))))))
     (append (list (format nil "SELECT ~{~a~^, ~} FROM ~{~a~^, ~}" (nreverse select) (nreverse from)))
             (and where (cons " WHERE " where))
             (list (format nil " LIMIT ~d" (1+ *sksi-max-rows*))))))
@@ -493,9 +566,11 @@ connection when it fails."
                                                   (subst-bindings v-bindings asent)
                                                   ground))))
                     (when (and (every (lambda (literal sentence)
-                                        (or (eq :table (first literal))
-                                            (sksi-compare-values (third literal)
-                                                                 (second sentence) (third sentence))))
+                                        (cond ((eq :table (first literal)) t)
+                                              ((eq :check (third literal))
+                                               (sksi-checked-comparison-holds? (fourth literal) sentence))
+                                              (t (sksi-compare-values (third literal)
+                                                                      (second sentence) (third sentence)))))
                                       literals filled)
                                (not (gethash filled seen)))
                       (setf (gethash filled seen) t)

@@ -477,15 +477,18 @@ database's would: s, p, o and otype of each pattern, one after the other."
                      patterns)
                (setf filters (append filters pattern-filters)))))
           (:compare
-           (destructuring-bind (asent operator) (rest literal)
+           (destructuring-bind (asent operator &optional check) (rest literal)
+             (declare (ignore check))
              (flet ((side (arg)
                       (if (realp arg)
                           (sksi-sparql-number arg)
                           (let ((first-place (assoc arg variables)))
                             (name (second first-place) (fourth first-place))))))
-               (setf filters (append filters
-                                     (list (format nil "~a ~a ~a" (side (second asent)) operator
-                                                   (side (third asent)))))))))))
+               ;; a checked comparison is not sent: it is checked on the rows
+               (unless (eq operator :check)
+                 (setf filters (append filters
+                                       (list (format nil "~a ~a ~a" (side (second asent)) operator
+                                                     (side (third asent))))))))))))
       (setf aliases (nreverse aliases))
       (let* ((selected (remove-duplicates
                         (loop for alias in aliases

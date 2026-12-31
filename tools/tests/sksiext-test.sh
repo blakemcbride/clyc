@@ -7,7 +7,7 @@
 # the lines that differ and SKSIEXT n of m.
 T=$(cd "$(dirname "$0")" && pwd); W=$(mktemp -d /tmp/clyc-sksiext.XXXXXX)
 python3 -I "$T/gen/mksksiext.py" $W > /dev/null || exit 1
-CLYC_EXTENSIONS=sksi "$T/../run-forms.sh" $W/sksiext.lisp 600 2>&1 | grep -a '^SK \|^SKSQL ' > $W/got
+CLYC_EXTENSIONS=sksi "$T/../run-forms.sh" $W/sksiext.lisp 600 4000 2>&1 | grep -a '^SK \|^SKSQL ' > $W/got
 paste -d'\n' $W/sksiext.expected $W/got 2>/dev/null > /dev/null
 python3 -I - $W/sksiext.expected $W/got $W/people.json <<'PY'
 import sys, json, sqlite3

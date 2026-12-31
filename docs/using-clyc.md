@@ -1294,6 +1294,22 @@ fraction of a second. This is done when the statement gives the whole answer (th
 has no facts of those predicates and one source has them); otherwise the
 literals are asked one by one.
 
+Such a conjunction may also hold the other comparisons the KB says a source
+can make: `#$different`, `#$laterThan`, `#$substring`,
+`#$substring-CaseInsensitive`, `#$stringSubword`, `#$prefixSubstring`,
+`#$suffixSubstring`, and the predicates the KB keeps for sources alone,
+`#$sksiEquals`, `#$sksiDifferent`, `#$sksiEqualsAny` (the second argument a
+`#$TheSet`), `#$sksiLaterThan` and `#$sksiLaterThanOrCooriginatingWith`.
+These are not written into the statement; each row it returns is checked
+here. The source-only ones mean nothing outside such a conjunction:
+`(#$sksiEquals 3 3)` asked alone has no answer.
+
+`(#$sksiModulesDoomedUnlessArgBound VALUE MEANING)`, with VALUE a logical
+field value and MEANING the `#$meaningSentenceOfSchema` assertion, says that
+the place of VALUE must be bound: a literal that leaves it open gets nothing
+from the source, and in a conjunction it waits until another literal has
+bound it.
+
 A join asks a store for many rows and then for single ones among them; the
 rows a store gave are therefore used again for narrower questions for ten
 seconds (`*sksi-row-cache-seconds*`; 0 to see the store afresh each time).

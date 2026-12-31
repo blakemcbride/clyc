@@ -1035,6 +1035,69 @@ stands for anything, equals VALUE; :FAIL when it cannot."
         ((sksi-values-equal? pattern value) bindings)
         (t :fail)))
 
+;;; (#$sksiModulesDoomedUnlessArgBound LOGICAL-VALUE MEANING-ASSERTION): "any
+;;; SKSI module for the meaning sentence predicate ... that allows the
+;;; argument position occupied by [LOGICAL-VALUE] to be unbound is doomed".
+;;; A literal that leaves that place open is not answered from the source.
+(defvar *sksi-doomed-cache* (cons nil nil)
+  "The KB state and, for it, the list of (LOGICAL-VALUE . MEANING-SENTENCE) that must be bound.")
+
+(defun sksi-doomed-values ()
+  (let ((state (list (assertion-count) (id-index-next-id *assertion-from-id*))))
+    (unless (equal state (car *sksi-doomed-cache*))
+      (setf *sksi-doomed-cache*
+            (cons state
+                  (loop for fact in (sksi-kb-facts "sksiModulesDoomedUnlessArgBound")
+                        for of = (third fact)
+                        for formula = (cond ((assertion-p of)
+                                             (ignore-errors (nart-expand (assertion-el-formula of))))
+                                            ((consp of) of))
+                        for inner = (if (and (consp formula) (eq (first formula) #$ist))
+                                        (third formula)
+                                        formula)
+                        when (and (= 3 (length fact)) (consp inner) (consp (car (last inner))))
+                          collect (cons (second fact) (car (last inner)))))))
+    (cdr *sksi-doomed-cache*)))
+
+(defun sksi-tree-has? (item tree)
+  (or (equal item tree)
+      (and (consp tree)
+           (or (sksi-tree-has? item (car tree)) (sksi-tree-has? item (cdr tree))))))
+
+(defun sksi-doomed-unbound? (asent sentence)
+  "Whether ASENT leaves open a place of the meaning SENTENCE that the KB says must be bound."
+  (let ((doomed (sksi-doomed-values)))
+    (and doomed
+         (= (length asent) (length sentence))
+         (loop for pattern in (rest sentence)
+               for arg in (rest asent)
+                 thereis (and (not (fully-bound-p arg))
+                              (some (lambda (entry)
+                                      (and (equal (cdr entry) sentence)
+                                           (sksi-tree-has? (car entry) pattern)))
+                                    doomed))))))
+
+(defun sksi-doomed-preference (asent bindable-vars strategic-context)
+  "The preference of a literal as it stands: :DISALLOWED when the active
+sources answer its predicate only by meaning sentences that have a place
+the KB says must be bound and ASENT leaves open, so that in a conjunction
+another literal binds it first. NIL (no opinion) otherwise."
+  (declare (ignore bindable-vars strategic-context))
+  (and (clyc-extension-enabled? :sksi)
+       *sksi-sources*
+       (not *sksi-suppress?*)
+       (sksi-doomed-values)
+       (let ((doomed? nil))
+         (dolist (source *sksi-sources*)
+           (when (sksi-source-active? source)
+             (loop for (sentence) in (ignore-errors (sksi-source-description (sksi-source-ks source)))
+                   do (when (and (eq (first sentence) (first asent))
+                                 (= (length sentence) (length asent)))
+                        (if (sksi-doomed-unbound? asent sentence)
+                            (setf doomed? t)
+                            (return-from sksi-doomed-preference nil))))))
+         (and doomed? :disallowed))))
+
 (defun sksi-column-constraints (asent sentence decodings)
   "What the bound arguments of ASENT say about the columns: a list of (COLUMN
 . VALUE), found by reading SENTENCE's arguments and then the decodings
@@ -1044,6 +1107,8 @@ cannot be a case of SENTENCE at all."
   (let ((logical nil)
         ;; a stored function term (a NART) is matched as it is written
         (asent (or (ignore-errors (nart-expand asent)) asent)))
+    (when (sksi-doomed-unbound? asent sentence)
+      (return-from sksi-column-constraints :fail))
     ;; the logical values the bound arguments fix
     (loop for pattern in sentence
           for value in asent
@@ -1511,6 +1576,12 @@ be bound by another literal of the question, nothing can be said yet."
                         (ignore-errors (with-every-mt-relevant (gather-predicate-extent-index predicate)))))))
 
 (toplevel
+  ;; (#$sksiModulesDoomedUnlessArgBound VALUE MEANING): the literal waits
+  ;; until another has bound that place
+  (inference-preference-module :clyc-sksi-doomed-unless-bound-pos
+    (list :sense :pos
+          :required-pattern (cons :fort :anything)
+          :preference 'sksi-doomed-preference))
   (inference-removal-module :removal-clyc-sksi-pos
     (list :sense :pos
           :arity nil
