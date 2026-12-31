@@ -11,6 +11,9 @@ d = sys.argv[1]; drivers = sys.argv[2:]
 random.seed(20261231)
 codes = ['AUS', 'DAL', 'HOU', 'SAT', 'ELP']
 cities = [('AUS', 'Austin', 961855), ('DAL', 'Dallas', 1304379), ('HOU', 'Houston', 2304580), ('SAT', 'San Antonio', 1434625), ('ELP', 'El Paso', 678815), ('NYC', 'New York', 8336817)]
+months = 'January February March April May June July August September October November December'.split()
+births = [(i, '%04d-%02d-%02d' % (1950 + (i * 7) % 60, 1 + (i * 5) % 12, 1 + (i * 11) % 28), '%04d-%02d-%02d %02d:%02d:%02d' % (2020 + i % 5, 1 + i % 12, 1 + i % 28, i % 24, (i * 7) % 60, (i * 13) % 60)) for i in range(1, 31)]
+births[4] = (5, '1969-07-20', births[4][2]); births[9] = (10, None, births[9][2]); births[19] = (20, '1969-07-20', None)
 first = 'Ann Bob Cal Dee Eve Fay Gus Hal Ivy Jon'.split()
 special = {40: 'Doe, Jane "JD"', 41: "x' OR '1'='1", 42: 'back\\slash', 43: 'Zo\u00eb \u00dcn\u00efcode \u65e5\u672c', 44: '100%_like', 45: "it's; DROP TABLE people; --"}
 people = []
@@ -25,6 +28,8 @@ with open(os.path.join(d, 'people.sql'), 'w', encoding='utf-8') as f:
     f.write('CREATE TABLE people (id integer NOT NULL PRIMARY KEY, name varchar(200) NOT NULL, age integer, city varchar(10), salary double precision);\n')
     for p in people: f.write('INSERT INTO people (id, name, age, city, salary) VALUES (%s);\n' % ', '.join(q(v) for v in p))
     f.write('CREATE TABLE empty_table (a integer);\n')
+    f.write('CREATE TABLE births (id integer NOT NULL PRIMARY KEY, born date, seen timestamp NULL);\n')
+    for b in births: f.write('INSERT INTO births (id, born, seen) VALUES (%d, %s, %s);\n' % (b[0], ("'%s'" % b[1]) if b[1] else 'NULL', ("'%s'" % b[2]) if b[2] else 'NULL'))
     f.write('CREATE TABLE cities (code varchar(10) NOT NULL PRIMARY KEY, cityname varchar(100), population integer);\n')
     for c in cities: f.write('INSERT INTO cities (code, cityname, population) VALUES (%s);\n' % ', '.join(q(v) for v in c))
 # the same people as CSV, for the web-source checks (served by gen/sparql-server.py)
@@ -50,6 +55,7 @@ terms = [('mt', 'ClycDbContentMt'), ('qmt', 'ClycDbQueryMt'), ('pks', 'ClycDbPeo
          ('person', 'ClycDbPerson'), ('city', 'ClycDbCity'), ('pfn', 'ClycDbPersonFn'), ('cfn', 'ClycDbCityFn'),
          ('dks', 'ClycDbWholeKS'), ('kks', 'ClycDbTableKS'), ('kps', 'ClycDbTablePS'), ('fks', 'ClycDbFileKS'), ('fps', 'ClycDbFilePS'),
          ('cks', 'ClycDbCitiesKS'), ('cps', 'ClycDbCitiesPS'), ('cls', 'ClycDbCitiesLS'), ('cname', 'clycDbCityName'), ('pop', 'clycDbPopulation'),
+         ('bks', 'ClycDbBirthsKS'), ('bps', 'ClycDbBirthsPS'), ('bls', 'ClycDbBirthsLS'), ('born', 'clycDbBorn'), ('seen', 'clycDbSeen'),
          ('sks', 'ClycDbRdfKS'), ('sps', 'ClycDbRdfPS'), ('sls', 'ClycDbRdfLS'), ('rage', 'clycDbRdfAge'), ('rname', 'clycDbRdfName'), ('rlives', 'clycDbRdfLivesIn'), ('rsalary', 'clycDbRdfSalary'),
          ('age', 'clycDbAge'), ('name', 'clycDbName'), ('lives', 'clycDbLivesIn'), ('next', 'clycDbAgeNextYear'), ('salary', 'clycDbSalary'), ('fav', 'clycDbFavourite')]
 L = ['(in-package :clyc)',
@@ -69,7 +75,7 @@ for c in ('person', 'city'):
 for fn, col in (('pfn', 'person'), ('cfn', 'city')):
     A('(list #$isa *%s* #$UnaryFunction)' % fn); A('(list #$isa *%s* #$UnreifiableFunction)' % fn)
     A('(list #$arity *%s* 1)' % fn); A('(list #$arg1Isa *%s* #$Thing)' % fn); A('(list #$resultIsa *%s* *%s*)' % (fn, col))
-for p in ('cname', 'pop', 'age', 'name', 'lives', 'next', 'salary', 'rage', 'rname', 'rlives', 'rsalary'):
+for p in ('born', 'seen', 'cname', 'pop', 'age', 'name', 'lives', 'next', 'salary', 'rage', 'rname', 'rlives', 'rsalary'):
     A('(list #$isa *%s* #$BinaryPredicate)' % p); A('(list #$arity *%s* 2)' % p)
 A('(list #$isa *fav* #$UnaryPredicate)'); A('(list #$arity *fav* 1)')
 A('(list #$isa *pks* #$StructuredKnowledgeSource)'); A('(list #$isa *pps* #$PhysicalSchema)'); A('(list #$isa *pls* #$LogicalSchema)')
@@ -82,6 +88,24 @@ dec('*city*', 1, '(list *cfn* %s)' % pv('city')); dec('#$Integer', 2, '(list #$P
 mean('(list *age* %s %s)' % (P, lv('#$Integer', 1))); mean('(list *name* %s %s)' % (P, lv('#$CharacterString', 1)))
 mean('(list *lives* %s %s)' % (P, lv('*city*', 1))); mean('(list *next* %s %s)' % (P, lv('#$Integer', 2))); mean('(list *salary* %s %s)' % (P, lv('#$Integer', 3)))
 A('(list *fav* (list *cfn* "AUS"))', '*mt*'); A('(list *fav* (list *cfn* "ELP"))', '*mt*')
+# a table with a date and a timestamp column
+A('(list #$isa *bks* #$StructuredKnowledgeSource)'); A('(list #$isa *bps* #$PhysicalSchema)'); A('(list #$isa *bls* #$LogicalSchema)')
+A('(list #$physicalSchemaSourceMap *bps* *bks*)'); A('(list #$logicalSchemaSourceMap *bls* *bks*)'); A('(list #$contentMt *bks* *mt*)')
+def blv(col, n_): return '(list #$TheLogicalFieldValueFn *bls* %s %d)' % (col, n_)
+def bpv(name): return '(list #$ThePhysicalFieldValueFn *bps* "%s")' % name
+for col in ('born', 'seen'):
+    A('(list #$physicalFields *bps* (list #$PhysicalFieldFn *bps* "%s"))' % col); A('(list #$indexicalForPhysicalField (list #$PhysicalFieldFn *bps* "%s") %s)' % (col, bpv(col)))
+A('(list #$fieldDecoding *bls* %s *bps* (list *pfn* %s))' % (blv('*person*', 1), bpv('id')))
+A('(list #$fieldDecoding *bls* %s *bps* (list #$SKSIDateDecodeFn %s "YYYY-MM-DD"))' % (blv('#$Date', 1), bpv('born')))
+A('(list #$fieldDecoding *bls* %s *bps* (list #$SKSIDateDecodeFn %s "YYYY-MM-DD HH:MM:SS"))' % (blv('#$Date', 2), bpv('seen')))
+A('(list #$fieldEncoding *bps* %s *bls* (list #$DateEncodeStringFn "YYYY-MM-DD" %s))' % (bpv('born'), blv('#$Date', 1)))
+A('(list #$meaningSentenceOfSchema *bls* (list *born* %s %s))' % (blv('*person*', 1), blv('#$Date', 1)))
+A('(list #$meaningSentenceOfSchema *bls* (list *seen* %s %s))' % (blv('*person*', 1), blv('#$Date', 2)))
+def dayterm(text):
+    y, m, dd = text.split('-'); return '(#$DayFn %d (#$MonthFn #$%s (#$YearFn %d)))' % (int(dd), months[int(m) - 1], int(y))
+def secterm(text):
+    day, clock = text.split(' '); h, mi, se = clock.split(':')
+    return '(#$SecondFn %d (#$MinuteFn %d (#$HourFn %d %s)))' % (int(se), int(mi), int(h), dayterm(day))
 # a second table of the same database
 A('(list #$isa *cks* #$StructuredKnowledgeSource)'); A('(list #$isa *cps* #$PhysicalSchema)'); A('(list #$isa *cls* #$LogicalSchema)')
 A('(list #$physicalSchemaSourceMap *cps* *cks*)'); A('(list #$logicalSchemaSourceMap *cls* *cks*)'); A('(list #$contentMt *cks* *mt*)')
@@ -135,6 +159,14 @@ A30 = people[4][2]; a30 = [p[0] for p in people if p[2] == A30]
 def questions(t, how):
     # the cities table of the same database, as a source of its own
     L.append('(sksi-register-source *cks* :driver %s)' % how.replace('"people"', '"cities"')); L.append('(sksi-activate-source *cks*)')
+    # date and timestamp columns, as each store gives them
+    L.append('(sksi-register-source *bks* :driver %s)' % how.replace('"people"', '"births"')); L.append('(sksi-activate-source *bks*)')
+    out(t + '-date-all', '(list %s %s)' % (n('(list *born* (quote ?P) (quote ?D))'), n('(list *seen* (quote ?P) (quote ?D))')), '(%d %d)' % (len([b for b in births if b[1]]), len([b for b in births if b[2]])))
+    out(t + '-date-of-3', '(new-cyc-query (list *born* (list *pfn* 3) (quote ?D)) *qmt*)', '(((?D %s)))' % dayterm(births[2][1])[1:-1])
+    out(t + '-date-by-day', ids('(list *born* (quote ?P) (list #$DayFn 20 (list #$MonthFn #$July (list #$YearFn 1969))))'), '5,20')
+    out(t + '-date-null', n('(list *born* (list *pfn* 10) (quote ?D))'), 0)
+    out(t + '-timestamp-of-3', '(new-cyc-query (list *seen* (list *pfn* 3) (quote ?D)) *qmt*)', '(((?D %s)))' % secterm(births[2][2])[1:-1])
+    L.append('(sksi-unregister-source *bks*)')
     big = [c[0] for c in cities if c[2] > 1000000]
     QT = '(list #$and (list *lives* (quote ?P) (quote ?C)) (list *pop* (quote ?C) (quote ?S)) (list #$greaterThan (quote ?S) 1000000))'
     out(t + '-two-tables', ids(QT), idl([p[0] for p in people if p[3] in big]))

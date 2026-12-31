@@ -42,6 +42,7 @@ terms = [('imt', 'ClycSkImportMt'), ('mt', 'ClycSkContentMt'), ('qmt', 'ClycSkQu
          ('nks', 'ClycSkRdfKS'), ('nps', 'ClycSkRdfPS'), ('nls', 'ClycSkRdfLS'), ('nborn', 'clycSkRdfBornIn'),
          ('gks', 'ClycSkGradeKS'), ('gps', 'ClycSkGradePS'), ('gls', 'ClycSkGradeLS'), ('gmap', 'ClycSkGradeMapping'), ('smap', 'ClycSkLevelMapping'),
          ('mname', 'clycSkMappedName'), ('mpop', 'clycSkMappedPopulation'), ('mcol', 'ClycSkMappedPlace'), ('mname2', 'clycSkMappedName2'), ('mhome', 'clycSkMappedHome'),
+         ('dks', 'ClycSkDatesKS'), ('dps', 'ClycSkDatesPS'), ('dls', 'ClycSkDatesLS'), ('bd', 'clycSkBirthDate'), ('seen', 'clycSkLastSeen'),
          ('gof', 'clycSkRecordOf'), ('gobj', 'ClycSkGradeRecord'), ('grade', 'clycSkGrade'), ('level', 'clycSkLevel'), ('gcol', 'ClycSkGradeType'), ('ga', 'ClycSkGradeGood'), ('gb', 'ClycSkGradeFair'), ('gc', 'ClycSkGradePoor'), ('gd', 'ClycSkGradeUnused'),
          ('born', 'clycSkBornIn'), ('knows', 'clycSkKnows'), ('favborn', 'clycSkBornInFavourite')]
 L = ['(in-package :clyc)',
@@ -65,10 +66,10 @@ for fn, col in (('pfn', 'person'), ('cfn', 'city'), ('money', None)):
     A('(list #$resultIsa *%s* %s)' % (fn, '*%s*' % col if col else '#$Individual'))
 A('(list #$isa *rfn* #$UnaryFunction)'); A('(list #$isa *rfn* #$ReifiableFunction)'); A('(list #$arity *rfn* 1)')
 A('(list #$arg1Isa *rfn* #$Thing)'); A('(list #$resultIsa *rfn* *city*)')
-for p in ('mname', 'mpop', 'mname2', 'mhome', 'gof', 'grade', 'level', 'age', 'name', 'lives', 'next', 'salary', 'cname', 'pop', 'tag', 'home', 'born', 'knows', 'favborn', 'nborn'):
+for p in ('bd', 'seen', 'mname', 'mpop', 'mname2', 'mhome', 'gof', 'grade', 'level', 'age', 'name', 'lives', 'next', 'salary', 'cname', 'pop', 'tag', 'home', 'born', 'knows', 'favborn', 'nborn'):
     A('(list #$isa *%s* #$BinaryPredicate)' % p); A('(list #$arity *%s* 2)' % p)
 A('(list #$isa *fav* #$UnaryPredicate)'); A('(list #$arity *fav* 1)')
-for ks, ps, ls in (('gks', 'gps', 'gls'), ('pks', 'pps', 'pls'), ('cks', 'cps', 'cls'), ('mks', 'mps', 'mls'), ('tks', 'tps', 'tls'), ('nks', 'nps', 'nls')):
+for ks, ps, ls in (('dks', 'dps', 'dls'), ('gks', 'gps', 'gls'), ('pks', 'pps', 'pls'), ('cks', 'cps', 'cls'), ('mks', 'mps', 'mls'), ('tks', 'tps', 'tls'), ('nks', 'nps', 'nls')):
     A('(list #$isa *%s* #$StructuredKnowledgeSource)' % ks)
     A('(list #$isa *%s* #$PhysicalSchema)' % ps); A('(list #$isa *%s* #$LogicalSchema)' % ls)
     A('(list #$physicalSchemaSourceMap *%s* *%s*)' % (ps, ks))
@@ -140,6 +141,22 @@ L.append('(sksi-register-source *tks* :driver :csv :file "%s")' % os.path.join(d
 L.append('(sksi-register-source *pks* :driver :csv :file "%s")' % os.path.join(d, 'people.csv'))
 L.append('(sksi-register-source *cks* :driver :csv :file "%s")' % os.path.join(d, 'cities.csv'))
 L.append('(sksi-register-source *mks* :driver :memory :columns (list "k" "v") :rows (list (list 1 "one") (list 2 "two")))')
+# a table with dates as text: a day, and a timestamp read to the minute
+months = 'January February March April May June July August September October November December'.split()
+dates = [(i, '%04d-%02d-%02d' % (1950 + (i * 7) % 60, 1 + (i * 5) % 12, 1 + (i * 11) % 28), '%02d/%02d/%04d %02d:%02d:59.123+00' % (1 + i % 12, 1 + i % 28, 2020 + i % 5, i % 24, (i * 7) % 60)) for i in range(1, 31)]
+dates[4] = (5, '1969-07-20', dates[4][2]); dates[9] = (10, '', dates[9][2]); dates[14] = (15, 'not a date', dates[14][2]); dates[19] = (20, '1969-07-20', '')
+def dayterm(text):
+    y, m, dd = text.split('-'); return '(#$DayFn %d (#$MonthFn #$%s (#$YearFn %d)))' % (int(dd), months[int(m) - 1], int(y))
+DP = lv('dls', '*person*', 1)
+dec('dls', 'dps', '*person*', 1, '(list *pfn* %s)' % pv('dps', 'id'))
+A('(list #$physicalFields *dps* (list #$PhysicalFieldFn *dps* "born"))'); A('(list #$indexicalForPhysicalField (list #$PhysicalFieldFn *dps* "born") %s)' % pv('dps', 'born'))
+A('(list #$physicalFields *dps* (list #$PhysicalFieldFn *dps* "seen"))'); A('(list #$indexicalForPhysicalField (list #$PhysicalFieldFn *dps* "seen") %s)' % pv('dps', 'seen'))
+dec('dls', 'dps', '#$Date', 1, '(list #$SKSIDateDecodeFn %s "YYYY-MM-DD")' % pv('dps', 'born'))
+dec('dls', 'dps', '#$Date', 2, '(list #$SKSIDateDecodeFn %s "MM/DD/YYYY HH:MM")' % pv('dps', 'seen'))
+mean('dls', '(list *bd* %s %s)' % (DP, lv('dls', '#$Date', 1)))
+mean('dls', '(list *seen* %s %s)' % (DP, lv('dls', '#$Date', 2)))
+L.append('(sksi-register-source *dks* :driver :memory :columns (list "id" "born" "seen") :rows (list %s))' % ' '.join('(list %d "%s" "%s")' % x for x in dates))
+L.append('(sksi-activate-source *dks*)')
 # a table with coded columns: a letter that denotes a term, a number that denotes a word
 grades = [(i, random.choice('ABCX'), random.choice([1, 2, 3])) for i in range(1, 41)]
 A('(list #$isa *gcol* #$Collection)')
@@ -171,8 +188,8 @@ def idl(xs): return ','.join(str(x) for x in sorted(xs)) if xs else ''
 ALL = '(:productivity-limit :positive-infinity)'
 out('before-activation', n('(list *age* (quote ?P) (quote ?A))'), 0)
 for k in ('pks', 'cks', 'mks', 'tks', 'nks'): L.append('(sksi-activate-source *%s*)' % k)
-out('sources', '(length (sksi-sources))', 6)
-out('rows', '(sort (mapcar (function fifth) (sksi-sources)) (function <))', '(2 %d %d %d %d %d)' % (len(cities), len(grades), len(people), len(triples), len(triples) + 3))
+out('sources', '(length (sksi-sources))', 7)
+out('rows', '(sort (mapcar (function fifth) (sksi-sources)) (function <))', '(2 %d %d %d %d %d %d)' % (len(cities), len(dates), len(grades), len(people), len(triples), len(triples) + 3))
 out('age-all', n('(list *age* (quote ?P) (quote ?A))'), len(people))
 out('age-of-17', '(new-cyc-query (list *age* (list *pfn* 17) (quote ?A)) *qmt*)', '(((?A . %d)))' % people[16][2])
 a30 = [p[0] for p in people if p[2] == people[4][2]]
@@ -191,6 +208,25 @@ out('join-three', n('(list #$and (list *fav* (quote ?C)) (list *lives* (quote ?P
 out('older-than-60', ids('(list #$and (list *age* (quote ?P) (quote ?A)) (list #$greaterThan (quote ?A) 60))'), idl([p[0] for p in people if p[2] > 60]))
 out('next-year', ids('(list *next* (quote ?P) %d)' % (people[4][2] + 1)), idl(a30))
 out('next-of-17', '(new-cyc-query (list *next* (list *pfn* 17) (quote ?A)) *qmt*)', '(((?A . %d)))' % (people[16][2] + 1))
+# dates held as text
+out('date-of-1', '(new-cyc-query (list *bd* (list *pfn* 1) (quote ?D)) *qmt*)', '(((?D %s)))' % dayterm(dates[0][1])[1:-1])
+out('date-all', n('(list *bd* (quote ?P) (quote ?D))'), len([x for x in dates if x[1] and x[1][0].isdigit()]))
+JUL = '(list #$DayFn 20 (list #$MonthFn #$July (list #$YearFn 1969)))'
+out('date-by-day', ids('(list *bd* (quote ?P) %s)' % JUL), '5,20')
+out('date-no-way-back-yet', '(let ((m (find *bd* (sksi-source-description *dks*) :key (lambda (m) (first (first m)))))) (list (sksi-column-constraints (list *bd* (quote ?P) %s) (first m) (second m)) (sksi-column-constraints (list *bd* (quote ?P) (list #$YearFn 1969)) (first m) (second m))))' % JUL, '(NIL NIL)')
+A('(list #$fieldEncoding *dps* %s *dls* (list #$DateEncodeStringFn "YYYY-MM-DD" %s))' % (pv('dps', 'born'), lv('dls', '#$Date', 1)))
+out('date-constraint', '(let ((m (find *bd* (sksi-source-description *dks*) :key (lambda (m) (first (first m)))))) (list (sksi-column-constraints (list *bd* (quote ?P) %s) (first m) (second m)) (sksi-column-constraints (list *bd* (quote ?P) (list #$YearFn 1969)) (first m) (second m))))' % JUL, '((("born" . "1969-07-20")) NIL)')
+out('date-by-day-narrowed', ids('(list *bd* (quote ?P) %s)' % JUL), '5,20')
+out('date-a-year-is-no-day', n('(list *bd* (quote ?P) (list #$YearFn 1969))'), 0)
+out('date-timestamp', '(new-cyc-query (list *seen* (list *pfn* 3) (quote ?D)) *qmt*)', '(((?D #$MinuteFn 21 (#$HourFn 3 (#$DayFn 4 (#$MonthFn #$April (#$YearFn 2023)))))))')
+out('date-timestamp-all', n('(list *seen* (quote ?P) (quote ?D))'), len(dates) - 1)
+out('date-timestamp-asked', ids('(list *seen* (quote ?P) (list #$MinuteFn 21 (list #$HourFn 3 (list #$DayFn 4 (list #$MonthFn #$April (list #$YearFn 2023))))))'), '3')
+out('date-join', ids('(list #$and (list *bd* (quote ?P) (quote ?D)) (list *seen* (quote ?P) (quote ?S)) (list #$equals (quote ?D) %s))' % JUL), '5')
+out('date-null-says-nothing', n('(list *bd* (list *pfn* 10) (quote ?D))'), 0)
+A('(list #$temporalFieldNullMapsTo (list #$PhysicalFieldFn *dps* "born") (list #$YearFn 1900))')
+out('date-null-mapped', '(list (new-cyc-query (list *bd* (list *pfn* 10) (quote ?D)) *qmt*) %s %s)' % (n('(list *bd* (list *pfn* 15) (quote ?D))'), n('(list *seen* (list *pfn* 20) (quote ?D))')), '((((?D #$YearFn 1900))) 0 0)')
+out('date-group-off', '(progn (set-clyc-extensions nil) (prog1 (list (cyc-evaluate (list #$SKSIDateDecodeFn "1969-07-20" "YYYY-MM-DD")) %s) (set-clyc-extensions (list :sksi))))' % n('(list *bd* (quote ?P) (quote ?D))'), '(NIL 0)')
+out('date-evaluated', '(cyc-evaluate (list #$SKSIDateDecodeFn "1969-07-20" "YYYY-MM-DD"))', '(#$DayFn 20 (#$MonthFn #$July (#$YearFn 1969)))')
 # code mappings
 out('code-all', n('(list *grade* (quote ?P) (quote ?G))'), len([g for g in grades if g[1] != 'X']))
 out('code-good', ids('(list *grade* (quote ?P) *ga*)'), idl([g[0] for g in grades if g[1] == 'A']))

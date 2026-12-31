@@ -266,7 +266,7 @@ does not have."
                              do (cond ((eq key :encodings)
                                        (loop for (column) in expression
                                              do (pushnew column named :test #'string=)))
-                                      ((eq key :mappings)
+                                      ((member key '(:mappings :null-times))
                                        (loop for (column) in expression
                                              do (pushnew column named :test #'string=)))
                                       (t (walk expression))))))
@@ -806,6 +806,15 @@ value the microtheories its content is seen from."
                                          (loop for (nil code-map code denotation) in code-facts
                                                when (equal code-map map)
                                                  collect (cons code denotation))))))
+               ;; (#$temporalFieldNullMapsTo (#$PhysicalFieldFn PS "col") TIME):
+               ;; an empty field of that column stands for TIME
+               (null-times
+                 (let ((field-fn (find-constant "PhysicalFieldFn")))
+                   (loop for (nil field time) in (sksi-kb-facts "temporalFieldNullMapsTo")
+                         when (and (consp field) (eq (first field) field-fn)
+                                   (member (second field) physical-schemas :test #'equal)
+                                   (stringp (third field)))
+                           collect (cons (third field) time))))
                (meanings nil))
           (dolist (logical-schema logical-schemas)
             (let* ((decodings
@@ -828,6 +837,9 @@ value the microtheories its content is seen from."
                                   decodings))
                    (decodings (if mappings
                                   (append decodings (list (cons :mappings mappings)))
+                                  decodings))
+                   (decodings (if null-times
+                                  (append decodings (list (cons :null-times null-times)))
                                   decodings)))
               (loop for (nil schema sentence) in meaning-facts
                     do (when (and (equal schema logical-schema) (consp sentence))
@@ -917,9 +929,40 @@ the object as it is written."
       (let ((inner (mapcar #'sksi-evaluate term)))
         (if (sksi-evaluating-function? (first inner))
             (multiple-value-bind (value valid?) (ignore-errors (cyc-evaluate inner))
-              (if (and valid? (not (null value))) value inner))
+              (cond ((and valid? (not (null value))) value)
+                    ;; a column that should hold a date and does not: the
+                    ;; row says nothing through it
+                    ((eq (first inner) (find-constant "SKSIDateDecodeFn"))
+                     (throw :sksi-missing :missing))
+                    (t inner)))
             inner))
       term))
+
+;;; Dates. A column holds a date as text ("1969-07-20"); the KB's function
+;;; for reading it is (#$SKSIDateDecodeFn <field> TEMPLATE), "an
+;;; SKSI-specific version of #$DateFromStringFn", whose #$evaluationDefn it
+;;; names SKSI-DATE-DECODE (not defined on the OpenCyc server). TEMPLATE is
+;;; one of #$DateDecodeStringFn's ("YYYY-MM-DD", "MM/DD/YYYY HH:MM:SS").
+;;; A question that fixes the date narrows what is fetched only when the KB
+;;; has the way back, (#$fieldEncoding PS <field> LS (#$DateEncodeStringFn
+;;; TEMPLATE <logical value>)): the column may hold more than the template
+;;; reads (a timestamp read as a day), and then no text equals it.
+
+(define-date-function sksi-date-decode (value template)
+  (unless (clyc-extension-enabled? :sksi) (throw-unevaluatable))
+  ;; a column of whole numbers (19690720, or a year) is read by its digits
+  (when (integerp value) (setf value (princ-to-string value)))
+  (cond ((stringp value)
+         (let* ((template (evaluation-string template))
+                ;; a store may give more than the template reads: a
+                ;; timestamp for a day, fractions of a second, a time zone
+                (string (if (> (length value) (length template))
+                            (subseq value 0 (length template))
+                            value)))
+           (cyc-date-decode-string template string)))
+        ;; already a date (what #$temporalFieldNullMapsTo put there)
+        ((or (consp value) (fort-p value)) value)
+        (t (throw-unevaluatable))))
 
 (defun sksi-decode (expression row)
   "EXPRESSION with each (#$ThePhysicalFieldValueFn PS \"column\") replaced by
@@ -1023,6 +1066,14 @@ does not show how it was made."
 one has no decoding or a column it needs is empty or absent."
   (catch :sksi-missing
     (let* ((mappings (cdr (assoc :mappings decodings)))
+           (null-times (cdr (assoc :null-times decodings)))
+           ;; an empty field of a column with #$temporalFieldNullMapsTo
+           (row (if null-times
+                    (loop for cell in row
+                          for time = (and (or (null (cdr cell)) (equal (cdr cell) ""))
+                                          (assoc (car cell) null-times :test #'string=))
+                          collect (if time (cons (car cell) (cdr time)) cell))
+                    row))
            ;; a column with a code mapping: its value is what the code
            ;; denotes; a code the mapping does not have says nothing
            (row (if mappings
