@@ -1,0 +1,181 @@
+200 #$PrA
+200 T
+200 #$PrB
+200 T
+200 #$PrC
+200 T
+200 #$PrD
+200 T
+200 #$prIrr
+200 T
+200 T
+200 T
+200 T
+500 "Formula    (#$prIrr #$PrA #$PrA)  was not well formed because:  (#$isa #$prIrr #$IrreflexiveBinaryPredicate) in mt #$BaseKB "
+200 T
+200 (NIL)
+200 #$prAsym
+200 T
+200 T
+200 T
+200 T
+200 T
+500 "Formula    (#$prAsym #$PrB #$PrA)  was not well formed because:  (#$isa #$prAsym #$AsymmetricBinaryPredicate) in mt #$BaseKB      In conflict is:      (#$ist #$BaseKB (#$prAsym #$PrA #$PrB))(#$isa #$prAsym #$AntiSymmetricBinaryPredicate) in mt #$BaseKB      In conflict is:      (#$ist #$BaseKB (#$prAsym #$PrA #$PrB))(#$negationInverse #$prAsym #$prAsym) in mt #$BaseKB      In conflict is:      (#$ist #$BaseKB (#$prAsym #$PrA #$PrB)) "
+500 "Formula    (#$prAsym #$PrA #$PrA)  was not well formed because:  (#$isa #$prAsym #$IrreflexiveBinaryPredicate) in mt #$BaseKB "
+200 (NIL)
+200 #$prSym
+200 T
+200 T
+200 T
+200 T
+200 T
+200 (NIL)
+200 T
+200 T
+200 (((?X . #$PrA) (?Y . #$PrB)) ((?X . #$PrB) (?Y . #$PrA)))
+200 #$prRefl
+200 T
+200 T
+200 T
+200 T
+200 (NIL)
+200 T
+200 (((?X . #$PrA)))
+200 #$prTrans
+200 T
+200 T
+200 T
+200 T
+200 T
+200 T
+200 (NIL)
+200 T
+200 (((?X . #$PrC)) ((?X . #$PrB)))
+200 T
+200 (NIL)
+200 #$prAnti
+200 T
+200 T
+200 T
+200 T
+200 T
+200 T
+500 "Formula    (#$prAnti #$PrA #$PrC)  was not well formed because:  (#$isa #$prAnti #$AntiTransitiveBinaryPredicate) in mt #$BaseKB      In conflict are:      (#$ist #$BaseKB (#$prAnti #$PrA #$PrB)), and      (#$ist #$BaseKB (#$prAnti #$PrB #$PrC)) "
+200 (NIL)
+200 #$prAntiSym
+200 T
+200 T
+200 T
+200 T
+200 T
+500 "Formula    (#$prAntiSym #$PrB #$PrA)  was not well formed because:  (#$isa #$prAntiSym #$AntiSymmetricBinaryPredicate) in mt #$BaseKB      In conflict is:      (#$ist #$BaseKB (#$prAntiSym #$PrA #$PrB)) "
+200 T
+200 #$prFun
+200 T
+200 T
+200 T
+200 T
+200 T
+500 "Formula    (#$prFun #$PrA #$PrC)  was not well formed because:  Term #$PrC violates arg-format #$SingleEntry   applicable to argument 2 of relation #$prFun   in mt #$BaseKB. "
+200 T
+200 T
+200 (((?X . #$PrB)))
+200 (NIL)
+200 #$prFun1
+200 T
+200 T
+200 T
+200 T
+200 T
+500 "Formula    (#$prFun1 #$PrC #$PrB)  was not well formed because:  Term #$PrC violates arg-format #$SingleEntry   applicable to argument 1 of relation #$prFun1   in mt #$BaseKB. "
+200 T
+200 #$prFP
+200 T
+200 T
+200 T
+200 T
+200 T
+200 T
+200 T
+200 T
+200 #$prP
+200 T
+200 T
+200 T
+200 #$prN
+200 T
+200 T
+200 T
+200 T
+200 T
+500 "Formula    (#$prN #$PrA #$PrB)  was not well formed because:  (#$negationPreds #$prN #$prP) in mt #$BaseKB      In conflict is:      (#$ist #$BaseKB (#$prP #$PrA #$PrB)) "
+200 T
+200 (NIL)
+200 T
+500 "Formula    (#$prP #$PrC #$PrD)  was not well formed because:  (#$negationPreds #$prP #$prN) in mt #$BaseKB      In conflict is:      (#$ist #$BaseKB (#$prN #$PrC #$PrD)) "
+200 #$prNI
+200 T
+200 T
+200 T
+200 T
+500 "Formula    (#$prNI #$PrB #$PrA)  was not well formed because:  (#$negationInverse #$prNI #$prP) in mt #$BaseKB      In conflict is:      (#$ist #$BaseKB (#$prP #$PrA #$PrB)) "
+200 T
+200 (NIL)
+200 #$prSubP
+200 T
+200 T
+200 T
+200 T
+200 T
+200 (((?X . #$PrC)) ((?X . #$PrB)))
+200 T
+200 T
+500 "Formula    (#$prSubP #$PrC #$PrD)  was not well formed because:  (#$negationPreds #$prSubP #$prN) in mt #$BaseKB      In conflict is:      (#$ist #$BaseKB (#$prN #$PrC #$PrD)) "
+200 T
+200 (NIL)
+200 #$prInv
+200 T
+200 T
+200 T
+200 T
+200 T
+200 (NIL)
+200 T
+500 "Formula    (#$isa #$prIrr #$ReflexiveBinaryPredicate)  was not well formed because:  #$prIrr is known not to be an instance of #$ReflexiveBinaryPredicate in mt #$BaseKB.   sbhl conflict: (#$isa #$prIrr #$ReflexiveBinaryPredicate) TRUE #$BaseKB       because: (#$isa #$prIrr #$IrreflexiveBinaryPredicate) True-JustificationTruth                (#$disjointWith #$IrreflexiveBinaryPredicate #$ReflexiveBinaryPredicate) TRUE "
+200 T
+200 T
+200 T
+500 "Formula    (#$negationPreds #$prSubP #$prP)  was not well formed because:  #$prSubP is known not to be related to #$prP in mt #$BaseKB.   sbhl conflict: (#$negationPreds #$prSubP #$prP) TRUE #$BaseKB       because: (#$genlPreds #$prSubP #$prP) TRUE "
+500 "Formula    (#$genlPreds #$prN #$prP)  was not well formed because:  #$prN is known not to be a spec pred of #$prP in mt #$BaseKB.   sbhl conflict: (#$genlPreds #$prN #$prP) TRUE #$BaseKB       because: (#$negationPreds #$prN #$prP) TRUE "
+200 T
+200 T
+200 (NIL)
+200 (NIL)
+200 T
+200 T
+500 "Formula    (#$different #$PrA #$PrA)  was not well formed because:  Asserting a sentence in mt #$BaseKB    that references a false evaluatable literal:    (#$different #$PrA #$PrA)    is prohibited. "
+200 T
+200 (NIL)
+500 "Formula    (#$different #$PrC #$PrD)  was not well formed because:  Asserting a sentence in mt #$BaseKB    that references a false evaluatable literal:    (#$different #$PrC #$PrD)    is prohibited. "
+200 (((?X . #$PrC)))
+200 T
+200 T
+200 T
+200 T
+200 T
+200 T
+200 T
+200 T
+200 T
+200 T
+200 T
+200 T
+200 T
+200 T
+200 T
+200 T
+200 T
+200 T
+200 T
+200 (#$PrabRobots-Corporation #$PrachinBuri-ProvinceThailand #$PrachuapKhiriKhan-ProvinceThailand #$PracticalClothingStyle #$PracticalMagic-Movie #$PracticalNurse #$PracticalPersonality #$PracticallyNonToxic-HodgeAndSternerScale #$PracticeFn #$PracticeInformation #$Practicing-Preparing #$PracticingFn #$PractitionerFn #$Prada #$PradipTerang #$Praecereus #$PrafullaKumarManhanta #$PragmaDirective #$PragmaSystemsTelnetServer-TheProgram #$PragmaticAttribute #$PragmaticallyDecontextualizedCollection #$Pragmatics #$Prague-RegionCzechRepublic #$Prahova-CountyRomania #$Praia-DistrictCapeVerde #$Prairie #$PrairieBushClover #$PrairieChapelRanch #$PrairieDog #$PrairieFalcon #$PrairieIsland-NuclearPowerPlant #$PrairieViewAAndMUniversity #$PraisingSomeone #$Prakasam-District-India #$PrakritLanguage #$Pralidoxime #$PranabNunisa #$Prank #$Pranking-SomeoneDressingUp #$PrarieDogHunt-TheGame #$PrarieDogHunt2-TheGame #$PrarieDogHuntPro-TheGame #$PrasadTadepalli #$Praseodymium #$Praslin-DistrictSwaziland #$Praslin-QuarterStLucia #$Prasugrel #$Pratapgarh-District-India #$PratibhaPatil-NationalPresident #$PrattAndLambert-Corporation #$PrattPharmaceuticals-PfizerFF #$Pratylenchidae #$PratylenchusBrachyurus #$PratylenchusCoffeae #$PratylenchusCrenatus #$PratylenchusDulscus #$PratylenchusFallax #$PratylenchusFlakkensis #$PratylenchusGoodeyi #$PratylenchusHexincisus #$PratylenchusLoosi #$PratylenchusMinutus #$PratylenchusMulchandi #$PratylenchusMusicola #$PratylenchusNeglectus #$PratylenchusPenetrans #$PratylenchusPratensis #$PratylenchusReniformia #$PratylenchusScribneri #$PratylenchusThornei #$PratylenchusVulnus #$PratylenchusZeae #$Pravachol #$Pravastatin #$PravdaMoskvy-ThePeriodical #$PraveenSingh #$PraxWar-TheGame #$PraxairInc #$PraxisOfFn #$Prayer #$Prayer-SacredText #$PrayerOfAzariah-BookOfApocrypha #$Praying #$PrayingMantis #$Prazepam #$practice #$practiceType #$practicesStructuredActivity #$practicing #$practitioner #$pragmaticRequirement #$pragmaticallyAcceptable #$pragmaticallyNormal #$praxisOf)
+200 NIL

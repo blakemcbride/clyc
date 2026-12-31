@@ -1,0 +1,123 @@
+200 #$TrKind
+200 T
+200 T
+200 (((?T . #$Thing)) ((?T #$CollectionDifferenceFn #$Thing #$Person)) ((?T . #$PartiallyIntangible)) ((?T #$CollectionUnionFn (#$TheSet #$TemporalThing #$Collection))) ((?T #$CollectionDifferenceFn #$Thing #$PerceptualAgent)) ((?T . #$Intangible)) ((?T #$CollectionUnionFn (#$TheSet #$Collection #$Set-Mathematical))) ((?T . #$AspatialThing)) ((?T . #$AtemporalThing)) ((?T . #$MathematicalOrComputationalThing)) ((?T . #$MathematicalThing)) ((?T . #$AbstractThing)) ((?T #$CollectionUnionFn (#$TheSet #$Predicate #$SetOrCollection))) ((?T #$CollectionUnionFn (#$TheSet #$Collection #$Predicate))) ((?T . #$SetOrCollection)) ((?T . #$Collection)) ((?T . #$SetOrCollectionType)) ((?T . #$CollectionType)) ((?T . #$SiblingDisjointSetOrCollectionType)) ((?T . #$DisjointSetOrCollectionType)) ((?T . #$SiblingDisjointCollectionType)) ((?T . #$DisjointCollectionType)))
+200 #$TrK1
+200 T
+200 T
+200 #$TrK2
+200 T
+200 T
+200 #$TrK3
+200 T
+200 T
+200 #$TrSub1
+200 T
+200 T
+200 #$TrSub2
+200 T
+200 T
+200 (T T T NIL T T NIL)
+200 (NIL)
+200 (NIL)
+200 #$TrI
+200 T
+500 "Formula    (#$isa #$TrI #$TrK2)  was not well formed because:  #$TrI is known not to be an instance of #$TrK2 in mt #$BaseKB.   sbhl conflict: (#$isa #$TrI #$TrK2) TRUE #$BaseKB       because: (#$isa #$TrI #$TrK1) TRUE                (#$isa #$TrK1 #$TrKind) TRUE                (#$isa #$TrK2 #$TrKind) TRUE                (#$isa #$TrKind #$DisjointCollectionType) TRUE                (#$genls #$DisjointCollectionType #$SiblingDisjointCollectionType) TRUE "
+500 "Formula    (#$isa #$TrI #$TrSub2)  was not well formed because:  #$TrI is known not to be an instance of #$TrSub2 in mt #$BaseKB.   sbhl conflict: (#$isa #$TrI #$TrSub2) TRUE #$BaseKB       because: (#$isa #$TrI #$TrK1) TRUE                (#$isa #$TrK1 #$TrKind) TRUE                (#$genls #$TrSub2 #$TrK2) TRUE                (#$isa #$TrK2 #$TrKind) TRUE                (#$isa #$TrKind #$DisjointCollectionType) TRUE                (#$genls #$DisjointCollectionType #$SiblingDisjointCollectionType) TRUE "
+200 T
+200 (NIL)
+200 #$TrJ
+200 T
+500 "Formula    (#$isa #$TrJ #$TrSub2)  was not well formed because:  #$TrJ is known not to be an instance of #$TrSub2 in mt #$BaseKB.   sbhl conflict: (#$isa #$TrJ #$TrSub2) TRUE #$BaseKB       because: (#$isa #$TrJ #$TrSub1) TRUE                (#$genls #$TrSub1 #$TrK1) TRUE                (#$isa #$TrK1 #$TrKind) TRUE                (#$genls #$TrSub2 #$TrK2) TRUE                (#$isa #$TrK2 #$TrKind) TRUE                (#$isa #$TrKind #$DisjointCollectionType) TRUE                (#$genls #$DisjointCollectionType #$SiblingDisjointCollectionType) TRUE "
+500 "Formula    (#$isa #$TrJ #$TrK3)  was not well formed because:  #$TrJ is known not to be an instance of #$TrK3 in mt #$BaseKB.   sbhl conflict: (#$isa #$TrJ #$TrK3) TRUE #$BaseKB       because: (#$isa #$TrJ #$TrSub1) TRUE                (#$genls #$TrSub1 #$TrK1) TRUE                (#$isa #$TrK1 #$TrKind) TRUE                (#$isa #$TrK3 #$TrKind) TRUE                (#$isa #$TrKind #$DisjointCollectionType) TRUE                (#$genls #$DisjointCollectionType #$SiblingDisjointCollectionType) TRUE "
+200 T
+500 "Formula    (#$genls #$TrSub1 #$TrK2)  was not well formed because:  #$TrSub1 is known not to be a spec of #$TrK2 in mt #$BaseKB.   sbhl conflict: (#$genls #$TrSub1 #$TrK2) TRUE #$BaseKB       because: (#$genls #$TrSub1 #$TrK1) TRUE                (#$isa #$TrK1 #$TrKind) TRUE                (#$isa #$TrK2 #$TrKind) TRUE                (#$isa #$TrKind #$DisjointCollectionType) TRUE                (#$genls #$DisjointCollectionType #$SiblingDisjointCollectionType) TRUE "
+500 "Formula    (#$genls #$TrSub1 #$TrSub2)  was not well formed because:  #$TrSub1 is known not to be a spec of #$TrSub2 in mt #$BaseKB.   sbhl conflict: (#$genls #$TrSub1 #$TrSub2) TRUE #$BaseKB       because: (#$genls #$TrSub1 #$TrK1) TRUE                (#$isa #$TrK1 #$TrKind) TRUE                (#$genls #$TrSub2 #$TrK2) TRUE                (#$isa #$TrK2 #$TrKind) TRUE                (#$isa #$TrKind #$DisjointCollectionType) TRUE                (#$genls #$DisjointCollectionType #$SiblingDisjointCollectionType) TRUE "
+500 "Formula    (#$genls #$TrK1 #$TrK2)  was not well formed because:  #$TrK1 is known not to be a spec of #$TrK2 in mt #$BaseKB.   sbhl conflict: (#$genls #$TrK1 #$TrK2) TRUE #$BaseKB       because: (#$isa #$TrK1 #$TrKind) TRUE                (#$isa #$TrK2 #$TrKind) TRUE                (#$isa #$TrKind #$DisjointCollectionType) TRUE                (#$genls #$DisjointCollectionType #$SiblingDisjointCollectionType) TRUE "
+500 "Formula    (#$genls #$TrK3 #$TrK1)  was not well formed because:  #$TrK3 is known not to be a spec of #$TrK1 in mt #$BaseKB.   sbhl conflict: (#$genls #$TrK3 #$TrK1) TRUE #$BaseKB       because: (#$isa #$TrK3 #$TrKind) TRUE                (#$isa #$TrK1 #$TrKind) TRUE                (#$isa #$TrKind #$DisjointCollectionType) TRUE                (#$genls #$DisjointCollectionType #$SiblingDisjointCollectionType) TRUE "
+200 (NIL)
+200 T
+200 #$TrSKind
+200 T
+200 T
+200 #$TrS1
+200 T
+200 T
+200 #$TrS2
+200 T
+200 T
+200 (T T)
+200 #$TrSI
+200 T
+200 T
+200 (NIL)
+200 (NIL)
+200 #$TrSSub
+200 T
+200 T
+200 T
+200 T
+200 #$TrK4
+200 T
+200 T
+200 #$TrK5
+200 T
+200 T
+200 T
+200 #$TrE
+200 T
+500 "Formula    (#$isa #$TrE #$TrK5)  was not well formed because:  #$TrE is known not to be an instance of #$TrK5 in mt #$BaseKB. "
+200 NIL
+200 (NIL NIL T)
+500 "Formula    (#$isa #$TrE #$TrK1)  was not well formed because:  #$TrE is known not to be an instance of #$TrK1 in mt #$BaseKB.   sbhl conflict: (#$isa #$TrE #$TrK1) TRUE #$BaseKB       because: (#$isa #$TrE #$TrK4) TRUE                (#$isa #$TrK4 #$TrKind) TRUE                (#$isa #$TrK1 #$TrKind) TRUE                (#$isa #$TrKind #$DisjointCollectionType) TRUE                (#$genls #$DisjointCollectionType #$SiblingDisjointCollectionType) TRUE "
+200 #$TrBoth
+200 T
+200 T
+500 "Formula    (#$genls #$TrBoth #$TrK5)  was not well formed because:  #$TrBoth is known not to be a spec of #$TrK5 in mt #$BaseKB. "
+500 "Formula    (#$genls #$TrBoth #$TrK1)  was not well formed because:  #$TrBoth is known not to be a spec of #$TrK1 in mt #$BaseKB.   sbhl conflict: (#$genls #$TrBoth #$TrK1) TRUE #$BaseKB       because: (#$genls #$TrBoth #$TrK4) TRUE                (#$isa #$TrK4 #$TrKind) TRUE                (#$isa #$TrK1 #$TrKind) TRUE                (#$isa #$TrKind #$DisjointCollectionType) TRUE                (#$genls #$DisjointCollectionType #$SiblingDisjointCollectionType) TRUE "
+200 #$TrK6
+200 T
+200 T
+200 #$TrK7
+200 T
+200 T
+200 T
+200 (NIL NIL)
+200 #$TrF
+200 T
+200 (NIL)
+200 #$TrLate1
+200 T
+200 #$TrLate2
+200 T
+200 #$TrG
+200 T
+200 T
+200 T
+200 T
+200 (NIL)
+200 (NIL)
+200 T
+200 T
+200 T
+200 T
+200 T
+200 T
+200 T
+200 T
+200 T
+200 T
+200 T
+200 T
+200 T
+200 T
+200 T
+200 T
+200 T
+200 T
+200 T
+200 T
+200 T
+200 T
+200 T
+200 NIL
