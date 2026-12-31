@@ -159,7 +159,7 @@ the depth signature (clyc-residual-conjunction-mtds).")
     nil))
 
 (defparameter *clyc-residual-nesting-limit?* t)
-(defparameter *clyc-residual-nesting-extra* 2
+(defparameter *clyc-residual-nesting-extra* 4
   "[Clyc] How many more residual links, one under another, a conjunction may
 be reached through than the question allows rule steps. Fitted, not derived:
 with 0 a conjunction of two literals that each need a rule lost its answers
@@ -167,7 +167,12 @@ at depth 1 (steps-test.sh aggscen, retscen, shopscen), with 1 one of three
 such literals did (crsscen), and with no limit the rule macros at depth 2 ran
 to the cap of 100,000 problems (macscen: (#$relationAllExistsCount P ?C ?W ?N)
 now ends with 1,242 problems; the server has 295, and no conjunction of more
-than 14 literals where Clyc had 25 and more).")
+than 14 literals where Clyc had 25 and more).
+2026-12-30: 4, was 2. (#$and (beat ?X ?Y) (beat ?Y ?X)) at depth 2, each
+literal from a rule over two literals that each need a rule, takes six rule
+steps one under another; with 2 it had no answer below depth 4 (the server:
+2 answers at depth 2; steps-test.sh cupscen). macscen is the same and as
+fast with 4.")
 
 ;; [Clyc] NEW
 (defun clyc-residual-nesting-reaches-depth-limit? (problem)
