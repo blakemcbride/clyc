@@ -622,11 +622,12 @@ that paging through it scans the KB once.")
                       <a href=\"/recreate?c=~a\">recreate</a> | ~
                       <a href=\"/chronology?c=~a\">assertion history</a> | ~
                       <a href=\"/applicable?c=~a\">applicable relations</a> | ~
-                      <a href=\"/similarity?c=~a\">similar terms</a></p>"
+                      <a href=\"/similarity?c=~a\">similar terms</a> | ~
+                      <a href=\"/describe?c=~a\">HL data</a></p>"
                 name
                 (ignore-errors (isa? term #$Collection)) name
                 (browser-hierarchy-kind term) name
-                name name name name name)))
+                name name name name name name)))
     (write-string (browser-relation-table-html term) body)
     (when (and (fort-p term) (browser-hierarchy-kind term))
       (format body "<p><a href=\"/hier?~a\">Its place in the hierarchy</a> | ~
@@ -997,8 +998,17 @@ that paging through it scans the KB once.")
       (format body "<p><a href=\"/wff?s=~a&amp;mt=~a\">WFF check</a> | ~
                     <a href=\"/find?s=~a\">Find similar</a> (the same sentence in any microtheory) | ~
                     <a href=\"/query?s=~a&amp;mt=~a\">Query similar</a> | ~
-                    <a href=\"/edit?sentence=~a&amp;mt=~a\">Assert similar</a></p>"
-              sentence-text mt-text sentence-text sentence-text mt-text sentence-text mt-text))
+                    <a href=\"/edit?sentence=~a&amp;mt=~a\">Assert similar</a> | ~
+                    <a href=\"/diagnose?id=~d\">Diagnose</a></p>"
+              sentence-text mt-text sentence-text sentence-text mt-text sentence-text mt-text id))
+    ;; [Clyc] 2026-12-31: the assertions about this assertion (meta-assertions)
+    (let ((meta (remove assertion (ignore-errors (with-every-mt-relevant (gather-index assertion t))))))
+      (when meta
+        (format body "<h2>Said about it <span class=n>~:d</span></h2><ul>" (length meta))
+        (loop for other in meta
+              repeat *browser-page-size*
+              do (format body "<li>~a</li>" (browser-support-html other)))
+        (write-string "</ul>" body)))
     (format body "<h2>Why it is in the KB</h2>~:[~;<p class=mt><a href=\"/justify?id=~d\">Justify</a>: the whole chain, down to what was asserted</p>~]<ul>"
             (notevery #'asserted-argument-p (assertion-arguments assertion)) id)
     (dolist (argument (assertion-arguments assertion))

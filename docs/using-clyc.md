@@ -904,6 +904,15 @@ BASE+2. It is new code, not a port of Cyc's browser, which LarKC did not ship.
 - **Similar terms** (`/similarity?c=PlanetMars`, linked from a term's page):
   the terms that share the most of what it is asserted to be an instance or
   a spec of, with the shared collections.
+- **HL data** (`/describe?c=Dog`, linked from a term's page): the id, the
+  GUID, the external id, the kind, the kind of index and the direct links by
+  microtheory.
+- **Diagnose** (`/diagnose?id=`, linked from an assertion's page): checks
+  that the assertion has an argument, that what it rests on and what rests
+  on it is still there, that it is well formed, and that it is found again
+  from its sentence and under each term it mentions.
+- An assertion's page lists what is **said about it** (the assertions that
+  have it as an argument).
 - **Create from a term**: a constant's page has links to create an instance
   of it (a collection), a spec of it (`#$genls`, `#$genlPreds` or `#$genlMt`
   by its kind) and a constant similar to it: a list of its asserted facts,
@@ -931,7 +940,7 @@ The text you type is read with `*read-eval*` off, so `#.` cannot run code.
 Requests take the same lock as API requests, one at a time.
 
 `tools/tests/browser-tools-ill-test.sh` sends the tool pages about ten thousand requests that are not what they expect (none may be answered with an error inside Clyc or echo a script tag).
-`tools/tests/browser-tools-test.sh` checks the tool pages and the assertion page's actions (156 checks, port 3722).
+`tools/tests/browser-tools-test.sh` checks the tool pages and the assertion page's actions (161 checks, port 3722).
 `tools/tests/browser-test.sh` starts a browser on port 3702, fetches each
 kind of page, runs the edit forms against a scratch journal and prints a line
 for each of its 47 checks.

@@ -1412,6 +1412,115 @@ the argument place of the higher term."
                 sentence-url mt-url)))
     (browser-page "Sentence" (get-output-stream-string body))))
 
+;;; Describe: the HL data of a term (Cyc's browser: cb-describe-constant)
+
+(defun browser-describe-page (parameters)
+  (let* ((term (browser-requested-term parameters))
+         (index (ignore-errors (term-index term)))
+         (kinds (loop for (name collection) in (list (list "predicate" #$Predicate)
+                                                     (list "collection" #$Collection)
+                                                     (list "function" #$Function-Denotational)
+                                                     (list "microtheory" #$Microtheory))
+                      when (ignore-errors (isa? term collection)) collect name))
+         (rows nil))
+    (flet ((row (name value) (when value (setf rows (list* value name rows))))
+           (by-mt (pred)
+             (let ((groups nil))
+               (dolist (assertion (ignore-errors (gather-gaf-arg-index term 1 pred)))
+                 (push (gaf-arg2 assertion) (getf groups (assertion-mt assertion))))
+               (and groups
+                    (format nil "~{<span class=mt>~a:</span> <span class=cycl>~{~a~^, ~}</span>~^<br>~}"
+                            (loop for (mt values) on groups by #'cddr
+                                  collect (browser-term-html mt)
+                                  collect (mapcar #'browser-term-html (reverse values))))))))
+      (if (constant-p term)
+          (progn
+            (row "Name" (browser-escape (constant-name term)))
+            (row "Internal id" (princ-to-string (constant-internal-id term)))
+            (row "GUID" (let ((guid (ignore-errors (constant-guid term))))
+                          (and guid (browser-escape (guid-to-string guid))))))
+          (progn
+            (row "NART id" (princ-to-string (nart-id term)))
+            (row "HL formula" (browser-term-html (nart-hl-formula term)))))
+      (row "External id" (let ((text (ignore-errors (compact-hl-external-id-string term))))
+                           (and (stringp text) (browser-escape text))))
+      (row "Kind" (if kinds (format nil "~{~a~^, ~}" kinds) "generic (an individual)"))
+      (row "Index" (format nil "~:[complex~;simple (a plain list)~], ~:d assertion~:p"
+                           (simple-index-p index) (or (ignore-errors (num-index term)) 0)))
+      (row "Isa links" (by-mt #$isa))
+      (row "Genl links" (by-mt #$genls))
+      (row "Disjoint links" (by-mt #$disjointWith))
+      (row "Spec links" (let ((n (length (ignore-errors (gather-gaf-arg-index term 2 #$genls)))))
+                          (and (plusp n) (format nil "~:d" n))))
+      (row "Instance links" (let ((n (length (ignore-errors (gather-gaf-arg-index term 2 #$isa)))))
+                              (and (plusp n) (format nil "~:d" n)))))
+    (browser-page
+     "Describe"
+     (format nil "<h1>HL data of <span class=cycl>~a</span></h1><p><a href=\"~a\">The term's page</a></p>~
+                  <table>~{<tr><th>~a</th><td>~a</td></tr>~}</table>"
+             (browser-term-html term) (browser-term-url term) (reverse rows)))))
+
+;;; Diagnose an assertion: checks of its place in the KB (Cyc's browser:
+;;; cb-diagnose-assertion)
+
+(defun browser-diagnose-page (parameters)
+  (let* ((id (browser-integer (or (browser-parameter "id" parameters) "")))
+         (assertion (or (find-assertion-by-id id)
+                        (error 'browser-not-found :text (format nil "There is no assertion ~d." id))))
+         (formula (assertion-el-formula assertion))
+         (mt (assertion-mt assertion))
+         (arguments (ignore-errors (assertion-arguments assertion)))
+         (rows nil))
+    (flet ((check (name ok? &optional note)
+             (push (format nil "<tr><th>~a</th><td>~:[<span class=err>no</span>~;<span class=ok>yes</span>~]~@[ <span class=mt>~a</span>~]</td></tr>"
+                           name ok? note)
+                   rows)))
+      (check "It is a valid assertion" (valid-assertion? assertion))
+      (check "It has an argument" (and arguments t)
+             (format nil "~:d: ~:d asserted, ~:d deduced" (length arguments)
+                     (count-if #'asserted-argument-p arguments)
+                     (count-if-not #'asserted-argument-p arguments)))
+      (let ((supports 0) (bad 0))
+        (dolist (argument arguments)
+          (unless (asserted-argument-p argument)
+            (dolist (support (ignore-errors (deduction-supports argument)))
+              (incf supports)
+              (unless (if (assertion-p support) (valid-assertion? support) (support-p support))
+                (incf bad)))))
+        (check "Everything its deductions rest on is still there" (zerop bad)
+               (format nil "~:d support~:p~[~:;, ~:*~:d gone~]" supports bad)))
+      (let* ((dependents (ignore-errors (assertion-dependents assertion)))
+             (bad (count-if-not (lambda (deduction)
+                                  (let ((object (ignore-errors (deduction-supported-object deduction))))
+                                    (or (not (assertion-p object)) (valid-assertion? object))))
+                                dependents)))
+        (check "Everything that rests on it is still there" (zerop bad)
+               (format nil "~:d dependent~:p" (length dependents))))
+      (check "Its microtheory is a microtheory"
+             (or (not (fort-p mt)) (ignore-errors (isa? mt #$Microtheory))))
+      (check "It is well formed in its microtheory"
+             (ignore-errors (el-wff? formula mt))
+             "by the argument-type checks as they stand now")
+      (check "It is found again from its sentence and microtheory"
+             (member assertion (ignore-errors (browser-find-assertions formula mt))))
+      (let ((terms nil))
+        (labels ((walk (x) (cond ((fort-p x) (pushnew x terms))
+                                 ((consp x) (walk (car x)) (walk (cdr x))))))
+          (walk (ignore-errors (assertion-formula assertion))))
+        (let* ((small (remove-if (lambda (term) (> (or (ignore-errors (num-index term)) 0) 20000)) terms))
+               (missing (remove-if (lambda (term)
+                                     (member assertion (ignore-errors (gather-index term t))))
+                                   small)))
+          (check "It is in the index of each term it mentions" (null missing)
+                 (if missing
+                     (format nil "not under ~{~a~^, ~}" (mapcar #'browser-term-html missing))
+                     (format nil "~:d term~:p looked at~[~:;, ~:*~:d with very large indexes left out~]"
+                             (length small) (- (length terms) (length small))))))))
+    (browser-page
+     "Diagnose"
+     (format nil "<h1>Diagnosis of assertion ~d</h1><p>~a</p><table>~{~a~}</table>"
+             id (browser-support-html assertion) (reverse rows)))))
+
 ;;; The list of tools
 
 (defun browser-tools-page ()
@@ -1464,5 +1573,7 @@ the argument place of the higher term."
         ((string= path "/system") (values "200 OK" (browser-system-page)))
         ((string= path "/similarity") (values "200 OK" (with-browser-kb (browser-similarity-page parameters))))
         ((string= path "/sentence") (values "200 OK" (with-browser-kb (browser-sentence-page parameters))))
+        ((string= path "/describe") (values "200 OK" (with-browser-kb (browser-describe-page parameters))))
+        ((string= path "/diagnose") (values "200 OK" (with-browser-kb (browser-diagnose-page parameters))))
         ((string= path "/overlap") (values "200 OK" (with-browser-kb (browser-overlap-page parameters))))
         (t (values "404 Not Found" (browser-page "Not found" "<p>No such page.</p>")))))
