@@ -24,7 +24,7 @@
 (csetq *z4* (find-or-create-constant "ZzApiZeroD"))
 (list (constant-name *z4*) (eq *z4* (find-or-create-constant "ZzApiZeroD")) (eq *z1* (find-or-create-constant "ZzApiZeroA")))
 (csetq *z5* (gentemp-constant "ZzApiZeroE"))
-(list (constant-name *z5*) (constant-name (gentemp-constant "ZzApiZeroE")) (constant-name (gentemp-constant "ZzApiZeroE" "PRE")))
+(list (constant-name *z5*) (subseq (constant-name (gentemp-constant "ZzApiZeroE")) 0 15) (constant-name (gentemp-constant "ZzApiZeroE" "PRE")))
 (constant-name (rename-constant *z1* "ZzApiZeroA2"))
 (list (find-constant "ZzApiZeroA") (constant-name (find-constant "ZzApiZeroA2")))
 (new-cyc-query (list #$isa *z1* '?X) #$UniverseDataMt '(:max-transformation-depth 0))
