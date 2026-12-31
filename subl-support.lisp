@@ -297,11 +297,21 @@ return DEFAULT instead of signalling."
 ;; evaluator is Lisp's EVAL, so this is an ordinary DEFUN; inside it RET
 ;; returns from the function wherever it stands.
 (defmacro define (name arglist &body body)
+  ;; [Clyc] 2026-12-30 (sublsem2): a function made by DEFINE gives what RET
+  ;; is handed and NIL when its body ends without one, as on the server; the
+  ;; value of the last form came back.
   (let ((block-name (gensym "DEFINE")))
     `(defun ,name ,arglist
        (block ,block-name
          (macrolet ((ret (&optional form) `(return-from ,',block-name ,form)))
-           ,@body)))))
+           ,@body
+           nil)))))
+
+;; [Clyc] NEW 2026-12-30 (sublsem2): SubL's loop over a hash table.
+(defmacro cdohash ((key value table) &body body)
+  `(progn
+     (maphash (lambda (,key ,value) (declare (ignorable ,key ,value)) ,@body) ,table)
+     nil))
 
 (defmacro do-hash-table ((key value table &key done) &body body)
   (alexandria:with-gensyms (k v)

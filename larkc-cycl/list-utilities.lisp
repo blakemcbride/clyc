@@ -569,7 +569,11 @@ and permission notice:
     ((or end
          (not (eq 0 start))
          (length<= sequence *magic-hashing-cutoff*))
-     (delete-duplicates sequence :test test :key key :start start :end end))
+     ;; [Clyc] 2026-12-30 (sublsem2): the first of equal elements is kept,
+     ;; as in SubL and in the branch below; Lisp's DELETE-DUPLICATES keeps
+     ;; the last ((fast-delete-duplicates (list 1 2 1 3 2)) is (1 2 3) on
+     ;; the server and was (1 3 2) here).
+     (delete-duplicates sequence :test test :key key :start start :end end :from-end t))
     ;; TODO - Assuming this is what we do with the hashtable parameter
     (t (let ((ht (or (and hashtable (clrhash hashtable))
                      (make-hash-table :test test)))

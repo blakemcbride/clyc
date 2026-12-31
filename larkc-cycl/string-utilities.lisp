@@ -190,18 +190,21 @@ SAFE?: should we make sure args are legit?"
 
 (defun substring? (little big &optional test (start-index 0) end-index) 
   "[Cyc] Is LITTLE a substring of BIG starting at or after START-INDEX, and ending before END-INDEX (if non-NIL)?"
-  (declare (ignore test))
+  ;; [Clyc] 2026-12-30 (forms test sublsem2): TEST was ignored and the case
+  ;; of the letters always counted. On the server the answer is the place
+  ;; where LITTLE begins, and without a TEST the case does not count:
+  ;; (substring? "BC" "abcd") is 1, with #'char= it is NIL.
   (when (and (stringp little)
              (stringp big))
-    (if (length= little 1)
-        (find (first-char little) big :start start-index :end end-index)
-        (search little big :start2 start-index :end2 end-index))))
+    (search little big :start2 (or start-index 0) :end2 end-index
+                       :test (or test #'char-equal))))
 
 (defun substring-match? (big little start)
   "[Cyc] Returns true if, after moving forward START characters from the beginning of the string BIG, the next few characters match (STRING=) the string SMALL."
   (let ((end (+ start (length little))))
     (and (length>= big end)
-         (substring? little big nil start end))))
+         ;; (the case counts here: (starts-with "abcd" "AB") is NIL on the server)
+         (and (substring? little big #'char= start end) t))))
 
 ;; DESIGN - base64 tools elided in preference to external libraries
 

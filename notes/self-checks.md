@@ -294,3 +294,15 @@ A request to the API is SubL, and SubL takes by place what Lisp takes by keyword
 - The same on both without any change: floor, ceiling, round (a half to the even side), truncate, mod, rem, the type predicates, list and string functions, characters, `intern`, `format` with `~a ~s ~d ~f ~x ~b ~c ~r ~{ ~}`, the reader, hash tables, `getf`, `assoc`, vectors, `mapcar`, `apply`, multiple values.
 - Not copied, the server being narrower or wrong: comparisons take two numbers only there (`(< 1 2 3)` is an error), `gcd` and `lcm` take one argument, `(format nil "~e" X)` is "not yet implemented", `(+ 4611686018427387904 4611686018427387904)` overflows to a negative number, `(string/= "a" "b")` is T (Lisp gives the place, 0), `(remhash K TABLE)` gives the value removed, `(multiple-value-list (values))` is `(NIL)`, `(random 1.0)` is 0.
 - A trap: two forms with `remhash` or `clrhash` inside `catch-error-message` stopped the server (dropped by the probe after its timeout); the same calls outside it answer.
+
+## More SubL in a request: loops, definitions, utilities (2026-12-30, forms test `sublsem2`, 39 of 39)
+
+39 forms: `cdohash`, `fwhen`, `funless`, `punless`, `cpushnew`, `csetf`, `define` with `ret`, `deflexical`, `cmultiple-value-setq`, `must`, `cdestructuring-bind`, `cwith-output-to-string`, `until`, `while`, `do-plist`, `do-alist`, `cconcatenate`, `flatten`, `tree-find`, `substring?`, `starts-with`, `ends-with`, `singleton?`, `doubleton?`, `fast-delete-duplicates`, `check-type`. 29 of 38 at the first run.
+
+- `cdohash` (SubL's loop over a hash table) was not defined; it is (`subl-support.lisp`).
+- **A function made by `define` gives what `ret` is handed, and NIL when its body ends without one.** Clyc gave the value of the last form.
+- **`substring?` ignored its TEST and the case always counted.** On the server the case does not count without a TEST (`(substring? "BC" "abcd")` is 1, with `#'char=` NIL). `starts-with` and `ends-with` give T (they gave a place) and the case counts in them.
+- **`fast-delete-duplicates` keeps the first of equal elements**, as SubL's `delete-duplicates` does; its short-list branch used Lisp's, which keeps the last. The same holds for every `remove-duplicates` and `delete-duplicates` written in the port (47 calls): where the original kept the first, the port keeps the last. Only the order of results can differ by it; not yet changed outside a request.
+- Narrower on the server, not copied: no `prog1` and no `lambda` in a request ("LAMBDA is not fboundp"), `(csetf (first L) X)` and `(csetf (getf L K) X)` signal (`car`, `cdr`, `nth`, `gethash`, `aref` work).
+- `cwith-output-to-string` takes `(STREAM-VAR RESULT-VAR)`; a test line with one variable signalled on both systems and passed as the same. That is the second such line today: a line whose server answer is `:ERROR` proves nothing.
+- `apistr` has six lines with `uniquify-constant-name`, whose number is random on both systems; its score moves between 379 and 381 by chance.
