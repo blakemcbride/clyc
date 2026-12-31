@@ -81,8 +81,111 @@ and permission notice:
 (defun clyc-subl-make-string (size &optional (char #\Space))
   (make-string size :initial-element char))
 
+;; [Clyc] NEW 2026-12-30 (forms test sublpos). The same holds for the list
+;; and sequence functions: SubL takes TEST, KEY, START, END and COUNT by
+;; place, in that order, where Lisp takes keywords. The table gives, for
+;; each such function, how many arguments are required and the keyword each
+;; further one stands for (the counts are the server's own, asked with the
+;; five-argument call; the order was checked by the answers). A request with
+;; more than the required arguments whose next one is no keyword is in
+;; SubL's form; an argument that is NIL there is left out, as SubL's default.
+(defparameter *clyc-subl-positional-functions*
+  (let ((table (make-hash-table :test #'equal)))
+    (flet ((note (names required keywords)
+             (dolist (name names)
+               (setf (gethash name table) (cons required keywords)))))
+      (note '("MEMBER" "ASSOC" "RASSOC" "ADJOIN" "UNION" "NUNION" "INTERSECTION"
+              "NINTERSECTION" "SET-DIFFERENCE" "NSET-DIFFERENCE" "SET-EXCLUSIVE-OR" "SUBSETP")
+            2 '(:test :key))
+      (note '("SORT" "STABLE-SORT") 2 '(:key))
+      (note '("FILL") 2 '(:start :end))
+      (note '("MAKE-LIST") 1 '(:initial-element))
+      (note '("STRING-UPCASE" "STRING-DOWNCASE" "STRING-CAPITALIZE" "NSTRING-UPCASE" "NSTRING-DOWNCASE")
+            1 '(:start :end))
+      (note '("MEMBER-IF") 2 '(:key))
+      (note '("SUBST-IF") 3 '(:key))
+      (note '("TREE-EQUAL") 2 '(:test))
+      (note '("SUBLIS" "NSUBLIS") 2 '(:test :key))
+      (note '("FIND" "POSITION" "COUNT") 2 '(:test :key :start :end))
+      (note '("REMOVE" "DELETE") 2 '(:test :key :start :end :count))
+      ;; (REMOVE-DUPLICATES and DELETE-DUPLICATES: see CLYC-SUBL-REMOVE-DUPLICATES)
+      (note '("SUBSTITUTE" "NSUBSTITUTE") 3 '(:test :key :start :end :count))
+      (note '("SUBST" "NSUBST") 3 '(:test :key))
+      (note '("SEARCH" "MISMATCH") 2 '(:test :key :start1 :end1 :start2 :end2))
+      (note '("REPLACE") 2 '(:start1 :end1 :start2 :end2))
+      (note '("STRING=" "STRING<" "STRING>" "STRING<=" "STRING>=" "STRING/=" "STRING-EQUAL"
+              "STRING-LESSP" "STRING-GREATERP")
+            2 '(:start1 :end1 :start2 :end2))
+      (note '("PARSE-INTEGER") 1 '(:start :end :radix :junk-allowed))
+      (note '("FIND-IF" "POSITION-IF" "COUNT-IF" "FIND-IF-NOT" "POSITION-IF-NOT") 2 '(:key :start :end))
+      (note '("REMOVE-IF" "DELETE-IF" "REMOVE-IF-NOT" "DELETE-IF-NOT") 2 '(:key :start :end :count))
+      (note '("SUBSTITUTE-IF" "NSUBSTITUTE-IF") 3 '(:key :start :end :count)))
+    table))
+
+(defun clyc-subl-positional-call (function required keywords &rest args)
+  "Call FUNCTION (a Lisp function that takes keywords) with ARGS given by
+place as SubL has them: REQUIRED arguments, then one for each of KEYWORDS."
+  (let ((call (subseq args 0 (min required (length args))))
+        (rest (nthcdr required args))
+        (keyword-args nil))
+    (when (> (length rest) (length keywords))
+      (error "~s called with too many arguments." function))
+    (loop for keyword in keywords
+          for value in rest
+          do (when value
+               (push keyword keyword-args)
+               (push value keyword-args)))
+    (apply function (append call (nreverse keyword-args)))))
+
+;; SubL's REMOVE-DUPLICATES keeps the first of equal elements, Lisp's the
+;; last: on the server (remove-duplicates '(1 2 1 3 2)) is (1 2 3), and with
+;; START 1 it is (1 2 1 3). A request for it, in either form, gets that.
+(defun clyc-subl-remove-duplicates (sequence &optional test key (start 0) end)
+  (apply #'remove-duplicates sequence :from-end t :start (or start 0) :end end
+         (append (and test (list :test test)) (and key (list :key key)))))
+
+;; The order of a union is free in Lisp; the server puts what is new in the
+;; second list before the first list ((union '(1 2) '(2 3)) is (3 1 2)),
+;; SBCL the other way round. A request gets the server's order.
+(defun clyc-subl-union (list1 list2 &optional test key)
+  (let ((result list1)
+        (test (or test #'eql)))
+    (dolist (item list2 result)
+      (let ((item-key (if key (funcall key item) item)))
+        (unless (member item-key result :test test :key (or key #'identity))
+          (push item result))))))
+
+(defun clyc-api-subl-positional-form (form)
+  (when (and (symbolp (car form)) (car form)
+             (member (symbol-name (car form)) '("UNION" "NUNION") :test #'string=)
+             (eq (find-symbol (symbol-name (car form)) :clyc) (car form))
+             (consp (cdr form)) (consp (cddr form))
+             (not (and (keywordp (fourth form)) (evenp (length (cdddr form))))))
+    (return-from clyc-api-subl-positional-form
+      (cons 'clyc-subl-union (cdr form))))
+  (when (and (symbolp (car form)) (car form)
+             (member (symbol-name (car form)) '("REMOVE-DUPLICATES" "DELETE-DUPLICATES") :test #'string=)
+             (eq (find-symbol (symbol-name (car form)) :clyc) (car form))
+             (consp (cdr form))
+             (not (keywordp (third form))))
+    (return-from clyc-api-subl-positional-form
+      (cons 'clyc-subl-remove-duplicates (cdr form))))
+  (let ((entry (and (symbolp (car form)) (car form)
+                    (eq (find-symbol (symbol-name (car form)) :clyc) (car form))
+                    (gethash (symbol-name (car form)) *clyc-subl-positional-functions*))))
+    (when entry
+      (let* ((required (car entry))
+             (args (cdr form))
+             (extra (and (listp args) (ignore-errors (nthcdr required args)))))
+        ;; (Lisp's own form has a keyword next and an even number of
+        ;; further arguments; (make-list 2 :x) is SubL's)
+        (when (and (consp extra)
+                   (not (and (keywordp (car extra)) (evenp (length extra)))))
+          `(clyc-subl-positional-call (function ,(car form)) ,required ',(cdr entry) ,@args))))))
+
 (defun clyc-api-subl-argument-order (form)
-  (cond ((and (clyc-api-marker? (car form) "MAKE-HASH-TABLE")
+  (cond ((clyc-api-subl-positional-form form))
+        ((and (clyc-api-marker? (car form) "MAKE-HASH-TABLE")
               (consp (cdr form))
               (not (keywordp (second form))))
          (cons 'clyc-subl-make-hash-table (cdr form)))
