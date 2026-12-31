@@ -146,3 +146,69 @@ Returns the number of sentences asserted (those already there are not counted)."
                 (incf count)
                 (error "The KB did not take ~s: ~s" sentence (ignore-errors (why-not-wff sentence mt))))))))
     count))
+
+;;; ------------------------------------------------------------------
+;;; A table described in one call. Cyc's simple mapping of a table (its
+;;; #$objectSchemaColumnPredicate: "for each row, the referent X of the
+;;; primary key value and the referent Y of the column are such that
+;;; (PRED X Y)") is what most tables need; this writes the facts for it in
+;;; the standard vocabulary, the same facts one would assert by hand.
+
+(defun sksi-map-table (ks &key key columns collection object-function content-mt
+                               (mt #$UniversalVocabularyMt))
+  "Describe a table in the KB so that each of its rows is an object with
+properties. KS is the source (a constant, or a name: the constant is made if
+there is none). KEY is the name of the column that identifies a row. COLUMNS
+is a list of (COLUMN-NAME PREDICATE [FUNCTION]): each row says (PREDICATE
+<its object> <the column's value>), the value wrapped as (FUNCTION value)
+when FUNCTION, a unary function, is given. The object of a row is
+(OBJECT-FUNCTION <key>) when OBJECT-FUNCTION, a unary function, is given,
+else (#$SourceSchemaObjectFn KS <logical schema> <key>). COLLECTION: every
+such object is an instance of it. CONTENT-MT is the microtheory the rows are
+seen from. The schemas are the constants named as KS with -PS and -LS added,
+made if absent; the facts are asserted in MT. Returns KS, the physical
+schema and the logical schema. Attach the rows with SKSI-REGISTER-SOURCE."
+  (unless (and (stringp key) (plusp (length key)))
+    (error "Give :KEY, the name of the column that identifies a row."))
+  (unless (and (listp columns)
+               (every (lambda (column)
+                        (and (listp column) (<= 2 (length column) 3)
+                             (stringp (first column)) (fort-p (second column))
+                             (or (null (third column)) (fort-p (third column)))))
+                      columns))
+    (error "Give :COLUMNS as a list of (\"column\" PREDICATE [FUNCTION])."))
+  (flet ((constant (name) (or (find-constant name) (cyc-create-new-permanent name))))
+    (let* ((ks (if (stringp ks) (constant ks) (sksi-ks ks)))
+           (name (constant-name ks))
+           (ps (constant (format nil "~a-PS" name)))
+           (ls (constant (format nil "~a-LS" name)))
+           (number 0))
+      (labels ((note (sentence)
+                 (unless (cyc-assert sentence mt)
+                   (error "The KB did not take ~s: ~s" sentence
+                          (ignore-errors (why-not-wff sentence mt)))))
+               (logical () (list #$TheLogicalFieldValueFn ls #$Thing (incf number)))
+               (physical (column) (list #$ThePhysicalFieldValueFn ps column)))
+        (note (list #$isa ks #$StructuredKnowledgeSource))
+        (note (list #$isa ps #$PhysicalSchema))
+        (note (list #$isa ls #$LogicalSchema))
+        (note (list #$isa ls #$ObjectDefiningSchema))
+        (note (list #$physicalSchemaSourceMap ps ks))
+        (note (list #$logicalSchemaSourceMap ls ks))
+        (note (list #$logicalPhysicalSchemaMap ls ps))
+        (when content-mt (note (list #$contentMt ks content-mt)))
+        (let ((object (logical)))
+          (note (list #$fieldDecoding ls object ps
+                      (if object-function
+                          (list object-function (physical key))
+                          (list #$SourceSchemaObjectFn ks ls (physical key)))))
+          (when collection
+            (note (list #$meaningSentenceOfSchema ls (list #$isa object collection))))
+          (loop for (column predicate function) in columns
+                do (let ((value (logical)))
+                     (note (list #$fieldDecoding ls value ps
+                                 (if function
+                                     (list function (physical column))
+                                     (physical column))))
+                     (note (list #$meaningSentenceOfSchema ls (list predicate object value))))))
+        (values ks ps ls)))))

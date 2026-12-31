@@ -237,10 +237,55 @@ group is on. Returns the constant."
     (setf *sksi-sources* (remove ks *sksi-sources* :key #'sksi-source-ks))
     ks))
 
+(defun sksi-source-problems (ks)
+  "What would keep the registered source KS from answering, as a list of
+strings (NIL when nothing is seen to be wrong): no meaning sentence, no
+content microtheory, or a column the KB's description names that the table
+does not have."
+  (let* ((ks (sksi-ks ks))
+         (source (sksi-find-source ks))
+         (problems nil))
+    (if (null source)
+        (list (format nil "~a is not registered." (constant-name ks)))
+        (multiple-value-bind (meanings content-mts) (ignore-errors (sksi-source-description ks))
+          (unless meanings
+            (push (format nil "The KB has no meaning sentence for ~a (#$meaningSentenceOfSchema of a schema with #$logicalSchemaSourceMap)."
+                          (constant-name ks))
+                  problems))
+          (unless content-mts
+            (push (format nil "The KB names no microtheory the rows of ~a are seen from (#$contentMt)."
+                          (constant-name ks))
+                  problems))
+          (let ((have (ignore-errors (sksi-source-column-names source)))
+                (named nil))
+            (labels ((walk (object)
+                       (cond ((sksi-physical-value-p object) (pushnew (third object) named :test #'string=))
+                             ((consp object) (walk (car object)) (walk (cdr object))))))
+              (loop for (nil decodings) in meanings
+                    do (loop for (key . expression) in decodings
+                             do (cond ((eq key :encodings)
+                                       (loop for (column) in expression
+                                             do (pushnew column named :test #'string=)))
+                                      ((eq key :mappings)
+                                       (loop for (column) in expression
+                                             do (pushnew column named :test #'string=)))
+                                      (t (walk expression))))))
+            (when have
+              (dolist (column (sort named #'string<))
+                (unless (member column have :test #'string=)
+                  (push (format nil "The description of ~a names the column ~s, which the table does not have (it has ~{~s~^, ~})."
+                                (constant-name ks) column have)
+                        problems)))))
+          (nreverse problems)))))
+
 (defun sksi-activate-source (ks)
-  "Let the registered source KS answer questions. Returns T."
+  "Let the registered source KS answer questions. Returns T. What
+SKSI-SOURCE-PROBLEMS finds is printed as warnings; the source is activated
+all the same."
   (let ((source (or (sksi-find-source (sksi-ks ks))
                     (error "~s is not registered: see SKSI-REGISTER-SOURCE." ks))))
+    (dolist (problem (ignore-errors (sksi-source-problems ks)))
+      (format *error-output* "~&;; SKSI: ~a~%" problem))
     (setf (sksi-source-active? source) t)))
 
 (defun sksi-deactivate-source (ks)

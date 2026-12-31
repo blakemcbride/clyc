@@ -1137,8 +1137,28 @@ or `(set-clyc-extensions '(:units :event-dates :sksi))`). A table kept in a
 CSV file, or in memory, answers questions as if its rows were assertions.
 Cyc calls this SKSI; OpenCyc has the vocabulary for it and no code.
 
-Describe the table in the KB, with a source, a physical schema (the columns)
-and a logical schema (what they mean):
+The short way, for a table whose rows are things with properties: one call
+writes the description into the KB.
+
+```lisp
+(sksi-map-table "PeopleKS" :key "id" :content-mt #$PeopleMt
+                :collection #$Person
+                :columns '(("age" #$ageInYears) ("city" #$residesIn #$CityNamedFn)))
+(sksi-register-source #$PeopleKS :driver :csv :file "/data/people.csv")
+(sksi-activate-source #$PeopleKS)
+(new-cyc-query '(#$ageInYears ?WHO 44) #$PeopleMt)
+```
+
+Each row is the object `(#$SourceSchemaObjectFn #$PeopleKS #$PeopleKS-LS <id>)`
+(or `(F <id>)` with `:object-function F`), an instance of the collection, and
+each column listed gives `(PREDICATE <object> <value>)`, the value wrapped in
+the function if one is named. `(sksi-source-problems #$PeopleKS)` says what is
+wrong when nothing comes back (a column the table does not have, no content
+microtheory); activating prints the same.
+
+The long way is to assert the description yourself, which allows anything the
+vocabulary can say: a source, a physical schema (the columns) and a logical
+schema (what they mean):
 
 ```lisp
 (cyc-assert '(#$isa #$PeopleKS #$StructuredKnowledgeSource) #$UniversalVocabularyMt)

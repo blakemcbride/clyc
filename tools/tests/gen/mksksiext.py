@@ -41,6 +41,7 @@ terms = [('mt', 'ClycSkContentMt'), ('qmt', 'ClycSkQueryMt'), ('other', 'ClycSkO
          ('tks', 'ClycSkTriplesKS'), ('tps', 'ClycSkTriplesPS'), ('tls', 'ClycSkTriplesLS'),
          ('nks', 'ClycSkRdfKS'), ('nps', 'ClycSkRdfPS'), ('nls', 'ClycSkRdfLS'), ('nborn', 'clycSkRdfBornIn'),
          ('gks', 'ClycSkGradeKS'), ('gps', 'ClycSkGradePS'), ('gls', 'ClycSkGradeLS'), ('gmap', 'ClycSkGradeMapping'), ('smap', 'ClycSkLevelMapping'),
+         ('mname', 'clycSkMappedName'), ('mpop', 'clycSkMappedPopulation'), ('mcol', 'ClycSkMappedPlace'), ('mname2', 'clycSkMappedName2'), ('mhome', 'clycSkMappedHome'),
          ('gof', 'clycSkRecordOf'), ('gobj', 'ClycSkGradeRecord'), ('grade', 'clycSkGrade'), ('level', 'clycSkLevel'), ('gcol', 'ClycSkGradeType'), ('ga', 'ClycSkGradeGood'), ('gb', 'ClycSkGradeFair'), ('gc', 'ClycSkGradePoor'), ('gd', 'ClycSkGradeUnused'),
          ('born', 'clycSkBornIn'), ('knows', 'clycSkKnows'), ('favborn', 'clycSkBornInFavourite')]
 L = ['(in-package :clyc)',
@@ -64,7 +65,7 @@ for fn, col in (('pfn', 'person'), ('cfn', 'city'), ('money', None)):
     A('(list #$resultIsa *%s* %s)' % (fn, '*%s*' % col if col else '#$Individual'))
 A('(list #$isa *rfn* #$UnaryFunction)'); A('(list #$isa *rfn* #$ReifiableFunction)'); A('(list #$arity *rfn* 1)')
 A('(list #$arg1Isa *rfn* #$Thing)'); A('(list #$resultIsa *rfn* *city*)')
-for p in ('gof', 'grade', 'level', 'age', 'name', 'lives', 'next', 'salary', 'cname', 'pop', 'tag', 'home', 'born', 'knows', 'favborn', 'nborn'):
+for p in ('mname', 'mpop', 'mname2', 'mhome', 'gof', 'grade', 'level', 'age', 'name', 'lives', 'next', 'salary', 'cname', 'pop', 'tag', 'home', 'born', 'knows', 'favborn', 'nborn'):
     A('(list #$isa *%s* #$BinaryPredicate)' % p); A('(list #$arity *%s* 2)' % p)
 A('(list #$isa *fav* #$UnaryPredicate)'); A('(list #$arity *fav* 1)')
 for ks, ps, ls in (('gks', 'gps', 'gls'), ('pks', 'pps', 'pls'), ('cks', 'cps', 'cls'), ('mks', 'mps', 'mls'), ('tks', 'tps', 'tls'), ('nks', 'nps', 'nls')):
@@ -328,6 +329,24 @@ out('fn-bad-rows', n('(list *name* (quote ?P) (quote ?N))'), 0)
 out('fn-refused', '(handler-case (sksi-register-source *pks* :driver :function :columns (list "id")) (error () :refused))', ':REFUSED')
 L.append('(sksi-register-source *pks* :driver :csv :file "%s")' % os.path.join(d, 'people.csv'))
 L.append('(sksi-activate-source *pks*)')
+# a table described in one call
+A('(list #$isa *mcol* #$Collection)')
+CSVC = os.path.join(d, 'cities.csv'); CSVP = os.path.join(d, 'people.csv')
+out('map-table', '(multiple-value-bind (ks ps ls) (sksi-map-table "ClycSkMappedKS" :key "code" :columns (list (list "cityname" *mname*) (list "population" *mpop*)) :collection *mcol* :content-mt *mt*) (mapcar (function constant-name) (list ks ps ls)))', '("ClycSkMappedKS" "ClycSkMappedKS-PS" "ClycSkMappedKS-LS")')
+L.append('(sksi-register-source "ClycSkMappedKS" :driver :csv :file "%s")' % CSVC); L.append('(sksi-activate-source "ClycSkMappedKS")')
+def mrec(code): return '(list #$SourceSchemaObjectFn (find-constant "ClycSkMappedKS") (find-constant "ClycSkMappedKS-LS") "%s")' % code
+out('map-by-name', '(equal (new-cyc-query (list *mname* (quote ?C) "Dallas") *qmt*) (list (list (cons (quote ?C) %s))))' % mrec('DAL'), 'T')
+out('map-population', '(new-cyc-query (list *mpop* %s (quote ?N)) *qmt*)' % mrec('ELP'), '(((?N . 678815)))')
+out('map-all', '(list %s %s)' % (n('(list *mpop* (quote ?C) (quote ?N))'), n('(list #$isa (quote ?C) *mcol*)')), '(%d %d)' % (len(cities), len(cities)))
+out('map-join', n('(list #$and (list #$isa (quote ?C) *mcol*) (list *mname* (quote ?C) (quote ?N)) (list *mpop* (quote ?C) (quote ?S)) (list #$greaterThan (quote ?S) 1000000))'), len([c for c in cities if c[2] > 1000000]))
+out('map-again', '(progn (sksi-map-table "ClycSkMappedKS" :key "code" :columns (list (list "cityname" *mname*) (list "population" *mpop*)) :collection *mcol* :content-mt *mt*) %s)' % n('(list *mpop* (quote ?C) (quote ?N))'), len(cities))
+out('map-with-functions', '(progn (sksi-map-table "ClycSkMapped2KS" :key "id" :object-function *pfn* :columns (list (list "name" *mname2*) (list "city" *mhome* *cfn*)) :content-mt *mt*) (sksi-register-source "ClycSkMapped2KS" :driver :csv :file "%s") (sksi-activate-source "ClycSkMapped2KS") (list %s (new-cyc-query (list *mhome* (list *pfn* 3) (quote ?C)) *qmt*) %s))' % (CSVP, n('(list *mname2* (quote ?P) (quote ?N))'), n('(list *mhome* (quote ?P) (list *cfn* "AUS"))')), '(%d %s %d)' % (len(people), ('(((?C #$ClycSkCityFn "%s")))' % people[2][3]) if people[2][3] else 'NIL', len([p for p in people if p[3] == 'AUS'])))
+out('map-refuses', '(list (handler-case (sksi-map-table "ClycSkMapped3KS" :columns nil) (error () :refused)) (handler-case (sksi-map-table "ClycSkMapped3KS" :key "id" :columns (list (list "name" "not a predicate"))) (error () :refused)) (find-constant "ClycSkMapped3KS-PS"))', '(:REFUSED :REFUSED NIL)')
+out('problems-none', '(sksi-source-problems "ClycSkMappedKS")', 'NIL')
+out('problems-column', '(progn (sksi-map-table "ClycSkMapped4KS" :key "code" :columns (list (list "name" *mname2*))) (sksi-register-source "ClycSkMapped4KS" :driver :csv :file "%s") (let ((p (sksi-source-problems "ClycSkMapped4KS"))) (list (length p) (and (search "#$contentMt" (first p)) t) (and (search "the column \\"name\\"" (second p)) t) (and (search ";; SKSI: The description" (with-output-to-string (*error-output*) (sksi-activate-source "ClycSkMapped4KS"))) t))))' % CSVC, '(2 T T T)')
+out('problems-unregistered', '(length (sksi-source-problems *mcol*))', 1)
+L.append('(sksi-unregister-source "ClycSkMapped4KS")')
+L.append('(sksi-unregister-source "ClycSkMappedKS")'); L.append('(sksi-unregister-source "ClycSkMapped2KS")')
 # SQL text: exact strings, and statements the checker runs in SQLite
 out('sql-text', '(sksi-sql-select "people" (list "id" "age") (list (cons "age" 44) (cons "name" "Bob O\'Hara3")))', 'SELECT "id", "age" FROM "people" WHERE "age" = 44 AND "name" = \'Bob O\'\'Hara3\'')
 out('sql-no-where', '(sksi-sql-select "people" (list "id") nil)', 'SELECT "id" FROM "people"')
