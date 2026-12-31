@@ -492,6 +492,29 @@ place). NIL when a closure is over the limit."
                  candidates)
                 allowed)))))
 
+;; [Clyc] 2026-12-31 (browser-lq-test.sh): the predicates below PRED that have
+;; transitivity declarations, kept while the KB and the microtheories in view
+;; stay the same. There was a cap instead: a predicate with more than 200
+;; spec-preds was looked at alone, and (#$broaderTerm #$Dog ?X) gave 8 answers
+;; where the server gives 117 (#$broaderTerm has 468 spec-preds; #$genls, one
+;; of them, brings everything above #$Dog).
+(defglobal *tva-declared-spec-preds-cache* (make-hash-table :test #'equal))
+(defglobal *tva-declared-spec-preds-cache-state* nil)
+
+(defun tva-declared-spec-preds (pred)
+  "The predicates below PRED, PRED left out, that have a transitivity declaration."
+  (let ((state (list (assertion-count) (id-index-next-id *assertion-from-id*)))
+        (key (list pred *mt* *relevant-mt-function* *relevant-mts*)))
+    (unless (equal state *tva-declared-spec-preds-cache-state*)
+      (clrhash *tva-declared-spec-preds-cache*)
+      (setf *tva-declared-spec-preds-cache-state* state))
+    (multiple-value-bind (found found?) (gethash key *tva-declared-spec-preds-cache*)
+      (if found?
+          found
+          (setf (gethash key *tva-declared-spec-preds-cache*)
+                (remove-if-not #'tva-specs
+                               (remove pred (ignore-errors (all-spec-predicates pred)))))))))
+
 (defun tva-cases (asent)
   "A list of (ASENT-FOR-Q SPECS): ASENT with each predicate Q that has
 transitivity declarations put for its own, Q being ASENT's predicate or one of
@@ -500,13 +523,12 @@ Q inherits the predicate has too: the server answers
 (#$argSometimesIsa ?X 1 #$IntelligentAgent) with what #$argIsa inherits
 (answers-test.sh ternary)."
   (let* ((pred (atomic-sentence-predicate asent))
-         (spec-preds (and (fort-p pred) (ignore-errors (all-spec-predicates pred))))
          (cases nil))
     ;; not for #$genlInverse and #$genlPreds, which the server answers from
     ;; the predicate hierarchy alone
-    (dolist (q (cons pred (and (<= (length spec-preds) 200)
+    (dolist (q (cons pred (and (fort-p pred)
                                (not (member pred (list #$genlInverse #$genlPreds)))
-                               (remove pred spec-preds))))
+                               (tva-declared-spec-preds pred))))
       (let ((specs (tva-specs q)))
         (when specs
           (push (list (cons q (atomic-sentence-args asent)) specs) cases))))

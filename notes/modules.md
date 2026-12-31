@@ -600,3 +600,7 @@ The 88 `cyc-` functions behind `#$evaluationDefn` are API functions on both syst
 - `(#$LogarithmFn N 0)` is 0.0.
 - `(#$RoundClosestToNthDecimalFn N PLACES)` of a whole number comes back as a float once N times ten to the PLACES reaches 2^24: `(... 3 6)` is 3 and `(... 3 7)` is 3.0, `(... 1234 4)` is 1234 and `(... 1234 5)` is 1234.0. Forms test `roundnth` (75 of 75).
 - Looked at and left, Clyc's answer being the true or fuller one: `#$HexStringToIntegerFn` (the server evaluates none), `#$RelationTuplesFn` of `#$genls` and `#$isa` (the server: the empty list), `#$DateToSecondsSince1970Fn` of a summer date (the server is an hour off), an arc cosine out of range (the server: `(#$Radian NaN NaN)`), sets whose elements come in another order.
+
+## Transitivity facts of a predicate's spec-preds, without a cap (2026-12-31)
+
+`tva-cases` looked at the spec-preds of the literal's predicate only when there were at most 200 of them. `#$broaderTerm` has 468 (101 with a `#$transitiveViaArg` or `...Inverse` fact, `#$genls` and `#$isa` among them), so `(#$broaderTerm #$Dog ?X)` gave the 8 asserted values where the server gives 117: everything strictly above `#$Dog` by `#$genls`, and its asserted `#$isa` values (support `(:TVA ...)`). Now `tva-declared-spec-preds` gives the spec-preds that have such a fact, kept while the KB and the microtheories in view stay the same; 117 for `#$Dog` and 162 for `#$Person`, as on the server, in 0.2 to 0.4 s. Found by `browser-lq-test.sh`.

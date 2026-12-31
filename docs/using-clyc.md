@@ -930,6 +930,8 @@ BASE+2. It is new code, not a port of Cyc's browser, which LarKC did not ship.
   content when it is a microtheory. `&out=text` gives the same as lines of
   text. `tools/tests/browser-index-test.sh` compares these counts for 45
   terms with the OpenCyc 4.0 browser's (3,148 of 3,148).
+  `tools/tests/browser-lq-test.sh` asks the 637 literal queries behind the
+  server's "+" links for the same terms (`/lq`, 633 the same).
 - **HL data** (`/describe?c=Dog`, linked from a term's page): the id, the
   GUID, the external id, the kind, the kind of index and the direct links by
   microtheory.

@@ -1858,6 +1858,66 @@ the id for a function term, the name of a keyword, a number as it is."
                            count))
           (values "200 OK" (browser-page "Index" (get-output-stream-string body)) nil)))))
 
+;;; A literal query by ids, as text (Cyc's browser: cb-lq, the "+" beside a
+;;; predicate): the term in one argument place of a predicate, variables in
+;;; the others, asked without rules. For browser-lq-test.sh.
+
+(defun browser-id-term (text what)
+  "The constant c123 or the function term nart123 that TEXT names."
+  (or (ignore-errors
+       (cond ((and (> (length text) 4) (string= "nart" text :end2 4))
+              (find-nart-by-id (parse-integer text :start 4)))
+             ((and (> (length text) 1) (char= #\c (char text 0)))
+              (find-constant-by-internal-id (parse-integer text :start 1)))))
+      (browser-refuse "~a is written c and an id, or nart and an id." what)))
+
+(defun browser-lq-page (parameters)
+  (let* ((term (browser-id-term (or (browser-parameter "t" parameters) "") "The term"))
+         (pred (browser-id-term (or (browser-parameter "p" parameters) "") "The predicate"))
+         (argnum (browser-integer (or (browser-parameter "arg" parameters) "")))
+         (mt (let ((text (browser-parameter "mt" parameters)))
+               (if (and text (plusp (length text))) (browser-id-term text "The microtheory") #$EverythingPSC)))
+         (arity (or (ignore-errors (arity pred)) 2)))
+    (unless (and (integerp arity) (<= 1 argnum arity 7))
+      (browser-refuse "The predicate has no such argument place."))
+    (let* ((sentence (cons pred (loop for place from 1 to arity
+                                      collect (if (= place argnum)
+                                                  term
+                                                  (intern (format nil "?ARG~d" place) :clyc)))))
+           (answers (with-api-request-lock
+                      (sb-ext:with-timeout *browser-query-seconds*
+                        ;; as the server's literal query answers: every
+                        ;; answer however many (no productivity limit), and
+                        ;; no new terms (the server gives 2 alone for
+                        ;; (#$arity #$isa ?X), not the #$RelationAllExistsFn
+                        ;; term as well; it does give #$ThePrototypicalDog
+                        ;; for (#$isa ?X #$Dog), so indeterminate terms stay)
+                        (new-cyc-query sentence mt '(:max-transformation-depth 0
+                                                     :productivity-limit :positive-infinity
+                                                     :new-terms-allowed? nil))))))
+      (values "200 OK"
+              (with-output-to-string (out)
+                (let ((*print-pretty* nil))
+                  (format out "~s~%~d~%" sentence (length answers))
+                  (dolist (line (sort (mapcar (lambda (answer)
+                                                (format nil "~{~a~^ ~}"
+                                                        (mapcar (lambda (binding)
+                                                                  (let ((value (cdr binding)))
+                                                                    ;; a constant as c and its id, with
+                                                                    ;; its name; anything else as x
+                                                                    (if (constant-p value)
+                                                                        (format nil "c~d ~a" (constant-internal-id value)
+                                                                                (constant-name value))
+                                                                        (format nil "x ~a"
+                                                                                (substitute #\Space #\Newline
+                                                                                            (substitute #\Space #\Return
+                                                                                                        (prin1-to-string value)))))))
+                                                                answer)))
+                                              answers)
+                                      #'string<))
+                    (write-line line out))))
+              "text/plain; charset=utf-8"))))
+
 ;;; The list of tools
 
 (defun browser-tools-page ()
@@ -1919,5 +1979,6 @@ the id for a function term, the name of a keyword, a number as it is."
         ((string= path "/index")
          (multiple-value-bind (status content type) (with-browser-kb (browser-index-page parameters))
            (if type (values status content type) (values status content))))
+        ((string= path "/lq") (with-browser-kb (browser-lq-page parameters)))
         ((string= path "/overlap") (values "200 OK" (with-browser-kb (browser-overlap-page parameters))))
         (t (values "404 Not Found" (browser-page "Not found" "<p>No such page.</p>")))))
