@@ -2,7 +2,7 @@
 timerel    SAME 2299 of 2299
 basic      SAME 93 of 95
 ruleq      SAME 6 of 6
-forall     SAME 23 of 28
+forall     SAME 22 of 28
 quoted     SAME 22 of 22
 fcp        SAME 49 of 49
 notadm     SAME 36 of 38
@@ -30,7 +30,7 @@ evaluate   SAME 247 of 250
 evaluate2  SAME 123 of 123
 evaluate3  SAME 43 of 43
 evaluate4  SAME 21 of 21
-defns      SAME 35 of 52
+defns      SAME 37 of 52
 modules    SAME 159 of 160
 lookup     SAME 181 of 181
 rules1     SAME 181 of 181
@@ -67,7 +67,7 @@ sampr      SAME 3386 of 3386
 sampand    SAME 624 of 628
 sampand2   SAME 541 of 548
 sampandn   SAME 935 of 951
-sampandn2  SAME 945 of 951
+sampandn2  SAME 946 of 951
 sampmtb    SAME 1011 of 1015
 sampmtc    SAME 1011 of 1015
 sampnegmtb SAME 799 of 800
@@ -145,6 +145,9 @@ reqinv     SAME 20 of 20
 colq1      SAME 1117 of 1120
 colq2      SAME 1119 of 1120
 colq3      SAME 1120 of 1120
+defnsweep1 SAME 1177 of 1200
+defnsweep2 SAME 1192 of 1200
+defnsweep3 SAME 767 of 768
 gap3       SAME 957 of 957
 gap4       SAME 4235 of 4235
 gap5       SAME 80 of 80
@@ -216,8 +219,8 @@ mtsweep1   SAME 500 of 500
 mtsweep2   SAME 499 of 500
 mtsweep3   SAME 497 of 500
 qtype      SAME 173 of 176
-defnfns    SAME 60 of 61
-defnall    SAME 133 of 137
+defnfns    SAME 57 of 61
+defnall    SAME 132 of 137
 apipred    SAME 95 of 101
 apifort    SAME 1642 of 1664
 apipair    SAME 574 of 590
@@ -236,7 +239,7 @@ crel2      SAME 7 of 7
 reflarg    SAME 28 of 28
 tvainv     SAME 15 of 17
 sentarg1   SAME 25 of 30
-sentarg2   SAME 14 of 23
+sentarg2   SAME 15 of 23
 argsome    SAME 12 of 15
 admfn      SAME 20 of 20
 admfn2     SAME 19 of 19
@@ -395,6 +398,7 @@ cardfam    SAME 5 of 5
 cntset     SAME 31 of 31
 djinst     SAME 11 of 11
 hookfam4   SAME 15 of 15
+hookfam5   SAME 15 of 18
 asrtsweep1 SAME 496 of 496
 asrtsweep2 SAME 497 of 497
 asrtsweep3 SAME 710 of 711
@@ -744,7 +748,7 @@ tmw7       SAME 34 of 34
 tmw8       SAME 25 of 28
 tmi1       SAME 34 of 34
 tmi2       SAME 28 of 28
-tmi3       SAME 33 of 34
+tmi3       SAME 34 of 34
 tmi4       SAME 34 of 34
 tmi5       SAME 28 of 28
 tmi6       SAME 25 of 28
@@ -988,47 +992,7 @@ paraphrase SAME 29 of 29
 cyclops    CYCLOPS OK left-behind few
 macros     SAME 29 of 29
 browser    47 of 47 checks ok
-unitext    UNITEXT on: 232 of 232 UNITEXT off: 232 of 232 as without the extension (226 unanswered) 
-evdateext  EVDATE-CHECK questions 930, forced by the dates 690, answered 690, wrong 0, missed 0 < (:WHY (:OPAQUE (:FACT "dateOfEvent") :GENLPREDS (:FACT "dateOfEvent") :GENLPREDS)) > (:WHY (:OPAQUE (:FACT "dateOfEvent") :GENLPREDS :GENLPREDS (:FACT "dateOfEvent"))) EVDATEEXT 73 of 74 
-qualnet    QUALNET 25 of 28
-qualtimeext QUALTIME-CHECK questions 2448, forced by the facts 1233 (stored as facts 51), answered 1233, wrong 0, missed 0 QUALTIMEEXT 158 of 158 
-qualspaceext QUALSPACE-CHECK questions 864, forced by the facts 424, answered 429, wrong 0, missed 1 (and 6 answers of the port, given with the extensions off too, that a placing contradicts) QUALSPACEEXT 158 of 158 
-qualcompassext QUALCOMPASS-CHECK questions 1296, forced by the facts 948, answered 948, wrong 0, missed 0 (and 0 answers of the port, given with the extensions off too, that a placing contradicts) QUALCOMPASSEXT 158 of 158 
-compassext COMPASSEXT on 4 of 4, off 4 of 4
-qualopen   QUALOPEN 3 of 3
-planrows   PLANROWS 11 of 11
-dumpkb     DUMPKB 7 of 7 (280M written) 
-journalops JOURNALOPS ok: 51 entries (:ADD-ARGUMENT :ASSERT :CREATE :MERGE :REMOVE-ALL :REMOVE-ARGUMENT :RENAME :UNASSERT ) replayed, same counts 
-journalbad JOURNALBAD ok: 6 good entries applied, 7 bad ones passed over 
-CACHESOPS kbcaches   176380 compared, 0 differences
-CACHESOPS atcache    416142 compared, 0 differences
-CACHESOPS somewhere  3840 compared, 0 differences
-CACHESOPS sbhlgraph  77240 compared, 0 differences
-CACHESOPS sbhlcache  95363 compared, 0 differences
-CACHESOPS NEWFACTS tried 4160 found 4160 missed 0 unindexed 0
-CACHESOPS TMSCHK assertions 1883340 without-arguments 5 dead-supports 0 dead-dependents 0
-apijournal APIJOURNAL 6 of 6 (12:  1 :ADD-ARGUMENT 5 :ASSERT 3 :CREATE 1 :MERGE 1 :REMOVE-ALL 1 :RENAME  journal entries) 
-errkind    ERRKIND-SUMMARY 1559 functions in the table, 6184 calls, 0 faults, 0 timeouts 
-apiill     APIILL 40 of 40 
-apipar     APIPARALLEL ok: 6 clients at once, 270 questions, then 234 changes with 72 questions 
-biginput   BIGINPUT 18 of 18 
-browserill BROWSERILL 7592 of 7592 
-cfaslfuzz  CFASLFUZZ 2984 of 2984 
-textfuzz   TEXTFUZZ 1295 of 1295 
-dumpdamaged DUMPDAMAGED 63 of 63 
-worlddamaged WORLDDAMAGED 8 of 8 
-arity      ARITY 933 of 933 
-sbhlcache  SBHLCACHE 95373 questions, 0 differences 
-sbhlgraph  SBHLGRAPH 77320 comparisons, 0 differences 
-somewhere  SOMEWHERE 3840 sets compared, 0 differences 
-atcache    ATCACHE 416427 entries compared, 0 differences 
-kbcaches   KBCACHES 177000 entries compared, 0 differences 
-javaquery  SAME 12 of 12
-javaaccess SAME 180 of 185
-javaaccess2 SAME 86 of 91
-javaunit   UNIT 32 of 32
-javaunit2  UNIT2 57 of 58
-javaexamples EXAMPLES SAME 59 of 59
+browsertools 205 of 205 checks ok
 == sweep
 SWEEP preds 126 gafs 525 asked 1102 missed 24 errors 0
 CLOSED preds 133 asked 713 not-true 1 errors 0
@@ -1063,7 +1027,7 @@ LOST ((#$implies (#$and (?PRED . ?ARGS) (#$isa ?INDEP-INS ?INDEP-COL) (#$argN ?D
 LOST ((#$implies (#$and (?PRED . ?ARGS) (#$argGenl ?PRED ?N ?COL) (#$argN ?ARGN ?N (?PRED . ?ARGS))) (#$genls ?ARGN ?COL)) #$BaseKB (#$typeGenls #$CodeDeficiencyFacetingType #$ComputerCodeTypeByDefici
 LOST ((#$implies (#$and (?PRED . ?ARGS) (#$argGenl ?PRED ?N ?COL) (#$argN ?ARGN ?N (?PRED . ?ARGS))) (#$genls ?ARGN ?COL)) #$BaseKB (#$requiredActorSlots #$GradientAcrossBiologicalMembrane #$gradientA
 == module-sweep
-ASKED 6325 ERRKINDS 0
+ASKED 6353 ERRKINDS 0
 == eval-sweep
 ASKED 7938 ANSWERED 637 ERRKINDS 0
 FUNCTIONS 249
@@ -1095,6 +1059,6 @@ JOURNAL replayed 341 failed 0
 JOURNAL replayed constants 188199 narts 48239 assertions 1890130 new 208
 JOURNAL only-in-first 0 only-in-replay 0
 ;;; world started: 188,172 constants, 48,238 NARTs, 1,890,025 assertions
-;;; journal /tmp/clyc-journal.mGS8fZ/j.lisp: 171 changes applied
+;;; journal /tmp/clyc-journal.1VLQh0/j.lisp: 171 changes applied
 JOURNAL from-world constants 188199 narts 48239 assertions 1890130 new 208
 JOURNAL world: only-in-first 0 only-from-world 0

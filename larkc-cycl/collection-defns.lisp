@@ -227,13 +227,26 @@ and permission notice:
   (when (el-empty-list-p list)
     (return-from cyc-list-of-type-guts t))
   (when (quoted-isa? list #$List-Extensional)
-    ;; missing-larkc 32210 likely determines the list-type of LIST
-    (let ((list-type (missing-larkc 32210)))
+    ;; [Clyc] was (missing-larkc 32210), "likely determines the list-type of
+    ;; LIST", and (missing-larkc 31344), "likely checks element type
+    ;; membership". RECONSTRUCTED 2026-12-31: the list type is the collection
+    ;; whose definition is being tested (*DEFN-COLLECTION* of
+    ;; defn-functions.lisp), and every item must be an instance of its
+    ;; #$instanceListMemberType. Called with no collection in hand (the API
+    ;; call (cyc-list-of-type-necessary '(#$TheList 1 2)), true on the
+    ;; server) it is agnostic. It was reached, and signalled, once a
+    ;; #$TheList term counted as a #$List-Extensional (forms test defnfns).
+    (let ((list-type (and (boundp '*defn-collection*) (symbol-value '*defn-collection*))))
       (when (fort-p list-type)
-        (let ((element-type (fpred-value list-type #$instanceListMemberType)))
+        (let ((element-type (ignore-errors
+                             (with-every-mt-relevant
+                               (fpred-value list-type #$instanceListMemberType)))))
           (when (fort-p element-type)
-            ;; missing-larkc 31344 likely checks element type membership
-            (return-from cyc-list-of-type-guts (missing-larkc 31344)))))))
+            (let ((items (funcall 'defn-el-list-items list)))
+              (return-from cyc-list-of-type-guts
+                (and (listp items)
+                     (every (lambda (item) (funcall 'defn-instance? item element-type)) items)
+                     t))))))))
   :agnostic)
 
 ;; (defun cyc-list-of-type-internal (list type) ...) -- active declaration, no body

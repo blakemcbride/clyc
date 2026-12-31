@@ -1304,6 +1304,15 @@ These are not written into the statement; each row it returns is checked
 here. The source-only ones mean nothing outside such a conjunction:
 `(#$sksiEquals 3 3)` asked alone has no answer.
 
+The rows can be asked for as they are, without their meaning:
+`(#$fieldValue (#$ThePhysicalFieldValueFn PS "age") ?V)` gives the values of
+a column, and `(#$rowInSourceClaims KS (#$and (#$fieldValue ... ?A)
+(#$fieldValue ... ?B)))` the values of one row together. A logical schema
+may be tied to the source directly (`#$logicalSchemaSourceMap`) or to its
+physical schema (`#$logicalPhysicalSchemaMap`). For a database or a function
+source, `(#$resultSetCardinality PS SELECT-SET WHERE-SET N)` tells the
+planner how many rows a question that fixes the columns of WHERE-SET gives.
+
 `(#$sksiModulesDoomedUnlessArgBound VALUE MEANING)`, with VALUE a logical
 field value and MEANING the `#$meaningSentenceOfSchema` assertion, says that
 the place of VALUE must be bound: a literal that leaves it open gets nothing

@@ -249,7 +249,7 @@ does not have."
         (list (format nil "~a is not registered." (constant-name ks)))
         (multiple-value-bind (meanings content-mts) (ignore-errors (sksi-source-description ks))
           (unless meanings
-            (push (format nil "The KB has no meaning sentence for ~a (#$meaningSentenceOfSchema of a schema with #$logicalSchemaSourceMap)."
+            (push (format nil "The KB has no meaning sentence for ~a (#$meaningSentenceOfSchema of a schema with #$logicalSchemaSourceMap or #$logicalPhysicalSchemaMap)."
                           (constant-name ks))
                   problems))
           (unless content-mts
@@ -787,7 +787,16 @@ value the microtheories its content is seen from."
     (let ((entry (gethash ks (cdr *sksi-description-cache*))))
       (unless entry
         (let* ((physical-schemas (sksi-kb-values "physicalSchemaSourceMap" ks 2 1))
-               (logical-schemas (sksi-kb-values "logicalSchemaSourceMap" ks 2 1))
+               ;; the logical schemas named for the source, and those
+               ;; of its physical schemas: (#$logicalPhysicalSchemaMap LS
+               ;; PS), "the logical fields of LS encode the logical
+               ;; content of the physical fields of PS"
+               (logical-schemas
+                 (remove-duplicates
+                  (append (sksi-kb-values "logicalSchemaSourceMap" ks 2 1)
+                          (loop for physical-schema in physical-schemas
+                                append (sksi-kb-values "logicalPhysicalSchemaMap" physical-schema 2 1)))
+                  :test #'equal :from-end t))
                (decoding-facts (sksi-kb-facts "fieldDecoding"))
                (encoding-facts (sksi-kb-facts "fieldEncoding"))
                (meaning-facts (sksi-kb-facts "meaningSentenceOfSchema"))
@@ -1350,6 +1359,34 @@ productivity limit, 2,000,000 unless the question sets one, and says nothing
 of it; a table of 20,000 rows or more would then give no answer at all to an
 open question, where *SKSI-MAX-ROWS* is the limit meant for that.")
 
+;;; (#$resultSetCardinality PS SELECT-SET WHERE-SET NUM): "NUM is the average
+;;; cardinality of the result set returned from a query in which the fields
+;;; in SELECT_SET [are] left unbound and the fields of WHERE_SET are bound".
+;;; Used for a source whose rows are not here, where a question with columns
+;;; fixed would otherwise cost a guess. A field is (#$PhysicalFieldFn PS
+;;; "col"); the sets are #$TheSet terms.
+(defun sksi-kb-cardinality (ks columns)
+  "The KB's figure for a question to KS that fixes exactly COLUMNS, or NIL."
+  (let ((schemas (sksi-kb-values "physicalSchemaSourceMap" ks 2 1))
+        (field-fn (find-constant "PhysicalFieldFn")))
+    (flet ((names (set)
+             ;; the column names of a (#$TheSet FIELD ...), or :NONE
+             (if (and (consp set) (eq (first set) #$TheSet)
+                      (every (lambda (field)
+                               (and (consp field) (eq (first field) field-fn) (stringp (third field))))
+                             (rest set)))
+                 (mapcar #'third (rest set))
+                 :none)))
+      (loop for fact in (sksi-kb-facts "resultSetCardinality")
+            do (when (and (= 5 (length fact))
+                          (member (second fact) schemas :test #'equal)
+                          (integerp (fifth fact)) (not (minusp (fifth fact))))
+                 (let ((where (names (fourth fact))))
+                   (when (and (listp where)
+                              (= (length where) (length columns))
+                              (null (set-exclusive-or where columns :test #'string=)))
+                     (return (fifth fact)))))))))
+
 (defun sksi-cost-estimate (asent)
   "About how many sentences the sources give for ASENT. A source behind a
 function is not asked (it would be asked again for the answer)."
@@ -1369,7 +1406,11 @@ function is not asked (it would be asked again for the answer)."
                              (if (member (sksi-source-driver source)
                                          '(:function :sqlite :postgresql :mysql :sparql))
                                  (if constraints
-                                     (car *sksi-function-source-cost*)
+                                     ;; the KB's own figure for these fixed
+                                     ;; columns (#$resultSetCardinality), or a guess
+                                     (or (sksi-kb-cardinality (sksi-source-ks source)
+                                                              (mapcar #'car constraints))
+                                         (car *sksi-function-source-cost*))
                                      ;; the whole table: the KB's count of
                                      ;; its rows (#$rowCount-SKS) if it has one
                                      (let ((count (sksi-kb-value "rowCount-SKS" (sksi-source-ks source))))
@@ -1445,6 +1486,117 @@ registered, active source KS, or NIL."
                  (when v-bindings
                    (removal-add-node (make-hl-support :opaque answer) v-bindings
                                      (append unify-justification (sksi-source-supports ks))))))))
+  nil)
+
+;;; Rows as they are, without their meaning. (#$fieldValue INDEXICAL VALUE):
+;;; "the value of the physical field referred to by INDEXICAL is VALUE in
+;;; some row of some knowledge source in which the physical field is
+;;; defined"; (#$rowInSourceClaims SOURCE SENTENCE): "SENTENCE is a CycL
+;;; representation of one or more of the physical field values in some row
+;;; of SOURCE", one #$fieldValue or a conjunction of them. INDEXICAL is
+;;; (#$ThePhysicalFieldValueFn PS "col"). An empty field is no value.
+(defun sksi-field-claims (sentence)
+  "The (#$fieldValue (#$ThePhysicalFieldValueFn PS \"col\") VALUE) literals
+SENTENCE is made of, each with the term expanded, or :NONE."
+  (let* ((sentence (or (ignore-errors (nart-expand sentence)) sentence))
+         (literals (cond ((and (consp sentence) (eq (first sentence) #$and)) (rest sentence))
+                         ((consp sentence) (list sentence)))))
+    (if (and literals
+             (every (lambda (literal)
+                      (and (consp literal) (= 3 (length literal))
+                           (eq (first literal) (find-constant "fieldValue"))
+                           (sksi-physical-value-p (second literal))
+                           (= 3 (length (second literal)))))
+                    literals))
+        literals
+        :none)))
+
+(defun sksi-row-claims (claims &optional only-ks)
+  "For each row of each active source in view that has the columns CLAIMS
+name (of the one source ONLY-KS when given): (KS . GROUND-CLAIMS), the
+claims with the row's values."
+  (let ((results nil) (seen (make-hash-table :test #'equal)))
+    (dolist (source *sksi-sources*)
+      (let ((ks (sksi-source-ks source)))
+        (when (and (sksi-source-active? source)
+                   (or (null only-ks) (eq ks only-ks))
+                   (sksi-source-visible? ks))
+          (let ((schemas (sksi-kb-values "physicalSchemaSourceMap" ks 2 1))
+                (columns (ignore-errors (sksi-source-column-names source))))
+            (when (every (lambda (claim)
+                           (and (member (second (second claim)) schemas :test #'equal)
+                                (member (third (second claim)) columns :test #'string=)))
+                         claims)
+              (let ((constraints (loop for claim in claims
+                                       when (fully-bound-p (third claim))
+                                         collect (cons (third (second claim)) (third claim)))))
+                (when (every (lambda (constraint) (atom (cdr constraint))) constraints)
+                  (dolist (row (sksi-source-matching-rows
+                                source (remove-duplicates constraints :test #'equal)))
+                    (let ((ground
+                            (loop for claim in claims
+                                  for value = (cdr (assoc (third (second claim)) row :test #'string=))
+                                  if (or (null value) (equal value ""))
+                                    do (return nil)
+                                  collect (list (first claim) (second claim) value))))
+                      (when (and ground (not (gethash (cons ks ground) seen)))
+                        (setf (gethash (cons ks ground) seen) t)
+                        (push (cons ks ground) results)))))))))))
+    (nreverse results)))
+
+(defun sksi-claims-sentence (pattern ground)
+  "GROUND in the shape of the sentence PATTERN: one literal or a conjunction."
+  (if (and (consp pattern) (eq (first pattern) #$and))
+      (cons #$and ground)
+      (first ground)))
+
+(defun removal-clyc-sksi-row-claims-required (asent &optional sense)
+  (declare (ignore sense))
+  (and (sksi-sentence-source asent)
+       (listp (sksi-field-claims (atomic-sentence-arg2 asent)))
+       t))
+
+(defun removal-clyc-sksi-row-claims-expand (asent &optional sense)
+  "(#$rowInSourceClaims KS S): S with the values of each row of the source KS."
+  (declare (ignore sense))
+  (let* ((ks (atomic-sentence-arg1 asent))
+         (pattern (or (ignore-errors (nart-expand (atomic-sentence-arg2 asent)))
+                      (atomic-sentence-arg2 asent)))
+         (claims (sksi-field-claims pattern)))
+    (when (listp claims)
+      (loop for (nil . ground) in (sksi-row-claims claims ks)
+            do (let ((answer (list (atomic-sentence-predicate asent) ks
+                                   (sksi-claims-sentence pattern ground))))
+                 (multiple-value-bind (v-bindings unify-justification)
+                     (term-unify (list (atomic-sentence-predicate asent) ks pattern) answer t t)
+                   (when v-bindings
+                     (removal-add-node (make-hl-support :opaque answer) v-bindings
+                                       (append unify-justification (sksi-source-supports ks)))))))))
+  nil)
+
+(defun removal-clyc-sksi-field-value-required (asent &optional sense)
+  (declare (ignore sense))
+  (and (clyc-extension-enabled? :sksi)
+       *sksi-sources*
+       (not *sksi-suppress?*)
+       (listp (sksi-field-claims asent))
+       t))
+
+(defun removal-clyc-sksi-field-value-expand (asent &optional sense)
+  "(#$fieldValue INDEXICAL VALUE): the values of that column in the rows of the active sources in view."
+  (declare (ignore sense))
+  (let* ((pattern (or (ignore-errors (nart-expand asent)) asent))
+         (claims (sksi-field-claims pattern)))
+    (when (listp claims)
+      (let ((seen (make-hash-table :test #'equal)))
+        (loop for (ks . ground) in (sksi-row-claims claims)
+              do (let ((answer (first ground)))
+                   (unless (gethash answer seen)
+                     (setf (gethash answer seen) t)
+                     (multiple-value-bind (v-bindings unify-justification) (term-unify pattern answer t t)
+                       (when v-bindings
+                         (removal-add-node (make-hl-support :opaque answer) v-bindings
+                                           (append unify-justification (sksi-source-supports ks)))))))))))
   nil)
 
 (defun sksi-sentence-unknown? (sentence)
@@ -1646,6 +1798,30 @@ source gives it, leaving out what is only asserted in the KB"
           :documentation "[Clyc] EXTENSION :sksi. (#$sourceSentence <source> <sentence>): the sentence as that one registered and
 activated source gives it"
           :example "(#$sourceSentence #$PeopleKS (#$age ?PERSON ?AGE))"))
+  ;; Rows as they are: (#$rowInSourceClaims KS S) and (#$fieldValue INDEXICAL VALUE)
+  (inference-removal-module :removal-clyc-sksi-row-claims-pos
+    (list :sense :pos
+          :predicate #$rowInSourceClaims
+          :required-pattern (list #$rowInSourceClaims :fort (cons :fort :anything))
+          :required 'removal-clyc-sksi-row-claims-required
+          :cost-expression 1
+          :completeness :grossly-incomplete
+          :expand 'removal-clyc-sksi-row-claims-expand
+          :documentation "[Clyc] EXTENSION :sksi. (#$rowInSourceClaims <source> <sentence>): the values of the
+columns the sentence names, one #$fieldValue or a conjunction of them, in
+each row of that registered and activated source"
+          :example "(#$rowInSourceClaims #$PeopleKS (#$fieldValue (#$ThePhysicalFieldValueFn #$PeoplePS \"age\") ?AGE))"))
+  (inference-removal-module :removal-clyc-sksi-field-value-pos
+    (list :sense :pos
+          :predicate #$fieldValue
+          :required-pattern (list #$fieldValue :anything :anything)
+          :required 'removal-clyc-sksi-field-value-required
+          :cost-expression 1
+          :completeness :grossly-incomplete
+          :expand 'removal-clyc-sksi-field-value-expand
+          :documentation "[Clyc] EXTENSION :sksi. (#$fieldValue <physical field value> <value>): the values of that
+column in the rows of the registered and activated sources in view"
+          :example "(#$fieldValue (#$ThePhysicalFieldValueFn #$PeoplePS \"age\") ?AGE)"))
   ;; (#$sksRegistered KS): "KS is currently registered in this Cyc image".
   ;; The one status predicate that can be asked open, so a query can list
   ;; the sources and go on to ask how each stands.
