@@ -32,8 +32,20 @@ for k in $want; do
       command -v initdb > /dev/null || { echo "SKSIDB skipped: postgresql (no initdb)"; continue; }
       echo "postgres" > $W/pw
       initdb -D $W/pg -U postgres --pwfile=$W/pw -A scram-sha-256 -E UTF8 --no-sync > $W/initdb.log 2>&1 || { echo "SKSIDB skipped: postgresql (initdb failed)"; continue; }
-      printf '%s\n' 'local all all trust' 'host all clyctrust 127.0.0.1/32 trust' 'host all clycmd5 127.0.0.1/32 md5' 'host all clycplain 127.0.0.1/32 password' 'host all all 127.0.0.1/32 scram-sha-256' > $W/pg/pg_hba.conf
-      pg_ctl -D $W/pg -l $W/pg.log -w -t 60 -o "-p $PGPORT -c listen_addresses=127.0.0.1 -c unix_socket_directories=$W -c fsync=off -c md5_password_warnings=off" start > /dev/null 2>&1 || { echo "SKSIDB skipped: postgresql (did not start)"; tail -3 $W/pg.log; continue; }
+      printf '%s\n' 'local all all trust' 'host all clyctrust 127.0.0.0/8 trust' 'host all clycmd5 127.0.0.0/8 md5' 'host all clycplain 127.0.0.0/8 password' 'host all all 127.0.0.0/8 scram-sha-256' > $W/pg/pg_hba.conf
+      # a certificate authority and a server certificate for localhost and
+      # 127.0.0.1 (not 127.0.0.2), and a second authority that signed nothing
+      tlsopts=""; pgcerts=""
+      if command -v openssl > /dev/null; then
+        openssl req -x509 -newkey rsa:2048 -nodes -keyout $W/ca.key -out $W/ca.crt -subj "/CN=Clyc Test CA" -days 2 > /dev/null 2>&1
+        openssl req -x509 -newkey rsa:2048 -nodes -keyout $W/other.key -out $W/other.crt -subj "/CN=Another CA" -days 2 > /dev/null 2>&1
+        openssl req -newkey rsa:2048 -nodes -keyout $W/server.key -out $W/server.csr -subj "/CN=localhost" > /dev/null 2>&1
+        printf 'subjectAltName=DNS:localhost,IP:127.0.0.1\n' > $W/san.cnf
+        openssl x509 -req -in $W/server.csr -CA $W/ca.crt -CAkey $W/ca.key -CAcreateserial -out $W/server.crt -days 2 -extfile $W/san.cnf > /dev/null 2>&1
+        chmod 600 $W/server.key
+        [ -s $W/server.crt ] && { tlsopts="-c ssl=on -c ssl_cert_file=$W/server.crt -c ssl_key_file=$W/server.key"; pgcerts=":$W/ca.crt:$W/other.crt"; }
+      fi
+      pg_ctl -D $W/pg -l $W/pg.log -w -t 60 -o "-p $PGPORT -c listen_addresses=127.0.0.1,127.0.0.2 -c unix_socket_directories=$W -c fsync=off -c md5_password_warnings=off $tlsopts" start > /dev/null 2>&1 || { echo "SKSIDB skipped: postgresql (did not start)"; tail -3 $W/pg.log; continue; }
       PS="psql -q -h $W -p $PGPORT -U postgres -v ON_ERROR_STOP=1"
       $PS -d postgres -c "CREATE DATABASE clyctest ENCODING 'UTF8' TEMPLATE template0" > $W/load.log 2>&1
       $PS -d clyctest -f $W/people.sql >> $W/load.log 2>&1
@@ -46,7 +58,7 @@ CREATE ROLE clycmd5 LOGIN PASSWORD 'secret-md5';
 GRANT SELECT ON people, empty_table TO clycscram, clycplain, clyctrust, clycmd5;
 SQL
       [ $? -eq 0 ] || { echo "SKSIDB skipped: postgresql (loading failed)"; tail -3 $W/load.log; continue; }
-      kinds="$kinds postgresql:$PGPORT" ;;
+      kinds="$kinds postgresql:$PGPORT$pgcerts" ;;
     mysql|mariadb)
       command -v docker > /dev/null || { echo "SKSIDB skipped: $k (no docker)"; continue; }
       if [ $k = mysql ]; then name=$MYNAME; port=$MYPORT; image=mysql:8.4; client=mysql; else name=$MANAME; port=$MAPORT; image=mariadb:11.8; client=mariadb; fi
@@ -59,9 +71,11 @@ SQL
       done
       [ -n "$ok" ] || { echo "SKSIDB skipped: $k (the server did not come up in 90 s)"; continue; }
       { echo "SET sql_mode = 'ANSI_QUOTES,NO_BACKSLASH_ESCAPES'; SET NAMES utf8mb4;"; cat $W/people.sql
-        echo "CREATE USER 'clyc'@'%' IDENTIFIED BY 'secret-my'; GRANT SELECT, DELETE ON clyctest.* TO 'clyc'@'%';"; } |
+        echo "CREATE USER 'clyc'@'%' IDENTIFIED BY 'secret-my'; GRANT SELECT, DELETE ON clyctest.* TO 'clyc'@'%';"
+        echo "CREATE USER 'clyc2'@'%' IDENTIFIED BY 'secret-my2'; GRANT SELECT ON clyctest.* TO 'clyc2'@'%';"; } |
         docker exec -i $name $client -uroot -prootpw -h127.0.0.1 --default-character-set=utf8mb4 clyctest > $W/$k.log 2>&1 || { echo "SKSIDB skipped: $k (loading failed)"; tail -3 $W/$k.log; continue; }
-      kinds="$kinds $k:$port" ;;
+      myca=""; docker exec $name cat /var/lib/mysql/ca.pem > $W/$k-ca.pem 2> /dev/null && [ -s $W/$k-ca.pem ] && myca=":$W/$k-ca.pem"
+      kinds="$kinds $k:$port$myca" ;;
   esac
 done
 rm -f $W/people.db

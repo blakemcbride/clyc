@@ -216,6 +216,7 @@ SubjectPublicKeyInfo)."
 
 (defun sksi-my-finish-sign-in (my plugin password nonce exposed-ok? host)
   (loop
+   (tagbody
     (let ((payload (sksi-my-read-packet my)))
       (cond ((sksi-my-err-p payload) (sksi-my-signal payload))
             ((zerop (length payload)) (error "The MySQL server sent an empty packet."))
@@ -233,7 +234,11 @@ SubjectPublicKeyInfo)."
                     ;; the full form: the password, encrypted with the
                     ;; server's key, which it sends on request
                     (unless exposed-ok?
-                      (error "The MySQL server on ~a asks for the full sign-in, in which the password is encrypted with a key the server sends over a connection that is not encrypted. Give :ALLOW-CLEARTEXT-PASSWORD T to do that all the same." host))
+                      (error "The MySQL server on ~a asks for the full sign-in, which gives the password to whoever the other end is, and the connection is not encrypted with a checked certificate. Give :TLS T, or :ALLOW-CLEARTEXT-PASSWORD T to do that all the same." host))
+                    ;; on an encrypted connection the password goes as it is
+                    (when (typep (sksi-my-stream my) 'sksi-tls-stream)
+                      (sksi-my-write-packet my (sksi-octets (or password "") 0))
+                      (go :next))
                     (sksi-my-write-packet my (sksi-octets 2))
                     (let ((key (sksi-my-read-packet my)))
                       (when (sksi-my-err-p key) (sksi-my-signal key))
@@ -248,14 +253,18 @@ SubjectPublicKeyInfo)."
                                   (logxor (aref clear i) (aref nonce (mod i (length nonce))))))
                           (sksi-my-write-packet my (sksi-rsa-oaep-encrypt mixed modulus exponent))))))
                    (t (error "The MySQL server went on with the sign-in in a way Clyc does not know."))))
-            (t (error "The MySQL server went on with the sign-in in a way Clyc does not know."))))))
+            (t (error "The MySQL server went on with the sign-in in a way Clyc does not know."))))
+    :next)))
 
 (defun sksi-mysql-open (source)
   (let* ((spec (sksi-source-spec source))
          (host (getf spec :host)) (port (getf spec :port))
          (user (getf spec :user)) (database (getf spec :database))
          (password (getf spec :password))
-         (exposed-ok? (or (getf spec :allow-cleartext-password) (sksi-loopback-host-p host)))
+         (tls (getf spec :tls))
+         (exposed-ok? (or (getf spec :allow-cleartext-password) (sksi-loopback-host-p host)
+                          ;; the certificate will be checked before anything is sent
+                          (eq tls :verify)))
          (socket (usocket:socket-connect host port :element-type '(unsigned-byte 8)
                                                    :timeout *sksi-connect-timeout*))
          (my (make-sksi-my :socket socket :stream (usocket:socket-stream socket)))
@@ -287,11 +296,28 @@ SubjectPublicKeyInfo)."
                   (response (sksi-my-auth-response plugin password nonce exposed-ok? host)))
              (unless (logbitp 9 capabilities)
                (error "The MySQL server is too old (it has not protocol 4.1)."))
+             (when tls
+               (unless (logbitp 11 capabilities)
+                 (error "The MySQL server on ~a does not offer an encrypted connection." host))
+               ;; the short form of the answer, with the SSL capability, and
+               ;; then the encryption starts
+               (sksi-my-write-packet
+                my
+                (sksi-octets (sksi-le-octets (logior #x1 #x8 #x200 #x800 #x2000 #x8000 #x80000) 4)
+                             (sksi-le-octets #xffffff 4)
+                             45
+                             (make-array 23 :element-type '(unsigned-byte 8) :initial-element 0)))
+               (when (listen (sksi-my-stream my))
+                 (error "The MySQL server on ~a sent data before the encryption started." host))
+               (setf (sksi-my-stream my)
+                     (sksi-tls-wrap socket host tls (getf spec :tls-ca-file))))
              ;; long password, with a database, protocol 4.1, transactions,
              ;; secure connection, plugin authentication. Not multi-statements.
              (sksi-my-write-packet
               my
-              (sksi-octets (sksi-le-octets (logior #x1 #x8 #x200 #x2000 #x8000 #x80000) 4)
+              (sksi-octets (sksi-le-octets (logior #x1 #x8 #x200 (if tls #x800 0)
+                                                   #x2000 #x8000 #x80000)
+                                           4)
                            (sksi-le-octets #xffffff 4)
                            45           ; utf8mb4
                            (make-array 23 :element-type '(unsigned-byte 8) :initial-element 0)
@@ -326,12 +352,16 @@ SubjectPublicKeyInfo)."
            my)
       (unless done?
         (setf (sksi-source-handle source) nil)
+        (when (typep (sksi-my-stream my) 'sksi-tls-stream)
+          (ignore-errors (close (sksi-my-stream my) :abort t)))
         (ignore-errors (usocket:socket-close socket))))))
 
 (defun sksi-mysql-close (my)
   (ignore-errors
    (setf (sksi-my-sequence my) 0)
    (sksi-my-write-packet my (sksi-octets 1))) ; COM_QUIT
+  (when (typep (sksi-my-stream my) 'sksi-tls-stream)
+    (ignore-errors (close (sksi-my-stream my))))
   (ignore-errors (usocket:socket-close (sksi-my-socket my))))
 
 (defparameter *sksi-my-number-types* '(0 1 2 3 4 5 8 9 13 246)

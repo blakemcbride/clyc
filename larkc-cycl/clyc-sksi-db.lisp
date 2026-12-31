@@ -340,10 +340,14 @@ new one (a server may have dropped an idle connection)."
       (:sqlite (format nil "the table ~a of the SQLite file ~a"
                        (sksi-source-table source) (getf spec :file)))
       ((:postgresql :mysql)
-       (format nil "the table ~a of the ~a database ~a on ~a, port ~d, as ~a"
+       (format nil "the table ~a of the ~a database ~a on ~a, port ~d, as ~a, ~a"
                (sksi-source-table source)
                (if (eq :mysql (sksi-source-driver source)) "MySQL" "PostgreSQL")
-               (getf spec :database) (getf spec :host) (getf spec :port) (getf spec :user))))))
+               (getf spec :database) (getf spec :host) (getf spec :port) (getf spec :user)
+               (case (getf spec :tls)
+                 (:verify "encrypted, the certificate checked")
+                 (:no-verify "encrypted, the certificate not checked")
+                 (t "not encrypted")))))))
 
 (defun sksi-db-ping (source)
   "T when the database of SOURCE answers now; an error when it does not."
@@ -688,6 +692,9 @@ own proof that it knows the password."
               (error "The PostgreSQL server did not prove that it knows the password."))))))))
 
 (defun sksi-pg-authenticate (pg user password host allow-cleartext?)
+  "ALLOW-CLEARTEXT? says that the password may go as it is: the caller said
+so, the server is on this machine, or the connection is encrypted and its
+certificate was checked."
   (loop
     (multiple-value-bind (type body) (sksi-pg-receive pg)
       (case type
@@ -696,8 +703,8 @@ own proof that it knows the password."
          (let ((code (sksi-be-int body 0 4)))
            (case code
              (0 (return))
-             (3 (unless (or allow-cleartext? (sksi-loopback-host-p host))
-                  (error "The PostgreSQL server on ~a asks for the password in the clear, and the connection is not encrypted. Give :ALLOW-CLEARTEXT-PASSWORD T to send it all the same." host))
+             (3 (unless allow-cleartext?
+                  (error "The PostgreSQL server on ~a asks for the password in the clear, and the connection is not encrypted with a checked certificate. Give :TLS T, or :ALLOW-CLEARTEXT-PASSWORD T to send it all the same." host))
                 (unless password (error "The PostgreSQL server asks for a password; give :PASSWORD."))
                 (sksi-pg-send pg #\p password 0)
                 (finish-output (sksi-pg-stream pg)))
@@ -793,12 +800,26 @@ its $1, $2 ... places, and the column names."
          (done? nil))
     (unwind-protect
          (progn
+           (when (getf spec :tls)
+             ;; SSLRequest; the server answers with one byte, S or N
+             (sksi-pg-send pg nil (list :int32 80877103))
+             (finish-output (sksi-pg-stream pg))
+             (let ((answer (read-byte (sksi-pg-stream pg))))
+               (unless (= answer (char-code #\S))
+                 (error "The PostgreSQL server on ~a does not offer an encrypted connection." host))
+               ;; nothing may follow that byte before the encryption starts
+               (when (listen (sksi-pg-stream pg))
+                 (error "The PostgreSQL server on ~a sent data before the encryption started." host)))
+             (setf (sksi-pg-stream pg)
+                   (sksi-tls-wrap socket host (getf spec :tls) (getf spec :tls-ca-file))))
            (sksi-pg-send pg nil (list :int32 196608)
                          "user" 0 user 0 "database" 0 database 0
                          "client_encoding" 0 "UTF8" 0 "application_name" 0 "Clyc" 0 0)
            (finish-output (sksi-pg-stream pg))
            (sksi-pg-authenticate pg user (getf spec :password) host
-                                 (getf spec :allow-cleartext-password))
+                                 (or (getf spec :allow-cleartext-password)
+                                     (sksi-loopback-host-p host)
+                                     (sksi-stream-verified-tls? (sksi-pg-stream pg))))
            (sksi-pg-until-ready pg)
            ;; read only, standard quoting, numbers and dates in a fixed form,
            ;; and a limit on how long a statement may run
@@ -821,6 +842,8 @@ its $1, $2 ... places, and the column names."
            pg)
       (unless done?
         (setf (sksi-source-handle source) nil)
+        (when (typep (sksi-pg-stream pg) 'sksi-tls-stream)
+          (ignore-errors (close (sksi-pg-stream pg) :abort t)))
         (ignore-errors (usocket:socket-close socket))))))
 
 (defun sksi-postgresql-table-name (table)
@@ -836,6 +859,8 @@ its $1, $2 ... places, and the column names."
   (ignore-errors
    (sksi-pg-send pg #\X)
    (finish-output (sksi-pg-stream pg)))
+  (when (typep (sksi-pg-stream pg) 'sksi-tls-stream)
+    (ignore-errors (close (sksi-pg-stream pg))))
   (ignore-errors (usocket:socket-close (sksi-pg-socket pg))))
 
 (defun sksi-postgresql-select (source constraints)

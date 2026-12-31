@@ -89,7 +89,7 @@
 
 (defun sksi-register-source (ks &key (driver :memory) columns rows file fetch
                                   table host port database user password
-                                  allow-cleartext-password)
+                                  allow-cleartext-password tls tls-ca-file)
   "Attach the rows of the source KS (a constant or its name). DRIVER :MEMORY
 takes COLUMNS (a list of names) and ROWS (a list of lists of values); DRIVER
 :CSV takes FILE, whose first line gives the column names. DRIVER :NTRIPLES
@@ -105,8 +105,12 @@ only, through libsqlite3); DRIVER :POSTGRESQL and DRIVER :MYSQL take TABLE,
 DATABASE, USER, PASSWORD, HOST (\"localhost\" if not given) and PORT (5432,
 3306). The connection is made at once, so a wrong name or password is an
 error here; COLUMNS may be left out and are then read from the table. The
-connection is not encrypted, and a password is sent in the clear only to
-this machine unless ALLOW-CLEARTEXT-PASSWORD is given. The
+connection is encrypted when TLS is T (the server's certificate is then
+checked against the authorities this machine trusts, or those of the PEM
+file TLS-CA-FILE, and against the host's name) or :NO-VERIFY (encrypted, the
+certificate not checked). A password is sent in the clear only to this
+machine or over a checked encrypted connection, unless
+ALLOW-CLEARTEXT-PASSWORD is given. The
 source answers nothing until it is activated (SKSI-ACTIVATE-SOURCE) and the :sksi extension
 group is on. Returns the constant."
   (let ((ks (sksi-ks ks)))
@@ -137,7 +141,10 @@ group is on. Returns the constant."
        (unless (or (null host) (stringp host))
          (error "The host must be a string."))
        (unless (or (null port) (typep port '(integer 1 65535)))
-         (error "The port must be a number from 1 to 65535."))))
+         (error "The port must be a number from 1 to 65535."))
+       (sksi-tls-mode tls)
+       (when (and tls-ca-file (not (probe-file tls-ca-file)))
+         (error "There is no file ~a." tls-ca-file))))
     (when (and columns (not (and (listp columns) (every #'stringp columns))))
       (error "Give the column names as a list of strings."))
     (let ((old (sksi-find-source ks)))
@@ -151,7 +158,9 @@ group is on. Returns the constant."
                                (list :host (or host "localhost")
                                      :port (or port (if (eq driver :mysql) 3306 5432))
                                      :database database :user user :password password
-                                     :allow-cleartext-password allow-cleartext-password)))))
+                                     :allow-cleartext-password allow-cleartext-password
+                                     :tls (sksi-tls-mode tls)
+                                     :tls-ca-file (and tls-ca-file (truename tls-ca-file)))))))
         ;; connect now: what is wrong shows here, and the columns are read
         (bt:with-lock-held ((sksi-source-lock source))
           (sksi-db-open source))

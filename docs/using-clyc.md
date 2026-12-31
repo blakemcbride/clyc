@@ -1200,12 +1200,15 @@ is opened read only. `:port` defaults to 5432 and 3306; `:table` may be
 the column stores it. More than 200,000 rows for one question
 (`*sksi-max-rows*`) is an error.
 
-What to know about the connection: it is not encrypted (there is no TLS), so
-use it on this machine, on a network you trust, or through a tunnel. Signing
+The connection is not encrypted unless you ask: `:tls t` encrypts it and
+checks the server's certificate against the authorities your machine trusts
+(or those in `:tls-ca-file "ca.pem"`) and against the host's name;
+`:tls :no-verify` encrypts without checking. It needs the OpenSSL library
+(`libssl`) on the machine. Signing
 in works by PostgreSQL's SCRAM-SHA-256 and MD5 and by MySQL's
 `caching_sha2_password` and `mysql_native_password`, none of which sends the
 password itself. A server that wants the password in the clear gets it only
-on this machine, unless you pass `:allow-cleartext-password t`. The password
+on this machine or over `:tls t`, unless you pass `:allow-cleartext-password t`. The password
 is kept in memory only: `save-world` closes the connections and drops the
 passwords, so register a database source again after starting a world.
 SQLite needs the library `libsqlite3` on the machine; it is loaded when the
@@ -1250,7 +1253,7 @@ join tables with each other and with facts in the KB. Rows are attached from
 Lisp only: nothing asserted in the KB, and nothing sent to the API servers
 or the browser, makes Clyc open a file or a connection. `(#$sksiSentence (#$ageInYears ?WHO ?AGE))` gives
 only what a source says, leaving out facts asserted in the KB. Not there:
-TLS for the database connections, SPARQL and web sources, writing to a source,
+SPARQL and web sources, writing to a source,
 `#$fieldEncoding`.
 
 ## Checking Clyc against the server

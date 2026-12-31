@@ -117,7 +117,7 @@ def questions(t):
 def reg(extra): return '(sksi-register-source *pks* :driver %s)' % extra
 def refused(tag, extra): out(tag, '(handler-case (progn %s :accepted) (error () :refused))' % reg(extra), ':REFUSED')
 for spec in drivers:
-    kind, _, port = spec.partition(':')
+    parts = spec.split(':'); kind = parts[0]; port = parts[1] if len(parts) > 1 else ''
     if kind == 'sqlite':
         f = os.path.join(d, 'people.db')
         L.append(reg(':sqlite :file "%s" :table "people"' % f)); L.append('(sksi-activate-source *pks*)')
@@ -139,6 +139,25 @@ for spec in drivers:
         refused('postgresql-no-database', base.replace('"clyctest"', '"nothere"') + ' :user "clyctrust"')
         refused('postgresql-nobody-listens', base.replace(':port %s' % port, ':port 1') + ' :user "clyctrust"')
         out('postgresql-schema-and-table', '(progn %s (sksi-activate-source *pks*) %s)' % (reg(base.replace('"people"', '"public.people"') + ' :user "clyctrust"'), n('(list *age* (quote ?P) (quote ?A))')), len(people))
+        if len(parts) > 3:
+            ca, other = parts[2], parts[3]
+            def tls(tag, extra, want, host='localhost'):
+                form = reg(base.replace('"127.0.0.1"', '"%s"' % host) + ' :user "clycscram" :password "secret-scram" ' + extra)
+                if want is None: out(tag, '(handler-case (progn %s :accepted) (error () :refused))' % form, ':REFUSED')
+                else: out(tag, '(progn %s (sksi-activate-source *pks*) %s)' % (form, n('(list *age* (quote ?P) (quote ?A))')), want)
+            tls('postgresql-tls-checked', ':tls t :tls-ca-file "%s"' % ca, len(people))
+            out('postgresql-tls-is-on', '(sksi-pg-query (sksi-source-handle (sksi-find-source *pks*)) "SELECT ssl FROM pg_stat_ssl WHERE pid = pg_backend_pid()" nil)', '(("t"))')
+            out('postgresql-tls-described', '(and (search "encrypted, the certificate checked" (browser-sksi-sources-page)) t)', 'T')
+            out('postgresql-tls-single-rows', '(loop for i from 1 to 120 count (= 1 (length (new-cyc-query (list *age* (list *pfn* i) (quote ?A)) *qmt*))))', 120)
+            tls('postgresql-tls-by-address', ':tls t :tls-ca-file "%s"' % ca, len(people), '127.0.0.1')
+            tls('postgresql-tls-unknown-authority', ':tls t', None)
+            tls('postgresql-tls-other-authority', ':tls t :tls-ca-file "%s"' % other, None)
+            tls('postgresql-tls-other-name', ':tls t :tls-ca-file "%s"' % ca, None, '127.0.0.2')
+            tls('postgresql-tls-other-name-not-checked', ':tls :no-verify', len(people), '127.0.0.2')
+            tls('postgresql-tls-not-checked', ':tls :no-verify', len(people))
+            tls('postgresql-tls-bad-option', ':tls :maybe', None)
+            out('postgresql-plain-is-not-tls', '(progn %s (sksi-pg-query (sksi-source-handle (sksi-find-source *pks*)) "SELECT ssl FROM pg_stat_ssl WHERE pid = pg_backend_pid()" nil))' % reg(base + ' :user "clyctrust"'), '(("f"))')
+        L.append(reg(base + ' :user "clyctrust"')); L.append('(sksi-activate-source *pks*)')
         out('postgresql-read-only', '(handler-case (progn (sksi-pg-simple (sksi-source-handle (sksi-find-source *pks*)) "DELETE FROM people") :deleted) (error () :refused))', ':REFUSED')
         out('postgresql-still-there', n('(list *age* (quote ?P) (quote ?A))'), len(people))
     elif kind in ('mysql', 'mariadb'):
@@ -148,6 +167,14 @@ for spec in drivers:
         out(kind + '-signs-in-again', '(progn %s (sksi-activate-source *pks*) %s)' % (reg(base + ' :password "secret-my"'), n('(list *age* (quote ?P) (quote ?A))')), len(people))
         refused(kind + '-wrong-password', base + ' :password "wrong"')
         refused(kind + '-no-table', base.replace('"people"', '"nothere"') + ' :password "secret-my"')
+        out(kind + '-tls-not-checked', '(progn %s (sksi-activate-source *pks*) %s)' % (reg(base + ' :password "secret-my" :tls :no-verify'), n('(list *age* (quote ?P) (quote ?A))')), len(people))
+        out(kind + '-tls-is-on', '(let ((r (sksi-mysql-query (sksi-source-handle (sksi-find-source *pks*)) "SHOW SESSION STATUS LIKE \'Ssl_cipher\'"))) (and (stringp (second (first r))) (plusp (length (second (first r))))))', 'T')
+        out(kind + '-tls-single-rows', '(loop for i from 1 to 120 count (= 1 (length (new-cyc-query (list *age* (list *pfn* i) (quote ?A)) *qmt*))))', 120)
+        out(kind + '-tls-first-sign-in', '(progn %s (sksi-activate-source *pks*) %s)' % (reg(base.replace('"clyc"', '"clyc2"') + ' :password "secret-my2" :tls :no-verify'), n('(list *age* (quote ?P) (quote ?A))')), len(people))
+        refused(kind + '-tls-unknown-authority', base + ' :password "secret-my" :tls t')
+        if len(parts) > 2:
+            refused(kind + '-tls-certificate-for-another-name', base + ' :password "secret-my" :tls t :tls-ca-file "%s"' % parts[2])
+        L.append(reg(base + ' :password "secret-my"')); L.append('(sksi-activate-source *pks*)')
         out(kind + '-one-statement', '(handler-case (progn (sksi-mysql-query (sksi-source-handle (sksi-find-source *pks*)) "SELECT 1; SELECT 2") :ran) (error () :refused))', ':REFUSED')
         out(kind + '-read-only', '(handler-case (progn (sksi-mysql-query (sksi-source-handle (sksi-find-source *pks*)) "DELETE FROM people") :deleted) (error () :refused))', ':REFUSED')
         out(kind + '-still-there', n('(list *age* (quote ?P) (quote ?A))'), len(people))
