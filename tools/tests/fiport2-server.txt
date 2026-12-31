@@ -1,0 +1,31 @@
+200 #$FbCol
+200 T
+200 T
+200 #$FbRex
+200 T
+200 T
+200 T
+200 T
+200 T
+200 T
+200 (NIL)
+200 T
+500 "Expected a cons, got 5 "
+500 "\"bad name!\" is not a valid name for a constant "
+200 #$FbCol-3
+200 (#$FbCol #$FbCol-3 #$Fbconsole-TheProgram)
+500 "Expected a constant, got 5 "
+500 "Expected a term, got 5 "
+200 NIL
+200 NIL
+500 "Expected a cons, got 5 "
+200 NIL
+200 NIL
+200 NIL
+200 T
+500 "Expected a formula, got 5 "
+500 "Expected a microtheory, got 5 "
+500 "Expected a string, got 5 "
+500 "Expected a string, got 5 "
+200 T
+200 (#$FBIAgent #$FBIReportToJudgeGaleanoOnAMIABombing #$FBXO31-Human-GIS #$FbCol-3 #$Fbconsole-TheProgram)

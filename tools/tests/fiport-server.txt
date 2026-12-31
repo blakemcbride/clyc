@@ -1,0 +1,68 @@
+200 #$ApPortDog
+200 #$ApPortDog
+200 #$ApPortDog-5
+200 NIL
+200 T
+200 T
+200 NIL
+200 102
+200 #$ApPortRex
+200 T
+200 (NIL)
+200 (((?X . #$ThePrototypicalApPortDog)) ((?X . #$ApPortRex)))
+200 (((?X . #$ApPortRex)))
+500 "fi-ask-status is deprecated: use INFERENCE-SUSPEND-STATUS "
+500 "fi-continue-last-ask-int is deprecated; use CONTINUE-INFERENCE instead. "
+500 "Formula    (#$isa #$ApPortRex 5)  was not well formed because:  Term 5 violates arg-isa #$Collection applicable to argument 2 of relation #$isa in mt #$BaseKB. Term 5 violates arg-isa #$Collection applicable to argument 2 of relation #$isa in mt #$BaseKB. Term 5 violates arg-isa #$Collection applicable to argument 2 of relation #$isa (via #<(#$InverseBinaryPredicateFn #$isa)>) in mt #$BaseKB. Term 5 violates arg-isa #$Collection applicable to argument 2 of relation #$isa (via #<(#$InverseBinaryPredicateFn #$isa)>) in mt #$BaseKB. Term 5 violates #$defnSufficient \"CYC-SET-OF-TYPE-SUFFICIENT\" of collection #$SetOrCollection applicable to arg 2 of #$isa (via #$elementOf) in mt #$BaseKB. Term 5 violates arg-isa #$SetOrCollection applicable to argument 2 of relation #$isa (via #$elementOf) in mt #$BaseKB. "
+200 NIL
+200 NIL
+500 "Formula    (#$isa #$ApPortRex #$Cat)  was not well formed because:  #$ApPortRex is known not to be an instance of #$Cat in mt #$BaseKB.   sbhl conflict: (#$isa #$ApPortRex #$Cat) TRUE #$BaseKB       because: (#$isa #$ApPortRex #$ApPortDog) TRUE                (#$genls #$ApPortDog #$Dog) TRUE                (#$isa #$Dog #$BiologicalSpecies) TRUE                (#$isa #$Cat #$BiologicalSpecies) TRUE                (#$isa #$BiologicalSpecies #$DisjointCollectionType) TRUE                (#$genls #$DisjointCollectionType #$SiblingDisjointCollectionType) TRUE "
+200 NIL
+200 T
+200 NIL
+200 T
+200 NIL
+200 #$ApPortRexTwo
+200 NIL
+200 #$ApPortRexTwo
+200 #$ApPortFido
+200 T
+200 T
+200 #$ApPortRexTwo
+200 NIL
+200 (((?X . #$ApPortRexTwo)) ((?X . #$ThePrototypicalApPortDog)))
+200 ((:ASSERTION (#$isa #$ApPortRexTwo #$ApPortDog) #$BaseKB))
+200 T
+200 NIL
+200 (NIL)
+200 T
+200 NIL
+200 ((#$genls #$ApPortDog #$Dog))
+200 NIL
+200 T
+200 NIL
+200 #$ApPortNew
+200 #$ApPortNew
+200 (#$ApPortDog #$ApPortDog-5 #$ApPortNew)
+200 T
+200 (#$ApPortDog #$ApPortDog-5)
+500 "Expected a term, got 5 "
+200 NIL
+500 "\"bad name!\" is not a valid name for a constant "
+200 NIL
+500 "#$NoSuchThingHere is not an existing constant "
+200 T
+200 NIL
+200 T
+200 #$ApPortSpot
+200 T
+200 NIL
+200 (((?W . #$ApPortSpot)))
+200 (((?W . #$ApPortSpot)))
+200 (NIL)
+200 NIL
+200 T
+200 NIL
+200 NIL
+200 T
+200 (#$ApPortDog-5)

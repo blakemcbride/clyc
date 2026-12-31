@@ -361,7 +361,10 @@ place as SubL has them: REQUIRED arguments, then one for each of KEYWORDS."
   "[Cyc] Evaluate API-REQUEST under the evaluation assumptions of the CYC-API server"
   (if *eval-in-api?*
       (missing-larkc 10828)
-      (eval-in-api-subl-eval (clyc-api-expand-backquotes api-request))))
+      ;; [Clyc] *CLYC-API-REQUEST?*: see the end of ke.lisp
+      (let ((*clyc-api-request?* t))
+        (declare (special *clyc-api-request?*))
+        (eval-in-api-subl-eval (clyc-api-expand-backquotes api-request)))))
 
 (defun possibly-cyc-api-eval (api-request)
   "[Cyc] Call EVAL on API-REQUEST.

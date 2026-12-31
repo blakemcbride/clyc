@@ -717,6 +717,7 @@ the KB; the assertion goes with its last argument."
 (defun fi-lookup (formula mt)
   "[Cyc] Returns two values when looking up the EL FORMULA in the microtheory MT. The
 first is the formula in a list when it is asserted in MT itself, else NIL."
+  (clyc-fi-expect (consp formula) "a cons" formula)
   ;; [Clyc] 2026-12-30 (forms test fiapi, by SAFE-FI on the server): the
   ;; formula in a list when it stands in MT itself, NIL when it does not
   ;; (another microtheory, a formula that only follows, one that is false).
@@ -754,15 +755,15 @@ deduced from."
     (when (inference-p inference)
       (continue-inference inference properties))))
 
+;; [Clyc] 2026-12-31 (apiport test fiport): both are errors on the server,
+;; with these words. They continued and described the last query here.
 (defun fi-continue-last-ask (&optional backchain number time depth reconsider-deep)
   "[Cyc] Continue the last ask that was performed with more resources."
-  (declare (ignore reconsider-deep))
-  (values (cyc-continue-query :last (older-query-properties backchain number time depth))))
+  (declare (ignore backchain number time depth reconsider-deep))
+  (error "fi-continue-last-ask-int is deprecated; use CONTINUE-INFERENCE instead."))
 
 (defun fi-ask-status ()
-  "Why the last continuable query stopped."
-  (and (inference-p *last-cyc-query-inference*)
-       (inference-suspend-status *last-cyc-query-inference*)))
+  (error "fi-ask-status is deprecated: use INFERENCE-SUSPEND-STATUS"))
 
 (defun find-problem-store-by-id (id)
   (find id (all-problem-stores) :key #'problem-store-suid))

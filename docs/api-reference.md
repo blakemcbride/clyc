@@ -2096,8 +2096,6 @@ Function.
 
 Obsolete; use `inference-suspend-status`.
 
-Why the last continuable query stopped.
-
 ### `fi-assert`
 
 Function.
@@ -4038,7 +4036,7 @@ Function.
 (ke-assert-now formula mt &optional (strength :default) direction) => (booleanp listp)
 ```
 
-[Cyc] Assert FORMULA in MT now and add operation to transcript. @return 0 boolean ;; t if success, o/w nil @return 1 list ;; error list of form (ERROR-TYPE ERROR-STRING) otherwise. @param FORMULA list @param MT microtheory @param STRENGTH keyword @param DIRECTION keyword @note Assumes cyclist is ok. @note The salient property of this function is that it never throws an error.
+[Cyc] Assert FORMULA in MT now and add operation to transcript.
 
 ### `ke-assert-wff-now`
 
@@ -4058,7 +4056,7 @@ Function.
 (ke-create-now name &optional external-id) => (constant-p listp)
 ```
 
-[Cyc] Create new constant now and add operation to transcript. If EXTERNAL-ID is non-null it is used, otherwise a unique identifier is generated. @return 0 constant ;; new constant if success, o/w nil @return 1 list ;; error list of form (ERROR-TYPE ERROR-STRING) otherwise. @param NAME string @param EXTERNAL-ID guid-p @note Assumes cyclist is ok. @note The salient property of this function is that it never throws an error.
+[Cyc] Create new constant now and add operation to transcript.
 
 ### `ke-kill-now`
 
@@ -4068,7 +4066,7 @@ Function.
 (ke-kill-now fort) => (booleanp listp)
 ```
 
-[Cyc] Kill FORT now and add operation to transcript. @return 0 boolean ;; t if success, o/w nil @return 1 list ;; error list of form (ERROR-TYPE ERROR-STRING) otherwise. @param FORT fort @note Assumes cyclist is ok. @note The salient property of this function is that it never throws an error.
+[Cyc] Kill FORT now and add operation to transcript.
 
 ### `ke-unassert-now`
 

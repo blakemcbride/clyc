@@ -816,16 +816,34 @@ letter the capital before the small one."
 ;;; The older functional interface, and editing. Each fi- function is the
 ;;; plain form of a cyc- function.
 
+;; [Clyc] 2026-12-31 (apiport tests fiport, fiport2, keport): asked through
+;; its API port the server signals for an argument of the wrong kind
+;; ("Expected a cons, got 5") and for a sentence, name or term the operation
+;; cannot take, where its -INT forms (what the steps tests reach at its
+;; prompt) answer NIL. So an API request gets the error and a call from Lisp
+;; the NIL (CLYC-API-REQUEST?, end of ke.lisp).
+(defun clyc-fi-expect (ok? what value)
+  (unless (or ok? (not (clyc-api-request?)))
+    (error "Expected ~a, got ~s" what value)))
+
 (defun fi-find (name)
   "[Cyc] Return the constant indentified by the string NAME."
+  (clyc-fi-expect (stringp name) "a string" name)
   (find-constant name))
 
 (defun fi-complete (prefix &optional case-sensitive?)
   "[Cyc] Return a list of constants whose name begins with PREFIX. The comparison is performed in a case-insensitive mode unless CASE-SENSITIVE? is non-nil."
+  (clyc-fi-expect (stringp prefix) "a string" prefix)
   (constant-complete prefix case-sensitive?))
 
 (defun fi-create (name &optional external-id)
   "[Cyc] Create a new constant with NAME. If EXTERNAL-ID is non-null it is used, otherwise a unique identifier is generated."
+  ;; [Clyc] 2026-12-31 (apiport test fiport): the FI functions signal where
+  ;; the CYC- ones answer NIL. Seen through the server's API port:
+  ;; (fi-create "bad name!"), (fi-kill 5) and an ill-formed FI-ASSERT are
+  ;; errors there.
+  (when (and (clyc-api-request?) (not (new-constant-name-spec-p name)))
+    (error "~s is not a valid name for a constant" name))
   (if external-id
       (cyc-create name external-id)
       (cyc-create-new-ephemeral name)))
@@ -850,15 +868,21 @@ letter the capital before the small one."
 
 (defun fi-kill (fort)
   "[Cyc] Kill FORT and all its uses from the KB. If FORT is a microtheory, all assertions in that microtheory are removed."
+  (clyc-fi-expect (or (fort-p fort) (consp fort)) "a term" fort)
   (cyc-kill fort))
 
 (defun fi-assert (formula mt &optional (strength :default) direction)
   "[Cyc] Assert the FORMULA in the specified MT. STRENGTH is :default or :monotonic. DIRECTION is :forward or :backward."
-  (cyc-assert formula mt (append (list :strength strength)
-                                 (and direction (list :direction direction)))))
+  (or (cyc-assert formula mt (append (list :strength strength)
+                                     (and direction (list :direction direction))))
+      ;; [Clyc] the server's API signals, with the checker's reasons
+      (and (clyc-api-request?)
+           (error "Formula ~s was not well formed because: ~s" formula
+                  (ignore-errors (why-not-wff-assert formula mt))))))
 
 (defun fi-unassert (formula mt)
   "[Cyc] Remove the assertions canonicalized from FORMULA in the microtheory MT. Return T if the operation succeeded, otherwise return NIL."
+  (clyc-fi-expect (consp formula) "a cons" formula)
   (cyc-unassert formula mt))
 
 (defun ke-unassert-now (formula mt)
@@ -931,6 +955,9 @@ letter the capital before the small one."
 
 (defun fi-rename (constant name)
   "[Cyc] Change name of CONSTANT to NAME. Return the constant if no error, otherwise return NIL."
+  (clyc-fi-expect (constant-p constant) "a constant" constant)
+  (when (and (clyc-api-request?) (not (valid-constant-name-p name)))
+    (error "~s is not a valid name for a constant" name))
   (cyc-rename constant name))
 
 (defvar *clyc-merging?* nil "T while CYC-MERGE moves the facts of a term.")
@@ -1722,6 +1749,8 @@ deduction from B's own (#$isa B #$UnaryPredicate) when A had that fact too).")
       (setf result keep-fort))))
 
 (defun fi-merge (kill-fort keep-fort)
+  (clyc-fi-expect (or (fort-p kill-fort) (consp kill-fort)) "a term" kill-fort)
+  (clyc-fi-expect (or (fort-p keep-fort) (consp keep-fort)) "a term" keep-fort)
   (cyc-merge kill-fort keep-fort))
 
 (defun cyc-remove-all-arguments (sentence &optional mt)
@@ -1760,6 +1789,8 @@ limit."
 
 (defun fi-ask (formula &optional mt backchain number time depth)
   "[Cyc] Ask for bindings for free variables which will satisfy FORMULA within MT. If BACKCHAIN is NIL, no inference is performed."
+  (clyc-fi-expect (consp formula) "a formula" formula)
+  (clyc-fi-expect (or (null mt) (fort-p mt) (consp mt)) "a microtheory" mt)
   (values (new-cyc-query formula mt (older-query-properties backchain number time depth))))
 
 (defun query-template (template sentence &optional mt query-properties)

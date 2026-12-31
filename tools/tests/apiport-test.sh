@@ -5,8 +5,9 @@
 # do: there the FI functions (fi-assert, fi-ask, fi-prove, fi-hypothesize ...)
 # only queue the request (:QUEUED). An undefined function or an error comes
 # back as a 500 line (compared as "500" only) and never stops the server.
-# --server starts the server with start.sh (API ports on 127.0.0.1 only), asks
-# it and rewrites NAME-server.txt; it stops only the server it started.
+# --server starts the server with start.sh --isolated (no network), asks it
+# from inside its network namespace and rewrites NAME-server.txt; it stops
+# only the server it started.
 # Without it Clyc is started on base port 3660 (CLYC_FROZEN_CORE, or a
 # rebuild) with a temporary journal and world. The forms run in order on one
 # connection, so later ones see what earlier ones made. The number at the end
@@ -46,16 +47,28 @@ ready() { # ready PORT: wait until the text port answers
   done
   return 1
 }
+if [ "$name" = --inside ]; then   # (internal) in the server's network namespace: FORMS OUT
+  ready 3601 && ask "$1" "$2" 3601
+  exit
+fi
 if [ "$1" = --server ]; then
-  # start.sh needs these four ports on 127.0.0.1; something of the user's may hold one
-  busy=$(ss -ltn 2>/dev/null | grep -E '127\.0\.0\.1:(3600|3601|3602|3614) ' | awk '{print $4}' | tr '\n' ' ')
-  if [ -n "$busy" ]; then echo "apiport-test.sh: in use, the server cannot start: $busy"; exit 1; fi
+  # The server gets no network at all (start.sh --isolated); the forms are
+  # sent from inside its own network namespace, so no port of this machine
+  # is used and nothing outside can reach the server.
   before=$(pgrep -f cyc.jar | sort)
-  (cd "$top/opencyc-4.0" && sleep 400 | timeout 420 ./start.sh > "$out/server.log" 2>&1 &)
-  if ready 3601; then ask "$here/$name-forms.txt" "$out/replies.txt" 3601 && cp "$out/replies.txt" "$here/$name-server.txt"; else echo "server not ready"; fi
-  for pid in $(pgrep -f cyc.jar | sort); do
-    echo "$before" | grep -qx "$pid" || kill "$pid"
+  (cd "$top/opencyc-4.0" && sleep 400 | timeout 420 ./start.sh --isolated > "$out/server.log" 2>&1 &)
+  pid=
+  for i in $(seq 1 30); do
+    sleep 1
+    for p in $(pgrep -f cyc.jar | sort); do echo "$before" | grep -qx "$p" || pid=$p; done
+    [ -n "$pid" ] && break
   done
+  if [ -n "$pid" ] && nsenter -t "$pid" -U -n --preserve-credentials "$0" --inside "$here/$name-forms.txt" "$out/replies.txt"; then
+    tr -d '\r' < "$out/replies.txt" > "$here/$name-server.txt"
+  else
+    echo "server not ready"
+  fi
+  [ -n "$pid" ] && kill "$pid"
   wc -l < "$here/$name-server.txt"
   exit
 fi

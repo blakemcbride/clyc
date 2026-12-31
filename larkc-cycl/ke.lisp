@@ -68,7 +68,7 @@ those strings by #$oldConstantName.")
 ;; (defun ke-create-from-serialization (arg1 arg2) ...) -- no body, commented declareFunction
 ;; (defun ke-create-internal (name &optional external-id) ...) -- no body, commented declareFunction
 
-(defun ke-create-now (name &optional external-id)
+(defun clyc-ke-create-now-1 (name &optional external-id)
   "[Cyc] Create new constant now and add operation to transcript. If EXTERNAL-ID is non-null
 it is used, otherwise a unique identifier is generated.
 @return 0 constant ;; new constant if success, o/w nil
@@ -99,12 +99,12 @@ it is used, otherwise a unique identifier is generated.
                                   (list 'quote (the-date))
                                   (list 'quote (ke-purpose))
                                   (list 'quote (the-second))))))))
-      (return-from ke-create-now result))
+      (return-from clyc-ke-create-now-1 result))
     (when error-message
-      (return-from ke-create-now
+      (return-from clyc-ke-create-now-1
         (values nil (list :fatal-error error-message))))
     (when (fi-error-signaled?)
-      (return-from ke-create-now
+      (return-from clyc-ke-create-now-1
         ;; missing-larkc 11146 likely returns the fi-error-type, and
         ;; missing-larkc 11147 likely returns the fi-error format args
         ;; (the error-type . format-args pattern for fi error reporting)
@@ -138,7 +138,7 @@ it is used, otherwise a unique identifier is generated.
 ;; RECONSTRUCTED as (fi-get-error-int), the record itself. Until then a
 ;; refused operation raised an error in functions whose salient property is
 ;; that they never do (steps-test.sh fifam).
-(defun ke-kill-now (fort)
+(defun clyc-ke-kill-now-1 (fort)
   "[Cyc] Kill FORT now and add operation to transcript.
 @return 0 boolean ;; t if success, o/w nil
 @return 1 list ;; error list of form (ERROR-TYPE ERROR-STRING) otherwise.
@@ -152,7 +152,7 @@ it is used, otherwise a unique identifier is generated.
     ;; [Clyc] a term that is already dead cannot be written to the
     ;; transcript; the server gives NIL for it
     (unless (valid-fort? fort)
-      (return-from ke-kill-now
+      (return-from clyc-ke-kill-now-1
         (values nil (list :fatal-error "not a valid term"))))
     (setf transcript-op (tl-encapsulate (list 'fi-kill (list 'quote fort))))
     (handler-case
@@ -161,12 +161,12 @@ it is used, otherwise a unique identifier is generated.
         (setf error-message (princ-to-string e))))
     (when result
       (add-to-transcript-queue transcript-op)
-      (return-from ke-kill-now result))
+      (return-from clyc-ke-kill-now-1 result))
     (when error-message
-      (return-from ke-kill-now
+      (return-from clyc-ke-kill-now-1
         (values nil (list :fatal-error error-message))))
     (when (fi-error-signaled?)
-      (return-from ke-kill-now
+      (return-from clyc-ke-kill-now-1
         ;; missing-larkc 11148 likely returns the fi-error-type, and
         ;; missing-larkc 11149 likely returns the fi-error format args
         (values nil (list (first (fi-get-error-int))
@@ -258,7 +258,7 @@ it is used, otherwise a unique identifier is generated.
 ;; (defun ke-repropagate-assertion-now (assertion) ...) -- no body, commented declareFunction
 ;; (defun ke-repropagate-assertion (assertion) ...) -- no body, commented declareFunction
 
-(defun ke-assert-now (formula mt &optional (strength :default) direction)
+(defun clyc-ke-assert-now-1 (formula mt &optional (strength :default) direction)
   "[Cyc] Assert FORMULA in MT now and add operation to transcript.
 @return 0 boolean ;; t if success, o/w nil
 @return 1 list ;; error list of form (ERROR-TYPE ERROR-STRING) otherwise.
@@ -532,3 +532,49 @@ FORMULA is assumed to be WFF.
   (declare-defglobal '*ke-edit-use-fi-edit*)
   (register-external-symbol 'ke-edit-assertion-preserving-all-meta-assertions)
   (declare-defglobal '*old-constant-names-table*))
+
+;;; [Clyc] 2026-12-31 (tools/tests/apiport-test.sh keport). The three
+;;; functions above "never throw an error" by their documentation and give
+;;; the error as a second value. Asked through its API port the OpenCyc 4.0
+;;; server signals: (ke-assert-now '(#$isa X 5) MT) is an error there with
+;;; the checker's reasons, (ke-kill-now 5) "Expected a term, got 5",
+;;; (ke-create-now "bad name!") "... is not a valid name for a constant".
+;;; So an API request (CYC-API-EVAL binds *CLYC-API-REQUEST?*) gets the
+;;; error; a call from Lisp keeps the documented two values.
+
+(defun clyc-api-request? ()
+  (and (boundp '*clyc-api-request?*) (symbol-value '*clyc-api-request?*)))
+
+(defun ke-create-now (name &optional external-id)
+  "[Cyc] Create new constant now and add operation to transcript."
+  (when (clyc-api-request?)
+    (unless (stringp name)
+      (error "Expected a string, got ~s" name))
+    (unless (valid-constant-name-p name)
+      (error "~s is not a valid name for a constant" name)))
+  (multiple-value-bind (result error-list) (clyc-ke-create-now-1 name external-id)
+    (when (and (null result) (clyc-api-request?))
+      (error "~a" (or (second error-list) "The constant could not be created")))
+    (values result error-list)))
+
+(defun ke-kill-now (fort)
+  "[Cyc] Kill FORT now and add operation to transcript."
+  (when (and (clyc-api-request?) (not (fort-p fort)) (not (consp fort)))
+    (error "Expected a term, got ~s" fort))
+  (clyc-ke-kill-now-1 fort))
+
+(defun ke-assert-now (formula mt &optional (strength :default) direction)
+  "[Cyc] Assert FORMULA in MT now and add operation to transcript."
+  (when (clyc-api-request?)
+    (unless (consp formula)
+      (error "Expected a cons, got ~s" formula))
+    (unless (or (fort-p mt) (consp mt))
+      (error "Expected a microtheory, got ~s" mt))
+    (unless (member strength '(:default :monotonic))
+      (error "Expected :default or :monotonic, got ~s" strength)))
+  (multiple-value-bind (result error-list) (clyc-ke-assert-now-1 formula mt strength direction)
+    (when (and (null result) (clyc-api-request?))
+      (error "Formula ~s was not well formed because: ~s" formula
+             (or (ignore-errors (why-not-wff-assert formula mt)) error-list)))
+    (values result error-list)))
+

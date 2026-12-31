@@ -495,6 +495,20 @@ up the genls of the first)."
        (let ((*ignoring-sdc?* nil))
          (ignore-errors (disjoint-with? type col mt)))))
 
+(defun clyc-disjoint-typed-collection? (col mt)
+  "[Clyc] Whether COL is itself an instance of a #$DisjointCollectionType."
+  (some (lambda (type) (ignore-errors (isa? type #$DisjointCollectionType mt)))
+        (ignore-errors (all-isa col mt))))
+
+(defun clyc-nearest-disjoint-typed (type mt &optional (depth 6))
+  "[Clyc] TYPE if it is an instance of a #$DisjointCollectionType, else the
+nearest collections above it that are (found through its nearest genls)."
+  (cond ((not (fort-p type)) nil)
+        ((or (<= depth 0) (clyc-disjoint-typed-collection? type mt)) (list type))
+        (t (remove-duplicates
+            (loop for genl in (ignore-errors (min-genls type mt))
+                  append (clyc-nearest-disjoint-typed genl mt (1- depth)))))))
+
 (defun clyc-isa-conflict? (term col mt)
   "[Clyc] Whether asserting (#$isa TERM COL) conflicts with what is known,
 as the server judges it; see SBHL-LITERAL-CONFLICT?."
@@ -508,7 +522,16 @@ as the server judges it; see SBHL-LITERAL-CONFLICT?."
            ;; #$BaseballTeam): the team is asserted to be a
            ;; #$BasketballTeam, a sibling of #$BaseballTeam, and also a
            ;; #$ProfessionalBasketballTeam, which alone is its nearest type.
-           (some (lambda (type) (clyc-near-sibling? type col mt))
+           ;; [Clyc] 2026-12-31 (apiport test fiport): a nearest type that
+           ;; is in no #$DisjointCollectionType itself stands for the
+           ;; nearest collections above it that are. The server refuses
+           ;; (#$isa REX #$Cat) for an instance of a new collection whose
+           ;; only genl is #$Dog ("known not to be an instance of #$Cat").
+           ;; (#$BinaryPredicate is in such a type itself, so the walk
+           ;; stops there and #$mortgageScore above is still taken.)
+           (some (lambda (type)
+                   (some (lambda (near) (clyc-near-sibling? near col mt))
+                         (or (clyc-nearest-disjoint-typed type mt) (list type))))
                  (union (ignore-errors (min-isa term mt))
                         (remove-if-not #'fort-p
                                        (ignore-errors
