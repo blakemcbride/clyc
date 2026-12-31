@@ -77,6 +77,11 @@ and permission notice:
           (and (not (fort-p v-term))
                (fort-p collection)
                (null (ignore-errors (iff-defn collection nil)))
+               ;; [Clyc] 2026-12-31 (defnsweep2): not when a necessary test
+               ;; of the collection itself rejects the term. "" was a
+               ;; #$NumericString by a collection under it, though the
+               ;; collection's own test asks for a digit; the server says no.
+               (not (ignore-errors (new-defns-reject? collection v-term mt)))
                (defns-admit-via-spec? collection v-term mt)))
       (missing-larkc 5340)))
 
