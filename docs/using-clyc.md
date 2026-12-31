@@ -1214,6 +1214,15 @@ passwords, so register a database source again after starting a world.
 SQLite needs the library `libsqlite3` on the machine; it is loaded when the
 first such source is registered.
 
+Where a database is can also stand in the KB, in Cyc's own predicates
+(`#$sqlProgramForSKS`, `#$serverOfSKS`, `#$userNameForSKS`,
+`#$structuredKnowledgeSourceName`, `#$subKS-Direct` from a database to its
+tables). `(sksi-kb-connection-spec #$PeopleKS)` shows what the KB says, and
+`(sksi-register-source-from-kb #$PeopleKS :confirm-host "localhost" :password "...")`
+connects with it; you repeat the host so that a fact someone else asserted
+cannot send your password elsewhere. `(sksi-reify-physical-schema #$PeopleKS :mt MT)`
+writes the table's columns into the KB as `#$PhysicalFieldFn` terms.
+
 A SPARQL endpoint is a source of triples, with the same four columns as an
 N-Triples file (`s`, `p`, `o`, `otype`), so one description serves both:
 

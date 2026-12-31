@@ -40,6 +40,7 @@ db.executescript(open(os.path.join(d, 'people.sql'), encoding='utf-8').read()); 
 
 terms = [('mt', 'ClycDbContentMt'), ('qmt', 'ClycDbQueryMt'), ('pks', 'ClycDbPeopleKS'), ('pps', 'ClycDbPeoplePS'), ('pls', 'ClycDbPeopleLS'),
          ('person', 'ClycDbPerson'), ('city', 'ClycDbCity'), ('pfn', 'ClycDbPersonFn'), ('cfn', 'ClycDbCityFn'),
+         ('dks', 'ClycDbWholeKS'), ('kks', 'ClycDbTableKS'), ('kps', 'ClycDbTablePS'), ('fks', 'ClycDbFileKS'), ('fps', 'ClycDbFilePS'),
          ('sks', 'ClycDbRdfKS'), ('sps', 'ClycDbRdfPS'), ('sls', 'ClycDbRdfLS'), ('rage', 'clycDbRdfAge'), ('rname', 'clycDbRdfName'), ('rlives', 'clycDbRdfLivesIn'), ('rsalary', 'clycDbRdfSalary'),
          ('age', 'clycDbAge'), ('name', 'clycDbName'), ('lives', 'clycDbLivesIn'), ('next', 'clycDbAgeNextYear'), ('salary', 'clycDbSalary'), ('fav', 'clycDbFavourite')]
 L = ['(in-package :clyc)',
@@ -147,6 +148,13 @@ for spec in drivers:
         f = os.path.join(d, 'people.db')
         L.append(reg(':sqlite :file "%s" :table "people"' % f)); L.append('(sksi-activate-source *pks*)')
         questions('sqlite')
+        A('(list #$isa *fks* #$StructuredKnowledgeSource)'); A('(list #$isa *fps* #$PhysicalSchema)'); A('(list #$physicalSchemaSourceMap *fps* *fks*)')
+        A('(list #$filenameForSKS *fks* "%s")' % f); A('(list #$schemaName-SKS *fps* "people")')
+        out('kb-file-spec', '(sksi-kb-connection-spec *fks*)', '(:DRIVER :SQLITE :TABLE "people" :FILE "%s")' % f)
+        out('kb-file-unconfirmed', '(handler-case (progn (sksi-register-source-from-kb *fks*) :accepted) (error () :refused))', ':REFUSED')
+        out('kb-file-register', '(progn (sksi-register-source-from-kb *fks* :confirm-file "%s") (fourth (find *fks* (sksi-sources) :key (function first))))' % f, '("id" "name" "age" "city" "salary")')
+        out('kb-nothing-said', '(list (sksi-kb-connection-spec *pks*) (handler-case (progn (sksi-register-source-from-kb *pks* :confirm-host "127.0.0.1") :accepted) (error () :refused)))', '(NIL :REFUSED)')
+        L.append('(sksi-unregister-source *fks*)')
         refused('sqlite-no-table', ':sqlite :file "%s" :table "nothere"' % f)
         refused('sqlite-no-file', ':sqlite :file "%s" :table "people"' % os.path.join(d, 'nothere.db'))
         refused('sqlite-table-name-is-not-sql', ':sqlite :file "%s" :table "people; DROP TABLE people"' % f)
@@ -183,6 +191,24 @@ for spec in drivers:
             tls('postgresql-tls-bad-option', ':tls :maybe', None)
             out('postgresql-plain-is-not-tls', '(progn %s (sksi-pg-query (sksi-source-handle (sksi-find-source *pks*)) "SELECT ssl FROM pg_stat_ssl WHERE pid = pg_backend_pid()" nil))' % reg(base + ' :user "clyctrust"'), '(("f"))')
         L.append(reg(base + ' :user "clyctrust"')); L.append('(sksi-activate-source *pks*)')
+        # the place of the source described in the KB: a database and a table that is a part of it
+        for k in ('dks', 'kks'): A('(list #$isa *%s* #$StructuredKnowledgeSource)' % k)
+        A('(list #$isa *kps* #$PhysicalSchema)'); A('(list #$physicalSchemaSourceMap *kps* *kks*)')
+        A('(list #$subKS-Direct *dks* *kks*)'); A('(list #$sqlProgramForSKS *dks* #$PostgreSQL)')
+        A('(list #$serverOfSKS *dks* "127.0.0.1")')
+        A('(list #$userNameForSKS *dks* "clycscram")'); A('(list #$passwordForSKS *dks* "not the password")')
+        A('(list #$structuredKnowledgeSourceName *dks* "clyctest")'); A('(list #$structuredKnowledgeSourceName *kks* "people")')
+        out('kb-spec', '(sksi-kb-connection-spec *kks*)', '(:DRIVER :POSTGRESQL :HOST "127.0.0.1" :USER "clycscram" :DATABASE "clyctest" :TABLE "people")')
+        def fromkb(tag, extra, want):
+            out(tag, '(handler-case (progn (sksi-register-source-from-kb *kks* :port %s %s) (fourth (find *kks* (sksi-sources) :key (function first)))) (error () :refused))' % (port, extra), want)
+        s_marker = None
+        fromkb('kb-register-unconfirmed', ':password "secret-scram"', ':REFUSED')
+        fromkb('kb-register-another-host', ':password "secret-scram" :confirm-host "localhost"', ':REFUSED')
+        fromkb('kb-register-kb-password-not-used', ':confirm-host "127.0.0.1"', ':REFUSED')
+        fromkb('kb-register', ':password "secret-scram" :confirm-host "127.0.0.1"', '("id" "name" "age" "city" "salary")')
+        out('kb-reify', '(sksi-reify-physical-schema *kks* :mt *mt*)', 15)
+        out('kb-reify-again', '(sksi-reify-physical-schema *kks* :mt *mt*)', 0)
+        out('kb-fields', '(list %s (new-cyc-query (list #$fieldName (list #$PhysicalFieldFn *kps* "age") (quote ?N)) *qmt*) %s)' % (n('(list #$physicalFields *kps* (quote ?F))'), n('(list #$indexicalForPhysicalField (quote ?F) (list #$ThePhysicalFieldValueFn *kps* "city"))')), '(5 (((?N . "age"))) 1)')
         out('postgresql-read-only', '(handler-case (progn (sksi-pg-simple (sksi-source-handle (sksi-find-source *pks*)) "DELETE FROM people") :deleted) (error () :refused))', ':REFUSED')
         out('postgresql-still-there', n('(list *age* (quote ?P) (quote ?A))'), len(people))
     elif kind == 'sparql':
@@ -254,6 +280,7 @@ for spec in drivers:
         out(kind + '-one-statement', '(handler-case (progn (sksi-mysql-query (sksi-source-handle (sksi-find-source *pks*)) "SELECT 1; SELECT 2") :ran) (error () :refused))', ':REFUSED')
         out(kind + '-read-only', '(handler-case (progn (sksi-mysql-query (sksi-source-handle (sksi-find-source *pks*)) "DELETE FROM people") :deleted) (error () :refused))', ':REFUSED')
         out(kind + '-still-there', n('(list *age* (quote ?P) (quote ?A))'), len(people))
+for k in ('kks', 'fks'): L.append('(ignore-errors (sksi-unregister-source *%s*))' % k)
 out('before-save', '(progn (sksi-before-save-world) (list (length *sksi-sources*) (loop for s in *sksi-sources* always (and (null (getf (sksi-source-spec s) :password)) (null (sksi-source-handle s)) (not (sksi-source-active? s))))))', '(%d T)' % ((1 if [k for k in drivers if not k.startswith('sparql')] else 0) + (1 if [k for k in drivers if k.startswith('sparql')] else 0)))
 open(os.path.join(d, 'sksidb.lisp'), 'w', encoding='utf-8').write('\n'.join(L) + '\n')
 open(os.path.join(d, 'sksidb.expected'), 'w', encoding='utf-8').write('\n'.join(exp) + '\n')

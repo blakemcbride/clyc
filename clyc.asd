@@ -662,6 +662,7 @@ and permission notice:
                                      (:file "clyc-sksi-db") ;; [Clyc] new: SQLite and PostgreSQL as SKSI sources
                                      (:file "clyc-sksi-mysql") ;; [Clyc] new: MySQL as an SKSI source
                                      (:file "clyc-sksi-sparql") ;; [Clyc] new: a SPARQL endpoint as an SKSI source
+                                     (:file "clyc-sksi-kb") ;; [Clyc] new: a source's place read from the KB, its columns written into it
                                      (:file "hl-storage-module-declarations")
                                      (:file "bookkeeping-store")
                                      (:file "dumper")

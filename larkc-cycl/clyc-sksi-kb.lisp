@@ -1,0 +1,152 @@
+#|
+  Copyright (c) 2026 Blake McBride
+
+  This file is part of Clyc
+
+  Clyc is free software: you can redistribute it and/or modify
+  it under the terms of the GNU Affero General Public License as published by
+  the Free Software Foundation, either version 3 of the License, or
+  (at your option) any later version.
+
+  Clyc is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  GNU Affero General Public License for more details.
+
+  You should have received a copy of the GNU Affero General Public License
+  along with Clyc.  If not, see <https://www.gnu.org/licenses/>.
+|#
+
+(in-package :clyc)
+
+;;; [Clyc] EXTENSION :sksi. NEW, not ported. Cyc keeps where a source is in
+;;; the KB too: #$sqlProgramForSKS, #$serverOfSKS, #$portNumberForSKS,
+;;; #$userNameForSKS, #$structuredKnowledgeSourceName, #$hostDBNameForSKS,
+;;; #$subProtocolForSKS, #$filenameForSKS, and #$subKS-Direct between a
+;;; database and its tables. These functions read that description.
+;;;
+;;; The rule of the drivers stands: a sentence in the KB opens no connection.
+;;; SKSI-REGISTER-SOURCE-FROM-KB is called at the Lisp prompt, and the caller
+;;; must repeat the host (or the file) that the KB names, so that a fact
+;;; somebody else asserted cannot send a password somewhere unseen.
+;;; #$passwordForSKS is never read: the password is an argument.
+;;;
+;;; The other way round, SKSI-REIFY-PHYSICAL-SCHEMA writes what a registered
+;;; source's table looks like into the KB (its columns as #$PhysicalFieldFn
+;;; terms), which the comment of #$physicalFields says is how those facts
+;;; usually come to be.
+
+(defun sksi-kb-value (predicate-name ks)
+  "The first value the KB gives KS by the binary predicate named PREDICATE-NAME, in any microtheory."
+  (first (sksi-kb-values predicate-name ks 1 2)))
+
+(defun sksi-kb-parent-source (ks)
+  "The source KS is directly a part of (#$subKS-Direct WHOLE KS), or NIL."
+  (first (sksi-kb-values "subKS-Direct" ks 2 1)))
+
+(defun sksi-kb-connection-spec (ks)
+  "What the KB says of where the source KS is: a plist of :DRIVER, :HOST,
+:PORT, :DATABASE, :USER, :TABLE and :FILE, each only if the KB gives it for
+KS or for the source KS is a part of. Never a password. Look at it before
+SKSI-REGISTER-SOURCE-FROM-KB."
+  (let* ((ks (sksi-ks ks))
+         (parent (sksi-kb-parent-source ks))
+         (spec nil))
+    (flet ((value (name) (or (sksi-kb-value name ks) (and parent (sksi-kb-value name parent))))
+           (note (key value) (when value (setf spec (append spec (list key value))))))
+      (let* ((program (value "sqlProgramForSKS"))
+             (protocol (value "subProtocolForSKS"))
+             (file (value "filenameForSKS"))
+             (program-name (and (constant-p program) (string-downcase (constant-name program))))
+             (protocol-name (and (stringp protocol) (string-downcase protocol))))
+        (note :driver
+              (cond ((or (and program-name (search "postgres" program-name))
+                         (and protocol-name (search "postgres" protocol-name)))
+                     :postgresql)
+                    ((or (and program-name (or (search "mysql" program-name) (search "maria" program-name)))
+                         (and protocol-name (or (search "mysql" protocol-name) (search "maria" protocol-name))))
+                     :mysql)
+                    ((or (and program-name (search "sqlite" program-name))
+                         (and protocol-name (search "sqlite" protocol-name))
+                         (and (stringp file) (null program) (null protocol)))
+                     :sqlite)))
+        (note :host (let ((host (value "serverOfSKS"))) (and (stringp host) host)))
+        (note :port (let ((port (value "portNumberForSKS"))) (and (integerp port) port)))
+        (note :user (let ((user (value "userNameForSKS"))) (and (stringp user) user)))
+        ;; the database: named for the table's source, or the name of the
+        ;; source this one is a part of, or its own name when it is no part
+        (let ((host-db (sksi-kb-value "hostDBNameForSKS" ks))
+              (own-name (sksi-kb-value "structuredKnowledgeSourceName" ks))
+              (parent-name (and parent (or (sksi-kb-value "structuredKnowledgeSourceName" parent)
+                                           (sksi-kb-value "hostDBNameForSKS" parent)))))
+          (note :database (cond ((stringp host-db) host-db)
+                                ((stringp parent-name) parent-name)))
+          (note :table (or (and (stringp own-name) (or (stringp host-db) (stringp parent-name)) own-name)
+                           (let ((schema (first (sksi-kb-values "physicalSchemaSourceMap" ks 2 1))))
+                             (and schema
+                                  (let ((name (sksi-kb-value "schemaName-SKS" schema)))
+                                    (and (stringp name) name))))
+                           (and (stringp own-name) own-name))))
+        (note :file (and (stringp file) file))))
+    spec))
+
+(defun sksi-register-source-from-kb (ks &key confirm-host confirm-file password port
+                                             tls tls-ca-file allow-cleartext-password)
+  "Register the database source KS with what the KB says of it (see
+SKSI-KB-CONNECTION-SPEC). CONFIRM-HOST must be the host the KB names (for a
+SQLite source CONFIRM-FILE the file): a connection goes only where the one
+at the Lisp prompt says, and this shows that they saw where. PASSWORD is
+given here; the KB's #$passwordForSKS is not read. PORT, if given, is used
+in place of the KB's (the OpenCyc KB cannot hold one: it has no way to tell
+that a number is a #$NetworkPortNumber, so #$portNumberForSKS takes none,
+on the OpenCyc server as here)."
+  (let* ((ks (sksi-ks ks))
+         (spec (sksi-kb-connection-spec ks))
+         (driver (getf spec :driver)))
+    (unless driver
+      (error "The KB does not say what kind of database ~a is (#$sqlProgramForSKS, #$subProtocolForSKS or #$filenameForSKS)." ks))
+    (unless (getf spec :table)
+      (error "The KB names no table for ~a (#$structuredKnowledgeSourceName, or #$schemaName-SKS of its physical schema)." ks))
+    (cond ((eq driver :sqlite)
+           (unless (getf spec :file)
+             (error "The KB names no file for ~a (#$filenameForSKS)." ks))
+           (unless (and (stringp confirm-file) (string= confirm-file (getf spec :file)))
+             (error "The KB says ~a is the file ~s. Give :CONFIRM-FILE with that name to open it." ks (getf spec :file)))
+           (sksi-register-source ks :driver :sqlite :file (getf spec :file) :table (getf spec :table)))
+          (t
+           (unless (and (getf spec :host) (getf spec :database) (getf spec :user))
+             (error "The KB does not say all of host, database and user for ~a: ~s" ks spec))
+           (unless (and (stringp confirm-host) (string= confirm-host (getf spec :host)))
+             (error "The KB says ~a is on the host ~s~@[, port ~d~]. Give :CONFIRM-HOST with that name to connect to it."
+                    ks (getf spec :host) (getf spec :port)))
+           (sksi-register-source ks :driver driver :host (getf spec :host) :port (or port (getf spec :port))
+                                    :database (getf spec :database) :user (getf spec :user)
+                                    :password password :table (getf spec :table)
+                                    :tls tls :tls-ca-file tls-ca-file
+                                    :allow-cleartext-password allow-cleartext-password)))))
+
+(defun sksi-reify-physical-schema (ks &key mt)
+  "Assert, in the microtheory MT, the columns of the registered source KS as
+fields of its physical schema: for each column C of the schema PS
+  (#$physicalFields PS (#$PhysicalFieldFn PS C))
+  (#$fieldName (#$PhysicalFieldFn PS C) C)
+  (#$indexicalForPhysicalField (#$PhysicalFieldFn PS C) (#$ThePhysicalFieldValueFn PS C))
+Returns the number of sentences asserted (those already there are not counted)."
+  (let* ((ks (sksi-ks ks))
+         (source (or (sksi-find-source ks) (error "~a is not registered." ks)))
+         (schema (or (first (sksi-kb-values "physicalSchemaSourceMap" ks 2 1))
+                     (error "~a has no physical schema (#$physicalSchemaSourceMap)." ks)))
+         (mt (or mt (sksi-kb-value "sksPhysicalSchemaDescriptionMt" ks)
+                 (error "Give :MT, the microtheory for the description.")))
+         (count 0))
+    (dolist (column (sksi-source-column-names source))
+      (let ((field (list #$PhysicalFieldFn schema column)))
+        (dolist (sentence (list (list #$physicalFields schema field)
+                                (list #$fieldName field column)
+                                (list #$indexicalForPhysicalField field
+                                      (list #$ThePhysicalFieldValueFn schema column))))
+          (unless (ignore-errors (new-cyc-query sentence mt '(:max-transformation-depth 0 :max-number 1)))
+            (if (cyc-assert sentence mt)
+                (incf count)
+                (error "The KB did not take ~s: ~s" sentence (ignore-errors (why-not-wff sentence mt))))))))
+    count))
