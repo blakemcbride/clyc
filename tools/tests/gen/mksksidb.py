@@ -224,6 +224,15 @@ def questions(t, how):
     # one connection, several threads at once (the API servers answer clients in threads)
     out(t + '-threads', '(let* ((source (sksi-find-source *pks*)) (ages (make-array %d)) (threads (loop for k from 0 below 6 collect (let ((k k)) (bt:make-thread (lambda () (let ((*sksi-row-cache-seconds* 0)) (loop for i from (1+ k) to %d by 6 do (let ((rows (sksi-source-matching-rows source (list (cons "id" i))))) (setf (aref ages (1- i)) (and (= 1 (length rows)) (cdr (assoc "age" (first rows) :test (function string=)))))))) t)))))) (mapc (function bt:join-thread) threads) (equal (coerce ages (quote list)) (list %s)))' % (len(people), len(people), ' '.join(str(p[2]) for p in people)), 'T')
     out(t + '-threads-statements', '(let* ((source (sksi-find-source *pks*)) (threads (loop for k from 0 below 4 collect (bt:make-thread (lambda () (loop repeat 15 always (= %d (first (first (sksi-db-run-statement-1 source (list (format nil "SELECT count(*) FROM ~a" (sksi-join-table-name source))))))))))))) (every (function bt:join-thread) threads))' % len(people), 'T')
+    # values a store may refuse: nothing comes back, nothing is signalled, and the connection goes on
+    hostile = ['(list *age* (quote ?P) %d)' % (10 ** 30), '(list *age* (quote ?P) "not a number")', '(list *age* (quote ?P) 2.5d0)', '(list *age* (quote ?P) -1)',
+               '(list *name* (quote ?P) (make-string 5000 :initial-element #\\a))', '(list *name* (quote ?P) (coerce (list #\\a (code-char 0) #\\b) (quote string)))',
+               '(list *name* (quote ?P) (coerce (list (code-char 233) (code-char 8364) (code-char 128512) #\\\' #\\" #\\\\ #\\; #\\-  #\\-) (quote string)))', '(list *name* (quote ?P) 44)',
+               '(list *lives* (quote ?P) (list *cfn* 5))', '(list *lives* (quote ?P) (list *cfn* (list *cfn* "AUS")))', '(list *salary* (quote ?P) 1d300)', '(list *salary* (quote ?P) "x")',
+               '(list *age* (list *pfn* %d) (quote ?A))' % (10 ** 30), '(list *age* (list *pfn* "x") (quote ?A))', '(list *age* (list *pfn* 2.5d0) (quote ?A))',
+               '(list #$and (list *age* (quote ?P) (quote ?A)) (list #$greaterThan (quote ?A) %d))' % (10 ** 30), '(list #$and (list *age* (quote ?P) (quote ?A)) (list #$lessThan (quote ?A) -1d300))']
+    out(t + '-hostile', '(let ((*inference-debug?* t)) (list %s))' % ' '.join('(handler-case (length (new-cyc-query %s *qmt*)) (error () :error))' % h for h in hostile), '(%s)' % ' '.join('0' for h in hostile))
+    out(t + '-hostile-then-well', n('(list *age* (quote ?P) (quote ?A))'), len(people))
     out(t + '-queryable', n('(list #$sksiSourceQueryable *pks*)'), 1)
     out(t + '-many-single-rows', '(let ((*sksi-row-cache-seconds* 0)) (loop for i from 1 to 120 count (= 1 (length (new-cyc-query (list *age* (list *pfn* i) (quote ?A)) *qmt*)))))', 120)
     out(t + '-join-in-the-store', n('(list #$and (list *age* (quote ?P) (quote ?A)) (list *lives* (quote ?P) (quote ?C)) (list *name* (quote ?P) (quote ?N)))'), len([p for p in people if p[3]]))
