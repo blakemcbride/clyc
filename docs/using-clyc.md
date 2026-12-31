@@ -1267,7 +1267,13 @@ decoding may use an evaluatable function (`(#$PlusFn <column> 1)`). Questions
 join tables with each other and with facts in the KB. Rows are attached from
 Lisp only: nothing asserted in the KB, and nothing sent to the API servers
 or the browser, makes Clyc open a file or a connection. `(#$sksiSentence (#$ageInYears ?WHO ?AGE))` gives
-only what a source says, leaving out facts asserted in the KB. Not there:
+only what a source says, leaving out facts asserted in the KB;
+`(#$sourceSentence #$PeopleKS ...)` asks one source, `(#$kbSentence ...)` and
+`(#$sourceSentence #$TheCurrentCycKB ...)` the KB alone, and
+`(#$sksiUnknownSentence (#$thereExists ?AGE (#$ageInYears #$Fred ?AGE)))` is
+true when the sources could say it and do not. Say that a source knows the
+whole of a predicate with `(#$schemaCompleteExtentKnown #$PeopleLS
+#$ageInYears)`, and `(#$not (#$ageInYears #$Fred 44))` is answered. Not there:
 web pages as sources, a whole conjunction sent to a source as one query,
 writing to a source,
 `#$fieldEncoding`.

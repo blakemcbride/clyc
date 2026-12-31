@@ -816,13 +816,27 @@ deduction)."
 ;; (forms test sampsup3); #$knownSentence keeps its :opaque support first.
 (defun removal-kb-sentence-expand (asent &optional sense)
   (declare (ignore sense))
-  (dolist (result (removal-recursive-ask (atomic-sentence-arg1 asent) *mt*))
+  (removal-kb-sentence-expand-int asent (atomic-sentence-arg1 asent)))
+
+(defun removal-kb-sentence-expand-int (asent sentence)
+  ;; the KB alone: a source outside (the :sksi extension) is not asked
+  (dolist (result (let ((*sksi-suppress?* t))
+                    (removal-recursive-ask sentence *mt*)))
     (destructuring-bind (v-bindings supports) result
       (if supports
           (removal-add-node (first supports) v-bindings (rest supports))
           (removal-add-node (make-hl-support :opaque (subst-bindings v-bindings asent))
                             v-bindings))))
   nil)
+
+;; [Clyc] 2026-12-31. (#$sourceSentence #$TheCurrentCycKB S) is #$kbSentence
+;; with the source named: the KB's comment says so, and the server answers
+;; it so (42 answers for (#$isa #$Dog ?X), a conjunction, a join, a sentence
+;; that needs #$genls; nothing for another source or a variable as the
+;; source). Clyc had no module for it.
+(defun removal-source-sentence-kb-expand (asent &optional sense)
+  (declare (ignore sense))
+  (removal-kb-sentence-expand-int asent (atomic-sentence-arg2 asent)))
 
 (toplevel
   ;; #$kbSentence answers as #$knownSentence does.
@@ -832,7 +846,14 @@ deduction)."
           :cost 'removal-sentence-arg1-cost
           :expand 'removal-kb-sentence-expand
           :documentation "(#$kbSentence <atomic sentence>)"
-          :example "(#$kbSentence (#$isa #$PlanetMars #$Planet))")))
+          :example "(#$kbSentence (#$isa #$PlanetMars #$Planet))"))
+  (inference-removal-module :removal-source-sentence-kb
+    (list :sense :pos :predicate #$sourceSentence
+          :required-pattern (list #$sourceSentence #$TheCurrentCycKB :anything)
+          :cost 'removal-sentence-arg2-cost
+          :expand 'removal-source-sentence-kb-expand
+          :documentation "(#$sourceSentence #$TheCurrentCycKB <sentence>): the sentence from the KB itself"
+          :example "(#$sourceSentence #$TheCurrentCycKB (#$isa #$PlanetMars #$Planet))")))
 
 (define-tuple-removal-module :removal-admitted-sentence #$admittedSentence (:fully-bound)
   "(#$admittedSentence <sentence>): the sentence is well formed"
@@ -3489,7 +3510,9 @@ fact of it: of binary predicates, or with ANY-ARITY? of all."
           #$consistent #$constantGUID #$constantID #$constantName
           #$cycLForSubL #$deductionSupports #$equalSymbols #$extentCardinality
           #$formulaArity #$instancesOfDisjointCollections #$ist #$ist-Asserted
-          #$kbSentence #$knownSentence #$maximalConsistentSubsets
+          #$kbSentence #$knownSentence #$sourceSentence #$maximalConsistentSubsets
+          ;; (the three the :sksi extension answers; no stored fact either)
+          #$sksiSentence #$sksiUnknownSentence #$sourceUnknownSentence
           #$memberOfList #$mtMonad #$mtTimeIndex #$mtTimeParameter #$mtVisible
           #$myCreationDate #$nearestArgIsa #$nearestCommonGenlMt
           #$nearestCommonGenls #$nearestCommonGenlsOfSet #$nearestCommonIsa

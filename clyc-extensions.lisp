@@ -54,6 +54,13 @@ this, so that a world is not used with another setting than it was made with.")
 
 (defparameter *clyc-extensions-mt-name* "ClycExtensionsMt")
 
+(defvar *sksi-suppress?* nil
+  "T while a sentence is asked of the KB alone (#$kbSentence, #$sourceSentence
+with #$TheCurrentCycKB): the sources of the :sksi group then answer nothing.")
+
+(defvar *sksi-only-source* nil
+  "A source constant while a sentence is asked of that source alone.")
+
 (defun clyc-extension-enabled? (group)
   "T when the extension group GROUP (a keyword) is on."
   (and (member group *clyc-extensions*) t))

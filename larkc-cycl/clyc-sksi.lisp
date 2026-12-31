@@ -721,9 +721,19 @@ value the microtheories its content is seen from."
                                       (or (equal condition-schema logical-schema)
                                           (equal condition-schema (list #$TheSet logical-schema))))
                              (push (list sentence decodings condition) meanings)))))))
-          (setf entry (list (nreverse meanings) (sksi-kb-values "contentMt" ks 1 2))
+          (setf entry (list (nreverse meanings) (sksi-kb-values "contentMt" ks 1 2)
+                            ;; the predicates the source knows the whole of
+                            (remove-duplicates
+                             (append
+                              (loop for schema in logical-schemas
+                                    append (sksi-kb-values "schemaCompleteExtentKnown" schema 1 2))
+                              (loop for (nil schema sentence) in (sksi-kb-facts "contentSentenceOfSchema")
+                                    when (and (member schema logical-schemas :test #'equal)
+                                              (consp sentence) (= 2 (length sentence))
+                                              (eq (first sentence) (find-constant "completeExtentEnumerable")))
+                                      collect (second sentence)))))
                 (gethash ks (cdr *sksi-description-cache*)) entry)))
-      (values (first entry) (second entry)))))
+      (values (first entry) (second entry) (third entry)))))
 
 (defun sksi-source-visible? (ks)
   "Whether the content of KS is seen from the microtheory of the question:
@@ -895,6 +905,7 @@ literal ASENT, each with the source it came from: a list of (SENTENCE . KS)."
         (conditions (make-hash-table :test #'equal)))
     (dolist (source *sksi-sources*)
       (when (and (sksi-source-active? source)
+                 (or (null *sksi-only-source*) (eq *sksi-only-source* (sksi-source-ks source)))
                  (sksi-source-visible? (sksi-source-ks source)))
         (loop for (sentence decodings condition) in (sksi-source-description (sksi-source-ks source))
               do (when (and (eq (first sentence) (first asent))
@@ -936,6 +947,7 @@ literal ASENT, each with the source it came from: a list of (SENTENCE . KS)."
   (declare (ignore sense))
   (and (clyc-extension-enabled? :sksi)
        *sksi-sources*
+       (not *sksi-suppress?*)
        (member (atomic-sentence-predicate asent) (sksi-predicates))
        t))
 
@@ -1005,6 +1017,141 @@ function is not asked (it would be asked again for the answer)."
                                    (append unify-justification (sksi-source-supports ks)))))))
   nil)
 
+(defun sksi-sentence-source (asent)
+  "For (#$sourceSentence KS S) and (#$sourceUnknownSentence KS S): the
+registered, active source KS, or NIL."
+  (let ((source (and (clyc-extension-enabled? :sksi)
+                     (not *sksi-suppress?*)
+                     (sksi-find-source (atomic-sentence-arg1 asent)))))
+    (and source (sksi-source-active? source) source)))
+
+(defun removal-clyc-sksi-source-sentence-required (asent &optional sense)
+  (declare (ignore sense))
+  (and (sksi-sentence-source asent)
+       (consp (atomic-sentence-arg2 asent))
+       t))
+
+(defun removal-clyc-sksi-source-sentence-expand (asent &optional sense)
+  "(#$sourceSentence KS S): S as the source KS gives it."
+  (declare (ignore sense))
+  (let ((ks (atomic-sentence-arg1 asent)))
+    (loop for (sentence . nil) in (let ((*sksi-only-source* ks))
+                                    (sksi-sentences-for (atomic-sentence-arg2 asent)))
+          do (let ((answer (list #$sourceSentence ks sentence)))
+               (multiple-value-bind (v-bindings unify-justification) (term-unify asent answer t t)
+                 (when v-bindings
+                   (removal-add-node (make-hl-support :opaque answer) v-bindings
+                                     (append unify-justification (sksi-source-supports ks))))))))
+  nil)
+
+(defun sksi-sentence-unknown? (sentence)
+  "T when the sources in view could say SENTENCE (one of them has a meaning
+sentence of its predicate) and none does. NIL when it is no question for a
+source at all."
+  ;; (#$thereExists ?X S) asks whether S is said for any ?X
+  (loop while (and (consp sentence) (eq (first sentence) #$thereExists) (= 3 (length sentence)))
+        do (setf sentence (third sentence)))
+  ;; a variable written by name stands for anything, as one of the engine's does
+  (let ((names nil))
+    (labels ((walk (object)
+               (cond ((el-var? object) (pushnew object names))
+                     ((consp object) (walk (car object)) (walk (cdr object))))))
+      (walk sentence))
+    (when names
+      (setf sentence (sublis (loop for name in names
+                                   for id from 80
+                                   collect (cons name (find-variable-by-id id)))
+                             sentence))))
+  (and (consp sentence)
+       (member (first sentence) (sksi-predicates-in-view))
+       (notany (lambda (found) (term-unify sentence (car found) t t))
+               (sksi-sentences-for sentence))))
+
+(defun sksi-predicates-in-view ()
+  (let ((predicates nil))
+    (dolist (source *sksi-sources*)
+      (when (and (sksi-source-active? source)
+                 (or (null *sksi-only-source*) (eq *sksi-only-source* (sksi-source-ks source)))
+                 (ignore-errors (sksi-source-visible? (sksi-source-ks source))))
+        (loop for (sentence) in (ignore-errors (sksi-source-description (sksi-source-ks source)))
+              do (pushnew (first sentence) predicates))))
+    predicates))
+
+(defun sksi-closed-but-for-quantified? (sentence)
+  "T when SENTENCE has no variable but those a #$thereExists around it binds.
+An unknown-sentence literal is answered only then: with a variable still to
+be bound by another literal of the question, nothing can be said yet."
+  (let ((quantified nil))
+    (loop while (and (consp sentence) (eq (first sentence) #$thereExists) (= 3 (length sentence)))
+          do (push (second sentence) quantified)
+             (setf sentence (third sentence)))
+    (labels ((closed? (object)
+               (cond ((consp object) (and (closed? (car object)) (closed? (cdr object))))
+                     ((or (el-var? object) (variable-p object))
+                      (and (member object quantified) t))
+                     (t t))))
+      (closed? sentence))))
+
+(defun removal-clyc-sksi-unknown-required (asent &optional sense)
+  (declare (ignore sense))
+  (and (clyc-extension-enabled? :sksi) *sksi-sources* (not *sksi-suppress?*)
+       (consp (atomic-sentence-arg1 asent))
+       (sksi-closed-but-for-quantified? (atomic-sentence-arg1 asent))
+       t))
+
+(defun removal-clyc-sksi-source-unknown-required (asent &optional sense)
+  (declare (ignore sense))
+  (and (sksi-sentence-source asent)
+       (consp (atomic-sentence-arg2 asent))
+       (sksi-closed-but-for-quantified? (atomic-sentence-arg2 asent))
+       t))
+
+(defun removal-clyc-sksi-unknown-expand (asent &optional sense)
+  "(#$sksiUnknownSentence S): the sources could say S and none does."
+  (declare (ignore sense))
+  (when (sksi-sentence-unknown? (atomic-sentence-arg1 asent))
+    (removal-add-node (make-hl-support :opaque asent) nil nil))
+  nil)
+
+(defun removal-clyc-sksi-source-unknown-expand (asent &optional sense)
+  "(#$sourceUnknownSentence KS S): the source KS could say S and does not."
+  (declare (ignore sense))
+  (when (let ((*sksi-only-source* (atomic-sentence-arg1 asent)))
+          (sksi-sentence-unknown? (atomic-sentence-arg2 asent)))
+    (removal-add-node (make-hl-support :opaque asent) nil
+                      (sksi-source-supports (atomic-sentence-arg1 asent))))
+  nil)
+
+;;; What a source knows the whole of: (#$schemaCompleteExtentKnown LS P), or
+;;; (#$contentSentenceOfSchema LS (#$completeExtentEnumerable P)). A closed
+;;; sentence of P that neither the sources nor the KB give is then false.
+
+(defun sksi-complete-predicate? (predicate)
+  (some (lambda (source)
+          (and (sksi-source-active? source)
+               (ignore-errors (sksi-source-visible? (sksi-source-ks source)))
+               (member predicate (nth-value 2 (sksi-source-description (sksi-source-ks source))))))
+        *sksi-sources*))
+
+(defun removal-clyc-sksi-neg-required (asent &optional sense)
+  (declare (ignore sense))
+  (and (clyc-extension-enabled? :sksi)
+       *sksi-sources*
+       (not *sksi-suppress?*)
+       (fully-bound-p asent)
+       (ignore-errors (sksi-complete-predicate? (atomic-sentence-predicate asent)))
+       t))
+
+(defun removal-clyc-sksi-neg-expand (asent &optional sense)
+  (declare (ignore sense))
+  (unless (or (sksi-sentences-for asent)
+              (let ((*currently-active-problem* nil)
+                    (*currently-executing-tactic* nil)
+                    (*sksi-suppress?* t))
+                (ignore-errors (removal-ask asent *mt*))))
+    (removal-add-node (make-hl-support :opaque (list #$not asent)) nil nil))
+  nil)
+
 (defun sksi-source-supports (ks)
   (let ((predicate (find-constant "contentMt")))
     (and predicate
@@ -1049,7 +1196,55 @@ activated source whose description in the KB has a meaning sentence
           :expand 'removal-clyc-sksi-sentence-expand
           :documentation "[Clyc] EXTENSION :sksi. (#$sksiSentence <sentence>): the sentence as a registered and activated
 source gives it, leaving out what is only asserted in the KB"
-          :example "(#$sksiSentence (#$age ?PERSON ?AGE))")))
+          :example "(#$sksiSentence (#$age ?PERSON ?AGE))"))
+  (inference-removal-module :removal-clyc-sksi-source-sentence-pos
+    (list :sense :pos
+          :predicate #$sourceSentence
+          :required-pattern (list #$sourceSentence :fort (cons :fort :anything))
+          :required 'removal-clyc-sksi-source-sentence-required
+          :cost-expression 1
+          :completeness :grossly-incomplete
+          :expand 'removal-clyc-sksi-source-sentence-expand
+          :documentation "[Clyc] EXTENSION :sksi. (#$sourceSentence <source> <sentence>): the sentence as that one registered and
+activated source gives it"
+          :example "(#$sourceSentence #$PeopleKS (#$age ?PERSON ?AGE))"))
+  (inference-removal-module :removal-clyc-sksi-unknown-sentence-pos
+    (list :sense :pos
+          :predicate #$sksiUnknownSentence
+          ;; fully bound, as #$unknownSentence's module asks: by this pattern
+          ;; the engine puts the literal off until the rest of a join has
+          ;; bound its variables
+          :required-pattern (list #$sksiUnknownSentence :fully-bound)
+          :required 'removal-clyc-sksi-unknown-required
+          :cost-expression 1
+          :completeness :grossly-incomplete
+          :expand 'removal-clyc-sksi-unknown-expand
+          :documentation "[Clyc] EXTENSION :sksi. (#$sksiUnknownSentence <sentence>): a source in view has a meaning sentence of the
+predicate, and no source gives the sentence"
+          :example "(#$sksiUnknownSentence (#$age <someone not in the table> ?AGE))"))
+  (inference-removal-module :removal-clyc-sksi-source-unknown-sentence-pos
+    (list :sense :pos
+          :predicate #$sourceUnknownSentence
+          :required-pattern (list #$sourceUnknownSentence :fort :fully-bound)
+          :required 'removal-clyc-sksi-source-unknown-required
+          :cost-expression 1
+          :completeness :grossly-incomplete
+          :expand 'removal-clyc-sksi-source-unknown-expand
+          :documentation "[Clyc] EXTENSION :sksi. (#$sourceUnknownSentence <source> <sentence>): that source has a meaning sentence
+of the predicate and does not give the sentence"
+          :example "(#$sourceUnknownSentence #$PeopleKS (#$age <someone not in the table> ?AGE))"))
+  (inference-removal-module :removal-clyc-sksi-neg
+    (list :sense :neg
+          :arity nil
+          :required-pattern (cons :fort :anything)
+          :required 'removal-clyc-sksi-neg-required
+          :cost-expression 1
+          :completeness :grossly-incomplete
+          :expand 'removal-clyc-sksi-neg-expand
+          :documentation "[Clyc] EXTENSION :sksi. (#$not (<predicate> . <closed arguments>)), when a source in view is said to know
+the whole of the predicate (#$schemaCompleteExtentKnown, or #$contentSentenceOfSchema with
+#$completeExtentEnumerable) and neither it nor the KB gives the sentence"
+          :example "(#$not (#$age <someone> 44)), with a table of people that is complete for #$age")))
 
 ;;; ------------------------------------------------------------------
 ;;; The four predicates of the KB that say how a source stands. The KB names
