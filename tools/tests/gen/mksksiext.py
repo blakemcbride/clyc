@@ -41,7 +41,7 @@ terms = [('mt', 'ClycSkContentMt'), ('qmt', 'ClycSkQueryMt'), ('other', 'ClycSkO
          ('tks', 'ClycSkTriplesKS'), ('tps', 'ClycSkTriplesPS'), ('tls', 'ClycSkTriplesLS'),
          ('nks', 'ClycSkRdfKS'), ('nps', 'ClycSkRdfPS'), ('nls', 'ClycSkRdfLS'), ('nborn', 'clycSkRdfBornIn'),
          ('gks', 'ClycSkGradeKS'), ('gps', 'ClycSkGradePS'), ('gls', 'ClycSkGradeLS'), ('gmap', 'ClycSkGradeMapping'), ('smap', 'ClycSkLevelMapping'),
-         ('grade', 'clycSkGrade'), ('level', 'clycSkLevel'), ('gcol', 'ClycSkGradeType'), ('ga', 'ClycSkGradeGood'), ('gb', 'ClycSkGradeFair'), ('gc', 'ClycSkGradePoor'), ('gd', 'ClycSkGradeUnused'),
+         ('gof', 'clycSkRecordOf'), ('gobj', 'ClycSkGradeRecord'), ('grade', 'clycSkGrade'), ('level', 'clycSkLevel'), ('gcol', 'ClycSkGradeType'), ('ga', 'ClycSkGradeGood'), ('gb', 'ClycSkGradeFair'), ('gc', 'ClycSkGradePoor'), ('gd', 'ClycSkGradeUnused'),
          ('born', 'clycSkBornIn'), ('knows', 'clycSkKnows'), ('favborn', 'clycSkBornInFavourite')]
 L = ['(in-package :clyc)',
      '(setf *print-pretty* nil *print-circle* nil *read-default-float-format* (quote double-float))',
@@ -64,7 +64,7 @@ for fn, col in (('pfn', 'person'), ('cfn', 'city'), ('money', None)):
     A('(list #$resultIsa *%s* %s)' % (fn, '*%s*' % col if col else '#$Individual'))
 A('(list #$isa *rfn* #$UnaryFunction)'); A('(list #$isa *rfn* #$ReifiableFunction)'); A('(list #$arity *rfn* 1)')
 A('(list #$arg1Isa *rfn* #$Thing)'); A('(list #$resultIsa *rfn* *city*)')
-for p in ('grade', 'level', 'age', 'name', 'lives', 'next', 'salary', 'cname', 'pop', 'tag', 'home', 'born', 'knows', 'favborn', 'nborn'):
+for p in ('gof', 'grade', 'level', 'age', 'name', 'lives', 'next', 'salary', 'cname', 'pop', 'tag', 'home', 'born', 'knows', 'favborn', 'nborn'):
     A('(list #$isa *%s* #$BinaryPredicate)' % p); A('(list #$arity *%s* 2)' % p)
 A('(list #$isa *fav* #$UnaryPredicate)'); A('(list #$arity *fav* 1)')
 for ks, ps, ls in (('gks', 'gps', 'gls'), ('pks', 'pps', 'pls'), ('cks', 'cps', 'cls'), ('mks', 'mps', 'mls'), ('tks', 'tps', 'tls'), ('nks', 'nps', 'nls')):
@@ -152,6 +152,10 @@ dec('gls', 'gps', '*person*', 1, '(list *pfn* %s)' % pv('gps', 'id'))
 dec('gls', 'gps', '*gcol*', 1, pv('gps', 'grade'))
 dec('gls', 'gps', '#$CharacterString', 1, pv('gps', 'level'))
 mean('gls', '(list *grade* %s %s)' % (GP, lv('gls', '*gcol*', 1)))
+# the schema defines objects: the rows themselves, as (#$SourceSchemaObjectFn KS LS id)
+A('(list #$isa *gls* #$ObjectDefiningSchema)'); A('(list #$isa *gobj* #$Collection)'); A('(list #$schemaIsa *gls* *gobj*)')
+dec('gls', 'gps', '#$Thing', 1, '(list #$SourceSchemaObjectFn *gks* *gls* %s)' % pv('gps', 'id'))
+mean('gls', '(list *gof* %s %s)' % (lv('gls', '#$Thing', 1), GP))
 mean('gls', '(list *level* %s %s)' % (GP, lv('gls', '#$CharacterString', 1)))
 L.append('(sksi-register-source *gks* :driver :memory :columns (list "id" "grade" "level") :rows (list %s))' % ' '.join('(list %d "%s" %d)' % g for g in grades))
 L.append('(sksi-activate-source *gks*)')
@@ -196,6 +200,14 @@ out('code-number-to-word', ids('(list *level* (quote ?P) "high")'), idl([g[0] fo
 out('code-not-the-number', n('(list *level* (quote ?P) 3)'), 0)
 out('code-join', ids('(list #$and (list *grade* (quote ?P) *ga*) (list *level* (quote ?P) "low"))'), idl([g[0] for g in grades if g[1] == 'A' and g[2] == 1]))
 out('code-constraint', '(let ((m (find *grade* (sksi-source-description *gks*) :key (lambda (m) (first (first m)))))) (list (sksi-column-constraints (list *grade* (quote ?P) *gb*) (first m) (second m)) (sksi-column-constraints (list *grade* (quote ?P) *gd*) (first m) (second m))))', '((("grade" . "B")) :FAIL)')
+# objects of an object-defining schema
+def rec(i): return '(list #$SourceSchemaObjectFn *gks* *gls* %d)' % i
+out('object-of-5', '(equal (new-cyc-query (list *gof* (quote ?O) (list *pfn* 5)) *qmt*) (list (list (cons (quote ?O) %s))))' % rec(5), 'T')
+out('object-7-is-of', ids('(list *gof* %s (quote ?P))' % rec(7)), '7')
+out('object-read-backwards', '(let ((m (find *gof* (sksi-source-description *gks*) :key (lambda (m) (first (first m)))))) (sksi-column-constraints (list *gof* %s (quote ?P)) (first m) (second m)))' % rec(7), '(("id" . 7))')
+out('object-isa-all', n('(list #$isa (quote ?O) *gobj*)'), len(grades))
+out('object-isa-one', '(list %s %s)' % (n('(list #$isa %s *gobj*)' % rec(7)), n('(list #$isa %s *gobj*)' % rec(999))), '(1 0)')
+out('object-join', ids('(list #$and (list #$isa (quote ?O) *gobj*) (list *gof* (quote ?O) (quote ?P)) (list *grade* (quote ?P) *ga*))'), idl([g[0] for g in grades if g[1] == 'A']))
 # a schema said to be complete as a whole
 out('object-schema-not-yet', n('(list #$not (list *level* (list *pfn* 5) "%s"))' % {1: 'high', 2: 'high', 3: 'low'}[grades[4][2]]), 0)
 A('(list #$completeObjectSchema *gls*)')

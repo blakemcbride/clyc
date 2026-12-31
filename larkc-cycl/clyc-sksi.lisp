@@ -787,6 +787,21 @@ value the microtheories its content is seen from."
               (loop for (nil schema sentence) in meaning-facts
                     do (when (and (equal schema logical-schema) (consp sentence))
                          (push (list sentence decodings) meanings)))
+              ;; (#$schemaIsa LS COLLECTION): the objects the schema defines
+              ;; are instances of COLLECTION. Its objects are the logical
+              ;; values decoded as (#$SourceSchemaObjectFn KS LS id) or
+              ;; (#$SchemaObjectFn LS id).
+              (let ((collections (sksi-kb-values "schemaIsa" logical-schema 1 2)))
+                (when collections
+                  (loop for (logical-value . expression) in decodings
+                        do (when (and (sksi-logical-value-p logical-value)
+                                      (consp expression)
+                                      (or (and (eq (first expression) (find-constant "SourceSchemaObjectFn"))
+                                               (equal (third expression) logical-schema))
+                                          (and (eq (first expression) (find-constant "SchemaObjectFn"))
+                                               (equal (second expression) logical-schema))))
+                             (dolist (collection collections)
+                               (push (list (list #$isa logical-value collection) decodings) meanings))))))
               ;; (#$conditionalMeaningSentenceOfSchema LS CONDITION LS SENTENCE):
               ;; SENTENCE holds for the rows for which CONDITION does. The
               ;; first schema may be written as a set of one.
@@ -840,12 +855,22 @@ microtheory in view."
 ;;; ------------------------------------------------------------------
 ;;; From a row to sentences
 
+(defun sksi-evaluating-function? (fort)
+  "Whether FORT is a function whose terms are worked out: evaluatable, with
+an evaluation function that is defined. #$SourceSchemaObjectFn and
+#$SchemaObjectFn are evaluatable by the KB's word, but the function it names
+for them is not defined (nor on the OpenCyc server): such a term stands for
+the object as it is written."
+  (and (fort-p fort)
+       (ignore-errors (evaluatable-function-p fort))
+       (let ((function (ignore-errors (evaluation-function fort))))
+         (and function (symbolp function) (fboundp function)))))
+
 (defun sksi-evaluate (term)
   "TERM with every evaluatable function term in it worked out, the innermost first."
   (if (consp term)
       (let ((inner (mapcar #'sksi-evaluate term)))
-        (if (and (fort-p (first inner))
-                 (ignore-errors (evaluatable-function-p (first inner))))
+        (if (sksi-evaluating-function? (first inner))
             (multiple-value-bind (value valid?) (ignore-errors (cyc-evaluate inner))
               (if (and valid? (not (null value))) value inner))
             inner))
@@ -944,8 +969,7 @@ cannot be a case of SENTENCE at all."
   "Whether EXPRESSION has an evaluatable function in it, so that its value
 does not show how it was made."
   (cond ((consp expression)
-         (or (and (fort-p (first expression))
-                  (ignore-errors (evaluatable-function-p (first expression))))
+         (or (sksi-evaluating-function? (first expression))
              (some #'sksi-evaluated-expression? (rest expression))))
         (t nil)))
 
