@@ -597,7 +597,9 @@ that paging through it scans the KB once.")
                 name)))
     (write-string (browser-relation-table-html term) body)
     (when (and (fort-p term) (browser-hierarchy-kind term))
-      (format body "<p><a href=\"/hier?~a\">Its place in the hierarchy</a></p>" term-parameters))
+      (format body "<p><a href=\"/hier?~a\">Its place in the hierarchy</a> | ~
+                    <a href=\"/inherited?~a\">What it has from what is above it</a></p>"
+              term-parameters term-parameters))
     (when (and (fort-p term) (ignore-errors (isa? term #$Microtheory)))
       (format body "<p><a href=\"/mt?~a\">The assertions in this microtheory</a></p>"
               term-parameters))

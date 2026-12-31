@@ -825,6 +825,12 @@ BASE+2. It is new code, not a port of Cyc's browser, which LarKC did not ship.
   so shows what is inferred too. Cyc's SubL interactor and its loading of
   transcript, partition and API files are left out on purpose: they would let
   a web page run Lisp or read files.
+- **What a term has from what is above it** (`/inherited?c=Dog`, linked from
+  the term's page; Cyc's "inferred index"): under "via" each collection above
+  a collection (or predicate above a predicate, microtheory above a
+  microtheory), that term's facts of the predicates that pass down the link,
+  such as `#$disjointWith` and `#$requiredArg1Pred`. Which predicates do is
+  read from the KB (`#$transitiveViaArgInverse`).
 - **Create from a term**: a constant's page has links to create an instance
   of it (a collection), a spec of it (`#$genls`, `#$genlPreds` or `#$genlMt`
   by its kind) and a constant similar to it: a list of its asserted facts,
@@ -851,7 +857,7 @@ requests to a local port:
 The text you type is read with `*read-eval*` off, so `#.` cannot run code.
 Requests take the same lock as API requests, one at a time.
 
-`tools/tests/browser-tools-test.sh` checks the tool pages and the assertion page's actions (69 checks, port 3722).
+`tools/tests/browser-tools-test.sh` checks the tool pages and the assertion page's actions (75 checks, port 3722).
 `tools/tests/browser-test.sh` starts a browser on port 3702, fetches each
 kind of page, runs the edit forms against a scratch journal and prints a line
 for each of its 47 checks.

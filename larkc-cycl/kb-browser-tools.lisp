@@ -632,6 +632,94 @@ the argument place of the higher term."
         (write-string (if (string= text "") "<p class=mt>Nothing.</p>" text) body)))
     (browser-page "Hierarchy browser" (get-output-stream-string body))))
 
+;;; The inferred index: what a term has from what is above it. Cyc's browser
+;;; lists, "via" each collection above a collection, that collection's facts
+;;; of the predicates that pass down #$genls (#$disjointWith,
+;;; #$requiredArg1Pred, #$relationAllExistsMax ...). Which predicates pass
+;;; down, and by which argument, the KB says itself:
+;;; (#$transitiveViaArgInverse PRED #$genls N).
+
+(defvar *browser-inherit-tables* nil "((hierarchy-pred assertion-count . table) ...)")
+
+(defun browser-inherit-table (hierarchy-pred)
+  "A table of (PRED . ARGNUM) for the predicates whose facts pass down HIERARCHY-PRED in that argument."
+  (let ((entry (assoc hierarchy-pred *browser-inherit-tables*)))
+    (unless (and entry (= (second entry) (assertion-count)))
+      (let ((table (make-hash-table :test #'equal)))
+        (dolist (assertion (ignore-errors (gather-gaf-arg-index hierarchy-pred 2 #$transitiveViaArgInverse)))
+          (let ((pred (ignore-errors (gaf-arg1 assertion)))
+                (argnum (ignore-errors (gaf-arg3 assertion))))
+            (when (and (fort-p pred) (integerp argnum))
+              (setf (gethash (cons pred argnum) table) t))))
+        (setf *browser-inherit-tables*
+              (cons (list* hierarchy-pred (assertion-count) table)
+                    (remove hierarchy-pred *browser-inherit-tables* :key #'first)))
+        (setf entry (first *browser-inherit-tables*))))
+    (cddr entry)))
+
+(defun browser-inherited-groups (term)
+  "((super (pred argnum count) ...) ...) for what TERM has from what is above it, and the hierarchy predicate."
+  (let* ((kind (browser-hierarchy-kind term))
+         (hierarchy-pred (case kind (:predicate #$genlPreds) (:mt #$genlMt) (:collection #$genls)))
+         (supers (and kind
+                      (remove term
+                              (remove-if-not #'fort-p
+                                             (ignore-errors
+                                              (ecase kind
+                                                (:collection (all-genls term))
+                                                (:predicate (all-genl-predicates term))
+                                                (:mt (all-genl-mts term))))))))
+         (table (and hierarchy-pred (browser-inherit-table hierarchy-pred)))
+         (groups nil))
+    (dolist (super supers)
+      (let ((rows nil))
+        (dolist (argnum (sort (copy-list (ignore-errors (key-gaf-arg-index super))) #'<))
+          (dolist (pred (ignore-errors (key-gaf-arg-index super argnum)))
+            ;; not the link of the hierarchy itself, which the hierarchy pages show
+            (when (and (not (eq pred hierarchy-pred))
+                       (gethash (cons pred argnum) table))
+              (push (list pred argnum (or (ignore-errors (num-gaf-arg-index super argnum pred)) 0)) rows))))
+        (when rows
+          (push (cons super (nreverse rows)) groups))))
+    (values (nreverse groups) hierarchy-pred)))
+
+(defun browser-inherited-page (parameters)
+  (let* ((term (browser-requested-term parameters))
+         (body (make-string-output-stream)))
+    (multiple-value-bind (groups hierarchy-pred) (browser-inherited-groups term)
+      (format body "<h1>What <span class=cycl>~a</span> has from what is above it</h1>~
+                    <p><a href=\"~a\">The term's page</a></p>"
+              (browser-term-html term) (browser-term-url term))
+      (cond ((null hierarchy-pred)
+             (write-string "<p>This term is no collection, predicate or microtheory.</p>" body))
+            ((null groups)
+             (write-string "<p>Nothing.</p>" body))
+            (t
+             (format body "<p class=mt>The facts about what is above it by ~a that hold for it too, ~
+                           because their predicate passes down that link ~
+                           (<span class=cycl>#$transitiveViaArgInverse</span>). ~:d assertion~:p.</p>"
+                     (browser-term-html hierarchy-pred)
+                     (loop for group in groups sum (loop for row in (rest group) sum (third row))))
+             (dolist (group groups)
+               (let ((super (first group)))
+                 (format body "<h2>via <span class=cycl>~a</span> <span class=n>~:d</span></h2>"
+                         (browser-term-html super)
+                         (loop for row in (rest group) sum (third row)))
+                 (dolist (row (rest group))
+                   (destructuring-bind (pred argnum count) row
+                     (format body "<h3 class=cycl>~a <span class=n>~:[argument ~d, ~;~*~]~:d</span></h3><ul>"
+                             (browser-term-html pred) (= argnum 1) argnum count)
+                     (loop for assertion in (ignore-errors (gather-gaf-arg-index super argnum pred))
+                           repeat *browser-inline-count*
+                           do (write-string (browser-gaf-html assertion) body))
+                     (when (> count *browser-inline-count*)
+                       (format body "<li><a href=\"/gafs?~a&amp;arg=~d&amp;pred=~a\">all ~:d</a></li>"
+                               (browser-term-parameters super) argnum
+                               (browser-url-encode (if (constant-p pred) (constant-name pred) ""))
+                               count))
+                     (write-string "</ul>" body))))))))
+    (browser-page "Inherited" (get-output-stream-string body))))
+
 ;;; The list of tools
 
 (defun browser-tools-page ()
@@ -664,5 +752,6 @@ the argument place of the higher term."
         ((string= path "/create") (values "200 OK" (with-browser-kb (browser-create-page parameters))))
         ((string= path "/similar") (values "200 OK" (with-browser-kb (browser-similar-page parameters))))
         ((string= path "/hb") (values "200 OK" (with-browser-kb (browser-hb-page parameters))))
+        ((string= path "/inherited") (values "200 OK" (with-browser-kb (browser-inherited-page parameters))))
         ((string= path "/overlap") (values "200 OK" (with-browser-kb (browser-overlap-page parameters))))
         (t (values "404 Not Found" (browser-page "Not found" "<p>No such page.</p>")))))
