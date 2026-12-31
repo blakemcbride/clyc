@@ -1,0 +1,43 @@
+200 #$SpPup
+200 T
+200 T
+200 #$SpKit
+200 T
+200 T
+200 #$SpPupTwo
+200 T
+200 T
+200 #$SpValve
+200 T
+200 T
+200 #$SpCard
+200 T
+200 T
+200 (T T T T T T NIL T)
+200 (T T T T T NIL T)
+200 (T T T T T)
+200 (NIL)
+200 (NIL)
+200 (NIL)
+200 T
+500 "Formula    (#$genls #$SpPupTwo #$SpKit)  was not well formed because:  #$SpPupTwo is known not to be a spec of #$SpKit in mt #$BaseKB.   sbhl conflict: (#$genls #$SpPupTwo #$SpKit) TRUE #$BaseKB       because: ISA (#$isa #$genls #$TransitiveBinaryPredicate) UniversalVocabularyMt TRUE-DEF                (#$genls #$SpPupTwo #$SpPup) TRUE                (#$genls #$SpPup #$Dog) TRUE                (#$isa #$Dog #$BiologicalSpecies) TRUE                (#$genls #$SpKit #$Cat) TRUE                (#$isa #$Cat #$BiologicalSpecies) TRUE                (#$isa #$BiologicalSpecies #$DisjointCollectionType) TRUE                (#$genls #$DisjointCollectionType #$SiblingDisjointCollectionType) TRUE "
+500 "Formula    (#$genls #$SpKit #$SpPupTwo)  was not well formed because:  #$SpKit is known not to be a spec of #$SpPupTwo in mt #$BaseKB.   sbhl conflict: (#$genls #$SpKit #$SpPupTwo) TRUE #$BaseKB       because: (#$genls #$SpKit #$Cat) TRUE                (#$isa #$Cat #$BiologicalSpecies) TRUE                ISA (#$isa #$genls #$TransitiveBinaryPredicate) UniversalVocabularyMt TRUE-DEF                (#$genls #$SpPupTwo #$SpPup) TRUE                (#$genls #$SpPup #$Dog) TRUE                (#$isa #$Dog #$BiologicalSpecies) TRUE                (#$isa #$BiologicalSpecies #$DisjointCollectionType) TRUE                (#$genls #$DisjointCollectionType #$SiblingDisjointCollectionType) TRUE "
+200 #$SpX
+200 T
+500 "Formula    (#$isa #$SpX #$SpKit)  was not well formed because:  #$SpX is known not to be an instance of #$SpKit in mt #$BaseKB.   sbhl conflict: (#$isa #$SpX #$SpKit) TRUE #$BaseKB       because: (#$isa #$SpX #$SpPupTwo) TRUE                ISA (#$isa #$genls #$TransitiveBinaryPredicate) UniversalVocabularyMt TRUE-DEF                (#$genls #$SpPupTwo #$SpPup) TRUE                (#$genls #$SpPup #$Dog) TRUE                (#$isa #$Dog #$BiologicalSpecies) TRUE                (#$genls #$SpKit #$Cat) TRUE                (#$isa #$Cat #$BiologicalSpecies) TRUE                (#$isa #$BiologicalSpecies #$DisjointCollectionType) TRUE                (#$genls #$DisjointCollectionType #$SiblingDisjointCollectionType) TRUE "
+500 "Formula    (#$isa #$SpX #$Cat)  was not well formed because:  #$SpX is known not to be an instance of #$Cat in mt #$BaseKB.   sbhl conflict: (#$isa #$SpX #$Cat) TRUE #$BaseKB       because: (#$isa #$SpX #$SpPupTwo) TRUE                ISA (#$isa #$genls #$TransitiveBinaryPredicate) UniversalVocabularyMt TRUE-DEF                (#$genls #$SpPupTwo #$SpPup) TRUE                (#$genls #$SpPup #$Dog) TRUE                (#$isa #$Dog #$BiologicalSpecies) TRUE                (#$isa #$Cat #$BiologicalSpecies) TRUE                (#$isa #$BiologicalSpecies #$DisjointCollectionType) TRUE                (#$genls #$DisjointCollectionType #$SiblingDisjointCollectionType) TRUE "
+200 #$SpY-6
+500 "#$SpY is not an existing constant "
+500 "#$SpY is not an existing constant "
+200 #$SpZ
+200 T
+200 T
+200 (T T NIL T)
+200 T
+500 "#$SpY is not an existing constant "
+200 T
+200 T
+200 T
+200 T
+200 T
+200 T

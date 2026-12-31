@@ -449,7 +449,7 @@ needs changing."
                                (t value))))
       properties))
 
-(defun new-cyc-query (sentence &optional mt query-properties)
+(defun clyc-new-cyc-query-1 (sentence &optional mt query-properties)
   "[Cyc] Creates, runs, and destroys an inference.  Returns the results,
 whose format is specified by the :return property of QUERY-PROPERTIES.
 If :problem-store is specified in QUERY-PROPERTIES, uses that store,
@@ -476,12 +476,12 @@ inference.  Don't forget to @xref destroy-problem-store when you're done.
   ;; [Clyc] 2026-12-30: a question nested too deep is ill formed (see
   ;; CLYC-NESTED-TOO-DEEP?)
   (when (or (clyc-nested-too-deep? sentence) (clyc-nested-too-deep? mt))
-    (return-from new-cyc-query (values nil :ill-formed nil nil)))
+    (return-from clyc-new-cyc-query-1 (values nil :ill-formed nil nil)))
   ;; [Clyc] 2026-12-30: and so is one with more variables than the engine
   ;; has (*VARIABLE-MAX*, 200): the canonicalizer did not come back from a
   ;; question with a thousand.
   (when (clyc-el-variable-count-exceeds? sentence *variable-max*)
-    (return-from new-cyc-query (values nil :ill-formed nil nil)))
+    (return-from clyc-new-cyc-query-1 (values nil :ill-formed nil nil)))
   ;; [Clyc] 2026-12-30 (forms test illq): a :max-time that is no number and a
   ;; :problem-store that is no store are passed over, as on the server; each
   ;; was an error that came back as no answer and no halt reason.
@@ -490,7 +490,7 @@ inference.  Don't forget to @xref destroy-problem-store when you're done.
           (store (getf query-properties :problem-store)))
       (when (or (and time (not (realp time)))
                 (and store (not (problem-store-p store))))
-        (return-from new-cyc-query
+        (return-from clyc-new-cyc-query-1
           (new-cyc-query sentence mt
                          (loop for (property value) on query-properties by #'cddr
                                unless (or (and (eq property :max-time) (not (realp value)))
@@ -500,7 +500,7 @@ inference.  Don't forget to @xref destroy-problem-store when you're done.
   ;; [Clyc] "no limit" may be written either way for any limit
   (let ((normal (query-properties-with-plain-limits query-properties)))
     (unless (eq normal query-properties)
-      (return-from new-cyc-query (new-cyc-query sentence mt normal))))
+      (return-from clyc-new-cyc-query-1 (new-cyc-query sentence mt normal))))
   ;; [Clyc] 2026-12-27: (#$trueSentence S) as the whole question is S, and
   ;; (#$not (#$trueSentence S)) is (#$not S) unless S is an existential,
   ;; which stays one literal (server: no answer). Then a universal inside
@@ -511,7 +511,7 @@ inference.  Don't forget to @xref destroy-problem-store when you're done.
     (cond ((and (eq (first sentence) #$trueSentence)
                 (consp (second sentence))
                 (proper-list-p (second sentence)))
-           (return-from new-cyc-query
+           (return-from clyc-new-cyc-query-1
              (new-cyc-query (second sentence) mt query-properties)))
           ((and (eq (first sentence) #$not)
                 (consp (second sentence))
@@ -519,7 +519,7 @@ inference.  Don't forget to @xref destroy-problem-store when you're done.
                 (= 2 (length (second sentence)))
                 (eq (first (second sentence)) #$trueSentence)
                 (consp (second (second sentence))))
-           (return-from new-cyc-query
+           (return-from clyc-new-cyc-query-1
              (if (member (first (second (second sentence)))
                          (list #$thereExists #$thereExistAtLeast #$thereExistAtMost
                                #$thereExistExactly #$or))
@@ -527,15 +527,15 @@ inference.  Don't forget to @xref destroy-problem-store when you're done.
                  (new-cyc-query (list #$not (second (second sentence))) mt query-properties))))))
   (let ((encapsulated (clyc-query-encapsulate-universals sentence t)))
     (unless (equal encapsulated sentence)
-      (return-from new-cyc-query (new-cyc-query encapsulated mt query-properties))))
+      (return-from clyc-new-cyc-query-1 (new-cyc-query encapsulated mt query-properties))))
   (let ((plain (query-plain-existentials sentence)))
     (unless (eq plain sentence)
-      (return-from new-cyc-query (new-cyc-query plain mt query-properties))))
+      (return-from clyc-new-cyc-query-1 (new-cyc-query plain mt query-properties))))
   ;; [Clyc] a #$Kappa or #$Lambda expression applied to arguments is
   ;; replaced by its body with the arguments put in
   (let ((applied (query-apply-kappas sentence)))
     (unless (equal applied sentence)
-      (return-from new-cyc-query (new-cyc-query applied mt query-properties))))
+      (return-from clyc-new-cyc-query-1 (new-cyc-query applied mt query-properties))))
   (when (and (consp sentence)
              (eq (first sentence) #$ist)
              (proper-list-p sentence)
@@ -544,7 +544,7 @@ inference.  Don't forget to @xref destroy-problem-store when you're done.
              (consp (third sentence))
              (member (first (third sentence))
                      (list #$and #$or #$not #$implies #$equiv #$xor #$forAll #$thereExists)))
-    (return-from new-cyc-query
+    (return-from clyc-new-cyc-query-1
       (new-cyc-query (third sentence) (second sentence) query-properties)))
   ;; [Clyc] (#$not (#$thereExists ?X BODY)) says BODY fails for everything.
   ;; Left to the canonicalizer the variable came out free, and one case
@@ -563,7 +563,7 @@ inference.  Don't forget to @xref destroy-problem-store when you're done.
              (el-var? (second (second sentence))))
     (let ((variable (second (second sentence)))
           (body (third (second sentence))))
-      (return-from new-cyc-query
+      (return-from clyc-new-cyc-query-1
         (cond
           ;; the variable is not used: just the negation
           ((not (tree-find variable body))
@@ -583,14 +583,14 @@ inference.  Don't forget to @xref destroy-problem-store when you're done.
   ;; or the consequent is proved. A #$forAll is answered by supposing
   ;; (steps-test.sh hypscen).
   (when (getf query-properties :conditional-sentence?)
-    (return-from new-cyc-query
+    (return-from clyc-new-cyc-query-1
       (if (and (consp sentence) (proper-list-p sentence)
                (= 3 (length sentence))
                (eq (first sentence) #$implies))
           (new-cyc-query-via-hypothesis sentence mt query-properties)
           (values nil :ill-formed nil nil))))
   (when (hypothetical-query-sentence? sentence)
-    (return-from new-cyc-query
+    (return-from clyc-new-cyc-query-1
       (cond ((eq (first sentence) #$forAll)
              (new-cyc-query-via-hypothesis sentence mt query-properties))
             ;; A variable in the consequent: the server calls the question
@@ -606,7 +606,7 @@ inference.  Don't forget to @xref destroy-problem-store when you're done.
   ;; NEW-CYC-QUERY-VIA-DISJUNCTS below.
   (let ((disjuncts (query-top-level-disjuncts sentence mt)))
     (when disjuncts
-      (return-from new-cyc-query
+      (return-from clyc-new-cyc-query-1
         (new-cyc-query-via-disjuncts disjuncts mt query-properties))))
   (let ((result nil)
         (halt-reason nil)
@@ -643,6 +643,23 @@ inference.  Don't forget to @xref destroy-problem-store when you're done.
                         (nadd-clock-time-to-process-resource-timing-info clock-time timing-info-1)))
     (setf metrics (update-query-metrics-wrt-timing-info metrics timing-info))
     (values result halt-reason inference metrics)))
+
+;; [Clyc] 2026-12-31 (tools/tests/apiport-test.sh illask): asked through its
+;; API port the server signals for an ill-formed question ("Formula (#$isa ?X)
+;; was not well formed because: The #$arity of #$isa is 2."), for NEW-CYC-QUERY
+;; and CYC-QUERY as for FI-ASK and ASK-VARIABLE, where at its own prompt the
+;; value is NIL with the halt reason :ILL-FORMED. So for an API request
+;; (*CLYC-API-REQUEST?*, see the end of ke.lisp) that halt reason is an error.
+(defun new-cyc-query (sentence &optional mt query-properties)
+  "[Cyc] Creates, runs, and destroys an inference. Returns the results, why the query halted, the inference when it is kept, and the metrics."
+  (multiple-value-bind (results halt-reason inference metrics)
+      (clyc-new-cyc-query-1 sentence mt query-properties)
+    (when (and (eq halt-reason :ill-formed)
+               (boundp '*clyc-api-request?*)
+               (symbol-value '*clyc-api-request?*))
+      (error "Formula ~s was not well formed because: ~s" sentence
+             (ignore-errors (why-not-wff-ask sentence mt))))
+    (values results halt-reason inference metrics)))
 
 (defun update-query-metrics-wrt-timing-info (metrics timing-info)
   (when metrics

@@ -529,8 +529,18 @@ as the server judges it; see SBHL-LITERAL-CONFLICT?."
            ;; only genl is #$Dog ("known not to be an instance of #$Cat").
            ;; (#$BinaryPredicate is in such a type itself, so the walk
            ;; stops there and #$mortgageScore above is still taken.)
+           ;; The collection asserted is treated the same way: (#$isa X KIT)
+           ;; for a new KIT under #$Cat and an X whose type is under #$Dog
+           ;; (apiport tests typeport, sdcport).
            (some (lambda (type)
-                   (some (lambda (near) (clyc-near-sibling? near col mt))
+                   (some (lambda (near)
+                           (or (clyc-near-sibling? near col mt)
+                               (and (fort-p col)
+                                    (not (clyc-disjoint-typed-collection? col mt))
+                                    (some (lambda (upper)
+                                            (and (not (ignore-errors (isa? term upper mt)))
+                                                 (clyc-near-sibling? near upper mt)))
+                                          (clyc-nearest-disjoint-typed col mt)))))
                          (or (clyc-nearest-disjoint-typed type mt) (list type))))
                  (union (ignore-errors (min-isa term mt))
                         (remove-if-not #'fort-p
@@ -787,7 +797,23 @@ of a genl of GENL?"
 
 (defun clyc-genls-breaks-sibling-disjointness? (spec genl mt)
   "[Clyc] Has SPEC a proper genl, other than GENL, that is disjoint with GENL
-as a fellow instance of a #$DisjointCollectionType?"
+as a fellow instance of a #$DisjointCollectionType? A GENL that is in no such
+type itself is also held to this through the nearest collections above it
+that are."
+  ;; [Clyc] 2026-12-31 (apiport tests typeport, sdcport): the server refuses
+  ;; (#$genls PUP2 KIT) for new collections PUP2 under #$Dog and KIT under
+  ;; #$Cat ("PUP2 is known not to be a spec of KIT"). KIT is in no
+  ;; #$DisjointCollectionType; #$Cat above it is.
+  (or (clyc-genls-breaks-sibling-disjointness-1? spec genl mt)
+      (and (fort-p genl)
+           (not (clyc-disjoint-typed-collection? genl mt))
+           (some (lambda (upper)
+                   (and (not (eq upper genl))
+                        (not (ignore-errors (genl? spec upper mt)))
+                        (clyc-genls-breaks-sibling-disjointness-1? spec upper mt)))
+                 (clyc-nearest-disjoint-typed genl mt)))))
+
+(defun clyc-genls-breaks-sibling-disjointness-1? (spec genl mt)
   ;; 2026-12-29: only for a #$DisjointCollectionType. With plain sibling
   ;; disjointness the server accepts the second genl: #$Hydrocarbon and
   ;; #$NaturalGas are disjoint there as siblings, and a new collection may

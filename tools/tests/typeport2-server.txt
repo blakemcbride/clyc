@@ -1,0 +1,120 @@
+200 #$TqMtA
+200 T
+200 T
+200 #$TqMtB
+200 T
+200 T
+200 #$TqCol
+200 T
+200 #$TqX
+200 T
+200 T
+200 (NIL)
+200 (NIL)
+200 #$TqDog
+200 T
+200 #$TqCat
+200 T
+200 #$tqP
+200 T
+200 T
+200 T
+500 "Formula    (#$tqP #$TqCat #$TqDog)  was not well formed because:  Term #$TqCat is isa-disjoint with arg-isa #$Dog applicable to argument 1 of relation #$tqP in mt #$TqMtA. "
+200 T
+200 T
+200 (((?X . #$TqCat) (?Y . #$TqCat)) ((?X . #$TqDog) (?Y . #$TqCat)))
+200 (((?X . #$TqCat) (?Y . #$TqCat)) ((?X . #$TqCat) (?Y . #$TqDog)))
+200 T
+500 "Formula    (#$tqP #$TqDog #$TqDog)  was not well formed because:  Term #$TqDog is isa-disjoint with inter-arg-isa #$Cat applicable to argument 2 of relation #$tqP when argument 1, #$TqDog, isa #$Dog in mt #$TqMtB. "
+200 T
+200 #$TqC1
+200 T
+200 #$TqC2
+200 T
+200 #$TqT
+200 T
+200 T
+500 "Formula    (#$isa #$TqT #$TqC2)  was not well formed because:  #$TqT is known not to be an instance of #$TqC2 in mt #$BaseKB.   sbhl conflict: (#$isa #$TqT #$TqC2) TRUE #$BaseKB       because: (#$isa #$TqT #$TqC1) True-JustificationTruth                (#$disjointWith #$TqC1 #$TqC2) TRUE "
+200 #$TqSub
+200 T
+200 T
+500 "Formula    (#$genls #$TqSub #$TqC2)  was not well formed because:  #$TqSub is known not to be a spec of #$TqC2 in mt #$BaseKB.   sbhl conflict: (#$genls #$TqSub #$TqC2) TRUE #$BaseKB       because: ISA (#$isa #$genls #$TransitiveBinaryPredicate) UniversalVocabularyMt TRUE-DEF                (#$genls #$TqSub #$TqC1) TRUE                (#$disjointWith #$TqC1 #$TqC2) TRUE "
+500 "Formula    (#$genls #$TqC2 #$TqSub)  was not well formed because:  #$TqC2 is known not to be a spec of #$TqSub in mt #$BaseKB.   sbhl conflict: (#$genls #$TqC2 #$TqSub) TRUE #$BaseKB       because: ISA (#$isa #$genls #$TransitiveBinaryPredicate) UniversalVocabularyMt TRUE-DEF                (#$disjointWith #$TqC2 #$TqC1) TRUE                (#$genls #$TqSub #$TqC1) TRUE "
+200 (NIL)
+200 (NIL)
+200 T
+200 T
+200 T
+500 "Formula    (#$disjointWith #$TqC1 #$TqC2)  was not well formed because:  #$TqC1 is known not to be related to #$TqC2 in mt #$BaseKB.   sbhl conflict: (#$disjointWith #$TqC1 #$TqC2) TRUE #$BaseKB       because: (#$genls #$TqSub #$TqC1) TRUE                (#$genls #$TqSub #$TqC2) TRUE "
+200 NIL
+200 T
+200 (NIL)
+200 T
+200 T
+200 T
+200 T
+200 T
+200 T
+500 "Formula    (#$genls 5 #$TqC1)  was not well formed because:  Term 5 violates arg-isa #$Collection applicable to argument 1 of relation #$genls in mt #$BaseKB. Term 5 violates arg-isa #$Collection applicable to argument 1 of relation #$genls in mt #$BaseKB. Term 5 violates arg-isa #$Collection applicable to argument 1 of relation #$genls (via #$specs) in mt #$BaseKB. Term 5 violates arg-isa #$Collection applicable to argument 1 of relation #$genls (via #$specs) in mt #$BaseKB. Term 5 violates arg-isa #$Collection applicable to argument 1 of relation #$genls (via #<(#$InverseBinaryPredicateFn #$genls)>) in mt #$BaseKB. Term 5 violates arg-isa #$Collection applicable to argument 1 of relation #$genls (via #<(#$InverseBinaryPredicateFn #$genls)>) in mt #$BaseKB. Term 5 violates #$defnSufficient \"CYC-SET-OF-TYPE-SUFFICIENT\" of collection #$SetOrCollection applicable to arg 1 of #$genls (via #$most) in mt #$BaseKB. Term 5 violates #$defnSufficient \"CYC-SET-OF-TYPE-SUFFICIENT\" of collection #$SetOrCollection applicable to arg 1 of #$genls (via #$most) in mt #$BaseKB. Term 5 violates #$defnSufficient \"CYC-SET-OF-TYPE-SUFFICIENT\" of collection #$SetOrCollection applicable to arg 1 of #$genls (via #$subsetOf) in mt #$BaseKB. Term 5 violates #$defnSufficient \"CYC-SET-OF-TYPE-SUFFICIENT\" of collection #$SetOrCollection applicable to arg 1 of #$genls (via #<(#$InverseBinaryPredicateFn #$subsetOf)>) in mt #$BaseKB. Term 5 violates arg-isa #$SetOrCollection applicable to argument 1 of relation #$genls (via #$most) in mt #$BaseKB. Term 5 violates arg-isa #$SetOrCollection applicable to argument 1 of relation #$genls (via #$most) in mt #$BaseKB. Term 5 violates arg-isa #$SetOrCollection applicable to argument 1 of relation #$genls (via #$subsetOf) in mt #$BaseKB. Term 5 violates arg-isa #$SetOrCollection applicable to argument 1 of relation #$genls (via #<(#$InverseBinaryPredicateFn #$subsetOf)>) in mt #$BaseKB. "
+200 T
+200 T
+500 "Formula    (#$genls #$Thing #$TqC1)  was not well formed because:  #$Thing is known not to be a spec of #$TqC1 in mt #$BaseKB.   sbhl conflict: (#$genls #$Thing #$TqC1) TRUE #$BaseKB       because: ISA (#$isa #$genls #$TransitiveBinaryPredicate) UniversalVocabularyMt TRUE-DEF                (#$genls #<(#$CollectionDifferenceFn #$Thing #$Thing)> #$Thing) TRUE                (#$disjointWith #<(#$CollectionDifferenceFn #$Thing #$Thing)> #$Thing) TRUE                (#$genls #$TqC1 #$Thing) TRUE "
+200 T
+200 #$TqFn
+200 T
+200 T
+200 T
+200 T
+200 T
+200 T
+500 "Formula    (#$isa (#$TqFn #$TqT) #$Dog)  was not well formed because:  (#$TqFn #$TqT) is known not to be an instance of #$Dog in mt #$BaseKB.   sbhl conflict: (#$isa (#$TqFn #$TqT) #$Dog) TRUE #$BaseKB       because: (#$isa (#$TqFn #$TqT) #$Collection) True-JustificationTruth                (#$disjointWith #$Collection #$Individual) TRUE                (#$genls #<(#$CollectionUnionFn (#$TheSet #$SpatialThing #$VectorInterval))> #$Individual) TRUE                (#$genls #$SpatialThing #<(#$CollectionUnionFn (#$TheSet #$SpatialThing #$VectorInterval))>) TRUE                (#$genls #<(#$CollectionDifferenceFn #$SpatialThing #$Situation)> #$SpatialThing) TRUE                (#$genls #$SpatialThing-NonSituational #<(#$CollectionDifferenceFn #$SpatialThing #$Situation)>) TRUE                (#$genls #$EnduringThing-Localized #$SpatialThing-NonSituational) TRUE                (#$genls #$Agent-NonGeographical #$EnduringThing-Localized) TRUE                (#$genls #$EmbodiedAgent #$Agent-NonGeographical) TRUE                (#$genls #$PerceptualAgent-Embodied #$EmbodiedAgent) TRUE                (#$genls #$Animal #$PerceptualAgent-Embodied) TRUE                (#$genls #$ChordataPhylum #$Animal) TRUE                (#$genls #$Vertebrate #$ChordataPhylum) TRUE                (#$genls #$AirBreathingVertebrate #$Vertebrate) TRUE                (#$genls #$Mammal #$AirBreathingVertebrate) TRUE                (#$genls #$Eutheria #$Mammal) TRUE                (#$genls #$CanineAnimal #$Eutheria) TRUE                (#$genls #$CanisGenus #$CanineAnimal) TRUE                (#$genls #$Dog #$CanisGenus) TRUE "
+500 "Formula    (#$isa (#$TqFn #$TqT) #$Individual)  was not well formed because:  (#$TqFn #$TqT) is known not to be an instance of #$Individual in mt #$BaseKB.   sbhl conflict: (#$isa (#$TqFn #$TqT) #$Individual) TRUE #$BaseKB       because: (#$isa (#$TqFn #$TqT) #$Collection) True-JustificationTruth                (#$disjointWith #$Collection #$Individual) TRUE "
+200 T
+200 T
+200 (NIL)
+200 (NIL)
+200 #$tqV
+200 T
+200 T
+200 T
+200 T
+200 T
+200 T
+200 T
+500 "Formula    (#$arity #$tqV 2)  was not well formed because:  Term #$tqV is isa-disjoint with arg-isa #$FixedArityRelation applicable to argument 1 of relation #$arity in mt #$BaseKB. "
+200 T
+200 T
+500 "Formula    (#$tqV ?X)  was not well formed because:  The #$arityMin of #$tqV is 2. "
+200 #$tqQ
+200 T
+200 T
+200 T
+500 "Formula    (#$tqQ #$TqDog)  was not well formed because:  Term #$TqDog violates #$quotedDefnIff CYCL-SENTENCE? of collection #$CycLSentence applicable to arg 1 of #$tqQ in mt #$BaseKB. Term #$TqDog is isa-disjoint with arg-isa #$CycLSentence applicable to argument 1 of relation #$tqQ in mt #$BaseKB. #$TqDog is not an EL formula, and is not #$True, #$False, or an EL variable. "
+500 "Formula    (#$tqQ 5)  was not well formed because:  Term 5 violates #$quotedDefnIff CYCL-SENTENCE? of collection #$CycLSentence applicable to arg 1 of #$tqQ in mt #$BaseKB. Term 5 violates defns of arg-quoted-isa #$CycLSentence applicable to argument 1 of relation #$tqQ in mt #$BaseKB. 5 is not an EL formula, and is not #$True, #$False, or an EL variable. "
+200 T
+500 "Formula    (#$tqQ (#$isa #$TqDog #$Dog))  was not well formed because:  Term (#$isa #$TqDog #$Dog) violates arg-isa #$Dog applicable to argument 1 of relation #$tqQ in mt #$BaseKB. "
+200 #$tqG
+200 T
+200 T
+200 T
+200 T
+200 T
+500 "Formula    (#$tqG #$Planet)  was not well formed because:  Term #$Planet is disjoint with arg-genls #$Animal applicable to argument 1 of relation #$tqG in mt #$BaseKB. "
+200 T
+200 T
+200 T
+200 T
+200 T
+200 T
+200 T
+200 T
+200 T
+200 T
+200 T
+200 T
+200 T
+200 T
+200 T
+200 T
+200 (#$TQ-LinkType)
+200 (#$TQ-LinkType)

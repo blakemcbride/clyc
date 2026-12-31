@@ -1,0 +1,26 @@
+500 "Formula    (#$isa ?X)  was not well formed because:  The #$arity of #$isa is 2. "
+200 NIL
+500 "Formula    (#$isa ?X #$Dog #$Cat)  was not well formed because:  The #$arity of #$isa is 2. "
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+500 "Formula    (#$and (#$isa ?X #$Dog) (#$isa ?X))  was not well formed because:  The #$arity of #$isa is 2. "
+200 (NIL)
+500 "Formula    (#$implies (#$isa ?X #$Dog))  was not well formed because:  Arity mismatch in (#$implies (#$isa ?X #$Dog)): #$implies is a(n) binary operator, so it expects 2 arguments, but it is being applied to 1 argument. "
+200 NIL
+200 NIL
+200 NIL
+500 "Formula    (#$Dog #$Dog)  was not well formed because:  Did not recognize #$Dog as a truth function (predicate, quantifier, or logical operator). "
+500 "Formula    (\"isa\" #$Dog #$Collection)  was not well formed because:  Did not recognize isa as a truth function (predicate, quantifier, or logical operator). "
+200 (NIL)
+200 (((?N . 2)) ((?N #$RelationAllExistsFn #$isa #$arity #$Predicate #$NonNegativeInteger)))
+200 NIL
+200 NIL
+500 "Formula    (#$different #$Dog)  was not well formed because:  The #$arityMin of #$different is 2. "
+500 "Formula    (#$isa ?X)  was not well formed because:  The #$arity of #$isa is 2. "
+200 NIL
+500 "Formula    (#$isa ?X #$Dog #$Cat)  was not well formed because:  The #$arity of #$isa is 2. "
+500 "Formula    (#$isa ?X0)  was not well formed because:  The #$arity of #$isa is 2. "
+500 "Formula    (#$isa ?X1)  was not well formed because:  The #$arity of #$isa is 2. "
+200 NIL
