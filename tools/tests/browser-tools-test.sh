@@ -155,6 +155,12 @@ check "template-based kill" "1 operation done" -X POST $U/toe --data-urlencode "
 curl -s -G "$U/query" --data-urlencode 's=(#$isa ?X #$GasGiant)' --data-urlencode out=xml | grep -q '<X>#\$PlanetJupiter</X>' && echo "ok   query answers as XML" || echo "FAIL query answers as XML"
 check "query page offers to save the answers" "Save the answers as text" -G "$U/query" --data-urlencode 's=(#$isa ?X #$GasGiant)'
 post "reconsider" "Reconsidered" --data-urlencode action=tms --data-urlencode 'sentence=(#$isa #$Dog #$BiologicalSpecies)' --data-urlencode mt=UniversalVocabularyMt
+check "similar terms" "PlanetVenus" "$U/similarity?c=PlanetMars"
+check "similar terms say what is shared" "TerrestrialPlanet" "$U/similarity?c=PlanetMars"
+check "a sentence that is asserted and true" "Asserted ( isa Dog BiologicalSpecies ) in UniversalVocabularyMt" -G "$U/sentence" --data-urlencode 's=(#$isa #$Dog #$BiologicalSpecies)'
+check "a sentence that is true and not asserted" "Asserted no True, with one rule step yes" -G "$U/sentence" --data-urlencode 's=(#$isa #$Dog #$Collection)'
+check "a sentence that is not well formed" "Well formed no" -G "$U/sentence" --data-urlencode 's=(#$isa #$Dog 3)'
+check "a sentence with a variable" "Answers, with one rule step" -G "$U/sentence" --data-urlencode 's=(#$isa ?X #$GasGiant)'
 check "term page: links to create" "create similar | create instance | create spec" "$U/term?c=Dog"
 lacks "term page of an individual: no create instance" "create instance" "$U/term?c=PlanetMars"
 check "create instance form" "( isa NEW Dog )" "$U/create?c=Dog&kind=instance"

@@ -611,11 +611,12 @@ that paging through it scans the KB once.")
                       <a href=\"/edit?name=~a\">rename, merge or kill</a> | ~
                       <a href=\"/recreate?c=~a\">recreate</a> | ~
                       <a href=\"/chronology?c=~a\">assertion history</a> | ~
-                      <a href=\"/applicable?c=~a\">applicable relations</a></p>"
+                      <a href=\"/applicable?c=~a\">applicable relations</a> | ~
+                      <a href=\"/similarity?c=~a\">similar terms</a></p>"
                 name
                 (ignore-errors (isa? term #$Collection)) name
                 (browser-hierarchy-kind term) name
-                name name name name)))
+                name name name name name)))
     (write-string (browser-relation-table-html term) body)
     (when (and (fort-p term) (browser-hierarchy-kind term))
       (format body "<p><a href=\"/hier?~a\">Its place in the hierarchy</a> | ~

@@ -1327,6 +1327,91 @@ the argument place of the higher term."
                    "Lisp" (browser-escape (format nil "~a ~a" (lisp-implementation-type)
                                                   (lisp-implementation-version))))))))
 
+;;; Similar terms (Cyc's browser has a Similarity tool): the terms that share
+;;; the most of what a term is asserted to be an instance or a spec of.
+
+(defparameter *browser-similar-scan* 3000 "The most members of one collection looked at.")
+
+(defun browser-similarity-page (parameters)
+  (let* ((term (browser-requested-term parameters))
+         (isas (remove-if-not #'fort-p (ignore-errors (pred-values term #$isa 1 2))))
+         (genls (remove-if-not #'fort-p (ignore-errors (pred-values term #$genls 1 2))))
+         (scores (make-hash-table :test #'eq))
+         (shared (make-hash-table :test #'eq))
+         (body (make-string-output-stream)))
+    (flet ((count-in (collections pred)
+             (dolist (collection collections)
+               (loop for assertion in (ignore-errors (gather-gaf-arg-index collection 2 pred))
+                     repeat *browser-similar-scan*
+                     do (let ((other (ignore-errors (gaf-arg1 assertion))))
+                          (when (and (fort-p other) (not (eq other term))
+                                     (not (member collection (gethash other shared))))
+                            (push collection (gethash other shared))
+                            (incf (gethash other scores 0))))))))
+      (count-in isas #$isa)
+      (count-in genls #$genls))
+    (let ((rows nil))
+      (maphash (lambda (other score) (push (cons other score) rows)) scores)
+      (setf rows (sort rows (lambda (a b)
+                              (if (/= (cdr a) (cdr b))
+                                  (> (cdr a) (cdr b))
+                                  (string-lessp (princ-to-string (car a)) (princ-to-string (car b)))))))
+      (format body "<h1>Terms similar to <span class=cycl>~a</span></h1><p><a href=\"~a\">The term's page</a></p>~
+                    <p class=mt>By what they are asserted to be instances or specs of: it has ~:d such collection~:p, ~
+                    and each term below shares the number shown.</p>"
+              (browser-term-html term) (browser-term-url term) (+ (length isas) (length genls)))
+      (if (null rows)
+          (write-string "<p>None.</p>" body)
+          (progn
+            (write-string "<table><tr><th>Term</th><th>Shared</th><th>Which</th></tr>" body)
+            (loop for (other . score) in rows
+                  repeat 60
+                  do (format body "<tr><td class=cycl>~a</td><td>~d</td><td class=cycl>~{~a~^, ~}</td></tr>"
+                             (browser-term-html other) score
+                             (mapcar #'browser-term-html (reverse (gethash other shared)))))
+            (write-string "</table>" body))))
+    (browser-page "Similar terms" (get-output-stream-string body))))
+
+;;; A page for any sentence (Cyc's browser: cb-sentence): what it says in
+;;; English, whether it is well formed, where it is asserted and whether it
+;;; can be shown true.
+
+(defun browser-sentence-page (parameters)
+  (let* ((text (browser-parameter "s" parameters))
+         (mt-text (browser-parameter "mt" parameters))
+         (body (make-string-output-stream)))
+    (format body "<h1>Examine a sentence</h1>~a"
+            (browser-sentence-form "/sentence" text mt-text "Examine"))
+    (when (and text (plusp (length (string-trim " " text))))
+      (let* ((sentence (browser-read-cycl text))
+             (mt-given? (and mt-text (plusp (length (string-trim " " mt-text)))))
+             (mt (if mt-given? (browser-read-mt mt-text) #$EverythingPSC))
+             (open? (and (browser-sentence-variables sentence) t))
+             (english (ignore-errors (generate-sentence sentence)))
+             (asserted (browser-find-assertions sentence (and mt-given? mt)))
+             (wff? (ignore-errors (el-wff? sentence (if mt-given? mt #$BaseKB))))
+             (answers (ignore-errors
+                       (with-api-request-lock
+                         (sb-ext:with-timeout *browser-query-seconds*
+                           (new-cyc-query sentence mt '(:max-transformation-depth 1 :max-number 20))))))
+             (sentence-url (browser-url-encode text))
+             (mt-url (browser-url-encode (if mt-given? mt-text "EverythingPSC"))))
+        (format body "<h2 class=cycl>~a</h2>~@[<p>~a</p>~]<table>~
+                      <tr><th>Microtheory</th><td class=cycl>~a</td></tr>~
+                      <tr><th>Well formed</th><td>~:[<span class=err>no</span> (<a href=\"/wff?s=~a&amp;mt=~a\">why</a>)~;yes~2*~]</td></tr>~
+                      <tr><th>Asserted</th><td>~:[no~;~:*~{~a~^<br>~}~]</td></tr>~
+                      <tr><th>~:[True~;Answers~], with one rule step</th><td>~a (<a href=\"/query?s=~a&amp;mt=~a&amp;depth=1&amp;why=1\">ask with reasons</a>)</td></tr></table>"
+                (browser-term-html sentence) (and english (browser-escape english))
+                (browser-term-html mt)
+                wff? sentence-url mt-url
+                (mapcar #'browser-support-html asserted)
+                open?
+                (cond ((null answers) (if open? "none found" "not known to be true"))
+                      (open? (format nil "~:d~:[~; or more~]" (length answers) (>= (length answers) 20)))
+                      (t "<span class=ok>yes</span>"))
+                sentence-url mt-url)))
+    (browser-page "Sentence" (get-output-stream-string body))))
+
 ;;; The list of tools
 
 (defun browser-tools-page ()
@@ -1342,6 +1427,7 @@ the argument place of the higher term."
                  "/hypothesize" "Hypothesize" "What if a sentence were true: constants for its variables, and the sentence asserted."
                  "/toe" "Template-based entry" "The answers of a query put through a template: a batch of asserts, unasserts, blasts or kills."
                  "/system" "System" "What is running: counts, journal, extensions."
+                 "/sentence" "Examine a sentence" "Any sentence: its English, whether it is well formed, where it is asserted, whether it is true."
                  "/find" "Find assertion" "The assertions that say exactly a given sentence."
                  "/hb" "Hierarchy browser" "What is above and below a term by any binary predicate, to a chosen height and depth."
                  "/history" "History" "The terms, assertions and sentences looked at since the browser started."
@@ -1376,5 +1462,7 @@ the argument place of the higher term."
         ((string= path "/hypothesize") (values "200 OK" (browser-hypothesize-page http-method parameters)))
         ((string= path "/toe") (values "200 OK" (browser-toe-page http-method parameters)))
         ((string= path "/system") (values "200 OK" (browser-system-page)))
+        ((string= path "/similarity") (values "200 OK" (with-browser-kb (browser-similarity-page parameters))))
+        ((string= path "/sentence") (values "200 OK" (with-browser-kb (browser-sentence-page parameters))))
         ((string= path "/overlap") (values "200 OK" (with-browser-kb (browser-overlap-page parameters))))
         (t (values "404 Not Found" (browser-page "Not found" "<p>No such page.</p>")))))

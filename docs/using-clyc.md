@@ -854,6 +854,9 @@ BASE+2. It is new code, not a port of Cyc's browser, which LarKC did not ship.
     with a tick, and done only when confirmed.
   - **System** (`/system`): counts, running time, the journal file, the
     extensions that are on.
+  - **Examine a sentence** (`/sentence`): for any sentence, its English,
+    whether it is well formed, where it is asserted, and whether it is true
+    (or how many answers it has) with one rule step.
   - **Display by date** (`/when?from=2010-07-21&to=2010-07-22`): the
     assertions or the constants (`kind=constants`) made between two days, by
     anyone or by one cyclist (`by=`), in order of time. For assertions it goes
@@ -893,6 +896,9 @@ BASE+2. It is new code, not a port of Cyc's browser, which LarKC did not ship.
   every assertion that mentions the constant and keeps the constant.
 - The form that creates a constant can also say at once what it is an
   instance of and what it specializes.
+- **Similar terms** (`/similarity?c=PlanetMars`, linked from a term's page):
+  the terms that share the most of what it is asserted to be an instance or
+  a spec of, with the shared collections.
 - **Create from a term**: a constant's page has links to create an instance
   of it (a collection), a spec of it (`#$genls`, `#$genlPreds` or `#$genlMt`
   by its kind) and a constant similar to it: a list of its asserted facts,
@@ -919,7 +925,7 @@ requests to a local port:
 The text you type is read with `*read-eval*` off, so `#.` cannot run code.
 Requests take the same lock as API requests, one at a time.
 
-`tools/tests/browser-tools-test.sh` checks the tool pages and the assertion page's actions (145 checks, port 3722).
+`tools/tests/browser-tools-test.sh` checks the tool pages and the assertion page's actions (151 checks, port 3722).
 `tools/tests/browser-test.sh` starts a browser on port 3702, fetches each
 kind of page, runs the edit forms against a scratch journal and prints a line
 for each of its 47 checks.
