@@ -666,6 +666,10 @@ PREDICATE-NAME that have ARG in place ARGNUM, in any microtheory."
             (pushnew (nth value-argnum formula) values :test #'equal)))))
     (nreverse values)))
 
+(defun sksi-kb-value (predicate-name ks)
+  "The first value the KB gives KS by the binary predicate named PREDICATE-NAME, in any microtheory."
+  (first (sksi-kb-values predicate-name ks 1 2)))
+
 (defun sksi-kb-facts (predicate-name)
   (let ((predicate (find-constant predicate-name))
         (facts nil))
@@ -1005,7 +1009,12 @@ function is not asked (it would be asked again for the answer)."
                                          '(:function :sqlite :postgresql :mysql :sparql))
                                  (if constraints
                                      (car *sksi-function-source-cost*)
-                                     (cdr *sksi-function-source-cost*))
+                                     ;; the whole table: the KB's count of
+                                     ;; its rows (#$rowCount-SKS) if it has one
+                                     (let ((count (sksi-kb-value "rowCount-SKS" (sksi-source-ks source))))
+                                       (if (and (integerp count) (plusp count))
+                                           count
+                                           (cdr *sksi-function-source-cost*))))
                                  (length (sksi-source-matching-rows source constraints))))))))))
     total))
 

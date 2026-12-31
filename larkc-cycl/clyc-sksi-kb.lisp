@@ -36,10 +36,6 @@
 ;;; terms), which the comment of #$physicalFields says is how those facts
 ;;; usually come to be.
 
-(defun sksi-kb-value (predicate-name ks)
-  "The first value the KB gives KS by the binary predicate named PREDICATE-NAME, in any microtheory."
-  (first (sksi-kb-values predicate-name ks 1 2)))
-
 (defun sksi-kb-parent-source (ks)
   "The source KS is directly a part of (#$subKS-Direct WHOLE KS), or NIL."
   (first (sksi-kb-values "subKS-Direct" ks 2 1)))

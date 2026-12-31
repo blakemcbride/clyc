@@ -158,6 +158,10 @@ TEMPLATE), its first place)."
                 (t
                  (let ((plan (and (consp asent) (ignore-errors (sksi-join-literal-plan asent)))))
                    (unless plan (return-from sksi-join-plan nil))
+                   ;; (#$sksDoesNotAllowConjunctiveRemoval KS): never for this source
+                   (when (sksi-kb-values "sksDoesNotAllowConjunctiveRemoval"
+                                         (sksi-source-ks (getf plan :source)) 1 0)
+                     (return-from sksi-join-plan nil))
                    ;; one table, or tables of one database (the same file, or
                    ;; the same server, database and user): one connection
                    (cond ((null source) (setf source (getf plan :source)))
