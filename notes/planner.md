@@ -487,3 +487,14 @@ literal. The server reaches it at depth 2 because the open `(r0 ?X ?Y)` is
 also a problem at depth 1 elsewhere in the store (the antecedent of the rule
 for the question's `r1` literal) and a problem has the least depth of all
 the ways to it. Recorded, not copied: Clyc's count is the stricter one.
+
+Left open when the work moved to the KB browser (2026-12-31): `tma7` 16 of
+28, `(#$not (p2 ?X))` at depth 2 gives 3 answers for the server's 1; the two
+more rest on `(p3 a)` from `(p1 a)` from an `#$isa` rule under the rule
+`(#$not (#$and (p1 ?X) (p2 ?X) (p3 ?X)))`, three steps on one literal, which
+Clyc allows because `(p1 ?X)` of the rule's antecedent merges with the
+`(p1 ?X)` already in the conjunction. Tried and dropped: giving the merged
+literal the antecedent's depth in `clyc-residual-conjunction-mtds` (no test
+changed, `tma7` neither). `tnc4` 25 of 34: Clyc also gives the function terms
+of `#$relationExistsAll` and `#$relationAllExists` as `?X` (true answers).
+The probe scripts of this morning are described in the sections above.
