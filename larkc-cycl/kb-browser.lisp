@@ -398,7 +398,17 @@ input,textarea,select{background:#22262a;color:#ddd;border:1px solid #555}}")
                 <p>~:d constants, ~:d function terms (NARTs), ~:d assertions.</p>~
                 <p>Find a constant by the start of its name with the box above, ask a ~
                 <a href=\"/query\">query</a>, or <a href=\"/edit\">change the KB</a>.</p>~
-                <h2>Starting points</h2><p class=cycl>~{~a~^ &nbsp; ~}</p>"
+                <h2>Starting points</h2><p class=cycl>~{~a~^ &nbsp; ~}</p>~
+                <h2>Browsing</h2><p><a href=\"/alpha\">Alphabetical index</a> | ~
+                <a href=\"/hb\">Hierarchy browser</a> | <a href=\"/history\">History</a> | ~
+                <a href=\"/when\">Display by date</a> | <a href=\"/overlap\">Index overlap</a></p>~
+                <h2>Asking</h2><p><a href=\"/query\">Query</a> | <a href=\"/sentence\">Examine a sentence</a> | ~
+                <a href=\"/find\">Find assertion</a> | <a href=\"/wff\">WFF check</a></p>~
+                <h2>Editing</h2><p><a href=\"/edit\">Assert, create, rename, merge, kill</a> | ~
+                <a href=\"/compose\">Compose KE text</a> | <a href=\"/toe\">Template-based entry</a> | ~
+                <a href=\"/hypothesize\">Hypothesize</a> | <a href=\"/journal\">Changes</a></p>~
+                <h2>System</h2><p><a href=\"/system\">System</a> | <a href=\"/options\">Options</a> | ~
+                <a href=\"/tools\">All tools</a></p>"
            (constant-count) (nart-count) (assertion-count)
            (loop for name in '("Thing" "Collection" "Individual" "Predicate" "Microtheory"
                                "isa" "genls" "BaseKB" "UniversalVocabularyMt" "Dog" "PlanetMars")
