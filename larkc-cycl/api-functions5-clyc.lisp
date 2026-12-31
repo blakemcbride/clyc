@@ -2250,3 +2250,40 @@ and all their specs."
     (unless function
       (error "~s is not an FI operation." op))
     (apply function args)))
+
+;;; [Clyc] 2026-12-30 (forms test hlmod): the OpenCyc 4.0 server's
+;;; KB-CREATE-ASSERTION takes seven arguments and its KB-CREATE-DEDUCTION four
+;;; (asked of the server: with fewer it signals "Cannot make an arity 2
+;;; function ... {req=7}"); the LarKC release of 2009 has two and three. The
+;;; ported functions are kept for the port's own callers, and the further
+;;; arguments are taken as optional ones with the meaning the server showed:
+;;; variable names, direction, truth, strength, and an asserted argument to
+;;; hang on the new assertion.
+;; (SYMBOL-FUNCTION, not #': SBCL puts the name back in place of the variable,
+;; and the new function would call itself)
+(let ((port-function (symbol-function 'kb-create-assertion)))
+  (defun kb-create-assertion (cnf mt &optional variable-names direction truth strength asserted-argument)
+    "[Cyc] Create a new assertion with CNF in MT."
+    (let ((assertion (funcall port-function cnf mt)))
+      (when (assertion-p assertion)
+        (when truth
+          (reset-assertion-tv assertion (tv-from-truth-strength truth (or strength :default))))
+        (when direction
+          (kb-set-assertion-direction assertion direction))
+        (when variable-names
+          (kb-set-assertion-variable-names assertion variable-names))
+        (when (asserted-argument-p asserted-argument)
+          (add-new-assertion-argument assertion asserted-argument)))
+      assertion)))
+
+;; (SYMBOL-FUNCTION, not #': SBCL puts the name back in place of the variable,
+;; and the new function would call itself)
+(let ((port-function (symbol-function 'kb-create-deduction)))
+  (defun kb-create-deduction (assertion supports truth &optional strength)
+    "[Cyc] Create a new deduction consisting of SUPPORTS for ASSERTION.
+TRUTH is the truth value of the deduction.
+Hook up the indexing for the new deduction."
+    (let ((deduction (funcall port-function assertion supports truth)))
+      (when (and (deduction-p deduction) strength (not (eq strength :default)))
+        (kb-set-deduction-strength deduction strength))
+      deduction)))
