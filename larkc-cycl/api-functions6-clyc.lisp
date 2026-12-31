@@ -180,9 +180,10 @@ so NIL)."
 
 ;;; Definitions of a collection
 
-(defun defns (col)
+(defun defns (col &optional mt)
   "[Clyc] The names of the functions that define membership of COL: those of
 #$defnIff, then #$defnSufficient, then #$defnNecessary."
+  (declare (ignore mt)) ; [Clyc] 2026-12-30: the server takes it; no effect seen
   (when (fort-p col)
     (remove-duplicates
      (append (defn-names col #$defnIff nil)
@@ -421,25 +422,32 @@ and its English phrase. (The name is misspelt on the server too.)"
 
 ;;; Can a literal be answered?
 
-(defun clyc-literal-answerability (literal)
+(defun clyc-literal-answerability (literal &optional mt)
   (cond ((not (and (consp literal) (or (fort-p (car literal)) (el-var? (car literal)))))
          :unknown)
         ((or (eq (car literal) #$not)
              (every #'el-var? (cdr literal)))
          :unanswerable)
         ((ignore-errors
-          (new-cyc-query literal #$InferencePSC
+          ;; [Clyc] 2026-12-30: without a microtheory the server looks in the
+          ;; base one ((#$isa ?X #$Planet) is :UNANSWERABLE there and
+          ;; :ANSWERABLE with #$UniverseDataMt); every microtheory was
+          ;; looked in here.
+          (new-cyc-query literal (or mt #$BaseKB)
                          '(:max-number 1 :max-transformation-depth 0 :max-time 5)))
          :answerable)
         (t :unanswerable)))
 
-(defun query-literal-answerability-status (sentence)
+(defun query-literal-answerability-status (sentence &optional mt v-properties)
   "[Clyc] For each literal of SENTENCE (the conjuncts of an #$and, else the
 sentence itself) a list of the literal and :ANSWERABLE, :UNANSWERABLE or
 :UNKNOWN. A literal is answerable when it has a bound argument and a lookup
 without rules finds an answer; a negated literal and one with every argument
 open are not. ASSUMPTION: read off some twenty-five answers of the server."
-  (mapcar (lambda (literal) (list literal (clyc-literal-answerability literal)))
+  (declare (ignore v-properties))
+  ;; [Clyc] 2026-12-30: the server's two optional arguments (self-check
+  ;; arity). The first is the microtheory the lookup is made in.
+  (mapcar (lambda (literal) (list literal (clyc-literal-answerability literal mt)))
           (if (and (consp sentence) (eq (car sentence) #$and))
               (cdr sentence)
               (list sentence))))

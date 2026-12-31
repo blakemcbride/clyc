@@ -640,12 +640,14 @@ the call, #$BaseKB and what it sees when nothing else is said."
   (why-not-wff sentence (or mt *mt*))
   nil)
 
-(defun explanation-of-why-not-wff (sentence &optional mt)
+(defun explanation-of-why-not-wff (sentence &optional mt v-properties)
+  (declare (ignore v-properties)) ; [Clyc] 2026-12-30: the server takes it; no effect seen
   ;; [Clyc] 2026-12-29 (apiform): a string, as on the server; the list of
   ;; violations (WHY-NOT-WFF) came back here.
   (opencyc-explanation-of-why-not-wff sentence (or mt *mt*)))
 
-(defun explanation-of-why-not-wff-ask (sentence &optional mt)
+(defun explanation-of-why-not-wff-ask (sentence &optional mt v-properties)
+  (declare (ignore v-properties))
   ;; [Clyc] 2026-12-30 (apizero3): a string here too, as on the server, when
   ;; the sentence is not well formed as a question; the list came back
   (and (why-not-wff-ask sentence (or mt *mt*))
@@ -676,8 +678,11 @@ the call, #$BaseKB and what it sees when nothing else is said."
        (null (ignore-errors (constant-name-case-collisions name)))
        t))
 
-(defun uniquify-constant-name (name)
+(defun uniquify-constant-name (name &optional in-order?)
   "[Cyc] Return a unique, currently unused constant name based on NAME, which must be a valid constant name."
+  ;; [Clyc] 2026-12-30: the server's second argument (self-check arity).
+  ;; With anything but NIL there the number is the first one free, counted
+  ;; from 1 ("Dog-1"); without it the number is picked at random.
   ;; As on the server, the name gets a dash and a number picked at random.
   ;; [Clyc] 2026-12-30 (apistr 110 and 113): also for a name that differs
   ;; from a constant's only in case ("dog" beside #$Dog gives "dog-7" on the
@@ -687,7 +692,8 @@ the call, #$BaseKB and what it sees when nothing else is said."
            (null (ignore-errors (constant-name-case-collisions name))))
       name
       (loop for range = 10 then (* range 2)
-            for candidate = (format nil "~a-~d" name (1+ (random range)))
+            for number from 1
+            for candidate = (format nil "~a-~d" name (if in-order? number (1+ (random range))))
             unless (or (find-constant candidate)
                        (ignore-errors (constant-name-case-collisions candidate)))
               return candidate)))

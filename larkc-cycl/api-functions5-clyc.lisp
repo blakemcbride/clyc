@@ -1435,8 +1435,9 @@ MACRO-OPERATOR-P is false though they are macros here.")
   "Store VALUE under KEY in TABLE."
   (setf (gethash key table) value))
 
-(defun lengths= (sequences n)
+(defun lengths= (sequences n &optional count-dotted?)
   "Has every sequence in the list SEQUENCES the length N?"
+  (declare (ignore count-dotted?)) ; [Clyc] 2026-12-30: the server takes a third argument; no effect seen
   (unless (listp sequences)
     (error "~s is not of type: LIST." sequences))
   (when sequences

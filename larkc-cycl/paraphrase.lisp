@@ -459,7 +459,7 @@ predicate keeps its own name)."
 ;;; variable (its name in lower case without the question mark, in
 ;;; alphabetical order) with the value on a line of its own; <binding/> for a
 ;;; closed question that is true.
-(defun query-results-to-xml-string (sentence mt &optional properties format)
+(defun query-results-to-xml-string (sentence &optional mt properties format)
   (declare (ignore format))
   (let ((answers (new-cyc-query sentence mt properties))
         (*print-pretty* nil))

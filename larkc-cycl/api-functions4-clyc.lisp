@@ -392,8 +392,12 @@ NIL when there is none."
 (defun all-fort-instances-in-all-mts (col)
   (with-every-mt-relevant (remove-if-not #'fort-p (all-instances col))))
 
-(defun local-disjoint-with (col &optional mt)
+(defun local-disjoint-with (col &optional mt tv)
   "The collections asserted to be disjoint with COL, in either order."
+  ;; [Clyc] 2026-12-30: the server's third argument; one that is no SBHL
+  ;; truth value is an error there, in these words.
+  (when (and tv (not (sbhl-true-tv-p tv)))
+    (error "tv, ~a, does not satisfy sbhl-true-tv-p" tv))
   (with-optional-mt-relevance (mt)
     (remove-duplicates (append (pred-values col #$disjointWith 1 2)
                                (pred-values col #$disjointWith 2 1)))))
@@ -407,7 +411,8 @@ NIL when there is none."
   ;; and #$Animal, which this does too.
   (and (not (eq col1 col2)) (genl? col1 col2 mt) (genl? col2 col1 mt) t))
 
-(defun sample-leaf-specs (col &optional (n 1) mt)
+(defun sample-leaf-specs (col &optional (n 1) mt tv)
+  (declare (ignore tv)) ; [Clyc] 2026-12-30: the server takes it
   "N of the most specific specs of COL, picked at random."
   (let ((leaves (collection-leaves col mt))
         (result nil))
@@ -791,8 +796,9 @@ deduced from."
 
 ;;; Modules and images
 
-(defun undeclare-inference-removal-module (name)
+(defun undeclare-inference-removal-module (name &optional quiet?)
   "Take the removal module NAME out of use. Returns T if there was one."
+  (declare (ignorable quiet?)) ; [Clyc] 2026-12-30: the server takes a second argument (self-check arity)
   (let ((hl-module (find-hl-module-by-name name)))
     (when hl-module
       (remove-hl-module hl-module)
@@ -1160,7 +1166,8 @@ absolute value, lowest first."
                      (write-char #\Space out))
                    (write-char char out))))))
 
-(defun constant-via-star-completion (string)
+(defun constant-via-star-completion (string &optional case-sensitive?)
+  (declare (ignorable case-sensitive?)) ; [Clyc] 2026-12-30: the server takes it; no effect seen
   "The constants whose name starts with what STRING has before a final *; with
 no * the constant of that name. Case counts."
   (let ((star (position #\* string)))
@@ -1522,9 +1529,10 @@ evaluated."
   (let ((explanation (explanation-of-why-not-wff-int sentence mt :nl nil :default nil)))
     (and (stringp explanation) (plusp (length explanation)) explanation)))
 
-(defun pph-optimized-names-for-variables (sentence)
+(defun pph-optimized-names-for-variables (sentence &optional language-mt domain-mt mode)
   "[Cyc] A list with one entry for each variable of SENTENCE, the variable
 first. The 4.0 server gives no name after it, and neither does this."
+  (declare (ignore language-mt domain-mt mode)) ; [Clyc] 2026-12-30: the server takes three more (self-check arity); ASSUMPTION about what they are
   (let ((variables nil))
     (labels ((walk (x)
                (cond ((el-var? x) (pushnew x variables))
@@ -1833,10 +1841,11 @@ keyword stands for one."
 ;; BOOLEAN (T for anything but NIL on the server) is not written: the name is
 ;; a type of COMMON-LISP and cannot be given a function here.
 
-(defun el-version (object)
+(defun el-version (object &optional mt)
   "OBJECT as an EL expression: an assertion as its #$ist sentence, a formula
 with the function terms inside it written out. A function term alone, and
 a list that is not a formula, stay as they are."
+  (declare (ignore mt)) ; [Clyc] 2026-12-30: the server takes it; no effect seen
   ;; [Clyc] 2026-12-30 (apiform 161 and 163): as on the server a variable
   ;; alone becomes (#$trueSentence VAR) and a double negation is dropped.
   (cond ((assertion-p object) (assertion-el-ist-formula object))

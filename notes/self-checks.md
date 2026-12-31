@@ -235,3 +235,19 @@ The binary (CFASL) API port under damaged requests. Clyc writes eight harmless r
 ## `api-text-fuzz-test.sh` (2026-12-30)
 
 The text API port under what the Lisp reader finds odd, about 190 requests (circular structure by `#1=`, numbers out of range, `1/0`, every `#` form, unknown packages, unfinished strings, bars and comments, special forms with nothing in them, control characters, a token of 100,000 letters, 5,000 quotes), and under eight harmless requests each damaged at random 140 times (a character changed, put in, dropped, repeated, the text cut, two parts exchanged). Each on a connection of its own; after each the port must answer `(+ 1 2)`; `#.` must not be evaluated. Fixed seed. In the `misc` group as `textfuzz`, about a minute. **1,295 of 1,295 on the first run: nothing found** (one request ran the printer out of stack, `'#1=(#1#)`, and the server went on, as since the storage-condition repair of this morning).
+
+## `arity-test.sh`: the argument counts of the API functions (2026-12-30)
+
+`tools/tests/server-arity.txt` holds the required and optional argument counts of 933 API functions as the OpenCyc 4.0 server gave them (it names them when a function is called with five arguments; `notes/server-probing.md`, last section; names that could exit, block or touch a file were not asked, and 69 that took the five arguments gave no count). `arity-test.sh` (in the `misc` group as `arity`, no server needed, 10 s) compares them with the lambda lists of Clyc's functions and prints each difference and `ARITY n of m`. A Clyc function with `&rest` or `&key` agrees when it requires no more than the server's.
+
+- First run: 909 of 933. The 24 that differed, and what was done:
+  - `kb-create-assertion` (7 on the server, 2 here) and `kb-create-deduction` (4, 3): done earlier the same day (`notes/kb-editing.md`).
+  - **`constant-apropos`** takes `&optional case-sensitive? start end` there: with the flag the case of the letters counts, and START and END pick the part of the string that is looked for (`(constant-apropos "lanetMar" nil 0 5)` finds every name with "lanet"). Its list is in character-code order (capitals first); Clyc's was in dictionary order.
+  - **`query-literal-answerability-status`** takes `&optional mt properties`: the lookup is made in MT, and without one in the base microtheory (`(#$isa ?X #$Planet)` is `:UNANSWERABLE` alone and `:ANSWERABLE` with `#$UniverseDataMt`). Clyc looked in every microtheory.
+  - **`uniquify-constant-name`** takes a second argument: with anything but NIL the number is the first one free ("Dog-1"), without it a random one.
+  - `local-disjoint-with` takes a truth value third (one that is no SBHL truth value signals "tv, TRUE-DEF, does not satisfy sbhl-true-tv-p").
+  - `query-results-to-xml-string`: the microtheory is optional.
+  - One more optional argument with no effect seen in the answers (taken and ignored): `constant-via-star-completion`, `defns`, `el-version`, `explanation-of-why-not-wff` and `-ask`, `ibqe?`, `scalar-point-value?`, `positive-scalar-interval?`, `non-negative-scalar-interval?`, `lengths=`, `sample-leaf-specs`, `undeclare-inference-removal-module`, `gen-template-recipe-p` (three), `pph-optimized-names-for-variables` (three).
+  - Left, Clyc taking all the server takes and more (listed in `arity-test.lisp`): `fi-reassert`, `gather-nart-arg-index`, `gentemp-constant`.
+- Now 933 of 933. The forms test `arityopt` (81 of 81) asks the server and Clyc the calls with the new arguments.
+- Traps met: a message of the server can carry a Java stack trace after its first line (take `(subseq msg 0 (position #\Newline msg))`); `DEFINE-DEFN` must not give every defn function an optional argument (only four have one on the server).

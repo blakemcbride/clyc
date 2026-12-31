@@ -46,6 +46,13 @@ and permission notice:
 ;;; elsewhere are reported in *NON-VIABLE-DEFNS* when the type checker meets
 ;;; one. A defn function takes one object and returns true when it is admitted.
 
+(defmacro define-defn-with-mt (name (object) &body body)
+  "Like DEFINE-DEFN, for the four defn functions that take a second, optional
+argument on the OpenCyc 4.0 server (self-check arity; asked with a
+microtheory and with NIL, the answers are the same)."
+  `(unless (fboundp ',name)
+     (defun ,name (,object &optional mt) (declare (ignore mt)) ,@body)))
+
 (defmacro define-defn (name (object) &body body)
   "Define the defn function NAME unless the system has defined it already."
   `(unless (fboundp ',name)
@@ -471,18 +478,18 @@ and permission notice:
                     (list low high)))))
     (and (consp result) result)))
 
-(define-defn ibqe? (object)
+(define-defn-with-mt ibqe? (object)
   (and (defn-quantity-bounds object) t))
 
-(define-defn scalar-point-value? (object)
+(define-defn-with-mt scalar-point-value? (object)
   (let ((bounds (defn-quantity-bounds object)))
     (and bounds (= (first bounds) (second bounds)))))
 
-(define-defn positive-scalar-interval? (object)
+(define-defn-with-mt positive-scalar-interval? (object)
   (let ((bounds (defn-quantity-bounds object)))
     (and bounds (plusp (first bounds)))))
 
-(define-defn non-negative-scalar-interval? (object)
+(define-defn-with-mt non-negative-scalar-interval? (object)
   (let ((bounds (defn-quantity-bounds object)))
     (and bounds (>= (first bounds) 0))))
 
@@ -738,7 +745,9 @@ and permission notice:
 
 ;; These answer NIL on the server for every object tried, strings, keywords
 ;; and lists among them (their subjects are not in OpenCyc).
-(define-defn gen-template-recipe-p (object) (declare (ignore object)) nil)
+;; (three optional arguments on the server; self-check arity)
+(unless (fboundp 'gen-template-recipe-p)
+  (defun gen-template-recipe-p (object &optional a b c) (declare (ignore object a b c)) nil))
 (define-defn cyc-typicality-reference-set-property? (object) (declare (ignore object)) nil)
 (define-defn doctor-me-id? (object) (declare (ignore object)) nil)
 (define-defn cyc-subl-kct-metric-identifier-p (object) (declare (ignore object)) nil)

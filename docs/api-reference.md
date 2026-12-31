@@ -1274,7 +1274,7 @@ Function.
 (constant-apropos (substring stringp) &optional (case-sensitive? booleanp) (start zero_integer) end)
 ```
 
-The constants with SUBSTRING anywhere in their name, in name order.
+The constants with SUBSTRING anywhere in their name, in name order. With CASE-SENSITIVE? the case of the letters counts. START and END pick the part of SUBSTRING that is looked for.
 
 ### `constant-complete`
 

@@ -78,10 +78,24 @@ are scanned; with 188,000 constants that takes a few hundredths of a second."
     (flet ((by-name (constants) (sort constants #'string-lessp :key #'constant-name)))
       (values (by-name starting) (by-name containing)))))
 
-(defun constant-apropos (substring)
-  "The constants with SUBSTRING anywhere in their name, in name order."
-  (multiple-value-bind (starting containing) (constants-with-name-matching substring)
-    (sort (append starting containing) #'string-lessp :key #'constant-name)))
+(defun constant-apropos (substring &optional case-sensitive? (start 0) end)
+  "The constants with SUBSTRING anywhere in their name, in name order. With
+CASE-SENSITIVE? the case of the letters counts. START and END pick the part
+of SUBSTRING that is looked for."
+  ;; [Clyc] 2026-12-30: the three optional arguments of the OpenCyc 4.0
+  ;; server (self-check arity), with the meaning its answers show:
+  ;; (constant-apropos "planetma" t) is NIL, and (constant-apropos
+  ;; "lanetMar" nil 0 5) is every constant with "lanet" in its name.
+  (let ((substring (if (or end (and start (plusp start)))
+                       (subseq substring (or start 0) end)
+                       substring)))
+    (multiple-value-bind (starting containing) (constants-with-name-matching substring)
+      ;; (the server's order is by character code: capitals first)
+      (let ((found (sort (append starting containing) #'string< :key #'constant-name)))
+        (if case-sensitive?
+            (remove-if-not (lambda (constant) (search substring (constant-name constant)))
+                           found)
+            found)))))
 
 ;;; #$isa
 
