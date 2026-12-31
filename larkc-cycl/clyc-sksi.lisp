@@ -57,6 +57,7 @@
   file              ; for :csv, the pathname
   file-date         ; the write date of FILE when ROWS-CACHE was read
   rows-cache
+  indexes           ; (ROWS . alist from a column position to its index)
   active?)
 
 (defglobal *sksi-sources* nil
@@ -224,6 +225,27 @@ as a number and not in quotes is a number; every other field is a string."
       (sksi-source-rows-cache source)
       (sksi-source-rows source)))
 
+(defun sksi-index-key (value)
+  "VALUE as a key under which values that are SKSI-VALUES-EQUAL? meet."
+  (if (and (numberp value) (not (integerp value)) (= value (round value)))
+      (round value)
+      value))
+
+(defun sksi-source-column-index (source position)
+  "A table from the values of the column at POSITION to the rows that have
+them, made on first use and kept until the rows change."
+  (let* ((rows (sksi-source-all-rows source))
+         (indexes (sksi-source-indexes source)))
+    (unless (eq (car indexes) rows)
+      (setf indexes (list rows)
+            (sksi-source-indexes source) indexes))
+    (or (cdr (assoc position (cdr indexes)))
+        (let ((table (make-hash-table :test #'equal)))
+          (dolist (row rows)
+            (push row (gethash (sksi-index-key (nth position row)) table)))
+          (push (cons position table) (cdr indexes))
+          table))))
+
 (defun sksi-source-matching-rows (source constraints)
   "The rows of SOURCE whose columns have the values CONSTRAINTS gives, a list
 of (COLUMN-NAME . VALUE). A row is an alist from column name to value."
@@ -232,8 +254,13 @@ of (COLUMN-NAME . VALUE). A row is an alist from column name to value."
                       collect (cons (or (position name columns :test #'string=)
                                         (return-from sksi-source-matching-rows nil))
                                     value)))
+         (candidates (if tests
+                         ;; the first constraint through the index of its column
+                         (reverse (gethash (sksi-index-key (cdr (first tests)))
+                                           (sksi-source-column-index source (car (first tests)))))
+                         (sksi-source-all-rows source)))
          (result nil))
-    (dolist (row (sksi-source-all-rows source))
+    (dolist (row candidates)
       (when (every (lambda (test) (sksi-values-equal? (nth (car test) row) (cdr test))) tests)
         (push (mapcar #'cons columns row) result)))
     (nreverse result)))
