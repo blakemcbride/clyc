@@ -92,6 +92,30 @@ post "assert one to blast" "Asserted" --data-urlencode action=assert --data-urle
 post "blast" "Blasted" --data-urlencode action=blast --data-urlencode 'sentence=(#$isa #$BrowserToolsThing #$Planet)' --data-urlencode mt=UniverseDataMt
 lacks "the blasted fact is gone" "UniverseDataMt" "$U/term?c=BrowserToolsThing"
 curl -s "$U/assertion?id=865911" | grep -q 'value="Blast"' && echo "ok   assertion page has Blast" || echo "FAIL assertion page has Blast"
+check "compose page" "Reserved words" $U/compose
+ke() { name=$1; want=$2; shift 2; check "$name" "$want" -X POST $U/compose --data-urlencode "token=$token" "$@"; }
+check "KE text without the token is refused" "token is missing or wrong" -X POST $U/compose --data-urlencode 'text=Constant: Dog. isa: Collection.'
+ke "KE text with an unknown name does nothing" "These names are no constants: BrowserKeRex" --data-urlencode 'text=Constant: BrowserKeRex. isa: Dog.'
+code "the unknown name was not created" 404 "$U/term?c=BrowserKeRex"
+ke "KE text: create and assert" "5 done, 0 not" --data-urlencode create=1 --data-urlencode 'text=Constant: BrowserKeRex.
+; a comment. with a period
+In Mt: UniversalVocabularyMt.
+isa: Dog DomesticPet.
+comment: "Rex is a dog; a \"good\" one. Weight 3.5 kg.".
+D: forward.
+F: (implies (isa ?X Dog) (likesAsFriend BrowserKeRex ?X)).'
+check "the KE text facts are there" "DomesticPet" "$U/term?c=BrowserKeRex"
+check "the comment kept its semicolon and quotes" 'a "good" one. Weight 3.5 kg.' "$U/term?c=BrowserKeRex"
+ke "KE text: isa is asserted monotonic and forward" "asserted monotonic, forward" --data-urlencode 'text=Constant: BrowserKeRex. In Mt: UniversalVocabularyMt. isa: Individual.'
+ke "KE text: says what is there already" "already in the KB" --data-urlencode check=1 --data-urlencode 'text=Constant: BrowserKeRex. In Mt: UniversalVocabularyMt. isa: Dog.'
+ke "KE text: a refused assertion is reported" "the KB did not accept it" --data-urlencode 'text=Constant: BrowserKeRex. In Mt: UniversalVocabularyMt. genls: Dog.'
+ke "KE text: delete" "unasserted" --data-urlencode 'text=Default Mt: UniversalVocabularyMt. Constant: BrowserKeRex. Delete. isa: DomesticPet.'
+lacks "the deleted fact is gone" "DomesticPet" "$U/term?c=BrowserKeRex"
+ke "KE text: a period is missing" "The last expression has no period" --data-urlencode 'text=Constant: Dog. isa: Dog'
+ke "KE text: a predicate before any constant" "comes before any Constant: directive" --data-urlencode 'text=isa: Dog.'
+ke "KE text is not read by the Lisp reader" "is not a constant name" --data-urlencode 'text=Constant: Dog. conceptuallyRelated: #.(cl:print 1).'
+ke "KE text: rename and kill" "2 done, 0 not" --data-urlencode 'text=Rename: BrowserKeRex "BrowserKeRex2". Kill: BrowserKeRex2.'
+code "the killed constant is gone" 404 "$U/term?c=BrowserKeRex2"
 check "term page: links to create" "create similar | create instance | create spec" "$U/term?c=Dog"
 lacks "term page of an individual: no create instance" "create instance" "$U/term?c=PlanetMars"
 check "create instance form" "( isa NEW Dog )" "$U/create?c=Dog&kind=instance"
@@ -108,7 +132,7 @@ post "create similar" "with 4 assertions like those of PlanetMars" --data-urlenc
 check "the similar constant has the copied facts" "TerrestrialPlanet" "$U/term?c=BrowserToolsMars"
 for n in BrowserToolsRex BrowserToolsPoodle BrowserToolsMars; do curl -s -o /dev/null -X POST $U/edit --data-urlencode "token=$token" --data-urlencode action=kill --data-urlencode name=$n; done
 post "kill" "Killed" --data-urlencode action=kill --data-urlencode name=BrowserToolsThing
-[ "$(grep -c . $W/journal.lisp)" = 23 ] && echo "ok   journal has the 23 changes" || echo "FAIL journal: $(grep -c . $W/journal.lisp) lines"
+[ "$(grep -c . $W/journal.lisp)" = 32 ] && echo "ok   journal has the 32 changes" || echo "FAIL journal: $(grep -c . $W/journal.lisp) lines"
 code  "foreign Host header is refused on a tool page" 403 -H 'Host: example.com' $U/tools
 # Stop the one process this script started: the one listening on its port.
 pid=$(ss -ltnpH "sport = :$port" 2>/dev/null | grep -o 'pid=[0-9]*' | head -1 | cut -d= -f2)

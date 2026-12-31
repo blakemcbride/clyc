@@ -588,6 +588,8 @@ and permission notice:
                                      (:file "paraphrase")
                                      ;; [Clyc] new file: the KB browser over HTTP
                                      (:file "kb-browser")
+                                     ;; [Clyc] NEW: KE Text, Cyc's text format for a batch of changes
+                                     (:file "ke-text")
                                      ;; [Clyc] NEW: the browser's tools
                                      (:file "kb-browser-tools")
                                      (:file "cyc-kernel")

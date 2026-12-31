@@ -1208,7 +1208,18 @@ that paging through it scans the KB once.")
              (unless (and sentence-text mt-text) (browser-refuse "Give a sentence and a microtheory."))
              (let* ((sentence (browser-read-cycl sentence-text))
                     (mt (browser-read-mt mt-text))
-                    (done? (cond ((equal action "assert") (cyc-assert sentence mt))
+                    ;; [Clyc] 2026-12-31: strength and direction, as in
+                    ;; Cyc's Assert tool; left alone, a fact is forward
+                    ;; and a rule backward
+                    (properties (append
+                                 (let ((text (browser-parameter "strength" parameters)))
+                                   (cond ((equal text "monotonic") (list :strength :monotonic))
+                                         ((equal text "default") (list :strength :default))))
+                                 (let ((text (browser-parameter "direction" parameters)))
+                                   (cond ((equal text "forward") (list :direction :forward))
+                                         ((equal text "backward") (list :direction :backward))
+                                         ((equal text "code") (list :direction :code))))))
+                    (done? (cond ((equal action "assert") (cyc-assert sentence mt properties))
                                  ((equal action "blast") (fi-blast sentence mt))
                                  (t (cyc-unassert sentence mt)))))
                (format nil "<p class=~a>~a ~a in ~a.</p>~a"
@@ -1278,6 +1289,8 @@ that paging through it scans the KB once.")
                   <p><label>Sentence<br><textarea name=sentence rows=3 class=cycl>~a</textarea></label></p>~
                   <p><label>Microtheory <input type=text name=mt size=30 value=\"~a\"></label> ~
                   <select name=action aria-label=Action><option value=assert>assert</option><option value=unassert>unassert</option></select> ~
+                  <label>Strength <select name=strength><option value=\"\">default</option><option>monotonic</option></select></label> ~
+                  <label>Direction <select name=direction><option value=\"\">by kind</option><option>forward</option><option>backward</option><option>code</option></select></label> ~
                   <input type=submit value=Do></p></form>~
                   <h2>Create a constant</h2><form method=post action=\"/edit\">~
                   <input type=hidden name=token value=\"~a\"><input type=hidden name=action value=create>~

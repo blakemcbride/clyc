@@ -881,6 +881,53 @@ the argument place of the higher term."
                   digits (+ start *browser-page-size*) *browser-page-size*))))
     (browser-page "Asserted on a day" (get-output-stream-string body))))
 
+;;; Compose KE Text: a batch of changes written as text (ke-text.lisp)
+
+(defun browser-compose-page (http-method parameters)
+  (let* ((text (or (browser-parameter "text" parameters) ""))
+         (create? (and (browser-parameter "create" parameters) t))
+         (check? (and (browser-parameter "check" parameters) t))
+         (body (make-string-output-stream)))
+    (format body "<h1>Compose KE text</h1><form method=post action=\"/compose\">~
+                  <input type=hidden name=token value=\"~a\">~
+                  <p><textarea name=text rows=14 class=cycl>~a</textarea></p>~
+                  <p><label><input type=checkbox name=create value=1~:[~; checked~]> make constants of the names that are not known</label> ~
+                  <label><input type=checkbox name=check value=1~:[~; checked~]> say which assertions are in the KB already</label> ~
+                  <input type=submit value=Eval></p></form>~
+                  <p class=mt>One expression to a period: <span class=cycl>Constant: Rex. In Mt: BaseKB. isa: Dog. ~
+                  comment: &quot;A dog.&quot;. F: (likesAsFriend Rex Rex).</span> Reserved words: Constant, In Mt, ~
+                  Default Mt, Truth Value (TV), Direction (D), F, Enter, Delete, Rename, Kill; any other word before the ~
+                  colon is a predicate about the current constant. Names need no #$; a semicolon starts a comment.</p>"
+            *browser-token* (browser-escape text) create? check?)
+    (when (string= http-method "POST")
+      (unless (equal (browser-parameter "token" parameters) *browser-token*)
+        (error "The form's token is missing or wrong; reload the page and try again."))
+      (let ((results (handler-case
+                         (with-api-request-lock
+                           (ke-text-eval text :create-constants? create? :check-existing? check?))
+                       (ke-text-error (e)
+                         (list (list :fault (princ-to-string e)))))))
+        (cond ((null results)
+               (write-string "<p class=mt>The text asks for nothing.</p>" body))
+              ((eq :fault (first (first results)))
+               (format body "<p class=err>Nothing was done: ~a</p>" (browser-escape (second (first results)))))
+              ((eq :unknown (first (first results)))
+               (format body "<p class=err>Nothing was done. These names are no constants: <span class=cycl>~{~a~^, ~}</span>. ~
+                             Tick the first box to have them made, or correct them.</p>"
+                       (mapcar #'browser-escape (second (first results)))))
+              (t
+               (format body "<h2>~:d done, ~:d not</h2><table><tr><th>Expression</th><th>Result</th></tr>"
+                       (count :done results :key #'first)
+                       (count-if-not (lambda (status) (eq status :done)) results :key #'first))
+               (dolist (result results)
+                 (destructuring-bind (status source message) result
+                   (format body "<tr><td class=cycl>~a</td><td class=~a>~a</td></tr>"
+                           (browser-escape source)
+                           (if (eq status :done) "ok" "err")
+                           (browser-escape message))))
+               (write-string "</table>" body)))))
+    (browser-page "Compose KE text" (get-output-stream-string body))))
+
 ;;; The list of tools
 
 (defun browser-tools-page ()
@@ -892,6 +939,7 @@ the argument place of the higher term."
                 read files; logins and passwords.</p>"
            (list "/alpha" "Alphabetical index" "Every constant, in order of name."
                  "/edit" "Assert, create, rename, merge, kill" "The forms that change the KB."
+                 "/compose" "Compose KE text" "A batch of changes written as KE text."
                  "/find" "Find assertion" "The assertions that say exactly a given sentence."
                  "/hb" "Hierarchy browser" "What is above and below a term by any binary predicate, to a chosen height and depth."
                  "/history" "History" "The terms, assertions and sentences looked at since the browser started."
@@ -917,5 +965,6 @@ the argument place of the higher term."
         ((string= path "/inherited") (values "200 OK" (with-browser-kb (browser-inherited-page parameters))))
         ((string= path "/chronology") (values "200 OK" (with-browser-kb (browser-chronology-page parameters))))
         ((string= path "/when") (values "200 OK" (with-browser-kb (browser-when-page parameters))))
+        ((string= path "/compose") (values "200 OK" (browser-compose-page http-method parameters)))
         ((string= path "/overlap") (values "200 OK" (with-browser-kb (browser-overlap-page parameters))))
         (t (values "404 Not Found" (browser-page "Not found" "<p>No such page.</p>")))))

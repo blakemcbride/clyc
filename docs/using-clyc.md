@@ -823,6 +823,26 @@ BASE+2. It is new code, not a port of Cyc's browser, which LarKC did not ship.
     microtheory, and the reasons if not. Nothing is asserted.
   - **Index overlap** (`/overlap?t=Dog+Wolf`): the assertions that mention all
     of several terms.
+  - **Compose KE text** (`/compose`): a batch of changes written in Cyc's KE
+    Text format and carried out in order, with a table of what was done:
+
+        Constant: Rex.
+        In Mt: UniversalVocabularyMt.
+        isa: Dog DomesticPet.
+        comment: "Rex is a dog.".
+        F: (likesAsFriend Rex Rex).
+
+    An expression is `directive: objects` and ends with a period; names need
+    no `#$`; a semicolon starts a comment. The reserved words are `Constant`,
+    `In Mt`, `Default Mt`, `Truth Value` (`TV`), `Direction` (`D`), `F`,
+    `Enter`, `Delete`, `Rename` and `Kill`; any other word before the colon is
+    a predicate about the current constant, and each object after it makes
+    one assertion. A fact is asserted forward and a rule backward; `isa`,
+    `genls` and the other instances of `#$DefaultMonotonicPredicate`
+    monotonic, the rest default. A name the KB does not know stops the whole
+    text unless the box to make constants is ticked. From Lisp:
+    `(ke-text-eval TEXT :create-constants? T :check-existing? T)`. The text is
+    never given to the Lisp reader.
   - **When** (`/when?date=2010-07-21`): the assertions made on a day, in
     order of time, with who made them. It goes through every assertion and
     takes about six seconds.
@@ -873,7 +893,7 @@ requests to a local port:
 The text you type is read with `*read-eval*` off, so `#.` cannot run code.
 Requests take the same lock as API requests, one at a time.
 
-`tools/tests/browser-tools-test.sh` checks the tool pages and the assertion page's actions (92 checks, port 3722).
+`tools/tests/browser-tools-test.sh` checks the tool pages and the assertion page's actions (109 checks, port 3722).
 `tools/tests/browser-test.sh` starts a browser on port 3702, fetches each
 kind of page, runs the edit forms against a scratch journal and prints a line
 for each of its 47 checks.
