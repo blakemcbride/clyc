@@ -1207,7 +1207,10 @@ middle column says so:
 ```
 
 The condition may also be a sentence for the KB to answer, or an `#$and` of
-several.
+several. RDF in the N-Triples form is read directly:
+`(sksi-register-source #$TriplesKS :driver :ntriples :file "/data/facts.nt")`
+gives the columns `s`, `p`, `o` and `otype` (`iri`, `bnode` or `literal`);
+an IRI is its text, a literal its text, or a number when it is typed as one.
 
 A source is seen only from its content microtheory and those below it. A
 decoding may use an evaluatable function (`(#$PlusFn <column> 1)`). Questions
@@ -1215,7 +1218,7 @@ join tables with each other and with facts in the KB. Rows are attached from
 Lisp only: nothing asserted in the KB makes Clyc open a file, and Clyc
 connects to no database. `(#$sksiSentence (#$ageInYears ?WHO ?AGE))` gives
 only what a source says, leaving out facts asserted in the KB. Not there:
-a database driver of Clyc's own, RDF and web sources, writing to a source,
+a database driver of Clyc's own, SPARQL and web sources, writing to a source,
 `#$fieldEncoding`.
 
 ## Checking Clyc against the server

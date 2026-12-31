@@ -51,10 +51,10 @@
 
 (defstruct (sksi-source (:conc-name sksi-source-))
   ks                ; the #$StructuredKnowledgeSource constant
-  driver            ; :memory, :csv or :function
+  driver            ; :memory, :csv, :ntriples or :function
   columns           ; column names, in order
   rows              ; for :memory, a list of rows (lists of values)
-  file              ; for :csv, the pathname
+  file              ; for :csv and :ntriples, the pathname
   file-date         ; the write date of FILE when ROWS-CACHE was read
   rows-cache
   fetch             ; for :function, a function from the constraints to rows
@@ -83,7 +83,9 @@
 (defun sksi-register-source (ks &key (driver :memory) columns rows file fetch)
   "Attach the rows of the source KS (a constant or its name). DRIVER :MEMORY
 takes COLUMNS (a list of names) and ROWS (a list of lists of values); DRIVER
-:CSV takes FILE, whose first line gives the column names. DRIVER :FUNCTION
+:CSV takes FILE, whose first line gives the column names. DRIVER :NTRIPLES
+takes FILE, RDF triples in the N-Triples form, as rows of the columns \"s\",
+\"p\", \"o\" and \"otype\" (\"iri\", \"bnode\" or \"literal\"). DRIVER :FUNCTION
 takes COLUMNS and FETCH, a function of one argument, a list of (COLUMN-NAME .
 VALUE) that the rows wanted must have (NIL for every row), which returns rows
 as lists of values in the order of COLUMNS; it may return more rows than were
@@ -98,7 +100,7 @@ group is on. Returns the constant."
          (error "Give the column names as a list of strings."))
        (unless (every (lambda (row) (and (listp row) (= (length row) (length columns)))) rows)
          (error "Every row must have ~d values." (length columns))))
-      (:csv
+      ((:csv :ntriples)
        (unless (and file (probe-file file))
          (error "There is no file ~a." file)))
       (:function
@@ -219,11 +221,162 @@ as a number and not in quotes is a number; every other field is a string."
             rows))
     (values columns (nreverse rows))))
 
+;;; ------------------------------------------------------------------
+;;; N-Triples (RDF), read without the Lisp reader. A triple is a row of four
+;;; columns: "s", "p", "o" and "otype", which is "iri", "bnode" or "literal".
+;;; An IRI is the string between the angle brackets, a blank node the string
+;;; "_:name", a literal its text, or a number when its datatype is one of the
+;;; XML Schema number types and its text is written as a number. A language
+;;; tag is dropped.
+
+(defparameter *sksi-ntriples-columns* '("s" "p" "o" "otype"))
+
+(defparameter *sksi-xsd-number-types*
+  '("integer" "decimal" "double" "float" "int" "long" "short" "byte"
+    "nonNegativeInteger" "positiveInteger" "negativeInteger" "nonPositiveInteger"
+    "unsignedInt" "unsignedLong" "unsignedShort" "unsignedByte"))
+
+(defun sksi-parse-ntriples-line (line)
+  "The row LINE gives, NIL for an empty line or a comment; an error for what
+is no triple."
+  (let ((i 0) (length (length line)))
+    (labels ((fail (what) (error "No N-Triples line (~a at ~d): ~a" what i
+                                 (subseq line 0 (min length 120))))
+             (skip-space ()
+               (loop while (and (< i length) (member (char line i) '(#\Space #\Tab)))
+                     do (incf i)))
+             (hex (count)
+               (unless (<= (+ i count) length) (fail "a short escape"))
+               (let ((code (or (ignore-errors (parse-integer line :start i :end (+ i count) :radix 16))
+                               (fail "a bad escape"))))
+                 (incf i count)
+                 (unless (and (< code char-code-limit) (not (<= #xD800 code #xDFFF)))
+                   (fail "a character that cannot be"))
+                 (code-char code)))
+             (iri ()
+               (let ((out (make-string-output-stream)))
+                 (incf i)
+                 (loop
+                   (when (>= i length) (fail "an IRI that does not end"))
+                   (let ((char (char line i)))
+                     (incf i)
+                     (cond ((char= char #\>) (return))
+                           ((char= char #\\)
+                            (when (>= i length) (fail "an escape at the end"))
+                            (let ((kind (char line i)))
+                              (incf i)
+                              (case kind
+                                (#\u (write-char (hex 4) out))
+                                (#\U (write-char (hex 8) out))
+                                (t (fail "an escape that is none")))))
+                           ((or (char<= char #\Space) (find char "<\"{}|^`"))
+                            (fail "a character no IRI has"))
+                           (t (write-char char out)))))
+                 (get-output-stream-string out)))
+             (bnode ()
+               (let ((start i))
+                 (incf i 2)
+                 (loop while (and (< i length)
+                                  (not (member (char line i) '(#\Space #\Tab))))
+                       do (incf i))
+                 ;; the dot that ends the triple is not part of the name
+                 (when (and (= i length) (> i (+ start 2)) (char= (char line (1- i)) #\.))
+                   (decf i))
+                 (when (= i (+ start 2)) (fail "a blank node with no name"))
+                 (subseq line start i)))
+             (literal ()
+               (let ((out (make-string-output-stream)) (datatype nil))
+                 (incf i)
+                 (loop
+                   (when (>= i length) (fail "a string that does not end"))
+                   (let ((char (char line i)))
+                     (incf i)
+                     (cond ((char= char #\") (return))
+                           ((char= char #\\)
+                            (when (>= i length) (fail "an escape at the end"))
+                            (let ((kind (char line i)))
+                              (incf i)
+                              (case kind
+                                (#\t (write-char #\Tab out))
+                                (#\n (write-char #\Newline out))
+                                (#\r (write-char #\Return out))
+                                (#\b (write-char #\Backspace out))
+                                (#\f (write-char #\Page out))
+                                (#\" (write-char #\" out))
+                                (#\' (write-char #\' out))
+                                (#\\ (write-char #\\ out))
+                                (#\u (write-char (hex 4) out))
+                                (#\U (write-char (hex 8) out))
+                                (t (fail "an escape that is none")))))
+                           (t (write-char char out)))))
+                 (cond ((and (< i length) (char= (char line i) #\@))
+                        (incf i)
+                        (let ((start i))
+                          (loop while (and (< i length)
+                                           (or (alphanumericp (char line i)) (char= (char line i) #\-)))
+                                do (incf i))
+                          (when (= i start) (fail "an empty language tag"))))
+                       ((and (< (1+ i) length) (char= (char line i) #\^) (char= (char line (1+ i)) #\^))
+                        (incf i 2)
+                        (unless (and (< i length) (char= (char line i) #\<)) (fail "a datatype that is no IRI"))
+                        (setf datatype (iri))))
+                 (let ((text (get-output-stream-string out)))
+                   (or (and datatype
+                            (let ((hash (position #\# datatype :from-end t)))
+                              (and hash
+                                   (string= "http://www.w3.org/2001/XMLSchema" (subseq datatype 0 hash))
+                                   (member (subseq datatype (1+ hash)) *sksi-xsd-number-types*
+                                           :test #'string=)))
+                            (sksi-csv-number text))
+                       text))))
+             (term (allowed)
+               (skip-space)
+               (when (>= i length) (fail "a triple that stops early"))
+               (let ((char (char line i)))
+                 (cond ((and (char= char #\<) (member :iri allowed)) (values (iri) "iri"))
+                       ((and (char= char #\_) (member :bnode allowed)
+                             (< (1+ i) length) (char= (char line (1+ i)) #\:))
+                        (values (bnode) "bnode"))
+                       ((and (char= char #\") (member :literal allowed)) (values (literal) "literal"))
+                       (t (fail "a term that cannot stand here"))))))
+      (skip-space)
+      (cond ((or (>= i length) (char= (char line i) #\#)) nil)
+            (t
+             (let ((subject (term '(:iri :bnode)))
+                   (predicate (term '(:iri))))
+               (multiple-value-bind (object kind) (term '(:iri :bnode :literal))
+                 (skip-space)
+                 (unless (and (< i length) (char= (char line i) #\.)) (fail "no dot at the end"))
+                 (incf i)
+                 (skip-space)
+                 (unless (or (>= i length) (char= (char line i) #\#)) (fail "something after the dot"))
+                 (list subject predicate object kind))))))))
+
+(defun sksi-read-ntriples (file)
+  "The rows of the N-Triples file FILE."
+  (let ((rows nil) (count 0))
+    (with-open-file (in file :external-format :utf-8)
+      (loop for line = (read-line in nil)
+            for number from 1
+            while line
+            do (let ((row (handler-case (sksi-parse-ntriples-line (string-right-trim '(#\Return) line))
+                            (error (condition)
+                              (error "Line ~d of ~a: ~a" number file condition)))))
+                 (when row
+                   (when (> (incf count) *sksi-max-rows*)
+                     (error "~a has more than ~:d triples." file *sksi-max-rows*))
+                   (push row rows)))))
+    (nreverse rows)))
+
 (defun sksi-source-refresh (source)
-  (when (eq :csv (sksi-source-driver source))
+  (when (member (sksi-source-driver source) '(:csv :ntriples))
     (let ((date (file-write-date (sksi-source-file source))))
       (unless (eql date (sksi-source-file-date source))
-        (multiple-value-bind (columns rows) (sksi-read-csv (sksi-source-file source))
+        (multiple-value-bind (columns rows)
+            (if (eq :ntriples (sksi-source-driver source))
+                (values (copy-list *sksi-ntriples-columns*)
+                        (sksi-read-ntriples (sksi-source-file source)))
+                (sksi-read-csv (sksi-source-file source)))
           (setf (sksi-source-columns source) columns
                 (sksi-source-rows-cache source) rows
                 (sksi-source-file-date source) date))))))
@@ -235,7 +388,7 @@ as a number and not in quotes is a number; every other field is a string."
 (defun sksi-source-all-rows (source)
   (sksi-source-refresh source)
   (case (sksi-source-driver source)
-    (:csv (sksi-source-rows-cache source))
+    ((:csv :ntriples) (sksi-source-rows-cache source))
     (:function (sksi-source-fetch-rows source nil))
     (t (sksi-source-rows source))))
 
@@ -778,7 +931,7 @@ source gives it, leaving out what is only asserted in the KB"
          (format out "<h2>~a</h2><table>" (browser-term-html ks))
          (format out "<tr><th>Rows from</th><td>~a</td></tr>"
                  (case (sksi-source-driver source)
-                   (:csv (browser-escape (format nil "the file ~a" (sksi-source-file source))))
+                   ((:csv :ntriples) (browser-escape (format nil "the file ~a" (sksi-source-file source))))
                    (:function "a Lisp function, asked for each question")
                    (t "a table in memory")))
          (format out "<tr><th>State</th><td>~a</td></tr>"

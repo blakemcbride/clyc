@@ -39,6 +39,7 @@ terms = [('mt', 'ClycSkContentMt'), ('qmt', 'ClycSkQueryMt'), ('other', 'ClycSkO
          ('salary', 'clycSkSalary'), ('cname', 'clycSkCityName'), ('pop', 'clycSkPopulation'),
          ('fav', 'clycSkFavourite'), ('tag', 'clycSkTag'), ('rfn', 'ClycSkRegionFn'), ('home', 'clycSkHome'),
          ('tks', 'ClycSkTriplesKS'), ('tps', 'ClycSkTriplesPS'), ('tls', 'ClycSkTriplesLS'),
+         ('nks', 'ClycSkRdfKS'), ('nps', 'ClycSkRdfPS'), ('nls', 'ClycSkRdfLS'), ('nborn', 'clycSkRdfBornIn'),
          ('born', 'clycSkBornIn'), ('knows', 'clycSkKnows'), ('favborn', 'clycSkBornInFavourite')]
 L = ['(in-package :clyc)',
      '(setf *print-pretty* nil *print-circle* nil *read-default-float-format* (quote double-float))',
@@ -61,10 +62,10 @@ for fn, col in (('pfn', 'person'), ('cfn', 'city'), ('money', None)):
     A('(list #$resultIsa *%s* %s)' % (fn, '*%s*' % col if col else '#$Individual'))
 A('(list #$isa *rfn* #$UnaryFunction)'); A('(list #$isa *rfn* #$ReifiableFunction)'); A('(list #$arity *rfn* 1)')
 A('(list #$arg1Isa *rfn* #$Thing)'); A('(list #$resultIsa *rfn* *city*)')
-for p in ('age', 'name', 'lives', 'next', 'salary', 'cname', 'pop', 'tag', 'home', 'born', 'knows', 'favborn'):
+for p in ('age', 'name', 'lives', 'next', 'salary', 'cname', 'pop', 'tag', 'home', 'born', 'knows', 'favborn', 'nborn'):
     A('(list #$isa *%s* #$BinaryPredicate)' % p); A('(list #$arity *%s* 2)' % p)
 A('(list #$isa *fav* #$UnaryPredicate)'); A('(list #$arity *fav* 1)')
-for ks, ps, ls in (('pks', 'pps', 'pls'), ('cks', 'cps', 'cls'), ('mks', 'mps', 'mls'), ('tks', 'tps', 'tls')):
+for ks, ps, ls in (('pks', 'pps', 'pls'), ('cks', 'cps', 'cls'), ('mks', 'mps', 'mls'), ('tks', 'tps', 'tls'), ('nks', 'nps', 'nls')):
     A('(list #$isa *%s* #$StructuredKnowledgeSource)' % ks)
     A('(list #$isa *%s* #$PhysicalSchema)' % ps); A('(list #$isa *%s* #$LogicalSchema)' % ls)
     A('(list #$physicalSchemaSourceMap *%s* *%s*)' % (ps, ks))
@@ -115,6 +116,23 @@ def cmean(cond, sent): A('(list #$conditionalMeaningSentenceOfSchema (list #$The
 cmean('(list #$equals %s "born")' % TS, '(list *born* %s %s)' % (TP, TC))
 cmean('(list #$equals "knows" %s)' % TS, '(list *knows* %s %s)' % (TP, TP2))
 cmean('(list #$and (list #$equals %s "born") (list *fav* %s))' % (TS, TC), '(list *favborn* %s %s)' % (TP, TC))
+# the same triples as RDF (N-Triples), with lines that are hard to read
+with open(os.path.join(d, 'triples.nt'), 'w', encoding='utf-8') as f:
+    f.write('# a comment\n\n')
+    for i, t in enumerate(triples):
+        obj = ('"%s"' % t[2]) if t[1] == 'born' else ('<http://ex.org/person/%d>' % t[2])
+        if i % 7 == 0 and t[1] == 'born': obj += '@en'
+        f.write('<http://ex.org/person/%d> <http://ex.org/%s> %s .%s\n' % (t[0], t[1], obj, '\r' if i % 5 == 0 else ''))
+    f.write('_:b1 <http://ex.org/age> "42"^^<http://www.w3.org/2001/XMLSchema#integer> . # trailing comment\n')
+    f.write('<http://ex.org/x> <http://ex.org/note> "a \\"quoted\\" tab\\there \\u00e9 \\\\" .\n')
+    f.write('<http://ex.org/x> <http://ex.org/sameAs> _:b2.\n')
+NP, NC, NS, NK = lv('nls', '*person*', 1), lv('nls', '*city*', 1), lv('nls', '#$CharacterString', 1), lv('nls', '#$CharacterString', 2)
+dec('nls', 'nps', '*person*', 1, '(list *pfn* %s)' % pv('nps', 's'))
+dec('nls', 'nps', '*city*', 1, '(list *cfn* %s)' % pv('nps', 'o'))
+dec('nls', 'nps', '#$CharacterString', 1, pv('nps', 'p'))
+dec('nls', 'nps', '#$CharacterString', 2, pv('nps', 'otype'))
+A('(list #$conditionalMeaningSentenceOfSchema (list #$TheSet *nls*) (list #$and (list #$equals %s "http://ex.org/born") (list #$equals %s "literal")) *nls* (list *nborn* %s %s))' % (NS, NK, NP, NC))
+L.append('(sksi-register-source *nks* :driver :ntriples :file "%s")' % os.path.join(d, 'triples.nt'))
 L.append('(sksi-register-source *tks* :driver :csv :file "%s")' % os.path.join(d, 'triples.csv'))
 L.append('(sksi-register-source *pks* :driver :csv :file "%s")' % os.path.join(d, 'people.csv'))
 L.append('(sksi-register-source *cks* :driver :csv :file "%s")' % os.path.join(d, 'cities.csv'))
@@ -129,9 +147,9 @@ def ids(q, var='?P', mt='*qmt*'):
 def idl(xs): return ','.join(str(x) for x in sorted(xs)) if xs else ''
 ALL = '(:productivity-limit :positive-infinity)'
 out('before-activation', n('(list *age* (quote ?P) (quote ?A))'), 0)
-for k in ('pks', 'cks', 'mks', 'tks'): L.append('(sksi-activate-source *%s*)' % k)
-out('sources', '(length (sksi-sources))', 4)
-out('rows', '(sort (mapcar (function fifth) (sksi-sources)) (function <))', '(2 %d %d %d)' % (len(cities), len(people), len(triples)))
+for k in ('pks', 'cks', 'mks', 'tks', 'nks'): L.append('(sksi-activate-source *%s*)' % k)
+out('sources', '(length (sksi-sources))', 5)
+out('rows', '(sort (mapcar (function fifth) (sksi-sources)) (function <))', '(2 %d %d %d %d)' % (len(cities), len(people), len(triples), len(triples) + 3))
 out('age-all', n('(list *age* (quote ?P) (quote ?A))'), len(people))
 out('age-of-17', '(new-cyc-query (list *age* (list *pfn* 17) (quote ?A)) *qmt*)', '(((?A . %d)))' % people[16][2])
 a30 = [p[0] for p in people if p[2] == people[4][2]]
@@ -183,6 +201,16 @@ out('cond-asked-of-the-kb', n('(list *favborn* (quote ?P) (quote ?C))'), len([b 
 out('cond-join', ids('(list #$and (list *born* (quote ?P) (quote ?C)) (list *cname* (quote ?C) "Austin"))'), idl(set(b[0] for b in born if b[1] == 'AUS')))
 out('cond-two-tables', ids('(list #$and (list *born* (quote ?P) (quote ?C)) (list *lives* (quote ?P) (quote ?C)))'), idl(set(b[0] for b in born if b[0] <= len(people) and people[b[0] - 1][3] == b[1])))
 out('cond-fixes-the-column', '(sksi-condition-constraints (third (find *born* (sksi-source-description *tks*) :key (function caar))) (second (first (sksi-source-description *tks*))))', '(("p" . "born"))')
+out('rdf-born', n('(list *nborn* (quote ?P) (quote ?C))'), len(born))
+out('rdf-born-of-7', n('(list *nborn* (list *pfn* "http://ex.org/person/7") (quote ?C))'), len([b for b in born if b[0] == 7]))
+out('rdf-join', n('(list #$and (list *nborn* (quote ?P) (quote ?C)) (list *cname* (quote ?C) "Austin"))'), len([b for b in born if b[1] == 'AUS']))
+out('rdf-typed-number', '(sksi-parse-ntriples-line "_:b1 <http://ex.org/age> \\"42\\"^^<http://www.w3.org/2001/XMLSchema#integer> . # c")', '("_:b1" "http://ex.org/age" 42 "literal")')
+out('rdf-typed-not-a-number', '(sksi-parse-ntriples-line "<a:b> <a:c> \\"42\\"^^<http://ex.org/code> .")', '("a:b" "a:c" "42" "literal")')
+out('rdf-escapes', '(equal (sksi-parse-ntriples-line "<a:b> <a:c> \\"a \\\\\\"q\\\\\\" \\\\t \\\\u00e9 \\\\\\\\\\" .") (list "a:b" "a:c" (format nil "a \\"q\\" ~a ~a \\\\" (code-char 9) (code-char 233)) "literal"))', 'T')
+out('rdf-bnode-object', '(sksi-parse-ntriples-line "<a:b> <a:c> _:b2.")', '("a:b" "a:c" "_:b2" "bnode")')
+out('rdf-comment', '(list (sksi-parse-ntriples-line "  # only a comment") (sksi-parse-ntriples-line ""))', '(NIL NIL)')
+for name, line in (('no-dot', '<a:b> <a:c> <a:d>'), ('literal-subject', '\\"x\\" <a:c> <a:d> .'), ('bnode-predicate', '<a:b> _:p <a:d> .'), ('open-string', '<a:b> <a:c> \\"x .'), ('bad-escape', '<a:b> <a:c> \\"\\\\q\\" .'), ('space-in-iri', '<a b> <a:c> <a:d> .'), ('extra', '<a:b> <a:c> <a:d> . <a:e>'), ('two-terms', '<a:b> <a:c> .'), ('lisp', '#.(print 1)')):
+    out('rdf-refuses-' + name, '(handler-case (sksi-parse-ntriples-line "%s") (error () :refused))' % line, 'NIL' if name == 'lisp' else ':REFUSED')
 out('memory', n('(list *tag* (quote ?K) (quote ?V))'), 2)
 out('memory-one', '(new-cyc-query (list *tag* 2 (quote ?V)) *qmt*)', '(((?V . "two")))')
 L.append('(sksi-register-source *mks* :driver :memory :columns (list "k" "v") :rows (list (list 1 "one") (list 2 "two") (list 3 "three")))')
