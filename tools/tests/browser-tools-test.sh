@@ -6,7 +6,7 @@
 # listening on the port already.
 top=$(cd "$(dirname "$0")/../../.." && pwd); base=${1:-3720}; port=$((base+2)); U=http://localhost:$port
 W=$(mktemp -d /tmp/clyc-browser.XXXXXX)
-(sleep 120 | CLYC_WORLD=$W/none.core CLYC_JOURNAL=$W/journal.lisp timeout 130 "$top/clyc/tools/clyc.sh" --no-extensions --browser=$base > $W/log 2>&1) &
+(sleep 150 | CLYC_WORLD=$W/none.core CLYC_JOURNAL=$W/journal.lisp timeout 160 "$top/clyc/tools/clyc.sh" --no-extensions --browser=$base > $W/log 2>&1) &
 for i in $(seq 1 60); do curl -s -o /dev/null $U/ && break; sleep 2; done
 text() { curl -s -m 60 "$@" | sed 's/<style>[^<]*<\/style>//; s/<script>.*<\/script>//' | tr '\n' ' ' | sed 's/<[^>]*>/ /g; s/&quot;/"/g; s/  */ /g'; }
 check() { name=$1; want=$2; shift 2; if text "$@" | grep -q -F "$want"; then echo "ok   $name"; else echo "FAIL $name (wanted: $want)"; fi; }
@@ -41,6 +41,25 @@ check "history has the sentence" "GasGiant" $U/history
 check "clearing the history without the token is refused" "token is missing or wrong" -X POST $U/history
 token=$(curl -s $U/history | grep -o 'name=token value="[0-9a-f]*"' | head -1 | sed 's/.*value="//; s/"//')
 lacks "clearing the history" "GasGiant" -X POST $U/history --data-urlencode "token=$token"
+check "assertion page: who asserted it" "Asserted by CycTermLearner-2010Edition" "$U/assertion?id=865911"
+check "assertion page: when" "Asserted on 2010-07-21" "$U/assertion?id=865911"
+check "assertion page: links to the tools" "Query similar" "$U/assertion?id=865911"
+curl -s "$U/assertion?id=865911" | grep -q 'value="Change it"' && echo "ok   assertion page: change form" || echo "FAIL assertion page: change form"
+post() { name=$1; want=$2; shift 2; check "$name" "$want" -X POST $U/edit --data-urlencode "token=$token" "$@"; }
+post "create" "Created" --data-urlencode action=create --data-urlencode name=BrowserToolsThing
+post "assert" "Asserted" --data-urlencode action=assert --data-urlencode 'sentence=(#$isa #$BrowserToolsThing #$Planet)' --data-urlencode mt=UniverseDataMt
+post "change sentence, microtheory, strength and direction" "Changed to" --data-urlencode action=change --data-urlencode 'oldsentence=(#$isa #$BrowserToolsThing #$Planet)' --data-urlencode oldmt=UniverseDataMt --data-urlencode 'sentence=(#$isa #$BrowserToolsThing #$GasGiant)' --data-urlencode mt=BaseKB --data-urlencode strength=monotonic --data-urlencode direction=backward
+id=$(curl -s "$U/term?c=BrowserToolsThing" | grep -o 'assertion?id=[0-9]*' | head -1 | cut -d= -f2)
+check "the changed assertion is in the new microtheory" "Microtheory BaseKB" "$U/assertion?id=$id"
+check "the changed assertion has the new strength and direction" "Strength monotonic Direction backward" "$U/assertion?id=$id"
+lacks "the old assertion is gone" "UniverseDataMt" "$U/term?c=BrowserToolsThing"
+post "a change the KB refuses leaves the old one" "did not accept" --data-urlencode action=change --data-urlencode 'oldsentence=(#$isa #$BrowserToolsThing #$GasGiant)' --data-urlencode oldmt=BaseKB --data-urlencode 'sentence=(#$genls #$BrowserToolsThing #$GasGiant)' --data-urlencode mt=BaseKB
+check "the old one is still there" "GasGiant" "$U/term?c=BrowserToolsThing"
+post "change of an assertion that is not there is refused" "no longer in the KB" --data-urlencode action=change --data-urlencode 'oldsentence=(#$isa #$BrowserToolsThing #$Planet)' --data-urlencode oldmt=BaseKB --data-urlencode 'sentence=(#$isa #$BrowserToolsThing #$Planet)' --data-urlencode mt=BaseKB
+post "reassert" "Reasserted" --data-urlencode action=reassert --data-urlencode 'sentence=(#$isa #$BrowserToolsThing #$GasGiant)' --data-urlencode mt=BaseKB
+check "a change without the token is refused" "token is missing or wrong" -X POST $U/edit --data-urlencode action=reassert --data-urlencode 'sentence=(#$isa #$BrowserToolsThing #$GasGiant)' --data-urlencode mt=BaseKB
+post "kill" "Killed" --data-urlencode action=kill --data-urlencode name=BrowserToolsThing
+[ "$(grep -c . $W/journal.lisp)" = 7 ] && echo "ok   journal has the 7 changes" || echo "FAIL journal: $(grep -c . $W/journal.lisp) lines"
 code  "foreign Host header is refused on a tool page" 403 -H 'Host: example.com' $U/tools
 # Stop the one process this script started: the one listening on its port.
 pid=$(ss -ltnpH "sport = :$port" 2>/dev/null | grep -o 'pid=[0-9]*' | head -1 | cut -d= -f2)

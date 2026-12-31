@@ -786,7 +786,12 @@ BASE+2. It is new code, not a port of Cyc's browser, which LarKC did not ship.
   takes about five seconds.
 - **An assertion's page** gives its microtheory, truth, strength and
   direction, says whether it was asserted or what it follows from, and lists
-  what rests on it. An asserted one has a button to unassert it.
+  what rests on it, with who asserted it and when, and the stored (HL) form
+  where it differs. It links to the WFF check, to the same sentence in other
+  microtheories and to the query and assert forms filled in with it. An
+  asserted one has a form to change its sentence, microtheory, strength or
+  direction (`cyc-edit`: the old one goes only if the new one is accepted), a
+  button to reassert it and one to unassert it.
 - **Find**, in the bar at the top, takes the start of a constant's name. An
   exact name goes straight to the term; otherwise you get the constants whose
   name starts with the text and those that contain it. Case does not count.
@@ -834,7 +839,7 @@ requests to a local port:
 The text you type is read with `*read-eval*` off, so `#.` cannot run code.
 Requests take the same lock as API requests, one at a time.
 
-`tools/tests/browser-tools-test.sh` checks the tool pages (28 checks, port 3722).
+`tools/tests/browser-tools-test.sh` checks the tool pages and the assertion page's actions (45 checks, port 3722).
 `tools/tests/browser-test.sh` starts a browser on port 3702, fetches each
 kind of page, runs the edit forms against a scratch journal and prints a line
 for each of its 47 checks.

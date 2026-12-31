@@ -908,10 +908,29 @@ that paging through it scans the KB once.")
         (format body "<p>~a</p>" (browser-escape english))))
     (format body "<table><tr><th>Microtheory</th><td class=cycl>~a</td></tr>~
                   <tr><th>Truth</th><td>~(~a~)</td></tr><tr><th>Strength</th><td>~(~a~)</td></tr>~
-                  <tr><th>Direction</th><td>~(~a~)</td></tr></table>"
+                  <tr><th>Direction</th><td>~(~a~)</td></tr>~@[<tr><th>Asserted by</th><td class=cycl>~a</td></tr>~]~
+                  ~@[<tr><th>Asserted on</th><td>~a</td></tr>~]~@[<tr><th>HL formula</th><td class=cycl>~a</td></tr>~]</table>"
             (browser-term-html (assertion-mt assertion))
             (assertion-truth assertion) (assertion-strength assertion)
-            (assertion-direction assertion))
+            (assertion-direction assertion)
+            ;; [Clyc] 2026-12-31: who asserted it and when, and the stored
+            ;; form where it is not the sentence itself, as Cyc's browser shows
+            (let ((who (ignore-errors (asserted-by assertion))))
+              (and who (browser-term-html who)))
+            (let ((date (ignore-errors (asserted-when assertion))))
+              (and (integerp date) (<= 10000101 date 99991231)
+                   (format nil "~d-~2,'0d-~2,'0d"
+                           (floor date 10000) (mod (floor date 100) 100) (mod date 100))))
+            (let ((hl (ignore-errors (assertion-formula assertion))))
+              (and hl (not (equal hl formula)) (browser-term-html hl))))
+    ;; the tools that take this sentence
+    (let ((sentence-text (browser-url-encode (let ((*print-pretty* nil)) (prin1-to-string formula))))
+          (mt-text (browser-url-encode (let ((*print-pretty* nil)) (prin1-to-string (assertion-mt assertion))))))
+      (format body "<p><a href=\"/wff?s=~a&amp;mt=~a\">WFF check</a> | ~
+                    <a href=\"/find?s=~a\">Find similar</a> (the same sentence in any microtheory) | ~
+                    <a href=\"/query?s=~a&amp;mt=~a\">Query similar</a> | ~
+                    <a href=\"/edit?sentence=~a&amp;mt=~a\">Assert similar</a></p>"
+              sentence-text mt-text sentence-text sentence-text mt-text sentence-text mt-text))
     (write-string "<h2>Why it is in the KB</h2><ul>" body)
     (dolist (argument (assertion-arguments assertion))
       (if (asserted-argument-p argument)
@@ -931,6 +950,35 @@ that paging through it scans the KB once.")
                    (when (assertion-p conclusion)
                      (format body "<li>~a</li>" (browser-support-html conclusion)))))
         (write-string "</ul>" body)))
+    ;; [Clyc] 2026-12-31: edit, change microtheory, strength or direction
+    ;; (one form; CYC-EDIT does it), and reassert, as Cyc's browser has them
+    (when (some #'asserted-argument-p (assertion-arguments assertion))
+      (let ((sentence-text (browser-escape (let ((*print-pretty* nil)) (prin1-to-string formula))))
+            (mt-text (browser-escape (let ((*print-pretty* nil)) (prin1-to-string (assertion-mt assertion))))))
+        (format body "<h2>Change</h2><form method=post action=\"/edit\">~
+                      <input type=hidden name=token value=\"~a\"><input type=hidden name=action value=change>~
+                      <input type=hidden name=oldsentence value=\"~a\"><input type=hidden name=oldmt value=\"~a\">~
+                      <p><label>Sentence<br><textarea name=sentence rows=3 class=cycl>~a</textarea></label></p>~
+                      <p><label>Microtheory <input type=text name=mt size=40 value=\"~a\"></label> ~
+                      <label>Strength <select name=strength>~
+                      <option value=default~:[~; selected~]>default</option>~
+                      <option value=monotonic~:[~; selected~]>monotonic</option></select></label> ~
+                      <label>Direction <select name=direction>~
+                      <option value=backward~:[~; selected~]>backward</option>~
+                      <option value=forward~:[~; selected~]>forward</option>~
+                      <option value=code~:[~; selected~]>code</option></select></label> ~
+                      <input type=submit value=\"Change it\"></p></form>~
+                      <form method=post action=\"/edit\">~
+                      <input type=hidden name=token value=\"~a\"><input type=hidden name=action value=reassert>~
+                      <input type=hidden name=sentence value=\"~a\"><input type=hidden name=mt value=\"~a\">~
+                      <input type=submit value=\"Reassert\"> <span class=mt>takes it away and asserts it afresh, so that what follows from it is worked out again</span></form>"
+                *browser-token* sentence-text mt-text sentence-text mt-text
+                (eq :default (assertion-strength assertion))
+                (eq :monotonic (assertion-strength assertion))
+                (eq :backward (assertion-direction assertion))
+                (eq :forward (assertion-direction assertion))
+                (eq :code (assertion-direction assertion))
+                *browser-token* sentence-text mt-text)))
     (when (some #'asserted-argument-p (assertion-arguments assertion))
       (format body "<h2>Remove</h2><form method=post action=\"/edit\">~
                     <input type=hidden name=token value=\"~a\"><input type=hidden name=action value=unassert>~
@@ -1135,6 +1183,42 @@ that paging through it scans the KB once.")
                        (if (and (not done?) (equal action "assert"))
                            (browser-refusal-html sentence mt)
                            ""))))
+            ;; [Clyc] 2026-12-31: the assertion page's Change and Reassert
+            ((member action '("change" "reassert") :test #'equal)
+             (unless (and sentence-text mt-text) (browser-refuse "Give a sentence and a microtheory."))
+             (let* ((reassert? (equal action "reassert"))
+                    (sentence (browser-read-cycl sentence-text))
+                    (mt (browser-read-mt mt-text))
+                    (old-sentence (if reassert?
+                                      sentence
+                                      (browser-read-cycl (or (browser-parameter "oldsentence" parameters)
+                                                             (browser-refuse "The old sentence is missing.")))))
+                    (old-mt (if reassert?
+                                mt
+                                (browser-read-mt (or (browser-parameter "oldmt" parameters)
+                                                     (browser-refuse "The old microtheory is missing.")))))
+                    (old (or (first (browser-find-assertions old-sentence old-mt))
+                             (browser-refuse "That assertion is no longer in the KB.")))
+                    (strength (let ((text (browser-parameter "strength" parameters)))
+                                (cond ((equal text "monotonic") :monotonic)
+                                      ((equal text "default") :default)
+                                      (t (assertion-strength old)))))
+                    (direction (let ((text (browser-parameter "direction" parameters)))
+                                 (cond ((equal text "forward") :forward)
+                                       ((equal text "backward") :backward)
+                                       ((equal text "code") :code)
+                                       (t (assertion-direction old)))))
+                    (done? (cyc-edit old-sentence sentence old-mt mt
+                                     (list :strength strength :direction direction)))
+                    (new (and done? (first (browser-find-assertions sentence mt)))))
+               (format nil "<p class=~a>~a ~a in ~a~@[ (<a href=\"/assertion?id=~d\">the assertion</a>)~].</p>~a"
+                       (if done? "ok" "err")
+                       (cond ((not done?) "The KB did not accept:")
+                             (reassert? "Reasserted")
+                             (t "Changed to"))
+                       (browser-cycl sentence) (browser-cycl mt)
+                       (and new (assertion-id new))
+                       (if done? "" (browser-refusal-html sentence mt)))))
             (t (browser-refuse "Unknown action."))))))
 
 (defun browser-edit-page (parameters result)
