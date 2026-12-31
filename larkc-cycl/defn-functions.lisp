@@ -434,11 +434,15 @@ microtheory and with NIL, the answers are the same)."
              (fort-p (first object))
              (ignore-errors (isa? (first object) #$Predicate #$EverythingPSC))))))
 
+;; [Clyc] 2026-12-31 (defnsweep1 to 3): the empty set is a set of any type.
+;; The server says (#$isa (#$TheSet) #$PointSet), a collection that has this
+;; test and is no (#$SetOfTypeFn ...) term, and denies (#$TheSet 1 2) there.
 (define-defn cyc-set-of-type-sufficient (object)
   (let ((type (first (defn-collection-args #$SetOfTypeFn))))
-    (and type
-         (consp object) (eq (first object) #$TheSet) (listp (cdr (last object)))
-         (every (lambda (item) (defn-instance? item type)) (rest object)))))
+    (and (consp object) (eq (first object) #$TheSet) (listp (cdr (last object)))
+         (if type
+             (every (lambda (item) (defn-instance? item type)) (rest object))
+             (null (rest object))))))
 
 (define-defn cyc-set-of-type-necessary (object)
   (let ((type (first (defn-collection-args #$SetOfTypeFn))))

@@ -982,3 +982,10 @@ The `kb-` functions under assert and unassert are API functions on both systems 
 - Nine evaluation functions are not written. Asked on the server, `(#$evaluate ?X (#$TermURIFn #$Dog))`, `(#$StateForCityFn #$CityOfAustinTX)`, `(#$TransformRelationTuplesFn ...)` and `(#$TimeIntervalOfSpecStringFn "[2008-08-15, 2010-02-27]")` give no value in `#$BaseKB` or `#$EverythingPSC` (the control `(#$PlusFn 1 2)` gives 3), and `cyc-evaluate` gives NIL: there is nothing to copy. Not tried: the two `...Quad3D` predicates, `#$arbitraryPath4DOrdering`, `#$UniqueWordSenseFn` (no word constant in OpenCyc to try it on), `#$TypesMostOftenAssertedUsingToolFn`.
 
 `hookerrs.sh` was started over all 611 step and scenario files the same day (the run of 2026-12-28 had broken off at `samprule`).
+
+## A definition applied to a constant; the empty set (2026-12-31)
+
+Found by the sweep `defnsweep1` to `3` (every collection with a definition test against sixteen values):
+
+- The server says `(#$isa #$BaseKB #$MonadicMicrotheory)` and `(#$isa #$Dog #$SubLTemplate)`, each with the support `(:DEFN ...)`, and `(#$not (#$isa #$Dog #$MonadicMicrotheory))`: a `#$defnIff` decides for a constant too, where `#$isa` does not give the collection. `removal-isa-defn-pos-expand` had been written to find nothing ("no definition in the KB admits a constant"); it now adds the node when the collection has an if-and-only-if test (none of the seven the server lacks) that admits the term, and `removal-isa-defn-neg-expand` the negation when it rejects it.
+- `cyc-set-of-type-sufficient` is also the test of collections that are no `(#$SetOfTypeFn T)` term (`#$PointSet`, `#$SetOfSets` and fourteen more). There the server takes the empty set `(#$TheSet)` and nothing else; Clyc took nothing.

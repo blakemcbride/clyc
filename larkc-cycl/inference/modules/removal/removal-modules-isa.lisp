@@ -225,8 +225,26 @@ NAUT; of OBJECT only, when one is given."
       *isa-non-fort-collection-cost*
       *isa-fort-collection-cost*))
 
+;; [Clyc] 2026-12-31 (answers tests defnsweep1 to 3): there are such
+;; definitions after all. The server says (#$isa #$BaseKB #$MonadicMicrotheory)
+;; and (#$isa #$Dog #$SubLTemplate) with the support (:DEFN ...): a constant
+;; that the collection's #$defnIff admits and #$isa does not give. Only an
+;; if-and-only-if definition is used here, and none of those the server lacks.
+(defun clyc-fort-admitted-by-iff-defn? (v-term collection)
+  (and (fort-p v-term)
+       (fort-p collection)
+       (ignore-errors (iff-defn collection nil))
+       (not (ignore-errors (clyc-defn-the-server-lacks? collection)))
+       t))
+
 (defun removal-isa-defn-pos-expand (asent &optional sense)
-  (declare (ignore asent sense))
+  (declare (ignore sense))
+  (let ((v-term (atomic-sentence-arg1 asent))
+        (collection (atomic-sentence-arg2 asent)))
+    (when (and (clyc-fort-admitted-by-iff-defn? v-term collection)
+               (not (ignore-errors (isa? v-term collection)))
+               (ignore-errors (defns-admit? collection v-term)))
+      (removal-add-node (make-hl-support :defn asent))))
   nil)
 ;; [Clyc] The negative defn module's two functions had no bodies, so
 ;; (#$not (#$isa "a" #$Integer)) had no answer. RECONSTRUCTED from the module's
@@ -245,11 +263,17 @@ NAUT; of OBJECT only, when one is given."
     ;; not (#$isa 5 C) for a new collection C whose only definition is a
     ;; sufficient one that 5 fails (declscen): see
     ;; CLYC-NON-FORT-ISA-EXCLUDED?.
-    (when (and (not (fort-p v-term))
-               (or (ignore-errors (defns-reject? collection v-term))
-                   (and (or (numberp v-term) (stringp v-term))
-                        (fort-p collection)
-                        (clyc-non-fort-isa-excluded? v-term collection *mt*))))
+    (when (or (and (not (fort-p v-term))
+                   (or (ignore-errors (defns-reject? collection v-term))
+                       (and (or (numberp v-term) (stringp v-term))
+                            (fort-p collection)
+                            (clyc-non-fort-isa-excluded? v-term collection *mt*))))
+              ;; [Clyc] 2026-12-31: a constant that the collection's #$defnIff
+              ;; rejects: the server affirms
+              ;; (#$not (#$isa #$Dog #$MonadicMicrotheory))
+              (and (clyc-fort-admitted-by-iff-defn? v-term collection)
+                   (not (ignore-errors (isa? v-term collection)))
+                   (ignore-errors (defns-reject? collection v-term))))
       (removal-add-node (make-hl-support :defn (make-negation asent)))))
   nil)
 ;; (defun removal-isa-defn-check-expand (asent) ...) -- active declareFunction, no body
