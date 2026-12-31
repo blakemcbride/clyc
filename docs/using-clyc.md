@@ -891,6 +891,10 @@ BASE+2. It is new code, not a port of Cyc's browser, which LarKC did not ship.
   (`&kind=gafs`, `&kind=rules`).
 - **Reconsider**, on an assertion's page, has truth maintenance look at its
   arguments again and drop one that rests on what is no longer in the KB.
+- **Assert meta**, on an assertion's page, opens the assert form with a
+  sentence about the assertion, written `(#$comment (#$ist MT SENTENCE) "")`,
+  to change into what is to be said. **Repropagate** runs forward inference
+  from the assertion once more.
 - **Blast**, on an assertion's page, removes the assertion with everything it
   rests on in its microtheory, asserted or deduced (`fi-blast`).
 - **Applicable relations** (`/applicable?c=PlanetMars`, linked from a term's
@@ -948,7 +952,7 @@ The text you type is read with `*read-eval*` off, so `#.` cannot run code.
 Requests take the same lock as API requests, one at a time.
 
 `tools/tests/browser-tools-ill-test.sh` sends the tool pages about ten thousand requests that are not what they expect (none may be answered with an error inside Clyc or echo a script tag).
-`tools/tests/browser-tools-test.sh` checks the tool pages and the assertion page's actions (172 checks, port 3722).
+`tools/tests/browser-tools-test.sh` checks the tool pages and the assertion page's actions (178 checks, port 3722).
 `tools/tests/browser-test.sh` starts a browser on port 3702, fetches each
 kind of page, runs the edit forms against a scratch journal and prints a line
 for each of its 47 checks.

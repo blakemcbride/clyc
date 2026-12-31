@@ -1017,8 +1017,13 @@ that paging through it scans the KB once.")
                     <a href=\"/find?s=~a\">Find similar</a> (the same sentence in any microtheory) | ~
                     <a href=\"/query?s=~a&amp;mt=~a\">Query similar</a> | ~
                     <a href=\"/edit?sentence=~a&amp;mt=~a\">Assert similar</a> | ~
+                    <a href=\"/edit?sentence=~a&amp;mt=~a\">Assert meta</a> (a sentence about this assertion) | ~
                     <a href=\"/diagnose?id=~d\">Diagnose</a></p>"
-              sentence-text mt-text sentence-text sentence-text mt-text sentence-text mt-text id))
+              sentence-text mt-text sentence-text sentence-text mt-text sentence-text mt-text
+              (browser-url-encode
+               (let ((*print-pretty* nil))
+                 (format nil "(#$comment (#$ist ~s ~s) \"\")" (assertion-mt assertion) formula)))
+              mt-text id))
     ;; [Clyc] 2026-12-31: the assertions about this assertion (meta-assertions)
     (let ((meta (remove assertion (ignore-errors (with-every-mt-relevant (gather-index assertion t))))))
       (when meta
@@ -1084,6 +1089,15 @@ that paging through it scans the KB once.")
               *browser-token*
               (browser-escape (let ((*print-pretty* nil)) (prin1-to-string formula)))
               (browser-escape (let ((*print-pretty* nil)) (prin1-to-string (assertion-mt assertion))))))
+    ;; [Clyc] 2026-12-31: Cyc's "Repropagate": run forward inference from
+    ;; this assertion again
+    (format body "<form method=post action=\"/edit\">~
+                  <input type=hidden name=token value=\"~a\"><input type=hidden name=action value=repropagate>~
+                  <input type=hidden name=sentence value=\"~a\"><input type=hidden name=mt value=\"~a\">~
+                  <input type=submit value=\"Repropagate\"> <span class=mt>forward inference from this assertion once more</span></form>"
+            *browser-token*
+            (browser-escape (let ((*print-pretty* nil)) (prin1-to-string formula)))
+            (browser-escape (let ((*print-pretty* nil)) (prin1-to-string (assertion-mt assertion)))))
     ;; [Clyc] 2026-12-31: Cyc's "Perform TMS": look at each argument again
     ;; and drop one that rests on something no longer in the KB
     (format body "<form method=post action=\"/edit\">~
@@ -1361,6 +1375,18 @@ that paging through it scans the KB once.")
                (cyc-recreate constant)
                (format nil "<p class=ok>Recreated <span class=cycl>~a</span>: every assertion that mentioned it is gone.</p>"
                        (browser-term-html constant))))
+            ((equal action "repropagate")
+             (unless (and sentence-text mt-text) (browser-refuse "Give a sentence and a microtheory."))
+             (let* ((sentence (browser-read-cycl sentence-text))
+                    (mt (browser-read-mt mt-text))
+                    (assertions (with-browser-kb (browser-find-assertions sentence mt)))
+                    (before (assertion-count)))
+               (unless assertions (browser-refuse "That sentence is not asserted in that microtheory."))
+               (dolist (assertion assertions)
+                 (queue-forward-assertion assertion))
+               (perform-forward-inference)
+               (format nil "<p class=ok>Forward inference was run from ~a in ~a: ~:d new assertion~:p.</p>"
+                       (browser-cycl sentence) (browser-cycl mt) (max 0 (- (assertion-count) before)))))
             ((equal action "kill")
              (let ((constant (or (and name (find-constant name))
                                  (browser-refuse "There is no constant named ~a." name))))
