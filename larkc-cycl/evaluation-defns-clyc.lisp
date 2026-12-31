@@ -278,9 +278,21 @@ they arrived as one list of arguments and not as one argument that is a list."
 ;; found for a set given by a condition.
 (define-evaluation-function cyc-set-extent (set)
   (let ((set (nart-expand set)))
-    (if (and (consp set) (member (car set) (list #$TheSetOf #$TheCollectionOf)))
-        (evaluation-make-set (the-set-of-elements-by-query set *mt*))
-        (evaluation-make-set (copy-list (evaluation-set-items set))))))
+    (cond ((and (consp set) (member (car set) (list #$TheSetOf #$TheCollectionOf)))
+           (evaluation-make-set (the-set-of-elements-by-query set *mt*)))
+          ;; [Clyc] 2026-12-30 (evalall 382 and 211): the extent of a
+          ;; collection is its instances, as on the server
+          ((clyc-evaluation-collection? set)
+           (evaluation-make-set (clyc-evaluation-collection-instances set)))
+          (t (evaluation-make-set (copy-list (evaluation-set-items set)))))))
+
+(defun clyc-evaluation-collection? (object)
+  (and (fort-p object) (ignore-errors (isa? object #$Collection #$InferencePSC)) t))
+
+(defun clyc-evaluation-collection-instances (collection)
+  ;; (those seen from the microtheory of the evaluation: the server gives
+  ;; #$ThePrototypicalDog for #$Dog, not the dogs of other microtheories)
+  (ignore-errors (all-instances collection)))
 
 ;;; Formulas
 

@@ -216,6 +216,9 @@ the trigonometric functions."
   ;; (#$LogarithmFn NUMBER BASE). The result is always a float.
   (let ((number (parse-number a))
         (base (parse-number b)))
+    ;; [Clyc] 2026-12-30 (evalall 214): to the base 0 the server gives 0.0
+    (when (and (plusp number) (zerop base))
+      (return-from cyc-logarithm 0.0d0))
     (unless (and (plusp number) (plusp base) (/= base 1)) (throw-unevaluatable))
     (log (coerce number 'double-float) (coerce base 'double-float))))
 

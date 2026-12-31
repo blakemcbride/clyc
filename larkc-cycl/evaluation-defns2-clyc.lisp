@@ -169,6 +169,10 @@ else, the rest by how they print."
 
 ;; The server gives (#$TheList 1 2 3) for (#$TheSet 3 1 2).
 (define-evaluation-function cyc-set-element-list (set)
+  ;; (a collection gives its instances, as CYC-SET-EXTENT does)
+  (when (clyc-evaluation-collection? set)
+    (return-from cyc-set-element-list
+      (evaluation-el-list (clyc-evaluation-collection-instances set))))
   (evaluation-el-list (sort (copy-list (evaluation-set-items set)) #'evaluation-term<)))
 
 (define-evaluation-function cyc-sort-set-via-bin-pred-fn (set predicate)
@@ -381,9 +385,17 @@ its first argument is properly under its second."
 
 (define-evaluation-function cyc-round-closest-to-nth-decimal (quantity places)
   (multiple-value-bind (unit low high) (parse-quantity quantity)
-    (make-quantity unit
-                   (round-to-power-of-ten low (- places))
-                   (round-to-power-of-ten high (- places)))))
+    ;; [Clyc] 2026-12-30 (evalall 364): a whole number comes back as a float
+    ;; on the server once the number times ten to the PLACES reaches 2^24
+    ;; ((... 3 6) is 3, (... 3 7) is 3.0, (... 1234 4) is 1234, (... 1234 5)
+    ;; is 1234.0; 75 cases asked).
+    (flet ((decimal (number)
+             (let ((rounded (round-to-power-of-ten number (- places))))
+               (if (and (integerp places) (plusp places) (integerp number) (integerp rounded)
+                        (>= (abs (* number (expt 10 places))) (expt 2 24)))
+                   (coerce rounded 'double-float)
+                   rounded))))
+      (make-quantity unit (decimal low) (decimal high)))))
 
 (defun round-to-significant-digits (number digits)
   (if (zerop number)

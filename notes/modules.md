@@ -592,3 +592,11 @@ The 88 `cyc-` functions behind `#$evaluationDefn` are API functions on both syst
 - Not copied: `(guid-string-p S)` is T on the server for a string one character short or one too long (35 and 37 characters); Clyc wants 36. And a hash table made with the default test (EQL) holds two equal strings as one key on the server (`sethash "a"` twice gives a count of 1), though its dictionary with the same test holds them as two; Clyc's count is 2. Those are the two lines that differ.
 - `seize-lock`, `release-lock`, `alist-lookup`, `alist-delete`, `alist-keys`, `alist-values` are not on the server by name. `cyc-time-elapsed-encode-string` knows no template tried ("The template hh:mm is not currently handled").
 - Sorting keywords with `#'string-lessp` signals on the server (":A is not of type: STRING"): a test sorts numbers or counts instead.
+
+## Six more lines of `evalall` (2026-12-30, 520 of 562 from 514)
+
+- `(#$ELIntervalEndedByLastSubintervalOfTypeFn DATE TYPE)` and the `StartedByFirst` one, where DATE has no such subinterval to name (a month of the year in a day): the server gives the same arguments under the function without `EL`. Clyc gave nothing.
+- `(#$SetExtentFn COLLECTION)` and `(#$ListOfSetElementsFn COLLECTION)` give the collection's instances as seen from the microtheory of the evaluation (`#$ThePrototypicalDog` for `#$Dog`, not the dogs asserted elsewhere). The recorded answers of the server had a constant `#$abc` among them that some earlier session had made; the two lines were asked again on a fresh server and corrected.
+- `(#$LogarithmFn N 0)` is 0.0.
+- `(#$RoundClosestToNthDecimalFn N PLACES)` of a whole number comes back as a float once N times ten to the PLACES reaches 2^24: `(... 3 6)` is 3 and `(... 3 7)` is 3.0, `(... 1234 4)` is 1234 and `(... 1234 5)` is 1234.0. Forms test `roundnth` (75 of 75).
+- Looked at and left, Clyc's answer being the true or fuller one: `#$HexStringToIntegerFn` (the server evaluates none), `#$RelationTuplesFn` of `#$genls` and `#$isa` (the server: the empty list), `#$DateToSecondsSince1970Fn` of a summer date (the server is an hour off), an arc cosine out of range (the server: `(#$Radian NaN NaN)`), sets whose elements come in another order.

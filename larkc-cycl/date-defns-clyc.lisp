@@ -637,12 +637,35 @@ TYPE must be finer than the date."
 
 (define-date-function cyc-interval-started-by-first-subinterval-of-type (interval type)
   (list #$IntervalStartedByFn (date-term (date-edge-subinterval interval type nil))))
+;; [Clyc] 2026-12-30 (evalall 115 and 118): where there is no such
+;; subinterval to name (a month of the year in a day), the EL function gives
+;; the same arguments under the function without EL, as on the server.
+(defun date-edge-subinterval-or-nil (interval type last?)
+  (let ((found nil))
+    (catch :unevaluatable
+      (setf found (date-edge-subinterval interval type last?)))
+    (and (not (eq found t)) found)))
+
+(defun date-term-is-date? (interval)
+  (let ((ok nil))
+    (catch :unevaluatable
+      (ignore-errors (parse-date interval) (setf ok t)))
+    ok))
+
 (define-date-function cyc-el-interval-started-by-first-subinterval-of-type (interval type)
-  (list #$IntervalStartedByFn (date-term (date-edge-subinterval interval type nil))))
+  (let ((edge (date-edge-subinterval-or-nil interval type nil)))
+    (cond (edge (list #$IntervalStartedByFn (date-term edge)))
+          ((and (date-term-is-date? interval) (fort-p type))
+           (list #$IntervalStartedByFirstSubintervalOfTypeFn interval type))
+          (t (throw-unevaluatable)))))
 (define-date-function cyc-interval-ended-by-last-subinterval-of-type (interval type)
   (list #$IntervalEndedByFn (date-term (date-edge-subinterval interval type t))))
 (define-date-function cyc-el-interval-ended-by-last-subinterval-of-type (interval type)
-  (list #$IntervalEndedByFn (date-term (date-edge-subinterval interval type t))))
+  (let ((edge (date-edge-subinterval-or-nil interval type t)))
+    (cond (edge (list #$IntervalEndedByFn (date-term edge)))
+          ((and (date-term-is-date? interval) (fort-p type))
+           (list #$IntervalEndedByLastSubintervalOfTypeFn interval type))
+          (t (throw-unevaluatable)))))
 
 (defun date-nth-interval-of-type (n interval type direction)
   "The interval of TYPE that lies N such intervals after (DIRECTION 1) or
