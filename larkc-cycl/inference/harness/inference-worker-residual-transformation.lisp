@@ -188,14 +188,33 @@ a rule (steps-test.sh shopscen).
 The nesting is the least number of residual links on a way up from PROBLEM
 to a single literal or the question; a sub-conjunction left by a join or made
 by a restriction or split is as deep as the conjunction it came from."
-  (let ((limit nil))
+  (let ((limit nil)
+        (literals 0))
     (do-id-index (id inference (problem-store-inference-id-index (problem-store problem)))
       (let ((l (inference-max-transformation-depth inference)))
         (when (integerp l)
-          (setf limit (if limit (max limit l) l)))))
+          (setf limit (if limit (max limit l) l))))
+      ;; [Clyc] 2026-12-30: the literals of the question
+      (let ((root (ignore-errors (inference-root-problem inference))))
+        (when root
+          (setf literals
+                (max literals
+                     (or (ignore-errors
+                          (loop for clause in (problem-query root)
+                                sum (+ (length (neg-lits clause)) (length (pos-lits clause)))))
+                         0))))))
     (unless limit
       (return-from clyc-residual-nesting-reaches-depth-limit? nil))
-    (incf limit *clyc-residual-nesting-extra*)
+    ;; [Clyc] 2026-12-30 (steps test cupjoin). The rule steps of a proof come
+    ;; one under another here, and a question of L literals at depth D may
+    ;; need L steps for each level of each literal: three (beat ...)
+    ;; literals at depth 2, each from a rule over two literals that each
+    ;; need a rule, take nine, and had no answer under the limit of depth
+    ;; plus *CLYC-RESIDUAL-NESTING-EXTRA* (the server: 6). The limit is now
+    ;; the larger of that and L * (2^D - 1), at most 16. With no limit at
+    ;; all a disjunction of two such literals does not end.
+    (setf limit (max (+ limit *clyc-residual-nesting-extra*)
+                     (min 16 (* literals (1- (expt 2 (min limit 5)))))))
     ;; search upwards, least nesting first; only ways with fewer than LIMIT
     ;; residual links are followed
     (let ((seen (make-hash-table :test #'eq))
