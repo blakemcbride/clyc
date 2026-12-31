@@ -334,12 +334,13 @@ the body of the answer as a string. A redirect is not followed."
         ;; SPARQL writes an exponent with e, and a double needs one or a point
         (substitute #\e #\d text))))
 
-(defun sksi-sparql-query (constraints &optional graph (limit (1+ *sksi-max-rows*)))
-  "The SELECT for the triples that have CONSTRAINTS (on the columns s, p, o
-and otype), or :NONE when no triple can have them."
-  (let ((s (assoc "s" constraints :test #'string=))
-        (p (assoc "p" constraints :test #'string=))
-        (o (assoc "o" constraints :test #'string=))
+(defun sksi-sparql-pattern (constraints &optional (s "?s") (p "?p") (o "?o"))
+  "For one triple pattern with the variables S, P and O: two values, the
+VALUES clauses and the FILTER conditions that CONSTRAINTS (on the columns s,
+p, o and otype) ask for; or :NONE when no triple can have them."
+  (let ((s-value (assoc "s" constraints :test #'string=))
+        (p-value (assoc "p" constraints :test #'string=))
+        (o-value (assoc "o" constraints :test #'string=))
         (otype (cdr (assoc "otype" constraints :test #'string=)))
         (values nil) (filters nil))
     (flet ((bound-iri (variable value)
@@ -348,28 +349,36 @@ and otype), or :NONE when no triple can have them."
                     (push (format nil "isBlank(~a)" variable) filters))
                    ((sksi-sparql-iri value)
                     (push (format nil "VALUES ~a { ~a }" variable (sksi-sparql-iri value)) values))
-                   (t (return-from sksi-sparql-query :none)))))
-      (when s (bound-iri "?s" (cdr s)))
-      (when p
-        (if (sksi-sparql-iri (cdr p))
-            (push (format nil "VALUES ?p { ~a }" (sksi-sparql-iri (cdr p))) values)
-            (return-from sksi-sparql-query :none)))
+                   (t (return-from sksi-sparql-pattern :none)))))
+      (when s-value (bound-iri s (cdr s-value)))
+      (when p-value
+        (if (sksi-sparql-iri (cdr p-value))
+            (push (format nil "VALUES ~a { ~a }" p (sksi-sparql-iri (cdr p-value))) values)
+            (return-from sksi-sparql-pattern :none)))
       (when (and otype (not (member otype '("iri" "bnode" "literal") :test #'equal)))
-        (return-from sksi-sparql-query :none))
-      (cond ((and o (equal otype "iri")) (bound-iri "?o" (cdr o)))
-            ((and o (equal otype "bnode")) (push "isBlank(?o)" filters))
-            ((and o (numberp (cdr o)))
-             (push (format nil "?o = ~a" (sksi-sparql-number (cdr o))) filters))
-            ((and o (stringp (cdr o)))
-             (push (format nil "str(?o) = ~a" (sksi-sparql-string (cdr o))) filters)
-             (when (equal otype "literal") (push "isLiteral(?o)" filters)))
-            (o (return-from sksi-sparql-query :none))
-            ((equal otype "iri") (push "isIRI(?o)" filters))
-            ((equal otype "bnode") (push "isBlank(?o)" filters))
-            ((equal otype "literal") (push "isLiteral(?o)" filters))))
-    (format nil "SELECT ?s ?p ?o~@[ FROM ~a~] WHERE { ~{~a ~}?s ?p ?o .~{ FILTER(~a)~} } LIMIT ~d"
-            (and graph (or (sksi-sparql-iri graph) (error "~s is no IRI of a graph." graph)))
-            (nreverse values) (nreverse filters) limit)))
+        (return-from sksi-sparql-pattern :none))
+      (cond ((and o-value (equal otype "iri")) (bound-iri o (cdr o-value)))
+            ((and o-value (equal otype "bnode")) (push (format nil "isBlank(~a)" o) filters))
+            ((and o-value (numberp (cdr o-value)))
+             (push (format nil "~a = ~a" o (sksi-sparql-number (cdr o-value))) filters))
+            ((and o-value (stringp (cdr o-value)))
+             (push (format nil "str(~a) = ~a" o (sksi-sparql-string (cdr o-value))) filters)
+             (when (equal otype "literal") (push (format nil "isLiteral(~a)" o) filters)))
+            (o-value (return-from sksi-sparql-pattern :none))
+            ((equal otype "iri") (push (format nil "isIRI(~a)" o) filters))
+            ((equal otype "bnode") (push (format nil "isBlank(~a)" o) filters))
+            ((equal otype "literal") (push (format nil "isLiteral(~a)" o) filters))))
+    (values (nreverse values) (nreverse filters))))
+
+(defun sksi-sparql-query (constraints &optional graph (limit (1+ *sksi-max-rows*)))
+  "The SELECT for the triples that have CONSTRAINTS (on the columns s, p, o
+and otype), or :NONE when no triple can have them."
+  (multiple-value-bind (values filters) (sksi-sparql-pattern constraints)
+    (if (eq values :none)
+        :none
+        (format nil "SELECT ?s ?p ?o~@[ FROM ~a~] WHERE { ~{~a ~}?s ?p ?o .~{ FILTER(~a)~} } LIMIT ~d"
+                (and graph (or (sksi-sparql-iri graph) (error "~s is no IRI of a graph." graph)))
+                values filters limit))))
 
 (defparameter *sksi-xsd* "http://www.w3.org/2001/XMLSchema#")
 
@@ -409,20 +418,101 @@ and otype), or :NONE when no triple can have them."
             collect (multiple-value-bind (object kind) (sksi-sparql-term o)
                       (list (sksi-sparql-term s) (sksi-sparql-term p) object kind)))))
 
+(defun sksi-sparql-post (source query)
+  "The JSON text the endpoint of SOURCE answers QUERY with."
+  (let ((spec (sksi-source-spec source)))
+    (multiple-value-bind (status body)
+        (sksi-http-post spec (format nil "query=~a" (sksi-percent-encode query))
+                        "application/x-www-form-urlencoded"
+                        "application/sparql-results+json")
+      (unless (= status 200)
+        (error "The endpoint ~a answered ~d~@[: ~a~]." (getf spec :host) status
+               (and (plusp (length body))
+                    (remove #\Newline (subseq body 0 (min 200 (length body)))))))
+      body)))
+
+(defun sksi-sparql-join-rows (plan)
+  "For a conjunction PLAN (clyc-sksi-join.lisp) over one endpoint: one SELECT
+of a triple pattern for each table literal, a variable used twice being one
+SPARQL variable, and the comparisons as FILTERs. The rows come back as a
+database's would: s, p, o and otype of each pattern, one after the other."
+  (let* ((source (getf plan :source))
+         (literals (getf plan :literals))
+         (variables (getf plan :variables))
+         (names (make-hash-table :test #'equal)) ; (alias . column) to a SPARQL variable
+         (patterns nil) (filters nil) (aliases nil))
+    (flet ((name (alias column)
+             (or (gethash (cons alias column) names)
+                 (format nil "?~a~d" column alias))))
+      ;; a variable of the question used in a second place: that place has the first's name
+      (dolist (literal literals)
+        (when (eq :table (first literal))
+          (destructuring-bind (asent literal-plan alias) (rest literal)
+            (declare (ignore asent))
+            (loop for (variable kind column) in (getf literal-plan :variables)
+                  do (let ((first-place (assoc variable variables)))
+                       (declare (ignorable kind))
+                       (unless (and (= alias (second first-place)) (string= column (fourth first-place)))
+                         (setf (gethash (cons alias column) names)
+                               (name (second first-place) (fourth first-place)))))))))
+      (dolist (literal literals)
+        (ecase (first literal)
+          (:table
+           (destructuring-bind (asent literal-plan alias) (rest literal)
+             (declare (ignore asent))
+             (push alias aliases)
+             (multiple-value-bind (values pattern-filters)
+                 (sksi-sparql-pattern (getf literal-plan :constraints)
+                                      (name alias "s") (name alias "p") (name alias "o"))
+               (when (eq values :none) (return-from sksi-sparql-join-rows nil))
+               (push (format nil "~{~a ~}~a ~a ~a ." values
+                             (name alias "s") (name alias "p") (name alias "o"))
+                     patterns)
+               (setf filters (append filters pattern-filters)))))
+          (:compare
+           (destructuring-bind (asent operator) (rest literal)
+             (flet ((side (arg)
+                      (if (realp arg)
+                          (sksi-sparql-number arg)
+                          (let ((first-place (assoc arg variables)))
+                            (name (second first-place) (fourth first-place))))))
+               (setf filters (append filters
+                                     (list (format nil "~a ~a ~a" (side (second asent)) operator
+                                                   (side (third asent)))))))))))
+      (setf aliases (nreverse aliases))
+      (let* ((selected (remove-duplicates
+                        (loop for alias in aliases
+                              append (list (name alias "s") (name alias "p") (name alias "o")))
+                        :test #'string= :from-end t))
+             (graph (getf (sksi-source-spec source) :graph))
+             (query (format nil "SELECT ~{~a~^ ~}~@[ FROM ~a~] WHERE { ~{~a~^ ~}~{ FILTER(~a)~} } LIMIT ~d"
+                            selected (and graph (sksi-sparql-iri graph))
+                            (nreverse patterns) filters (1+ *sksi-max-rows*)))
+             (json (sksi-json-parse (sksi-sparql-post source query)))
+             (bindings (sksi-json-get (sksi-json-get json "results") "bindings")))
+        (unless (vectorp bindings)
+          (error "The endpoint's answer is no table of results."))
+        (when (> (length bindings) *sksi-max-rows*)
+          (error "The endpoint of ~a gives more than ~:d rows for one question."
+                 (sksi-source-ks source) *sksi-max-rows*))
+        (loop for binding across bindings
+              for row = (catch :unbound
+                          (loop for alias in aliases
+                                append (flet ((term (column)
+                                                (let ((term (sksi-json-get binding (subseq (name alias column) 1))))
+                                                  (unless term (throw :unbound nil))
+                                                  (multiple-value-list (sksi-sparql-term term)))))
+                                         (let ((object (term "o")))
+                                           (list (first (term "s")) (first (term "p"))
+                                                 (first object) (second object))))))
+              when row collect row)))))
+
 (defun sksi-sparql-select (source constraints)
   (let* ((spec (sksi-source-spec source))
          (query (sksi-sparql-query constraints (getf spec :graph))))
     (if (eq query :none)
         nil
-        (multiple-value-bind (status body)
-            (sksi-http-post spec (format nil "query=~a" (sksi-percent-encode query))
-                            "application/x-www-form-urlencoded"
-                            "application/sparql-results+json")
-          (unless (= status 200)
-            (error "The endpoint ~a answered ~d~@[: ~a~]." (getf spec :host) status
-                   (and (plusp (length body))
-                        (remove #\Newline (subseq body 0 (min 200 (length body)))))))
-          (sksi-sparql-rows body)))))
+        (sksi-sparql-rows (sksi-sparql-post source query)))))
 
 (defun sksi-sparql-open (source)
   "Nothing stays open between questions; the endpoint is asked for one triple to see that it answers."

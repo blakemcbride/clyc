@@ -1237,7 +1237,8 @@ address is encrypted and its certificate checked; `:graph` names one graph,
 A conjunction whose literals the tables of one database answer, with comparisons
 among their values, is sent as one `SELECT`: `(#$and (#$ageInYears ?P ?A)
 (#$residesIn ?P ?C) (#$greaterThan ?A 60))` is a self-join with `age > 60` in
-its `WHERE`. This is done when the statement gives the whole answer (the KB
+its `WHERE`; for a SPARQL endpoint it is one query of several triple
+patterns. This is done when the statement gives the whole answer (the KB
 has no facts of those predicates and one source has them); otherwise the
 literals are asked one by one.
 
@@ -1290,8 +1291,7 @@ only what a source says, leaving out facts asserted in the KB;
 true when the sources could say it and do not. Say that a source knows the
 whole of a predicate with `(#$schemaCompleteExtentKnown #$PeopleLS
 #$ageInYears)`, and `(#$not (#$ageInYears #$Fred 44))` is answered. Not there:
-web pages as sources, a join of an endpoint's triples as one query,
-writing to a source,
+web pages as sources, writing to a source,
 `#$fieldEncoding`.
 
 ## Checking Clyc against the server

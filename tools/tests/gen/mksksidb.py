@@ -101,6 +101,7 @@ A('(list *fav* (list *cfn* "http://ex.org/city/AUS"))', '*mt*')
 # count the statements the conjunction module sends
 L.append('(defvar *sk-statements* 0)')
 L.append('(sb-int:encapsulate (quote sksi-db-run-statement) (quote count) (lambda (f source statement) (incf *sk-statements*) (funcall f source statement)))')
+L.append('(sb-int:encapsulate (quote sksi-sparql-join-rows) (quote count) (lambda (f plan) (incf *sk-statements*) (funcall f plan)))')
 exp = []
 def out(tag, form, value):
     L.append('(format t "~&SK %s ~a~%%" (handler-case (let ((v %s)) (if (stringp v) v (prin1-to-string v))) (error (e) (list :error (remove #\\Newline (princ-to-string e))))))' % (tag, form))
@@ -272,6 +273,14 @@ for spec in drivers:
             out(t + '-salary-decimal', n('(list *rsalary* (quote ?P) 45000.5d0)'), len([p for p in people if p[4] == 45000.5]))
             out(t + '-salary-whole', n('(list *rsalary* (quote ?P) 90000)'), len([p for p in people if p[4] == 90000]))
             out(t + '-join-kb', n('(list #$and (list *fav* (quote ?C)) (list *rlives* (quote ?P) (quote ?C)) (list *rage* (quote ?P) (quote ?A)))'), len([p for p in people if p[3] == 'AUS']))
+            # a conjunction as one query of several triple patterns
+            QS = '(list #$and (list *rage* (quote ?P) (quote ?A)) (list *rlives* (quote ?P) (quote ?C)) (list #$greaterThan (quote ?A) 70))'
+            out(t + '-patterns', n(QS), len([p for p in people if p[3] and p[2] > 70]))
+            out(t + '-patterns-one-query', '(let ((*sk-statements* 0)) %s *sk-statements*)' % n(QS), 1)
+            out(t + '-patterns-compare', n('(list #$and (list *rage* (quote ?P) (quote ?A)) (list #$lessThanOrEqualTo (quote ?A) 30))'), len([p for p in people if p[2] <= 30]))
+            out(t + '-patterns-three', '(new-cyc-query (list #$and (list *rname* (quote ?P) %s) (list *rage* (quote ?P) (quote ?A)) (list *rsalary* (quote ?P) (quote ?S))) *qmt*)' % ls(special[41]), '(((?P #$ClycDbPersonFn "http://ex.org/person/41") (?A . %d) (?S . %s)))' % (people[40][2], repr(people[40][4]) if people[40][4] != int(people[40][4]) else int(people[40][4])))
+            out(t + '-patterns-same-city', n('(list #$and (list *rlives* %s (quote ?C)) (list *rlives* (quote ?Q) (quote ?C)) (list *rage* (quote ?Q) (quote ?B)) (list #$greaterThan (quote ?B) 60))' % per(17)), len([q_ for q_ in people if people[16][3] and q_[3] == people[16][3] and q_[2] > 60]))
+            out(t + '-patterns-none', n('(list #$and (list *rage* (quote ?P) (quote ?A)) (list #$greaterThan (quote ?A) 500))'), 0)
             out(t + '-queryable', n('(list #$sksiSourceQueryable *sks*)'), 1)
         L.append(sreg(':url "%s/sparql"' % url)); L.append('(sksi-activate-source *sks*)')
         squestions('sparql')

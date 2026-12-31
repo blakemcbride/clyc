@@ -24,7 +24,9 @@
 ;;; comparisons among their values, become one SELECT with the table joined
 ;;; to itself and the comparisons in its WHERE. Cyc's SKSI does this (the KB
 ;;; speaks of #$SKSISupportedComparisonPredicate, comparisons "which SKSI
-;;; removal modules can convert to server side constraints").
+;;; removal modules can convert to server side constraints"). For a SPARQL
+;;; endpoint the same plan becomes one SELECT of several triple patterns
+;;; (SKSI-SPARQL-JOIN-ROWS in clyc-sksi-sparql.lisp).
 ;;;
 ;;; It is done only where the statement gives the whole answer, so that the
 ;;; engine need not also join literal by literal:
@@ -91,7 +93,7 @@ this file do not hold for it."
                    (incf count)
                    (setf found (cons source meaning))))))
     (when (and (= count 1)
-               (member (sksi-source-driver (car found)) '(:sqlite :postgresql :mysql))
+               (member (sksi-source-driver (car found)) '(:sqlite :postgresql :mysql :sparql))
                (fort-p predicate)
                (zerop (or (ignore-errors (with-every-mt-relevant (num-predicate-extent-index predicate))) 1)))
       (destructuring-bind (source sentence decodings &optional condition) found
@@ -143,7 +145,7 @@ TEMPLATE), its first place)."
              (null (neg-lits contextualized-dnf-clause))
              (some (lambda (source)
                      (and (sksi-source-active? source)
-                          (member (sksi-source-driver source) '(:sqlite :postgresql :mysql))))
+                          (member (sksi-source-driver source) '(:sqlite :postgresql :mysql :sparql))))
                    *sksi-sources*))
     (let ((literals nil) (source nil) (variables nil) (alias 0) (tables 0) (comparisons 0))
       (dolist (contextualized-asent (pos-lits contextualized-dnf-clause))
@@ -274,6 +276,10 @@ connection when it fails."
                  (sksi-source-ks source) *sksi-max-rows*))
         rows))))
 
+(defun sksi-run-sparql-join (source plan)
+  (bt:with-lock-held ((sksi-source-lock source))
+    (sksi-sparql-join-rows plan)))
+
 (defun sksi-compare-values (operator a b)
   (and (realp a) (realp b)
        (cond ((string= operator ">") (> a b))
@@ -311,7 +317,10 @@ connection when it fails."
                                                               (getf (third literal) :source))))))))
              (asents (mapcar #'second literals))
              (seen (make-hash-table :test #'equal)))
-        (dolist (row (sksi-db-run-statement source (sksi-join-statement plan)))
+        (dolist (row (if (eq :sparql (sksi-source-driver source))
+                         ;; an endpoint: one query of several triple patterns
+                         (sksi-run-sparql-join source plan)
+                         (sksi-db-run-statement source (sksi-join-statement plan))))
           (let ((grounds
                   (catch :sksi-join-none
                     (loop for literal in literals
