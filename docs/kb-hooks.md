@@ -13,10 +13,10 @@ The KB names Lisp functions in ten predicates: `#$afterAdding` and `#$afterRemov
 | `#$defnNecessary` | 4 | 4 | 4 | 0 |
 | `#$quotedDefnIff` | 70 | 69 | 69 | 1 |
 | `#$evaluationDefn` | 289 | 227 | 204 | 9 |
-| `#$expansionDefn` | 3 | 3 | 1 | 0 |
-| all | 707 | 522 | 424 | 18 |
+| `#$expansionDefn` | 3 | 3 | 2 | 0 |
+| all | 707 | 522 | 425 | 18 |
 
-## The server defines it and Clyc does not (98)
+## The server defines it and Clyc does not (97)
 
 | Function | Named by | Why not |
 |---|---|---|
@@ -117,9 +117,8 @@ The KB names Lisp functions in ten predicates: `#$afterAdding` and `#$afterRemov
 | `state-or-province-for-city-defn` | `#$evaluationDefn` 2 | not written: the server gives no value for the examples tried (notes/kb-editing.md) |
 | `text-topic-structure` | `#$evaluationDefn` 1 | keeps or reads a table of the lexicon or of English generation, which Clyc does not have |
 | `tl-assertion-term-to-el` | `#$expansionDefn` 1 | the transcript language of the operation queue, which Clyc replaces by its journal |
-| `tl-function-term-to-el` | `#$expansionDefn` 1 | the transcript language of the operation queue, which Clyc replaces by its journal |
 
-## Both define it (424)
+## Both define it (425)
 
 | Function | Named by |
 |---|---|
@@ -544,6 +543,7 @@ The KB names Lisp functions in ten predicates: `#$afterAdding` and `#$afterRemov
 | `subl-non-variable-non-keyword-symbol-p` | `#$quotedDefnIff` 1 |
 | `symbolp` | `#$quotedDefnIff` 1 |
 | `temporal-dimension-mt-p` | `#$defnIff` 1 |
+| `tl-function-term-to-el` | `#$expansionDefn` 1 |
 | `tl-var-to-el` | `#$expansionDefn` 1 |
 | `true` | `#$defnIff` 1 |
 | `url-p` | `#$defnIff` 1 |
