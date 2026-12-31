@@ -3512,7 +3512,7 @@ fact of it: of binary predicates, or with ANY-ARITY? of all."
           #$formulaArity #$instancesOfDisjointCollections #$ist #$ist-Asserted
           #$kbSentence #$knownSentence #$sourceSentence #$maximalConsistentSubsets
           ;; (the three the :sksi extension answers; no stored fact either)
-          #$sksiSentence #$sksiUnknownSentence #$sourceUnknownSentence
+          #$sksiSentence #$sksiUnknownSentence #$sourceUnknownSentence #$sksRegistered
           #$memberOfList #$mtMonad #$mtTimeIndex #$mtTimeParameter #$mtVisible
           #$myCreationDate #$nearestArgIsa #$nearestCommonGenlMt
           #$nearestCommonGenls #$nearestCommonGenlsOfSet #$nearestCommonIsa

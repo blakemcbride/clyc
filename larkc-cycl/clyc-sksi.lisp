@@ -1319,6 +1319,19 @@ be bound by another literal of the question, nothing can be said yet."
        (sksi-closed-but-for-quantified? (atomic-sentence-arg2 asent))
        t))
 
+(defun removal-clyc-sksi-registered-required (asent &optional sense)
+  (declare (ignore asent sense))
+  (and (clyc-extension-enabled? :sksi) t))
+
+(defun removal-clyc-sksi-registered-expand (asent &optional sense)
+  (declare (ignore sense))
+  (dolist (source (reverse *sksi-sources*))
+    (let ((sentence (list #$sksRegistered (sksi-source-ks source))))
+      (multiple-value-bind (v-bindings unify-justification) (term-unify asent sentence t t)
+        (when v-bindings
+          (removal-add-node (make-hl-support :opaque sentence) v-bindings unify-justification)))))
+  nil)
+
 (defun removal-clyc-sksi-unknown-expand (asent &optional sense)
   "(#$sksiUnknownSentence S): the sources could say S and none does."
   (declare (ignore sense))
@@ -1421,6 +1434,20 @@ source gives it, leaving out what is only asserted in the KB"
           :documentation "[Clyc] EXTENSION :sksi. (#$sourceSentence <source> <sentence>): the sentence as that one registered and
 activated source gives it"
           :example "(#$sourceSentence #$PeopleKS (#$age ?PERSON ?AGE))"))
+  ;; (#$sksRegistered KS): "KS is currently registered in this Cyc image".
+  ;; The one status predicate that can be asked open, so a query can list
+  ;; the sources and go on to ask how each stands.
+  (inference-removal-module :removal-clyc-sksi-registered
+    (list :sense :pos
+          :predicate #$sksRegistered
+          :required-pattern (list #$sksRegistered :anything)
+          :required 'removal-clyc-sksi-registered-required
+          :cost-expression 1
+          :completeness :complete
+          :expand 'removal-clyc-sksi-registered-expand
+          :documentation "[Clyc] EXTENSION :sksi. (#$sksRegistered <source>): the source has rows attached in this image
+(SKSI-REGISTER-SOURCE); with a variable, each such source"
+          :example "(#$sksRegistered ?SOURCE)"))
   (inference-removal-module :removal-clyc-sksi-unknown-sentence-pos
     (list :sense :pos
           :predicate #$sksiUnknownSentence

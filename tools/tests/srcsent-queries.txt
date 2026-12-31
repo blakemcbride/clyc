@@ -22,3 +22,6 @@
 (#$sourceSentence #$Dog (#$isa #$Dog #$Collection))
 (#$sourceSentence #$TheCurrentCycKB #$Dog)
 (#$sourceSentence #$TheCurrentCycKB (#$different #$Dog #$Cat))
+(#$sksRegistered ?X)
+(#$sksRegistered #$CIAWorldFactbookTripleStore)
+(#$and (#$sksRegistered ?X) (#$isa ?X #$StructuredKnowledgeSource))

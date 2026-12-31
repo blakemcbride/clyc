@@ -22,3 +22,6 @@
 (:A (#$sourceSentence #$Dog (#$isa #$Dog #$Collection)) NIL)
 (:A (#$sourceSentence #$TheCurrentCycKB #$Dog) NIL)
 (:A (#$sourceSentence #$TheCurrentCycKB (#$different #$Dog #$Cat)) (NIL))
+(:A (#$sksRegistered ?X) NIL)
+(:A (#$sksRegistered #$CIAWorldFactbookTripleStore) NIL)
+(:A (#$and (#$sksRegistered ?X) (#$isa ?X #$StructuredKnowledgeSource)) NIL)
