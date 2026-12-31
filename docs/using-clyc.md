@@ -1223,6 +1223,11 @@ connects with it; you repeat the host so that a fact someone else asserted
 cannot send your password elsewhere. `(sksi-reify-physical-schema #$PeopleKS :mt MT)`
 writes the table's columns into the KB as `#$PhysicalFieldFn` terms.
 
+A CSV or N-Triples file on a web server is a source as well:
+`(sksi-register-source #$PeopleKS :driver :csv :url "https://example.org/people.csv")`.
+It is fetched once, kept, and fetched again after `*sksi-web-refresh-seconds*`
+(five minutes) or by `(sksi-refresh-source #$PeopleKS)`.
+
 A SPARQL endpoint is a source of triples, with the same four columns as an
 N-Triples file (`s`, `p`, `o`, `otype`), so one description serves both:
 
@@ -1291,7 +1296,7 @@ only what a source says, leaving out facts asserted in the KB;
 true when the sources could say it and do not. Say that a source knows the
 whole of a predicate with `(#$schemaCompleteExtentKnown #$PeopleLS
 #$ageInYears)`, and `(#$not (#$ageInYears #$Fred 44))` is answered. Not there:
-web pages as sources, writing to a source,
+web pages read by a parsing program, writing to a source,
 `#$fieldEncoding`.
 
 ## Checking Clyc against the server

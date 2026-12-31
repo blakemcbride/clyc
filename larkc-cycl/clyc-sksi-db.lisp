@@ -382,6 +382,15 @@ new one (a server may have dropped an idle connection)."
   "Close every database connection and forget the passwords: a saved world
 holds neither. Such a source is registered again after the world starts."
   (dolist (source *sksi-sources*)
+    ;; a file on a web server: its password goes too, and the source stops
+    ;; answering, so that a world that is started later asks no server
+    ;; until the source is activated again at the prompt
+    (when (and (member (sksi-source-driver source) '(:csv :ntriples))
+               (sksi-source-spec source))
+      (setf (sksi-source-active? source) nil)
+      (let ((spec (copy-list (sksi-source-spec source))))
+        (remf spec :password)
+        (setf (sksi-source-spec source) spec)))
     (when (sksi-database-driver-p (sksi-source-driver source))
       (ignore-errors (sksi-db-close source))
       (setf (sksi-source-active? source) nil)

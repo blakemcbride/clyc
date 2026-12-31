@@ -664,6 +664,7 @@ and permission notice:
                                      (:file "clyc-sksi-sparql") ;; [Clyc] new: a SPARQL endpoint as an SKSI source
                                      (:file "clyc-sksi-kb") ;; [Clyc] new: a source's place read from the KB, its columns written into it
                                      (:file "clyc-sksi-join") ;; [Clyc] new: a whole conjunction as one SQL statement
+                                     (:file "clyc-sksi-web") ;; [Clyc] new: a CSV or N-Triples file on a web server as a source
                                      (:file "hl-storage-module-declarations")
                                      (:file "bookkeeping-store")
                                      (:file "dumper")

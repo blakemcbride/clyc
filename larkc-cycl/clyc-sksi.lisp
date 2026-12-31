@@ -110,7 +110,11 @@ error here; COLUMNS may be left out and are then read from the table. The
 connection is encrypted when TLS is T (the server's certificate is then
 checked against the authorities this machine trusts, or those of the PEM
 file TLS-CA-FILE, and against the host's name) or :NO-VERIFY (encrypted, the
-certificate not checked). DRIVER :SPARQL takes URL, the http or https
+certificate not checked). DRIVER :CSV and DRIVER
+:NTRIPLES take URL in place of FILE for a file on a web server (one GET, no
+redirect followed, read again after *SKSI-WEB-REFRESH-SECONDS* or by
+SKSI-REFRESH-SOURCE; USER, PASSWORD, TLS and TLS-CA-FILE as for an
+endpoint). DRIVER :SPARQL takes URL, the http or https
 address of a SPARQL endpoint, and gives its triples as rows of the columns
 \"s\", \"p\", \"o\" and \"otype\", as :NTRIPLES does; GRAPH names one graph of
 the store, USER and PASSWORD sign in by HTTP Basic. An https address is
@@ -127,8 +131,22 @@ group is on. Returns the constant."
        (unless (every (lambda (row) (and (listp row) (= (length row) (length columns)))) rows)
          (error "Every row must have ~d values." (length columns))))
       ((:csv :ntriples)
-       (unless (and file (probe-file file))
-         (error "There is no file ~a." file)))
+       (cond (url
+              ;; the file is on a web server: fetched with one GET
+              (when file (error "Give :FILE or :URL, not both."))
+              (unless (stringp url) (error "Give :URL as a string."))
+              (let ((parsed (sksi-parse-url url)))
+                (when (and tls (string= "http" (getf parsed :scheme)))
+                  (error "For an encrypted connection give an https address."))
+                (when (and (string= "https" (getf parsed :scheme)) (null tls))
+                  (setf tls t)))
+              (sksi-tls-mode tls)
+              (when (and tls-ca-file (not (probe-file tls-ca-file)))
+                (error "There is no file ~a." tls-ca-file))
+              (unless (and (or (null user) (stringp user)) (or (null password) (stringp password)))
+                (error "The user and the password must be strings.")))
+             ((not (and file (probe-file file)))
+              (error "There is no file ~a." file))))
       (:function
        (unless (and (listp columns) columns (every #'stringp columns))
          (error "Give the column names as a list of strings."))
@@ -189,6 +207,19 @@ group is on. Returns the constant."
         ;; connect now: what is wrong shows here, and the columns are read
         (bt:with-lock-held ((sksi-source-lock source))
           (sksi-db-open source))
+        (setf *sksi-sources* (remove ks *sksi-sources* :key #'sksi-source-ks))
+        (push source *sksi-sources*)
+        (return-from sksi-register-source ks)))
+    (when (and url (member driver '(:csv :ntriples)))
+      (let ((source (make-sksi-source
+                     :ks ks :driver driver
+                     :spec (append (sksi-parse-url url)
+                                   (list :user user :password password
+                                         :allow-cleartext-password allow-cleartext-password
+                                         :tls (sksi-tls-mode tls)
+                                         :tls-ca-file (and tls-ca-file (truename tls-ca-file)))))))
+        ;; fetched now: what is wrong shows here
+        (sksi-web-refresh source t)
         (setf *sksi-sources* (remove ks *sksi-sources* :key #'sksi-source-ks))
         (push source *sksi-sources*)
         (return-from sksi-register-source ks)))
@@ -298,10 +329,14 @@ the count is NIL for a source that is asked through a function."
 (defun sksi-read-csv (file)
   "Two values: the column names and the rows of FILE. A field that is written
 as a number and not in quotes is a number; every other field is a string."
-  (let* ((text (with-open-file (in file :external-format :utf-8)
-                 (let ((string (make-string (file-length in))))
-                   (subseq string 0 (read-sequence string in)))))
-         (records (sksi-csv-records text))
+  (sksi-csv-table (with-open-file (in file :external-format :utf-8)
+                    (let ((string (make-string (file-length in))))
+                      (subseq string 0 (read-sequence string in))))
+                  file))
+
+(defun sksi-csv-table (text file)
+  "Two values: the column names and the rows of the CSV TEXT, which came from FILE (a name for messages)."
+  (let* ((records (sksi-csv-records text))
          (columns (mapcar (lambda (field) (string-trim " " (car field))) (first records)))
          (rows nil))
     (unless (and columns (every (lambda (name) (plusp (length name))) columns))
@@ -452,8 +487,13 @@ is no triple."
 
 (defun sksi-read-ntriples (file)
   "The rows of the N-Triples file FILE."
+  (with-open-file (in file :external-format :utf-8)
+    (sksi-ntriples-rows in file)))
+
+(defun sksi-ntriples-rows (in file)
+  "The rows of the N-Triples text on the stream IN, which came from FILE (a name for messages)."
   (let ((rows nil) (count 0))
-    (with-open-file (in file :external-format :utf-8)
+    (progn
       (loop for line = (read-line in nil)
             for number from 1
             while line
@@ -467,6 +507,10 @@ is no triple."
     (nreverse rows)))
 
 (defun sksi-source-refresh (source)
+  (when (and (member (sksi-source-driver source) '(:csv :ntriples))
+             (sksi-source-spec source))
+    ;; a file on a web server (clyc-sksi-web.lisp)
+    (return-from sksi-source-refresh (sksi-web-refresh source)))
   (when (member (sksi-source-driver source) '(:csv :ntriples))
     (let ((date (file-write-date (sksi-source-file source))))
       (unless (eql date (sksi-source-file-date source))
@@ -1300,7 +1344,11 @@ the whole of the predicate (#$schemaCompleteExtentKnown, or #$contentSentenceOfS
 table in memory always; a function is taken to be (it is not called)."
   (and source
        (case (sksi-source-driver source)
-         ((:csv :ntriples) (and (probe-file (sksi-source-file source)) t))
+         ((:csv :ntriples)
+          (if (sksi-source-spec source)
+              ;; on a web server: it is fetched
+              (and (ignore-errors (sksi-web-refresh source t) t) t)
+              (and (probe-file (sksi-source-file source)) t)))
          ;; a database: one row is asked for
          ((:sqlite :postgresql :mysql :sparql)
           (and (ignore-errors (sksi-db-ping source)) t))
@@ -1348,7 +1396,11 @@ table in memory always; a function is taken to be (it is not called)."
          (format out "<h2>~a</h2><table>" (browser-term-html ks))
          (format out "<tr><th>Rows from</th><td>~a</td></tr>"
                  (case (sksi-source-driver source)
-                   ((:csv :ntriples) (browser-escape (format nil "the file ~a" (sksi-source-file source))))
+                   ((:csv :ntriples)
+                    (browser-escape
+                     (if (sksi-source-spec source)
+                         (sksi-web-describe source)
+                         (format nil "the file ~a" (sksi-source-file source)))))
                    (:function "a Lisp function, asked for each question")
                    ((:sqlite :postgresql :mysql :sparql) (browser-escape (sksi-db-describe source)))
                    (t "a table in memory")))

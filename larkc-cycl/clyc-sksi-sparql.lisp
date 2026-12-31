@@ -241,9 +241,15 @@
 (defun sksi-http-post (spec body content-type accept)
   "POST BODY (a string) to the address of SPEC. Two values: the status and
 the body of the answer as a string. A redirect is not followed."
+  (sksi-http-request "POST" spec body content-type accept))
+
+(defun sksi-http-request (method spec body content-type accept)
+  "One request, METHOD \"GET\" (BODY NIL) or \"POST\" (BODY a string), to the
+address of SPEC. Two values: the status and the body of the answer as a
+string. A redirect is not followed."
   (let* ((host (getf spec :host)) (port (getf spec :port))
          (https? (string= "https" (getf spec :scheme)))
-         (octets (sb-ext:string-to-octets body :external-format :utf-8))
+         (octets (and body (sb-ext:string-to-octets body :external-format :utf-8)))
          (socket (usocket:socket-connect host port :element-type '(unsigned-byte 8)
                                                    :timeout *sksi-connect-timeout*))
          (stream (usocket:socket-stream socket)))
@@ -257,14 +263,15 @@ the body of the answer as a string. A redirect is not followed."
                          (flet ((line (control &rest args)
                                   (apply #'format out control args)
                                   (write-char #\Return out) (write-char #\Newline out)))
-                           (line "POST ~a HTTP/1.1" (getf spec :path))
+                           (line "~a ~a HTTP/1.1" method (getf spec :path))
                            (line "Host: ~a~@[:~d~]" (if (find #\: host) (format nil "[~a]" host) host)
                                  (and (/= port (if https? 443 80)) port))
                            (line "User-Agent: Clyc")
                            (line "Accept: ~a" accept)
                            (line "Accept-Encoding: identity")
-                           (line "Content-Type: ~a" content-type)
-                           (line "Content-Length: ~d" (length octets))
+                           (when octets
+                             (line "Content-Type: ~a" content-type)
+                             (line "Content-Length: ~d" (length octets)))
                            (when (getf spec :user)
                              (unless (or (getf spec :allow-cleartext-password)
                                          (sksi-loopback-host-p host)
@@ -276,7 +283,7 @@ the body of the answer as a string. A redirect is not followed."
                            (line "Connection: close")
                            (line "")))))
                  (write-sequence (sb-ext:string-to-octets head :external-format :latin-1) stream)
-                 (write-sequence octets stream)
+                 (when octets (write-sequence octets stream))
                  (finish-output stream))
                (let* ((status-line (sksi-http-read-line stream))
                       (status (or (and (> (length status-line) 12)
