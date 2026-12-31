@@ -4,7 +4,15 @@
 
 In this port SKSI is **almost entirely missing**. The project [README.md](../../README.md) calls it out explicitly: *"SKSI - Not included, a very minimal set of hooks remains."* What survives is a single file — [`larkc-cycl/sksi/sksi-macros.lisp`](../../larkc-cycl/sksi/sksi-macros.lisp) — containing the macro layer that the rest of the (stripped) SKSI module would have bound around its real work.
 
-**Since 2026-12-31** Clyc has a small SKSI of its own, as extension group `:sksi` in `larkc-cycl/clyc-sksi.lisp` (new code, not a port: the OpenCyc 4.0 server has no SKSI functions either). It reads a source's description from the KB (`#$fieldDecoding`, `#$meaningSentenceOfSchema`, `#$contentMt`) and answers literals from a CSV or N-Triples file, a table in memory, a Lisp function, or a table of a SQLite, PostgreSQL or MySQL database, attached from Lisp. See `notes/extensions.md`. What follows describes the ported remnant and the full design.
+**Since 2026-12-31** Clyc has an SKSI of its own, as extension group `:sksi` (new code, not a port: the OpenCyc 4.0 server has no SKSI functions either). `notes/extensions.md` has the detail; in short, by file under `larkc-cycl/`:
+
+- `clyc-sksi.lisp`: the source's description read from the KB (`#$fieldDecoding`, `#$fieldEncoding`, `#$meaningSentenceOfSchema`, `#$conditionalMeaningSentenceOfSchema`, `#$contentMt`, code mappings by `#$usesMapping` and `#$codeMapping`, objects by `#$SourceSchemaObjectFn` and `#$schemaIsa`, completeness by `#$schemaCompleteExtentKnown` and `#$completeObjectSchema`); the removal modules for a literal, `#$isa`, `#$sksiSentence`, `#$sourceSentence`, `#$sksiUnknownSentence`, `#$sourceUnknownSentence` and negation; sources that are a CSV or N-Triples file, a table in memory or a Lisp function; the row cache; the status predicates; the browser page.
+- `clyc-sksi-db.lisp`, `clyc-sksi-mysql.lisp`, `clyc-sksi-tls.lisp`: SQLite through libsqlite3, PostgreSQL and MySQL/MariaDB by their wire protocols, TLS through libssl. Read only.
+- `clyc-sksi-sparql.lisp`, `clyc-sksi-web.lisp`: a SPARQL endpoint, and a CSV or N-Triples file on a web server, by an HTTP client that follows no redirect.
+- `clyc-sksi-join.lisp`: a conjunction of literals of one database or endpoint, with comparisons, sent as one SQL or SPARQL statement (a conjunction module; `#$sksDoesNotAllowConjunctiveRemoval` turns it off for a source).
+- `clyc-sksi-kb.lisp`: where a source is, read from the KB's description (`#$sqlProgramForSKS`, `#$serverOfSKS` and the rest) with the host confirmed at the prompt; the columns of a table written into the KB.
+
+Not done: writing to a source (`#$sksModifiable`), pages read by a parsing program the KB names, schema integration and the mapping tools. A source is attached only from the Lisp prompt, never by an asserted sentence or an API client. What follows describes the ported remnant and the full design.
 
 The Java original of the full SKSI module lives under `larkc-java/.../com/cyc/cycjava/cycl/sksi/`, but everything beneath it has been LarKC-stripped. The macros in `sksi-macros.lisp` are a hint at the shape of the surrounding system, not a working module on their own.
 
