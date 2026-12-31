@@ -6374,9 +6374,9 @@ Function, *not defined*.
 
 ## Other names the API accepts
 
-1110 further names are registered as callable through the API without a
+1114 further names are registered as callable through the API without a
 signature (SubL primitives, iteration macros, and functions of the original
-engine). Clyc defines 980 of them. Where Clyc's own definition has a
+engine). Clyc defines 984 of them. Where Clyc's own definition has a
 documentation string, it is given.
 
 - `*`: Return the product of its arguments. With no args, returns 1.
@@ -6891,8 +6891,10 @@ documentation string, it is given.
 - `fequiv`: True when A and B are both true or both false.
 - `fi-create-skolem` (*not defined*)
 - `fi-denotation`: [Cyc] The terms STRING denotes.
+- `fi-hypothesize`: [Clyc] Suppose FORMULA in MT: for each variable of its facts (a literal standing alone, not one of a rule) a new constant is made, named NAME-PREFIX-TYPE-N after the narrowest collection the formula lays on the variable (Term when it lays none), and the formula is asserted of those constants. The bindings of variable to constant are returned, ((T . T)) when there was no variable to bind, NIL when the formula cannot be supposed (ill formed, or the terms could not be of their types).
 - `fi-justify`: The supports of the assertion of FORMULA in MT: for each of its arguments, (:ASSERTION FORMULA MT) when it is asserted, or the list of what it was deduced from.
 - `fi-merge`
+- `fi-prove`: [Clyc] Try to prove FORMULA in MT. For (#$implies A B) the antecedent A is supposed in a new hypothetical context below MT (FI-HYPOTHESIZE) and B is asked there of the supposed terms; the answer is that query's: (NIL) when B follows and has no variable left, a list of bindings, or NIL. An antecedent that cannot be supposed proves the implication: (NIL). Anything else is asked as it stands. The context and its terms are left in the KB, as on the server.
 - `fi-reassert`: Assert FORMULA in MT again: remove what is there and assert it afresh.
 - `fi-timestamp-assertion`: Record who made the assertions last asserted through this interface, and when.
 - `fi-timestamp-constant`: Record who made the constant last created through this interface, and when.
@@ -7150,6 +7152,7 @@ documentation string, it is given.
 - `makunbound`: Make SYMBOL unbound, removing any value it may currently have.
 - `mapexp`: BODY with RESULT bound to the values of EXP for each VAR in LIST.
 - `max`: Return the greatest of its arguments; among EQUALP greatest, return the first.
+- `max-floor-mts-of-nat`: [Clyc] The most general microtheories visible from MT (default #$UniversalVocabularyMt) in which the function term NAT is well formed.
 - `max2`
 - `medium-bignum-p`: Whether OBJECT is an integer too big for 32 bits that fits in 64.
 - `member`: Return the tail of LIST beginning with first element satisfying EQLity,    :TEST, or :TEST-NOT with the given ITEM.
@@ -7430,6 +7433,7 @@ documentation string, it is given.
 - `the-second`
 - `third`: Return the 3rd object in a list or NIL if there is no 3rd object.
 - `time-has-arrived?`: Is UNIVERSAL-TIME past?
+- `tl-function-term-to-el`
 - `topics-related-to-entity` (*not defined*)
 - `tree-equal`: Return T if X and Y are isomorphic trees with identical leaves.
 - `tree-matches-pattern`: Is TREE the same as PATTERN, where :ANYTHING in PATTERN stands for any part?

@@ -1,0 +1,41 @@
+200 (NIL)
+200 NIL
+200 (NIL)
+200 (NIL)
+200 (NIL)
+200 101
+200 (NIL)
+200 NIL
+200 NIL
+200 ((?X . #$HYP-Dog-188125))
+200 ((?Y . #$HYP-Cat-188126) (?X . #$HYP-Dog-188127))
+200 ((T . T))
+200 ((?X . #$Rex-Dog-188128))
+200 ((?X . #$HYP-Collection-188129))
+200 ((?X . #$HYP-Dog-188131))
+200 (((?W . #$Rex-Dog-188128)) ((?W . #$HYP-Dog-188127)) ((?W . #$HYP-Dog-188125)) ((?W . #$ThePrototypicalDog)))
+200 NIL
+200 ((?X . #$HYP-PerceptualAgent-Embodied-188133) (?Y . #$HYP-PerceptualAgent-Embodied-188134))
+200 ((?X . #$HYP-Dog-188135) (?Y . #$HYP-PerceptualAgent-Embodied-188136))
+200 ((?X . #$HYP-Thing-188137) (?Y . #$HYP-Collection-188139))
+200 ((?X . #$HYP-Term-188140))
+200 ((?X . #$HYP-Term-188141))
+200 ((T . T))
+200 ((?X . #$HYP-JuvenileFnDog-188142))
+200 NIL
+200 (NIL)
+200 (NIL)
+200 (NIL)
+200 (NIL)
+200 (NIL)
+200 ((?B . #$HYP-Cat-188157) (?A . #$HYP-Dog-188158) (?C . #$HYP-Planet-188159))
+200 NIL
+200 NIL
+200 (NIL)
+200 ((?X . #$HYP-Dog-188164))
+200 ((#$isa #$Probe-Dog-188165 #$Individual) (#$isa #$Probe-Dog-188165 #$Dog) (#$definingMt #$Probe-Dog-188165 #$BaseKB) (#$hypotheticalTerm #$Probe-Dog-188165) (#$ephemeralTerm #$Probe-Dog-188165) (#$highlyRelevantTerm #$Probe-Dog-188165) (#$quotedIsa #$Probe-Dog-188165 #$IndeterminateTerm))
+200 (NIL)
+200 NIL
+200 (NIL)
+200 (NIL)
+200 (NIL)

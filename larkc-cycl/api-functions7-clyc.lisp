@@ -314,3 +314,161 @@ canonicalizer's names in place of their own."
       (when (and (member #$BaseKB floors) (member #$UniversalVocabularyMt floors))
         (setf floors (remove #$BaseKB floors)))
       (or (nreverse floors) (list mt)))))
+
+;;; [Clyc] NEW 2026-12-31: FI-HYPOTHESIZE and FI-PROVE, declared with no
+;;; body in fi.lisp. At the server's own prompt they only queue the request
+;;; (:QUEUED); what they do was learned through its API port
+;;; (tools/tests/fiprove-test.sh, notes/kb-editing.md).
+
+(defun clyc-hypothesis-open? (tree)
+  (or (el-var? tree)
+      (and (consp tree)
+           (or (clyc-hypothesis-open? (car tree)) (clyc-hypothesis-open? (cdr tree))))))
+
+(defun clyc-hypothesis-type-name (collection)
+  "The name of COLLECTION as part of a constant's name: a function term gives the names in it run together."
+  (cond ((constant-p collection) (constant-name collection))
+        ((nart-p collection) (clyc-hypothesis-type-name (nart-hl-formula collection)))
+        ((consp collection)
+         (apply #'concatenate 'string (mapcar #'clyc-hypothesis-type-name collection)))
+        (t "")))
+
+(defun clyc-hypothesis-variable-types (variable literals mt)
+  "The collections the positive LITERALS lay on VARIABLE: the second argument
+of an #$isa literal about it, and the #$argIsa of each place it fills."
+  (let ((types nil))
+    (dolist (literal literals)
+      (when (and (consp literal) (fort-p (car literal)))
+        (when (and (eq (car literal) #$isa) (= 3 (length literal))
+                   (eq (second literal) variable)
+                   (not (clyc-hypothesis-open? (third literal))))
+          (pushnew (third literal) types :test #'equal))
+        (loop for arg in (cdr literal)
+              for n from 1
+              when (eq arg variable)
+                do (dolist (collection (ignore-errors (argn-isa (car literal) n mt)))
+                     (pushnew collection types :test #'equal)))))
+    (nreverse types)))
+
+(defun clyc-hypothesis-new-constant (prefix type-name)
+  "A new constant PREFIX-TYPE-NAME-N, N a number that makes the name new."
+  (let ((n (constant-count)))
+    (loop
+      (let ((name (format nil "~a-~a-~d" prefix type-name n)))
+        (unless (find-constant name)
+          (return (cyc-create-new-ephemeral name))))
+      (incf n))))
+
+(defun fi-hypothesize (formula mt &optional (name-prefix "HYP") term-ids)
+  "[Clyc] Suppose FORMULA in MT: for each variable of its facts (a literal
+standing alone, not one of a rule) a new constant is made, named
+NAME-PREFIX-TYPE-N after the narrowest collection the formula lays on the
+variable (Term when it lays none), and the formula is asserted of those
+constants. The bindings of variable to constant are returned, ((T . T))
+when there was no variable to bind, NIL when the formula cannot be
+supposed (ill formed, or the terms could not be of their types)."
+  (declare (ignore term-ids))
+  (unless (stringp name-prefix)
+    (error "Expected a string, got ~s" name-prefix))
+  (let* ((clauses (ignore-errors (canonicalize-cycl formula mt)))
+         (variables nil)
+         (literals nil)
+         (bindings nil)
+         (created nil))
+    (when (null clauses)
+      (return-from fi-hypothesize nil))
+    ;; the variables of the facts, in the canonicalizer's order
+    (dolist (clause clauses)
+      (destructuring-bind (cnf &optional blist &rest more) clause
+        (declare (ignore more))
+        ;; (the canonicalizer writes a function term with a variable in it
+        ;; as one more negative literal, #$termOfUnit: that makes no rule)
+        (when (and (consp cnf)
+                   (= 1 (+ (count-if-not (lambda (literal)
+                                           (and (consp literal) (eq (car literal) #$termOfUnit)))
+                                         (first cnf))
+                           (length (second cnf)))))
+          (let ((back (mapcar (lambda (pair) (cons (cdr pair) (car pair))) blist)))
+            (dolist (literal (second cnf))
+              (push (sublis back literal) literals))
+            (dolist (pair blist)
+              (when (el-var? (car pair))
+                (pushnew (car pair) variables)))))))
+    ;; (only the formula's own: the canonicalizer adds one for each
+    ;; function term with a variable in it)
+    (labels ((mentioned? (variable tree)
+               (or (eq variable tree)
+                   (and (consp tree)
+                        (or (mentioned? variable (car tree))
+                            (mentioned? variable (cdr tree)))))))
+      (setf variables (remove-if-not (lambda (variable) (mentioned? variable formula))
+                                     (nreverse variables))))
+    (when (null variables)
+      (return-from fi-hypothesize
+        (and (ignore-errors (cyc-assert formula mt)) (list (cons t t)))))
+    (flet ((give-up ()
+             (dolist (term created)
+               (ignore-errors (cyc-kill term)))
+             (return-from fi-hypothesize nil)))
+      (dolist (variable variables)
+        (let* ((types (clyc-hypothesis-variable-types variable literals mt))
+               (narrowest (or (ignore-errors
+                               (let ((*mt* mt)) (min-cols (remove-if-not #'fort-p types) mt)))
+                              types))
+               (type (first narrowest))
+               (term (clyc-hypothesis-new-constant
+                      name-prefix
+                      (if type (clyc-hypothesis-type-name type) "Term"))))
+          (unless term (give-up))
+          (push term created)
+          (push (cons variable term) bindings)
+          (ignore-errors (cyc-assert (list #$ephemeralTerm term) #$UniversalVocabularyMt))
+          (ignore-errors (cyc-assert (list #$definingMt term mt) #$BaseKB))
+          (dolist (fact (list (list #$hypotheticalTerm term)
+                              (list #$highlyRelevantTerm term)
+                              (list #$quotedIsa term #$IndeterminateTerm)))
+            (ignore-errors (cyc-assert fact mt)))
+          (dolist (collection narrowest)
+            (unless (ignore-errors (cyc-assert (list #$isa term collection) mt))
+              (give-up)))
+          ;; the server's term is an #$Individual in #$UniversalVocabularyMt
+          ;; as well. ASSUMPTION: so for every term that is made no
+          ;; collection.
+          (unless (ignore-errors (with-all-mts (isa? term #$Collection)))
+            (ignore-errors
+             (cyc-assert (list #$isa term #$Individual) #$UniversalVocabularyMt)))))
+      (setf bindings (nreverse bindings))
+      (unless (ignore-errors (cyc-assert (sublis bindings formula) mt))
+        (give-up))
+      bindings)))
+
+(defun clyc-new-hypothetical-context (mt)
+  "A new microtheory below MT to suppose things in."
+  (let ((context (clyc-hypothesis-new-constant "Hypothesis" "HypotheticalContext")))
+    (when context
+      (and (ignore-errors (cyc-assert (list #$isa context #$HypotheticalContext)
+                                      #$UniversalVocabularyMt))
+           (ignore-errors (cyc-assert (list #$genlMt context mt) #$UniversalVocabularyMt))
+           (progn (ignore-errors (cyc-assert (list #$highlyRelevantMt context) context))
+                  context)))))
+
+(defun fi-prove (formula mt &optional backchain number time depth)
+  "[Clyc] Try to prove FORMULA in MT. For (#$implies A B) the antecedent A is
+supposed in a new hypothetical context below MT (FI-HYPOTHESIZE) and B is
+asked there of the supposed terms; the answer is that query's: (NIL) when
+B follows and has no variable left, a list of bindings, or NIL. An
+antecedent that cannot be supposed proves the implication: (NIL). Anything
+else is asked as it stands. The context and its terms are left in the KB,
+as on the server."
+  (if (and (consp formula) (eq (car formula) #$implies) (= 3 (length formula)))
+      (let* ((context (clyc-new-hypothetical-context mt))
+             (bindings (and context (fi-hypothesize (second formula) context))))
+        (cond ((null context) nil)
+              ((null bindings) (list nil))
+              (t (fi-ask (sublis (remove t bindings :key #'car) (third formula))
+                         context backchain number time depth))))
+      (fi-ask formula mt backchain number time depth)))
+
+(toplevel
+  (dolist (name '(fi-hypothesize fi-prove max-floor-mts-of-nat tl-function-term-to-el))
+    (register-api-predefined-function name)))

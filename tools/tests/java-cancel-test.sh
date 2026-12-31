@@ -14,7 +14,7 @@ if [ -n "$1" ]; then timeout 200 java -cp "$jar:$out" JavaCancelTest "$1" 2>&1 |
 base=3660
 export CLYC_JOURNAL=$out/journal.lisp CLYC_WORLD=$out/world.core
 rb=--rebuild; [ -n "$CLYC_FROZEN_CORE" ] && rb=
-(sleep 260) | "$top/clyc/tools/clyc.sh" --no-extensions $rb --no-journal --api=$base > "$out/clyc.log" 2>&1 &
+(sleep 260 2>/dev/null) | "$top/clyc/tools/clyc.sh" --no-extensions $rb --no-journal --api=$base > "$out/clyc.log" 2>&1 &
 for i in $(seq 1 240); do sleep 1; (exec 3<>/dev/tcp/127.0.0.1/$((base+14))) 2>/dev/null && break; done
 timeout 200 java -cp "$jar:$out" JavaCancelTest $base 2>&1 | grep --line-buffered '^K[0-9]' > "$out/clyc.txt"
 pid=$(ss -ltnp 2>/dev/null | grep ":$((base+14)) " | grep -o 'pid=[0-9]*' | head -1 | cut -d= -f2)
