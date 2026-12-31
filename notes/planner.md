@@ -414,3 +414,11 @@ bound L * (2^D - 1) gave 7 where depth plus allowance is 5. The bound now
 applies only to a question of two or more literals: `tmz6` 29 s, same score;
 `tmi6`, `tmk3`, `tmp8`, `macscen`, `crsscen`, `cupjoin` and the scenarios
 above unchanged.
+
+The slow questions of `tmk3` and `tmi6` (found with a timed wrapper round
+`new-cyc-query`) are one three-literal conjunction at depth 2 in each, at its
+20 s limit in most steps: the bound allows 9 there. `*clyc-residual-nesting-wide-cap*`
+(16) caps the bound; tried lower: 6 gives `cupjoin` 36 of 38 in 33 s (337 s
+at 9), `tmk3` 127 s and `tmi6` 82 s (about 300 s) with the same scores; 7
+and 8 give `cupjoin` 37. The last `cupjoin` line needs 9, so the cap stays;
+the cost is in the number of problems opened, not in the limit test.

@@ -159,6 +159,8 @@ the depth signature (clyc-residual-conjunction-mtds).")
     nil))
 
 (defparameter *clyc-residual-nesting-limit?* t)
+(defparameter *clyc-residual-nesting-wide-cap* 16
+  "[Clyc] The most the bound L * (2^D - 1) may allow (see CLYC-RESIDUAL-NESTING-REACHES-DEPTH-LIMIT?).")
 (defparameter *clyc-residual-nesting-extra* 2
   "[Clyc] How many more residual links, one under another, a conjunction may
 be reached through than the question allows rule steps. Fitted, not derived:
@@ -222,7 +224,7 @@ by a restriction or split is as deep as the conjunction it came from."
     (setf limit (max (+ limit *clyc-residual-nesting-extra*)
                      (if (< literals 2)
                          0
-                         (min 16 (* literals (1- (expt 2 (min limit 5))))))))
+                         (min *clyc-residual-nesting-wide-cap* (* literals (1- (expt 2 (min limit 5))))))))
     ;; search upwards, least nesting first; only ways with fewer than LIMIT
     ;; residual links are followed
     (let ((seen (make-hash-table :test #'eq))
