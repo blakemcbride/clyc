@@ -375,7 +375,12 @@ input,textarea,select{background:#22262a;color:#ddd;border:1px solid #555}}")
         ((string= path "/assertion")
          (values "200 OK" (with-browser-kb (browser-assertion-page parameters))))
         ((string= path "/search") (browser-search parameters))
-        ((string= path "/query") (values "200 OK" (browser-query-page parameters)))
+        ((string= path "/query")
+         ;; a page, or with out=text or out=xml the answers themselves
+         (multiple-value-bind (first-value content type) (browser-query-page parameters)
+           (if content
+               (values first-value content type)
+               (values "200 OK" first-value))))
         ((string= path "/journal") (values "200 OK" (browser-journal-page)))
         ((string= path "/edit")
          (cond ((string= http-method "POST")
@@ -1018,6 +1023,15 @@ that paging through it scans the KB once.")
               *browser-token*
               (browser-escape (let ((*print-pretty* nil)) (prin1-to-string formula)))
               (browser-escape (let ((*print-pretty* nil)) (prin1-to-string (assertion-mt assertion))))))
+    ;; [Clyc] 2026-12-31: Cyc's "Perform TMS": look at each argument again
+    ;; and drop one that rests on something no longer in the KB
+    (format body "<form method=post action=\"/edit\">~
+                  <input type=hidden name=token value=\"~a\"><input type=hidden name=action value=tms>~
+                  <input type=hidden name=sentence value=\"~a\"><input type=hidden name=mt value=\"~a\">~
+                  <input type=submit value=\"Reconsider\"> <span class=mt>truth maintenance: drops an argument that rests on what is no longer there</span></form>"
+            *browser-token*
+            (browser-escape (let ((*print-pretty* nil)) (prin1-to-string formula)))
+            (browser-escape (let ((*print-pretty* nil)) (prin1-to-string (assertion-mt assertion)))))
     ;; [Clyc] 2026-12-31: Cyc's "Blast": take the assertion out whatever it
     ;; rests on (FI-BLAST), for one that follows from others too
     (format body "<form method=post action=\"/edit\">~
@@ -1052,6 +1066,37 @@ that paging through it scans the KB once.")
                      (write-string "</p>" body)))
           (values "200 OK" (browser-page "Search" (get-output-stream-string body)))))))
 
+;; [Clyc] 2026-12-31. Returns the multiple values BROWSER-DISPATCH expects.
+(defun browser-query-answers-export (answers why? format)
+  (flet ((bindings (answer) (if why? (first answer) answer))
+         (value-text (value) (let ((*print-pretty* nil)) (prin1-to-string value))))
+    (if (equal format "text")
+        (values "200 OK"
+                (with-output-to-string (out)
+                  (dolist (answer answers)
+                    (loop for (nil . value) in (bindings answer)
+                          for first? = t then nil
+                          do (unless first? (write-char #\Tab out))
+                             (write-string (substitute #\Space #\Tab
+                                                       (substitute #\Space #\Newline (value-text value)))
+                                           out))
+                    (terpri out)))
+                "text/plain; charset=utf-8")
+        (values "200 OK"
+                (with-output-to-string (out)
+                  (format out "<?xml version=\"1.0\" encoding=\"UTF-8\"?>~%<results>~%")
+                  (dolist (answer answers)
+                    (format out " <binding>~%")
+                    (loop for (variable . value) in (bindings answer)
+                          do (let ((name (remove-if-not #'alphanumericp (princ-to-string variable))))
+                               (format out "  <~a>~a</~a>~%"
+                                       (if (string= name "") "value" name)
+                                       (browser-escape (value-text value))
+                                       (if (string= name "") "value" name))))
+                    (format out " </binding>~%"))
+                  (format out "</results>~%"))
+                "application/xml; charset=utf-8"))))
+
 (defun browser-query-page (parameters)
   (let* ((text (browser-parameter "s" parameters))
          (mt-text (browser-parameter "mt" parameters))
@@ -1084,9 +1129,24 @@ that paging through it scans the KB once.")
             (with-api-request-lock
               (sb-ext:with-timeout *browser-query-seconds*
                 (new-cyc-query sentence mt properties)))
+          ;; [Clyc] 2026-12-31: the answers as text or XML to save, as Cyc's
+          ;; "Save Answers" gives them
+          (let ((out (browser-parameter "out" parameters)))
+            (when (member out '("text" "xml") :test #'equal)
+              (return-from browser-query-page
+                (browser-query-answers-export answers why? out))))
           (format body "<h2>~:d answer~:p <span class=n>~(~a~), ~,2f s</span></h2>"
                   (length answers) halt-reason
                   (/ (- (get-internal-real-time) start) internal-time-units-per-second))
+          (when answers
+            (let ((link (format nil "/query?~{~a=~a~^&amp;~}"
+                                (loop for (key . value) in parameters
+                                      unless (equal key "out")
+                                        collect (browser-url-encode key)
+                                        and collect (browser-url-encode value)))))
+              (format body "<p class=mt>Save the answers as <a href=\"~a&amp;out=text\">text</a> ~
+                            (tabs between the values, an answer a line) or <a href=\"~a&amp;out=xml\">XML</a>.</p>"
+                      link link)))
           ;; With "show why" each answer is (BINDINGS SUPPORTS): the
           ;; assertions and computed facts its proof rests on.
           (flet ((answer-bindings (answer) (if why? (first answer) answer))
@@ -1238,7 +1298,7 @@ that paging through it scans the KB once.")
                (cyc-merge going kept)
                (format nil "<p class=ok>Merged ~a into <span class=cycl>~a</span>.</p>"
                        (browser-escape name) (browser-term-html kept))))
-            ((member action '("assert" "unassert" "blast") :test #'equal)
+            ((member action '("assert" "unassert" "blast" "tms") :test #'equal)
              (unless (and sentence-text mt-text) (browser-refuse "Give a sentence and a microtheory."))
              (let* ((sentence (browser-read-cycl sentence-text))
                     (mt (browser-read-mt mt-text))
@@ -1255,12 +1315,14 @@ that paging through it scans the KB once.")
                                          ((equal text "code") (list :direction :code))))))
                     (done? (cond ((equal action "assert") (cyc-assert sentence mt properties))
                                  ((equal action "blast") (fi-blast sentence mt))
+                                 ((equal action "tms") (cyc-tms-reconsider-sentence sentence mt))
                                  (t (cyc-unassert sentence mt)))))
                (format nil "<p class=~a>~a ~a in ~a.</p>~a"
                        (if done? "ok" "err")
                        (cond ((not done?) "The KB did not accept:")
                              ((equal action "assert") "Asserted")
                              ((equal action "blast") "Blasted")
+                             ((equal action "tms") "Reconsidered")
                              (t "Unasserted"))
                        (browser-cycl sentence) (browser-cycl mt)
                        ;; [Clyc] 2026-12-30: a refused assert says why, as

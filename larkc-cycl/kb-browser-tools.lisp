@@ -1132,6 +1132,201 @@ the argument place of the higher term."
                   <p><input type=submit value=Set></p></form>"
              message *browser-token* *browser-page-size* *browser-inline-count* *browser-query-seconds*))))
 
+;;; Hypothesize: "what if this were true?" (Cyc's browser: cb-hypothesize).
+;;; A constant HYP-NAME-NUMBER is made for each variable of the sentence and
+;;; the sentence, with them in place of the variables, is asserted; a
+;;; conjunction is asserted conjunct by conjunct.
+
+(defun browser-sentence-variables (object)
+  (let ((variables nil))
+    (labels ((walk (x)
+               (cond ((consp x) (walk (car x)) (walk (cdr x)))
+                     ((and x (symbolp x) (not (keywordp x))
+                           (plusp (length (symbol-name x)))
+                           (char= #\? (char (symbol-name x) 0)))
+                      (pushnew x variables)))))
+      (walk object))
+    (nreverse variables)))
+
+(defun browser-hypothesis-name (variable)
+  (loop
+    (let ((name (format nil "HYP-~a-~d"
+                        (remove-if-not #'alphanumericp (subseq (symbol-name variable) 1))
+                        (random 100000000000))))
+      (when (and (valid-constant-name-p name) (not (find-constant name)))
+        (return name)))))
+
+(defun browser-hypothesize-page (http-method parameters)
+  (let* ((text (or (browser-parameter "s" parameters) ""))
+         (mt-text (or (browser-parameter "mt" parameters) "BaseKB"))
+         (body (make-string-output-stream)))
+    (format body "<h1>Hypothesize</h1><form method=post action=\"/hypothesize\">~
+                  <input type=hidden name=token value=\"~a\">~
+                  <p><label>Sentence<br><textarea name=s rows=4 class=cycl>~a</textarea></label></p>~
+                  <p><label>Microtheory <input type=text name=mt size=30 value=\"~a\"></label> ~
+                  <input type=submit value=Hypothesize></p></form>~
+                  <p class=mt>&quot;What if this were true?&quot; A new constant is made for each variable and the sentence ~
+                  about them is asserted in the microtheory; a conjunction, one conjunct at a time. ~
+                  Example: (#$and (#$isa ?DOG #$Dog) (#$isa ?CAT #$Cat) (#$likesAsFriend ?DOG ?CAT)).</p>"
+            *browser-token* (browser-escape text) (browser-escape mt-text))
+    (when (string= http-method "POST")
+      (unless (equal (browser-parameter "token" parameters) *browser-token*)
+        (error "The form's token is missing or wrong; reload the page and try again."))
+      (let* ((sentence (browser-read-cycl text))
+             (mt (browser-read-mt mt-text))
+             (variables (browser-sentence-variables sentence)))
+        (unless (consp sentence) (browser-refuse "Give a sentence."))
+        (with-api-request-lock
+          (let* ((constants (mapcar (lambda (variable)
+                                      (cyc-create-new-ephemeral (browser-hypothesis-name variable)))
+                                    variables))
+                 (closed (sublis (mapcar #'cons variables constants) sentence))
+                 (conjuncts (if (eq (first closed) #$and) (rest closed) (list closed))))
+            (when constants
+              (format body "<h2>Constants made</h2><p class=cycl>~{~a~^<br>~}</p>"
+                      (loop for variable in variables
+                            for constant in constants
+                            collect (format nil "~a for ~a" (browser-term-html constant)
+                                            (browser-escape (symbol-name variable))))))
+            (write-string "<h2>Assertions</h2><ul>" body)
+            (dolist (conjunct conjuncts)
+              (if (ignore-errors (cyc-assert conjunct mt))
+                  (format body "<li class=ok>~a</li>" (browser-cycl conjunct))
+                  (format body "<li class=err>not accepted: ~a~a</li>" (browser-cycl conjunct)
+                          (browser-refusal-html conjunct mt))))
+            (write-string "</ul>" body)))))
+    (browser-page "Hypothesize" (get-output-stream-string body))))
+
+;;; Template-based entry: the answers of a query put through a template make
+;;; a batch of asserts, unasserts, blasts or kills (Cyc's browser: the TOE).
+
+(defun browser-toe-operations (parameters)
+  "The operations the query and template of PARAMETERS give: ((text kind . arguments) ...)."
+  (let* ((query (browser-read-cycl (or (browser-parameter "s" parameters) "")))
+         (query-mt (browser-read-mt (let ((text (browser-parameter "mt" parameters)))
+                                      (and text (plusp (length text)) text))))
+         (kind (let ((text (browser-parameter "op" parameters)))
+                 (cond ((equal text "assert") :assert) ((equal text "unassert") :unassert)
+                       ((equal text "blast") :blast) ((equal text "kill") :kill)
+                       (t (browser-refuse "Choose assert, unassert, blast or kill.")))))
+         (answers (with-api-request-lock
+                    (sb-ext:with-timeout *browser-query-seconds*
+                      (new-cyc-query query query-mt '(:max-transformation-depth 0)))))
+         (operations nil))
+    (if (eq kind :kill)
+        (let* ((variables (browser-sentence-variables query))
+               (name (string-upcase (or (browser-parameter "var" parameters) "")))
+               (variable (cond ((string= name "") (first variables))
+                               (t (find (if (char= (char name 0) #\?) name (concatenate 'string "?" name))
+                                        variables :key #'symbol-name :test #'string=)))))
+          (unless variable (browser-refuse "The query has no such variable to kill the values of."))
+          (dolist (answer answers)
+            (let ((value (cdr (assoc variable answer))))
+              (when (fort-p value)
+                (pushnew (list (let ((*print-pretty* nil)) (format nil "(KE-KILL ~s)" value)) :kill value)
+                         operations :key #'first :test #'string=)))))
+        (let ((template (browser-read-cycl (or (browser-parameter "template" parameters)
+                                               (browser-refuse "Give a template sentence."))))
+              (template-mt (browser-read-mt (let ((text (browser-parameter "tmt" parameters)))
+                                              (if (and text (plusp (length text))) text "BaseKB")))))
+          (dolist (answer answers)
+            (let ((sentence (sublis answer template)))
+              (unless (browser-sentence-variables sentence)
+                (pushnew (list (let ((*print-pretty* nil))
+                                 (format nil "(KE-~a ~s ~s)" kind sentence template-mt))
+                               kind sentence template-mt)
+                         operations :key #'first :test #'string=))))))
+    (nreverse operations)))
+
+(defun browser-toe-page (http-method parameters)
+  (let* ((text (or (browser-parameter "s" parameters) ""))
+         (op (or (browser-parameter "op" parameters) "assert"))
+         (body (make-string-output-stream)))
+    (format body "<h1>Template-based entry</h1><form action=\"/toe\">~
+                  <p><label>Query<br><textarea name=s rows=3 class=cycl>~a</textarea></label></p>~
+                  <p><label>asked in <input type=text name=mt size=28 value=\"~a\"></label></p>~
+                  <p><label>For each answer <select name=op>~{<option~:[~; selected~]>~a</option>~}</select></label> ~
+                  <label>the variable to kill the values of <input type=text name=var size=8 value=\"~a\"></label></p>~
+                  <p><label>or, for assert, unassert and blast, the template<br>~
+                  <textarea name=template rows=3 class=cycl>~a</textarea></label></p>~
+                  <p><label>in <input type=text name=tmt size=28 value=\"~a\"></label> ~
+                  <input type=submit value=\"Show the operations\"></p></form>~
+                  <p class=mt>The query is asked without rules; each answer's values go into the template in place ~
+                  of the variables. Nothing is done until the operations shown are confirmed. ~
+                  Example: query (#$isa ?X #$GasGiant), template (#$isa ?X #$Planet).</p>"
+            (browser-escape text) (browser-escape (or (browser-parameter "mt" parameters) "EverythingPSC"))
+            (loop for name in '("assert" "unassert" "blast" "kill")
+                  collect (string= name op) collect name)
+            (browser-escape (or (browser-parameter "var" parameters) ""))
+            (browser-escape (or (browser-parameter "template" parameters) ""))
+            (browser-escape (or (browser-parameter "tmt" parameters) "BaseKB")))
+    (when (plusp (length (string-trim " " text)))
+      (let ((operations (browser-toe-operations parameters)))
+        (cond
+          ((string= http-method "POST")
+           (unless (equal (browser-parameter "token" parameters) *browser-token*)
+             (error "The form's token is missing or wrong; reload the page and try again."))
+           (let ((chosen (loop for (key . value) in parameters when (equal key "ok") collect value))
+                 (done 0) (failed nil))
+             (with-api-request-lock
+               (dolist (operation operations)
+                 (destructuring-bind (text kind &rest arguments) operation
+                   (when (member text chosen :test #'string=)
+                     (if (ignore-errors
+                          (ecase kind
+                            (:assert (cyc-assert (first arguments) (second arguments)))
+                            (:unassert (cyc-unassert (first arguments) (second arguments)))
+                            (:blast (fi-blast (first arguments) (second arguments)))
+                            (:kill (cyc-kill (first arguments)) t)))
+                         (incf done)
+                         (push text failed))))))
+             (format body "<h2>~:d operation~:p done~@[, ~:d not~]</h2>~@[<ul>~{<li class=\"cycl err\">~a</li>~}</ul>~]"
+                     done (and failed (length failed))
+                     (mapcar #'browser-escape (reverse failed)))))
+          ((null operations)
+           (write-string "<h2>No operations</h2><p>The query has no answers that fill the template.</p>" body))
+          (t
+           (format body "<h2>~:d operation~:p</h2><form method=post action=\"/toe\">~
+                         <input type=hidden name=token value=\"~a\">"
+                   (length operations) *browser-token*)
+           (dolist (name '("s" "mt" "op" "var" "template" "tmt"))
+             (format body "<input type=hidden name=~a value=\"~a\">"
+                     name (browser-escape (or (browser-parameter name parameters) ""))))
+           (write-string "<ul style=\"list-style:none;padding-left:0\">" body)
+           (loop for (text) in operations
+                 repeat 2000
+                 do (format body "<li><label><input type=checkbox name=ok value=\"~a\" checked> <span class=cycl>~a</span></label></li>"
+                            (browser-escape text) (browser-escape text)))
+           (write-string "</ul><input type=submit value=\"Do the ticked operations\"></form>" body)))))
+    (browser-page "Template-based entry" (get-output-stream-string body))))
+
+;;; The system page: what is running
+
+(defvar *browser-start-time* (get-universal-time))
+
+(defun browser-system-page ()
+  (multiple-value-bind (second minute hour day month year)
+      (decode-universal-time *browser-start-time*)
+    (browser-page
+     "System"
+     (format nil "<h1>System</h1><table>~{<tr><th>~a</th><td>~a</td></tr>~}</table>"
+             (list "Constants" (format nil "~:d" (constant-count))
+                   "Function terms (NARTs)" (format nil "~:d" (nart-count))
+                   "Assertions" (format nil "~:d" (assertion-count))
+                   "Deductions" (format nil "~:d" (or (ignore-errors (deduction-count)) 0))
+                   "Running since" (format nil "~d-~2,'0d-~2,'0d ~2,'0d:~2,'0d:~2,'0d (~:d minutes)"
+                                           year month day hour minute second
+                                           (floor (- (get-universal-time) *browser-start-time*) 60))
+                   "Journal" (if (and (boundp '*kb-journal-file*) (symbol-value '*kb-journal-file*))
+                                 (browser-escape (princ-to-string (symbol-value '*kb-journal-file*)))
+                                 "none open: changes are not recorded")
+                   "Extensions beyond Cyc" (let ((on (and (boundp '*clyc-extensions*)
+                                                         (symbol-value '*clyc-extensions*))))
+                                             (if on (format nil "~{~(~a~)~^, ~}" on) "none"))
+                   "Browser address" (format nil "127.0.0.1 only, port ~d" (browser-port))
+                   "Lisp" (browser-escape (format nil "~a ~a" (lisp-implementation-type)
+                                                  (lisp-implementation-version))))))))
+
 ;;; The list of tools
 
 (defun browser-tools-page ()
@@ -1144,6 +1339,9 @@ the argument place of the higher term."
            (list "/alpha" "Alphabetical index" "Every constant, in order of name."
                  "/edit" "Assert, create, rename, merge, kill" "The forms that change the KB."
                  "/compose" "Compose KE text" "A batch of changes written as KE text."
+                 "/hypothesize" "Hypothesize" "What if a sentence were true: constants for its variables, and the sentence asserted."
+                 "/toe" "Template-based entry" "The answers of a query put through a template: a batch of asserts, unasserts, blasts or kills."
+                 "/system" "System" "What is running: counts, journal, extensions."
                  "/find" "Find assertion" "The assertions that say exactly a given sentence."
                  "/hb" "Hierarchy browser" "What is above and below a term by any binary predicate, to a chosen height and depth."
                  "/history" "History" "The terms, assertions and sentences looked at since the browser started."
@@ -1175,5 +1373,8 @@ the argument place of the higher term."
         ((string= path "/justify") (values "200 OK" (with-browser-kb (browser-justify-page parameters))))
         ((string= path "/recreate") (values "200 OK" (with-browser-kb (browser-recreate-page parameters))))
         ((string= path "/options") (values "200 OK" (browser-options-page http-method parameters)))
+        ((string= path "/hypothesize") (values "200 OK" (browser-hypothesize-page http-method parameters)))
+        ((string= path "/toe") (values "200 OK" (browser-toe-page http-method parameters)))
+        ((string= path "/system") (values "200 OK" (browser-system-page)))
         ((string= path "/overlap") (values "200 OK" (with-browser-kb (browser-overlap-page parameters))))
         (t (values "404 Not Found" (browser-page "Not found" "<p>No such page.</p>")))))

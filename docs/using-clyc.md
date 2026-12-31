@@ -800,6 +800,8 @@ BASE+2. It is new code, not a port of Cyc's browser, which LarKC did not ship.
   table. With "show why" ticked each answer also lists what its proof rests
   on: assertions (linked) and facts worked out by the taxonomy or another
   module. A query is stopped after 60 seconds (`*browser-query-seconds*`).
+  The answers can be saved as text (`&out=text`: tabs between the values, an
+  answer a line) or as XML (`&out=xml`).
   Under "Inference parameters" are more of the settings of Cyc's query tool,
   each left to the engine's default unless chosen: time cutoff, proof depth,
   number of problems, productivity limit, engine mode, transitive closure
@@ -843,6 +845,15 @@ BASE+2. It is new code, not a port of Cyc's browser, which LarKC did not ship.
     text unless the box to make constants is ticked. From Lisp:
     `(ke-text-eval TEXT :create-constants? T :check-existing? T)`. The text is
     never given to the Lisp reader.
+  - **Hypothesize** (`/hypothesize`): "what if this were true?" A constant
+    `HYP-NAME-number` is made for each variable of a sentence and the sentence
+    about them is asserted, a conjunction one conjunct at a time.
+  - **Template-based entry** (`/toe`): a query without rules and a template;
+    each answer's values go into the template, which gives a batch of
+    asserts, unasserts, blasts or kills. The operations are shown first, each
+    with a tick, and done only when confirmed.
+  - **System** (`/system`): counts, running time, the journal file, the
+    extensions that are on.
   - **Display by date** (`/when?from=2010-07-21&to=2010-07-22`): the
     assertions or the constants (`kind=constants`) made between two days, by
     anyone or by one cyclist (`by=`), in order of time. For assertions it goes
@@ -869,6 +880,8 @@ BASE+2. It is new code, not a port of Cyc's browser, which LarKC did not ship.
   the assertions that mention it, the latest first, with date, time and who.
 - **A microtheory's page** can show only its facts or only its rules
   (`&kind=gafs`, `&kind=rules`).
+- **Reconsider**, on an assertion's page, has truth maintenance look at its
+  arguments again and drop one that rests on what is no longer in the KB.
 - **Blast**, on an assertion's page, removes the assertion with everything it
   rests on in its microtheory, asserted or deduced (`fi-blast`).
 - **Applicable relations** (`/applicable?c=PlanetMars`, linked from a term's
@@ -906,7 +919,7 @@ requests to a local port:
 The text you type is read with `*read-eval*` off, so `#.` cannot run code.
 Requests take the same lock as API requests, one at a time.
 
-`tools/tests/browser-tools-test.sh` checks the tool pages and the assertion page's actions (130 checks, port 3722).
+`tools/tests/browser-tools-test.sh` checks the tool pages and the assertion page's actions (145 checks, port 3722).
 `tools/tests/browser-test.sh` starts a browser on port 3702, fetches each
 kind of page, runs the edit forms against a scratch journal and prints a line
 for each of its 47 checks.

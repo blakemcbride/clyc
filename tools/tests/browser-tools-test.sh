@@ -6,7 +6,7 @@
 # listening on the port already.
 top=$(cd "$(dirname "$0")/../../.." && pwd); base=${1:-3720}; port=$((base+2)); U=http://localhost:$port
 W=$(mktemp -d /tmp/clyc-browser.XXXXXX)
-(sleep 400 | CLYC_WORLD=$W/none.core CLYC_JOURNAL=$W/journal.lisp timeout 410 "$top/clyc/tools/clyc.sh" --no-extensions --browser=$base > $W/log 2>&1) &
+(sleep 500 | CLYC_WORLD=$W/none.core CLYC_JOURNAL=$W/journal.lisp timeout 510 "$top/clyc/tools/clyc.sh" --no-extensions --browser=$base > $W/log 2>&1) &
 for i in $(seq 1 60); do curl -s -o /dev/null $U/ && break; sleep 2; done
 text() { curl -s -m 60 "$@" | sed 's/<style>[^<]*<\/style>//; s/<script>.*<\/script>//' | tr '\n' ' ' | sed 's/<[^>]*>/ /g; s/&quot;/"/g; s/  */ /g'; }
 check() { name=$1; want=$2; shift 2; if text "$@" | grep -q -F "$want"; then echo "ok   $name"; else echo "FAIL $name (wanted: $want)"; fi; }
@@ -139,6 +139,22 @@ post "recreate" "Recreated" --data-urlencode action=recreate --data-urlencode na
 lacks "the recreated constant has no facts" "As argument 1" "$U/term?c=BrowserToolsKind"
 code  "the recreated constant is still there" 200 "$U/term?c=BrowserToolsKind"
 curl -s -o /dev/null -X POST $U/edit --data-urlencode "token=$token" --data-urlencode action=kill --data-urlencode name=BrowserToolsKind
+check "system page" "Extensions beyond Cyc none" $U/system
+check "hypothesize without the token is refused" "token is missing or wrong" -X POST $U/hypothesize --data-urlencode 's=(#$isa ?DOG #$Dog)'
+check "hypothesize makes constants and asserts" "likesAsFriend HYP-DOG-" -X POST $U/hypothesize --data-urlencode "token=$token" --data-urlencode 's=(#$and (#$isa ?DOG #$Dog) (#$isa ?CAT #$Cat) (#$likesAsFriend ?DOG ?CAT))' --data-urlencode mt=BaseKB
+check "the hypothetical dog can be asked for" "HYP-DOG-" -G "$U/query" --data-urlencode 's=(#$and (#$isa ?D #$Dog) (#$likesAsFriend ?D ?C) (#$isa ?C #$Cat))'
+for n in $(curl -s "$U/alpha?start=HYP-" | grep -o 'term?c=HYP-[A-Z]*-[0-9]*' | cut -d= -f2); do curl -s -o /dev/null -X POST $U/edit --data-urlencode "token=$token" --data-urlencode action=kill --data-urlencode name=$n; done
+post "a collection for the template test" "Asserted ( genls BrowserToolsKind2 Planet )" --data-urlencode action=create --data-urlencode name=BrowserToolsKind2 --data-urlencode isa=Collection --data-urlencode genls=Planet
+check "template-based entry shows the operations" "(KE-ASSERT (#\$isa #\$PlanetJupiter #\$BrowserToolsKind2) #\$BaseKB)" -G "$U/toe" --data-urlencode 's=(#$isa ?X #$GasGiant)' --data-urlencode mt=UniverseDataMt --data-urlencode op=assert --data-urlencode 'template=(#$isa ?X #$BrowserToolsKind2)' --data-urlencode tmt=BaseKB
+check "template-based entry does nothing without the token" "token is missing or wrong" -X POST $U/toe --data-urlencode 's=(#$isa ?X #$GasGiant)' --data-urlencode op=assert --data-urlencode 'template=(#$isa ?X #$BrowserToolsKind2)' --data-urlencode tmt=BaseKB
+check "template-based entry does the ticked operations" "2 operations done" -X POST $U/toe --data-urlencode "token=$token" --data-urlencode 's=(#$isa ?X #$GasGiant)' --data-urlencode mt=UniverseDataMt --data-urlencode op=assert --data-urlencode 'template=(#$isa ?X #$BrowserToolsKind2)' --data-urlencode tmt=BaseKB --data-urlencode 'ok=(KE-ASSERT (#$isa #$PlanetJupiter #$BrowserToolsKind2) #$BaseKB)' --data-urlencode 'ok=(KE-ASSERT (#$isa #$PlanetSaturn #$BrowserToolsKind2) #$BaseKB)'
+check "the template's facts are there" "2 answers" -G "$U/query" --data-urlencode 's=(#$isa ?X #$BrowserToolsKind2)' --data-urlencode mt=BaseKB
+check "template-based kill lists the values" "(KE-KILL #\$BrowserToolsKind2)" -G "$U/toe" --data-urlencode 's=(#$genls ?X #$BrowserToolsKind2)' --data-urlencode mt=BaseKB --data-urlencode op=kill
+check "template-based kill" "1 operation done" -X POST $U/toe --data-urlencode "token=$token" --data-urlencode 's=(#$genls ?X #$BrowserToolsKind2)' --data-urlencode mt=BaseKB --data-urlencode op=kill --data-urlencode 'ok=(KE-KILL #$BrowserToolsKind2)'
+[ "$(curl -s -G "$U/query" --data-urlencode 's=(#$isa #$PlanetJupiter ?C)' --data-urlencode mt=UniverseDataMt --data-urlencode max=1 --data-urlencode out=text | head -1 | cut -c1-2)" = '#$' ] && echo "ok   query answers as text" || echo "FAIL query answers as text"
+curl -s -G "$U/query" --data-urlencode 's=(#$isa ?X #$GasGiant)' --data-urlencode out=xml | grep -q '<X>#\$PlanetJupiter</X>' && echo "ok   query answers as XML" || echo "FAIL query answers as XML"
+check "query page offers to save the answers" "Save the answers as text" -G "$U/query" --data-urlencode 's=(#$isa ?X #$GasGiant)'
+post "reconsider" "Reconsidered" --data-urlencode action=tms --data-urlencode 'sentence=(#$isa #$Dog #$BiologicalSpecies)' --data-urlencode mt=UniversalVocabularyMt
 check "term page: links to create" "create similar | create instance | create spec" "$U/term?c=Dog"
 lacks "term page of an individual: no create instance" "create instance" "$U/term?c=PlanetMars"
 check "create instance form" "( isa NEW Dog )" "$U/create?c=Dog&kind=instance"
@@ -155,7 +171,7 @@ post "create similar" "with 4 assertions like those of PlanetMars" --data-urlenc
 check "the similar constant has the copied facts" "TerrestrialPlanet" "$U/term?c=BrowserToolsMars"
 for n in BrowserToolsRex BrowserToolsPoodle BrowserToolsMars; do curl -s -o /dev/null -X POST $U/edit --data-urlencode "token=$token" --data-urlencode action=kill --data-urlencode name=$n; done
 post "kill" "Killed" --data-urlencode action=kill --data-urlencode name=BrowserToolsThing
-[ "$(grep -c . $W/journal.lisp)" = 37 ] && echo "ok   journal has the 37 changes" || echo "FAIL journal: $(grep -c . $W/journal.lisp) lines"
+[ "$(grep -c . $W/journal.lisp)" = 50 ] && echo "ok   journal has the 50 changes" || echo "FAIL journal: $(grep -c . $W/journal.lisp) lines"
 code  "foreign Host header is refused on a tool page" 403 -H 'Host: example.com' $U/tools
 # Stop the one process this script started: the one listening on its port.
 pid=$(ss -ltnpH "sport = :$port" 2>/dev/null | grep -o 'pid=[0-9]*' | head -1 | cut -d= -f2)
