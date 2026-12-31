@@ -161,7 +161,9 @@ properties. KS is the source (a constant, or a name: the constant is made if
 there is none). KEY is the name of the column that identifies a row. COLUMNS
 is a list of (COLUMN-NAME PREDICATE [FUNCTION]): each row says (PREDICATE
 <its object> <the column's value>), the value wrapped as (FUNCTION value)
-when FUNCTION, a unary function, is given. The object of a row is
+when FUNCTION, a unary function, is given, or put where :VALUE stands when
+FUNCTION is a term, as in (#$SKSIDateDecodeFn :VALUE \"YYYY-MM-DD\") for a
+column of dates. The object of a row is
 (OBJECT-FUNCTION <key>) when OBJECT-FUNCTION, a unary function, is given,
 else (#$SourceSchemaObjectFn KS <logical schema> <key>). COLLECTION: every
 such object is an instance of it. CONTENT-MT is the microtheory the rows are
@@ -174,9 +176,12 @@ schema and the logical schema. Attach the rows with SKSI-REGISTER-SOURCE."
                (every (lambda (column)
                         (and (listp column) (<= 2 (length column) 3)
                              (stringp (first column)) (fort-p (second column))
-                             (or (null (third column)) (fort-p (third column)))))
+                             (or (null (third column)) (fort-p (third column))
+                                 ;; a term with :VALUE where the column's value goes
+                                 (and (consp (third column))
+                                      (some-tree-find-if (lambda (x) (eq x :value)) (third column))))))
                       columns))
-    (error "Give :COLUMNS as a list of (\"column\" PREDICATE [FUNCTION])."))
+    (error "Give :COLUMNS as a list of (\"column\" PREDICATE [FUNCTION]), FUNCTION a unary function or a term with :VALUE in it."))
   (flet ((constant (name) (or (find-constant name) (cyc-create-new-permanent name))))
     (let* ((ks (if (stringp ks) (constant ks) (sksi-ks ks)))
            (name (constant-name ks))
@@ -216,9 +221,9 @@ schema and the logical schema. Attach the rows with SKSI-REGISTER-SOURCE."
           (loop for (column predicate function) in columns
                 do (let ((value (logical)))
                      (note (list #$fieldDecoding ls value ps
-                                 (if function
-                                     (list function (physical column))
-                                     (physical column))))
+                                 (cond ((consp function) (subst (physical column) :value function))
+                                       (function (list function (physical column)))
+                                       (t (physical column)))))
                      (note (list #$meaningSentenceOfSchema ls (list predicate object value))))))
         (values ks ps ls)))))
 

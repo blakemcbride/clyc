@@ -1258,7 +1258,9 @@ says now into a microtheory: a copy that stays when the source is gone.
 
 A column that holds dates is read with `(#$SKSIDateDecodeFn <column>
 "YYYY-MM-DD")` as its decoding (or `"YYYY-MM-DD HH:MM:SS"` for a timestamp),
-which gives `(#$DayFn 20 (#$MonthFn #$July (#$YearFn 1969)))`.
+which gives `(#$DayFn 20 (#$MonthFn #$July (#$YearFn 1969)))`. In
+`sksi-map-table` write the column as `("born" #$birthDate (#$SKSIDateDecodeFn
+:value "YYYY-MM-DD"))`.
 
 A column of codes is read through a mapping: assert `(#$usesMapping
 (#$PhysicalFieldFn #$PeoplePS "sex") #$SexCodes)` and `(#$codeMapping
