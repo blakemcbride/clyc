@@ -1181,8 +1181,9 @@ A source is seen only from its content microtheory and those below it. A
 decoding may use an evaluatable function (`(#$PlusFn <column> 1)`). Questions
 join tables with each other and with facts in the KB. Rows are attached from
 Lisp only: nothing asserted in the KB makes Clyc open a file, and Clyc
-connects to no database. Not there: SQL, RDF and web sources, writing to a
-source, `#$fieldEncoding`, `#$sksiSentence`.
+connects to no database. `(#$sksiSentence (#$ageInYears ?WHO ?AGE))` gives
+only what a source says, leaving out facts asserted in the KB. Not there:
+SQL, RDF and web sources, writing to a source, `#$fieldEncoding`.
 
 ## Checking Clyc against the server
 

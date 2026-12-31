@@ -497,6 +497,27 @@ literal ASENT, each with the source it came from: a list of (SENTENCE . KS)."
                                          (sksi-source-supports ks))))))
   nil)
 
+(defun removal-clyc-sksi-sentence-required (asent &optional sense)
+  (declare (ignore sense))
+  (let ((sentence (atomic-sentence-arg1 asent)))
+    (and (clyc-extension-enabled? :sksi)
+         *sksi-sources*
+         (consp sentence)
+         (member (first sentence) (sksi-predicates))
+         t)))
+
+(defun removal-clyc-sksi-sentence-expand (asent &optional sense)
+  "(#$sksiSentence SENTENCE): SENTENCE as a source gives it, and not as the KB does."
+  (declare (ignore sense))
+  (loop for (sentence . ks) in (sksi-sentences-for (atomic-sentence-arg1 asent))
+        do (let ((answer (list #$sksiSentence sentence)))
+             (multiple-value-bind (v-bindings unify-justification) (term-unify asent answer t t)
+               (when v-bindings
+                 (removal-add-node (make-hl-support :opaque answer)
+                                   v-bindings
+                                   (append unify-justification (sksi-source-supports ks)))))))
+  nil)
+
 (defun sksi-source-supports (ks)
   (let ((predicate (find-constant "contentMt")))
     (and predicate
@@ -530,4 +551,15 @@ activated source whose description in the KB (#$meaningSentenceOfSchema,
           :documentation "[Clyc] EXTENSION :sksi. (#$isa <whatever> <collection>), from the rows of a registered and
 activated source whose description in the KB has a meaning sentence
 (#$isa <logical value> <collection>)"
-          :example "(#$isa ?WHO #$Person), with a table of people attached by SKSI-REGISTER-SOURCE")))
+          :example "(#$isa ?WHO #$Person), with a table of people attached by SKSI-REGISTER-SOURCE"))
+  (inference-removal-module :removal-clyc-sksi-sentence-pos
+    (list :sense :pos
+          :predicate #$sksiSentence
+          :required-pattern (list #$sksiSentence (cons :fort :anything))
+          :required 'removal-clyc-sksi-sentence-required
+          :cost-expression 1
+          :completeness :grossly-incomplete
+          :expand 'removal-clyc-sksi-sentence-expand
+          :documentation "[Clyc] EXTENSION :sksi. (#$sksiSentence <sentence>): the sentence as a registered and activated
+source gives it, leaving out what is only asserted in the KB"
+          :example "(#$sksiSentence (#$age ?PERSON ?AGE))")))
