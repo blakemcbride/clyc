@@ -12,26 +12,28 @@
   Clyc uses are fetched by it at the first build: alexandria,
   bordeaux-threads, flexi-streams, named-readtables and usocket-server.
 \item
-  \textbf{The OpenCyc 4.0 release}, for its knowledge base. It is not part of the
-  Clyc repository. Unpack it as |opencyc-4.0/| \emph{beside} the |clyc/|
-  directory.
-\item
   About \textbf{2 GB of memory} for one running Clyc, and a gigabyte of disk for
   the KB, more if you save a world (chapter~\ref{ch:persistence}).
 \end{itemize}
 
-The two directories lie side by side:
+\section{The knowledge base comes with it}
+
+The OpenCyc 4.0 knowledge base is part of the Clyc repository. It lies in
+|kb/| as three compressed archives of about 31~MB each, which hold the 65
+files of the OpenCyc 4.0 release's KB unchanged. The first build unpacks them
+into |kb/units/5022/| (607~MB, a few seconds, once), and Clyc loads the KB
+from there. There is nothing to fetch.
 
 \begin{code}
-somewhere/
-    clyc/                                      this repository
-    opencyc-4.0/server/cyc/run/units/5022/     the KB files
+clyc/
+    kb/opencyc-4.0-kb-1.tar.xz ... -3.tar.xz   the KB, packed
+    kb/units/5022/                             the KB, unpacked by the build
 \end{code}
 
-If yours is elsewhere, give the directory in the variable |CLYC_KB|.
+To load another dump, give its directory in the variable |CLYC_KB|.
 
-Nothing of OpenCyc is run. Clyc reads its KB files and nothing else, so you need no
-Java.
+Nothing of OpenCyc is run. Clyc reads the KB files and nothing else, so you
+need no Java.
 
 \subsection{Installing SBCL and Quicklisp}
 
@@ -101,7 +103,7 @@ tools/clyc.sh [options] [file.lisp ...]
 \textbf{Variable} & \textbf{Meaning} & \textbf{Default} \\
 \midrule
 \endhead
-|CLYC_KB| & directory of the KB files & |opencyc-4.0/server/cyc/run/units/5022/| beside |clyc/| \\
+|CLYC_KB| & directory of the KB files & |kb/units/5022/| in |clyc/| \\
 |CLYC_JOURNAL| & the journal file & |clyc-journal.lisp| beside |clyc/| \\
 |CLYC_WORLD| & the world file & |clyc-world.core| beside |clyc/| \\
 \bottomrule

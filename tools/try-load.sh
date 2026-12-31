@@ -3,6 +3,7 @@
 # forms in an optional Lisp file. Shows the first error with a short backtrace.
 #   try-load.sh [forms.lisp] [seconds] [lines-of-output]
 here=$(cd "$(dirname "$0")" && pwd); top=$(dirname "$(dirname "$here")"); core=${CLYC_FROZEN_CORE:-/tmp/clyc.core.$USER}
+kb=$("$here/kb-dir.sh") || exit 1
 log=/tmp/clyc-try.$USER.log
 "$here/build-core.sh" "$core" > /tmp/clyc-build.$USER.log 2>&1 || { tail -20 /tmp/clyc-build.$USER.log; exit 1; }
 systemd-run --user --scope -q -p MemoryMax=20G -p MemorySwapMax=0 timeout "${2:-100}" \
@@ -14,7 +15,7 @@ systemd-run --user --scope -q -p MemoryMax=20G -p MemorySwapMax=0 timeout "${2:-
                       (sb-debug:print-backtrace :count 30) (finish-output)
                       (sb-ext:exit :code 3 :abort t))))
             (system-code-initializations)
-            (load-kb "'"$top"'/opencyc-4.0/server/cyc/run/units/5022/")
+            (load-kb "'"$kb"'")
             (format t "~&KB LOADED~%")
             (set-clyc-extensions "none") (clyc-extensions-report)
             (when (plusp (length "'"$1"'")) (load "'"$1"'")))' > "$log" 2>&1

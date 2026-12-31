@@ -82,7 +82,7 @@ See `notes/extensions.md` and the section "Beyond Cyc" of `docs/using-clyc.md`.
 
 ## Activity
 
-This is a very active repository. The fork began on 21 December 2026 and had about 1,066 commits in its first eleven days, on top of the 27 of the original project. Work goes on daily: a fault is found by comparing with the server, followed down to its cause, fixed, and the test that showed it is added to the regression set. Expect frequent changes to the engine, the tests and the notes.
+This is a very active repository. The fork began on 21 December 2026 and had about 1,068 commits in its first eleven days, on top of the 27 of the original project. Work goes on daily: a fault is found by comparing with the server, followed down to its cause, fixed, and the test that showed it is added to the regression set. Expect frequent changes to the engine, the tests and the notes.
 
 ## Where to start
 
@@ -95,7 +95,7 @@ This is a very active repository. The fork began on 21 December 2026 and had abo
 - [docs/ai-docs/README.md](docs/ai-docs/README.md): documentation of each subsystem of the engine.
 - `tools/clyc.sh` starts Clyc with the KB loaded; `tools/tests/` holds the comparison tests.
 
-The OpenCyc 4.0 knowledge base is not part of this repository. Clyc loads it from the CFASL files of the OpenCyc 4.0 release (Apache 2.0).
+The OpenCyc 4.0 knowledge base is part of this repository: [kb/](kb/) holds the 65 files of the release's KB dump unchanged, as three `xz` archives of about 31 MB (Apache 2.0, Copyright Cycorp; `kb/LEGAL.txt`). The first build unpacks them into `kb/units/5022/` (607 MB), so a clone needs nothing else to run: no OpenCyc release and no Java. The OpenCyc server is needed only by the tests that compare Clyc's answers with it.
 
 ## License
 

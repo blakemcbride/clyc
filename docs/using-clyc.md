@@ -20,14 +20,17 @@ the source.
 
 - SBCL (tested with 2.6.3) and Quicklisp, with the libraries alexandria,
   bordeaux-threads, flexi-streams, named-readtables and usocket-server.
-- A KB dump in CFASL form. The one used here is the OpenCyc 4.0 dump, the
-  directory `server/cyc/run/units/5022/` of the OpenCyc 4.0 release: 188,111
-  constants, 48,238 NARTs and 1,889,842 assertions.
+- The KB comes with the repository: the OpenCyc 4.0 dump (188,111
+  constants, 48,238 NARTs and 1,889,842 assertions), the 65 files of the
+  release's `server/cyc/run/units/5022/` unchanged, packed in `kb/` as three
+  `xz` archives. The first build unpacks them into `kb/units/5022/` (607 MB,
+  a few seconds, once; `tools/kb-dir.sh`). `CLYC_KB` names another dump.
 - About 2 GB of RAM.
 
 The scripts named below live in the `tools/` directory of the `clyc/`
-checkout, and the paths are relative to it. They expect the OpenCyc 4.0
-release unpacked as `opencyc-4.0/` beside the checkout.
+checkout, and the paths are relative to it. Only the tests that compare with
+the OpenCyc server need the OpenCyc 4.0 release, unpacked as `opencyc-4.0/`
+beside the checkout.
 
 ## Starting
 
@@ -52,7 +55,7 @@ To do the same by hand:
 (ql:quickload "clyc")
 (in-package :clyc)
 (system-code-initializations)
-(load-kb "/path/to/units/5022/")
+(load-kb "/path/to/clyc/kb/units/5022/")   ; unpacked by tools/kb-dir.sh
 ```
 
 `load-kb` looks the dump directory over before it reads it: a file that is

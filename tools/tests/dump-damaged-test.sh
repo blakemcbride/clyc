@@ -10,7 +10,7 @@
 # that damage), and clyc.sh on a dump with a file missing must say so and
 # not start. Needs no server. Prints the cases that fail and DUMPDAMAGED n of m.
 T=$(cd "$(dirname "$0")" && pwd); top=$(cd "$T/../../.." && pwd)
-O=${CLYC_KB:-$top/opencyc-4.0/server/cyc/run/units/5022/}; O=${O%/}
+O=$("$T/../kb-dir.sh"); O=${O%/}
 W=$(mktemp -d /tmp/clyc-dumpdamaged.XXXXXX)
 links() { mkdir "$W/$1"; for f in "$O"/*; do ln -s "$f" "$W/$1/$(basename "$f")"; done; }
 : > $W/cases.txt

@@ -31,7 +31,7 @@
 # Quit with (sb-ext:exit). Needs about 2 GB of RAM. The world needs the KB
 # dump directory to stay where it is.
 here=$(cd "$(dirname "$0")" && pwd); top=$(dirname "$(dirname "$here")")
-kb=${CLYC_KB:-$top/opencyc-4.0/server/cyc/run/units/5022/}
+kb=$("$here/kb-dir.sh") || exit 1
 journal=${CLYC_JOURNAL:-$top/clyc-journal.lisp}
 world=${CLYC_WORLD:-$top/clyc-world.core}
 core=${CLYC_FROZEN_CORE:-/tmp/clyc.core.$USER}

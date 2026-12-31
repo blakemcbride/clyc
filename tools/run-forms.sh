@@ -1,14 +1,16 @@
 #!/bin/bash
 # run-forms.sh forms.lisp [seconds] [width]: rebuild Clyc, load the 4.0 KB, then load forms.lisp. Errors show a short backtrace.
 # Clyc's extensions are off (the line ";;; Clyc extensions: none" says so) unless CLYC_EXTENSIONS names groups, as in CLYC_EXTENSIONS=units.
+here=$(cd "$(dirname "$0")" && pwd)
 core=${CLYC_FROZEN_CORE:-/tmp/clyc.core.$USER}; dbg=$(mktemp /tmp/clyc-dbg.XXXXXX.lisp)
-/home/blake/Backup/Cyc/clyc/tools/build-core.sh $core > /tmp/clyc-build.$USER.log 2>&1 || { tail /tmp/clyc-build.$USER.log; exit 1; }
+kb=$("$here/kb-dir.sh") || exit 1
+"$here/build-core.sh" $core > /tmp/clyc-build.$USER.log 2>&1 || { tail /tmp/clyc-build.$USER.log; exit 1; }
 cat > $dbg <<L
 (in-package :clyc)
 (handler-bind ((warning #'muffle-warning))
  (setf *dump-verbose* nil *silent-progress?* t)
  (system-code-initializations)
- (handler-case (load-kb "${CLYC_KB:-/home/blake/Backup/Cyc/opencyc-4.0/server/cyc/run/units/5022/}") (error (e) (format t "~&[load-kb stopped: ~a]~%" (remove #\Newline (subseq (princ-to-string e) 0 (min 260 (length (princ-to-string e))))))))
+ (handler-case (load-kb "$kb") (error (e) (format t "~&[load-kb stopped: ~a]~%" (remove #\Newline (subseq (princ-to-string e) 0 (min 260 (length (princ-to-string e))))))))
  (format t "~&;;; Load of KB done~%") (setf *print-circle* nil)
  ;; extensions are off unless CLYC_EXTENSIONS names groups: a comparison with the server never has them
  (set-clyc-extensions "${CLYC_EXTENSIONS:-none}") (load-clyc-extension-facts) (clyc-extensions-report)
