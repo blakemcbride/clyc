@@ -1178,13 +1178,29 @@ rows from Lisp. `(sksi-sources)` lists what is attached (the browser shows
 the same on its page `/sources`),
 `sksi-deactivate-source` and `sksi-unregister-source` take a source away.
 
+A source can also be a function of yours, which is how a database is
+reached (Clyc itself opens no connection):
+
+```lisp
+(sksi-register-source #$PeopleKS :driver :function
+  :columns '("id" "age")
+  :fetch (lambda (constraints)          ; (("age" . 44)), or NIL for every row
+           (my-database-rows            ; your code, with your database library
+            (sksi-sql-select "people" '("id" "age") constraints))))
+```
+
+`sksi-sql-select` writes the statement (`SELECT "id", "age" FROM "people"
+WHERE "age" = 44`), with names and strings quoted safely; with
+`:parameters? t` it leaves `?` for the values and returns them apart.
+
 A source is seen only from its content microtheory and those below it. A
 decoding may use an evaluatable function (`(#$PlusFn <column> 1)`). Questions
 join tables with each other and with facts in the KB. Rows are attached from
 Lisp only: nothing asserted in the KB makes Clyc open a file, and Clyc
 connects to no database. `(#$sksiSentence (#$ageInYears ?WHO ?AGE))` gives
 only what a source says, leaving out facts asserted in the KB. Not there:
-SQL, RDF and web sources, writing to a source, `#$fieldEncoding`.
+a database driver of Clyc's own, RDF and web sources, writing to a source,
+`#$fieldEncoding`.
 
 ## Checking Clyc against the server
 

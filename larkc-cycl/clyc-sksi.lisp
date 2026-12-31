@@ -51,12 +51,13 @@
 
 (defstruct (sksi-source (:conc-name sksi-source-))
   ks                ; the #$StructuredKnowledgeSource constant
-  driver            ; :memory or :csv
+  driver            ; :memory, :csv or :function
   columns           ; column names, in order
   rows              ; for :memory, a list of rows (lists of values)
   file              ; for :csv, the pathname
   file-date         ; the write date of FILE when ROWS-CACHE was read
   rows-cache
+  fetch             ; for :function, a function from the constraints to rows
   indexes           ; (ROWS . alist from a column position to its index)
   active?)
 
@@ -79,11 +80,16 @@
       (error "~s is no constant for a structured knowledge source." designator))
     ks))
 
-(defun sksi-register-source (ks &key (driver :memory) columns rows file)
+(defun sksi-register-source (ks &key (driver :memory) columns rows file fetch)
   "Attach the rows of the source KS (a constant or its name). DRIVER :MEMORY
 takes COLUMNS (a list of names) and ROWS (a list of lists of values); DRIVER
-:CSV takes FILE, whose first line gives the column names. The source answers
-nothing until it is activated (SKSI-ACTIVATE-SOURCE) and the :sksi extension
+:CSV takes FILE, whose first line gives the column names. DRIVER :FUNCTION
+takes COLUMNS and FETCH, a function of one argument, a list of (COLUMN-NAME .
+VALUE) that the rows wanted must have (NIL for every row), which returns rows
+as lists of values in the order of COLUMNS; it may return more rows than were
+asked for, and is called for each question. With it any store that Lisp code
+can read becomes a source (see SKSI-SQL-SELECT for one that speaks SQL). The
+source answers nothing until it is activated (SKSI-ACTIVATE-SOURCE) and the :sksi extension
 group is on. Returns the constant."
   (let ((ks (sksi-ks ks)))
     (ecase driver
@@ -94,10 +100,15 @@ group is on. Returns the constant."
          (error "Every row must have ~d values." (length columns))))
       (:csv
        (unless (and file (probe-file file))
-         (error "There is no file ~a." file))))
+         (error "There is no file ~a." file)))
+      (:function
+       (unless (and (listp columns) columns (every #'stringp columns))
+         (error "Give the column names as a list of strings."))
+       (unless (or (functionp fetch) (and (symbolp fetch) fetch (fboundp fetch)))
+         (error "Give FETCH, a function from the constraints to the rows."))))
     (setf *sksi-sources* (remove ks *sksi-sources* :key #'sksi-source-ks))
     (push (make-sksi-source :ks ks :driver driver :columns (copy-list columns)
-                            :rows rows :file (and file (truename file)))
+                            :rows rows :file (and file (truename file)) :fetch fetch)
           *sksi-sources*)
     ks))
 
@@ -118,12 +129,14 @@ group is on. Returns the constant."
     t))
 
 (defun sksi-sources ()
-  "A list of (KS DRIVER ACTIVE? COLUMNS ROW-COUNT) for the registered sources."
+  "A list of (KS DRIVER ACTIVE? COLUMNS ROW-COUNT) for the registered sources;
+the count is NIL for a source that is asked through a function."
   (mapcar (lambda (source)
             (list (sksi-source-ks source) (sksi-source-driver source)
                   (and (sksi-source-active? source) t)
                   (ignore-errors (sksi-source-column-names source))
-                  (ignore-errors (length (sksi-source-all-rows source)))))
+                  (and (not (eq :function (sksi-source-driver source)))
+                       (ignore-errors (length (sksi-source-all-rows source))))))
           (reverse *sksi-sources*)))
 
 ;;; ------------------------------------------------------------------
@@ -221,9 +234,21 @@ as a number and not in quotes is a number; every other field is a string."
 
 (defun sksi-source-all-rows (source)
   (sksi-source-refresh source)
-  (if (eq :csv (sksi-source-driver source))
-      (sksi-source-rows-cache source)
-      (sksi-source-rows source)))
+  (case (sksi-source-driver source)
+    (:csv (sksi-source-rows-cache source))
+    (:function (sksi-source-fetch-rows source nil))
+    (t (sksi-source-rows source))))
+
+(defun sksi-source-fetch-rows (source constraints)
+  "The rows the FETCH function of SOURCE gives for CONSTRAINTS; a row that is
+no list of the right length is an error."
+  (let ((rows (funcall (sksi-source-fetch source) constraints))
+        (width (length (sksi-source-columns source))))
+    (unless (and (listp rows)
+                 (every (lambda (row) (and (listp row) (= (length row) width))) rows))
+      (error "The fetch function of ~a did not return rows of ~d values."
+             (sksi-source-ks source) width))
+    rows))
 
 (defun sksi-index-key (value)
   "VALUE as a key under which values that are SKSI-VALUES-EQUAL? meet."
@@ -254,11 +279,16 @@ of (COLUMN-NAME . VALUE). A row is an alist from column name to value."
                       collect (cons (or (position name columns :test #'string=)
                                         (return-from sksi-source-matching-rows nil))
                                     value)))
-         (candidates (if tests
+         (candidates (cond
+                       ;; the store is asked for the rows; what it gives is
+                       ;; tested here all the same
+                       ((eq :function (sksi-source-driver source))
+                        (sksi-source-fetch-rows source constraints))
+                       ((null tests) (sksi-source-all-rows source))
+                       (t
                          ;; the first constraint through the index of its column
                          (reverse (gethash (sksi-index-key (cdr (first tests)))
-                                           (sksi-source-column-index source (car (first tests)))))
-                         (sksi-source-all-rows source)))
+                                           (sksi-source-column-index source (car (first tests))))))))
          (result nil))
     (dolist (row candidates)
       (when (every (lambda (test) (sksi-values-equal? (nth (car test) row) (cdr test))) tests)
@@ -269,6 +299,63 @@ of (COLUMN-NAME . VALUE). A row is an alist from column name to value."
   (cond ((and (numberp a) (numberp b)) (= a b))
         ((and (stringp a) (stringp b)) (string= a b))
         (t (equal a b))))
+
+;;; ------------------------------------------------------------------
+;;; SQL text for a FETCH function that asks a database. Clyc itself connects
+;;; to nothing; this only writes the question.
+
+(defun sksi-sql-identifier (name)
+  "NAME as a quoted SQL identifier."
+  (unless (and (stringp name) (plusp (length name)) (not (find (code-char 0) name)))
+    (error "~s is no name for a table or a column." name))
+  (with-output-to-string (out)
+    (write-char #\" out)
+    (loop for char across name
+          do (when (char= char #\") (write-char #\" out))
+             (write-char char out))
+    (write-char #\" out)))
+
+(defun sksi-sql-literal (value)
+  "VALUE, a string or a number, as an SQL literal."
+  (cond ((integerp value) (format nil "~d" value))
+        ((rationalp value) (sksi-sql-literal (coerce value 'double-float)))
+        ((floatp value)
+         (let ((text (let ((*read-default-float-format* (type-of value)))
+                       (prin1-to-string value))))
+           (when (or (search "INF" (string-upcase text)) (search "NAN" (string-upcase text)))
+             (error "~s cannot be written in SQL." value))
+           text))
+        ((stringp value)
+         (when (find (code-char 0) value)
+           (error "A string with a null character cannot be written in SQL."))
+         (with-output-to-string (out)
+           (write-char #\' out)
+           (loop for char across value
+                 do (when (char= char #\') (write-char #\' out))
+                    (write-char char out))
+           (write-char #\' out)))
+        (t (error "~s cannot be written in SQL: only strings and numbers can." value))))
+
+(defun sksi-sql-select (table columns constraints &key parameters?)
+  "The SELECT statement for COLUMNS (names) of TABLE with CONSTRAINTS, a list
+of (COLUMN-NAME . VALUE), in standard SQL: names in double quotes, strings in
+single quotes with a quote in them doubled. With PARAMETERS? the values are
+left out as ? and returned as a second value, in order, for a prepared
+statement."
+  (let ((values nil))
+    (values
+     (format nil "SELECT ~{~a~^, ~} FROM ~a~@[ WHERE ~{~a~^ AND ~}~]"
+             (mapcar #'sksi-sql-identifier columns)
+             (sksi-sql-identifier table)
+             (loop for (name . value) in constraints
+                   collect (format nil "~a = ~a" (sksi-sql-identifier name)
+                                   (cond (parameters?
+                                          (unless (or (stringp value) (realp value))
+                                            (error "~s cannot be an SQL value." value))
+                                          (push value values)
+                                          "?")
+                                         (t (sksi-sql-literal value))))))
+     (nreverse values))))
 
 ;;; ------------------------------------------------------------------
 ;;; The description of a source, read from the KB
@@ -580,18 +667,21 @@ source gives it, leaving out what is only asserted in the KB"
             (format out "<p>No source is attached. A source is described in the KB and attached from Lisp with <code>sksi-register-source</code>; see the user guide.</p>")))
      (dolist (source (reverse *sksi-sources*))
        (let* ((ks (sksi-source-ks source))
-              (rows (ignore-errors (sksi-source-all-rows source)))
+              (function? (eq :function (sksi-source-driver source)))
+              (rows (and (not function?) (ignore-errors (sksi-source-all-rows source))))
               (columns (ignore-errors (sksi-source-column-names source))))
          (format out "<h2>~a</h2><table>" (browser-term-html ks))
          (format out "<tr><th>Rows from</th><td>~a</td></tr>"
-                 (if (eq :csv (sksi-source-driver source))
-                     (browser-escape (format nil "the file ~a" (sksi-source-file source)))
-                     "a table in memory"))
+                 (case (sksi-source-driver source)
+                   (:csv (browser-escape (format nil "the file ~a" (sksi-source-file source))))
+                   (:function "a Lisp function, asked for each question")
+                   (t "a table in memory")))
          (format out "<tr><th>State</th><td>~a</td></tr>"
                  (if (sksi-source-active? source) "active" "attached, not active"))
          (format out "<tr><th>Columns</th><td>~a</td></tr>"
                  (browser-escape (format nil "~{~a~^, ~}" columns)))
-         (format out "<tr><th>Rows</th><td>~:d</td></tr>" (length rows))
+         (unless function?
+           (format out "<tr><th>Rows</th><td>~:d</td></tr>" (length rows)))
          (multiple-value-bind (meanings content-mts) (ignore-errors (sksi-source-description ks))
            (format out "<tr><th>Seen from</th><td>~a</td></tr>"
                    (if content-mts
