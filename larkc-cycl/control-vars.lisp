@@ -167,6 +167,10 @@ and permission notice:
 (defparameter *unbound-rule-backchain-enabled* nil
   "[Cyc] Do we allow backchaining using the unbound rule index.")
 (deflexical *default-removal-cost-cutoff* 10000)
+(defvar *clyc-trivial-query-productivity-limit* :none
+  "[Clyc] NEW. The productivity limit of the question being answered without a
+problem store (NEW-CYC-TRIVIAL-QUERY-VIA-REMOVAL-ASK), :NONE outside one.")
+
 (defparameter *removal-cost-cutoff* *default-removal-cost-cutoff*
   "[Cyc] How expensive a removal do we allow (NIL for no restriction).")
 (defparameter *forward-inference-removal-cost-cutoff* *default-removal-cost-cutoff*

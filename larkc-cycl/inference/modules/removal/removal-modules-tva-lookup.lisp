@@ -273,7 +273,8 @@ by anything below it."
 predicate TRANS, without NODE; or :TOO-MANY."
   (let ((stamp (cons (assertion-count) (id-index-next-id *assertion-from-id*)))
         (key (list trans node direction *tva-closure-follows-inverses?* *tva-unify?*
-                   *mt* *relevant-mt-function* *relevant-mts*)))
+                   *mt* *relevant-mt-function* *relevant-mts*
+                   (and (eq trans #$genls) (eq direction :down) (tva-genls-down-limit)))))
     (unless (and (equal stamp *tva-closure-cache-stamp*)
                  (< (hash-table-count *tva-closure-cache*) 2000))
       (clrhash *tva-closure-cache*)
@@ -286,6 +287,19 @@ predicate TRANS, without NODE; or :TOO-MANY."
                   (if (listp result) (copy-list result) result))
             result)))))
 
+(defun tva-genls-down-limit ()
+  "The most specs (by the KB's estimate) a collection may have for its specs
+to be enumerated: a hundredth of the productivity limit of the question being
+answered, NIL when that has no limit, 20,000 outside a question."
+  (let ((limit (cond ((and (boundp '*controlling-strategy*)
+                           (strategy-p *controlling-strategy*))
+                      (ignore-errors (strategy-productivity-limit *controlling-strategy*)))
+                     ;; a question of one literal is answered with no strategy
+                     (t *clyc-trivial-query-productivity-limit*))))
+    (cond ((eq limit :positive-infinity) nil)
+          ((and (realp limit) (plusp limit)) (/ limit 100))
+          (t 20000))))
+
 (defun tva-closure-uncached (trans node direction)
   (let ((nodes
           (cond ((not (fort-p node)) nil)
@@ -294,11 +308,20 @@ predicate TRANS, without NODE; or :TOO-MANY."
                 ;; it closes (#$arg1Isa ?X #$Artifact-NonAgentive) (estimate
                 ;; 19,758, 13,502 specs) and not (#$arg1Isa ?X #$Action)
                 ;; (20,180, 10,957 specs). answers-test.sh tvap, tvap2.
+                ;; [Clyc] 2026-12-31: that line is the productivity limit of
+                ;; the question (2,000,000 by default; a tactic's
+                ;; productivity is a hundred times its cost). Asked of the
+                ;; server: #$Action closes at a limit of 2,020,000 (1,799
+                ;; answers, 42 without), and with :positive-infinity
+                ;; (#$arg1Genl ?X #$Event) gives 825 and not 222, which is
+                ;; what its browser's literal query shows.
                 ((and (eq trans #$genls) (eq direction :down))
                  (return-from tva-closure-uncached
-                   (if (> (or (ignore-errors (spec-cardinality node)) 0) 20000)
-                       :too-many
-                       (remove node (all-specs node)))))
+                   (let ((limit (tva-genls-down-limit)))
+                     (if (and limit
+                              (>= (or (ignore-errors (spec-cardinality node)) 0) limit))
+                         :too-many
+                         (remove node (all-specs node))))))
                 ((eq trans #$genls) (all-genls node))
                 ((eq trans #$genlPreds)
                  ;; [Clyc] the server's closure also follows #$genlInverse

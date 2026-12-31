@@ -94,6 +94,7 @@ and permission notice:
              (halt-reason nil)
              (metrics nil))
         (let ((*current-query-properties* trivial-query-properties)
+              (*clyc-trivial-query-productivity-limit* productivity-limit)
               (*currently-active-problem* nil)
               (*currently-executing-tactic* nil))
           (let ((aborted-p
