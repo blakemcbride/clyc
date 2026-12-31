@@ -340,6 +340,14 @@ for spec in drivers:
             out(t + '-patterns-three', '(new-cyc-query (list #$and (list *rname* (quote ?P) %s) (list *rage* (quote ?P) (quote ?A)) (list *rsalary* (quote ?P) (quote ?S))) *qmt*)' % ls(special[41]), '(((?P #$ClycDbPersonFn "http://ex.org/person/41") (?A . %d) (?S . %s)))' % (people[40][2], repr(people[40][4]) if people[40][4] != int(people[40][4]) else int(people[40][4])))
             out(t + '-patterns-same-city', n('(list #$and (list *rlives* %s (quote ?C)) (list *rlives* (quote ?Q) (quote ?C)) (list *rage* (quote ?Q) (quote ?B)) (list #$greaterThan (quote ?B) 60))' % per(17)), len([q_ for q_ in people if people[16][3] and q_[3] == people[16][3] and q_[2] > 60]))
             out(t + '-patterns-none', n('(list #$and (list *rage* (quote ?P) (quote ?A)) (list #$greaterThan (quote ?A) 500))'), 0)
+            shostile = ['(list *rage* (quote ?P) %d)' % (10 ** 30), '(list *rage* (quote ?P) "not a number")', '(list *rage* (quote ?P) -2.5d0)', '(list *rage* (quote ?P) 1d300)',
+                        '(list *rname* (quote ?P) (make-string 5000 :initial-element #\\a))', '(list *rname* (quote ?P) (coerce (list #\\a (code-char 0) #\\b (code-char 10) (code-char 13) (code-char 9)) (quote string)))',
+                        '(list *rname* (quote ?P) (coerce (list (code-char 233) (code-char 8364) (code-char 128512) #\\\' #\\" #\\\\ #\\} #\\{ #\\> #\\<) (quote string)))', '(list *rname* (quote ?P) 44)',
+                        '(list *rlives* (quote ?P) (list *cfn* "http://ex.org/city/AUS> . ?s ?p ?o . <http://x"))', '(list *rlives* (quote ?P) (list *cfn* "_:b1"))', '(list *rlives* (quote ?P) (list *cfn* ""))',
+                        '(list *rage* (list *pfn* "http://ex.org/person/1 }") (quote ?A))', '(list *rage* (list *pfn* 7) (quote ?A))', '(list *rage* (list *pfn* "urn:x:\\\\") (quote ?A))',
+                        '(list #$and (list *rage* (quote ?P) (quote ?A)) (list #$greaterThan (quote ?A) %d))' % (10 ** 30), '(list #$and (list *rage* (quote ?P) (quote ?A)) (list #$lessThan (quote ?A) -1d300))']
+            out(t + '-hostile', '(let ((*inference-debug?* t)) (list %s))' % ' '.join('(handler-case (length (new-cyc-query %s *qmt*)) (error () :error))' % h for h in shostile), '(%s)' % ' '.join('0' for h in shostile))
+            out(t + '-hostile-then-well', n('(list *rage* (quote ?P) (quote ?A))'), len(people))
             out(t + '-queryable', n('(list #$sksiSourceQueryable *sks*)'), 1)
         L.append(sreg(':url "%s/sparql"' % url)); L.append('(sksi-activate-source *sks*)')
         squestions('sparql')
@@ -425,7 +433,7 @@ for spec in drivers:
         out(kind + '-read-only', '(handler-case (progn (sksi-mysql-query (sksi-source-handle (sksi-find-source *pks*)) "DELETE FROM people") :deleted) (error () :refused))', ':REFUSED')
         out(kind + '-still-there', n('(list *age* (quote ?P) (quote ?A))'), len(people))
 for k in ('kks', 'fks', 'cks'): L.append('(ignore-errors (sksi-unregister-source *%s*))' % k)
-out('before-save', '(progn (sksi-before-save-world) (list (length *sksi-sources*) (loop for s in *sksi-sources* always (and (null (getf (sksi-source-spec s) :password)) (null (sksi-source-handle s)) (not (sksi-source-active? s))))))', '(%d T)' % ((1 if [k for k in drivers if not k.startswith('sparql')] else 0) + (1 if [k for k in drivers if k.startswith('sparql')] else 0)))
+out('before-save', '(progn (sksi-before-save-world) (list (length *sksi-sources*) (loop for s in *sksi-sources* always (and (null (getf (sksi-source-spec s) :password)) (null (sksi-source-handle s)) (not (sksi-source-active? s))))))', '(%d T)' % ((1 if drivers else 0) + (1 if [k for k in drivers if k.startswith('sparql')] else 0)))
 open(os.path.join(d, 'sksidb.lisp'), 'w', encoding='utf-8').write('\n'.join(L) + '\n')
 open(os.path.join(d, 'sksidb.expected'), 'w', encoding='utf-8').write('\n'.join(exp) + '\n')
 print(len(exp))
