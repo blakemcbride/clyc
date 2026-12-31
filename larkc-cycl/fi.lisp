@@ -287,6 +287,9 @@ NIL means that the current second is to be used.")
 ;; (defun fi-kill (fort) ...) -- no body, commented declareFunction
 
 (defun fi-kill-int-unjournalled (fort)
+  ;; [Clyc] see *CLYC-SBHL-CACHE-NO-UNSURE?* (sbhl/sbhl-cache.lisp)
+  (when (boundp '*clyc-sbhl-cache-no-unsure?*)
+    (setf (symbol-value '*clyc-sbhl-cache-no-unsure?*) t))
   (reset-fi-error-state)
   (setf fort (fi-convert-to-fort fort))
   (when (fi-error-signaled?)

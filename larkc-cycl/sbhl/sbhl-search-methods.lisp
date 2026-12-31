@@ -1106,12 +1106,32 @@ true closures of each of NODES. If CANDIDATES are provided, the answer will subs
   ;; Cache and search were compared before this was put in: 3.6 million
   ;; pairs under four views, and after each of sixteen asserts, unasserts
   ;; and kills, with no difference (notes/port-bugs.md).
-  (when (and (null tv) (not *sbhl-justification-search-p*))
+  ;; [Clyc] 2026-12-31: and not while an assertion is being removed. The
+  ;; cache is brought up to date by the #$afterRemoving hook, after the
+  ;; truth maintenance of the removal has asked whether what hung on the
+  ;; link still holds; the cache then still said yes and a deduction
+  ;; stayed (killcount test killsweep2, #$PersonTypeByGeoPoliticalAffiliation:
+  ;; 38 deductions fewer removed than on the server; the comparison of
+  ;; cache and search had looked only at the state after each change).
+  (when (and (null tv) (not *sbhl-justification-search-p*)
+             (not (and (boundp '*tms-assertions-being-removed*)
+                       (symbol-value '*tms-assertions-being-removed*)))
+             (not (and (boundp '*within-unassert*) (symbol-value '*within-unassert*))))
     (let ((pred (get-sbhl-module-link-pred module)))
       (when (sbhl-cache-use-possible-p pred node1 node2)
-        (return-from sbhl-predicate-relation-p
-          (possibly-with-sbhl-mt-relevance (mt)
-            (and (sbhl-cached-predicate-relation-p pred node1 node2) t))))))
+        ;; [Clyc] 2026-12-31: once something has been removed from the KB a
+        ;; "no" of the cache is not taken on trust; the graph is walked for
+        ;; it. After (cyc-kill #$TransitiveBinaryPredicate) the cache had
+        ;; lost (#$isa #$genlMultiMediaFeatures #$Predicate) and five more
+        ;; relations that still hold by another path (6 of 25,788 pairs
+        ;; looked at; none the other way round). Until the first removal the
+        ;; cache is the dump's, which agrees with the graph pair for pair.
+        (let ((cached (possibly-with-sbhl-mt-relevance (mt)
+                        (and (sbhl-cached-predicate-relation-p pred node1 node2) t))))
+          (when (or cached
+                    (not (and (boundp '*clyc-sbhl-cache-no-unsure?*)
+                              (symbol-value '*clyc-sbhl-cache-no-unsure?*))))
+            (return-from sbhl-predicate-relation-p cached))))))
   (let* ((result nil)
          (*sbhl-search-module* module)
          (*sbhl-search-module-type* (get-sbhl-module-type module))

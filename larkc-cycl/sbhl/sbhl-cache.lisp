@@ -515,8 +515,14 @@ eight caches: the two of #$quotedIsa, when there."
               (setf (gethash node v-cache) subnodes)))))
   nil)
 
+(defglobal *clyc-sbhl-cache-no-unsure?* nil
+  "[Clyc] T once a link of a cached predicate has been removed or a term
+killed: from then on SBHL-PREDICATE-RELATION-P checks a 'no' of the cache by
+a walk of the graph.")
+
 (defun sbhl-cache-removal-maintainence (assertion)
   "[Cyc] Modifier. This is the main accessor for the SBHL to do cache maintainence. It belongs in the after-removing of predicates with cached relations."
+  (setf *clyc-sbhl-cache-no-unsure?* t)
   (when (recache-sbhl-caches?)
     (when (assertion-has-truth assertion :true)
       (let ((pred (gaf-predicate assertion)))

@@ -1,0 +1,94 @@
+200 #$MpA
+200 T
+200 #$MpB
+200 T
+200 #$MpC
+200 T
+200 T
+200 T
+200 T
+200 #$MpX
+200 T
+200 #$MpY
+200 T
+200 #$MpZ
+200 T
+200 (((?X . #$MpX)) ((?X . #$ThePrototypicalDog)))
+200 (((?X . #$MpY)) ((?X . #$MpX)) ((?X . #$ThePrototypicalDog)))
+200 (((?X . #$MpZ)) ((?X . #$ThePrototypicalDog)))
+200 (((?X . #$ThePrototypicalDog)))
+200 (((?X . #$MpZ)) ((?X . #$MpY)) ((?X . #$MpX)) ((?X . #$ThePrototypicalDog)) ((?X . #$Dash-VictoriasPet)) ((?X . #$Muffet)) ((?X . #$Snoopy)))
+200 (((?X . #$MpZ)) ((?X . #$MpY)) ((?X . #$MpX)) ((?X . #$ThePrototypicalDog)) ((?X . #$Dash-VictoriasPet)) ((?X . #$Muffet)) ((?X . #$Snoopy)))
+200 (((?M . #$MpB)))
+200 (((?X . #$MpY)) ((?X . #$MpX)) ((?X . #$ThePrototypicalDog)))
+200 NIL
+200 (((?M . #$MpA)))
+200 (((?M . #$MpA)))
+200 (T NIL NIL T T)
+500 "Formula    (#$not (#$isa #$MpX #$Dog))  was not well formed because:  #$MpX is known to be an instance of #$Dog in mt #$MpB.   sbhl conflict: (#$isa #$MpX #$Dog) FALSE #$MpB       because: (#$isa #$MpX #$Dog) TRUE "
+200 T
+200 (NIL)
+200 NIL
+500 "Formula    (#$isa #$MpX #$Cat)  was not well formed because:  #$MpX is known not to be an instance of #$Cat in mt #$MpB.   sbhl conflict: (#$isa #$MpX #$Cat) TRUE #$MpB       because: (#$isa #$MpX #$Dog) TRUE                (#$isa #$Dog #$BiologicalSpecies) TRUE                (#$isa #$Cat #$BiologicalSpecies) TRUE                (#$isa #$BiologicalSpecies #$DisjointCollectionType) TRUE                (#$genls #$DisjointCollectionType #$SiblingDisjointCollectionType) TRUE "
+200 T
+200 (NIL)
+200 T
+200 1
+200 1
+200 T
+200 (NIL)
+200 T
+200 (NIL)
+200 T
+200 (T T)
+200 (((?X . #$MpY)) ((?X . #$MpX)) ((?X . #$ThePrototypicalDog)))
+200 T
+200 (((?X . #$MpX)) ((?X . #$ThePrototypicalDog)))
+200 T
+500 "Formula    (#$genlMt #$MpC #$Dog)  was not well formed because:  Term #$Dog is isa-disjoint with arg-isa #$Microtheory applicable to argument 2 of relation #$genlMt in mt #$UniversalVocabularyMt. Term #$Dog is isa-disjoint with arg-isa #$Microtheory applicable to argument 2 of relation #$genlMt in mt #$UniversalVocabularyMt. Term #$Dog is isa-disjoint with arg-isa #$Microtheory applicable to argument 2 of relation #$genlMt (via #<(#$InverseBinaryPredicateFn #$genlMt)>) in mt #$UniversalVocabularyMt. Term #$Dog is isa-disjoint with arg-isa #$Microtheory applicable to argument 2 of relation #$genlMt (via #<(#$InverseBinaryPredicateFn #$genlMt)>) in mt #$UniversalVocabularyMt. "
+200 T
+200 T
+200 (((?X . #$MpZ)) ((?X . #$MpX)) ((?X . #$ThePrototypicalDog)))
+200 (((?M . #$MpC)) ((?M . #$MpA)) ((?M . #$BaseKB)) ((?M . #$CycAgencyTheoryMt)) ((?M . #$UniversalVocabularyMt)) ((?M . #$CycHistoricalPossibilityTheoryMt)) ((?M . #$UniversalVocabularyImplementationMt)) ((?M . #$CoreCycLImplementationMt)) ((?M . #$CoreCycLMt)) ((?M . #$LogicalTruthMt)) ((?M . #$LogicalTruthImplementationMt)))
+200 (((?M . #$MpC)) ((?M . #$MpA)) ((?M . #$BaseKB)) ((?M . #$CycAgencyTheoryMt)) ((?M . #$UniversalVocabularyMt)) ((?M . #$CycHistoricalPossibilityTheoryMt)) ((?M . #$UniversalVocabularyImplementationMt)) ((?M . #$CoreCycLImplementationMt)) ((?M . #$CoreCycLMt)) ((?M . #$LogicalTruthMt)) ((?M . #$LogicalTruthImplementationMt)))
+200 T
+500 "Formula    (#$isa #$MpZ #$Animal)  was not well formed because:  Mt #$Dog is invalid. "
+500 "Formula    (#$isa #$MpZ #$Animal)  was not well formed because:  Mt #$MpX is invalid. "
+200 #$MpNew
+500 "Formula    (#$isa #$MpZ #$Animal)  was not well formed because:  Mt #$MpNew is invalid. "
+200 NIL
+200 NIL
+200 T
+200 T
+200 (((?S . "in A")))
+200 (((?S . "in C")))
+200 (((?S . "in C")) ((?S . "in A")))
+200 (((?M . #$MpA) (?S . "in A")) ((?M . #$MpC) (?S . "in C")))
+500 "    com.cyc.tool.subl.jrtl.nativeCode.type.exception.InvalidSubLExpressionException: #$MtUnionFn is not an operator. "
+500 "    com.cyc.tool.subl.jrtl.nativeCode.type.exception.InvalidSubLExpressionException: #$MtSpace is not an operator. "
+500 "    com.cyc.tool.subl.jrtl.nativeCode.type.exception.InvalidSubLExpressionException: #$MtSpace is not an operator. "
+500 "    com.cyc.tool.subl.jrtl.nativeCode.type.exception.InvalidSubLExpressionException: #$MtSpace is not an operator. "
+200 #$mtpHolds
+200 T
+200 T
+200 T
+200 (((?X . #$MpX)) ((?X . #$ThePrototypicalDog)))
+200 (((?X . #$MpY)) ((?X . #$MpX)) ((?X . #$ThePrototypicalDog)))
+200 NIL
+200 (((?M . #$MpB)))
+200 T
+200 (((?M . #$MpB)) ((?M . #$MpA)))
+200 T
+200 (((?M . #$MpA)))
+200 (NIL)
+200 T
+200 NIL
+200 110
+200 NIL
+200 T
+200 T
+200 T
+200 T
+200 T
+200 T
+200 (#$MP3Compressor #$MP3Decoder #$MP3Encoder #$MP3File #$MP3FileCopy #$MP3MysticServer-TheProgram #$MP3MysticServerUpgrade-TheSoftwarePatch #$MP3Player #$MP3Player-Generic #$MP3Player-GenericTypeByPhysicality #$MP3Player-Software #$MP3PlayerSkin #$MP3Program #$MP3ToWavCompiler #$MP4File #$MPAAAdvisoryClassification-Film #$MPE-iX-OperatingSystem #$MPEGFile #$MPF #$MPFActivity #$MPFActivityDroppingInMPhase #$MPFActivityFluctuationThroughTheEukaryoticCellCycle #$MPFActivityInProphase #$MPFActivityRisingThroughoutInterphaseIntoMPhase #$MPFActivityRisingToG2CheckpointTriggeringLevel #$MPFActivityRisingToG2CheckpointTriggeringLevel-New #$MPP #$MPShiel #$MPTP #$MPWIndustrialServicesGroupInc #$Mp3com #$Mp71-TheSoftwarePatch #$Mpage-TheProgram #$MpathInteractiveInc #$Mpg123-TheProgram #$Mpg321-TheProgram #$Mpigi-DistrictUganda #$Mpnotify-TheProgram #$Mpost-TheProgram #$Mprexe-TheProgram #$Mpto-TheProgram #$Mpumalanga-ProvinceSouthAfrica #$mpred)

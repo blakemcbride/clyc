@@ -1029,3 +1029,7 @@ Reified and unreified functions of one and two arguments on new terms: when the 
 - `(fi-ask '(#$comment (FN ?X) ?S) MT)`, a function term with a variable in it, with no backchaining: NIL on the server, answered here (three lines). Fuller, kept.
 - A function made a `#$CommutativeRelation` after `(FN A B)` and `(FN B A)` each got a fact: asked for `(FN B A)` the server gives that term's fact and Clyc the fact of `(FN A B)`, having put the arguments in order.
 - `(#$isa (#$PlusFn 1 2) #$Integer)`: refused by the server ("known not to be an instance of #$Integer"), taken here.
+
+## Microtheories through the API port (2026-12-31, `apiport-test.sh mtport`, 94 of 94)
+
+Three new microtheories (one below another, one apart), facts and a forward rule in them: what each sees, `#$ist` and `#$ist-Asserted`, a negation and a disjoint type in a sibling microtheory, lifting a fact into a spec microtheory and unasserting it there, a `#$genlMt` cycle made and removed, `#$genlMt` asserted in a microtheory of its own, a term that is no microtheory as one, a new constant used as one before anything says it is, `#$MtUnionFn` and `#$MtSpace` with a time, and killing the microtheories. All the same on both systems. (Both make a constant whose name differs from another's only by case unique with a number.)
