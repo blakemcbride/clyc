@@ -10,6 +10,7 @@ import sys, random, os, sqlite3, hashlib, hmac
 d = sys.argv[1]; drivers = sys.argv[2:]
 random.seed(20261231)
 codes = ['AUS', 'DAL', 'HOU', 'SAT', 'ELP']
+cities = [('AUS', 'Austin', 961855), ('DAL', 'Dallas', 1304379), ('HOU', 'Houston', 2304580), ('SAT', 'San Antonio', 1434625), ('ELP', 'El Paso', 678815), ('NYC', 'New York', 8336817)]
 first = 'Ann Bob Cal Dee Eve Fay Gus Hal Ivy Jon'.split()
 special = {40: 'Doe, Jane "JD"', 41: "x' OR '1'='1", 42: 'back\\slash', 43: 'Zo\u00eb \u00dcn\u00efcode \u65e5\u672c', 44: '100%_like', 45: "it's; DROP TABLE people; --"}
 people = []
@@ -24,6 +25,8 @@ with open(os.path.join(d, 'people.sql'), 'w', encoding='utf-8') as f:
     f.write('CREATE TABLE people (id integer NOT NULL PRIMARY KEY, name varchar(200) NOT NULL, age integer, city varchar(10), salary double precision);\n')
     for p in people: f.write('INSERT INTO people (id, name, age, city, salary) VALUES (%s);\n' % ', '.join(q(v) for v in p))
     f.write('CREATE TABLE empty_table (a integer);\n')
+    f.write('CREATE TABLE cities (code varchar(10) NOT NULL PRIMARY KEY, cityname varchar(100), population integer);\n')
+    for c in cities: f.write('INSERT INTO cities (code, cityname, population) VALUES (%s);\n' % ', '.join(q(v) for v in c))
 # the same people as RDF, for the SPARQL endpoint
 def ntlit(v): return '"%s"' % v.replace('\\', '\\\\').replace('"', '\\"')
 with open(os.path.join(d, 'people.nt'), 'w', encoding='utf-8') as f:
@@ -41,6 +44,7 @@ db.executescript(open(os.path.join(d, 'people.sql'), encoding='utf-8').read()); 
 terms = [('mt', 'ClycDbContentMt'), ('qmt', 'ClycDbQueryMt'), ('pks', 'ClycDbPeopleKS'), ('pps', 'ClycDbPeoplePS'), ('pls', 'ClycDbPeopleLS'),
          ('person', 'ClycDbPerson'), ('city', 'ClycDbCity'), ('pfn', 'ClycDbPersonFn'), ('cfn', 'ClycDbCityFn'),
          ('dks', 'ClycDbWholeKS'), ('kks', 'ClycDbTableKS'), ('kps', 'ClycDbTablePS'), ('fks', 'ClycDbFileKS'), ('fps', 'ClycDbFilePS'),
+         ('cks', 'ClycDbCitiesKS'), ('cps', 'ClycDbCitiesPS'), ('cls', 'ClycDbCitiesLS'), ('cname', 'clycDbCityName'), ('pop', 'clycDbPopulation'),
          ('sks', 'ClycDbRdfKS'), ('sps', 'ClycDbRdfPS'), ('sls', 'ClycDbRdfLS'), ('rage', 'clycDbRdfAge'), ('rname', 'clycDbRdfName'), ('rlives', 'clycDbRdfLivesIn'), ('rsalary', 'clycDbRdfSalary'),
          ('age', 'clycDbAge'), ('name', 'clycDbName'), ('lives', 'clycDbLivesIn'), ('next', 'clycDbAgeNextYear'), ('salary', 'clycDbSalary'), ('fav', 'clycDbFavourite')]
 L = ['(in-package :clyc)',
@@ -60,7 +64,7 @@ for c in ('person', 'city'):
 for fn, col in (('pfn', 'person'), ('cfn', 'city')):
     A('(list #$isa *%s* #$UnaryFunction)' % fn); A('(list #$isa *%s* #$UnreifiableFunction)' % fn)
     A('(list #$arity *%s* 1)' % fn); A('(list #$arg1Isa *%s* #$Thing)' % fn); A('(list #$resultIsa *%s* *%s*)' % (fn, col))
-for p in ('age', 'name', 'lives', 'next', 'salary', 'rage', 'rname', 'rlives', 'rsalary'):
+for p in ('cname', 'pop', 'age', 'name', 'lives', 'next', 'salary', 'rage', 'rname', 'rlives', 'rsalary'):
     A('(list #$isa *%s* #$BinaryPredicate)' % p); A('(list #$arity *%s* 2)' % p)
 A('(list #$isa *fav* #$UnaryPredicate)'); A('(list #$arity *fav* 1)')
 A('(list #$isa *pks* #$StructuredKnowledgeSource)'); A('(list #$isa *pps* #$PhysicalSchema)'); A('(list #$isa *pls* #$LogicalSchema)')
@@ -73,6 +77,15 @@ dec('*city*', 1, '(list *cfn* %s)' % pv('city')); dec('#$Integer', 2, '(list #$P
 mean('(list *age* %s %s)' % (P, lv('#$Integer', 1))); mean('(list *name* %s %s)' % (P, lv('#$CharacterString', 1)))
 mean('(list *lives* %s %s)' % (P, lv('*city*', 1))); mean('(list *next* %s %s)' % (P, lv('#$Integer', 2))); mean('(list *salary* %s %s)' % (P, lv('#$Integer', 3)))
 A('(list *fav* (list *cfn* "AUS"))', '*mt*'); A('(list *fav* (list *cfn* "ELP"))', '*mt*')
+# a second table of the same database
+A('(list #$isa *cks* #$StructuredKnowledgeSource)'); A('(list #$isa *cps* #$PhysicalSchema)'); A('(list #$isa *cls* #$LogicalSchema)')
+A('(list #$physicalSchemaSourceMap *cps* *cks*)'); A('(list #$logicalSchemaSourceMap *cls* *cks*)'); A('(list #$contentMt *cks* *mt*)')
+def clv(col, n_): return '(list #$TheLogicalFieldValueFn *cls* %s %d)' % (col, n_)
+def cpv(name): return '(list #$ThePhysicalFieldValueFn *cps* "%s")' % name
+for col, n_, e in (('*city*', 1, '(list *cfn* %s)' % cpv('code')), ('#$CharacterString', 1, cpv('cityname')), ('#$Integer', 1, cpv('population'))):
+    A('(list #$fieldDecoding *cls* %s *cps* %s)' % (clv(col, n_), e))
+A('(list #$meaningSentenceOfSchema *cls* (list *cname* %s %s))' % (clv('*city*', 1), clv('#$CharacterString', 1)))
+A('(list #$meaningSentenceOfSchema *cls* (list *pop* %s %s))' % (clv('*city*', 1), clv('#$Integer', 1)))
 # the endpoint's triples: a predicate of the store is a predicate here when the column p says so
 A('(list #$isa *sks* #$StructuredKnowledgeSource)'); A('(list #$isa *sps* #$PhysicalSchema)'); A('(list #$isa *sls* #$LogicalSchema)')
 A('(list #$physicalSchemaSourceMap *sps* *sks*)'); A('(list #$logicalSchemaSourceMap *sls* *sks*)'); A('(list #$contentMt *sks* *mt*)')
@@ -113,7 +126,15 @@ out('pbkdf2', hexof('(sksi-pbkdf2-sha256 (sksi-octets "password") (sksi-octets "
 out('base64', '(list (sksi-base64-encode (sksi-octets "a")) (sksi-base64-encode (sksi-octets "ab")) (sksi-base64-encode (sksi-octets "abc")) (sksi-utf8-string (sksi-base64-decode "Y2x5Yw==")))', '("YQ==" "YWI=" "YWJj" "clyc")')
 out('expt-mod', '(sksi-expt-mod 123456789 65537 1000000007)', pow(123456789, 65537, 1000000007))
 A30 = people[4][2]; a30 = [p[0] for p in people if p[2] == A30]
-def questions(t):
+def questions(t, how):
+    # the cities table of the same database, as a source of its own
+    L.append('(sksi-register-source *cks* :driver %s)' % how.replace('"people"', '"cities"')); L.append('(sksi-activate-source *cks*)')
+    big = [c[0] for c in cities if c[2] > 1000000]
+    QT = '(list #$and (list *lives* (quote ?P) (quote ?C)) (list *pop* (quote ?C) (quote ?S)) (list #$greaterThan (quote ?S) 1000000))'
+    out(t + '-two-tables', ids(QT), idl([p[0] for p in people if p[3] in big]))
+    out(t + '-two-tables-one-statement', '(let ((*sk-statements* 0)) %s *sk-statements*)' % n(QT), 1)
+    out(t + '-two-tables-three', '(new-cyc-query (list #$and (list *lives* (list *pfn* 17) (quote ?C)) (list *cname* (quote ?C) (quote ?N)) (list *pop* (quote ?C) (quote ?S))) *qmt*)', '(((?C #$ClycDbCityFn "%s") (?N . "%s") (?S . %d)))' % [c for c in cities if c[0] == people[16][3]][0] if people[16][3] else 'NIL')
+    out(t + '-two-tables-by-name', ids('(list #$and (list *cname* (quote ?C) "Dallas") (list *lives* (quote ?P) (quote ?C)) (list *age* (quote ?P) (quote ?A)) (list #$lessThan (quote ?A) 50))'), idl([p[0] for p in people if p[3] == 'DAL' and p[2] < 50]))
     out(t + '-columns', '(fourth (find *pks* (sksi-sources) :key (function first)))', '("id" "name" "age" "city" "salary")')
     out(t + '-age-all', n('(list *age* (quote ?P) (quote ?A))'), len(people))
     out(t + '-age-of-17', '(new-cyc-query (list *age* (list *pfn* 17) (quote ?A)) *qmt*)', '(((?A . %d)))' % people[16][2])
@@ -165,7 +186,7 @@ for spec in drivers:
     if kind == 'sqlite':
         f = os.path.join(d, 'people.db')
         L.append(reg(':sqlite :file "%s" :table "people"' % f)); L.append('(sksi-activate-source *pks*)')
-        questions('sqlite')
+        questions('sqlite', ':sqlite :file "%s" :table "people"' % f)
         A('(list #$isa *fks* #$StructuredKnowledgeSource)'); A('(list #$isa *fps* #$PhysicalSchema)'); A('(list #$physicalSchemaSourceMap *fps* *fks*)')
         A('(list #$filenameForSKS *fks* "%s")' % f); A('(list #$schemaName-SKS *fps* "people")')
         out('kb-file-spec', '(sksi-kb-connection-spec *fks*)', '(:DRIVER :SQLITE :TABLE "people" :FILE "%s")' % f)
@@ -181,7 +202,7 @@ for spec in drivers:
         base = ':postgresql :host "127.0.0.1" :port %s :database "clyctest" :table "people"' % port
         for user, pw in (('clycscram', 'secret-scram'), ('clycmd5', 'secret-md5'), ('clycplain', 'secret-plain'), ('clyctrust', None)):
             L.append(reg(base + ' :user "%s"%s' % (user, (' :password "%s"' % pw) if pw else ''))); L.append('(sksi-activate-source *pks*)')
-            if user == 'clycscram': questions('postgresql')
+            if user == 'clycscram': questions('postgresql', base + ' :user "clycscram" :password "secret-scram"')
             else: out('postgresql-as-' + user, n('(list *age* (quote ?P) (quote ?A))'), len(people))
         refused('postgresql-wrong-password', base + ' :user "clycscram" :password "wrong"')
         refused('postgresql-wrong-password-md5', base + ' :user "clycmd5" :password "wrong"')
@@ -283,7 +304,7 @@ for spec in drivers:
     elif kind in ('mysql', 'mariadb'):
         base = ':mysql :host "127.0.0.1" :port %s :database "clyctest" :table "people" :user "clyc"' % port
         L.append(reg(base + ' :password "secret-my"')); L.append('(sksi-activate-source *pks*)')
-        questions(kind)
+        questions(kind, base + ' :password "secret-my"')
         out(kind + '-signs-in-again', '(progn %s (sksi-activate-source *pks*) %s)' % (reg(base + ' :password "secret-my"'), n('(list *age* (quote ?P) (quote ?A))')), len(people))
         refused(kind + '-wrong-password', base + ' :password "wrong"')
         refused(kind + '-no-table', base.replace('"people"', '"nothere"') + ' :password "secret-my"')
@@ -298,7 +319,7 @@ for spec in drivers:
         out(kind + '-one-statement', '(handler-case (progn (sksi-mysql-query (sksi-source-handle (sksi-find-source *pks*)) "SELECT 1; SELECT 2") :ran) (error () :refused))', ':REFUSED')
         out(kind + '-read-only', '(handler-case (progn (sksi-mysql-query (sksi-source-handle (sksi-find-source *pks*)) "DELETE FROM people") :deleted) (error () :refused))', ':REFUSED')
         out(kind + '-still-there', n('(list *age* (quote ?P) (quote ?A))'), len(people))
-for k in ('kks', 'fks'): L.append('(ignore-errors (sksi-unregister-source *%s*))' % k)
+for k in ('kks', 'fks', 'cks'): L.append('(ignore-errors (sksi-unregister-source *%s*))' % k)
 out('before-save', '(progn (sksi-before-save-world) (list (length *sksi-sources*) (loop for s in *sksi-sources* always (and (null (getf (sksi-source-spec s) :password)) (null (sksi-source-handle s)) (not (sksi-source-active? s))))))', '(%d T)' % ((1 if [k for k in drivers if not k.startswith('sparql')] else 0) + (1 if [k for k in drivers if k.startswith('sparql')] else 0)))
 open(os.path.join(d, 'sksidb.lisp'), 'w', encoding='utf-8').write('\n'.join(L) + '\n')
 open(os.path.join(d, 'sksidb.expected'), 'w', encoding='utf-8').write('\n'.join(exp) + '\n')

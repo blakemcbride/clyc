@@ -30,7 +30,9 @@
 ;;; engine need not also join literal by literal:
 ;;;  - the question is one conjunction of positive literals, each either a
 ;;;    comparison or a literal that exactly one meaning sentence of exactly
-;;;    one active source in view answers, and all of the same database;
+;;;    one active source in view answers, and all of the same database (one
+;;;    table, or several tables registered with the same file, or the same
+;;;    server, database and user);
 ;;;  - the KB itself has no fact of those predicates;
 ;;;  - every variable stands where the meaning sentence has a logical value
 ;;;    that is a column as it stands, or a term made of one column (the same
@@ -119,6 +121,16 @@ this file do not hold for it."
                   :constraints (union constraints condition-constraints :test #'equal)
                   :variables (nreverse variables))))))))
 
+(defun sksi-same-database? (a b)
+  (or (eq a b)
+      (and (eq (sksi-source-driver a) (sksi-source-driver b))
+           (equal (sksi-source-spec a) (sksi-source-spec b)))))
+
+(defun sksi-join-table-name (source)
+  (if (eq :sqlite (sksi-source-driver source))
+      (sksi-sql-identifier (sksi-source-table source))
+      (sksi-postgresql-table-name (sksi-source-table source))))
+
 (defun sksi-join-plan (contextualized-dnf-clause)
   "The plan for the whole clause, or NIL: a plist of :SOURCE, :LITERALS (for
 each positive literal in order, (:TABLE ASENT PLAN) or (:COMPARE ASENT
@@ -144,8 +156,11 @@ TEMPLATE), its first place)."
                 (t
                  (let ((plan (and (consp asent) (ignore-errors (sksi-join-literal-plan asent)))))
                    (unless plan (return-from sksi-join-plan nil))
+                   ;; one table, or tables of one database (the same file, or
+                   ;; the same server, database and user): one connection
                    (cond ((null source) (setf source (getf plan :source)))
-                         ((not (eq source (getf plan :source))) (return-from sksi-join-plan nil)))
+                         ((not (sksi-same-database? source (getf plan :source)))
+                          (return-from sksi-join-plan nil)))
                    (incf alias) (incf tables)
                    (loop for (variable kind column template) in (getf plan :variables)
                          do (let ((first-place (assoc variable variables)))
@@ -173,12 +188,7 @@ TEMPLATE), its first place)."
 
 (defun sksi-join-statement (plan)
   "The SELECT of PLAN as a list of strings and (:PARAMETER VALUE) entries."
-  (let* ((source (getf plan :source))
-         (columns (sksi-source-column-names source))
-         (table (if (eq :sqlite (sksi-source-driver source))
-                    (sksi-sql-identifier (sksi-source-table source))
-                    (sksi-postgresql-table-name (sksi-source-table source))))
-         (variables (getf plan :variables))
+  (let* ((variables (getf plan :variables))
          (select nil) (from nil) (where nil))
     (flet ((place (alias column) (format nil "t~d.~a" alias (sksi-sql-identifier column)))
            (also (&rest parts) (setf where (append where (if where (list " AND ") nil) parts))))
@@ -187,8 +197,9 @@ TEMPLATE), its first place)."
           (:table
            (destructuring-bind (asent literal-plan alias) (rest literal)
              (declare (ignore asent))
-             (dolist (column columns) (push (place alias column) select))
-             (push (format nil "~a t~d" table alias) from)
+             (dolist (column (sksi-source-column-names (getf literal-plan :source)))
+               (push (place alias column) select))
+             (push (format nil "~a t~d" (sksi-join-table-name (getf literal-plan :source)) alias) from)
              (loop for (column . value) in (getf literal-plan :constraints)
                    do (also (format nil "~a = " (place alias column)) (list :parameter value)))
              (loop for (variable kind column) in (getf literal-plan :variables)
@@ -290,9 +301,14 @@ connection when it fails."
   (let ((plan (sksi-join-plan contextualized-dnf-clause)))
     (when plan
       (let* ((source (getf plan :source))
-             (columns (sksi-source-column-names source))
-             (width (length columns))
              (literals (getf plan :literals))
+             ;; where the columns of each table literal start in a row
+             (starts (let ((start 0))
+                       (loop for literal in literals
+                             when (eq :table (first literal))
+                               collect (prog1 (cons (fourth literal) start)
+                                         (incf start (length (sksi-source-column-names
+                                                              (getf (third literal) :source))))))))
              (asents (mapcar #'second literals))
              (seen (make-hash-table :test #'equal)))
         (dolist (row (sksi-db-run-statement source (sksi-join-statement plan)))
@@ -302,12 +318,13 @@ connection when it fails."
                           collect (if (eq :table (first literal))
                                       (destructuring-bind (asent literal-plan alias) (rest literal)
                                         (declare (ignore asent))
-                                        (let ((ground (sksi-ground
-                                                       (getf literal-plan :sentence)
-                                                       (getf literal-plan :decodings)
-                                                       (mapcar #'cons columns
-                                                               (subseq row (* width (1- alias))
-                                                                       (* width alias))))))
+                                        (let* ((columns (sksi-source-column-names (getf literal-plan :source)))
+                                               (start (cdr (assoc alias starts)))
+                                               (ground (sksi-ground
+                                                        (getf literal-plan :sentence)
+                                                        (getf literal-plan :decodings)
+                                                        (mapcar #'cons columns
+                                                                (subseq row start (+ start (length columns)))))))
                                           (if (consp ground)
                                               (or (ignore-errors (nart-substitute ground)) ground)
                                               (throw :sksi-join-none nil))))
