@@ -1138,9 +1138,12 @@ function is not asked (it would be asked again for the answer)."
                                      ;; the whole table: the KB's count of
                                      ;; its rows (#$rowCount-SKS) if it has one
                                      (let ((count (sksi-kb-value "rowCount-SKS" (sksi-source-ks source))))
-                                       (if (and (integerp count) (plusp count))
-                                           count
-                                           (cdr *sksi-function-source-cost*))))
+                                       (cond ((and (integerp count) (plusp count)) count)
+                                             ;; or what the database says now
+                                             ((and (member (sksi-source-driver source)
+                                                           '(:sqlite :postgresql :mysql))
+                                                   (sksi-db-table-count source)))
+                                             (t (cdr *sksi-function-source-cost*)))))
                                  (length (sksi-source-matching-rows source constraints))))))))))
     total))
 

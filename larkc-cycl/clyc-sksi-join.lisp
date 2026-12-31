@@ -230,7 +230,36 @@ TEMPLATE), its first place)."
             (and where (cons " WHERE " where))
             (list (format nil " LIMIT ~d" (1+ *sksi-max-rows*))))))
 
+(defparameter *sksi-count-cache-seconds* 60
+  "How long the number of rows of a database table, asked for the planner's cost, is kept.")
+
+(defvar *sksi-table-counts* (make-hash-table :test #'eq :weakness :key)
+  "From a source to (TIME . COUNT), the number of rows its table had when last asked.")
+
+(defun sksi-db-table-count (source)
+  "The number of rows of the table of the SQL source SOURCE (one SELECT
+count(*), kept *SKSI-COUNT-CACHE-SECONDS*), or NIL when it cannot be had."
+  (let ((entry (gethash source *sksi-table-counts*))
+        (now (get-universal-time)))
+    (if (and entry (<= (- now (car entry)) *sksi-count-cache-seconds*))
+        (cdr entry)
+        (let ((count (ignore-errors
+                      (first (first (sksi-db-run-statement-1
+                                     source
+                                     (list (format nil "SELECT count(*) FROM ~a"
+                                                   (sksi-join-table-name source)))))))))
+          (when (stringp count) (setf count (sksi-csv-number count)))
+          (setf count (and (integerp count) (>= count 0) count))
+          ;; a failure is kept as well, so that a store that is down is not
+          ;; asked again for every literal of a plan
+          (setf (gethash source *sksi-table-counts*) (cons now count))
+          count))))
+
 (defun sksi-db-run-statement (source statement)
+  "The rows of STATEMENT for a conjunction; see SKSI-DB-RUN-STATEMENT-1."
+  (sksi-db-run-statement-1 source statement))
+
+(defun sksi-db-run-statement-1 (source statement)
   "The rows of STATEMENT (strings and (:PARAMETER VALUE) entries) on the
 connection of SOURCE, one caller at a time, tried once more on a new
 connection when it fails."
