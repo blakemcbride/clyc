@@ -170,7 +170,8 @@ or a preference of anything other than :disallowed."
         (return-from preference-scaling-factor m))))
   1)
 
-(defparameter *literal-count-scaling-enabled?* t
+;; [Clyc] 2026-12-31: NIL, was T; see STRATEGY-DEEMS-CONJUNCTIVE-TACTIC-SPEC-BETTER?
+(defparameter *literal-count-scaling-enabled?* nil
   "[Cyc] Temporary control variable; when non-NIL we factor the number of focal literals
 in a connected conjunction tactic into account when computed the committed tactic.
 Should eventually stay T.")
@@ -181,6 +182,8 @@ Should eventually stay T.")
     (when (> literal-count 1)
       (return-from literal-count-scaling-factor (/ 1 literal-count))))
   1)
+
+(defparameter *clyc-tie-goes-to-preferred?* t)
 
 (defun strategy-deems-conjunctive-tactic-spec-better? (candidate-tactic-productivity
                                                        candidate-tactic-preference
@@ -207,7 +210,20 @@ those of a COMMITTED-TACTIC."
                                                        committed-tactic-preference
                                                        committed-tactic-module-spec
                                                        committed-tactic-literal-count)))
-       (potentially-infinite-integer-< candidate-unhappiness committed-unhappiness)))))
+       ;; [Clyc] 2026-12-31 (steps test zoojoin): of two equally unhappy
+       ;; tactics the :preferred one is taken. With
+       ;; *LITERAL-COUNT-SCALING-ENABLED?* off (below) this is what the
+       ;; server's store shows for (#$and (eats ?A ?F) (#$isa ?F meat)
+       ;; (housed ?A ?C)): it starts from (housed ?A ?C), 4 rows and
+       ;; :preferred, where Clyc started from the two literals (#$isa ?F
+       ;; meat) and (eats ?A ?F) together (halved for being two) and found 1
+       ;; answer of 6. The three candidates are equally unhappy without the
+       ;; halving (2000), and the server takes the preferred one.
+       (or (potentially-infinite-integer-< candidate-unhappiness committed-unhappiness)
+           (and *clyc-tie-goes-to-preferred?*
+                (eq :preferred candidate-tactic-preference)
+                (not (eq :preferred committed-tactic-preference))
+                (not (potentially-infinite-integer-< committed-unhappiness candidate-unhappiness))))))))
 
 (defun magic-wand-tactic? (tactic strategic-context)
   (when (and (abductive-strategy-p strategic-context)
