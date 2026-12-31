@@ -252,3 +252,65 @@ canonicalizer's names in place of their own."
 
 (toplevel
   (register-api-predefined-macro 'do-gaf-arg-index-naut))
+
+;;; [Clyc] NEW 2026-12-31: two more functions of the server, written from
+;;; its answers (forms test gap16).
+
+;; Declared with no body in canon-tl.lisp. The server gives the second item
+;; of a list or of a stored function term, whatever it is, and NIL for
+;; anything else.
+(defun tl-function-term-to-el (object)
+  (cond ((nart-p object) (second (nart-hl-formula object)))
+        ((consp object) (second object))
+        (t nil)))
+
+;; Declared with no body in at-utilities.lisp (one required argument, three
+;; optional). From the server's answers: NIL for what is no closed,
+;; well-formed function term; otherwise the most general microtheories, of
+;; those MT sees, in which the arguments meet the function's #$argIsa and
+;; #$argGenl constraints, and MT itself when it sees none (so a term whose
+;; argument has its type only in a data microtheory gives
+;; (#$UniversalVocabularyMt) with no MT given, as on the server).
+(defun max-floor-mts-of-nat (nat &optional mt arg2 arg3)
+  "[Clyc] The most general microtheories visible from MT (default #$UniversalVocabularyMt) in which the function term NAT is well formed."
+  (declare (ignore arg2 arg3))
+  (let* ((formula (if (nart-p nat) (nart-hl-formula nat) nat))
+         (mt (or mt #$UniversalVocabularyMt))
+         (functor (and (consp formula) (car formula)))
+         (floors nil))
+    (labels ((open? (tree)
+               (or (el-var? tree)
+                   (and (consp tree) (or (open? (car tree)) (open? (cdr tree))))))
+             (note (mts)
+               (dolist (floor mts)
+                 (when (ignore-errors (genl-mt? mt floor))
+                   (pushnew floor floors :test #'equal)))))
+      (unless (and functor (fort-p functor) (not (open? formula))
+                   (eq (clyc-el-operator-kind formula) :term)
+                   (or (ignore-errors (el-wft? formula mt))
+                       (ignore-errors (el-wft? formula #$EverythingPSC))))
+        (return-from max-floor-mts-of-nat nil))
+      (loop for arg in (cdr formula)
+            for n from 1
+            when (fort-p arg)
+              do (dolist (collection (with-all-mts (argn-isa functor n)))
+                   (unless (with-all-mts (isa? arg collection))
+                     (return-from max-floor-mts-of-nat nil))
+                   (note (max-floor-mts-of-isa-paths arg collection)))
+                 (dolist (collection (with-all-mts (argn-genl functor n)))
+                   (unless (with-all-mts (genl? arg collection))
+                     (return-from max-floor-mts-of-nat nil))
+                   (note (max-floor-mts-of-genls-paths arg collection))))
+      ;; every constraint has to hold: a microtheory with a more special
+      ;; one beside it is left out
+      (setf floors
+            (remove-if (lambda (floor)
+                         (some (lambda (other)
+                                 (and (not (equal other floor))
+                                      (ignore-errors (genl-mt? other floor))
+                                      (not (ignore-errors (genl-mt? floor other)))))
+                               floors))
+                       floors))
+      (when (and (member #$BaseKB floors) (member #$UniversalVocabularyMt floors))
+        (setf floors (remove #$BaseKB floors)))
+      (or (nreverse floors) (list mt)))))

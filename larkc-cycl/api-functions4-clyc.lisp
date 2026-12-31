@@ -1755,7 +1755,13 @@ keyword stands for one."
         ((eq (clyc-el-operator-kind v-term) :term)
          ;; the arguments' types are checked too: (#$MeatFn 12) is ill formed
          (and (el-non-atomic-term? v-term)
-              (ignore-errors (el-wff? (list #$isa v-term #$Thing) (or mt *mt*)))
+              ;; [Clyc] 2026-12-31 (forms test gap16): the term was put in
+              ;; (#$isa TERM #$Thing), and with every microtheory in view
+              ;; (#$EverythingPSC, #$InferencePSC) that sentence is refused
+              ;; for (#$JuvenileFn #$Dog) on #$isa's own constraints, where
+              ;; the server calls the term well formed. #$equals lays
+              ;; nothing on its arguments.
+              (ignore-errors (el-wff? (list #$equals v-term v-term) (or mt *mt*)))
               t))
         ((eq (clyc-el-operator-kind v-term) :sentence)
          (and (ignore-errors (el-wff? v-term (or mt *mt*))) t))
