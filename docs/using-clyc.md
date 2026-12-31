@@ -797,6 +797,9 @@ BASE+2. It is new code, not a port of Cyc's browser, which LarKC did not ship.
 - **Find**, in the bar at the top, takes the start of a constant's name. An
   exact name goes straight to the term; otherwise you get the constants whose
   name starts with the text and those that contain it. Case does not count.
+  First come the terms that have the text as an English name (`mars` finds
+  `#$PlanetMars`): the strings the KB gives with `#$prettyString`,
+  `#$nameString` and `#$termStrings`; the first such search takes five seconds.
 - **Query** takes a sentence, a microtheory (EverythingPSC if left alone), a
   rule depth and a limit on the number of answers, and shows the answers as a
   table. With "show why" ticked each answer also lists what its proof rests
@@ -928,7 +931,7 @@ The text you type is read with `*read-eval*` off, so `#.` cannot run code.
 Requests take the same lock as API requests, one at a time.
 
 `tools/tests/browser-tools-ill-test.sh` sends the tool pages about ten thousand requests that are not what they expect (none may be answered with an error inside Clyc or echo a script tag).
-`tools/tests/browser-tools-test.sh` checks the tool pages and the assertion page's actions (154 checks, port 3722).
+`tools/tests/browser-tools-test.sh` checks the tool pages and the assertion page's actions (156 checks, port 3722).
 `tools/tests/browser-test.sh` starts a browser on port 3702, fetches each
 kind of page, runs the edit forms against a scratch journal and prints a line
 for each of its 47 checks.

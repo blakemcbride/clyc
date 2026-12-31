@@ -164,6 +164,8 @@ check "a sentence with a variable" "Answers, with one rule step" -G "$U/sentence
 check "term page: index of predicates with counts" "Index Arg 1: isa (6), genls (2)" "$U/term?c=Dog"
 curl -s "$U/term?c=Dog" | grep -q 'href="#a2-genls"' && curl -s "$U/term?c=Dog" | grep -q 'id="a2-genls"' && echo "ok   term page: the index links to the lists" || echo "FAIL term page: the index links to the lists"
 check "home page leads to the tools" "Compose KE text" $U/
+check "search by an English name" '3 terms with the English name "mars" PlanetMars' "$U/search?q=mars"
+check "search by an English name, any case" "HotDog" "$U/search?q=DOG"
 check "term page: links to create" "create similar | create instance | create spec" "$U/term?c=Dog"
 lacks "term page of an individual: no create instance" "create instance" "$U/term?c=PlanetMars"
 check "create instance form" "( isa NEW Dog )" "$U/create?c=Dog&kind=instance"

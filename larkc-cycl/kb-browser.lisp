@@ -1076,6 +1076,30 @@ that paging through it scans the KB once.")
             (browser-escape (let ((*print-pretty* nil)) (prin1-to-string (assertion-mt assertion)))))
     (browser-page (format nil "Assertion ~d" id) (get-output-stream-string body))))
 
+;; [Clyc] 2026-12-31: a term by its English name, as the box of Cyc's browser
+;; finds "dog": the strings the KB gives terms with #$prettyString,
+;; #$prettyString-Canonical, #$nameString and #$termStrings, read once into a
+;; table (made again when the number of assertions has changed).
+(defvar *browser-name-table* nil "(assertion-count . table from a lower-case string to terms)")
+
+(defun browser-name-table ()
+  (unless (and *browser-name-table* (= (car *browser-name-table*) (assertion-count)))
+    (let ((table (make-hash-table :test #'equal)))
+      (dolist (name '("prettyString" "prettyString-Canonical" "nameString" "termStrings" "preferredNameString"))
+        (let ((pred (find-constant name)))
+          (when pred
+            (dolist (assertion (ignore-errors (gather-predicate-extent-index pred)))
+              (let ((term (ignore-errors (gaf-arg1 assertion)))
+                    (string (ignore-errors (gaf-arg2 assertion))))
+                (when (and (fort-p term) (stringp string))
+                  (pushnew term (gethash (string-downcase string) table))))))))
+      (setf *browser-name-table* (cons (assertion-count) table))))
+  (cdr *browser-name-table*))
+
+(defun browser-terms-named (text)
+  (and (plusp (length text))
+       (with-browser-kb (gethash (string-downcase text) (browser-name-table)))))
+
 (defun browser-search (parameters)
   (let* ((text (or (browser-parameter "q" parameters) ""))
          (text (string-trim " " (if (and (> (length text) 2) (string= "#$" text :end2 2))
@@ -1085,6 +1109,11 @@ that paging through it scans the KB once.")
     (if exact
         (values "303 See Other" "" "text/plain" (browser-term-url exact))
         (let ((body (make-string-output-stream)))
+          (let ((named (browser-terms-named text)))
+            (when named
+              (format body "<h2>~:d term~:p with the English name &quot;~a&quot;</h2><p class=cycl>~{~a~^<br>~}</p>"
+                      (length named) (browser-escape text)
+                      (mapcar #'browser-term-html (if (> (length named) 200) (subseq named 0 200) named)))))
           (multiple-value-bind (starting containing)
               (if (plusp (length text)) (constants-with-name-matching text) (values nil nil))
             (loop for (matches where) in (list (list starting "starts with")
