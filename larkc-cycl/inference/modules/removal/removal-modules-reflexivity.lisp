@@ -73,11 +73,26 @@ and permission notice:
           ;; (P 5 ?X) with 5 on the server (steps test refltype), so the
           ;; limit is kept only for predicates the server evaluates or has a
           ;; module of its own for, which the two examples above are.
+          ;; [Clyc] 2027-01-01 (random date scenarios, probe of forty
+          ;; questions): that limit is the server's at
+          ;; :max-transformation-depth 0 only. At depth 1 it answers
+          ;; (#$temporallySubsumes (#$YearFn 2004) ?X), and the same for
+          ;; #$temporallyIntersects, #$cotemporal and
+          ;; #$temporallyCooriginating in either place, with the date itself
+          ;; and a :REFLEXIVE support; an evaluated predicate
+          ;; ((#$greaterThanOrEqualTo 3 ?X)) gets nothing at any depth.
           (and (or (fort-p arg1) (fort-p arg2)
-                   (let ((pred (atomic-sentence-predicate asent)))
-                     (not (or (ignore-errors (inference-evaluatable-predicate? pred))
-                              (member #$RemovalModuleSupportedPredicate-Specific
-                                      (ignore-errors (pred-values-in-any-mt pred #$quotedIsa)))))))
+                   (let* ((pred (atomic-sentence-predicate asent))
+                          (evaluated? (ignore-errors (inference-evaluatable-predicate? pred))))
+                     (or (not (or evaluated?
+                                  (member #$RemovalModuleSupportedPredicate-Specific
+                                          (ignore-errors (pred-values-in-any-mt pred #$quotedIsa)))))
+                         (and (not evaluated?)
+                              (let* ((inference (ignore-errors (current-controlling-inference)))
+                                     (depth (and inference
+                                                 (ignore-errors (inference-max-transformation-depth inference)))))
+                                (and inference
+                                     (or (null depth) (and (integerp depth) (> depth 0)))))))))
                (term-unify arg1 arg2 t t))
         (when v-bindings
           (let ((formula (subst-bindings v-bindings asent)))
