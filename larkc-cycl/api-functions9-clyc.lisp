@@ -238,6 +238,60 @@ is given here."
   `(dolist (,var (all-quoted-instances ,collection ,mt ,tv))
      (when (fort-p ,var) ,@body)))
 
+;;; Fourth batch (2027-01-01): the XML functions of the old browser tools.
+;;; On the server each writes its XML to the page being made and gives NIL;
+;;; called through the API there is no page, and NIL is all there is.
+
+(defun clyc-xml-string-argument (object)
+  (unless (typep object 'sequence)
+    (error "~S is not of type: SEQUENCE." object)))
+
+(defun xml-get-genls (&optional (string nil given?))
+  (when given? (clyc-xml-string-argument string))
+  nil)
+
+(defun xml-get-isas (&optional (string nil given?))
+  (when given? (clyc-xml-string-argument string))
+  nil)
+
+(defun xml-get-upwards-closure (&optional (string nil given?))
+  (when given? (clyc-xml-string-argument string))
+  nil)
+
+(defun xml-get-genls-from-string (&optional (string nil given?))
+  (when given? (clyc-xml-string-argument string))
+  nil)
+
+(defun xml-get-isas-from-string (&optional (string nil given?))
+  (when given? (clyc-xml-string-argument string))
+  nil)
+
+(defun xml-get-upwards-closure-from-string (&optional (string nil given?))
+  (when given? (clyc-xml-string-argument string))
+  nil)
+
+(defun xml-complete (string)
+  (clyc-xml-string-argument string)
+  nil)
+
+(defun xml-query-variable (&optional (variable nil given?))
+  (when given? (clyc-xml-string-argument variable))
+  nil)
+
+(defun serialize-external-xml-tag-for-cycl-term (term)
+  (when (null term)
+    (error "Got invalid type for object: NIL."))
+  nil)
+
+(defun make-date-relative-guid (year month day number)
+  "Not implemented on the server, which signals this error."
+  (declare (ignore year month day number))
+  (error "Unimplemented method : Guids.make_date_relative_guid()."))
+
+(defun reset-term-classification-tree ()
+  "OpenCyc keeps no classification tree: NIL."
+  nil)
+
 ;;; Macros that set a scene for a part of the server Clyc does not have:
 ;;; the body is run (the server's answers for each are in real2).
 
@@ -272,7 +326,11 @@ is given here."
                   nl-trie-semtrans-templates-of-string nl-trie-search
                   fi-rename-variables-int filter-terms-for-arg-constraints
                   filter-terms-for-arg-constraints-at-argpos get-schedules-for-cycl-query
-                  pph-phrase-output-list-string simple-boolean-query-external-id))
+                  pph-phrase-output-list-string simple-boolean-query-external-id
+                  xml-get-genls xml-get-isas xml-get-upwards-closure xml-get-genls-from-string
+                  xml-get-isas-from-string xml-get-upwards-closure-from-string xml-complete
+                  xml-query-variable serialize-external-xml-tag-for-cycl-term
+                  make-date-relative-guid reset-term-classification-tree))
     (register-api-predefined-function name))
   (dolist (name '(do-indexed-terms do-all-fort-quoted-instances
                   with-termination-on-lost-connection with-all-spec-predicates

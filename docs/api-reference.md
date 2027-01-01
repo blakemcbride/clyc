@@ -6374,9 +6374,9 @@ Function, *not defined*.
 
 ## Other names the API accepts
 
-1510 further names are registered as callable through the API without a
+1520 further names are registered as callable through the API without a
 signature (SubL primitives, iteration macros, and functions of the original
-engine). Clyc defines 1406 of them. Where Clyc's own definition has a
+engine). Clyc defines 1416 of them. Where Clyc's own definition has a
 documentation string, it is given.
 
 - `*`: Return the product of its arguments. With no args, returns 1.
@@ -7326,6 +7326,7 @@ documentation string, it is given.
 - `mail-to-user-with-content-type` (*not defined, nor on the server*)
 - `make-broadcast-stream`
 - `make-concatenated-stream`: Return a stream which takes its input from each of the streams in turn,    going on to the next at EOF.
+- `make-date-relative-guid`: Not implemented on the server, which signals this error.
 - `make-directory`
 - `make-echo-stream`: Return a bidirectional stream which gets its input from INPUT-STREAM and    sends its output to OUTPUT-STREAM. In addition, all input is echoed to    the output stream.
 - `make-hash-table`: Create and return a new hash table. The keywords are as follows:    :TEST     Determines how keys are compared. Must a designator for one of the     standard hash table tests, or a hash table test defined using     SB-EXT:DEFINE-HASH-TABLE-TEST. Additionally, when an explicit     HASH-FUNCTION is provided (see below), any two argument equivalence     predicate can be used as the TEST.    :SIZE     A hint as to how many elements will be put in this hash table.    :REHASH-SIZE     Indicates how to expand the table when it fills up. If an integer, add     space for that many elements. If a floating point number (which must be     greater than 1.0), multiply the size by that amount.    :REHASH-THRESHOLD     Indicates how dense the table can become before forcing a rehash. Can be     any positive number <=1, with density approaching zero as the threshold     approaches 0. Density 1 means an average of one entry per bucket.    :HASH-FUNCTION     If unsupplied, a hash function based on the TEST argument is used,     which then must be one of the standardized hash table test functions, or     one for which a default hash function has been defined using     SB-EXT:DEFINE-HASH-TABLE-TEST. If HASH-FUNCTION is specified, the TEST     argument can be any two argument predicate consistent with it. The     HASH-FUNCTION is expected to return a non-negative fixnum hash code.     If TEST is neither standard nor defined by DEFINE-HASH-TABLE-TEST,     then the HASH-FUNCTION must be specified.    :WEAKNESS     When :WEAKNESS is not NIL, garbage collection may remove entries from the     hash table. The value of :WEAKNESS specifies how the presence of a key or     value in the hash table preserves their entries from garbage collection.      Valid values are:        :KEY means that the key of an entry must be live to guarantee that the         entry is preserved.        :VALUE means that the value of an entry must be live to guarantee that         the entry is preserved.        :KEY-AND-VALUE means that both the key and the value must be live to         guarantee that the entry is preserved.        :KEY-OR-VALUE means that either the key or the value must be live to         guarantee that the entry is preserved.        NIL (the default) means that entries are always preserved.    :SYNCHRONIZED     If NIL (the default), the hash-table may have multiple concurrent readers,     but results are undefined if a thread writes to the hash-table     concurrently with another reader or writer. If T, all concurrent accesses     are safe, but note that CLHS 3.6 (Traversal Rules and Side Effects)     remains in force. See also: SB-EXT:WITH-LOCKED-HASH-TABLE.
@@ -7638,7 +7639,7 @@ documentation string, it is given.
 - `rename-file`: Rename FILE to have the specified NEW-NAME. If FILE is a stream open to a file, then the associated file is renamed.
 - `replace`: Destructively modifies SEQUENCE1 by copying successive elements into it from the SEQUENCE2.  Elements are copied to the subsequence bounded by START1 and END1, from the subsequence bounded by START2 and END2. If these subsequences are not of the same length, then the shorter length determines how many elements are copied.
 - `report-error`: Not implemented on the server, which signals this error for any arguments.
-- `reset-term-classification-tree`
+- `reset-term-classification-tree`: OpenCyc keeps no classification tree: NIL.
 - `resolve-new-constants`: [Clyc] ASSUMPTION: the server gave back everything it was given unchanged.
 - `rest`: Means the same as the cdr of a list.
 - `result-inter-arg-genl-reln`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives (api-hollow-clyc.lisp).
@@ -7686,6 +7687,7 @@ documentation string, it is given.
 - `sentencify-remotely` (*not defined, nor on the server*)
 - `sentencify-string`: [Clyc] STRING cut into its sentences: after a question or exclamation mark, and after a full stop that follows a word of two letters or more that is no title, when white space comes next. ASSUMPTION: the server's rule for the full stop was seen in six examples only.
 - `sequencep`
+- `serialize-external-xml-tag-for-cycl-term`
 - `server-summary`
 - `set-add-determiners-before-variables?`: [Clyc] Put VALUE for this parameter in the table PARAMETERS and give the table back.
 - `set-aref`
@@ -7888,4 +7890,12 @@ documentation string, it is given.
 - `write-sequence`: Write the elements of SEQ bounded by START and END to STREAM.
 - `write-string`
 - `write-to-string`: Return the printed representation of OBJECT as a string.
+- `xml-complete`
+- `xml-get-genls`
+- `xml-get-genls-from-string`
+- `xml-get-isas`
+- `xml-get-isas-from-string`
+- `xml-get-upwards-closure`
+- `xml-get-upwards-closure-from-string`
+- `xml-query-variable`
 - `zerop`: Is this number zero?

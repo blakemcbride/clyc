@@ -255,3 +255,45 @@
 200 T
 200 NIL
 200 NIL
+500 "#$Dog is not of type: SEQUENCE. "
+200 NIL
+200 NIL
+200 NIL
+500 "5 is not of type: SEQUENCE. "
+500 "Cannot make an arity 2 function from #<Function XML-GET-GENLS> {req=0 opt=1 allowsrest=false} "
+500 "#$Dog is not of type: SEQUENCE. "
+200 NIL
+200 NIL
+200 NIL
+500 "#$Dog is not of type: SEQUENCE. "
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+500 "#$Dog is not of type: SEQUENCE. "
+500 "5 is not of type: SEQUENCE. "
+200 NIL
+200 NIL
+200 NIL
+500 "#$Dog is not of type: SEQUENCE. "
+200 NIL
+200 NIL
+500 "#$Dog is not of type: SEQUENCE. "
+200 NIL
+200 NIL
+200 NIL
+500 "#$Dog is not of type: SEQUENCE. "
+500 "5 is not of type: SEQUENCE. "
+200 NIL
+200 NIL
+200 NIL
+500 "#$Dog is not of type: SEQUENCE. "
+500 "Cannot make an arity 2 function from #<Function XML-QUERY-VARIABLE> {req=0 opt=1 allowsrest=false} "
+200 NIL
+200 NIL
+200 NIL
+500 "Got invalid type for object: NIL. Wanted type: S#16321 Actual type: NIL "
+500 "Unimplemented method : Guids.make_date_relative_guid(). "
+500 "Unimplemented method : Guids.make_date_relative_guid(). "
+200 NIL
+500 "Cannot make an arity 1 function from #<Function RESET-TERM-CLASSIFICATION-TREE> {req=0 opt=0 allowsrest=false} "
