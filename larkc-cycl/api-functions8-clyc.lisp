@@ -375,3 +375,45 @@ tried: the list (:ERROR message) about SENTENCE consed to MT."
   (register-api-predefined-function 'herald-start)
   (register-api-predefined-function 'show-api-tp-msgs))
 
+;;; [Clyc] 2026-12-31, night: English API functions the server has and Clyc
+;;; lacked, from its answers. (cycl-term-to-nl and its fellows, which give
+;;; each word with the HTML of a browser link, are not written.)
+
+(defun cycl-term-to-nl-string (v-term &rest options)
+  "A list of one string: English for V-TERM. On the server a sentence gives
+(NIL) here; Clyc gives its sentence."
+  (declare (ignore options))
+  (when (null v-term)
+    (error "Got invalid type for object: NIL."))
+  (list (generate-phrase v-term)))
+
+(defun cycl-terms-to-nl-strings (terms &rest options)
+  "English for each of TERMS."
+  (declare (ignore options))
+  (unless (listp terms) (error "~s is not of type: LIST." terms))
+  (mapcar #'generate-phrase terms))
+
+(defun all-lexicon-string-predicates ()
+  "The predicates that relate a word to one of its strings: #$properNameStrings
+and the instances of #$SpeechPartPredicate (the server's list; the OpenCyc
+KB has no fact of any of them)."
+  (remove-duplicates
+   (cons #$properNameStrings
+         (ignore-errors (with-all-mts (all-instances #$SpeechPartPredicate))))
+   :from-end t))
+
+(defun hostname ()
+  "The name of the machine Clyc runs on."
+  (or (ignore-errors (machine-instance)) "localhost"))
+
+;; NIL on the server whatever is given
+(defun cycl-term-to-search-query (v-term) (declare (ignore v-term)) nil)
+(defun maybe-use-english () nil)
+(defun list-of-all-errors () nil)
+(defun cvs-id (string) (declare (ignore string)) nil)
+
+(toplevel
+  (dolist (name '(cycl-term-to-nl-string cycl-terms-to-nl-strings all-lexicon-string-predicates
+                  hostname cycl-term-to-search-query maybe-use-english list-of-all-errors cvs-id))
+    (register-api-predefined-function name)))
+

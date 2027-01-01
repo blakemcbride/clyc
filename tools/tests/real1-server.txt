@@ -403,3 +403,18 @@
 200 "dog"
 200 NIL
 200 NIL
+200 ("dog")
+200 ("abc")
+200 ("12")
+200 ("is a")
+200 ("X")
+200 ("dog" "cat")
+200 NIL
+500 "#$Dog is not of type: LIST. "
+200 100
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 T

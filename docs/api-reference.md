@@ -6374,9 +6374,9 @@ Function, *not defined*.
 
 ## Other names the API accepts
 
-1457 further names are registered as callable through the API without a
+1465 further names are registered as callable through the API without a
 signature (SubL primitives, iteration macros, and functions of the original
-engine). Clyc defines 1352 of them. Where Clyc's own definition has a
+engine). Clyc defines 1360 of them. Where Clyc's own definition has a
 documentation string, it is given.
 
 - `*`: Return the product of its arguments. With no args, returns 1.
@@ -6422,6 +6422,7 @@ documentation string, it is given.
 - `all-fort-instances-in-all-mts`
 - `all-genls-in-any-mt`
 - `all-isa-in-any-mt`
+- `all-lexicon-string-predicates`: The predicates that relate a word to one of its strings: #$properNameStrings and the instances of #$SpeechPartPredicate (the server's list; the OpenCyc KB has no fact of any of them).
 - `all-spec-mts`: [Cyc] Returns all specs of microtheory MT (descending transitive closure).
 - `alpha-char-p`: The argument must be a character object. ALPHA-CHAR-P returns T if the argument is an alphabetic character, A-Z or a-z; otherwise NIL.
 - `alphanumericp`: Given a character-object argument, ALPHANUMERICP returns T if the argument is either numeric or alphabetic.
@@ -6654,6 +6655,7 @@ documentation string, it is given.
 - `cunwind-on-failure`: PROTECTED-FORM; CLEANUP only when it does not finish.
 - `cunwind-protect-with-fail-clause`: PROTECTED-FORM, then CLEANUP always, FAIL-CLAUSE first when it does not finish.
 - `current-process`
+- `cvs-id`
 - `cwith-output-to-string`: Run BODY with STREAM-VAR a string stream, then set RESULT-VAR to what was written.
 - `cyc-1-byte-integer`
 - `cyc-2-byte-integer`
@@ -6900,6 +6902,9 @@ documentation string, it is given.
 - `cycl-sentence?`
 - `cycl-subl-symbol-p`: [Cyc] defnIff for CycLSubLSymbol
 - `cycl-system-number`: [Cyc] Obsolete -- use CYC-REVISION-NUMBERS.
+- `cycl-term-to-nl-string`: A list of one string: English for V-TERM. On the server a sentence gives (NIL) here; Clyc gives its sentence.
+- `cycl-term-to-search-query`
+- `cycl-terms-to-nl-strings`: English for each of TERMS.
 - `cycl-to-utf8-string`: The text of a CycL string: a string as it is, a (#$UnicodeStringFn S) with its &uHEX; marks made characters. Anything else is returned unchanged.
 - `cycl-unbound-relation-formula-p`
 - `cycl-var-list?`
@@ -7200,6 +7205,7 @@ documentation string, it is given.
 - `hl-prototypical-instance-after-removing`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives (api-hollow-clyc.lisp).
 - `hlmt-monad-mt`
 - `hlmt-temporal-mt`
+- `hostname`: The name of the machine Clyc runs on.
 - `html-var-value` (*not defined*)
 - `http-port`: [Clyc] The port of the KB browser.
 - `http-server-base-url`: [Clyc] The address of the KB browser, which listens on this machine only.
@@ -7266,6 +7272,7 @@ documentation string, it is given.
 - `list*`: Return a list of the arguments with last cons a dotted pair.
 - `list-all-packages`: Return a list of all existing packages.
 - `list-length`: Return the length of LIST, or NIL if LIST is circular.
+- `list-of-all-errors`
 - `listen`
 - `listp`: Return true if OBJECT is a LIST, and NIL otherwise.
 - `load-transcript-file` (*not defined*)
@@ -7329,6 +7336,7 @@ documentation string, it is given.
 - `max2`
 - `maximizing-pph-links`: [Clyc] Runs BODY; there is nothing here for it to set up.
 - `may-use-dynamic-memory-for-nl-trie`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives (api-hollow-clyc.lisp).
+- `maybe-use-english`
 - `medium-bignum-p`: Whether OBJECT is an integer too big for 32 bits that fits in 64.
 - `member`: Return the tail of LIST beginning with first element satisfying EQLity,    :TEST, or :TEST-NOT with the given ITEM.
 - `member-if`: Return tail of LIST beginning with first element satisfying TEST.
