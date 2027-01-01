@@ -641,7 +641,12 @@ commutative binary predicate; else NIL."
                     ((eq canon-versions #$False)
                      (signal-fi-error (list :contradiction "Sentence ~%  ~S ~%in ~S was a contradiction." sentence mt)))
                     (t
-                     (dolist (canon-version canon-versions)
+                     ;; [Clyc] 2027-01-01 (count test hooksweep): a fact stored in
+                     ;; two microtheories came here as the same clause twice, and
+                     ;; both copies went; the server removes one at an unassert
+                     ;; (see HL-PERFORM-ACTION-WITH-STORAGE-MODULES-INT).
+                     (dolist (canon-version (remove-duplicates canon-versions :test #'equal :key #'first
+                                                               :from-end t))
                        (unless (fi-error-signaled?)
                          (destructuring-bind (cnf &optional variable-map query-free-vars)
                              canon-version
@@ -665,6 +670,30 @@ commutative binary predicate; else NIL."
       (when ans
         (perform-forward-inference)))
     ans))
+
+(defun clyc-find-literal-gafs-with-variables (sentence mt)
+  "[Clyc] NEW. The facts stored in MT whose formula is SENTENCE as it stands,
+for an atomic SENTENCE with a variable symbol in it and a predicate of at
+most 5,000 facts; else NIL."
+  (when (and (consp sentence)
+             (fort-p (first sentence))
+             (hlmt-p mt)
+             (listp (cdr (last sentence)))
+             (tree-find-if (lambda (object)
+                             (and (symbolp object) object (not (keywordp object))
+                                  (plusp (length (symbol-name object)))
+                                  (char= (char (symbol-name object) 0) #\?)))
+                           sentence))
+    (let ((predicate (first sentence)))
+      (when (<= (or (ignore-errors (num-predicate-extent-index predicate)) 0) 5000)
+        (loop for assertion in (ignore-errors
+                                (let ((*mt* #$EverythingPSC)
+                                      (*relevant-mt-function* #'relevant-mt-is-everything))
+                                  (gather-predicate-extent-index predicate)))
+              when (and (gaf-assertion? assertion)
+                        (hlmt-equal (assertion-mt assertion) mt)
+                        (equal (gaf-formula assertion) sentence))
+                collect assertion)))))
 
 (defun canonicalize-fi-unassert-sentence (sentence mt)
   (canonicalize-fi-remove-sentence sentence mt t))
@@ -693,7 +722,14 @@ commutative binary predicate; else NIL."
       (when (null assertions)
         ;; [Clyc] The stripped call (10917) tried a wider lookup. Without it a
         ;; sentence that is not found is simply not in the KB.
-        (setf assertions nil))
+        ;; 2027-01-01 (count test hooksweep): one kind of wider lookup is
+        ;; written. The KB stores some facts with variables in them as
+        ;; facts, the variables kept as symbols: the 40
+        ;; (#$reformulatorEquals (#$PerFn ?X ...) ...) of #$BaseKB. The
+        ;; canonicalizer makes a rule of such a sentence, so it was not
+        ;; found, and the unassert answered T and removed nothing (the
+        ;; server removes it).
+        (setf assertions (clyc-find-literal-gafs-with-variables el-sentence mt)))
       (if assertions
           (dolist (assertion assertions)
             (if (and check-for-asserted-argument?

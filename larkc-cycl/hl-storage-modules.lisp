@@ -361,10 +361,26 @@ Result is destructible"
       (:add (try-hl-add-modules hl-modules argument-spec cnf actual-mt direction variable-map))
       (:remove
 
-       (let ((success? (try-hl-remove-modules hl-modules argument-spec cnf actual-mt))
-             (robust-success? (and *robustly-remove-uncanonical-decontextualized-assertibles?*
-                                   (not (hlmt-equal mt actual-mt))
-                                   (try-hl-remove-modules hl-modules argument-spec cnf mt))))
+       ;; [Clyc] 2027-01-01 (count test hooksweep; asked of the server): when
+       ;; the fact is in both microtheories (52 #$genlMt facts are in
+       ;; #$UniversalVocabularyMt and in #$BaseKB) the OpenCyc 4.0 server
+       ;; removes the one in the proper microtheory and leaves the other; a
+       ;; second unassert removes that. As ported both went at once. The
+       ;; microtheory given is tried only when the proper one had nothing.
+       (let* ((found? (some (lambda (assertion)
+                              (and (hlmt-equal (assertion-mt assertion) actual-mt)
+                                   ;; (one that is only deduced there is not
+                                   ;; what an unassert takes away)
+                                   (get-asserted-argument assertion)
+                                   t))
+                            ;; (FIND-ASSERTION gives one of them, not always
+                            ;; the one of the microtheory asked for)
+                            (ignore-errors (funcall 'find-all-assertions cnf))))
+              (success? (try-hl-remove-modules hl-modules argument-spec cnf actual-mt))
+              (robust-success? (and *robustly-remove-uncanonical-decontextualized-assertibles?*
+                                    (not (hlmt-equal mt actual-mt))
+                                    (not found?)
+                                    (try-hl-remove-modules hl-modules argument-spec cnf mt))))
          (or success? robust-success?)))
       (:remove-all (missing-larkc 31650))
       (otherwise (error "Unexpected HL storage action ~a" action)))))
