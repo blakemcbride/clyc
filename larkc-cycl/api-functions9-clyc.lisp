@@ -1,0 +1,198 @@
+;;; -*- Mode: LISP; Package: CLYC -*-
+;;;
+;;; [Clyc] NEW (2027-01-01). More API functions of the OpenCyc 4.0 server with
+;;; no body in the LarKC release, written from the server's answers through
+;;; its API port (tools/tests/real2-forms.txt). None changes the KB, reads a
+;;; file or reaches outside the image.
+
+(in-package :clyc)
+
+(defun why-not-semantically-wf-wrt-types (sentence mt)
+  "Why SENTENCE is ill formed apart from the types of its arguments: the text
+EXPLANATION-OF-WHY-NOT-WFF gives for an operator that is no truth function,
+a wrong number of arguments or a thing that is no formula, and NIL when the
+only fault is an argument of the wrong type (as on the server:
+(#$genls #$Dog #$PlanetMars) gives NIL, (#$genls #$Dog) the arity)."
+  (when (member sentence (list #$True #$False))
+    (error "Got a sentence that was neither atomic nor non-atomic in mt ~S: ~S" mt sentence))
+  (let ((explanation (or (ignore-errors (explanation-of-why-not-wff sentence mt))
+                         ;; what is given as the microtheory need not be one
+                         (ignore-errors (explanation-of-why-not-wff sentence #$BaseKB)))))
+    (and (stringp explanation)
+         (not (search "Term " explanation :end2 (min 5 (length explanation))))
+         (not (search "violates arg-" explanation))
+         (not (search "-disjoint with" explanation))
+         explanation)))
+
+(defun query-term-arg-position-answerability-status (sentence arg-positions mt)
+  "Each term of SENTENCE with whether a query could answer for it. With no
+callback, as through the API, every one is :UNKNOWN on the server."
+  (declare (ignore mt))
+  (unless (listp arg-positions)
+    (error "~S is not of type: LIST." arg-positions))
+  (unless (listp sentence)
+    (error "~S is not of type: LIST." sentence))
+  (mapcar (lambda (term) (list term :unknown)) sentence))
+
+(defun clyc-feature-expression-match-1 (expression whole)
+  (cond ((symbolp expression)
+         (and (member (symbol-name expression) *features*
+                      :key #'symbol-name :test #'string-equal)
+              t))
+        ((and (consp expression) (symbolp (car expression))
+              (listp (cdr (last expression))))
+         (let ((operator (symbol-name (car expression)))
+               (args (cdr expression)))
+           (cond ((string-equal operator "AND")
+                  (every (lambda (arg) (clyc-feature-expression-match-1 arg whole)) args))
+                 ((string-equal operator "OR")
+                  (and (some (lambda (arg) (clyc-feature-expression-match-1 arg whole)) args) t))
+                 ;; of its first argument only, and of none as well (the
+                 ;; server gives T for (NOT) and for (NOT :A :B))
+                 ((string-equal operator "NOT")
+                  (not (clyc-feature-expression-match-1 (car args) whole)))
+                 (t (error "~S is not a well-formed feature expression" whole)))))
+        (t (error "~S is not a well-formed feature expression" whole))))
+
+(defun feature-expression-match (expression)
+  "Whether the feature expression EXPRESSION (a feature name, or AND, OR or
+NOT of feature expressions, the operators as keywords or plain symbols)
+holds of this image's features. These are SBCL's, so a feature of the
+server's Java runtime (:SL2JAVA) does not hold here."
+  (clyc-feature-expression-match-1 expression expression))
+
+(defun pph-output-map-get-string-offset (output-map)
+  "The offset at which the strings of OUTPUT-MAP begin: 0 for anything, as on the server."
+  (declare (ignore output-map))
+  0)
+
+(defun run-all-inference-unit-tests (&rest ignore)
+  "The test suites are not part of OpenCyc: :NOT-RUN, as on the server."
+  (declare (ignore ignore))
+  :not-run)
+
+(defun run-all-evaluatable-relation-tests (&rest ignore)
+  (declare (ignore ignore))
+  :not-run)
+
+(defun run-all-removal-module-tests (&rest ignore)
+  (declare (ignore ignore))
+  :not-run)
+
+(defun run-link-parser-tests ()
+  :not-run)
+
+(defun new-adhoc-isa-concept-filter-spec (collection &optional (mt #$InferencePSC))
+  "The concept filter for the instances of COLLECTION, as the server builds it."
+  (list #$ConceptFilterSpecificationWithMtFn
+        (list #$TheSetOf '?term (list #$isa '?term collection))
+        #$ConceptOnlyFilterParameter
+        #$TriggerFromConcept
+        mt))
+
+(defun rtp-syntactic-constraint (category)
+  "The template parser has no syntactic constraints in OpenCyc: NIL for anything."
+  (declare (ignore category))
+  nil)
+
+(defun hl-wff? (cnf &optional mt)
+  "Whether CNF has the form of an HL clause, a list of the negative and the
+positive literals. The types of the arguments are not looked at (the server
+gives T for (NIL ((#$isa #$Dog #$Dog))))."
+  (declare (ignore mt))
+  (unless (listp cnf)
+    (error "~S is not of type: LIST." cnf))
+  (unless (listp (first cnf))
+    (error "~S is not of type: LIST." (first cnf)))
+  (flet ((literals? (object)
+           (and (listp object)
+                (every (lambda (literal)
+                         (and (consp literal)
+                              (or (fort-p (car literal)) (variable-p (car literal))
+                                  (ignore-errors (el-var? (car literal))))))
+                       object))))
+    (and (= 2 (length cnf))
+         (literals? (first cnf))
+         (literals? (second cnf))
+         t)))
+
+;;; Second batch (2027-01-01), each from the server's answers. The PRINT-
+;;; functions of the server (PRINT-ASSERT, PRINT-KILL, PRINT-CREATE ...) are
+;;; not here: they carry the operation out (PRINT-KILL killed #$Dog on the
+;;; throwaway server, PRINT-CREATE made a constant), and stay undefined.
+
+(defun default-reformulator-mode-precedence (mode)
+  "OpenCyc has no reformulator modes: NIL for anything."
+  (declare (ignore mode))
+  nil)
+
+(defun show-remote-user (user)
+  "There is no remote user outside a page request: NIL."
+  (declare (ignore user))
+  nil)
+
+(defun enforce-must (test format-string &rest arguments)
+  "NIL when TEST holds; otherwise an error whose text is FORMAT-STRING with ARGUMENTS."
+  (unless (stringp format-string)
+    (error "~S is not of type: STRING." format-string))
+  (unless test
+    (error "~?" format-string arguments))
+  nil)
+
+(defun report-error (format-string &rest arguments)
+  "Not implemented on the server, which signals this error for any arguments."
+  (declare (ignore format-string arguments))
+  (error "Unimplemented method : UserIO.report_error()."))
+
+(defun typed-denots-of-string-at-place (string type place)
+  "The one reading the server gives for a name with no entry of its own: the
+thing named STRING among the instances of TYPE in PLACE."
+  (unless (typep string 'sequence)
+    (error "~S is not of type: SEQUENCE." string))
+  (list (list #$InstanceNamedFn string
+              (list #$SubcollectionOfWithRelationToFn type #$inRegion place))))
+
+(defun nl-trie-semtrans-templates-of-string (string)
+  "OpenCyc's lexicon has no semantic translation templates in its trie: NIL."
+  (unless (typep string 'sequence)
+    (error "~S is not of type: SEQUENCE." string))
+  nil)
+
+;;; Macros that set a scene for a part of the server Clyc does not have:
+;;; the body is run (the server's answers for each are in real2).
+
+(defmacro with-termination-on-lost-connection (&body body)
+  "The value of the first form of BODY, and 0 with no form, as on the server."
+  (if body `(prog1 ,@body) 0))
+
+(defmacro with-all-spec-predicates (predicate &body body)
+  `(progn ,predicate nil ,@body))
+
+(defmacro with-pph-demerit-cutoff ((&optional cutoff) &body body)
+  `(progn ,cutoff ,@body))
+
+(defmacro with-role-player-instance-level-relations ((relations) &body body)
+  `(progn ,relations ,@body))
+
+(defmacro with-role-player-type-level-relations ((relations) &body body)
+  `(progn ,relations ,@body))
+
+(defmacro with-sub-situation-instance-level-relations ((relations) &body body)
+  `(progn ,relations ,@body))
+
+(toplevel
+  (dolist (name '(why-not-semantically-wf-wrt-types query-term-arg-position-answerability-status
+                  feature-expression-match pph-output-map-get-string-offset
+                  run-all-inference-unit-tests run-all-evaluatable-relation-tests
+                  run-all-removal-module-tests run-link-parser-tests
+                  new-adhoc-isa-concept-filter-spec
+                  rtp-syntactic-constraint hl-wff?
+                  default-reformulator-mode-precedence show-remote-user enforce-must
+                  report-error typed-denots-of-string-at-place
+                  nl-trie-semtrans-templates-of-string))
+    (register-api-predefined-function name))
+  (dolist (name '(with-termination-on-lost-connection with-all-spec-predicates
+                  with-pph-demerit-cutoff with-role-player-instance-level-relations
+                  with-role-player-type-level-relations
+                  with-sub-situation-instance-level-relations))
+    (register-api-predefined-macro name)))

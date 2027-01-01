@@ -8,15 +8,15 @@ The KB names Lisp functions in ten predicates: `#$afterAdding` and `#$afterRemov
 |---|---|---|---|---|
 | `#$afterAdding` | 152 | 90 | 49 | 1 |
 | `#$afterRemoving` | 132 | 72 | 37 | 1 |
-| `#$defnIff` | 72 | 64 | 63 | 4 |
+| `#$defnIff` | 72 | 64 | 64 | 4 |
 | `#$defnSufficient` | 15 | 13 | 13 | 2 |
 | `#$defnNecessary` | 4 | 4 | 4 | 0 |
 | `#$quotedDefnIff` | 70 | 69 | 69 | 1 |
 | `#$evaluationDefn` | 289 | 227 | 204 | 9 |
 | `#$expansionDefn` | 3 | 3 | 3 | 0 |
-| all | 707 | 522 | 426 | 18 |
+| all | 707 | 522 | 427 | 18 |
 
-## The server defines it and Clyc does not (96)
+## The server defines it and Clyc does not (95)
 
 | Function | Named by | Why not |
 |---|---|---|
@@ -111,13 +111,12 @@ The KB names Lisp functions in ten predicates: `#$afterAdding` and `#$afterRemov
 | `remove-transitive-via-arg-inverse` | `#$afterRemoving` 1 | keeps a cache of the server's engine; Clyc reads the assertions when asked and clears its own caches on every change, and the step tests hookfam to hookfam5 show the same answers |
 | `remove-tva-cache-key` | `#$afterRemoving` 200 | keeps a cache of the server's engine; Clyc reads the assertions when asked and clears its own caches on every change, and the step tests hookfam to hookfam5 show the same answers |
 | `remove-uniquelyidentifiedintype` | `#$afterRemoving` 1 | keeps a cache of the server's engine; Clyc reads the assertions when asked and clears its own caches on every change, and the step tests hookfam to hookfam5 show the same answers |
-| `rtp-syntactic-constraint` | `#$defnIff` 1 | keeps or reads a table of the lexicon or of English generation, which Clyc does not have |
 | `sem-trans-template-defn` | `#$evaluationDefn` 1 | keeps or reads a table of the lexicon or of English generation, which Clyc does not have |
 | `skolem-after-removing` | `#$afterRemoving` 1 | keeps a cache of the server's engine; Clyc reads the assertions when asked and clears its own caches on every change, and the step tests hookfam to hookfam5 show the same answers |
 | `state-or-province-for-city-defn` | `#$evaluationDefn` 2 | not written: the server gives no value for the examples tried (notes/kb-editing.md) |
 | `text-topic-structure` | `#$evaluationDefn` 1 | keeps or reads a table of the lexicon or of English generation, which Clyc does not have |
 
-## Both define it (426)
+## Both define it (427)
 
 | Function | Named by |
 |---|---|
@@ -537,6 +536,7 @@ The KB names Lisp functions in ten predicates: `#$afterAdding` and `#$afterRemov
 | `remove-suf-quoted-function` | `#$afterRemoving` 2 |
 | `remove-tva-cache-value` | `#$afterRemoving` 1279 |
 | `rewrite-of-after-adding` | `#$afterAdding` 1 |
+| `rtp-syntactic-constraint` | `#$defnIff` 1 |
 | `scalar-point-value?` | `#$defnSufficient` 1 |
 | `stringp` | `#$defnIff` 8, `#$defnSufficient` 13 |
 | `subl-non-variable-non-keyword-symbol-p` | `#$quotedDefnIff` 1 |

@@ -1,0 +1,167 @@
+200 NIL
+200 NIL
+200 "The #$arity of #$genls is 2. "
+200 NIL
+200 NIL
+200 "Did not recognize #$JuvenileFn as a truth function (predicate, quantifier, or logical operator). "
+200 NIL
+500 "Got a sentence that was neither atomic nor non-atomic in mt #$BaseKB: #$True "
+200 NIL
+200 ((#$genls :UNKNOWN) (#$Dog :UNKNOWN) ((#$JuvenileFn #$Dog) :UNKNOWN))
+200 ((#$and :UNKNOWN) ((#$genls #$Dog ?X) :UNKNOWN) ((#$isa ?X #$Collection) :UNKNOWN))
+200 ((#$genls :UNKNOWN) (#$Dog :UNKNOWN) (?X :UNKNOWN))
+500 "Cannot make an arity 2 function from #<Function QUERY-TERM-ARG-POSITION-ANSWERABILITY-STATUS> {req=3 ...} "
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 T
+200 NIL
+200 T
+200 T
+200 NIL
+500 "Cannot make an arity 2 function from #<Function FEATURE-EXPRESSION-MATCH> {req=1 opt=0 allowsrest=false} "
+500 "Cannot make an arity 2 function from #<Function PPH-OUTPUT-MAP-GET-STRING-OFFSET> {req=1 opt=0 allowsrest=false} "
+200 0
+200 :NOT-RUN
+200 :NOT-RUN
+500 "Cannot make an arity 1 function from #<Function RUN-LINK-PARSER-TESTS> {req=0 opt=0 allowsrest=false} "
+200 (1 2)
+200 (3 4)
+200 (2)
+200 (2)
+200 (2)
+200 (2)
+200 (#$ConceptFilterSpecificationWithMtFn (#$TheSetOf ?TERM (#$isa ?TERM #$Dog)) #$ConceptOnlyFilterParameter #$TriggerFromConcept #$BaseKB)
+500 "Cannot make an arity 2 function from #<Function RTP-SYNTACTIC-CONSTRAINT> {req=1 opt=0 allowsrest=false} "
+200 NIL
+200 T
+200 NIL
+200 T
+200 T
+500 "#$Dog is not a well-formed feature expression "
+500 "#$isa is not a well-formed feature expression "
+500 "#$BaseKB is not a well-formed feature expression "
+500 "\"dog\" is not a well-formed feature expression "
+500 "5 is not a well-formed feature expression "
+500 "(#$genls #$Dog #$Animal) is not a well-formed feature expression "
+500 "(#$JuvenileFn #$Dog) is not a well-formed feature expression "
+500 "#$Dog is not of type: LIST. "
+500 "#$isa is not of type: LIST. "
+500 "#$BaseKB is not of type: LIST. "
+500 "\"dog\" is not of type: LIST. "
+500 "5 is not of type: LIST. "
+500 "#$genls is not of type: LIST. "
+500 "#$JuvenileFn is not of type: LIST. "
+500 ":FOO is not of type: LIST. "
+500 "\"dog\" is not of type: LIST. "
+500 "5 is not of type: LIST. "
+500 "#$BaseKB is not of type: LIST. "
+500 ":FOO is not of type: LIST. "
+200 ((#$genls :UNKNOWN) (#$Dog :UNKNOWN) (#$Animal :UNKNOWN))
+500 "#$Dog is not of type: LIST. "
+200 (#$ConceptFilterSpecificationWithMtFn (#$TheSetOf ?TERM (#$isa ?TERM #$Dog)) #$ConceptOnlyFilterParameter #$TriggerFromConcept #$InferencePSC)
+200 (#$ConceptFilterSpecificationWithMtFn (#$TheSetOf ?TERM (#$isa ?TERM #$isa)) #$ConceptOnlyFilterParameter #$TriggerFromConcept #$InferencePSC)
+200 (#$ConceptFilterSpecificationWithMtFn (#$TheSetOf ?TERM (#$isa ?TERM #$BaseKB)) #$ConceptOnlyFilterParameter #$TriggerFromConcept #$InferencePSC)
+200 (#$ConceptFilterSpecificationWithMtFn (#$TheSetOf ?TERM (#$isa ?TERM "dog")) #$ConceptOnlyFilterParameter #$TriggerFromConcept #$InferencePSC)
+200 (#$ConceptFilterSpecificationWithMtFn (#$TheSetOf ?TERM (#$isa ?TERM 5)) #$ConceptOnlyFilterParameter #$TriggerFromConcept #$InferencePSC)
+200 (#$ConceptFilterSpecificationWithMtFn (#$TheSetOf ?TERM (#$isa ?TERM (#$genls #$Dog #$Animal))) #$ConceptOnlyFilterParameter #$TriggerFromConcept #$InferencePSC)
+200 (#$ConceptFilterSpecificationWithMtFn (#$TheSetOf ?TERM (#$isa ?TERM (#$JuvenileFn #$Dog))) #$ConceptOnlyFilterParameter #$TriggerFromConcept #$InferencePSC)
+200 (#$ConceptFilterSpecificationWithMtFn (#$TheSetOf ?TERM (#$isa ?TERM :FOO)) #$ConceptOnlyFilterParameter #$TriggerFromConcept #$InferencePSC)
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 "#$Dog is not an EL formula, and is not #$True, #$False, or an EL variable. "
+200 "#$isa is not an EL formula, and is not #$True, #$False, or an EL variable. "
+200 "#$BaseKB is not an EL formula, and is not #$True, #$False, or an EL variable. "
+200 "dog is not an EL formula, and is not #$True, #$False, or an EL variable. "
+200 "5 is not an EL formula, and is not #$True, #$False, or an EL variable. "
+200 NIL
+200 NIL
+500 "(#$isa #$Dog #$Collection) is not a well-formed feature expression "
+500 "#$isa is not of type: LIST. "
+200 0
+200 0
+200 0
+200 0
+500 "Cannot make an arity 0 function from #<Function NEW-ADHOC-ISA-CONCEPT-FILTER-SPEC> {req=1 ...} "
+500 "Cannot make an arity 0 function from #<Function RTP-SYNTACTIC-CONSTRAINT> {req=1 ...} "
+200 :NOT-RUN
+200 :NOT-RUN
+200 :NOT-RUN
+200 :NOT-RUN
+500 "Cannot make an arity 0 function from #<Function WHY-NOT-SEMANTICALLY-WF-WRT-TYPES> {req=2 ...} "
+500 "The value NIL failed to match the CDESTRUCTURING-BIND pattern (|S#717| &BODY |S#5|). "
+500 "The value NIL failed to match the CDESTRUCTURING-BIND pattern ((&OPTIONAL (|S#10875| |S#9979|)) &BODY |S#5|). "
+500 "The value NIL failed to match the CDESTRUCTURING-BIND pattern ((|S#43604|) &BODY |S#5|). "
+500 "The value NIL failed to match the CDESTRUCTURING-BIND pattern ((|S#43604|) &BODY |S#5|). "
+500 "The value NIL failed to match the CDESTRUCTURING-BIND pattern ((|S#43604|) &BODY |S#5|). "
+200 NIL
+200 7
+500 "    com.cyc.tool.subl.jrtl.nativeCode.type.exception.InvalidSubLExpressionException: 5 is not an operator. "
+200 (1 2)
+500 "The value ((+ 1 2)) failed to match the CDESTRUCTURING-BIND pattern ((&OPTIONAL (|S#10875| |S#9979|)) &BODY |S#5|). "
+500 "The value ((+ 1 2) (+ 3 4)) failed to match the CDESTRUCTURING-BIND pattern ((&OPTIONAL (|S#10875| |S#9979|)) &BODY |S#5|). "
+200 3
+200 (1 2)
+500 "The value ((+ 1 2)) failed to match the CDESTRUCTURING-BIND pattern ((|S#43604|) &BODY |S#5|). "
+500 "The value ((+ 1 2) (+ 3 4)) failed to match the CDESTRUCTURING-BIND pattern ((|S#43604|) &BODY |S#5|). "
+200 3
+500 "The value (NIL (LIST 1 2)) failed to match the CDESTRUCTURING-BIND pattern ((|S#43604|) &BODY |S#5|). "
+500 "The value ((+ 1 2)) failed to match the CDESTRUCTURING-BIND pattern ((|S#43604|) &BODY |S#5|). "
+500 "The value ((+ 1 2) (+ 3 4)) failed to match the CDESTRUCTURING-BIND pattern ((|S#43604|) &BODY |S#5|). "
+200 3
+500 "The value (NIL (LIST 1 2)) failed to match the CDESTRUCTURING-BIND pattern ((|S#43604|) &BODY |S#5|). "
+500 "The value ((+ 1 2)) failed to match the CDESTRUCTURING-BIND pattern ((|S#43604|) &BODY |S#5|). "
+500 "The value ((+ 1 2) (+ 3 4)) failed to match the CDESTRUCTURING-BIND pattern ((|S#43604|) &BODY |S#5|). "
+200 3
+500 "The value (NIL (LIST 1 2)) failed to match the CDESTRUCTURING-BIND pattern ((|S#43604|) &BODY |S#5|). "
+200 3
+200 3
+500 "    com.cyc.tool.subl.jrtl.nativeCode.type.exception.InvalidSubLExpressionException: 5 is not an operator. "
+200 NIL
+200 T
+200 T
+200 NIL
+200 NIL
+200 (2)
+200 (#$ConceptFilterSpecificationWithMtFn (#$TheSetOf ?TERM (#$isa ?TERM (#$JuvenileFn #$Dog))) #$ConceptOnlyFilterParameter #$TriggerFromConcept #$EnglishMt)
+200 T
+200 NIL
+200 T
+200 T
+500 "(FOO :A) is not a well-formed feature expression "
+200 NIL
+200 "The #$arity of #$isa is 2. "
+200 "The #$arity of #$isa is 2. "
+200 "The #$arity of #$genls is 2. "
+200 "Did not recognize #$JuvenileFn as a truth function (predicate, quantifier, or logical operator). "
+200 "The #$arity of #$isa is 2. "
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+500 "x 5 "
+500 "NIL is not of type: STRING. "
+500 "Unimplemented method : UserIO.report_error(). "
+500 "Unimplemented method : UserIO.report_error(). "
+200 ((#$InstanceNamedFn "dog" (#$SubcollectionOfWithRelationToFn #$Animal #$inRegion #$genls)))
+200 ((#$InstanceNamedFn "dog" (#$SubcollectionOfWithRelationToFn #$Dog #$inRegion #$isa)))
+200 ((#$InstanceNamedFn "Mars" (#$SubcollectionOfWithRelationToFn #$Planet #$inRegion #$isa)))
+200 ((#$InstanceNamedFn "dog" (#$SubcollectionOfWithRelationToFn #$Collection #$inRegion #$isa)))
+200 NIL
+200 NIL
+200 NIL
+500 "plain "
+500 "5 is not of type: SEQUENCE. "
+200 NIL
+500 "#$Dog is not of type: SEQUENCE. "
+200 NIL

@@ -6374,9 +6374,9 @@ Function, *not defined*.
 
 ## Other names the API accepts
 
-1479 further names are registered as callable through the API without a
+1501 further names are registered as callable through the API without a
 signature (SubL primitives, iteration macros, and functions of the original
-engine). Clyc defines 1374 of them. Where Clyc's own definition has a
+engine). Clyc defines 1397 of them. Where Clyc's own definition has a
 documentation string, it is given.
 
 - `*`: Return the product of its arguments. With no args, returns 1.
@@ -6922,6 +6922,7 @@ documentation string, it is given.
 - `decode-float`: Return three values:    1) a floating-point number representing the significand. This is always       between 0.5 (inclusive) and 1.0 (exclusive).    2) an integer representing the exponent.    3) -1.0 or 1.0 (i.e. the sign of the argument.)
 - `decode-universal-time`: Converts a universal-time to decoded time format returning the following    nine values: second, minute, hour, date, month, year, day of week (0 =    Monday), T (daylight savings time) or NIL (standard time), and timezone.    Completely ignores daylight-savings-time when time-zone is supplied.
 - `def-inference-test` (*not defined*)
+- `default-reformulator-mode-precedence`: OpenCyc has no reformulator modes: NIL for anything.
 - `define-inference-test` (*not defined*)
 - `defns`: [Clyc] The names of the functions that define membership of COL: those of #$defnIff, then #$defnSufficient, then #$defnNecessary.
 - `delete`: Return a sequence formed by destructively removing the specified ITEM from   the given SEQUENCE.
@@ -7001,6 +7002,7 @@ documentation string, it is given.
 - `elt`: Return the element of SEQUENCE specified by INDEX.
 - `encode-universal-time`: The time values specified in decoded format are converted to    universal time, which is returned.
 - `endp`: This is the recommended way to test for the end of a proper list. It    returns true if OBJECT is NIL, false if OBJECT is a CONS, and an error    for any other type of OBJECT.
+- `enforce-must`: NIL when TEST holds; otherwise an error whose text is FORMAT-STRING with ARGUMENTS.
 - `eq`: Return T if OBJ1 and OBJ2 are the same object, otherwise NIL.
 - `eql`: Return T if OBJ1 and OBJ2 represent the same object, otherwise NIL.
 - `equal`: Return T if X and Y are EQL or if they are structured components whose elements are EQUAL. Strings and bit-vectors are EQUAL if they are the same length and have identical components. Other arrays must be EQ to be EQUAL.
@@ -7020,6 +7022,7 @@ documentation string, it is given.
 - `failing-it-form-identifier`
 - `false`
 - `fcase-feature`: The value of the first clause (FEATURE VALUE) whose feature this system has; (OTHERWISE VALUE) for none. Chosen when the form is expanded.
+- `feature-expression-match`: Whether the feature expression EXPRESSION (a feature name, or AND, OR or NOT of feature expressions, the operators as keywords or plain symbols) holds of this image's features. These are SBCL's, so a feature of the server's Java runtime (:SL2JAVA) does not hold here.
 - `feature-match`
 - `fequiv`: True when A and B are both true or both false.
 - `fi-create-skolem` (*not defined*)
@@ -7208,6 +7211,7 @@ documentation string, it is given.
 - `hl-justify`: [Cyc] Return a list of supports.
 - `hl-justify-expanded`: The supports of SUPPORT, each replaced by its own supports for as long as it has any other than itself.
 - `hl-prototypical-instance-after-removing`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives (api-hollow-clyc.lisp).
+- `hl-wff?`: Whether CNF has the form of an HL clause, a list of the negative and the positive literals. The types of the arguments are not looked at (the server gives T for (NIL ((#$isa #$Dog #$Dog)))).
 - `hlmt-monad-mt`
 - `hlmt-temporal-mt`
 - `hostname`: The name of the machine Clyc runs on.
@@ -7361,6 +7365,7 @@ documentation string, it is given.
 - `nbutlast`
 - `nconc`: Concatenates the lists given as arguments (by changing them)
 - `nconc2`
+- `new-adhoc-isa-concept-filter-spec`: The concept filter for the instances of COLLECTION, as the server builds it.
 - `new-alexandria-all-assertions-iterator`: [Clyc] An iterator with nothing in it, as on the OpenCyc 4.0 server, which has no Alexandria store (api-hollow-clyc.lisp).
 - `new-alexandria-all-big-integers-iterator`: [Clyc] An iterator with nothing in it, as on the OpenCyc 4.0 server, which has no Alexandria store (api-hollow-clyc.lisp).
 - `new-alexandria-all-bookkeeping-gafs-iterator`: [Clyc] An iterator with nothing in it, as on the OpenCyc 4.0 server, which has no Alexandria store (api-hollow-clyc.lisp).
@@ -7433,6 +7438,7 @@ documentation string, it is given.
 - `nl-trie-entry-denots`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives (api-hollow-clyc.lisp).
 - `nl-trie-matching-phrases`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives (api-hollow-clyc.lisp).
 - `nl-trie-rotation-index-initialized?`
+- `nl-trie-semtrans-templates-of-string`: OpenCyc's lexicon has no semantic translation templates in its trie: NIL.
 - `nodes-for-concept-filter-after-adding`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives (api-hollow-clyc.lisp).
 - `nodes-for-concept-filter-after-removing`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives (api-hollow-clyc.lisp).
 - `non-negative-integer-p`
@@ -7523,6 +7529,7 @@ documentation string, it is given.
 - `pph-optimized-names-for-variables`: [Cyc] A list with one entry for each variable of SENTENCE, the variable first. The 4.0 server gives no name after it, and neither does this.
 - `pph-output-map-get-cycl`
 - `pph-output-map-get-string`
+- `pph-output-map-get-string-offset`: The offset at which the strings of OUTPUT-MAP begin: 0 for anything, as on the server.
 - `pph-output-map-p`
 - `pph-output-maps-p`: [Clyc] ASSUMPTION: the server said yes to the empty list only, and no to every list tried for PPH-OUTPUT-MAP-P.
 - `pph-proof-depth` (*not defined*)
@@ -7569,6 +7576,7 @@ documentation string, it is given.
 - `query-literal-answerability-status`: [Clyc] For each literal of SENTENCE (the conjuncts of an #$and, else the sentence itself) a list of the literal and :ANSWERABLE, :UNANSWERABLE or :UNKNOWN. A literal is answerable when it has a bound argument and a lookup without rules finds an answer; a negated literal and one with every argument open are not. ASSUMPTION: read off some twenty-five answers of the server.
 - `query-literal-answerability-status-asynch`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives when the argument is of the kind it takes, and refuses another (api-hollow-clyc.lisp).
 - `query-literal-removal-cost`: [Clyc] Signals the error the OpenCyc 4.0 server signals for every call (api-hollow-clyc.lisp).
+- `query-term-arg-position-answerability-status`: Each term of SENTENCE with whether a query could answer for it. With no callback, as through the API, every one is :UNKNOWN on the server.
 - `quit` (*not defined*)
 - `random`
 - `random-assertion`: Some assertion of the KB.
@@ -7621,6 +7629,7 @@ documentation string, it is given.
 - `remprop`: Look on property list of SYMBOL for property with specified   INDICATOR. If found, splice this indicator and its value out of   the plist, and return the tail of the original list starting with   INDICATOR. If not found, return () with no side effects.    NOTE: The ANSI specification requires REMPROP to return true (not false)   or false (the symbol NIL). Portable code should not rely on any other value.
 - `rename-file`: Rename FILE to have the specified NEW-NAME. If FILE is a stream open to a file, then the associated file is renamed.
 - `replace`: Destructively modifies SEQUENCE1 by copying successive elements into it from the SEQUENCE2.  Elements are copied to the subsequence bounded by START1 and END1, from the subsequence bounded by START2 and END2. If these subsequences are not of the same length, then the shorter length determines how many elements are copied.
+- `report-error`: Not implemented on the server, which signals this error for any arguments.
 - `reset-term-classification-tree`
 - `resolve-new-constants`: [Clyc] ASSUMPTION: the server gave back everything it was given unchanged.
 - `rest`: Means the same as the cdr of a list.
@@ -7636,8 +7645,12 @@ documentation string, it is given.
 - `rplaca`: Change the CAR of CONS to X and return the CONS.
 - `rplacd`: Change the CDR of CONS to X and return the CONS.
 - `rtp-parse-exp-w/vpp` (*not defined, nor on the server*)
-- `rtp-syntactic-constraint` (*not defined*)
+- `rtp-syntactic-constraint`: The template parser has no syntactic constraints in OpenCyc: NIL for anything.
 - `rules-mentioning`: The rules that mention V-TERM, among those in the microtheories now relevant; a rule indexed twice on the term comes twice, as on the server (177 for #$isa). NIL for what is no term of the KB.
+- `run-all-evaluatable-relation-tests`
+- `run-all-inference-unit-tests`: The test suites are not part of OpenCyc: :NOT-RUN, as on the server.
+- `run-all-removal-module-tests`
+- `run-link-parser-tests`
 - `run-test` (*not defined*)
 - `rw-lock-name`
 - `rw-lock-release-read-lock`
@@ -7701,6 +7714,7 @@ documentation string, it is given.
 - `show-api-tp-msgs`
 - `show-new-kb-state`
 - `show-processes`
+- `show-remote-user`: There is no remote user outside a page request: NIL.
 - `silently`: BODY with nothing printed and warnings dropped.
 - `simple-boolean-query-cycl`: [Clyc] As on the OpenCyc 4.0 server, where it fails for every sentence tried: the list (:ERROR message) about SENTENCE consed to MT.
 - `simple-indexed-term-p`
@@ -7791,6 +7805,7 @@ documentation string, it is given.
 - `two-way-stream-output-stream`
 - `type-of`: Return the type of OBJECT.
 - `typed-denots-of-string`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives when the argument is of the kind it takes, and refuses another (api-hollow-clyc.lisp).
+- `typed-denots-of-string-at-place`: The one reading the server gives for a name with no entry of its own: the thing named STRING among the instances of TYPE in PLACE.
 - `uia-term-phrase-memoized` (*not defined, nor on the server*)
 - `undeclare-inference-removal-module`: Take the removal module NAME out of use. Returns T if there was one.
 - `unify-el-possible`: [Clyc] Whether the EL formulas FORMULA1 and FORMULA2 could be made equal by giving their variables values: a variable goes with anything, lists go together when they are as long as each other and their items go together.
@@ -7818,7 +7833,9 @@ documentation string, it is given.
 - `whitespace-1-char-p` (*not defined, nor on the server*)
 - `whitespace-2-char-p` (*not defined, nor on the server*)
 - `why-collections-intersect?`: A collection that is a spec of both, as (SENTENCE :TRUE) pairs, when they intersect.
+- `why-not-semantically-wf-wrt-types`: Why SENTENCE is ill formed apart from the types of its arguments: the text EXPLANATION-OF-WHY-NOT-WFF gives for an operator that is no truth function, a wrong number of arguments or a thing that is no formula, and NIL when the only fault is an argument of the wrong type (as on the server: (#$genls #$Dog #$PlanetMars) gives NIL, (#$genls #$Dog) the arity).
 - `with-all-predicates`: [Clyc] Runs BODY; there is nothing here for it to set up.
+- `with-all-spec-predicates`
 - `with-bookkeeping-info`: [Cyc] Binds *cyc-bookkeeping-info* to BOOKKEEPING-INFO, which must be a plist.  The cyc-* functions will use this bookkeeping info if it is bound.  Supported bookkeeping properties for the plist include: :who      The Cyclist who performed the operation :when     The universal date on which the operation was performed :purpose  The #$Cyc-BasedProject for which the operation was performed :second   The universal second at which the operation was performed
 - `with-default-error-handling`
 - `with-error-handler`: [Clyc] Runs BODY; an error in it calls the function HANDLER (of no argument).
@@ -7832,11 +7849,16 @@ documentation string, it is given.
 - `with-open-stream`
 - `with-paraphrase-mappings`
 - `with-paraphrase-precision`
+- `with-pph-demerit-cutoff`
 - `with-precise-paraphrase-off`
 - `with-precise-paraphrase-on`
+- `with-role-player-instance-level-relations`
+- `with-role-player-type-level-relations`
 - `with-static-area`: [Clyc] Runs BODY; there is nothing here for it to set up.
+- `with-sub-situation-instance-level-relations`
 - `with-sublisp-error-handling`
 - `with-tcp-connection`
+- `with-termination-on-lost-connection`: The value of the first form of BODY, and 0 with no form, as on the server.
 - `with-thread-private-area`: [Clyc] Runs BODY; there is nothing here for it to set up.
 - `with-working-area`: [Clyc] Runs BODY; there is nothing here for it to set up.
 - `within-assert`
