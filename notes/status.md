@@ -109,3 +109,12 @@ Recorded, not resolved:
 - `num-best-gaf-lookup-index`: the server gives the count over all microtheories when it is small (2 for `(#$genls #$Dog ?X)`, where one of the two facts is relevant) and the relevant count when it is larger (4 of 6, 127 of 129, 9 of 31); Clyc gives the relevant count with a predicate and the whole count without. The function feeds the planner's costs, which are tuned against the server's tactics, so it was left.
 - `relevant-num-predicate-extent-index`: 129,542 for `#$genls` on the server, 129,448 in Clyc (322,134 and 318,939 for `#$isa`); the default relevance is the same on both (`relevant-mt?` of twelve microtheories), and the facts in time-qualified microtheories do not make up the difference.
 
+## Term, assertion and microtheory functions at random (2027-01-01, `mkfuzz19.py`)
+
+`tools/tests/gen/mkfuzz19.py SEED`: three microtheories, four collections, typed predicates, a reifiable function, 14 facts with random strength and direction, a forward and a backward rule, four change steps, and 240 calls a seed through `callf`: what kind of thing a term is (`fort-p`, `constant-p`, `nart-p`, `naut-p`, `relation?`, `individual?`, `binary-predicate?`, `cycl-term-p`, `ground?` ...), arities and argument types, 29 accessors of an assertion found by its sentence, microtheory relations, six well-formedness tests on random sentences (of the KB, new, of the wrong arity, ill typed) and seven lookups by name. Of 130 names first tried the server defines 69 at its prompt (`predicate?`, `mt?`, `hlmt-p`, `collection?`, `gaf-assertion?`, `function?` and 55 more are internal there, though Clyc has them); only those are called. Seeds 1 to 16: two faults, both fixed, then all the same:
+
+- `(assertion-mentions-term? A NIL)` was T for any assertion (the end of a list matched); NIL on the server.
+- `(argn-quoted-isa '(F X) N)`, a function term in the relation's place, reached stripped code (10349) and was an error; NIL on the server. Reconstructed: the constraints of the reified term when there is one.
+
+`xz4`, `xz9`, `xz14` are in the `scen` group (38 of 38 each).
+

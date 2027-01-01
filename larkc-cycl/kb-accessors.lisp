@@ -432,7 +432,14 @@ and permission notice:
                                    (missing-larkc 6815))
                                   (t (el-error 3 "Illegal arg-quoted-isa-pred encountered in argn-isa: ~s" arg-quoted-isa-pred))))
                               (remove-duplicate-forts result)))))
-    ((reifiable-nat? relation #'cyc-var? mt) (missing-larkc 10349))))
+    ;; [Clyc] was (missing-larkc 10349). RECONSTRUCTED 2027-01-01 (random
+    ;; API scenarios xz4, xz9, xz12): the constraints of the reified term
+    ;; when the function term has one, and none otherwise (the server gives
+    ;; NIL for (ARGN-QUOTED-ISA '(F X) 2); an error came back here).
+    ((reifiable-nat? relation #'cyc-var? mt)
+     (let ((nart (ignore-errors (find-nart relation))))
+       (and (fort-p nart)
+            (argn-quoted-isa-int nart argnum mt))))))
 
 (defun arg-isa-pred-int (index)
   ;; TODO - convert to a bounds-checked array lookup, instead of this junk

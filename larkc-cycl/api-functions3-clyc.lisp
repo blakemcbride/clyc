@@ -453,7 +453,10 @@
                    ((assertion-p object) (assertion-mentions-term? object term))
                    ;; [Clyc] A stored function term is one term: the server
                    ;; does not look inside it (sampled, forms test sampas).
-                   ((consp object) (or (mentions? (car object)) (mentions? (cdr object))))
+                   ;; [Clyc] 2027-01-01 (xz14): the end of a list is not a
+                   ;; term: NIL is mentioned by no assertion on the server.
+                   ((consp object) (or (mentions? (car object))
+                                       (and (cdr object) (mentions? (cdr object)))))
                    (t nil))))
     (or (mentions? (assertion-mt assertion))
         (mentions? (assertion-formula assertion)))))
