@@ -1092,3 +1092,12 @@ Unchanged: `skolems`, `skfn`, `exfam`, `forward`, `fwdnat`, `funscen`, `fnfam`, 
 - On the server: a plain `fi-` function only queues (known); `fi-edit-int`, `fi-blast-int`, `fi-find-int`, `fi-complete-int`, `fi-find-or-create-int`, `fi-get-error-int`, the `fi-tms-reconsider-...-int` functions and most `ke-...-now` names beyond assert, unassert, create and kill are not defined there (77 names asked, 26 defined). Making a constant under a name that is taken gives a second constant with a suffix drawn at random on both systems, so the generator does that only through `cyc-find-or-create`.
 - Recorded, not followed: `(cyc-tms-reconsider-sentence S NIL)` is an error on the server and T in Clyc.
 
+## Third rule draw; a stripped SBHL function (2027-01-01, steps test `samprule3`)
+
+`samprule3`: the 16 forward rules with 100 to 2,600 conclusions that the first two draws had not taken, each removed and asserted again, with the change in the counts of assertions and deductions from the rule's own start. 15 of 16, and every assertion count is the server's.
+
+- Found while timing such a rule: asserting `(#$implies (#$isa ?P #$AsymmetricBinaryPredicate) (#$negationInverse ?P ?P))` again ended in "The function SBHL-SWEEP-FORWARD-NOTS is undefined". The Java has only the declaration of that function. It is the second half of `sbhl-sweep-forward-step-false-disjoins-and-sweep-forward-nots`, whose documentation says what it gathers, and is reconstructed from that (`sbhl/sbhl-search-utilities.lisp`): the forward true closure of a node reached over a false disjoins link. With it the rule brings back the 948 assertions it brings back on the server.
+- The one line: `(#$implies (#$isa ?X #$SecondOrderCollection) (#$genls ?X #$FirstOrderCollection))` asserted again makes 1,885 assertions on both and 5,374 deductions here against 5,368. Not followed.
+- Speed: removing a rule with 7,246 conclusions takes 2.4 s and one with 1,000 under a second; the 70 rules of `samprule` take 322 s here (the server about 150 s). The old note of a tenfold gap on rules of this size no longer holds. The three giant rules (over 5,000 conclusions drawn again) were not timed again.
+- `tools/run-forms.sh FILE [SECONDS]` stops the Lisp after 90 s unless the second argument says otherwise: a long job that seems to hang may have been cut.
+
