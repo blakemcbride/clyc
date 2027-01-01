@@ -634,7 +634,14 @@ left out of the result."
       (let* ((fresh (loop for variable in quantified
                           for id from 90
                           collect (cons variable (find-variable-by-id id))))
-             (sentence (clyc-reify-for-recursive-ask (sublis fresh sentence) mt))
+             ;; only a quantified sentence: a plain closed literal is
+             ;; looked up as it is on the server, which makes no term for
+             ;; (#$unknownSentence (P (F A))) (steps test skprops), and does
+             ;; for (#$unknownSentence (#$thereExists ?Y (P (F A) ?Y)))
+             ;; (clinscen, skscen)
+             (sentence (if quantified
+                           (clyc-reify-for-recursive-ask (sublis fresh sentence) mt)
+                           (sublis fresh sentence)))
              (fresh-variables (mapcar #'cdr fresh)))
         (mapcar (lambda (result)
                   (destructuring-bind (v-bindings supports) result
