@@ -156,3 +156,7 @@ Recorded, not copied:
 - `isa-relevant-assertions` with no microtheory is an error on the server; with one, three rules of the form `(#$not (#$and (#$trueSentence ?SENT) (#$isa ?PRED #$Predicate) ...))` are in its answer and not in Clyc's (31 against at least 35).
 - `why-not-isa?`, `why-not-genl?`, `why-not-assert-genls?`: other justifications; `all-not-spec?` and `all-spec-any?` with the collection itself in the list; `instances?`, `all-not-genls` and the like with one argument are errors on the server; `(comment #$PlanetMars #$EverythingPSC)` is NIL there; `(gt-superiors #$genlInverse #$biologicalMother)` is NIL there.
 
+## API functions at 88% (2027-01-01, end of the day)
+
+1,940 of about 2,204 names. How the day's 139 divide, so that the figure is read rightly: about 45 were written from the server's answers and do something (the store functions of the stored HL supports, `html-generate-phrase`, `subindex-leaves`, `canonicalize-and-return-skolem-vars`, the `nl-interp` setters, `ctime`, `kb-remove-nart` ...); 38 are hooks with nothing to keep up in Clyc (`kb-hooks-nocache-clyc.lisp`); about 55 give a fixed answer because the server does (the `xml-` and `hb-` page handlers, the test helpers, the schedule functions). The faults found in functions that were already defined (about 35 fixed, by the random generators `mkfuzz19` to `21` and the typed sweeps) matter more than the count.
+

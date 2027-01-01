@@ -362,3 +362,44 @@
 (clyc-hollow-typed words-of-string 1 0 stringp NIL)
 (clyc-hollow-typed words-of-string&pos 2 0 stringp NIL)
 (clyc-hollow-typed words-of-string&speech-part 2 0 stringp NIL)
+
+;; [Clyc] Third tier (2027-01-01): page handlers and page helpers of the
+;; server's browser tools (the navigator, the hierarchy browser, the XML
+;; tools, the KE composer, the lexification pages), which write a page to the
+;; HTML stream of a browser request. Called through the API there is no such
+;; stream and each gives NIL for everything it was given (one probe of 105
+;; calls, 2027-01-01). Clyc's KB browser has its own pages; these names are
+;; defined so that a client that calls them gets what the server gave. None
+;; logs a user in or loads a file (XML-LOGIN and XML-LOGOUT stay undefined).
+(clyc-hollow-constant html-echo-args 1 nil)
+(clyc-hollow-constant html-var-value 2 nil)
+(clyc-hollow-constant cyc-navigator 0 nil)
+(clyc-hollow-constant main-menu 0 nil)
+(clyc-hollow-constant menu 0 nil)
+(clyc-hollow-constant mosaic-main-menu 0 nil)
+(clyc-hollow-constant xml-tools 0 nil)
+(clyc-hollow-constant xml-history 0 nil)
+(clyc-hollow-constant xml-bookmarked-tools 0 nil)
+(clyc-hollow-constant xml-get-genls-int 1 nil)
+(clyc-hollow-constant xml-get-isas-int 1 nil)
+(clyc-hollow-constant xml-get-genls-from-string-int 1 nil)
+(clyc-hollow-constant xml-get-isas-from-string-int 1 nil)
+(clyc-hollow-constant xml-get-inference-hl-module-times 1 nil)
+(clyc-hollow-constant hb-start 0 nil)
+(clyc-hollow-constant hb-parameters 0 nil)
+(clyc-hollow-constant hb-select-node 1 nil)
+(clyc-hollow-constant hb-print-nodes 1 nil)
+(clyc-hollow-constant hb-colors-and-symbols 1 nil)
+(clyc-hollow-constant handle-compose-input 1 nil)
+(clyc-hollow-constant ke-compose 0 nil)
+(clyc-hollow-constant lexify-term-with-id 0 nil)
+;; of the inference tools and the scheduled queries, an application OpenCyc
+;; does not have
+(clyc-hollow-constant query-literal-set-answerability-status-via-callback 2 nil)
+(clyc-hollow-constant redeclare-inference-removal-module 1 nil)
+(clyc-hollow-constant abort-scheduled-query 1 nil)
+(clyc-hollow-constant get-query-url-for-proof-view 2 nil)
+(clyc-hollow-error add-single-query-schedule 2 "The scheduled queries are not in OpenCyc (on the server: S#33713 is not fboundp).")
+(clyc-hollow-error remove-single-query-schedule 2 "The scheduled queries are not in OpenCyc (on the server: S#33713 is not fboundp).")
+(clyc-hollow-error add-recurring-query-schedule 3 "The scheduled queries are not in OpenCyc (on the server: S#33713 is not fboundp).")
+(clyc-hollow-error remove-recurring-query-schedule 2 "The scheduled queries are not in OpenCyc (on the server: S#33713 is not fboundp).")

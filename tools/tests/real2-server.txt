@@ -375,3 +375,57 @@
 500 "FOO is not fboundp. "
 200 NIL
 200 T
+200 (:CYCL 5)
+200 (:WEIGHT 1 :CYCL 5)
+200 (:WEIGHT 1 :CYCL 5)
+200 (:WEIGHT 7)
+200 (:CYCL 1 :INFLECTIONS 5)
+200 (:CYCL 1 :JUSTIFICATION 5)
+200 (:CYCL 1 :PHRASE-TYPES 5)
+200 (:CYCL 1 :PRAGMATICS 5)
+200 (:CYCL 5)
+500 "Cannot make an arity 0 function from #<Function HTML-ECHO-ARGS> {req=1 ...} "
+200 NIL
+200 NIL
+500 "Cannot make an arity 1 function from #<Function HTML-VAR-VALUE> {req=2 ...} "
+500 "Cannot make an arity 1 function from #<Function HTML-VAR-VALUE> {req=2 ...} "
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+500 "Cannot make an arity 0 function from #<Function NAV-MALFORMED-LINK> {req=1 ...} "
+500 "Got invalid type for object: NIL. Wanted type: STREAMP Actual type: NIL "
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+500 "S#33713 is not fboundp. "
+500 "S#33713 is not fboundp. "
+500 "S#33713 is not fboundp. "
+500 "S#33713 is not fboundp. "
+200 NIL
+500 "NIL is not of type STRUCTURE. "
+500 "5 is not of type STRUCTURE. "

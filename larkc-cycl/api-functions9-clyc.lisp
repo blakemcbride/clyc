@@ -570,6 +570,54 @@ Java Regular Expressions\".)"
                                 internal-time-units-per-second))
                 nil)))))
 
+;;; Tenth batch (2027-01-01).
+
+(macrolet ((def (name key)
+             `(defmacro ,name (interpretation value)
+                "[Clyc] Set this part of INTERPRETATION, a variable that holds the
+property list of an interpretation, to VALUE; the new list."
+                (unless (and interpretation (symbolp interpretation))
+                  (error "Nihil ex nihil; can't set ~S." interpretation))
+                `(setf ,interpretation
+                       (let ((plist (copy-list ,interpretation)))
+                         (if (loop for tail on plist by #'cddr thereis (eq (car tail) ,',key))
+                             (progn (setf (getf plist ,',key) ,value) plist)
+                             (append plist (list ,',key ,value))))))))
+  (def set-nl-interp-cycl :cycl)
+  (def set-nl-interp-weight :weight)
+  (def set-nl-interp-head-inflections :inflections)
+  (def set-nl-interp-justification :justification)
+  (def set-nl-interp-phrase-types :phrase-types)
+  (def set-nl-interp-pragmatics :pragmatics))
+
+(defun subindex-leaves (subindex)
+  "[Cyc] The indexing leaves (assertions) anywhere below SUBINDEX, a term's
+index or a part of one."
+  (cond ((intermediate-index-p subindex)
+         (let ((result nil))
+           (maphash (lambda (key below)
+                      (declare (ignore key))
+                      (setf result (nconc result (subindex-leaves below))))
+                    (intermediate-index-dictionary subindex))
+           result))
+        ((consp subindex) (copy-list subindex)) ; a simple index: the assertions themselves
+        ((final-index-p subindex)
+         (copy-list (set-element-list subindex)))
+        (t (error "~S is not of type STRUCTURE." subindex))))
+
+(defmacro with-space-profiling ((&key stream) &body body)
+  "[Cyc] Execute BODY, reporting the space it used on STREAM. (The report is
+a piece the OpenCyc server lacks: ADD-SPACE-PROBE is not defined there, and
+every use is an error. Here BODY is run and nothing is reported.)"
+  (declare (ignore stream))
+  `(progn ,@body))
+
+(defun nav-malformed-link (link)
+  "A page of the navigator for a link it cannot follow; outside a page
+request there is no stream to write it to, which is the server's error."
+  (declare (ignore link))
+  (error "Got invalid type for object: NIL. Wanted type: STREAMP Actual type: NIL"))
+
 ;;; Macros that set a scene for a part of the server Clyc does not have:
 ;;; the body is run (the server's answers for each are in real2).
 
@@ -625,9 +673,12 @@ Java Regular Expressions\".)"
                   kb-kb-hl-support-set-dependents kb-kb-hl-support-add-dependent
                   test-error test-verify test-verify-new uncanon-test
                   kb-remove-nart kb-timestamp-asserted-assertion
-                  register-low-memory-callback regex-version))
+                  register-low-memory-callback regex-version
+                  subindex-leaves nav-malformed-link))
     (register-api-predefined-function name))
-  (dolist (name '(ctime verify-in-api do-indexed-terms do-all-fort-quoted-instances
+  (dolist (name '(set-nl-interp-cycl set-nl-interp-weight set-nl-interp-head-inflections
+                  set-nl-interp-justification set-nl-interp-phrase-types set-nl-interp-pragmatics
+                  with-space-profiling ctime verify-in-api do-indexed-terms do-all-fort-quoted-instances
                   with-termination-on-lost-connection with-all-spec-predicates
                   with-pph-demerit-cutoff with-role-player-instance-level-relations
                   with-role-player-type-level-relations
