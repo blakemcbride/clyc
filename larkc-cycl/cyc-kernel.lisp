@@ -533,7 +533,16 @@ tautology: each of its clauses has some literal both ways, as in
       ;; sentences, notes/kb-editing.md)
       (unless (and (consp *fi-error*)
                    (member (car *fi-error*) '(:tautology :contradiction)))
-        (let ((kind (clyc-el-truth-by-form right-sentence)))
+        ;; [Clyc] 2027-01-01 (random canonicalizer scenarios pz4, pz5):
+        ;; also when only the canonicalizer sees it, as for
+        ;; (#$xor (P ?X) (P ?X)), which comes to #$False.
+        (let ((kind (or (clyc-el-truth-by-form right-sentence)
+                        (let ((canonical (ignore-errors
+                                          (let ((*clyc-czer-create-narts?* nil))
+                                            (declare (special *clyc-czer-create-narts?*))
+                                            (canonicalize-cycl right-sentence right-mt)))))
+                          (cond ((eq canonical #$True) :tautology)
+                                ((eq canonical #$False) :contradiction))))))
           (when kind
             (signal-fi-error (list kind
                                    (if (eq kind :tautology)

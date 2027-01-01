@@ -1083,9 +1083,58 @@ its assertions are still in the KB."
                    *skolem-assert-table*)
           nil))))
 
+;; [Clyc] NEW 2027-01-01 (random canonicalizer scenarios pz4). Two sentences
+;; that come to the same clauses are one sentence to the server, however
+;; they are written: with (#$implies (U ?X) (#$thereExists ?Y (B ?X ?Y)))
+;; asserted, (#$forAll ?X (#$thereExists ?Y (#$implies (U ?X) (B ?X ?Y))))
+;; makes nothing new there, and made a second function and its eight
+;; assertions here. The key is the canonical form of the sentence with each
+;; existential variable replaced by a stand-in term over its universal
+;; variables; it is kept for each sentence of *SKOLEM-ASSERT-TABLE*.
+(defvar *skolem-cnf-key-table* (make-hash-table :test #'equal)
+  "(MT SENTENCE) -> the clauses of SENTENCE with stand-ins for its skolem terms.")
+
+(defun clyc-skolem-cnf-key (sentence mt)
+  (multiple-value-bind (skolemized skolems) (skolemize-el-sentence sentence)
+    (when (and (consp skolems) (listp (first skolems)))
+      (let ((markers (mapcar #'first skolems)))
+        (labels ((walk (x)
+                   (cond ((atom x) x)
+                         ((and (symbolp (car x)) (member (car x) markers :test #'eq))
+                          (list* #$TheList (position (car x) markers :test #'eq)
+                                 (mapcar #'walk (cdr x))))
+                         (t (cons (walk (car x)) (walk (cdr x)))))))
+          (let ((*clyc-czer-create-narts?* nil))
+            (declare (special *clyc-czer-create-narts?*))
+            (let ((clauses (ignore-errors (canonicalize-cycl (walk skolemized) mt))))
+              (and (consp clauses)
+                   (every #'consp clauses)
+                   (mapcar #'first clauses)))))))))
+
+(defun skolem-assert-entry-by-clauses (sentence mt)
+  "The table entry of a sentence in MT with the same clauses as SENTENCE."
+  (when (plusp (hash-table-count *skolem-assert-table*))
+    (let ((sought (ignore-errors (clyc-skolem-cnf-key sentence mt))))
+      (when sought
+        (maphash (lambda (key entry)
+                   (when (and (equal (first key) mt)
+                              (third entry)
+                              (every #'valid-assertion? (third entry))
+                              (every #'valid-constant? (first entry)))
+                     (let ((stored (multiple-value-bind (value found?) (gethash key *skolem-cnf-key-table*)
+                                     (if found?
+                                         value
+                                         (setf (gethash key *skolem-cnf-key-table*)
+                                               (ignore-errors (clyc-skolem-cnf-key (second key) mt)))))))
+                       (when (and stored (equal stored sought))
+                         (return-from skolem-assert-entry-by-clauses entry)))))
+                 *skolem-assert-table*)
+        nil))))
+
 (defun skolem-assert (sentence mt strength direction)
   "Assert SENTENCE, which has an existential to skolemize, in MT."
-  (let ((entry (skolem-assert-entry sentence mt)))
+  (let ((entry (or (skolem-assert-entry sentence mt)
+                   (skolem-assert-entry-by-clauses sentence mt))))
     (when entry
       (return-from skolem-assert
         (let ((*inhibit-skolem-asserts?* nil))
