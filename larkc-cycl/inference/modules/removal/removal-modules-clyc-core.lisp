@@ -601,6 +601,24 @@ value T when that could be worked out."
 ;; another rule, (HeadFn W1) is a term of the server's KB after the question
 ;; (C ?D) and an instance of the function's #$resultIsa from then on; here
 ;; it stayed a bare function term and later questions had fewer answers.
+;; [Clyc] 2027-01-01 (steps test clinprops). With
+;; :allow-hl-predicate-transformation? t a rule of the KB about #$resultIsa
+;; binds a variable to a function term with no arguments, (HeadFn) for a
+;; unary HeadFn. The server's (#$unknownSentence (#$thereExists ?P (treats
+;; (HeadFn) ?P))) does not come out true of it (one answer fewer than here)
+;; and it makes no term; here the term was made a NART and counted. A
+;; sentence with a function term of the wrong number of arguments is no
+;; question: nothing is reified and the literal is not answered.
+(defun clyc-ill-formed-function-term? (object)
+  "Whether OBJECT holds a term of a function with the wrong number of arguments."
+  (and (consp object)
+       (listp (cdr (last object)))
+       (or (and (fort-p (car object))
+                (ignore-errors (function? (car object)))
+                (let ((arity (ignore-errors (arity (car object)))))
+                  (and (integerp arity) (/= arity (length (cdr object))))))
+           (some #'clyc-ill-formed-function-term? (cdr object)))))
+
 (defun clyc-reify-for-recursive-ask (sentence mt)
   (or (ignore-errors
        (let ((functions (literal-terms-to-reify sentence mt)))
@@ -722,10 +740,17 @@ conjunction was given up, (#$and (#$isa ?X COL) (#$knownSentence
   ;; [Clyc] 2026-12-29: only of a sentence. (#$unknownSentence #$Dog),
   ;; (#$unknownSentence 5) are not answered by the server (answers test
   ;; posex); here they were true.
-  (when (consp (atomic-sentence-arg1 asent))
+  (when (and (consp (atomic-sentence-arg1 asent))
+             ;; 2027-01-01: not of a sentence that is no question
+             (not (some #'clyc-ill-formed-function-term? (cdr (clyc-strip-there-exists (atomic-sentence-arg1 asent))))))
     (unless (removal-recursive-ask (atomic-sentence-arg1 asent) *mt*)
       (removal-add-node (make-hl-support :opaque asent))))
   nil)
+
+(defun clyc-strip-there-exists (sentence)
+  (loop while (and (consp sentence) (eq (car sentence) #$thereExists) (= 3 (length sentence)))
+        do (setf sentence (third sentence)))
+  (if (consp sentence) sentence (list sentence)))
 
 ;; [Clyc] NEW, 2026-12-27. A #$trueSentence literal inside a larger question
 ;; (a rule keeps such a literal as it was asserted) is true when its sentence,
