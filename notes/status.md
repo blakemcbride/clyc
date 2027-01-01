@@ -63,3 +63,5 @@ The 284 others answered differently for different arguments: they are real and a
 The count of the API functions, as the README now states it: the server's tables have about 3,300 names; 494 are internals of its Lisp runtime (`sublisp::...`: the float printer, the reader, backquote) and 415 are page handlers of its browser (`cb-...`, `html-...`), which are another row of the table. Of the other about 2,440 Clyc defines about 1,790 (208 of the 858 that were missing on the morning of this day are defined now), about 73%.
 
 The probe wrote two files in the server's directory (`notes/server-probing.md`, last section); both were removed.
+
+Correction the same evening: the generated list held `cyc-evaluate-subl` and `cyc-true-subl` (the server gives NIL for both whatever it is given, so they came out as functions that return NIL). They are on the list of names that are never written, and were taken out one commit later (190 functions, test 954 of 954). The generator now refuses every name of that list.

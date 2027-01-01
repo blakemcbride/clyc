@@ -758,22 +758,6 @@
 200 NIL
 200 NIL
 200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
 500 "Illegal operation -- not bootstrapping KB "
 500 "Illegal operation -- not bootstrapping KB "
 500 "Illegal operation -- not bootstrapping KB "

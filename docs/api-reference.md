@@ -6374,7 +6374,7 @@ Function, *not defined*.
 
 1297 further names are registered as callable through the API without a
 signature (SubL primitives, iteration macros, and functions of the original
-engine). Clyc defines 1180 of them. Where Clyc's own definition has a
+engine). Clyc defines 1178 of them. Where Clyc's own definition has a
 documentation string, it is given.
 
 - `*`: Return the product of its arguments. With no args, returns 1.
@@ -6646,7 +6646,7 @@ documentation string, it is given.
 - `cyc-different`: [Cyc] #$evaluationDefn for #$different
 - `cyc-different-symbols`
 - `cyc-equals-quad-3d`: [Clyc] Signals the error the OpenCyc 4.0 server signals for every call (api-hollow-clyc.lisp).
-- `cyc-evaluate-subl`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives (api-hollow-clyc.lisp).
+- `cyc-evaluate-subl` (*not defined*)
 - `cyc-even-number`
 - `cyc-exp` (*not defined*)
 - `cyc-exponent`
@@ -6797,7 +6797,7 @@ documentation string, it is given.
 - `cyc-time-interval-of-spec-string`: [Clyc] Signals the error the OpenCyc 4.0 server signals for every call (api-hollow-clyc.lisp).
 - `cyc-times`
 - `cyc-trim-whitespace`
-- `cyc-true-subl`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives (api-hollow-clyc.lisp).
+- `cyc-true-subl` (*not defined*)
 - `cyc-types-most-often-asserted-using-tool` (*not defined*)
 - `cyc-unicode-denoting-ascii-string-p`
 - `cyc-unique-ws`: [Clyc] Signals the error the OpenCyc 4.0 server signals for every call (api-hollow-clyc.lisp).

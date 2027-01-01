@@ -17,6 +17,13 @@
 ;;; left out unless they fail from inside whatever they are given. The list
 ;;; is generated from the server's answers; the port test `hollow` calls
 ;;; every one with the same arguments (notes/status.md).
+;;;
+;;; Never in this list, whatever the server answers (the standing rule of
+;;; ../CLAUDE.md): CYC-TRUE-SUBL, CYC-EVALUATE-SUBL, CYC-FORMAT, EXIT, QUIT,
+;;; and every function that reads a file, fetches from the network, starts
+;;; a program or logs a user in. The generator refuses those names; the
+;;; first list it wrote (2026-12-31) held the first two as functions that
+;;; returned NIL, and they were taken out the same evening.
 
 (in-package :clyc)
 
@@ -147,8 +154,6 @@
 (clyc-hollow-constant after-wff-constraint-satisfied 2 NIL)
 (clyc-hollow-error basic-datum-paraphrase-defn 2 "Invalid attempt to throw to the uncaught target: :UNEVALUATABLE")
 (clyc-hollow-constant b-test-form 1 NIL)
-(clyc-hollow-constant cyc-evaluate-subl 1 NIL)
-(clyc-hollow-constant cyc-true-subl 1 NIL)
 (clyc-hollow-constant find-reformulator-rule-for-rule-assertion 1 NIL)
 (clyc-hollow-constant generate-regular-string 2 NIL)
 (clyc-hollow-constant generate-speech-act 3 NIL)
