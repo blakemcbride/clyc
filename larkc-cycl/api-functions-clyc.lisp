@@ -298,7 +298,42 @@ CANDIDATES if given."
 
 ;;; Why
 
-(defun asserted-genls-path (spec genl)
+(defun clyc-sbhl-stored-links (node module &optional inverse?)
+  "[Clyc] The nodes NODE is linked to in MODULE, true links in the
+microtheories now relevant, in the order the graph holds them: by
+microtheory, then truth value, then node."
+  (let* ((link (ignore-errors (get-sbhl-graph-link node module)))
+         (table (and link (if inverse?
+                              (sbhl-directed-link-inverse-links link)
+                              (sbhl-directed-link-predicate-links link))))
+         (result nil))
+    (when (hash-table-p table)
+      (maphash (lambda (mt tv-links)
+                 (when (and (relevant-mt? mt) (hash-table-p tv-links))
+                   (maphash (lambda (tv nodes)
+                              (when (member tv (list #$MonotonicallyTrue #$DefaultTrue))
+                                (dolist (linked (if (listp nodes) nodes (list nodes)))
+                                  (push linked result))))
+                            tv-links)))
+               table))
+    (nreverse result)))
+
+(defun clyc-sbhl-first-path (start goal module &optional (seen (make-hash-table :test #'eq)))
+  "[Clyc] The nodes of the chain a depth-first search finds from START to
+GOAL over the stored links of MODULE, both included, or NIL. It is the
+chain the server's justifications show (2026-12-31: 49 of 50 random pairs
+for #$genls, notes/modules.md); a shortest chain agreed for 15."
+  (labels ((walk (node)
+             (setf (gethash node seen) t)
+             (dolist (next (clyc-sbhl-stored-links node module))
+               (cond ((eq next goal) (return-from walk (list node goal)))
+                     ((not (gethash next seen))
+                      (let ((path (walk next)))
+                        (when path (return-from walk (cons node path)))))))
+             nil))
+    (if (eq start goal) (list start) (walk start))))
+
+(defun asserted-genls-path-shortest (spec genl)
   "The collections on a shortest chain of asserted #$genls links from SPEC to
 GENL, both included, or NIL."
   (let ((previous (make-hash-table :test #'eq))
@@ -317,6 +352,13 @@ GENL, both included, or NIL."
         (loop until (eq (first path) spec)
               do (push (gethash (first path) previous) path))
         path))))
+
+(defun asserted-genls-path (spec genl)
+  "The collections on the chain of asserted #$genls links from SPEC to GENL
+that the server shows, both included, or NIL: the first a depth-first
+search over the stored links finds; failing that, a shortest one."
+  (or (ignore-errors (clyc-sbhl-first-path spec genl (get-sbhl-module #$genls)))
+      (asserted-genls-path-shortest spec genl)))
 
 (defun why-genl? (spec genl &optional mt tv behavior)
   "A justification that GENL is a genl of SPEC: the asserted links on a
@@ -349,15 +391,37 @@ more than one link, the support for the transitivity of #$genls."
       ;; the shortest: the asserted link itself when there is one, else
       ;; the asserted collection with the fewest #$genls steps from it (the
       ;; server's choice in forms-test.sh api6)
-      (let ((best nil))
-        (dolist (col (asserted-isa v-term))
-          (when (or (eq col collection) (and (fort-p col) (genl? col collection)))
-            (let ((just (cons (list (list #$isa v-term col) :true)
-                              (and (not (eq col collection))
-                                   (why-genl? col collection)))))
-              (when (or (null best) (< (length just) (length best)))
-                (setf best just)))))
-        best))))
+      (or
+       ;; [Clyc] 2026-12-31: the server's chain: the #$isa links in stored
+       ;; order, and from each the first #$genls chain a depth-first search
+       ;; finds, one search over them all (see CLYC-SBHL-FIRST-PATH)
+       (ignore-errors
+        (let ((seen (make-hash-table :test #'eq))
+              (genls-module (get-sbhl-module #$genls)))
+          (dolist (col (clyc-sbhl-stored-links v-term (get-sbhl-module #$isa)))
+            (let ((path (cond ((eq col collection) (list col))
+                              ((gethash col seen) nil)
+                              (t (clyc-sbhl-first-path col collection genls-module seen)))))
+              (when path
+                (return
+                  (cons (list (list #$isa v-term col) :true)
+                        (and (cdr path)
+                             (append (loop for (lower upper) on path
+                                           while upper
+                                           collect (list (list #$genls lower upper) :true))
+                                     (when (cddr path)
+                                       (list (make-hl-support
+                                              :isa (list #$isa #$genls #$TransitiveBinaryPredicate)
+                                              #$UniversalVocabularyMt :true-def))))))))))))
+       (let ((best nil))
+         (dolist (col (asserted-isa v-term))
+           (when (or (eq col collection) (and (fort-p col) (genl? col collection)))
+             (let ((just (cons (list (list #$isa v-term col) :true)
+                               (and (not (eq col collection))
+                                    (why-genl? col collection)))))
+               (when (or (null best) (< (length just) (length best)))
+                 (setf best just)))))
+         best)))))
 
 ;;; Microtheories and predicates
 

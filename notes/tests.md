@@ -855,4 +855,5 @@ To read a step test's differences item by item: `./steps-test.sh NAME > out.txt;
 - 2026-12-31, later: `hollow` 2,006 of 2,006 (290 functions).
 - 2026-12-31, end of day: `hollow` 1,809 of 1,809 (276 functions), `real1` 398 of 400 (about 90 functions written from targeted probes; in the `apiport` group). See `notes/status.md`, last section.
 - 2026-12-31, night, English (`notes/modules.md`, last section): port test `genfmt` 80 of 163 (template sentences of real facts against the server's; the other 83 are the server's gaps and fallbacks; in the `apiport` group); `tools/tests/english-test.sh` (no server, about 5 minutes, not in a group): `english-roundtrip` 397 of 430, `english-sentences` 35 of 35. `paraphrase` 29 of 29 with four expected sentences rewritten (a template now where there was none, and the server's names for predicates inside a template), `genname` 734 of 734.
+- 2026-12-31, night: the chain of `why-genl?` and `why-isa?` is the server's (`notes/modules.md`, last section): `whyg` 50 of 50 (was 15; now in the `forms` group), `apipair` 579 of 590, `api6` 47 of 53, `api` 92 of 92, `apiill2` 472 of 496.
 

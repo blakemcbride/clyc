@@ -836,6 +836,16 @@
           (list (make-genl-preds-support spec genl))))))
 
 (defun clyc-asserted-pred-path (from to pred)
+  "The terms on the chain of asserted PRED links from FROM to TO that the
+server shows, both included, or NIL: the first a depth-first search over
+the stored links finds (CLYC-SBHL-FIRST-PATH, 2026-12-31); failing that, a
+shortest one."
+  (or (ignore-errors
+       (let ((module (get-sbhl-module pred)))
+         (and module (clyc-sbhl-first-path from to module))))
+      (clyc-asserted-pred-path-shortest from to pred)))
+
+(defun clyc-asserted-pred-path-shortest (from to pred)
   "The terms on a shortest chain of asserted PRED links from FROM to TO, both included, or NIL."
   (let ((previous (make-hash-table :test #'eq))
         (frontier (list from)))
@@ -912,23 +922,16 @@ stored sentence that calls the two disjoint; NIL when there is none."
                     (ignore-errors (all-isa c1))))
            (type (first (minimal-collections shared))))
       (when type
-        (flet ((isa-chain (col)
-                 (dolist (direct (ignore-errors (asserted-isa col)))
-                   (when (and (fort-p direct) (ignore-errors (genl? direct type)))
-                     (return (cons (list (list #$isa col direct) :true)
-                                   (and (not (eq direct type))
-                                        (genls-chain-justification direct type))))))))
-          (let ((meta (dolist (m (ignore-errors (asserted-isa type)))
-                        (when (and (fort-p m)
-                                   (ignore-errors (genl? m #$SiblingDisjointCollectionType)))
-                          (return m))))
-                (chain1 (isa-chain c1))
-                (chain2 (isa-chain c2)))
+        ;; [Clyc] 2026-12-31: each chain is the one WHY-ISA? shows (the stored
+        ;; order of the links, depth first), without its transitivity support
+        (flet ((isa-chain (term collection)
+                 (remove-if-not (lambda (step) (consp (car step)))
+                                (ignore-errors (why-isa? term collection)))))
+          (let ((meta (isa-chain type #$SiblingDisjointCollectionType))
+                (chain1 (isa-chain c1 type))
+                (chain2 (isa-chain c2 type)))
             (and meta chain1 chain2
-                 (append chain1 chain2
-                         (list (list (list #$isa type meta) :true))
-                         (and (not (eq meta #$SiblingDisjointCollectionType))
-                              (genls-chain-justification meta #$SiblingDisjointCollectionType))))))))))
+                 (append chain1 chain2 meta))))))))
 
 (defun why-not-genl? (spec genl &optional mt tv behavior)
   "[Cyc] Justification of (not (genls SPEC GENL))"
