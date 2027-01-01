@@ -287,7 +287,7 @@ function the KB names with one of *KB-HOOK-PREDICATE-NAMES*, sorted by name."
               (when (and symbol (not (keywordp symbol)))
                 (let ((entry (or (gethash (symbol-name symbol) table)
                                  (setf (gethash (symbol-name symbol) table)
-                                       (list (and (fboundp symbol) t) nil)))))
+                                       (list (and (fboundp symbol) (not (get symbol :clyc-hollow)) t) nil)))))
                   (let ((cell (assoc predicate-name (second entry) :test #'string=)))
                     (if cell
                         (incf (cdr cell))
@@ -377,7 +377,7 @@ planner). Returns the number of modules and the number that are complete."
                (loop for (property value) on (hl-module-plist module) by #'cddr
                      when (and (member property function-properties)
                                (symbolp value) value (not (keywordp value)) (not (eq value t))
-                               (not (fboundp value)))
+                               (or (not (fboundp value)) (get value :clyc-hollow)))
                        collect value))
              (kind (module)
                (or (getf (hl-module-plist module) :module-type) :other))

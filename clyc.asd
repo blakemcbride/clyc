@@ -582,6 +582,7 @@ and permission notice:
                                      (:file "api-functions5-clyc")
                                      (:file "api-functions6-clyc")
                                      (:file "api-functions7-clyc")
+                                     (:file "api-functions8-clyc")
                                      ;; [Clyc] NEW: functions that do nothing on the OpenCyc server
                                      (:file "api-hollow-clyc")
                                      ;; [Clyc] new file: the last functions called but never defined

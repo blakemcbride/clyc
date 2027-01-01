@@ -6372,9 +6372,9 @@ Function, *not defined*.
 
 ## Other names the API accepts
 
-1386 further names are registered as callable through the API without a
+1457 further names are registered as callable through the API without a
 signature (SubL primitives, iteration macros, and functions of the original
-engine). Clyc defines 1278 of them. Where Clyc's own definition has a
+engine). Clyc defines 1348 of them. Where Clyc's own definition has a
 documentation string, it is given.
 
 - `*`: Return the product of its arguments. With no args, returns 1.
@@ -6402,20 +6402,13 @@ documentation string, it is given.
 - `add-index-sub-words-for-arg`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives (api-hollow-clyc.lisp).
 - `add-ist`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives (api-hollow-clyc.lisp).
 - `add-lexicon-predicate`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives (api-hollow-clyc.lisp).
-- `add-pragmatic-assertion`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives when the argument is of the kind it takes, and refuses another (api-hollow-clyc.lisp).
 - `add-regular-suffix`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives (api-hollow-clyc.lisp).
-- `add-relation-all-instance`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives when the argument is of the kind it takes, and refuses another (api-hollow-clyc.lisp).
-- `add-relation-instance-all`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives when the argument is of the kind it takes, and refuses another (api-hollow-clyc.lisp).
 - `add-semantic-assertion`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives (api-hollow-clyc.lisp).
 - `add-speech-part-preds`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives (api-hollow-clyc.lisp).
-- `add-sub-word-indexed-assertion`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives when the argument is of the kind it takes, and refuses another (api-hollow-clyc.lisp).
 - `add-suf-function-int`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives when the argument is of the kind it takes, and refuses another (api-hollow-clyc.lisp).
 - `add-template-with-formula-and-gloss` (*not defined*)
 - `add-tiny-icon`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives (api-hollow-clyc.lisp).
 - `add-to-contraction-ht`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives (api-hollow-clyc.lisp).
-- `add-transitive-via-arg`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives when the argument is of the kind it takes, and refuses another (api-hollow-clyc.lisp).
-- `add-transitive-via-arg-inverse`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives when the argument is of the kind it takes, and refuses another (api-hollow-clyc.lisp).
-- `add-tva-cache-key`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives when the argument is of the kind it takes, and refuses another (api-hollow-clyc.lisp).
 - `add1`
 - `add2`
 - `adjoin`: Add ITEM to LIST unless it is already a member
@@ -6465,7 +6458,6 @@ documentation string, it is given.
 - `augmented-query-string-for-cycl-terms` (*not defined*)
 - `b-test-form`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives (api-hollow-clyc.lisp).
 - `b-verify`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives (api-hollow-clyc.lisp).
-- `basic-datum-paraphrase-defn`: [Clyc] Signals the error the OpenCyc 4.0 server signals for every call (api-hollow-clyc.lisp).
 - `bbf-all-edges-subsumed-by-preds` (*not defined*)
 - `bbf-backward-true`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives when the argument is of the kind it takes, and refuses another (api-hollow-clyc.lisp).
 - `bbf-forward-true`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives when the argument is of the kind it takes, and refuses another (api-hollow-clyc.lisp).
@@ -6594,8 +6586,12 @@ documentation string, it is given.
 - `count-alexandria-nats-matching-formula`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives (api-hollow-clyc.lisp).
 - `count-alexandria-nested-formula-rules-relevant-mt`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives (api-hollow-clyc.lisp).
 - `count-alexandria-reifiable-function-extent`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives (api-hollow-clyc.lisp).
-- `count-alexandria-rules-with-pred-and-arg2`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives when the argument is of the kind it takes, and refuses another (api-hollow-clyc.lisp).
-- `count-alexandria-rules-with-pred-and-arg2-relevant-mt`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives when the argument is of the kind it takes, and refuses another (api-hollow-clyc.lisp).
+- `count-alexandria-rules-with-pred`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives (api-hollow-clyc.lisp).
+- `count-alexandria-rules-with-pred-and-arg2`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives (api-hollow-clyc.lisp).
+- `count-alexandria-rules-with-pred-and-arg2-relevant-mt`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives (api-hollow-clyc.lisp).
+- `count-alexandria-rules-with-pred-relevant-mt`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives (api-hollow-clyc.lisp).
+- `count-alexandria-term-assertions`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives (api-hollow-clyc.lisp).
+- `count-alexandria-term-assertions-relevant-mt-pred`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives (api-hollow-clyc.lisp).
 - `count-if`: Return the number of elements in SEQUENCE satisfying PRED(el).
 - `cpush-all`: Push each of ITEMS, a list or a vector, onto PLACE.
 - `cpush-end`: Put ITEM at the end of the list in PLACE.
@@ -6625,11 +6621,22 @@ documentation string, it is given.
 - `create-alexandria-all-unbound-rules-relevant-mt-iterator-state`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives (api-hollow-clyc.lisp).
 - `create-alexandria-all-unrepresented-terms-iterator-state`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives (api-hollow-clyc.lisp).
 - `create-alexandria-all-variables-iterator-state`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives (api-hollow-clyc.lisp).
-- `create-alexandria-gaf-arg-arg-relevant-mt-and-pred-iterator-state`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives when the argument is of the kind it takes, and refuses another (api-hollow-clyc.lisp).
-- `create-alexandria-nats-matching-formula-iterator`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives when the argument is of the kind it takes, and refuses another (api-hollow-clyc.lisp).
-- `create-alexandria-nested-formula-rules-relevant-mt-iterator-state`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives when the argument is of the kind it takes, and refuses another (api-hollow-clyc.lisp).
-- `create-alexandria-rules-with-pred-and-arg2-iterator-state`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives when the argument is of the kind it takes, and refuses another (api-hollow-clyc.lisp).
-- `create-alexandria-rules-with-pred-and-arg2-relevant-mt-iterator-state`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives when the argument is of the kind it takes, and refuses another (api-hollow-clyc.lisp).
+- `create-alexandria-function-extent-iterator-state`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives (api-hollow-clyc.lisp).
+- `create-alexandria-gaf-arg-arg-relevant-mt-and-pred-iterator-state`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives (api-hollow-clyc.lisp).
+- `create-alexandria-gaf-arg-relevant-mt-and-pred-iterator-state`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives (api-hollow-clyc.lisp).
+- `create-alexandria-gaf-arg0-iterator-state`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives (api-hollow-clyc.lisp).
+- `create-alexandria-gaf-arg0-relevant-mt-iterator-state`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives (api-hollow-clyc.lisp).
+- `create-alexandria-gafs-matching-formula-iterator-state`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives (api-hollow-clyc.lisp).
+- `create-alexandria-gafs-matching-formula-relevant-mt-and-pred-iterator-state`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives (api-hollow-clyc.lisp).
+- `create-alexandria-mt-contents-iterator-state`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives (api-hollow-clyc.lisp).
+- `create-alexandria-mt-contents-iterator-state-relevant-pred`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives (api-hollow-clyc.lisp).
+- `create-alexandria-nart-arg-index-iterator-state`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives (api-hollow-clyc.lisp).
+- `create-alexandria-nats-matching-formula-iterator`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives (api-hollow-clyc.lisp).
+- `create-alexandria-nested-formula-rules-relevant-mt-iterator-state`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives (api-hollow-clyc.lisp).
+- `create-alexandria-reifiable-function-extent-iterator-state`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives (api-hollow-clyc.lisp).
+- `create-alexandria-rules-with-pred-and-arg2-iterator-state`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives (api-hollow-clyc.lisp).
+- `create-alexandria-rules-with-pred-and-arg2-relevant-mt-iterator-state`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives (api-hollow-clyc.lisp).
+- `create-alexandria-rules-with-pred-iterator-state`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives (api-hollow-clyc.lisp).
 - `create-alexandria-rules-with-pred-relevant-mt-iterator-state`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives (api-hollow-clyc.lisp).
 - `create-alexandria-term-assertions-iterator-state`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives (api-hollow-clyc.lisp).
 - `create-alexandria-term-assertions-relevant-mt-pred-iterator-state`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives (api-hollow-clyc.lisp).
@@ -6654,7 +6661,6 @@ documentation string, it is given.
 - `cyc-add-element-of`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives (api-hollow-clyc.lisp).
 - `cyc-add-english-suffix`
 - `cyc-add-reformulation-assertion`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives (api-hollow-clyc.lisp).
-- `cyc-arbitrary-path-4d-ordering`: [Clyc] Signals the error the OpenCyc 4.0 server signals for every call (api-hollow-clyc.lisp).
 - `cyc-arc-cosecant`
 - `cyc-arc-cosine`
 - `cyc-arc-cotangent`
@@ -6688,10 +6694,8 @@ documentation string, it is given.
 - `cyc-difference`
 - `cyc-different`: [Cyc] #$evaluationDefn for #$different
 - `cyc-different-symbols`
-- `cyc-equals-quad-3d`: [Clyc] Signals the error the OpenCyc 4.0 server signals for every call (api-hollow-clyc.lisp).
 - `cyc-evaluate-subl` (*not defined*)
 - `cyc-even-number`
-- `cyc-except-added`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives when the argument is of the kind it takes, and refuses another (api-hollow-clyc.lisp).
 - `cyc-exp` (*not defined*)
 - `cyc-exponent`
 - `cyc-extended-number-p`
@@ -6699,6 +6703,7 @@ documentation string, it is given.
 - `cyc-greater-than-or-equal-to`
 - `cyc-ground-term`
 - `cyc-guid-string-p`
+- `cyc-html-feature`: [Clyc] T: there is an HTML browser.
 - `cyc-http-url-encode`
 - `cyc-identity`
 - `cyc-image-id`: [Cyc] Accessor for *CYC-IMAGE-ID*
@@ -6761,7 +6766,6 @@ documentation string, it is given.
 - `cyc-plus`
 - `cyc-plus-all`
 - `cyc-point-4-time`: [Clyc] Signals the error the OpenCyc 4.0 server signals for every call (api-hollow-clyc.lisp).
-- `cyc-point-matches-quad-3d`: [Clyc] Signals the error the OpenCyc 4.0 server signals for every call (api-hollow-clyc.lisp).
 - `cyc-position`
 - `cyc-positive-integer`: [Cyc] defnIff for #$PositiveInteger
 - `cyc-positive-number`
@@ -6785,6 +6789,7 @@ documentation string, it is given.
 - `cyc-remove-reformulation-assertion`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives (api-hollow-clyc.lisp).
 - `cyc-replace-substring`
 - `cyc-researchcyc-feature`: [Cyc] Whether this is a ResearchCyc image: it is not.
+- `cyc-revision-string-s1p-format`: [Clyc] The revision as sMAJORpMINOR.
 - `cyc-round-closest`
 - `cyc-round-down`
 - `cyc-round-up`
@@ -6811,7 +6816,6 @@ documentation string, it is given.
 - `cyc-string-to-real-number`
 - `cyc-string-tokenize-new` (*not defined*)
 - `cyc-string-upcase`
-- `cyc-strings-of-word-sequence`: [Clyc] Signals the error the OpenCyc 4.0 server signals for every call (api-hollow-clyc.lisp).
 - `cyc-strings-to-phrase`
 - `cyc-subl-escape`
 - `cyc-subl-expression`
@@ -6820,7 +6824,6 @@ documentation string, it is given.
 - `cyc-substitute-formula`
 - `cyc-substitute-formula-arg`
 - `cyc-substitute-formula-arg-position`
-- `cyc-substitute-nlte`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives when the argument is of the kind it takes, and refuses another (api-hollow-clyc.lisp).
 - `cyc-substring`
 - `cyc-substring-case-insensitive-predicate`
 - `cyc-substring-predicate`
@@ -6835,19 +6838,15 @@ documentation string, it is given.
 - `cyc-system-term-p`
 - `cyc-tangent`
 - `cyc-term-from-sparql-uri`: The term a URI of the OpenCyc concept pages names, by the compact id after its last /concept/ (an error if that is not the id of anything); for any other URI the term (#$ResourceWithURIFn URI).
-- `cyc-term-uri-fn`: [Clyc] Signals the error the OpenCyc 4.0 server signals for every call (api-hollow-clyc.lisp).
 - `cyc-thesaurus-feature`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives (api-hollow-clyc.lisp).
 - `cyc-time-elapsed`
 - `cyc-time-elapsed-decode-string`
 - `cyc-time-elapsed-encode-string`
-- `cyc-time-interval-of-spec-string`: [Clyc] Signals the error the OpenCyc 4.0 server signals for every call (api-hollow-clyc.lisp).
 - `cyc-times`
 - `cyc-trim-whitespace`
 - `cyc-true-subl` (*not defined*)
 - `cyc-types-most-often-asserted-using-tool` (*not defined*)
 - `cyc-unicode-denoting-ascii-string-p`
-- `cyc-unique-ws`: [Clyc] Signals the error the OpenCyc 4.0 server signals for every call (api-hollow-clyc.lisp).
-- `cyc-xml-value-string`: [Clyc] Signals the error the OpenCyc 4.0 server signals for every call (api-hollow-clyc.lisp).
 - `cyc-zip-code-five-digit`
 - `cyc-zip-code-nine-digit`
 - `cycl-asserted-assertion?`
@@ -6919,7 +6918,7 @@ documentation string, it is given.
 - `delete-duplicates`
 - `delete-external-kb-modification-event-filter-listener`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives (api-hollow-clyc.lisp).
 - `delete-if`: Return a sequence formed by destructively removing the elements satisfying   the specified PREDICATE from the given SEQUENCE.
-- `delete-kb-modification-event-filter` (*not defined*)
+- `delete-kb-modification-event-filter`: [Clyc] Signals the error the OpenCyc 4.0 server signals for every call (api-hollow-clyc.lisp).
 - `denot-ws-lookup`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives (api-hollow-clyc.lisp).
 - `denotation-mapper`: For the words of STRING, the terms they name: a list of (WORDS . TERM), where WORDS is the longest run of words from each place that names anything; a number that names nothing else names itself, and a word with an apostrophe names nothing. Second value: the words that name nothing, each in a list.
 - `denots-of-abbreviation-string`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives when the argument is of the kind it takes, and refuses another (api-hollow-clyc.lisp).
@@ -6932,6 +6931,7 @@ documentation string, it is given.
 - `destroy-hash-table-iterator`
 - `destroy-inference-and-problem-store`: [Clyc] Destroy INFERENCE and the problem store it was worked in.
 - `destroy-problem-store-by-name`
+- `destroying-new-pph-phrases-when-done`: [Clyc] Runs BODY; there is nothing here for it to set up.
 - `destructuring-bind-must-consp`
 - `destructuring-bind-must-listp`
 - `determine-denotation-preds`: [Clyc] The predicates that relate a word to what it denotes: with :RELATED also #$denotationRelatedTo.
@@ -7007,6 +7007,7 @@ documentation string, it is given.
 - `explanation-of-why-not-wff-ask`
 - `expression-ntransform`: EXPRESSION-TRANSFORM that changes EXPRESSION itself.
 - `expt`: Return BASE raised to the POWER.
+- `failing-it-form-identifier`
 - `false`
 - `fcase-feature`: The value of the first clause (FEATURE VALUE) whose feature this system has; (OTHERWISE VALUE) for none. Chosen when the form is expanded.
 - `feature-match`
@@ -7095,6 +7096,7 @@ documentation string, it is given.
 - `generate-regular-string`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives (api-hollow-clyc.lisp).
 - `generate-speech-act`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives (api-hollow-clyc.lisp).
 - `generate-stale-documentation-report` (*not defined*)
+- `generate-text`: [Clyc] The phrase for OBJECT as a sentence of text: a capital first and a full stop. A string is taken as it is.
 - `genl-in-any-mt?`
 - `genl-mt?`: [Cyc] Is mt GENL a genl-mt of SPEC?    (ascending transitive search; inexpensive)
 - `genls`: The collections COL is asserted to be a spec of.
@@ -7119,12 +7121,12 @@ documentation string, it is given.
 - `get-internal-run-time`: Return the run time used by the process in the internal time format. (See INTERNAL-TIME-UNITS-PER-SECOND.) This is useful for finding CPU usage. Includes both "system" and "user" time.
 - `get-machine-name`: The name of the machine Clyc runs on, or DEFAULT.
 - `get-network-name`: The network name of the machine Clyc runs on, or DEFAULT.
-- `get-nl-interp-cycl`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives when the argument is of the kind it takes, and refuses another (api-hollow-clyc.lisp).
-- `get-nl-interp-head-inflections`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives when the argument is of the kind it takes, and refuses another (api-hollow-clyc.lisp).
-- `get-nl-interp-justification`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives when the argument is of the kind it takes, and refuses another (api-hollow-clyc.lisp).
-- `get-nl-interp-phrase-types`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives when the argument is of the kind it takes, and refuses another (api-hollow-clyc.lisp).
-- `get-nl-interp-pragmatics`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives when the argument is of the kind it takes, and refuses another (api-hollow-clyc.lisp).
-- `get-nl-interp-weight`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives when the argument is of the kind it takes, and refuses another (api-hollow-clyc.lisp).
+- `get-nl-interp-cycl`: [Clyc] This part of INTERPRETATION.
+- `get-nl-interp-head-inflections`: [Clyc] This part of INTERPRETATION.
+- `get-nl-interp-justification`: [Clyc] This part of INTERPRETATION.
+- `get-nl-interp-phrase-types`: [Clyc] This part of INTERPRETATION.
+- `get-nl-interp-pragmatics`: [Clyc] This part of INTERPRETATION.
+- `get-nl-interp-weight`: [Clyc] This part of INTERPRETATION.
 - `get-one-level-query-library-in-xml-from-default-mt` (*not defined*)
 - `get-original-string-for-query` (*not defined*)
 - `get-output-stream-string`
@@ -7141,17 +7143,20 @@ documentation string, it is given.
 - `get-sentence-for-proof-view`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives when the argument is of the kind it takes, and refuses another (api-hollow-clyc.lisp).
 - `get-simplified-cycl-sentence`: SENTENCE simplified: nested conjunctions flattened, double negation and #$True and #$False removed, a quantifier whose variable is not used dropped.
 - `get-source-conceptual-works-for-project` (*not defined*)
+- `get-static-area`: [Clyc] NIL: there are no memory areas.
 - `get-string-from-user` (*not defined*)
 - `get-strings-of-type`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives (api-hollow-clyc.lisp).
 - `get-template-topic-assertions-for-match-in-xml` (*not defined*)
 - `get-template-topic-in-xml` (*not defined*)
 - `get-term-list-as-renderings` (*not defined*)
+- `get-thread-private-area`: [Clyc] NIL: there are no memory areas.
 - `get-time` (*not defined*)
 - `get-timezone`: Hours west of Greenwich.
 - `get-universal-time`: Return a single integer for the current time of day in universal time format.
 - `get-user-name`: The name of the user Clyc runs as, or DEFAULT.
 - `get-variable-mappings-for-formulas-in-xml` (*not defined*)
 - `get-variable-mappings-for-queries-in-xml` (*not defined*)
+- `get-working-area`: [Clyc] NIL: there are no memory areas.
 - `getf`: Search the property list stored in PLACE for an indicator EQ to INDICATOR.   If one is found, return the corresponding value, else return DEFAULT.
 - `gethash`: Finds the entry in HASH-TABLE whose key is KEY and returns the associated value and T as multiple values, or returns DEFAULT and NIL if there is no such entry. Entries can be added using SETF.
 - `gethash-without-values`
@@ -7194,6 +7199,9 @@ documentation string, it is given.
 - `hlmt-monad-mt`
 - `hlmt-temporal-mt`
 - `html-var-value` (*not defined*)
+- `http-port`: [Clyc] The port of the KB browser.
+- `http-server-base-url`: [Clyc] The address of the KB browser, which listens on this machine only.
+- `http-server-cgi-base-url`
 - `ibqe?`
 - `id-index-count`: [Cyc] Return the total number of objects indexed in ID-INDEX.
 - `id-index-empty-p`: [Cyc] Return T iff ID-INDEX is empty.
@@ -7224,7 +7232,10 @@ documentation string, it is given.
 - `intern`: Return a symbol in PACKAGE having the specified NAME, creating it   if necessary.
 - `interrupt-process`
 - `intersection`: Return the intersection of LIST1 and LIST2.
+- `interval-token-value`: [Clyc] The third element of TOKEN.
 - `invoke-lexification-wizard`: [Clyc] Signals the error the OpenCyc 4.0 server signals for every call (api-hollow-clyc.lisp).
+- `is-regex-implementation-available?`: [Clyc] NIL: Clyc has no regular expressions (the server answers T).
+- `is-regular-expressions-support-available?`
 - `isa`: The collections V-TERM is asserted to be an instance of.
 - `isqrt`: Return the greatest integer less than or equal to the square root of N.
 - `join-formulas-along-variable-mappings` (*not defined*)
@@ -7233,6 +7244,7 @@ documentation string, it is given.
 - `kb-nart-hl-formula`: The formula of OBJECT, a function term. As on the server, any other KB object is read by its number: the formula of the function term with the number of that constant or assertion, if there is one.
 - `kb-statistics`
 - `kbq-query-properties`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives (api-hollow-clyc.lisp).
+- `ke-assert-now-and-propagate-later`: [Clyc] Signals the error the OpenCyc 4.0 server signals for every call (api-hollow-clyc.lisp).
 - `ke-review`: [Clyc] Signals the error the OpenCyc 4.0 server signals for every call (api-hollow-clyc.lisp).
 - `keywordp`: Return true if Object is a symbol in the "KEYWORD" package.
 - `kill-process`: Stop PROCESS, which may not be the one calling.
@@ -7300,6 +7312,7 @@ documentation string, it is given.
 - `make-lock`
 - `make-package`: Make a new package having the specified NAME, NICKNAMES, and USE list. :INTERNAL-SYMBOLS and :EXTERNAL-SYMBOLS are estimates for the number of internal and external symbols which will ultimately be present in the package. The default value of USE is implementation-dependent, and in this implementation it is NIL.
 - `make-process` (*not defined*)
+- `make-set-from-list`: [Clyc] A set of the elements of LIST.
 - `make-string`: Given a character count and an optional fill character, makes and returns a new string COUNT long filled with the fill character.
 - `make-string-input-stream`: Return an input stream which will supply the characters of STRING between   START and END in order.
 - `make-string-output-stream`: Return an output stream which will accumulate all output given it for the benefit of the function GET-OUTPUT-STREAM-STRING.
@@ -7312,8 +7325,8 @@ documentation string, it is given.
 - `max`: Return the greatest of its arguments; among EQUALP greatest, return the first.
 - `max-floor-mts-of-nat`: [Clyc] The most general microtheories visible from MT (default #$UniversalVocabularyMt) in which the function term NAT is well formed.
 - `max2`
+- `maximizing-pph-links`: [Clyc] Runs BODY; there is nothing here for it to set up.
 - `may-use-dynamic-memory-for-nl-trie`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives (api-hollow-clyc.lisp).
-- `mdw-after-adding`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives when the argument is of the kind it takes, and refuses another (api-hollow-clyc.lisp).
 - `medium-bignum-p`: Whether OBJECT is an integer too big for 32 bits that fits in 64.
 - `member`: Return the tail of LIST beginning with first element satisfying EQLity,    :TEST, or :TEST-NOT with the given ITEM.
 - `member-if`: Return tail of LIST beginning with first element satisfying TEST.
@@ -7332,7 +7345,6 @@ documentation string, it is given.
 - `nbutlast`
 - `nconc`: Concatenates the lists given as arguments (by changing them)
 - `nconc2`
-- `negation-predicate-after-adding`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives when the argument is of the kind it takes, and refuses another (api-hollow-clyc.lisp).
 - `new-alexandria-all-assertions-iterator`: [Clyc] An iterator with nothing in it, as on the OpenCyc 4.0 server, which has no Alexandria store (api-hollow-clyc.lisp).
 - `new-alexandria-all-big-integers-iterator`: [Clyc] An iterator with nothing in it, as on the OpenCyc 4.0 server, which has no Alexandria store (api-hollow-clyc.lisp).
 - `new-alexandria-all-bookkeeping-gafs-iterator`: [Clyc] An iterator with nothing in it, as on the OpenCyc 4.0 server, which has no Alexandria store (api-hollow-clyc.lisp).
@@ -7379,17 +7391,29 @@ documentation string, it is given.
 - `new-cyc-query`: [Cyc] Creates, runs, and destroys an inference. Returns the results, why the query halted, the inference when it is kept, and the metrics.
 - `new-dictionary`
 - `new-guid`: Generate a new random GUID.
+- `new-nl-interpretation`: [Clyc] INTERPRETATION when it is a property list, else NIL.
+- `new-nl-interpretation-spec`: [Clyc] The default: the CycL and the pragmatics.
+- `new-nl-output-spec`: [Clyc] OUTPUT with the default of what an interpretation returns.
+- `new-pph-parameters`: [Clyc] A new table of paraphrase parameters, filled from PROPERTY-LIST.
 - `new-reader-writer-lock`
 - `new-semaphore`: [Clyc] A counting semaphore named NAME holding COUNT permits.
 - `next-available-ws`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives (api-hollow-clyc.lisp).
 - `nintersection`: Destructively return the intersection of LIST1 and LIST2.
 - `ninth`: Return the 9th object in a list or NIL if there is no 9th object.
-- `nl-interp-spec-return-cycl?`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives when the argument is of the kind it takes, and refuses another (api-hollow-clyc.lisp).
-- `nl-interp-spec-return-head-inflections?`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives when the argument is of the kind it takes, and refuses another (api-hollow-clyc.lisp).
-- `nl-interp-spec-return-justification?`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives when the argument is of the kind it takes, and refuses another (api-hollow-clyc.lisp).
-- `nl-interp-spec-return-phrase-types?`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives when the argument is of the kind it takes, and refuses another (api-hollow-clyc.lisp).
-- `nl-interp-spec-return-pragmatics?`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives when the argument is of the kind it takes, and refuses another (api-hollow-clyc.lisp).
-- `nl-interp-spec-return-weight?`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives when the argument is of the kind it takes, and refuses another (api-hollow-clyc.lisp).
+- `nl-interp-spec-request-cycl`: [Clyc] SPEC with this part of an interpretation asked for.
+- `nl-interp-spec-request-head-inflections`: [Clyc] SPEC with this part of an interpretation asked for.
+- `nl-interp-spec-request-justification`: [Clyc] SPEC with this part of an interpretation asked for.
+- `nl-interp-spec-request-phrase-types`: [Clyc] SPEC with this part of an interpretation asked for.
+- `nl-interp-spec-request-pragmatics`: [Clyc] SPEC with this part of an interpretation asked for.
+- `nl-interp-spec-request-weight`: [Clyc] SPEC with this part of an interpretation asked for.
+- `nl-interp-spec-return-cycl?`: [Clyc] Whether SPEC asks for this part of an interpretation.
+- `nl-interp-spec-return-head-inflections?`: [Clyc] Whether SPEC asks for this part of an interpretation.
+- `nl-interp-spec-return-justification?`: [Clyc] Whether SPEC asks for this part of an interpretation.
+- `nl-interp-spec-return-phrase-types?`: [Clyc] Whether SPEC asks for this part of an interpretation.
+- `nl-interp-spec-return-pragmatics?`: [Clyc] Whether SPEC asks for this part of an interpretation.
+- `nl-interp-spec-return-weight?`: [Clyc] Whether SPEC asks for this part of an interpretation.
+- `nl-interpretation-p`
+- `nl-interpretation-spec-p`: [Clyc] T for a property list (a list of even length).
 - `nl-trie-entry-denots`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives (api-hollow-clyc.lisp).
 - `nl-trie-matching-phrases`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives (api-hollow-clyc.lisp).
 - `nodes-for-concept-filter-after-adding`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives (api-hollow-clyc.lisp).
@@ -7400,6 +7424,7 @@ documentation string, it is given.
 - `not-a-list-argument` (*not defined*)
 - `not-a-number-p`
 - `note-percent-progress`
+- `note-progress`: [Clyc] NIL: no progress is being shown.
 - `notify`: Print a message for the user on a line of its own.
 - `notify-user`: [Clyc] Signals the error the OpenCyc 4.0 server signals for every call (api-hollow-clyc.lisp).
 - `nreconc`: Return (NCONC (NREVERSE X) Y).
@@ -7422,7 +7447,11 @@ documentation string, it is given.
 - `numberp`: Return true if OBJECT is a NUMBER, and NIL otherwise.
 - `nunion`: Destructively return the union of LIST1 and LIST2.
 - `oddp`: Is this integer odd?
+- `old-add-suf-defn`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives when the argument is of the kind it takes, and refuses another (api-hollow-clyc.lisp).
+- `old-add-suf-quoted-defn`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives when the argument is of the kind it takes, and refuses another (api-hollow-clyc.lisp).
 - `old-do-id-index` (*not defined*)
+- `old-remove-suf-defn`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives when the argument is of the kind it takes, and refuses another (api-hollow-clyc.lisp).
+- `old-remove-suf-quoted-defn`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives when the argument is of the kind it takes, and refuses another (api-hollow-clyc.lisp).
 - `omitting-hyperlinks-in-pph-html-mode`
 - `open`: Return a stream which reads from or writes to FILENAME.   Defined keywords:    :DIRECTION - one of :INPUT, :OUTPUT, :IO, or :PROBE    :ELEMENT-TYPE - the type of object to read or write, default CHARACTER    :IF-EXISTS - one of :ERROR, :NEW-VERSION, :RENAME, :RENAME-AND-DELETE,                        :OVERWRITE, :APPEND, :SUPERSEDE or NIL    :IF-DOES-NOT-EXIST - one of :ERROR, :CREATE or NIL   See the manual for details.
 - `open-binary`
@@ -7446,6 +7475,7 @@ documentation string, it is given.
 - `packagep`
 - `pairlis`: Construct an association list from KEYS and DATA (adding to ALIST).
 - `parameterized-test-value`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives (api-hollow-clyc.lisp).
+- `paraphrase-link-to-cb-start`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives when the argument is of the kind it takes, and refuses another (api-hollow-clyc.lisp).
 - `parse-lexical-semantic-formula`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives (api-hollow-clyc.lisp).
 - `parsed-query-template-p` (*not defined*)
 - `pcase-feature`
@@ -7466,13 +7496,19 @@ documentation string, it is given.
 - `positive-scalar-interval?`
 - `possibly-gc`
 - `possibly-ignore-errors`
+- `possibly-lexify-terrorist-attack`: [Clyc] :DONE, as on the server for everything; there is no lexicon to add to.
 - `possibly-warn-on-errors`
 - `potential-number-p`: Whether STRING reads as a number.
+- `pph-identify-type`: [Clyc] The kinds of thing OBJECT is for the paraphraser, most specific first. ASSUMPTION beyond what was asked of the server (constants, function terms, the logical operators, quantifiers, atomic sentences, strings, numbers and symbols): any other function term is a plain :NAUT.
 - `pph-inference-answer-justification-for-java` (*not defined*)
 - `pph-inference-answer-proofs` (*not defined*)
 - `pph-optimized-names-for-variables`: [Cyc] A list with one entry for each variable of SENTENCE, the variable first. The 4.0 server gives no name after it, and neither does this.
+- `pph-output-map-get-cycl`
+- `pph-output-map-get-string`
+- `pph-output-maps-p`: [Clyc] ASSUMPTION: the server said yes to the empty list only, and no to every list tried for PPH-OUTPUT-MAP-P.
 - `pph-proof-depth` (*not defined*)
 - `pph-summarize-term`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives when the argument is of the kind it takes, and refuses another (api-hollow-clyc.lisp).
+- `pph-symbol-string`: [Clyc] How a symbol or a constant is named in a paraphrase; NIL for a string or a number.
 - `pre-remove-definite-article-from-string` (*not defined*)
 - `precise-keyword-for-pos`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives (api-hollow-clyc.lisp).
 - `predicate-p`: [Cyc] Is FORT a predicate?
@@ -7485,12 +7521,9 @@ documentation string, it is given.
 - `princ`: Output an aesthetic but not necessarily READable printed representation   of OBJECT on the specified STREAM.
 - `princ-to-string`: Return the printed representation of OBJECT as a string with   slashification off.
 - `print`: Output a newline, the mostly READable printed representation of OBJECT, and   space to the specified STREAM.
-- `print-assert`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives (api-hollow-clyc.lisp).
+- `print-assert` (*not defined*)
 - `print-create` (*not defined*)
-- `print-justify`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives (api-hollow-clyc.lisp).
 - `print-kill` (*not defined*)
-- `print-tms-formula`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives (api-hollow-clyc.lisp).
-- `print-tms-mt`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives (api-hollow-clyc.lisp).
 - `probe-file`: Return the truename of PATHSPEC if the truename can be found, or NIL otherwise.  See TRUENAME for more information.
 - `process-active-p`
 - `process-block`: Stop the calling process until another calls PROCESS-UNBLOCK on it.
@@ -7583,14 +7616,17 @@ documentation string, it is given.
 - `rplaca`: Change the CAR of CONS to X and return the CONS.
 - `rplacd`: Change the CDR of CONS to X and return the CONS.
 - `rtp-parse-exp-w/vpp` (*not defined*)
-- `rtp-syntactic-constraint`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives (api-hollow-clyc.lisp).
+- `rtp-syntactic-constraint` (*not defined*)
 - `run-test` (*not defined*)
 - `rw-lock-name`
 - `rw-lock-release-read-lock`
 - `rw-lock-release-write-lock`
 - `rw-lock-seize-read-lock`: [Clyc] Take LOCK for reading (any number of readers, no other thread's writer). The lock is returned.
 - `rw-lock-seize-write-lock`: [Clyc] Take LOCK for writing (no other thread reading or writing). The lock is returned.
+- `sample-different-leaf-instances`: [Clyc] One of the instances of COL (the server gives one whatever N is).
+- `sample-different-leaf-specs`: [Clyc] One of the most specific specs of COL (the server gives one whatever N is).
 - `sample-leaf-specs`: N of the most specific specs of COL, picked at random.
+- `sbhl-cached-relations-for-node`: [Clyc] The cached nodes (see sbhl/sbhl-cache.lisp) that NODE has the relation PRED to in some microtheory.
 - `sbhl-marked-nodes`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives (api-hollow-clyc.lisp).
 - `scalar-point-value?`
 - `scale-float`: Return the value (* f (expt (float 2 f) ex)), but with no unnecessary loss   of precision or overflow.
@@ -7609,11 +7645,33 @@ documentation string, it is given.
 - `sentencify-string`: [Clyc] STRING cut into its sentences: after a question or exclamation mark, and after a full stop that follows a word of two letters or more that is no title, when white space comes next. ASSUMPTION: the server's rule for the full stop was seen in six examples only.
 - `sequencep`
 - `server-summary`
+- `set-add-determiners-before-variables?`: [Clyc] Put VALUE for this parameter in the table PARAMETERS and give the table back.
 - `set-aref`
 - `set-char`: Put CHAR at INDEX of STRING; the string.
 - `set-consing-state` (*not defined*)
+- `set-demerit-cutoff`: [Clyc] Put VALUE for this parameter in the table PARAMETERS and give the table back.
 - `set-difference`: Return the elements of LIST1 which are not in LIST2.
+- `set-genlpreds-backoff-limit`: [Clyc] Put VALUE for this parameter in the table PARAMETERS and give the table back.
+- `set-hide-explicit-universals?`: [Clyc] Put VALUE for this parameter in the table PARAMETERS and give the table back.
+- `set-java-api-lease-activity-display`: [Clyc] Keeps VALUE and gives it back; nothing displays lease activity here.
+- `set-max-digits-without-comma`: [Clyc] Put VALUE for this parameter in the table PARAMETERS and give the table back.
+- `set-maximize-links?`: [Clyc] Put VALUE for this parameter in the table PARAMETERS and give the table back.
 - `set-nth`: Set element N of LIST to VALUE. Returns the list from that element on, as the server does.
+- `set-pph-agreement`: [Clyc] Put VALUE for this parameter in the table PARAMETERS and give the table back.
+- `set-pph-background-discourse`: [Clyc] Put VALUE for this parameter in the table PARAMETERS and give the table back.
+- `set-pph-discourse-contexts-to-update`: [Clyc] Put VALUE for this parameter in the table PARAMETERS and give the table back.
+- `set-pph-generation-count`: [Clyc] Put VALUE for this parameter in the table PARAMETERS and give the table back.
+- `set-pph-lexical-context`: [Clyc] Put VALUE for this parameter in the table PARAMETERS and give the table back.
+- `set-pph-semantic-mt`: [Clyc] Put VALUE for this parameter in the table PARAMETERS and give the table back.
+- `set-pph-sentential-force`: [Clyc] Put VALUE for this parameter in the table PARAMETERS and give the table back.
+- `set-pph-timeout`: [Clyc] Put VALUE for this parameter in the table PARAMETERS and give the table back.
+- `set-prefer-terse-paraphrase?`: [Clyc] Put VALUE for this parameter in the table PARAMETERS and give the table back.
+- `set-quantify-variables?`: [Clyc] Put VALUE for this parameter in the table PARAMETERS and give the table back.
+- `set-significant-digits-cutoff`: [Clyc] Put VALUE for this parameter in the table PARAMETERS and give the table back.
+- `set-term-classification-tree-mt`
+- `set-use-indexical-dates?`: [Clyc] Put VALUE for this parameter in the table PARAMETERS and give the table back.
+- `set-use-smart-variable-replacement?`: [Clyc] Put VALUE for this parameter in the table PARAMETERS and give the table back.
+- `set-use-title-capitalization?`: [Clyc] Put VALUE for this parameter in the table PARAMETERS and give the table back.
 - `sethash`: Store VALUE under KEY in TABLE.
 - `seventh`: Return the 7th object in a list or NIL if there is no 7th object.
 - `sformp` (*not defined*)
@@ -7622,6 +7680,7 @@ documentation string, it is given.
 - `show-api-tp-msgs` (*not defined*)
 - `show-processes`
 - `silently`: BODY with nothing printed and warnings dropped.
+- `simple-boolean-query-cycl`: [Clyc] As on the OpenCyc 4.0 server, where it fails for every sentence tried: the list (:ERROR message) about SENTENCE consed to MT.
 - `simple-indexed-term-p`
 - `simple-reader-error`
 - `sin`: Return the sine of NUMBER.
@@ -7639,7 +7698,6 @@ documentation string, it is given.
 - `sqrt`: Return the square root of NUMBER.
 - `st-similarity-entrance`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives (api-hollow-clyc.lisp).
 - `stable-sort`: Destructively sort SEQUENCE. PREDICATE should return non-NIL if    ARG1 is to precede ARG2.
-- `state-or-province-for-city-defn`: [Clyc] Signals the error the OpenCyc 4.0 server signals for every call (api-hollow-clyc.lisp).
 - `streamp`
 - `string`: Coerces X into a string. If X is a string, X is returned. If X is a    symbol, its name is returned. If X is a character then a one element    string containing that character is returned. If X cannot be coerced    into a string, an error occurs.
 - `string-capitalize`
@@ -7656,6 +7714,7 @@ documentation string, it is given.
 - `string-right-trim`
 - `string-substitute`: STRING with each occurrence of the string OLD replaced by NEW.
 - `string-to-guid`: Convert a UUID string to a GUID object.
+- `string-token-value`: [Clyc] TOKEN without its first element.
 - `string-trim`
 - `string-upcase`
 - `string-w/o-control-chars?`
@@ -7692,12 +7751,12 @@ documentation string, it is given.
 - `tenth`: Return the 10th object in a list or NIL if there is no 10th object.
 - `terminate-active-task-process`: [Clyc] End the task TASK-ID of the client GIVEBACK-INFO for REASON, :CANCEL or :ABORT.
 - `terpri`
-- `text-topic-structure`: [Clyc] Signals the error the OpenCyc 4.0 server signals for every call (api-hollow-clyc.lisp).
 - `the-cyclist-is-guest?`: [Cyc] Whether no cyclist, or #$Guest, is the current one.
 - `the-date`
 - `the-second`
 - `third`: Return the 3rd object in a list or NIL if there is no 3rd object.
 - `time-has-arrived?`: Is UNIVERSAL-TIME past?
+- `tl-assertion-term-to-el`: [Clyc] (#$ist MT FORMULA) from a term (FUNCTION MT FORMULA).
 - `tl-function-term-to-el`
 - `topics-related-to-entity`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives (api-hollow-clyc.lisp).
 - `tree-equal`: Return T if X and Y are isomorphic trees with identical leaves.
@@ -7708,6 +7767,7 @@ documentation string, it is given.
 - `two-way-stream-input-stream`
 - `two-way-stream-output-stream`
 - `type-of`: Return the type of OBJECT.
+- `typed-denots-of-string`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives when the argument is of the kind it takes, and refuses another (api-hollow-clyc.lisp).
 - `uia-term-phrase-memoized` (*not defined*)
 - `undeclare-inference-removal-module`: Take the removal module NAME out of use. Returns T if there was one.
 - `unify-el-possible`: [Clyc] Whether the EL formulas FORMULA1 and FORMULA2 could be made equal by giving their variables values: a variable goes with anything, lists go together when they are as long as each other and their items go together.
@@ -7734,26 +7794,37 @@ documentation string, it is given.
 - `whitespace-1-char-p` (*not defined*)
 - `whitespace-2-char-p` (*not defined*)
 - `why-collections-intersect?`: A collection that is a spec of both, as (SENTENCE :TRUE) pairs, when they intersect.
+- `with-all-predicates`: [Clyc] Runs BODY; there is nothing here for it to set up.
 - `with-bookkeeping-info`: [Cyc] Binds *cyc-bookkeeping-info* to BOOKKEEPING-INFO, which must be a plist.  The cyc-* functions will use this bookkeeping info if it is bound.  Supported bookkeeping properties for the plist include: :who      The Cyclist who performed the operation :when     The universal date on which the operation was performed :purpose  The #$Cyc-BasedProject for which the operation was performed :second   The universal second at which the operation was performed
 - `with-default-error-handling`
+- `with-error-handler`: [Clyc] Runs BODY; an error in it calls the function HANDLER (of no argument).
 - `with-immediate-execution`
 - `with-input-from-string`
 - `with-lock-held`
 - `with-mt-function`: FUNCTION, a function or its name, decides which microtheories are relevant within BODY.
+- `with-nl-trie-case-sensitivity-off`: [Clyc] Runs BODY; there is nothing here for it to set up.
+- `with-nl-trie-case-sensitivity-on`: [Clyc] Runs BODY; there is nothing here for it to set up.
 - `with-open-file`
 - `with-open-stream`
 - `with-paraphrase-mappings` (*not defined*)
 - `with-paraphrase-precision` (*not defined*)
 - `with-precise-paraphrase-off`
 - `with-precise-paraphrase-on`
+- `with-static-area`: [Clyc] Runs BODY; there is nothing here for it to set up.
 - `with-sublisp-error-handling`
 - `with-tcp-connection`
+- `with-thread-private-area`: [Clyc] Runs BODY; there is nothing here for it to set up.
+- `with-working-area`: [Clyc] Runs BODY; there is nothing here for it to set up.
 - `within-assert`
+- `without-sbhl-caches`: [Clyc] Runs BODY with the SBHL caches set aside: every question walks the graph.
+- `without-unlexified-term-discovery-logging`: [Clyc] Runs BODY; there is nothing here for it to set up.
 - `without-wff-semantics`: BODY with the semantic part of the well-formedness check off.
 - `word-has-pos?`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives (api-hollow-clyc.lisp).
 - `word-variants`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives when the argument is of the kind it takes, and refuses another (api-hollow-clyc.lisp).
 - `words-of-string`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives when the argument is of the kind it takes, and refuses another (api-hollow-clyc.lisp).
+- `words-of-string&pos`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives when the argument is of the kind it takes, and refuses another (api-hollow-clyc.lisp).
 - `words-of-string&pred`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives (api-hollow-clyc.lisp).
+- `words-of-string&speech-part`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives when the argument is of the kind it takes, and refuses another (api-hollow-clyc.lisp).
 - `write`: Output OBJECT to the specified stream, defaulting to *STANDARD-OUTPUT*.
 - `write-byte`
 - `write-char`

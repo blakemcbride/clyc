@@ -1,0 +1,400 @@
+200 (:CYCL T)
+200 (:A 1 :CYCL T)
+200 (:CYCL T)
+200 (:CYCL T)
+200 (:JUSTIFICATION T)
+200 (:PHRASE-TYPES T)
+200 (:INFLECTIONS T)
+200 T
+200 NIL
+200 5
+200 NIL
+200 T
+200 T
+200 T
+200 T
+200 T
+200 NIL
+200 (:CYCL T :PRAGMATICS T)
+200 T
+200 T
+200 T
+200 T
+200 NIL
+200 T
+200 T
+200 NIL
+200 T
+200 T
+200 T
+200 NIL
+200 #$Dog
+200 #$Dog
+200 NIL
+200 5
+200 (1 2)
+200 (1 2)
+200 (1 2)
+200 (1 2)
+200 NIL
+200 NIL
+200 NIL
+500 "java.lang.StringIndexOutOfBoundsException: String index out of range: 2 "
+200 3
+200 (2 3)
+200 NIL
+500 "\"dog\" is not of type: LIST. "
+200 NIL
+200 (2)
+200 "Dog."
+200 "Dog."
+200 "5."
+200 "Is a."
+200 (#$ist NIL NIL)
+200 (#$ist 2 NIL)
+200 (#$ist NIL NIL)
+200 T
+200 (NIL 1 . 2)
+200 ":FOO"
+200 "the symbol BAR"
+200 "NIL"
+200 "the symbol T"
+200 "Dog"
+200 "is a"
+200 NIL
+200 (:ATOMIC-SENTENCE :CYCL-SENTENCE :LIST :OBJECT)
+200 (:SIMPLE-NEGATION :NEGATION :CYCL-SENTENCE :LIST :OBJECT)
+200 (:COORDINATION :CYCL-SENTENCE :LIST :OBJECT)
+200 (:EXISTENTIAL :CYCL-SENTENCE :LIST :OBJECT)
+200 (:UNIVERSAL :CYCL-SENTENCE :LIST :OBJECT)
+200 (:STRING :OBJECT)
+200 (:NUMBER :OBJECT)
+200 (:NON-CYCL-SYMBOL :SYMBOL :OBJECT)
+200 (:NAUT :LIST :OBJECT)
+200 (:NAUT :LIST :OBJECT)
+200 (:NAUT :LIST :OBJECT)
+200 (:CONSTANT :OBJECT)
+200 (:RMP-SENTENCE :ATOMIC-SENTENCE :CYCL-SENTENCE :LIST :OBJECT)
+200 (:CYCL-SENTENCE :LIST :OBJECT)
+200 (:ATOMIC-SENTENCE :CYCL-SENTENCE :LIST :OBJECT)
+200 (:NART :OBJECT)
+200 (:YEAR-NAUT :DATE-NAUT :NAUT :LIST :OBJECT)
+200 (:NAUT :LIST :OBJECT)
+200 (NIL #$Dog)
+200 (NIL #$isa)
+200 (NIL #$BaseKB)
+200 (NIL "dog")
+200 (NIL 5)
+200 (NIL (#$genls #$Dog #$Animal))
+200 (NIL (#$JuvenileFn #$Dog))
+200 (NIL :FOO)
+500 "#$Dog is not of type: LIST. "
+500 "#$isa is not of type: LIST. "
+500 "#$BaseKB is not of type: LIST. "
+500 "\"dog\" is not of type: LIST. "
+500 "5 is not of type: LIST. "
+200 NIL
+200 NIL
+500 ":FOO is not of type: LIST. "
+500 "#$Dog is not of type: LIST. "
+500 "#$isa is not of type: LIST. "
+500 "#$BaseKB is not of type: LIST. "
+500 "\"dog\" is not of type: LIST. "
+500 "5 is not of type: LIST. "
+200 NIL
+200 NIL
+500 ":FOO is not of type: LIST. "
+500 "#$Dog is not of type: LIST. "
+500 "#$isa is not of type: LIST. "
+500 "#$BaseKB is not of type: LIST. "
+500 "\"dog\" is not of type: LIST. "
+500 "5 is not of type: LIST. "
+200 NIL
+200 NIL
+500 ":FOO is not of type: LIST. "
+500 "#$Dog is not of type: LIST. "
+500 "#$isa is not of type: LIST. "
+500 "#$BaseKB is not of type: LIST. "
+500 "\"dog\" is not of type: LIST. "
+500 "5 is not of type: LIST. "
+200 NIL
+200 NIL
+500 ":FOO is not of type: LIST. "
+500 "#$Dog is not of type: LIST. "
+500 "#$isa is not of type: LIST. "
+500 "#$BaseKB is not of type: LIST. "
+500 "\"dog\" is not of type: LIST. "
+500 "5 is not of type: LIST. "
+200 NIL
+200 NIL
+500 ":FOO is not of type: LIST. "
+500 "#$Dog is not of type: LIST. "
+500 "#$isa is not of type: LIST. "
+500 "#$BaseKB is not of type: LIST. "
+500 "\"dog\" is not of type: LIST. "
+500 "5 is not of type: LIST. "
+200 NIL
+200 NIL
+500 ":FOO is not of type: LIST. "
+500 "#$Dog is not of type: SEQUENCE. "
+500 "#$isa is not of type: SEQUENCE. "
+500 "#$BaseKB is not of type: SEQUENCE. "
+200 #\g
+500 "5 is not of type: SEQUENCE. "
+200 #$Animal
+200 NIL
+500 ":FOO is not of type: SEQUENCE. "
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 T
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+500 "#$Dog is not of type: LIST. "
+500 "#$isa is not of type: LIST. "
+500 "#$BaseKB is not of type: LIST. "
+500 "\"dog\" is not of type: LIST. "
+500 "5 is not of type: LIST. "
+200 (:CYCL T #$genls #$Dog #$Animal)
+200 (#$JuvenileFn #$Dog :CYCL T)
+500 ":FOO is not of type: LIST. "
+500 "#$Dog is not of type: LIST. "
+500 "#$isa is not of type: LIST. "
+500 "#$BaseKB is not of type: LIST. "
+500 "\"dog\" is not of type: LIST. "
+500 "5 is not of type: LIST. "
+200 (:INFLECTIONS T #$genls #$Dog #$Animal)
+200 (#$JuvenileFn #$Dog :INFLECTIONS T)
+500 ":FOO is not of type: LIST. "
+500 "#$Dog is not of type: LIST. "
+500 "#$isa is not of type: LIST. "
+500 "#$BaseKB is not of type: LIST. "
+500 "\"dog\" is not of type: LIST. "
+500 "5 is not of type: LIST. "
+200 (:JUSTIFICATION T #$genls #$Dog #$Animal)
+200 (#$JuvenileFn #$Dog :JUSTIFICATION T)
+500 ":FOO is not of type: LIST. "
+500 "#$Dog is not of type: LIST. "
+500 "#$isa is not of type: LIST. "
+500 "#$BaseKB is not of type: LIST. "
+500 "\"dog\" is not of type: LIST. "
+500 "5 is not of type: LIST. "
+200 (:PHRASE-TYPES T #$genls #$Dog #$Animal)
+200 (#$JuvenileFn #$Dog :PHRASE-TYPES T)
+500 ":FOO is not of type: LIST. "
+500 "#$Dog is not of type: LIST. "
+500 "#$isa is not of type: LIST. "
+500 "#$BaseKB is not of type: LIST. "
+500 "\"dog\" is not of type: LIST. "
+500 "5 is not of type: LIST. "
+200 NIL
+200 NIL
+500 ":FOO is not of type: LIST. "
+500 "#$Dog is not of type: LIST. "
+500 "#$isa is not of type: LIST. "
+500 "#$BaseKB is not of type: LIST. "
+500 "\"dog\" is not of type: LIST. "
+500 "5 is not of type: LIST. "
+200 NIL
+200 NIL
+500 ":FOO is not of type: LIST. "
+500 "#$Dog is not of type: LIST. "
+500 "#$isa is not of type: LIST. "
+500 "#$BaseKB is not of type: LIST. "
+500 "\"dog\" is not of type: LIST. "
+500 "5 is not of type: LIST. "
+200 NIL
+200 NIL
+500 ":FOO is not of type: LIST. "
+500 "#$Dog is not of type: LIST. "
+500 "#$isa is not of type: LIST. "
+500 "#$BaseKB is not of type: LIST. "
+500 "\"dog\" is not of type: LIST. "
+500 "5 is not of type: LIST. "
+200 NIL
+200 NIL
+500 ":FOO is not of type: LIST. "
+500 "#$Dog is not of type: LIST. "
+500 "#$isa is not of type: LIST. "
+500 "#$BaseKB is not of type: LIST. "
+500 "\"dog\" is not of type: LIST. "
+500 "5 is not of type: LIST. "
+200 NIL
+200 NIL
+500 ":FOO is not of type: LIST. "
+500 "#$Dog is not of type: LIST. "
+500 "#$isa is not of type: LIST. "
+500 "#$BaseKB is not of type: LIST. "
+500 "\"dog\" is not of type: LIST. "
+500 "5 is not of type: LIST. "
+200 NIL
+200 NIL
+500 ":FOO is not of type: LIST. "
+200 (:CONSTANT :OBJECT)
+200 (:CONSTANT :OBJECT)
+200 (:COLLECTION-DENOTING-NAT :NAUT :LIST :OBJECT)
+200 (:KEYWORD :SYMBOL :OBJECT)
+200 "Base KB knowledge"
+200 NIL
+200 NIL
+500 "#$Dog is not of type: LIST. "
+500 "#$isa is not of type: LIST. "
+500 "#$BaseKB is not of type: LIST. "
+500 "5 is not of type: LIST. "
+200 (#$Dog #$Animal)
+200 (#$Dog)
+500 ":FOO is not of type: LIST. "
+200 (#$ist NIL NIL)
+200 (#$ist NIL NIL)
+200 (#$ist NIL NIL)
+200 (#$ist NIL NIL)
+200 (#$ist #$Dog #$Animal)
+200 (#$ist #$Dog NIL)
+200 (#$ist NIL NIL)
+200 "Cyc's knowledge of general truths."
+200 ":FOO."
+500 "Cannot make an arity 0 function from #<Function PPH-OUTPUT-MAP-GET-CYCL> {req=1 ...} "
+500 "Cannot make an arity 0 function from #<Function PPH-OUTPUT-MAP-GET-STRING> {req=1 ...} "
+500 "Cannot make an arity 0 function from #<Function PPH-OUTPUT-MAPS-P> {req=1 ...} "
+200 NIL
+500 "Cannot make an arity 0 function from #<Function NEW-NL-OUTPUT-SPEC> {req=1 ...} "
+200 A
+200 A
+200 NIL
+500 "\"dog\" is not of type: LIST. "
+500 "5 is not of type: LIST. "
+200 (A B C D)
+500 "#$Dog is not of type: LIST. "
+200 1
+500 "B is not of type: LIST. "
+200 NIL
+200 NIL
+500 "\"dog\" is not of type: LIST. "
+500 "5 is not of type: LIST. "
+200 E
+500 "#$Dog is not of type: LIST. "
+500 "2 is not of type: LIST. "
+200 NIL
+200 NIL
+200 T
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 (A B C D E F)
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 ((A B C D) (E F G H))
+200 NIL
+200 NIL
+200 ((A B C D E F) (:CYCL T :PRAGMATICS T))
+200 ((A) (:CYCL T :PRAGMATICS T))
+200 (NIL (:CYCL T :PRAGMATICS T))
+200 ("dog" (:CYCL T :PRAGMATICS T))
+200 (5 (:CYCL T :PRAGMATICS T))
+200 (((A B C D) (E F G H)) (:CYCL T :PRAGMATICS T))
+200 (#$Dog (:CYCL T :PRAGMATICS T))
+200 ((1 2 3) (:CYCL T :PRAGMATICS T))
+200 3
+200 7
+500 "    com.cyc.tool.subl.jrtl.nativeCode.type.exception.InvalidSubLExpressionException: 5 is not an operator. "
+200 (1 2)
+200 3
+200 7
+500 "    com.cyc.tool.subl.jrtl.nativeCode.type.exception.InvalidSubLExpressionException: 5 is not an operator. "
+200 (1 2)
+200 3
+200 7
+500 "    com.cyc.tool.subl.jrtl.nativeCode.type.exception.InvalidSubLExpressionException: 5 is not an operator. "
+200 (1 2)
+200 3
+200 7
+500 "    com.cyc.tool.subl.jrtl.nativeCode.type.exception.InvalidSubLExpressionException: 5 is not an operator. "
+200 (1 2)
+200 3
+200 7
+500 "    com.cyc.tool.subl.jrtl.nativeCode.type.exception.InvalidSubLExpressionException: 5 is not an operator. "
+200 (1 2)
+200 3
+200 7
+500 "    com.cyc.tool.subl.jrtl.nativeCode.type.exception.InvalidSubLExpressionException: 5 is not an operator. "
+200 (1 2)
+200 3
+200 7
+500 "    com.cyc.tool.subl.jrtl.nativeCode.type.exception.InvalidSubLExpressionException: 5 is not an operator. "
+200 (1 2)
+200 3
+200 7
+500 "    com.cyc.tool.subl.jrtl.nativeCode.type.exception.InvalidSubLExpressionException: 5 is not an operator. "
+200 (1 2)
+200 3
+200 7
+500 "    com.cyc.tool.subl.jrtl.nativeCode.type.exception.InvalidSubLExpressionException: 5 is not an operator. "
+200 (1 2)
+200 3
+200 7
+500 "    com.cyc.tool.subl.jrtl.nativeCode.type.exception.InvalidSubLExpressionException: 5 is not an operator. "
+200 (1 2)
+200 NIL
+200 NIL
+200 NIL
+200 (:ERROR "The sentence ((#$isa #$Dog #$Collection) . #$BaseKB) is not a valid CycL sentence.")
+200 (:ERROR "The sentence ((#$isa #$Dog #$Collection) . #$UniversalVocabularyMt) is not a valid CycL sentence.")
+200 (:ERROR "The sentence ((#$isa #$Dog #$Individual) . #$UniversalVocabularyMt) is not a valid CycL sentence.")
+200 (:ERROR "The sentence ((#$genls #$Dog #$Animal) . #$EverythingPSC) is not a valid CycL sentence.")
+200 (:ERROR "The sentence ((#$genls #$Dog #$Cat) . #$EverythingPSC) is not a valid CycL sentence.")
+200 (:ERROR "The sentence ((#$genls #$Dog ?X) . #$EverythingPSC) is not a valid CycL sentence.")
+200 (:ERROR "The sentence ((#$isa #$Dog) . #$EverythingPSC) is not a valid CycL sentence.")
+500 "Cannot make an arity 1 function from #<Function SIMPLE-BOOLEAN-QUERY-CYCL> {req=2 ...} "
+200 (:ERROR "The sentence ((#$genls #$Dog #$Animal)) is not a valid CycL sentence.")
+200 (:ERROR "The sentence (\"(#$genls #$Dog #$Animal)\" . #$EverythingPSC) is not a valid CycL sentence.")
+200 (:ERROR "The sentence ((#$not (#$genls #$Dog #$Cat)) . #$EverythingPSC) is not a valid CycL sentence.")
+200 (:ERROR "The sentence ((#$disjointWith #$Dog #$Cat) . #$EverythingPSC) is not a valid CycL sentence.")
+200 (#$FirstOrderCollection #$Collection)
+200 NIL
+500 "Cannot make an arity 1 function from #<Function SBHL-CACHED-RELATIONS-FOR-NODE> {req=2 ...} "
+200 (#$Predicate #$Relation #$DefaultMonotonicPredicate #$TruthFunction)
+200 (#$isa)
+200 NIL
+200 3
+200 NIL
+500 "Cannot make an arity 1 function from #<Function NOTE-PROGRESS> {req=0 opt=0 allowsrest=false} "
+500 "Cannot make an arity 1 function from #<Function NOTE-PROGRESS> {req=0 opt=0 allowsrest=false} "
+500 "Cannot make an arity 1 function from #<Function NOTE-PROGRESS> {req=0 opt=0 allowsrest=false} "
+500 "Cannot make an arity 1 function from #<Function NOTE-PROGRESS> {req=0 opt=0 allowsrest=false} "
+500 "Cannot make an arity 1 function from #<Function NOTE-PROGRESS> {req=0 opt=0 allowsrest=false} "
+500 "Cannot make an arity 1 function from #<Function NOTE-PROGRESS> {req=0 opt=0 allowsrest=false} "
+500 "Cannot make an arity 1 function from #<Function NOTE-PROGRESS> {req=0 opt=0 allowsrest=false} "
+500 "Cannot make an arity 1 function from #<Function NOTE-PROGRESS> {req=0 opt=0 allowsrest=false} "
+200 1
+200 1
+200 1
+200 1
+200 1
+200 1
+200 :DONE
+200 :DONE
+200 :DONE
+200 :DONE
+200 :DONE
+200 :DONE
+200 :DONE
+200 :DONE
+200 (:ERROR "The sentence (#$Dog . \"dog\") is not a valid CycL sentence.")
+200 (:ERROR "The sentence (#$isa . 5) is not a valid CycL sentence.")
+200 (:ERROR "The sentence (#$BaseKB #$genls #$Dog #$Animal) is not a valid CycL sentence.")
+200 (:ERROR "The sentence (\"dog\" #$JuvenileFn #$Dog) is not a valid CycL sentence.")
+200 (:ERROR "The sentence (5 . :FOO) is not a valid CycL sentence.")
+200 (:ERROR "The sentence (:FOO . #$Dog) is not a valid CycL sentence.")

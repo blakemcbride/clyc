@@ -185,13 +185,6 @@
 200 NIL
 200 NIL
 200 NIL
-500 "Invalid attempt to throw to the uncaught target: :UNEVALUATABLE "
-500 "Invalid attempt to throw to the uncaught target: :UNEVALUATABLE "
-500 "Invalid attempt to throw to the uncaught target: :UNEVALUATABLE "
-500 "Invalid attempt to throw to the uncaught target: :UNEVALUATABLE "
-500 "Invalid attempt to throw to the uncaught target: :UNEVALUATABLE "
-500 "Invalid attempt to throw to the uncaught target: :UNEVALUATABLE "
-500 "Invalid attempt to throw to the uncaught target: :UNEVALUATABLE "
 200 NIL
 200 NIL
 200 NIL
@@ -221,13 +214,6 @@
 500 "Invalid attempt to throw to the uncaught target: :UNEVALUATABLE "
 500 "Invalid attempt to throw to the uncaught target: :UNEVALUATABLE "
 500 "Invalid attempt to throw to the uncaught target: :UNEVALUATABLE "
-500 "Invalid attempt to throw to the uncaught target: :UNEVALUATABLE "
-500 "Invalid attempt to throw to the uncaught target: :UNEVALUATABLE "
-500 "Invalid attempt to throw to the uncaught target: :UNEVALUATABLE "
-500 "Invalid attempt to throw to the uncaught target: :UNEVALUATABLE "
-500 "Invalid attempt to throw to the uncaught target: :UNEVALUATABLE "
-500 "Invalid attempt to throw to the uncaught target: :UNEVALUATABLE "
-500 "Invalid attempt to throw to the uncaught target: :UNEVALUATABLE "
 200 NIL
 200 NIL
 200 NIL
@@ -247,49 +233,6 @@
 500 "Invalid attempt to throw to the uncaught target: :UNEVALUATABLE "
 500 "Invalid attempt to throw to the uncaught target: :UNEVALUATABLE "
 500 "Invalid attempt to throw to the uncaught target: :UNEVALUATABLE "
-500 "Invalid attempt to throw to the uncaught target: :UNEVALUATABLE "
-500 "Invalid attempt to throw to the uncaught target: :UNEVALUATABLE "
-500 "Invalid attempt to throw to the uncaught target: :UNEVALUATABLE "
-500 "Invalid attempt to throw to the uncaught target: :UNEVALUATABLE "
-500 "Invalid attempt to throw to the uncaught target: :UNEVALUATABLE "
-500 "Invalid attempt to throw to the uncaught target: :UNEVALUATABLE "
-500 "Invalid attempt to throw to the uncaught target: :UNEVALUATABLE "
-500 "Invalid attempt to throw to the uncaught target: :UNEVALUATABLE "
-500 "Invalid attempt to throw to the uncaught target: :UNEVALUATABLE "
-500 "Invalid attempt to throw to the uncaught target: :UNEVALUATABLE "
-500 "Invalid attempt to throw to the uncaught target: :UNEVALUATABLE "
-500 "Invalid attempt to throw to the uncaught target: :UNEVALUATABLE "
-500 "Invalid attempt to throw to the uncaught target: :UNEVALUATABLE "
-500 "Invalid attempt to throw to the uncaught target: :UNEVALUATABLE "
-500 "Invalid attempt to throw to the uncaught target: :UNEVALUATABLE "
-500 "Invalid attempt to throw to the uncaught target: :UNEVALUATABLE "
-500 "Invalid attempt to throw to the uncaught target: :UNEVALUATABLE "
-500 "Invalid attempt to throw to the uncaught target: :UNEVALUATABLE "
-500 "Invalid attempt to throw to the uncaught target: :UNEVALUATABLE "
-500 "Invalid attempt to throw to the uncaught target: :UNEVALUATABLE "
-500 "Invalid attempt to throw to the uncaught target: :UNEVALUATABLE "
-500 "Invalid attempt to throw to the uncaught target: :UNEVALUATABLE "
-500 "Invalid attempt to throw to the uncaught target: :UNEVALUATABLE "
-500 "Invalid attempt to throw to the uncaught target: :UNEVALUATABLE "
-500 "Invalid attempt to throw to the uncaught target: :UNEVALUATABLE "
-500 "Invalid attempt to throw to the uncaught target: :UNEVALUATABLE "
-500 "Invalid attempt to throw to the uncaught target: :UNEVALUATABLE "
-500 "Invalid attempt to throw to the uncaught target: :UNEVALUATABLE "
-500 "Invalid attempt to throw to the uncaught target: :UNEVALUATABLE "
-500 "Invalid attempt to throw to the uncaught target: :UNEVALUATABLE "
-500 "Invalid attempt to throw to the uncaught target: :UNEVALUATABLE "
-500 "Invalid attempt to throw to the uncaught target: :UNEVALUATABLE "
-500 "Invalid attempt to throw to the uncaught target: :UNEVALUATABLE "
-500 "Invalid attempt to throw to the uncaught target: :UNEVALUATABLE "
-500 "Invalid attempt to throw to the uncaught target: :UNEVALUATABLE "
-500 "S#41273 is not fboundp. "
-500 "S#41273 is not fboundp. "
-500 "S#41273 is not fboundp. "
-500 "S#41273 is not fboundp. "
-500 "S#41273 is not fboundp. "
-500 "S#41273 is not fboundp. "
-500 "S#41273 is not fboundp. "
-500 "S#41273 is not fboundp. "
 500 "Invalid attempt to throw to the uncaught target: :UNEVALUATABLE "
 500 "Invalid attempt to throw to the uncaught target: :UNEVALUATABLE "
 500 "Invalid attempt to throw to the uncaught target: :UNEVALUATABLE "
@@ -615,28 +558,6 @@
 500 ":UNINITIALIZED is not of type: HASHTABLE. "
 500 ":UNINITIALIZED is not of type: HASHTABLE. "
 500 ":UNINITIALIZED is not of type: HASHTABLE. "
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
 500 "No microtheory was specified. "
 500 "No microtheory was specified. "
 500 "No microtheory was specified. "
@@ -704,94 +625,6 @@
 200 NIL
 200 NIL
 200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-500 "Invalid attempt to throw to the uncaught target: :UNEVALUATABLE "
-500 "Invalid attempt to throw to the uncaught target: :UNEVALUATABLE "
-500 "Invalid attempt to throw to the uncaught target: :UNEVALUATABLE "
-500 "Invalid attempt to throw to the uncaught target: :UNEVALUATABLE "
-500 "Invalid attempt to throw to the uncaught target: :UNEVALUATABLE "
-500 "Invalid attempt to throw to the uncaught target: :UNEVALUATABLE "
-500 "Invalid attempt to throw to the uncaught target: :UNEVALUATABLE "
 200 NIL
 200 NIL
 200 NIL
@@ -1064,37 +897,6 @@
 200 NIL
 200 NIL
 200 NIL
-200 NIL
-500 "Invalid attempt to throw to the uncaught target: :UNEVALUATABLE "
-500 "Invalid attempt to throw to the uncaught target: :UNEVALUATABLE "
-500 "Invalid attempt to throw to the uncaught target: :UNEVALUATABLE "
-500 "Invalid attempt to throw to the uncaught target: :UNEVALUATABLE "
-500 "Invalid attempt to throw to the uncaught target: :UNEVALUATABLE "
-500 "Invalid attempt to throw to the uncaught target: :UNEVALUATABLE "
-500 "Invalid attempt to throw to the uncaught target: :UNEVALUATABLE "
-500 "Invalid attempt to throw to the uncaught target: :UNEVALUATABLE "
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-500 "Invalid attempt to throw to the uncaught target: :UNEVALUATABLE "
-500 "Invalid attempt to throw to the uncaught target: :UNEVALUATABLE "
-500 "Invalid attempt to throw to the uncaught target: :UNEVALUATABLE "
-500 "Invalid attempt to throw to the uncaught target: :UNEVALUATABLE "
-500 "Invalid attempt to throw to the uncaught target: :UNEVALUATABLE "
-500 "Invalid attempt to throw to the uncaught target: :UNEVALUATABLE "
-500 "Invalid attempt to throw to the uncaught target: :UNEVALUATABLE "
-500 "Invalid attempt to throw to the uncaught target: :UNEVALUATABLE "
 200 NIL
 200 NIL
 200 NIL
@@ -1141,6 +943,286 @@
 200 NIL
 200 NIL
 200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+500 "NIL is not of type STRUCTURE. "
+500 "NIL is not of type STRUCTURE. "
+500 "NIL is not of type STRUCTURE. "
+500 "NIL is not of type STRUCTURE. "
+500 "NIL is not of type STRUCTURE. "
+500 "NIL is not of type STRUCTURE. "
+500 "NIL is not of type STRUCTURE. "
+500 "NIL is not of type STRUCTURE. "
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+500 "KB editing is not allowed for users logged in as #$Guest. "
+500 "KB editing is not allowed for users logged in as #$Guest. "
+500 "KB editing is not allowed for users logged in as #$Guest. "
+500 "KB editing is not allowed for users logged in as #$Guest. "
+500 "KB editing is not allowed for users logged in as #$Guest. "
+500 "KB editing is not allowed for users logged in as #$Guest. "
+500 "KB editing is not allowed for users logged in as #$Guest. "
+500 "KB editing is not allowed for users logged in as #$Guest. "
 200 NIL
 500 "S#54832 is not fboundp. "
 200 NIL
@@ -1328,29 +1410,6 @@
 200 NIL
 200 NIL
 200 NIL
-500 "\"dog\" is not of type STRUCTURE. "
-500 "5 is not of type STRUCTURE. "
-500 "(#$genls #$Dog #$Animal) is not of type STRUCTURE. "
-500 "(#$JuvenileFn #$Dog) is not of type STRUCTURE. "
-500 ":FOO is not of type STRUCTURE. "
-500 "NIL is not of type STRUCTURE. "
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-500 "Invalid attempt to throw to the uncaught target: :UNEVALUATABLE "
-200 :FOO
-500 "Invalid attempt to throw to the uncaught target: :UNEVALUATABLE "
-500 "Invalid attempt to throw to the uncaught target: :UNEVALUATABLE "
-500 "Invalid attempt to throw to the uncaught target: :UNEVALUATABLE "
-500 "Invalid attempt to throw to the uncaught target: :UNEVALUATABLE "
-200 :FOO
-200 :FOO
-200 :FOO
-200 :FOO
-200 :FOO
 500 "#$Dog is not of type: SEQUENCE. "
 500 "#$isa is not of type: SEQUENCE. "
 500 "#$BaseKB is not of type: SEQUENCE. "
@@ -1424,90 +1483,6 @@
 200 NIL
 200 NIL
 200 NIL
-500 "#$Dog is not of type: LIST. "
-500 "#$isa is not of type: LIST. "
-500 "#$BaseKB is not of type: LIST. "
-500 "\"dog\" is not of type: LIST. "
-500 "5 is not of type: LIST. "
-200 NIL
-200 NIL
-500 ":FOO is not of type: LIST. "
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-500 "#$Dog is not of type: LIST. "
-500 "#$isa is not of type: LIST. "
-500 "#$BaseKB is not of type: LIST. "
-500 "\"dog\" is not of type: LIST. "
-500 "5 is not of type: LIST. "
-200 NIL
-200 NIL
-500 ":FOO is not of type: LIST. "
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-500 "#$Dog is not of type: LIST. "
-500 "#$isa is not of type: LIST. "
-500 "#$BaseKB is not of type: LIST. "
-500 "\"dog\" is not of type: LIST. "
-500 "5 is not of type: LIST. "
-200 NIL
-200 NIL
-500 ":FOO is not of type: LIST. "
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-500 "#$Dog is not of type: LIST. "
-500 "#$isa is not of type: LIST. "
-500 "#$BaseKB is not of type: LIST. "
-500 "\"dog\" is not of type: LIST. "
-500 "5 is not of type: LIST. "
-200 NIL
-200 NIL
-500 ":FOO is not of type: LIST. "
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-500 "#$Dog is not of type: LIST. "
-500 "#$isa is not of type: LIST. "
-500 "#$BaseKB is not of type: LIST. "
-500 "\"dog\" is not of type: LIST. "
-500 "5 is not of type: LIST. "
-200 NIL
-200 NIL
-500 ":FOO is not of type: LIST. "
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-500 "#$Dog is not of type: LIST. "
-500 "#$isa is not of type: LIST. "
-500 "#$BaseKB is not of type: LIST. "
-500 "\"dog\" is not of type: LIST. "
-500 "5 is not of type: LIST. "
-200 NIL
-200 NIL
-500 ":FOO is not of type: LIST. "
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
 200 NIL
 200 NIL
 500 "Formula    (#$equivalentRolePlayers-SubSitTypeToSubSitType NIL ?SUB-SIT-TYPE-1 ?SIT-ROLE-1 ?SUB-SIT-TYPE-2 ?SUB-SIT-ROLE-2)  was not well formed because:  NIL is not an EL formula, and is not #$True, #$False, or an EL variable. The predicate #$equivalentRolePlayers-SubSitTypeToSubSitType got the malformed argument list  (NIL ?SUB-SIT-TYPE-1 ?SIT-ROLE-1 ?SUB-SIT-TYPE-2 ?SUB-SIT-ROLE-2). "
@@ -1540,114 +1515,6 @@
 200 NIL
 500 "(#$genls #$Dog #$Animal) is not of type: NUMBER. "
 500 ":FOO is not of type: NUMBER. "
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-500 "\"dog\" is not of type STRUCTURE. "
-500 "5 is not of type STRUCTURE. "
-500 "(#$genls #$Dog #$Animal) is not of type STRUCTURE. "
-500 "(#$JuvenileFn #$Dog) is not of type STRUCTURE. "
-500 ":FOO is not of type STRUCTURE. "
-500 "NIL is not of type STRUCTURE. "
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-500 "\"dog\" is not of type STRUCTURE. "
-500 "5 is not of type STRUCTURE. "
-500 "(#$genls #$Dog #$Animal) is not of type STRUCTURE. "
-500 "(#$JuvenileFn #$Dog) is not of type STRUCTURE. "
-500 ":FOO is not of type STRUCTURE. "
-500 "NIL is not of type STRUCTURE. "
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-500 "#$Dog is not of type: LIST. "
-500 "#$isa is not of type: LIST. "
-500 "#$BaseKB is not of type: LIST. "
-500 "\"dog\" is not of type: LIST. "
-500 "5 is not of type: LIST. "
-200 NIL
-200 NIL
-500 ":FOO is not of type: LIST. "
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-500 "#$Dog is not of type: LIST. "
-500 "#$isa is not of type: LIST. "
-500 "#$BaseKB is not of type: LIST. "
-500 "\"dog\" is not of type: LIST. "
-500 "5 is not of type: LIST. "
-200 NIL
-200 NIL
-500 ":FOO is not of type: LIST. "
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-500 "#$Dog is not of type: LIST. "
-500 "#$isa is not of type: LIST. "
-500 "#$BaseKB is not of type: LIST. "
-500 "\"dog\" is not of type: LIST. "
-500 "5 is not of type: LIST. "
-200 NIL
-200 NIL
-500 ":FOO is not of type: LIST. "
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-500 "#$Dog is not of type: LIST. "
-500 "#$isa is not of type: LIST. "
-500 "#$BaseKB is not of type: LIST. "
-500 "\"dog\" is not of type: LIST. "
-500 "5 is not of type: LIST. "
-200 NIL
-200 NIL
-500 ":FOO is not of type: LIST. "
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-500 "#$Dog is not of type: LIST. "
-500 "#$isa is not of type: LIST. "
-500 "#$BaseKB is not of type: LIST. "
-500 "\"dog\" is not of type: LIST. "
-500 "5 is not of type: LIST. "
-200 NIL
-200 NIL
-500 ":FOO is not of type: LIST. "
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-500 "#$Dog is not of type: LIST. "
-500 "#$isa is not of type: LIST. "
-500 "#$BaseKB is not of type: LIST. "
-500 "\"dog\" is not of type: LIST. "
-500 "5 is not of type: LIST. "
-200 NIL
-200 NIL
-500 ":FOO is not of type: LIST. "
-200 NIL
 200 NIL
 200 NIL
 200 NIL
@@ -1774,90 +1641,6 @@
 500 "\"dog\" is not of type STRUCTURE. "
 500 "5 is not of type STRUCTURE. "
 500 "(#$genls #$Dog #$Animal) is not of type STRUCTURE. "
-500 "(#$JuvenileFn #$Dog) is not of type STRUCTURE. "
-500 ":FOO is not of type STRUCTURE. "
-500 "NIL is not of type STRUCTURE. "
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-500 "\"dog\" is not of type STRUCTURE. "
-500 "5 is not of type STRUCTURE. "
-500 "(#$genls #$Dog #$Animal) is not of type STRUCTURE. "
-500 "(#$JuvenileFn #$Dog) is not of type STRUCTURE. "
-500 ":FOO is not of type STRUCTURE. "
-500 "NIL is not of type STRUCTURE. "
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-500 "\"dog\" is not of type STRUCTURE. "
-500 "5 is not of type STRUCTURE. "
-500 "(#$genls #$Dog #$Animal) is not of type STRUCTURE. "
-500 "(#$JuvenileFn #$Dog) is not of type STRUCTURE. "
-500 ":FOO is not of type STRUCTURE. "
-500 "NIL is not of type STRUCTURE. "
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-500 "\"dog\" is not of type STRUCTURE. "
-500 "5 is not of type STRUCTURE. "
-500 "(#$genls #$Dog #$Animal) is not of type STRUCTURE. "
-500 "(#$JuvenileFn #$Dog) is not of type STRUCTURE. "
-500 ":FOO is not of type STRUCTURE. "
-500 "NIL is not of type STRUCTURE. "
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-500 "\"dog\" is not of type STRUCTURE. "
-500 "5 is not of type STRUCTURE. "
-500 "(#$genls #$Dog #$Animal) is not of type STRUCTURE. "
-500 ":FOO is not of type STRUCTURE. "
-500 "NIL is not of type STRUCTURE. "
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-500 "\"dog\" is not of type STRUCTURE. "
-500 "5 is not of type STRUCTURE. "
-500 "(#$genls #$Dog #$Animal) is not of type STRUCTURE. "
-500 "(#$JuvenileFn #$Dog) is not of type STRUCTURE. "
-500 ":FOO is not of type STRUCTURE. "
-500 "NIL is not of type STRUCTURE. "
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-500 "\"dog\" is not of type STRUCTURE. "
-500 "5 is not of type STRUCTURE. "
-500 "(#$genls #$Dog #$Animal) is not of type STRUCTURE. "
-500 "(#$JuvenileFn #$Dog) is not of type STRUCTURE. "
-500 ":FOO is not of type STRUCTURE. "
-500 "NIL is not of type STRUCTURE. "
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-500 "\"dog\" is not of type STRUCTURE. "
-500 "5 is not of type STRUCTURE. "
-500 "(#$genls #$Dog #$Animal) is not of type STRUCTURE. "
-500 "(#$JuvenileFn #$Dog) is not of type STRUCTURE. "
 500 ":FOO is not of type STRUCTURE. "
 500 "NIL is not of type STRUCTURE. "
 200 NIL
@@ -1892,85 +1675,105 @@
 200 NIL
 200 NIL
 200 NIL
-500 "#$Dog is not an existing constant "
-500 "#$isa is not an existing constant "
-500 "#$BaseKB is not an existing constant "
-500 "#$JuvenileFn is not an existing constant "
+500 "#$Dog is not of type: SEQUENCE. "
+500 "#$isa is not of type: SEQUENCE. "
+500 "#$BaseKB is not of type: SEQUENCE. "
 200 NIL
-500 "#$genls is not an existing constant "
-500 "#$Dog is not an existing constant "
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-500 "#$Dog is not an existing constant "
-500 "#$isa is not an existing constant "
-500 "#$BaseKB is not an existing constant "
-500 "#$JuvenileFn is not an existing constant "
-200 NIL
-500 "#$genls is not an existing constant "
-500 "#$Dog is not an existing constant "
+500 "5 is not of type: SEQUENCE. "
+500 "(#$genls #$Dog #$Animal) is not of type: STRING. "
+500 "(#$JuvenileFn #$Dog) is not of type: STRING. "
+500 ":FOO is not of type: SEQUENCE. "
 200 NIL
 200 NIL
 200 NIL
 200 NIL
 200 NIL
-500 "#$Dog is not an existing constant "
-500 "#$isa is not an existing constant "
-500 "#$BaseKB is not an existing constant "
-500 "#$JuvenileFn is not an existing constant "
 200 NIL
-500 "#$genls is not an existing constant "
-500 "#$Dog is not an existing constant "
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-500 "#$Dog is not an existing constant "
-500 "#$isa is not an existing constant "
-500 "#$BaseKB is not an existing constant "
-500 "#$JuvenileFn is not an existing constant "
-200 NIL
-500 "#$genls is not an existing constant "
-500 "#$Dog is not an existing constant "
+500 "\"dog\" is not of type STRUCTURE. "
+500 "5 is not of type STRUCTURE. "
+500 "(#$genls #$Dog #$Animal) is not of type STRUCTURE. "
+500 "(#$JuvenileFn #$Dog) is not of type STRUCTURE. "
+500 ":FOO is not of type STRUCTURE. "
+500 "NIL is not of type STRUCTURE. "
 200 NIL
 200 NIL
 200 NIL
 200 NIL
 200 NIL
-500 "#$Dog is not an existing constant "
-500 "#$isa is not an existing constant "
-500 "#$BaseKB is not an existing constant "
-500 "#$JuvenileFn is not an existing constant "
 200 NIL
-500 "#$genls is not an existing constant "
-500 "#$Dog is not an existing constant "
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-200 NIL
-500 "#$Dog is not an existing constant "
-500 "#$isa is not an existing constant "
-500 "#$BaseKB is not an existing constant "
-500 "#$JuvenileFn is not an existing constant "
-200 NIL
-500 "#$genls is not an existing constant "
-500 "#$Dog is not an existing constant "
+500 "\"dog\" is not of type STRUCTURE. "
+500 "5 is not of type STRUCTURE. "
+500 "(#$genls #$Dog #$Animal) is not of type STRUCTURE. "
+500 "(#$JuvenileFn #$Dog) is not of type STRUCTURE. "
+500 ":FOO is not of type STRUCTURE. "
+500 "NIL is not of type STRUCTURE. "
 200 NIL
 200 NIL
 200 NIL
 200 NIL
 200 NIL
-500 "#$Dog is not an existing constant "
-500 "#$isa is not an existing constant "
-500 "#$BaseKB is not an existing constant "
-500 "#$JuvenileFn is not an existing constant "
 200 NIL
-500 "#$genls is not an existing constant "
-500 "#$Dog is not an existing constant "
+500 "\"dog\" is not of type STRUCTURE. "
+500 "5 is not of type STRUCTURE. "
+500 "(#$genls #$Dog #$Animal) is not of type STRUCTURE. "
+500 "(#$JuvenileFn #$Dog) is not of type STRUCTURE. "
+500 ":FOO is not of type STRUCTURE. "
+500 "NIL is not of type STRUCTURE. "
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+500 "\"dog\" is not of type STRUCTURE. "
+500 "5 is not of type STRUCTURE. "
+500 "(#$genls #$Dog #$Animal) is not of type STRUCTURE. "
+500 "(#$JuvenileFn #$Dog) is not of type STRUCTURE. "
+500 ":FOO is not of type STRUCTURE. "
+500 "NIL is not of type STRUCTURE. "
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+500 "#$Dog is not of type: LIST. "
+500 "#$isa is not of type: LIST. "
+500 "#$BaseKB is not of type: LIST. "
+500 "\"dog\" is not of type: LIST. "
+500 "5 is not of type: LIST. "
+200 NIL
+200 NIL
+500 ":FOO is not of type: LIST. "
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+500 "#$Dog is not of type: SEQUENCE. "
+500 "#$isa is not of type: SEQUENCE. "
+500 "#$BaseKB is not of type: SEQUENCE. "
+200 NIL
+500 "5 is not of type: SEQUENCE. "
+500 "(#$genls #$Dog #$Animal) is not of type: STRING. "
+500 "(#$JuvenileFn #$Dog) is not of type: STRING. "
+500 ":FOO is not of type: SEQUENCE. "
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+500 "#$Dog is not of type: SEQUENCE. "
+500 "#$isa is not of type: SEQUENCE. "
+500 "#$BaseKB is not of type: SEQUENCE. "
+200 NIL
+500 "5 is not of type: SEQUENCE. "
+500 "(#$genls #$Dog #$Animal) is not of type: STRING. "
+500 "(#$JuvenileFn #$Dog) is not of type: STRING. "
+500 ":FOO is not of type: SEQUENCE. "
+200 NIL
 200 NIL
 200 NIL
 200 NIL
