@@ -481,6 +481,13 @@ tautology: each of its clauses has some literal both ways, as in
    Return T if the operation succeeded, otherwise return NIL."
   ;; [Clyc] 2026-12-30 (illops2, illops3): NIL for what is no sentence or no
   ;; microtheory, as on the server; each was a type error.
+  ;; [Clyc] 2027-01-01 (random index scenarios qz7, qz14, qz16, qz22; steps
+  ;; test symindex): T for a sentence that names a term that has been
+  ;; killed, as for any sentence that is not in the KB; it was NIL.
+  (when (and (consp sentence)
+             (or (null mt) (possibly-mt-p mt))
+             (tree-find-if #'invalid-constant? sentence))
+    (return-from cyc-unassert t))
   (unless (and (or (assertion-p sentence) (possibly-sentence-p sentence))
                (or (null mt) (possibly-mt-p mt)))
     (return-from cyc-unassert nil))

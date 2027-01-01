@@ -1,0 +1,4 @@
+(:PRE T T T T T T T T T)
+(:ASSERT T T T T)
+(:DEAD T T T T)
+(:KILL T T T T T T)
