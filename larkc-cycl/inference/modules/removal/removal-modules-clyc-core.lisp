@@ -593,6 +593,22 @@ value T when that could be worked out."
 ;;; Sentence-valued predicates. The sentence argument is asked as a query of
 ;;; its own. Only an atomic sentence is handled, through REMOVAL-ASK.
 
+;; [Clyc] 2027-01-01 (steps test clinscen). The server asks the sentence of
+;; an #$unknownSentence (and its fellows) as a question of its own, and a
+;; question is canonicalized: a closed term of a reifiable function in it
+;; becomes a NART. With (#$implies (#$and (S ?D ?X) (#$unknownSentence
+;; (#$thereExists ?Z (S ?Z ?D)))) (C ?D)) and ?D bound to (HeadFn W1) by
+;; another rule, (HeadFn W1) is a term of the server's KB after the question
+;; (C ?D) and an instance of the function's #$resultIsa from then on; here
+;; it stayed a bare function term and later questions had fewer answers.
+(defun clyc-reify-for-recursive-ask (sentence mt)
+  (or (ignore-errors
+       (let ((functions (literal-terms-to-reify sentence mt)))
+         (if functions
+             (first (reify-functions-in (list sentence) functions))
+             sentence)))
+      sentence))
+
 (defun removal-recursive-ask (sentence mt)
   "A list of (BINDINGS SUPPORTS) for the atomic SENTENCE asked in MT. A
 sentence of the form (#$thereExists VAR SENTENCE) is asked as its body, any
@@ -618,7 +634,7 @@ left out of the result."
       (let* ((fresh (loop for variable in quantified
                           for id from 90
                           collect (cons variable (find-variable-by-id id))))
-             (sentence (sublis fresh sentence))
+             (sentence (clyc-reify-for-recursive-ask (sublis fresh sentence) mt))
              (fresh-variables (mapcar #'cdr fresh)))
         (mapcar (lambda (result)
                   (destructuring-bind (v-bindings supports) result

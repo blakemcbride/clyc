@@ -6374,9 +6374,9 @@ Function, *not defined*.
 
 ## Other names the API accepts
 
-1472 further names are registered as callable through the API without a
+1479 further names are registered as callable through the API without a
 signature (SubL primitives, iteration macros, and functions of the original
-engine). Clyc defines 1367 of them. Where Clyc's own definition has a
+engine). Clyc defines 1374 of them. Where Clyc's own definition has a
 documentation string, it is given.
 
 - `*`: Return the product of its arguments. With no args, returns 1.
@@ -6548,7 +6548,10 @@ documentation string, it is given.
 - `clear-get-source-conceptual-works-for-project` (*not defined, nor on the server*)
 - `clear-input`
 - `clear-inverted-index` (*not defined, nor on the server*)
+- `clear-new-kb-state`
 - `clear-output`
+- `clear-paraphrase-caches`
+- `clear-pg-caches`
 - `clear-proof-view-memoization-state-by-id`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives when the argument is of the kind it takes, and refuses another (api-hollow-clyc.lisp).
 - `clear-unit-multiplication-factor-caches`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives (api-hollow-clyc.lisp).
 - `clear-wff-constraint-dependent-caches`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives (api-hollow-clyc.lisp).
@@ -7618,6 +7621,7 @@ documentation string, it is given.
 - `remprop`: Look on property list of SYMBOL for property with specified   INDICATOR. If found, splice this indicator and its value out of   the plist, and return the tail of the original list starting with   INDICATOR. If not found, return () with no side effects.    NOTE: The ANSI specification requires REMPROP to return true (not false)   or false (the symbol NIL). Portable code should not rely on any other value.
 - `rename-file`: Rename FILE to have the specified NEW-NAME. If FILE is a stream open to a file, then the associated file is renamed.
 - `replace`: Destructively modifies SEQUENCE1 by copying successive elements into it from the SEQUENCE2.  Elements are copied to the subsequence bounded by START1 and END1, from the subsequence bounded by START2 and END2. If these subsequences are not of the same length, then the shorter length determines how many elements are copied.
+- `reset-term-classification-tree`
 - `resolve-new-constants`: [Clyc] ASSUMPTION: the server gave back everything it was given unchanged.
 - `rest`: Means the same as the cdr of a list.
 - `result-inter-arg-genl-reln`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives (api-hollow-clyc.lisp).
@@ -7695,6 +7699,7 @@ documentation string, it is given.
 - `short-bignum-p`: An integer too big for a fixnum of the server (24 bits) that fits in 32 bits with its sign.
 - `short-site-name`: Return a string with the abbreviated site name, or NIL if not known.
 - `show-api-tp-msgs`
+- `show-new-kb-state`
 - `show-processes`
 - `silently`: BODY with nothing printed and warnings dropped.
 - `simple-boolean-query-cycl`: [Clyc] As on the OpenCyc 4.0 server, where it fails for every sentence tried: the list (:ERROR message) about SENTENCE consed to MT.
@@ -7776,6 +7781,7 @@ documentation string, it is given.
 - `tl-assertion-term-to-el`: [Clyc] (#$ist MT FORMULA) from a term (FUNCTION MT FORMULA).
 - `tl-function-term-to-el`
 - `topics-related-to-entity`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives (api-hollow-clyc.lisp).
+- `trace-me`
 - `tree-equal`: Return T if X and Y are isomorphic trees with identical leaves.
 - `tree-matches-pattern`: Is TREE the same as PATTERN, where :ANYTHING in PATTERN stands for any part?
 - `true`
@@ -7804,6 +7810,7 @@ documentation string, it is given.
 - `varmap-unique-el-var-wrt-vars`: [Clyc] VAR when it is not among VARS, or else a variable that is not: the first free one of ?X ?Y ?Z ?W, then ?X-1, ?X-2 and so on. ASSUMPTION: the letters after ?W go on backward through the alphabet (the server's order was seen as far as ?W).
 - `vector`: Construct a SIMPLE-VECTOR from the given objects.
 - `vectorp`: Return true if OBJECT is a VECTOR, and NIL otherwise.
+- `verify-not`
 - `warn`: Warn about a situation by signalling a condition formed by DATUM and    ARGUMENTS. While the condition is being signaled, a MUFFLE-WARNING restart    exists that causes WARN to immediately return NIL.
 - `warn-on-errors`: BODY, with an error turned into a warning. The value is NIL.
 - `wff-query?`: [Cyc] Is FORMULA a well-formed CycL query in MT wrt syntax and arity?

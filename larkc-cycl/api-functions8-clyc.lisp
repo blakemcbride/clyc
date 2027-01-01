@@ -444,3 +444,18 @@ relevant; a rule indexed twice on the term comes twice, as on the server
                   pph-output-map-p))
     (register-api-predefined-function name)))
 
+;; [Clyc] 2027-01-01: seven more that answer NIL on the server whatever the
+;; state (they clear or show tables of its own); none is named by the KB.
+(defun clear-paraphrase-caches () nil)
+(defun clear-pg-caches () nil)
+(defun verify-not (object) (declare (ignore object)) nil)
+(defun trace-me () nil)
+(defun show-new-kb-state () nil)
+(defun clear-new-kb-state () nil)
+(defun reset-term-classification-tree () nil)
+
+(toplevel
+  (dolist (name '(clear-paraphrase-caches clear-pg-caches verify-not trace-me
+                  show-new-kb-state clear-new-kb-state reset-term-classification-tree))
+    (register-api-predefined-function name)))
+
