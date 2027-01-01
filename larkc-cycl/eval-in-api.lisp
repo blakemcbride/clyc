@@ -368,6 +368,13 @@ place as SubL has them: REQUIRED arguments, then one for each of KEYWORDS."
 (defglobal *clyc-api-arity* (make-hash-table :test #'eq)
   "[Clyc] function name -> (REQUIRED . MAXIMUM), MAXIMUM NIL for any number.")
 
+;; [Clyc] 2027-01-01 (forms tests apiill2 to apiill4): the server signals an
+;; error when the truth-value argument of a taxonomy function is a string or
+;; a number; Clyc's functions do not look at that argument. It is checked
+;; here in the request, as it is written there, also inside other forms.
+(defglobal *clyc-api-tv-position* (make-hash-table :test #'eq)
+  "[Clyc] function name -> the place of its TV argument, counted from 0.")
+
 (defun clyc-note-api-arity (name)
   (let ((lambda-list (ignore-errors
                        ;; (SB-INTROSPECT is loaded after this file)
@@ -384,7 +391,25 @@ place as SubL has them: REQUIRED arguments, then one for each of KEYWORDS."
              (rest? (member '&rest lambda-list)))
         (unless (gethash name *clyc-api-arity*)
           (setf (gethash name *clyc-api-arity*)
-                (cons required (and (not rest?) (+ required optional)))))))))
+                (cons required (and (not rest?) (+ required optional)))))
+        ;; where the truth-value argument is, if there is one
+        (let ((tv (position "TV" lambda-list
+                            :test (lambda (name item) (and (symbolp item) (string= name item))))))
+          (when (and tv (position '&optional lambda-list) (> tv (position '&optional lambda-list))
+                     (not (gethash name *clyc-api-tv-position*)))
+            (setf (gethash name *clyc-api-tv-position*) (1- tv))))))))
+
+(defun clyc-check-api-truth-values (form)
+  (when (and (consp form) (listp (cdr form)) (null (cdr (last form))))
+    (unless (member (car form) '(quote function))
+      (when (symbolp (car form))
+        (let ((place (gethash (car form) *clyc-api-tv-position*)))
+          (when place
+            (let ((tv (nth place (cdr form))))
+              (when (or (stringp tv) (numberp tv))
+                (error "~s is not a truth value." tv))))))
+      (dolist (part form)
+        (clyc-check-api-truth-values part)))))
 
 (defun clyc-check-api-arity (request)
   (when (and (consp request) (symbolp (car request)) (listp (cdr request))
@@ -405,6 +430,7 @@ place as SubL has them: REQUIRED arguments, then one for each of KEYWORDS."
       (let ((*clyc-api-request?* t))
         (declare (special *clyc-api-request?*))
         (clyc-check-api-arity api-request)
+        (clyc-check-api-truth-values api-request)
         (eval-in-api-subl-eval (clyc-api-expand-backquotes api-request)))))
 
 (defun possibly-cyc-api-eval (api-request)

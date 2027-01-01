@@ -298,14 +298,36 @@ CANDIDATES if given."
 
 ;;; Why
 
+(defun clyc-sbhl-stored-links-monotonic-first (node module)
+  "[Clyc] As CLYC-SBHL-STORED-LINKS, with the monotonic links before the
+default ones. It is the order in which the server takes the #$isa links of
+a term when it justifies a disjointness (2027-01-01: the link it starts
+from in 43 of 45 answers; in stored order 35)."
+  (let* ((link (ignore-errors (get-sbhl-graph-link node module)))
+         (table (and link (not (sbhl-undirected-link-p link))
+                     (sbhl-directed-link-predicate-links link)))
+         (monotonic nil) (default nil))
+    (when (hash-table-p table)
+      (maphash (lambda (mt tv-links)
+                 (when (and (relevant-mt? mt) (hash-table-p tv-links))
+                   (maphash (lambda (tv nodes)
+                              (dolist (linked (if (listp nodes) nodes (list nodes)))
+                                (cond ((eq tv #$MonotonicallyTrue) (push linked monotonic))
+                                      ((eq tv #$DefaultTrue) (push linked default)))))
+                            tv-links)))
+               table))
+    (append (nreverse monotonic) (nreverse default))))
+
 (defun clyc-sbhl-stored-links (node module &optional inverse?)
   "[Clyc] The nodes NODE is linked to in MODULE, true links in the
 microtheories now relevant, in the order the graph holds them: by
 microtheory, then truth value, then node."
   (let* ((link (ignore-errors (get-sbhl-graph-link node module)))
-         (table (and link (if inverse?
-                              (sbhl-directed-link-inverse-links link)
-                              (sbhl-directed-link-predicate-links link))))
+         (table (cond ((null link) nil)
+                      ;; a symmetric predicate (#$disjointWith) has one table
+                      ((sbhl-undirected-link-p link) (sbhl-undirected-link-links link))
+                      (inverse? (sbhl-directed-link-inverse-links link))
+                      (t (sbhl-directed-link-predicate-links link))))
          (result nil))
     (when (hash-table-p table)
       (maphash (lambda (mt tv-links)
@@ -405,14 +427,11 @@ more than one link, the support for the transitivity of #$genls."
               (when path
                 (return
                   (cons (list (list #$isa v-term col) :true)
-                        (and (cdr path)
-                             (append (loop for (lower upper) on path
-                                           while upper
-                                           collect (list (list #$genls lower upper) :true))
-                                     (when (cddr path)
-                                       (list (make-hl-support
-                                              :isa (list #$isa #$genls #$TransitiveBinaryPredicate)
-                                              #$UniversalVocabularyMt :true-def))))))))))))
+                        ;; no support for the transitivity of #$genls here:
+                        ;; the server gives none in 60 of 60 answers
+                        (loop for (lower upper) on path
+                              while upper
+                              collect (list (list #$genls lower upper) :true)))))))))
        (let ((best nil))
          (dolist (col (asserted-isa v-term))
            (when (or (eq col collection) (and (fort-p col) (genl? col collection)))

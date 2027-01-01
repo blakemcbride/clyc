@@ -37,22 +37,27 @@
   (let ((specs (all-specs col mt tv)))
     (remove-if-not (lambda (candidate) (member candidate specs)) candidates)))
 
-;; [Clyc] 2026-12-31 (apisweep2): with something that is no function where
-;; the function belongs, the server answers NIL from each of these.
+;; [Clyc] 2026-12-31 (apisweep2), corrected 2027-01-01 (apiill3): the
+;; server calls the function only when there is something to call it on.
+;; With nothing (the collection has no genls, or is none) it answers NIL
+;; whatever was given as the function; otherwise what is no function is an
+;; error. SBCL checks the function before it looks at the list.
 (defun clyc-function-designator? (object)
   (or (functionp object)
       (and (symbolp object) object (not (keywordp object)) (fboundp object)
            (not (macro-function object)) (not (special-operator-p object)))))
 
+(defmacro clyc-when-any ((var list-form) &body body)
+  `(let ((,var ,list-form))
+     (and ,var (progn ,@body))))
+
 (defun all-genls-if (function col &optional mt tv)
   "[Cyc] Returns all genls of collection COL that satisfy FUNCTION"
-  (and (clyc-function-designator? function)
-       (remove-if-not function (all-genls col mt tv))))
+  (clyc-when-any (items (all-genls col mt tv)) (remove-if-not function items)))
 
 (defun all-specs-if (function col &optional mt tv)
   "[Cyc] Returns all specs of collection COL that satisfy FUNCTION"
-  (and (clyc-function-designator? function)
-       (remove-if-not function (all-specs col mt tv))))
+  (clyc-when-any (items (all-specs col mt tv)) (remove-if-not function items)))
 
 (defun all-genls-wrt (spec genl &optional mt tv)
   "[Cyc] Returns all genls of collection SPEC that are also specs of collection GENL"
@@ -86,11 +91,11 @@
 
 (defun any-all-genls (fn col &optional mt tv)
   "[Cyc] Return a non-nil result of applying FN to some all-genl of COL"
-  (and (clyc-function-designator? fn) (some fn (all-genls col mt tv))))
+  (clyc-when-any (items (all-genls col mt tv)) (some fn items)))
 
 (defun any-all-specs (fn col &optional mt tv)
   "[Cyc] Return a non-nil result of applying FN to some all-spec of COL"
-  (and (clyc-function-designator? fn) (some fn (all-specs col mt tv))))
+  (clyc-when-any (items (all-specs col mt tv)) (some fn items)))
 
 (defun any-genl-isa (col isa &optional mt tv)
   "[Cyc] Return some genl of COL that isa instance of ISA (if any such genl exists)"
@@ -288,7 +293,7 @@
 
 (defun any-wrt-all-isa (function term &optional mt tv)
   "[Cyc] Return the first encountered non-nil result of applying FUNCTION to the all-isa of TERM"
-  (and (clyc-function-designator? function) (some function (all-isa term mt tv))))
+  (clyc-when-any (items (all-isa term mt tv)) (some function items)))
 
 (defun map-all-isa (fn term &optional mt tv)
   "[Cyc] Apply FUNCTION to every all-isa of TERM"
@@ -908,7 +913,67 @@ stored sentence that calls the two disjoint; NIL when there is none."
           while above
           collect (list (list #$genls below above) :true))))
 
+;; [Clyc] 2027-01-01. The server's justification of a disjointness that
+;; rests on an asserted #$disjointWith, from 43 of its answers for random
+;; pairs (notes/modules.md): a depth-first search up from the first
+;; collection, over the stored links, stops at the first node with a
+;; #$disjointWith link into the genls of the second (43 of 43: that pair,
+;; and that chain); the chain on the other side is found going down from
+;; the disjoint node to the second collection, depth first over the stored
+;; spec links (37 of 43; at a node with over a thousand specs the server
+;; holds the links in another order than the dump).
+(defun clyc-why-disjoint-by-search (lower-a lower-b &optional (starts (list lower-a)))
+  "STARTS: the collections the search goes up from, in order (for a term
+that is no collection, the collections it is an instance of)."
+  (declare (ignorable lower-a))
+  (let* ((genls-module (get-sbhl-module #$genls))
+         (disjoint-module (get-sbhl-module #$disjointWith))
+         (above-b (make-hash-table :test #'eq))
+         (seen (make-hash-table :test #'eq)))
+    (labels ((mark (node)
+               (unless (gethash node above-b)
+                 (setf (gethash node above-b) t)
+                 (dolist (next (clyc-sbhl-stored-links node genls-module)) (mark next))))
+             (up (node path)
+               (unless (gethash node seen)
+                 (setf (gethash node seen) t)
+                 (let ((path (cons node path)))
+                   (dolist (other (clyc-sbhl-stored-links node disjoint-module))
+                     (when (gethash other above-b)
+                       (return-from up (values (reverse path) other))))
+                   (dolist (next (clyc-sbhl-stored-links node genls-module))
+                     (multiple-value-bind (found other) (up next path)
+                       (when found (return-from up (values found other))))))))
+             (down (node seen-down)
+               (setf (gethash node seen-down) t)
+               (if (eq node lower-b)
+                   (list node)
+                   (dolist (next (clyc-sbhl-stored-links node genls-module t) nil)
+                     (when (and (gethash next above-b) (not (gethash next seen-down)))
+                       (let ((path (down next seen-down)))
+                         (when path (return (cons node path)))))))))
+      (mark lower-b)
+      (multiple-value-bind (path-a other)
+          (dolist (start starts (values nil nil))
+            (multiple-value-bind (found other) (up start nil)
+              (when found (return (values found other)))))
+        (when path-a
+          (let* ((path-b (reverse (down other (make-hash-table :test #'eq))))
+                 (above-a (car (last path-a)))
+                 ;; the server writes the first collection's side first,
+                 ;; however the sentence is stored
+                 (sentence (list #$disjointWith above-a other)))
+            (when path-b
+              (flet ((steps (path) (loop for (below above) on path
+                                         while above
+                                         collect (list (list #$genls below above) :true))))
+                (append (steps path-a) (list (list sentence :true)) (steps path-b))))))))))
+
 (defun why-disjoint-collections (lower-a lower-b)
+  (or (ignore-errors (clyc-why-disjoint-by-search lower-a lower-b))
+      (why-disjoint-collections-shortest lower-a lower-b)))
+
+(defun why-disjoint-collections-shortest (lower-a lower-b)
   (multiple-value-bind (above-a above-b sentence) (asserted-disjoint-pair lower-a lower-b)
     (when sentence
       (append (genls-chain-justification lower-a above-a)
@@ -966,14 +1031,25 @@ stored sentence that calls the two disjoint; NIL when there is none."
   (with-optional-mt-relevance (mt)
     (if (member collection (asserted-false-values term #$isa 1 2 mt))
         (list (list (list #$not (list #$isa term collection)) :true))
-        (dolist (col (ignore-errors (asserted-isa term)))
-          (when (and (fort-p col) (fort-p collection)
-                     (ignore-errors (disjoint-with? col collection)))
-            (let ((why (why-disjoint-collections col collection)))
-              (when why
-                ;; the server writes the truth of this one link as a term
-                (return (cons (list (list #$isa term col) #$True-JustificationTruth)
-                              why)))))))))
+        (or
+         ;; [Clyc] 2027-01-01: one search up from the collections TERM is an
+         ;; instance of, the monotonic #$isa links first (the server's order)
+         (ignore-errors
+          (let ((why (and (fort-p collection)
+                          (clyc-why-disjoint-by-search
+                           term collection
+                           (clyc-sbhl-stored-links-monotonic-first term (get-sbhl-module #$isa))))))
+            (when why
+              (let ((col (second (first (first why)))))
+                (cons (list (list #$isa term col) #$True-JustificationTruth) why)))))
+         (dolist (col (ignore-errors (asserted-isa term)))
+           (when (and (fort-p col) (fort-p collection)
+                      (ignore-errors (disjoint-with? col collection)))
+             (let ((why (why-disjoint-collections col collection)))
+               (when why
+                 ;; the server writes the truth of this one link as a term
+                 (return (cons (list (list #$isa term col) #$True-JustificationTruth)
+                               why))))))))))
 
 (defun why-not-genl-predicate? (spec genl &optional mt tv behavior)
   "[Cyc] A justification of (not (genlPreds SPEC GENL))"
