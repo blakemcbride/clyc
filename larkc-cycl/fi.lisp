@@ -568,10 +568,40 @@ commutative binary predicate; else NIL."
                  (not (equal (second literal) (third literal))))
         (make-gaf-cnf (list (first literal) (third literal) (second literal)))))))
 
+;; [Clyc] 2027-01-01 (random editing scenarios vz4, vz5, vz8, vz10, vz13 and
+;; a probe of 68 calls): a sentence with a bare symbol in it, NIL or FOO,
+;; in any place. The server's CYC-UNASSERT, FI-UNASSERT-INT,
+;; KE-UNASSERT-NOW, CYC-REMOVE-ALL-ARGUMENTS and CYC-TMS-RECONSIDER-SENTENCE
+;; give NIL for it, where they give T for any other sentence that is not in
+;; the KB (a number, a string or a keyword in the same place gives T). It
+;; comes up when a constant is looked up by a name that is gone. Not counted
+;; as bare: a keyword, a variable, and what is inside a #$SubLQuoteFn or
+;; #$ExpandSubLFn term, which the KB's own facts hold.
+(defun clyc-sentence-has-bare-symbol? (sentence)
+  (and (consp sentence)
+       (not (member (car sentence) (list #$SubLQuoteFn #$ExpandSubLFn)))
+       (loop for tail = sentence then (cdr tail)
+             while (consp tail)
+             thereis (let ((item (car tail)))
+                       (cond ((consp item) (clyc-sentence-has-bare-symbol? item))
+                             ((null item) t)
+                             ((symbolp item)
+                              (not (or (keywordp item) (eq item t)
+                                       (ignore-errors (el-var? item)))))
+                             (t nil))))))
+
+(defun clyc-bare-symbol-sentence-not-in-kb? (sentence mt)
+  "Whether SENTENCE has a bare symbol in it and is not an assertion of MT as it stands."
+  (and (clyc-sentence-has-bare-symbol? sentence)
+       (null (ignore-errors (find-assertion-cycl sentence mt)))))
+
 (defun fi-unassert-int-unjournalled (sentence mt)
   (reset-fi-error-state)
   (unless (el-formula-p sentence)
     (signal-fi-error (list :arg-error "Expected a cons, got ~S" sentence))
+    (return-from fi-unassert-int-unjournalled nil))
+  (when (clyc-bare-symbol-sentence-not-in-kb? sentence mt)
+    (signal-fi-error (list :arg-error "Expected a sentence, got ~S" sentence))
     (return-from fi-unassert-int-unjournalled nil))
   (let ((ans nil)
         (environment (get-forward-inference-environment)))

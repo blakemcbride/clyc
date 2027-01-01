@@ -634,7 +634,9 @@ the KB; the assertion goes with its last argument."
   "[Cyc] Reconsider all arguments for SENTENCE within MT. Return T if the operation succeeded, NIL if there was an error."
   ;; [Clyc] T for any sentence, in the KB or not, as on the server; NIL for
   ;; what is not a sentence
+  ;; [Clyc] 2027-01-01: nor for one with a bare symbol in it
   (and (consp sentence)
+       (not (clyc-bare-symbol-sentence-not-in-kb? sentence (or mt *mt*)))
        (let ((assertions (find-kb-assertions sentence (or mt *mt*))))
          (dolist (assertion assertions)
            (tms-reconsider-assertion-arguments assertion))

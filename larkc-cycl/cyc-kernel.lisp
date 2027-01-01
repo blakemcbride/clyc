@@ -491,6 +491,10 @@ tautology: each of its clauses has some literal both ways, as in
   (unless (and (or (assertion-p sentence) (possibly-sentence-p sentence))
                (or (null mt) (possibly-mt-p mt)))
     (return-from cyc-unassert nil))
+  ;; [Clyc] 2027-01-01: NIL for a sentence with a bare symbol in it (see
+  ;; CLYC-SENTENCE-HAS-BARE-SYMBOL?)
+  (when (and mt (clyc-bare-symbol-sentence-not-in-kb? sentence mt))
+    (return-from cyc-unassert nil))
   ;; [Clyc] An assertion in place of a sentence is taken as its formula in
   ;; its own microtheory: the Java client's unassertMtContents sends the
   ;; assertions it was given. (The server takes it without an error and

@@ -1770,6 +1770,9 @@ deduction from B's own (#$isa B #$UnaryPredicate) when A had that fact too).")
   ;; server (T came back)
   (unless (or (assertion-p sentence) (consp sentence))
     (return-from cyc-remove-all-arguments nil))
+  ;; [Clyc] 2027-01-01: nor for one with a bare symbol in it
+  (when (clyc-bare-symbol-sentence-not-in-kb? sentence (or mt *mt*))
+    (return-from cyc-remove-all-arguments nil))
   (let ((assertion (find-assertion-cycl sentence (or mt *mt*))))
     (when assertion
       (let ((journal-sentence (ignore-errors (kb-journal-term sentence)))
