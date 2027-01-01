@@ -1,0 +1,78 @@
+200 (#$and (#$isa ?X #$Dog) (#$isa ?X #$Dog))
+200 (#$and (#$isa ?X #$Dog))
+200 (#$or (#$isa ?X #$Dog))
+200 (#$not (#$not (#$isa ?X #$Dog)))
+200 (#$implies (#$and (#$isa ?X #$Dog) (#$isa ?X #$Cat)) (#$and (#$isa ?X #$Dog) (#$isa ?X #$Cat)))
+200 (#$thereExists ?X (#$thereExists ?Y (#$isa ?X ?Y)))
+200 (#$and (#$genls #$Dog ?X) (#$genls ?X #$Animal))
+200 (#$and (#$isa ?X #$Dog) (#$and (#$isa ?X #$Cat) (#$isa ?X #$Animal)))
+200 (#$or (#$isa ?X #$Dog) (#$or (#$isa ?X #$Cat) (#$isa ?X #$Animal)))
+200 (#$implies (#$isa ?X #$Dog) (#$implies (#$isa ?X #$Cat) (#$isa ?X #$Animal)))
+200 (#$forAll ?X (#$implies (#$isa ?X #$Dog) (#$isa ?X #$Animal)))
+200 (#$and (#$not (#$isa ?X #$Dog)) (#$not (#$isa ?X #$Cat)))
+200 (#$and (#$isa #$Dog #$Collection) (#$genls #$Dog #$Animal))
+200 (#$and (#$isa #$Dog #$Collection) (#$isa #$Cat #$Collection))
+200 (#$equals (#$PlusFn 1 2) 3)
+200 (#$thereExists ?X (#$and (#$isa ?X #$Dog) (#$likesAsFriend #$Dog ?X)))
+200 (#$denotation)
+200 (#$denotation)
+200 (#$denotation)
+200 (#$denotation)
+200 (#$denotation)
+200 (#$denotation)
+200 (#$denotationRelatedTo #$denotation)
+200 (#$denotation)
+200 T
+200 T
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 "dog"
+200 "geese"
+200 "children"
+200 "box"
+200 "city"
+200 "glass"
+200 "wolve"
+200 "men"
+200 "fish"
+200 "Dog"
+200 ""
+500 "5 is not of type: SEQUENCE. "
+200 (#$isa #$Dog #$Collection)
+200 ("Dog" "NoSuchThingXyz")
+200 "Dog"
+200 (#$isa "Dog" #$Collection)
+200 (#$or 2 (#$and 2 3) (#$and 2 3 4))
+200 (#$or 1 (#$and 1 2))
+200 "glass"
+200 "bu"
+200 "church"
+200 "dish"
+200 "buzz"
+200 "heroe"
+200 "i"
+200 ""
+200 "y"
+200 "e"
+200 "ty"
+200 "hors"
+200 "DOG"
+200 "two dog"
+200 "analys"
+200 T
+200 T
+200 NIL
+200 NIL
+200 NIL
+200 (#$or 2)
+200 NIL
+200 NIL
+200 (#$or B (#$and B C) (#$and B C D) (#$and B C D E))
+500 "Cannot make an arity 0 function from #<Function DETERMINE-DENOTATION-PREDS> {req=1 ...} "
+500 "Cannot make an arity 2 function from #<Function DETERMINE-DENOTATION-PREDS> {req=1 opt=0 allowsrest=false} "
+500 "Cannot make an arity 0 function from #<Function EL-CONTRACTION> {req=1 ...} "
+500 "Cannot make an arity 0 function from #<Function RESOLVE-NEW-CONSTANTS> {req=1 ...} "
+200 5
+200 NIL

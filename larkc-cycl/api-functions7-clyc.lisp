@@ -469,6 +469,65 @@ as on the server."
                          context backchain number time depth))))
       (fi-ask formula mt backchain number time depth)))
 
+;; [Clyc] 2026-12-31 (apiport test misc1port). All the names the server
+;; accepts and Clyc lacked were called there with no argument and, the 136
+;; of one argument that are not page handlers, with a constant, a string, a
+;; sentence and a number. Nearly all are hollow in OpenCyc (NIL, or an error
+;; from inside). The few below answer; each is written from those answers.
+
+(defun determine-denotation-preds (mode)
+  "[Clyc] The predicates that relate a word to what it denotes: with
+:RELATED also #$denotationRelatedTo."
+  (if (eq mode :related)
+      (list #$denotationRelatedTo #$denotation)
+      (list #$denotation)))
+
+(defun lexical-context-p (object)
+  "[Clyc] T when OBJECT can be a microtheory of the lexicon: a FORT or a
+microtheory expression."
+  (and (or (fort-p object)
+           (and (consp object)
+                (member (car object) (list #$MtSpace #$MtTimeDimFn #$MtTimeWithGranularityDimFn
+                                           #$MtUnionFn))))
+       t))
+
+(defun plural-noun-to-sg (string)
+  "[Clyc] STRING without its plural ending, by the letters alone (the server
+does the same: \"wolves\" gives \"wolve\", \"geese\" stays)."
+  (unless (typep string 'sequence)
+    (error "~s is not of type: SEQUENCE." string))
+  (let* ((string (coerce string 'string))
+         (n (length string)))
+    (flet ((ends (suffix)
+             (let ((m (length suffix)))
+               (and (>= n m) (string-equal suffix string :start2 (- n m))))))
+      (cond ((ends "ies") (concatenate 'string (subseq string 0 (- n 3)) "y"))
+            ((ends "ss") string)
+            ((or (ends "ses") (ends "xes") (ends "zes") (ends "ches") (ends "shes"))
+             (subseq string 0 (- n 2)))
+            ((ends "s") (subseq string 0 (- n 1)))
+            (t string)))))
+
+(defun el-contraction (object)
+  "[Clyc] ASSUMPTION: the server gave back every sentence it was asked
+(conjunctions of one, doubled negations, nested quantifiers) unchanged."
+  object)
+
+(defun resolve-new-constants (object)
+  "[Clyc] ASSUMPTION: the server gave back everything it was given unchanged."
+  object)
+
+(defun expand-join-left (list)
+  "[Clyc] From (OP A B C ...): (#$or A (#$and A B) (#$and A B C) ...)."
+  (when (and (consp list) (consp (cdr list)))
+    (let ((terms (cdr list)) (result nil) (sofar nil))
+      (dolist (term terms)
+        (setf sofar (append sofar (list term)))
+        (push (if (cdr sofar) (cons #$and sofar) term) result))
+      (cons #$or (nreverse result)))))
+
 (toplevel
-  (dolist (name '(fi-hypothesize fi-prove max-floor-mts-of-nat tl-function-term-to-el))
+  (dolist (name '(fi-hypothesize fi-prove max-floor-mts-of-nat tl-function-term-to-el
+                  determine-denotation-preds lexical-context-p plural-noun-to-sg
+                  el-contraction resolve-new-constants expand-join-left))
     (register-api-predefined-function name)))

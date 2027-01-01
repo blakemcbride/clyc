@@ -6372,9 +6372,9 @@ Function, *not defined*.
 
 ## Other names the API accepts
 
-1114 further names are registered as callable through the API without a
+1119 further names are registered as callable through the API without a
 signature (SubL primitives, iteration macros, and functions of the original
-engine). Clyc defines 984 of them. Where Clyc's own definition has a
+engine). Clyc defines 990 of them. Where Clyc's own definition has a
 documentation string, it is given.
 
 - `*`: Return the product of its arguments. With no args, returns 1.
@@ -6815,6 +6815,7 @@ documentation string, it is given.
 - `destroy-problem-store-by-name`
 - `destructuring-bind-must-consp`
 - `destructuring-bind-must-listp`
+- `determine-denotation-preds`: [Clyc] The predicates that relate a word to what it denotes: with :RELATED also #$denotationRelatedTo.
 - `dictionary-enter`
 - `dictionary-keys`
 - `dictionary-length`
@@ -6860,6 +6861,7 @@ documentation string, it is given.
 - `echo-stream-input-stream`
 - `echo-stream-output-stream`
 - `eighth`: Return the 8th object in a list or NIL if there is no 8th object.
+- `el-contraction`: [Clyc] ASSUMPTION: the server gave back every sentence it was asked (conjunctions of one, doubled negations, nested quantifiers) unchanged.
 - `el-expand-all`: [Cyc] RELATION with every use of a relation that has an #$expansion replaced by it, at any depth: (#$lessThan 1 2) becomes (#$greaterThan 2 1). Nothing is evaluated.
 - `el-lenient-wff-assertible?`: [Clyc] Whether SENTENCE breaks no constraint on what may be asserted in MT, by the lenient check.
 - `el-negate`: The negation of SENTENCE; a negation loses its #$not.
@@ -6879,6 +6881,7 @@ documentation string, it is given.
 - `evenp`: Is this integer even?
 - `exit` (*not defined*)
 - `exp`: Return e raised to the power NUMBER.
+- `expand-join-left`: [Clyc] From (OP A B C ...): (#$or A (#$and A B) (#$and A B C) ...).
 - `explanation-of-why-not-wff`
 - `explanation-of-why-not-wff-ask`
 - `expression-ntransform`: EXPRESSION-TRANSFORM that changes EXPRESSION itself.
@@ -7090,6 +7093,7 @@ documentation string, it is given.
 - `ldiff`: Return a new list, whose elements are those of LIST that appear before    OBJECT. If OBJECT is not a tail of LIST, a copy of LIST is returned.    LIST must be a proper list or a dotted list.
 - `length`: Return an integer that is the length of SEQUENCE.
 - `lengths=`: Has every sequence in the list SEQUENCES the length N?
+- `lexical-context-p`: [Clyc] T when OBJECT can be a microtheory of the lexicon: a FORT or a microtheory expression.
 - `lisp-implementation-type`
 - `lisp-implementation-version`
 - `list`: Construct and return a list containing the objects ARGS.
@@ -7229,6 +7233,7 @@ documentation string, it is given.
 - `peek-char`
 - `phrase-for-mt`: The name of the microtheory MT as words, without a final Mt: #$UniverseDataMt is "Universe Data", #$BaseKB "Base KB".
 - `pif-feature`
+- `plural-noun-to-sg`: [Clyc] STRING without its plural ending, by the letters alone (the server does the same: "wolves" gives "wolve", "geese" stays).
 - `plusp`: Is this real number strictly positive?
 - `position`
 - `position-if`
@@ -7312,7 +7317,7 @@ documentation string, it is given.
 - `remprop`: Look on property list of SYMBOL for property with specified   INDICATOR. If found, splice this indicator and its value out of   the plist, and return the tail of the original list starting with   INDICATOR. If not found, return () with no side effects.    NOTE: The ANSI specification requires REMPROP to return true (not false)   or false (the symbol NIL). Portable code should not rely on any other value.
 - `rename-file`: Rename FILE to have the specified NEW-NAME. If FILE is a stream open to a file, then the associated file is renamed.
 - `replace`: Destructively modifies SEQUENCE1 by copying successive elements into it from the SEQUENCE2.  Elements are copied to the subsequence bounded by START1 and END1, from the subsequence bounded by START2 and END2. If these subsequences are not of the same length, then the shorter length determines how many elements are copied.
-- `resolve-new-constants` (*not defined*)
+- `resolve-new-constants`: [Clyc] ASSUMPTION: the server gave back everything it was given unchanged.
 - `rest`: Means the same as the cdr of a list.
 - `return-document-as-string` (*not defined*)
 - `revappend`: Return (append (reverse x) y).
