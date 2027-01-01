@@ -2067,6 +2067,10 @@ else as it is. From the server."
   (when (and (eq (symbol-package name) (find-package :clyc))
              (fboundp name)
              (not (macro-function name)))
+    ;; [Clyc] 2026-12-31: and the argument counts (see CLYC-CHECK-API-ARITY)
+    (when (or (gethash name *api-predefined-function-table*)
+              (member name *api-symbols*))
+      (clyc-note-api-arity name))
     (let ((string (documentation name 'function)))
       (when string
         (setf (gethash name *clyc-wrapped-function-documentation*) string)))))

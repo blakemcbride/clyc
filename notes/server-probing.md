@@ -76,3 +76,9 @@ What the server's prompt will not do can be asked through its text API port (360
 - The cyclist is `#$Guest`, and the queued `ke-create`, `ke-assert`, `ke-kill` answer `500 "KB editing is not allowed for users logged in as #$Guest."`.
 
 The server is started with `start.sh --isolated` (no network at all) and the forms are sent from inside its own network namespace (`nsenter -t PID -U -n`), so no port of this machine is used: a Clyc of the user's on 3602 no longer blocks the test, as it did with `start.sh` and its forwarded ports. One call hung the server and is in no test: `fi-hypothesize` with a name prefix that has a space in it.
+
+## A probe can write a file (2026-12-31)
+
+Calling functions the server has and Clyc lacks with a string argument wrote a file: `(pickle-constants "dog")` left a 13 MB `dog` in `opencyc-4.0/server/cyc/run/` (found and removed the same evening). `start.sh --isolated` shuts the network off, not the server's own directory. So: leave out of a sweep of unknown functions every name with `pickle`, `write`, `save`, `export`, `output`, `copy`, `file`, `directory`, `dump`, `load`, `transcript`, `temp` or `stream` in it, and after such a sweep list what is new under `opencyc-4.0/` outside `transcripts/` (`find opencyc-4.0 -newermt "DATE TIME" -type f`).
+
+Also from that day's sweeps: a reply whose value is a string with newlines comes as several lines (`apiport-test.sh` joins them now); the wait for stack-trace lines after each error reply is 2 s by default and `APIPORT_DRAIN=0.4` is enough; `y-or-n-p`, `(peek-char)`, `(read)` wait on the connection; `pred-refs` on `#$isa`, `argn-genl-of`, `uniquify-constant-name` and `gentemp-constant` with two constants break the connection.

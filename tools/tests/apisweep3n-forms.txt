@@ -1,0 +1,8 @@
+(length (all-genls #$Dog))
+(length (all-genls #$Dog #$Animal))
+(length (all-genls-in-any-mt #$Dog))
+(length (all-spec-predicates #$isa))
+(length (all-specs #$Dog))
+(length (all-specs #$Dog #$Animal))
+(length (collection-leaves #$Dog))
+(length (collection-leaves #$Dog #$Animal))

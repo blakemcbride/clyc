@@ -357,6 +357,46 @@ place as SubL has them: REQUIRED arguments, then one for each of KEYWORDS."
                                    (list :clyc-unquote (read stream t nil t)))))
     (values (read-from-string string))))
 
+;; [Clyc] 2026-12-31 (API sweep, third part): the server refuses a call with
+;; too few or too many arguments ("Cannot make an arity 0 function from
+;; #<Function ALL-GENLS> {req=1 ...}"). About seventy functions here are
+;; wrapped at the end of api-functions5-clyc.lisp in a function of any
+;; number of arguments (so that an argument of the wrong kind gives NIL as
+;; on the server) and answered NIL for such a call. The argument counts of
+;; the functions are noted there before the wrapping, and a request is
+;; checked against them here.
+(defglobal *clyc-api-arity* (make-hash-table :test #'eq)
+  "[Clyc] function name -> (REQUIRED . MAXIMUM), MAXIMUM NIL for any number.")
+
+(defun clyc-note-api-arity (name)
+  (let ((lambda-list (ignore-errors
+                       ;; (SB-INTROSPECT is loaded after this file)
+                       (funcall (find-symbol "FUNCTION-LAMBDA-LIST" "SB-INTROSPECT") name))))
+    (when (and (listp lambda-list) (not (member '&key lambda-list)))
+      (let* ((required (or (position-if (lambda (x) (member x lambda-list-keywords)) lambda-list)
+                           (length lambda-list)))
+             (optional (let ((p (position '&optional lambda-list)))
+                         (if p
+                             (- (or (position-if (lambda (x) (member x '(&rest &aux))) lambda-list)
+                                    (length lambda-list))
+                                p 1)
+                             0)))
+             (rest? (member '&rest lambda-list)))
+        (unless (gethash name *clyc-api-arity*)
+          (setf (gethash name *clyc-api-arity*)
+                (cons required (and (not rest?) (+ required optional)))))))))
+
+(defun clyc-check-api-arity (request)
+  (when (and (consp request) (symbolp (car request)) (listp (cdr request))
+             (null (cdr (last request))))
+    (let ((arity (gethash (car request) *clyc-api-arity*))
+          (given (length (cdr request))))
+      (when (and arity
+                 (or (< given (car arity))
+                     (and (cdr arity) (> given (cdr arity)))))
+        (error "Cannot make an arity ~d function from #<Function ~a> {req=~d ...}"
+               given (car request) (car arity))))))
+
 (defun cyc-api-eval (api-request)
   "[Cyc] Evaluate API-REQUEST under the evaluation assumptions of the CYC-API server"
   (if *eval-in-api?*
@@ -364,6 +404,7 @@ place as SubL has them: REQUIRED arguments, then one for each of KEYWORDS."
       ;; [Clyc] *CLYC-API-REQUEST?*: see the end of ke.lisp
       (let ((*clyc-api-request?* t))
         (declare (special *clyc-api-request?*))
+        (clyc-check-api-arity api-request)
         (eval-in-api-subl-eval (clyc-api-expand-backquotes api-request)))))
 
 (defun possibly-cyc-api-eval (api-request)

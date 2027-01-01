@@ -178,8 +178,11 @@ and permission notice:
 (defun default-validate-api-request (api-request)
   (when (clyc-nested-too-deep? api-request) ; [Clyc] 2026-12-30
     (error "Invalid API Request: nested more than ~d deep" *clyc-max-nesting-depth*))
+  ;; [Clyc] 2026-12-31 (API sweep): Y-OR-N-P and YES-OR-NO-P are no API
+  ;; functions on the server; here they made the request wait on the console.
   (unless (and (consp api-request)
                (symbolp (car api-request))
+               (not (member (car api-request) '(y-or-n-p yes-or-no-p)))
                (or (fboundp (car api-request))
                    (special-operator-p (car api-request))))
     (error "Invalid API Request: ~s is not a valid API function symbol"

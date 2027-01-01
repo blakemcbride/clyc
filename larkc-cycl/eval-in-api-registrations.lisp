@@ -95,7 +95,9 @@ and permission notice:
     substitute-if sxhash symbol-function symbol-name symbolp symbolp tailp tan
     tenth terpri third tree-equal true truncate type-of unintern union
     upper-case-p valid-process-p values vector vectorp warn write-image
-    y-or-n-p yes-or-no-p zerop
+    ;; [Clyc] 2026-12-31: Y-OR-N-P and YES-OR-NO-P taken out: the server has
+    ;; neither as an API function, and a request would wait on the console.
+    zerop
     property-list-member ;; SUBLISP:PROPERTY-LIST-MEMBER in Java
     cdestructuring-bind-error ;; SUBLISP:CDESTRUCTURING-BIND-ERROR in Java
     destructuring-bind-must-consp ;; SUBLISP:DESTRUCTURING-BIND-MUST-CONSP in Java
