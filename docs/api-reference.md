@@ -6374,9 +6374,9 @@ Function, *not defined*.
 
 ## Other names the API accepts
 
-1638 further names are registered as callable through the API without a
+1645 further names are registered as callable through the API without a
 signature (SubL primitives, iteration macros, and functions of the original
-engine). Clyc defines 1535 of them. Where Clyc's own definition has a
+engine). Clyc defines 1542 of them. Where Clyc's own definition has a
 documentation string, it is given.
 
 - `*`: Return the product of its arguments. With no args, returns 1.
@@ -6691,6 +6691,7 @@ documentation string, it is given.
 - `cyc-add-english-suffix`
 - `cyc-add-known-antecedent-rule`: [Clyc] A hook with nothing to keep up in Clyc (kb-hooks-nocache-clyc.lisp): NIL.
 - `cyc-add-reformulation-assertion`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives (api-hollow-clyc.lisp).
+- `cyc-arbitrary-path-4d-ordering`: [Clyc] No value, as on the OpenCyc 4.0 server (kb-hooks-nocache-clyc.lisp).
 - `cyc-arc-cosecant`
 - `cyc-arc-cosine`
 - `cyc-arc-cotangent`
@@ -6724,6 +6725,7 @@ documentation string, it is given.
 - `cyc-difference`
 - `cyc-different`: [Cyc] #$evaluationDefn for #$different
 - `cyc-different-symbols`
+- `cyc-equals-quad-3d`: [Clyc] No value, as on the OpenCyc 4.0 server (kb-hooks-nocache-clyc.lisp).
 - `cyc-evaluate-subl` (*not defined*)
 - `cyc-even-number`
 - `cyc-except-added`: [Clyc] A hook with nothing to keep up in Clyc (kb-hooks-nocache-clyc.lisp): NIL.
@@ -6799,6 +6801,7 @@ documentation string, it is given.
 - `cyc-plus`
 - `cyc-plus-all`
 - `cyc-point-4-time`: [Clyc] Signals the error the OpenCyc 4.0 server signals for every call (api-hollow-clyc.lisp).
+- `cyc-point-matches-quad-3d`: [Clyc] No value, as on the OpenCyc 4.0 server (kb-hooks-nocache-clyc.lisp).
 - `cyc-position`
 - `cyc-positive-integer`: [Cyc] defnIff for #$PositiveInteger
 - `cyc-positive-number`
@@ -6872,15 +6875,18 @@ documentation string, it is given.
 - `cyc-system-term-p`
 - `cyc-tangent`
 - `cyc-term-from-sparql-uri`: The term a URI of the OpenCyc concept pages names, by the compact id after its last /concept/ (an error if that is not the id of anything); for any other URI the term (#$ResourceWithURIFn URI).
+- `cyc-term-uri-fn`: [Clyc] No value, as on the OpenCyc 4.0 server (kb-hooks-nocache-clyc.lisp).
 - `cyc-thesaurus-feature`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives (api-hollow-clyc.lisp).
 - `cyc-time-elapsed`
 - `cyc-time-elapsed-decode-string`
 - `cyc-time-elapsed-encode-string`
+- `cyc-time-interval-of-spec-string`: [Clyc] No value, as on the OpenCyc 4.0 server (kb-hooks-nocache-clyc.lisp).
 - `cyc-times`
 - `cyc-trim-whitespace`
 - `cyc-true-subl` (*not defined*)
 - `cyc-types-most-often-asserted-using-tool` (*not defined*)
 - `cyc-unicode-denoting-ascii-string-p`
+- `cyc-unique-ws`: [Clyc] No value, as on the OpenCyc 4.0 server (kb-hooks-nocache-clyc.lisp).
 - `cyc-zip-code-five-digit`
 - `cyc-zip-code-nine-digit`
 - `cycl-asserted-assertion?`
@@ -7848,6 +7854,7 @@ documentation string, it is given.
 - `sqrt`: Return the square root of NUMBER.
 - `st-similarity-entrance`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives (api-hollow-clyc.lisp).
 - `stable-sort`: Destructively sort SEQUENCE. PREDICATE should return non-NIL if    ARG1 is to precede ARG2.
+- `state-or-province-for-city-defn`: [Clyc] No value, as on the OpenCyc 4.0 server (kb-hooks-nocache-clyc.lisp).
 - `streamp`
 - `string`: Coerces X into a string. If X is a string, X is returned. If X is a    symbol, its name is returned. If X is a character then a one element    string containing that character is returned. If X cannot be coerced    into a string, an error occurs.
 - `string-capitalize`

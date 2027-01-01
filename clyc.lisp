@@ -302,7 +302,13 @@ function the KB names with one of *KB-HOOK-PREDICATE-NAMES*, sorted by name."
               (when (and symbol (not (keywordp symbol)))
                 (let ((entry (or (gethash (symbol-name symbol) table)
                                  (setf (gethash (symbol-name symbol) table)
-                                       (list (and (fboundp symbol) (not (get symbol :clyc-hollow)) t) nil)))))
+                                       (list (and (fboundp symbol)
+                                                  (or (not (get symbol :clyc-hollow))
+                                                      ;; a hook with nothing to keep up in Clyc
+                                                      ;; (kb-hooks-nocache-clyc.lisp)
+                                                      (get symbol :clyc-nocache-hook))
+                                                  t)
+                                             nil)))))
                   (let ((cell (assoc predicate-name (second entry) :test #'string=)))
                     (if cell
                         (incf (cdr cell))

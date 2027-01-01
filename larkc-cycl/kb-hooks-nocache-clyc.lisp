@@ -57,3 +57,66 @@
   add-gen-template remove-gen-template
   add-gen-template-expansion remove-gen-template-expansion
   add-gen-template-query-sentence remove-gen-template-query-sentence)
+
+;;; The same for the hooks that api-hollow-clyc.lisp already holds as
+;;; functions that give NIL for everything, or that were not defined at all:
+;;; the rest of the lexicon's and the generation's table hooks, those of the
+;;; reformulator (not ported), of the concept filters (an application the
+;;; port does not include), and the remaining cache hooks of the engine
+;;; (notes/kb-editing.md, "Every function the KB names, counted": Clyc's
+;;; global caches are cleared on any change of the store). Each is marked
+;;; :CLYC-NOCACHE-HOOK, and docs/kb-hooks.md counts a hook so marked as
+;;; defined; one that had no definition gets the do-nothing one here.
+
+(defmacro clyc-mark-nocache-hooks (&rest names)
+  `(dolist (name ',names)
+     (unless (fboundp name)
+       (setf (symbol-function name)
+             (lambda (argument assertion)
+               (declare (ignore argument assertion))
+               nil))
+       (register-api-predefined-function name))
+     (setf (get name :clyc-nocache-hook) t)))
+
+(clyc-mark-nocache-hooks
+  ;; tables of the lexicon and of generation
+  add-affix-semantics remove-affix-semantics add-affix-string remove-affix-string
+  add-basic-speech-part-pred remove-basic-speech-part-pred
+  add-derivational-affix-base-pos remove-derivational-affix-base-pos
+  add-determiner-agreement add-generation-assertion
+  add-index-sub-words-for-arg remove-index-sub-words-for-arg
+  add-lexicon-predicate add-regular-suffix remove-regular-suffix
+  add-semantic-assertion add-speech-part-preds remove-speech-part-preds
+  add-tiny-icon remove-tiny-icon add-to-contraction-ht remove-from-contraction-ht
+  ;; the reformulator and the concept filters
+  cyc-add-reformulation-assertion cyc-remove-reformulation-assertion
+  nodes-for-concept-filter-after-adding
+  ;; caches of the engine
+  add-ist after-wff-constraint-satisfied clear-unit-multiplication-factor-caches
+  clear-wff-constraint-dependent-caches cyc-add-element-of
+  decache-some-equality-assertions-somewhere hl-prototypical-instance-after-removing
+  pgia-after-adding-pgia remove-dependent-term)
+
+;;; Evaluation functions (#$evaluationDefn) that give no value on the server
+;;; for anything asked: (#$evaluate ?X (#$TermURIFn #$Dog)),
+;;; (#$StateForCityFn #$CityOfAustinTX), (#$TransformRelationTuplesFn ...),
+;;; (#$TimeIntervalOfSpecStringFn "[2008-08-15, 2010-02-27]") have no answer
+;;; in #$BaseKB or #$EverythingPSC, and called through its API each of these
+;;; throws :UNEVALUATABLE for what it was given. They do the same here, which
+;;; is what an evaluation function with no definition does in a query: no
+;;; value. None computes anything from its arguments.
+
+(defmacro clyc-define-unevaluatable (&rest names)
+  `(progn
+     ,@(mapcar (lambda (name)
+                 `(progn
+                    (defun ,name (&rest arguments)
+                      "[Clyc] No value, as on the OpenCyc 4.0 server (kb-hooks-nocache-clyc.lisp)."
+                      (declare (ignore arguments))
+                      (throw :unevaluatable t))
+                    (register-api-predefined-function ',name)))
+               names)))
+
+(clyc-define-unevaluatable
+  cyc-term-uri-fn state-or-province-for-city-defn cyc-time-interval-of-spec-string
+  cyc-equals-quad-3d cyc-point-matches-quad-3d cyc-arbitrary-path-4d-ordering cyc-unique-ws)
