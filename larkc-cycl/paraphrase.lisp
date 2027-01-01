@@ -185,6 +185,9 @@ letter a capital."
   "PHRASES as a list in English: a, b and c."
   (format nil "~{~#[~;~a~;~a and ~a~:;~@{~a~#[~;, and ~:;, ~]~}~]~}" phrases))
 
+(defvar *paraphrase-keep-predicate-names?* nil
+  "[Clyc] T to write a predicate that is an argument by its CycL name.")
+
 ;; [Clyc] 2026-12-31: in a sentence made from a #$genFormat template the
 ;; server names a predicate as it names any constant, by its string in the
 ;; KB or the words of its name ("the first argument to `Subject Roles' must
@@ -305,10 +308,14 @@ numeric argument is 1 and the second otherwise."
           ;; A predicate named as a term keeps its own name: the KB's strings
           ;; for predicates are nouns ("site" for #$objectFoundInLocation).
           ((constant-p term)
-           (if (and (paraphrase-predicate-name? term)
+           ;; [Clyc] 2026-12-31, night: a predicate that is spoken about is
+           ;; named as the server names it everywhere, by its string or the
+           ;; words of its name ("Works In Environment is a predicate ..."),
+           ;; not only inside a template. *PARAPHRASE-KEEP-PREDICATE-NAMES?*
+           ;; gives the CycL name back ("worksInEnvironment").
+           (if (and *paraphrase-keep-predicate-names?*
+                    (paraphrase-predicate-name? term)
                     (not *paraphrase-server-predicate-names?*)
-                    ;; [Clyc] 2026-12-31: only a predicate keeps its name; a
-                    ;; collection named with a small letter (#$oboGo:...) does not
                     (ignore-errors (predicate? term)))
                (constant-name term)
                ;; [Clyc] 2026-12-31: a function named by itself has a gap in

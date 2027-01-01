@@ -199,7 +199,7 @@ A question with \cyc{or} at the top cannot be continued.
                 #$EverythingPSC
                 '(:metrics (:answer-count :total-steps :problem-count
                             :total-time))))
-(37 63 17 12001/1000000)
+(37 63 17 11001/1000000)
 \end{clyc}
 
 The names are \kw{answer-count}, \kw{total-steps}, \kw{steps-to-first-answer},
@@ -279,8 +279,11 @@ be left out; then the current microtheory counts, so give it.
 * (all-isa #$PlanetMars #$BaseKB)
 (#$Thing #$Location-Underspecified #$Trajector-Underspecified #$Individual)
 * (why-isa? #$PlanetMars #$AstronomicalBody #$UniverseDataMt)
-(((#$isa #$PlanetMars #$CelestialBody) :TRUE)
- ((#$genls #$CelestialBody #$AstronomicalBody) :TRUE))
+(((#$isa #$PlanetMars #$Planet) :TRUE)
+ ((#$genls #$Planet #$PlanetaryBody) :TRUE)
+ ((#$genls #$PlanetaryBody #$AstronomicalBody) :TRUE)
+ (:ISA (#$isa #$genls #$TransitiveBinaryPredicate) #$UniversalVocabularyMt
+  :TRUE-DEF))
 \end{clyc}
 
 \section{Writing good questions}

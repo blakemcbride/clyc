@@ -1075,7 +1075,7 @@ understood, and the OpenCyc server has no sentence parser to compare with.
 Each sentence gets three seconds (`*english-seconds*`). The tables are made
 from the KB at the first call (about seven seconds); after changing the KB
 call `(english-forget-index)`. `tools/tests/english-test.sh` writes 430 KB
-facts in English and reads them back (397 come back as the same fact) and
+facts in English and reads them back (396 come back as the same fact) and
 checks 35 sentences and questions written by hand.
 
 From a string to terms, by the same strings:

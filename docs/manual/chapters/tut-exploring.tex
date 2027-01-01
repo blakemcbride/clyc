@@ -162,9 +162,11 @@ And the reason for a link:
 
 \begin{clyc}
 * (why-genl? #$Dog #$Animal #$EverythingPSC)
-(((#$genls #$Dog #$DomesticatedAnimal) :TRUE)
- ((#$genls #$DomesticatedAnimal #$NonPersonAnimal) :TRUE)
- ((#$genls #$NonPersonAnimal #$Animal) :TRUE)
+(((#$genls #$Dog #$CanisGenus) :TRUE)
+ ((#$genls #$CanisGenus #$CanineAnimal) :TRUE)
+ ((#$genls #$CanineAnimal #$Eutheria) :TRUE)
+ ((#$genls #$Eutheria #$ViviparousAnimal) :TRUE)
+ ((#$genls #$ViviparousAnimal #$Animal) :TRUE)
  (:ISA (#$isa #$genls #$TransitiveBinaryPredicate) #$UniversalVocabularyMt
   :TRUE-DEF))
 \end{clyc}
