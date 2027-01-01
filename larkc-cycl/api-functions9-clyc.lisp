@@ -292,6 +292,65 @@ is given here."
   "OpenCyc keeps no classification tree: NIL."
   nil)
 
+;;; Fifth batch (2027-01-01).
+
+(defun new-adhoc-concept-filter-spec (terms &optional (mt #$InferencePSC))
+  "The concept filter for just TERMS. (The server prints an unbound symbol
+in the microtheory's place; #$InferencePSC, as NEW-ADHOC-ISA-CONCEPT-FILTER-SPEC
+has it, stands there.)"
+  (list #$ConceptFilterSpecificationWithMtFn terms
+        #$ConceptOnlyFilterParameter #$TriggerFromConcept mt))
+
+(defun new-adhoc-genls-concept-filter-spec (collection &optional (mt #$InferencePSC))
+  "The concept filter for the kinds of COLLECTION."
+  (list #$ConceptFilterSpecificationWithMtFn
+        (list #$TheSetOf '?term (list #$genls '?term collection))
+        #$ConceptOnlyFilterParameter #$TriggerFromConcept mt))
+
+(defun canon-assert-isomorphic? (sentence-1 sentence-2 &optional mt)
+  "On the server NIL for every pair of sentences asked, the same sentence
+twice and a renaming of its variables included, and T for two equal atoms;
+the comparison of canonical forms is not in OpenCyc."
+  (declare (ignore mt))
+  (and (atom sentence-1) (atom sentence-2) (equal sentence-1 sentence-2)))
+
+(defun canonicalize-and-return-skolem-vars (sentence &optional mt)
+  "The canonical clauses of SENTENCE, each with its variable bindings when
+it has any; a skolem term is among them as (?SKOLEMFUNCTIONFN . VAR)."
+  (when (consp sentence)
+    (mapcar (lambda (entry)
+              (if (and (consp entry) (second entry))
+                  entry
+                  (list (first entry))))
+            (el-to-hl sentence mt))))
+
+(defun guest-warn (&optional message)
+  "A warning for a guest user; nobody logs in to Clyc. NIL."
+  (declare (ignore message))
+  nil)
+
+(defun ensure-private-stream (stream)
+  "STREAM when it is one, NIL otherwise (the server's NIL for NIL)."
+  (and (streamp stream) stream))
+
+(defun get-kb-mini-dump-timestamp ()
+  "The universal time now: no mini dump of the KB is kept."
+  (get-universal-time))
+
+(defun cyc-find-constant (&optional name)
+  "On the server every call signals this error, whatever is given."
+  (declare (ignore name))
+  (error "Arg1 of FindConstantFn must be a string: NIL."))
+
+(defun kb-lookup-kb-hl-supports-mentioning-term (term)
+  "The stored HL supports whose sentence mentions TERM."
+  (let ((result nil))
+    (when (fort-p term)
+      (do-kb-hl-supports (support)
+        (when (expression-find term (ignore-errors (kb-hl-support-sentence support)) t)
+          (push support result))))
+    (nreverse result)))
+
 ;;; Macros that set a scene for a part of the server Clyc does not have:
 ;;; the body is run (the server's answers for each are in real2).
 
@@ -330,7 +389,11 @@ is given here."
                   xml-get-genls xml-get-isas xml-get-upwards-closure xml-get-genls-from-string
                   xml-get-isas-from-string xml-get-upwards-closure-from-string xml-complete
                   xml-query-variable serialize-external-xml-tag-for-cycl-term
-                  make-date-relative-guid reset-term-classification-tree))
+                  make-date-relative-guid reset-term-classification-tree
+                  new-adhoc-concept-filter-spec new-adhoc-genls-concept-filter-spec
+                  canon-assert-isomorphic? canonicalize-and-return-skolem-vars guest-warn
+                  ensure-private-stream get-kb-mini-dump-timestamp cyc-find-constant
+                  kb-lookup-kb-hl-supports-mentioning-term))
     (register-api-predefined-function name))
   (dolist (name '(do-indexed-terms do-all-fort-quoted-instances
                   with-termination-on-lost-connection with-all-spec-predicates

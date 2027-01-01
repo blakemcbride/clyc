@@ -297,3 +297,29 @@
 500 "Unimplemented method : Guids.make_date_relative_guid(). "
 200 NIL
 500 "Cannot make an arity 1 function from #<Function RESET-TERM-CLASSIFICATION-TREE> {req=0 opt=0 allowsrest=false} "
+500 "Arg1 of #$FindConstantFn must be a string: NIL. "
+500 "Arg1 of #$FindConstantFn must be a string: NIL. "
+500 "Arg1 of #$FindConstantFn must be a string: NIL. "
+500 "Arg1 of #$FindConstantFn must be a string: NIL. "
+200 (#$ConceptFilterSpecificationWithMtFn (#$Dog) #$ConceptOnlyFilterParameter #$TriggerFromConcept |S#11445|)
+200 (#$ConceptFilterSpecificationWithMtFn NIL #$ConceptOnlyFilterParameter #$TriggerFromConcept |S#11445|)
+200 (#$ConceptFilterSpecificationWithMtFn (#$TheSetOf ?TERM (#$genls ?TERM #$Dog)) #$ConceptOnlyFilterParameter #$TriggerFromConcept |S#11445|)
+200 (#$ConceptFilterSpecificationWithMtFn (#$TheSetOf ?TERM (#$genls ?TERM #$Dog)) #$ConceptOnlyFilterParameter #$TriggerFromConcept |S#11445|)
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 T
+200 NIL
+200 NIL
+200 (((NIL ((#$isa ?var0 #$Dog))) ((?X . ?var0))))
+200 (((((#$termOfUnit ?var0 (#$SkolemFunctionFn NIL ?X NIL))) ((#$isa ?var0 #$Dog))) ((?SKOLEMFUNCTIONFN . ?var0))))
+200 (((((#$isa ?var0 #$Dog) (#$termOfUnit ?var1 (#$SkolemFunctionFn (?var0) ?Y NIL))) ((#$likesAsFriend ?var0 ?var1))) ((?X . ?var0) (?SKOLEMFUNCTIONFN . ?var1))))
+200 (((NIL ((#$isa #$Dog #$Collection)))))
+200 NIL
+200 NIL
+200 NIL
+200 NIL

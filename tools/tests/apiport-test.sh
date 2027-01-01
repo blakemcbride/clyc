@@ -83,7 +83,7 @@ if [ "$1" = --server ]; then
   wc -l < "$here/$name-server.txt"
   exit
 fi
-base=3660
+base=${APIPORT_BASE:-3660}   # another base lets a second run go beside the regression
 export CLYC_JOURNAL=$out/journal.lisp CLYC_WORLD=$out/world.core
 rb=--rebuild; [ -n "$CLYC_FROZEN_CORE" ] && rb=
 (sleep 500 2>/dev/null) | "$top/clyc/tools/clyc.sh" --no-extensions $rb --no-journal --api=$base > "$out/clyc.log" 2>&1 &

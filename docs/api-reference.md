@@ -6374,9 +6374,9 @@ Function, *not defined*.
 
 ## Other names the API accepts
 
-1520 further names are registered as callable through the API without a
+1529 further names are registered as callable through the API without a
 signature (SubL primitives, iteration macros, and functions of the original
-engine). Clyc defines 1416 of them. Where Clyc's own definition has a
+engine). Clyc defines 1425 of them. Where Clyc's own definition has a
 documentation string, it is given.
 
 - `*`: Return the product of its arguments. With no args, returns 1.
@@ -6503,7 +6503,9 @@ documentation string, it is given.
 - `byte`: Return a byte specifier which may be used by other byte functions   (e.g. LDB).
 - `caar`: Return the car of the 1st sublist.
 - `cadr`: Return the 2nd object in a list.
+- `canon-assert-isomorphic?`: On the server NIL for every pair of sentences asked, the same sentence twice and a renaming of its variables included, and T for two equal atoms; the comparison of canonical forms is not in OpenCyc.
 - `canon-equal-hl-names?`: Whether OBJECT1 and OBJECT2 are the same with their variables left out of account, and have the same number of different variables. Strings are compared without regard to case. (That is what the server answers: it says T for (and (isa ?X ?Y) (genls ?Y ?X)) and (and (isa ?A ?B) (genls ?A ?B)).)
+- `canonicalize-and-return-skolem-vars`: The canonical clauses of SENTENCE, each with its variable bindings when it has any; a skolem term is among them as (?SKOLEMFUNCTIONFN . VAR).
 - `canonicalize-default-el-vars`: [Clyc] EXPRESSION with each variable the system named (?VAR0, ?VAR12; no leading zero) replaced by the HL variable of that number.
 - `canonicalize-el-sentence`: [Clyc] SENTENCE as the canonicalizer makes it, written as an EL sentence again: its clauses in canonical order, each as a formula, joined by #$and when there are several. With CANONICALIZE-VARS? the variables have the canonicalizer's names in place of their own.
 - `canonicalize-hlmt`: [Cyc] Returns the mt that MT denotes, in a canonical form. Will reify the monad if it is a closed nat. Returns NIL if MT is ill-formed.
@@ -6706,6 +6708,7 @@ documentation string, it is given.
 - `cyc-exp` (*not defined, nor on the server*)
 - `cyc-exponent`
 - `cyc-extended-number-p`
+- `cyc-find-constant`: On the server every call signals this error, whatever is given.
 - `cyc-greater-than`
 - `cyc-greater-than-or-equal-to`
 - `cyc-ground-term`
@@ -7005,6 +7008,7 @@ documentation string, it is given.
 - `encode-universal-time`: The time values specified in decoded format are converted to    universal time, which is returned.
 - `endp`: This is the recommended way to test for the end of a proper list. It    returns true if OBJECT is NIL, false if OBJECT is a CONS, and an error    for any other type of OBJECT.
 - `enforce-must`: NIL when TEST holds; otherwise an error whose text is FORMAT-STRING with ARGUMENTS.
+- `ensure-private-stream`: STREAM when it is one, NIL otherwise (the server's NIL for NIL).
 - `eq`: Return T if OBJ1 and OBJ2 are the same object, otherwise NIL.
 - `eql`: Return T if OBJ1 and OBJ2 represent the same object, otherwise NIL.
 - `equal`: Return T if X and Y are EQL or if they are structured components whose elements are EQUAL. Strings and bit-vectors are EQUAL if they are the same length and have identical components. Other arrays must be EQ to be EQUAL.
@@ -7138,6 +7142,7 @@ documentation string, it is given.
 - `get-instances-as-renderings` (*not defined, nor on the server*)
 - `get-internal-real-time`: Return the real time ("wallclock time") since startup in the internal time format. (See INTERNAL-TIME-UNITS-PER-SECOND.)
 - `get-internal-run-time`: Return the run time used by the process in the internal time format. (See INTERNAL-TIME-UNITS-PER-SECOND.) This is useful for finding CPU usage. Includes both "system" and "user" time.
+- `get-kb-mini-dump-timestamp`: The universal time now: no mini dump of the KB is kept.
 - `get-machine-name`: The name of the machine Clyc runs on, or DEFAULT.
 - `get-network-name`: The network name of the machine Clyc runs on, or DEFAULT.
 - `get-nl-interp-cycl`: [Clyc] This part of INTERPRETATION.
@@ -7190,6 +7195,7 @@ documentation string, it is given.
 - `gke-release-inference-resources` (*not defined, nor on the server*)
 - `gke-start-continuable-query` (*not defined, nor on the server*)
 - `gke-stop-continuable-query` (*not defined, nor on the server*)
+- `guest-warn`: A warning for a guest user; nobody logs in to Clyc. NIL.
 - `guid-p`
 - `guid-string-p`: Return T if OBJECT is a string that looks like a valid GUID.
 - `guid-to-string`: Convert a GUID object to its UUID string representation.
@@ -7264,6 +7270,7 @@ documentation string, it is given.
 - `join-formulas-along-variable-mappings` (*not defined, nor on the server*)
 - `join-queries-along-variable-mappings` (*not defined, nor on the server*)
 - `kb-loaded`: [Cyc] @return nil or integerp; Return the current KB version.
+- `kb-lookup-kb-hl-supports-mentioning-term`: The stored HL supports whose sentence mentions TERM.
 - `kb-nart-hl-formula`: The formula of OBJECT, a function term. As on the server, any other KB object is read by its number: the formula of the function term with the number of that constant or assertion, if there is one.
 - `kb-statistics`
 - `kbq-query-properties`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives (api-hollow-clyc.lisp).
@@ -7372,6 +7379,8 @@ documentation string, it is given.
 - `nbutlast`
 - `nconc`: Concatenates the lists given as arguments (by changing them)
 - `nconc2`
+- `new-adhoc-concept-filter-spec`: The concept filter for just TERMS. (The server prints an unbound symbol in the microtheory's place; #$InferencePSC, as NEW-ADHOC-ISA-CONCEPT-FILTER-SPEC has it, stands there.)
+- `new-adhoc-genls-concept-filter-spec`: The concept filter for the kinds of COLLECTION.
 - `new-adhoc-isa-concept-filter-spec`: The concept filter for the instances of COLLECTION, as the server builds it.
 - `new-alexandria-all-assertions-iterator`: [Clyc] An iterator with nothing in it, as on the OpenCyc 4.0 server, which has no Alexandria store (api-hollow-clyc.lisp).
 - `new-alexandria-all-big-integers-iterator`: [Clyc] An iterator with nothing in it, as on the OpenCyc 4.0 server, which has no Alexandria store (api-hollow-clyc.lisp).
