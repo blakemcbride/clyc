@@ -1087,15 +1087,13 @@ an instance of every applicable arg-type."
                                   (find-accessible-gaf (list other arg2 arg1) nil mt)))
                            (ignore-errors (key-gaf-arg-index term 1)))
                      t))
-              ;; a spec-inverse with the arguments this way round
-              (let ((term (or (and (consp arg1) (ignore-errors (find-nart arg1))) arg1)))
-                (and (indexed-term-p term)
-                     (some (lambda (other)
-                             (and (fort-p other)
-                                  (ignore-errors (genl-inverse? other predicate mt))
-                                  (find-accessible-gaf (list other arg1 arg2) nil mt)))
-                           (ignore-errors (key-gaf-arg-index term 1)))
-                     t)))))))
+              ;; [Clyc] 2027-01-01 (steps test converse, random scenario
+              ;; mz14): not a spec-inverse with the arguments this way
+              ;; round. With (#$genlInverse I G) and (I A C), which gives
+              ;; (G C A), the server finds (G A C) well formed and asserts
+              ;; it, for an asymmetric and for an anti-symmetric G; through
+              ;; a spec predicate it refuses. Both were refused here.
+              )))))
 
 (defun gaf-ok-wrt-asymmetric-pred? (literal &optional mt)
   (or (/= 2 (length (formula-args literal)))

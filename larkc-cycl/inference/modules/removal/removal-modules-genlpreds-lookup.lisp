@@ -515,9 +515,13 @@ well as what is asserted."
             ;; #$instancesOfDisjointCollections) the server does not deny
             ;; (#$rewriteOf A B) of two things of disjoint collections until
             ;; a transformation step is allowed (answers test sampneg).
+            ;; [Clyc] 2027-01-01 (random scenarios mz14, mz27, mz29): nor
+            ;; what holds by reflexivity. With R reflexive and
+            ;; (#$negationPreds R P) the server gives nothing for
+            ;; (#$not (P A ?Y)); Clyc answered A.
             (unless (some (lambda (support)
                             (and (hl-support-p support)
-                                 (eq :opaque (hl-support-module support))))
+                                 (member (hl-support-module support) '(:opaque :reflexive))))
                           supports)
             (push (list v-bindings
                         (append supports
