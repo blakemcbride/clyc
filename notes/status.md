@@ -94,3 +94,18 @@ Looked at and left:
 - `canon-assert-isomorphic?` (NIL for two equal sentences, T for two things that are no sentences: no rule found), `canonicalize-and-return-skolem-vars` (Clyc's canonicalizer gives the same for a fact and a conjunction, but NIL where the server shows an uncreated skolem term), `num-hlmt-index` (604 for `#$BaseKB`, 24 for `#$UniversalVocabularyMt`; not the count of assertions in time-qualified microtheories, which is 19), `subindex-leaves` and `nl-trie-index-item-term` (the internal id of a constant, read from a slot by accident), `new-adhoc-concept-filter-spec` and the genls one (their last argument is an unevaluated symbol of the server's), `nl-trie-search` (the lexical assertions for a string, any case; not written yet), the `kb-kb-hl-support-` functions (a store Clyc does not keep), `regex-version` and `get-all-sdbc-database-sub-protocols` (facts about the server's installation), and the functions that throw `:UNEVALUATABLE` or want a structure for every argument tried.
 - From the editing scenarios of the morning: of 77 editing names asked, the server defines 26, all of which Clyc has but `fi-rename-variables-int`.
 
+## The API sweeps gone through again (2027-01-01)
+
+`apisweep1` 2,006 of 2,107, `apisweep2` 932 of 954 (899 the day before; the argument-count check and later work), `apisweep3` 1,338 of 1,384: 4,276 of 4,445. The 60 functions that differ in the first two were listed by kind. For 43 of them the server answers for an argument of the wrong kind by reading a slot of whatever it is given (`(gaf-arg1 #$Dog)`, `(deduction-truth #$Dog)`, `(nart-id #$Dog)` is the constant's internal id 1961) or takes a non-list where a list is wanted; Clyc signals an error there, and that stays. Fixed from a probe of 104 calls (now lines of the port test `real2`, 202 of 202):
+
+- `intersecting-predicates?` is answered from the predicate hierarchy on the server (T for `#$mother` with `#$biologicalMother` in either order and for a predicate with itself, NIL for `#$genls` with `#$isa`, which share tuples); Clyc looked for a shared tuple.
+- `denots-mt-for-language` gives `(#$MtSpace NIL #$AnytimePSC)` for anything but `#$EnglishLanguage` and an error for NIL.
+- `canon-equal-hl-names?` is T for two things neither of which is a list.
+- `find-object-by-compact-hl-external-id-string ""` is NIL.
+
+Recorded, not resolved:
+
+- `easily-understood-by-humans`: T for `#$Dog`, `#$Individual`, `#$SpatialThing`, `#$Event`, `#$Microtheory`, `#$True` and 20 more; NIL for every relation and for `#$Thing`, `#$Collection`, `#$TemporalThing`, `#$Agent-Generic`, `#$Set-Mathematical`, `#$ObjectType`, `#$FirstOrderCollection`, `#$BaseKB` (46 terms asked). No collection, quoted collection, string or fact of the KB sets the two groups apart (searched). Clyc says T for every reified term.
+- `num-best-gaf-lookup-index`: the server gives the count over all microtheories when it is small (2 for `(#$genls #$Dog ?X)`, where one of the two facts is relevant) and the relevant count when it is larger (4 of 6, 127 of 129, 9 of 31); Clyc gives the relevant count with a predicate and the whole count without. The function feeds the planner's costs, which are tuned against the server's tactics, so it was left.
+- `relevant-num-predicate-extent-index`: 129,542 for `#$genls` on the server, 129,448 in Clyc (322,134 and 318,939 for `#$isa`); the default relevance is the same on both (`relevant-mt?` of twelve microtheories), and the facts in time-qualified microtheories do not make up the difference.
+

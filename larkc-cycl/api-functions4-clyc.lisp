@@ -1979,7 +1979,11 @@ T for (and (isa ?X ?Y) (genls ?Y ?X)) and (and (isa ?A ?B) (genls ?A ?B)).)"
                                 (t x))))
                  (let ((shape (walk object)))
                    (cons (length names) shape))))))
-    (if (equalp (canon object1) (canon object2)) t nil)))
+    ;; [Clyc] 2027-01-01 (apisweep2): two things of which neither is a list
+    ;; are T whatever they are (#$Dog and #$Animal, "a" and "b").
+    (cond ((not (or (consp object1) (consp object2))) t)
+          ((equalp (canon object1) (canon object2)) t)
+          (t nil))))
 
 (defun get-simplified-cycl-sentence (sentence &rest ignore)
   "SENTENCE simplified: nested conjunctions flattened, double negation and
@@ -2012,6 +2016,7 @@ T for (and (isa ?X ?Y) (genls ?Y ?X)) and (and (isa ?A ?B) (genls ?A ?B)).)"
   ;; [Clyc] 2026-12-31 (apiport test apisweep1): as the server answers: NIL for a
   ;; string that is no such id, an error only for what is no string.
   (unless (stringp string) (error "~s is not of type: STRING." string))
+  (when (string= string "") (return-from find-object-by-compact-hl-external-id-string nil))
   ;; 2027-01-01 (forms test gap9): but a string that does decode to
   ;; something and is not that thing's id is an error on the server
   ;; ("hello", which decodes to 5), where "dog", which decodes to nothing,

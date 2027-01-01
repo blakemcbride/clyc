@@ -165,3 +165,38 @@
 200 NIL
 500 "#$Dog is not of type: SEQUENCE. "
 200 NIL
+200 (#$MtSpace #$AllEnglishValidatedLexicalMicrotheoryPSC #$AnytimePSC)
+200 (#$MtSpace NIL #$AnytimePSC)
+500 "Formula    (#$languageHasRootLexicon NIL ?X)  was not well formed because:  NIL is not an EL formula, and is not #$True, #$False, or an EL variable. The predicate #$languageHasRootLexicon got the malformed argument list  (NIL ?X). "
+200 (#$MtSpace NIL #$AnytimePSC)
+200 NIL
+200 T
+200 T
+200 T
+200 NIL
+200 T
+200 T
+200 T
+200 T
+200 NIL
+200 T
+200 T
+200 NIL
+200 NIL
+200 NIL
+200 T
+200 T
+200 NIL
+200 NIL
+200 NIL
+200 #$EnglishMt
+500 "5 is not of type: SEQUENCE. "
+200 NIL
+200 NIL
+200 T
+200 NIL
+200 NIL
+200 NIL
+200 T
+200 T
+200 T

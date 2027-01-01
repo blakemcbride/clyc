@@ -820,13 +820,19 @@ a list there for a function term, finds it something and calls)."
 
 (defun intersecting-predicates? (pred1 pred2 &optional mt)
   "[Cyc] Does the extension of PRED1 include some tuple in the extension of PRED2?"
-  (with-optional-mt-relevance (mt)
-    (let ((tuples (mapcar (lambda (assertion) (rest (gaf-formula assertion)))
-                          (gather-predicate-extent-index pred1))))
-      (and (some (lambda (assertion)
-                   (member (rest (gaf-formula assertion)) tuples :test #'equal))
-                 (gather-predicate-extent-index pred2))
-           t))))
+  ;; [Clyc] 2027-01-01 (apisweep2 and a probe of ten pairs): answered from
+  ;; the predicate hierarchy, as the server does, not from the facts: T for
+  ;; a predicate with itself and for #$mother with #$biologicalMother in
+  ;; either order (something is a spec of both), NIL for #$genls with #$isa,
+  ;; which share tuples. Sharing a tuple was the test here.
+  (and (fort-p pred1) (fort-p pred2)
+       (ignore-errors (predicate? pred1))
+       (ignore-errors (predicate? pred2))
+       (or (eq pred1 pred2)
+           (with-optional-mt-relevance (mt)
+             (and (intersection (adjoin pred1 (ignore-errors (all-spec-predicates pred1)))
+                                (adjoin pred2 (ignore-errors (all-spec-predicates pred2))))
+                  t)))))
 
 (defun any-genl-mt? (spec genls &optional (mt-mt *mt-mt*) tv)
   "[Cyc] (any-genl-mt? spec genls) is t iff (genl-mt? spec genl) for some genl in genls"

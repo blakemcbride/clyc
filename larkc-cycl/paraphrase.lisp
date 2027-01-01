@@ -468,7 +468,14 @@ predicate keeps its own name)."
   (and (stringp code) (string-equal code "en") #$EnglishLanguage))
 
 (defun denots-mt-for-language (language)
-  (and (eq language #$EnglishLanguage) *lexicon-lookup-mt*))
+  ;; [Clyc] 2027-01-01 (port tests apisweep1, real2): for anything but
+  ;; #$EnglishLanguage the server gives the frame with no lexicon in it,
+  ;; (#$MtSpace NIL #$AnytimePSC), and for NIL an error; NIL was given.
+  (when (null language)
+    (error "Formula (#$languageHasRootLexicon NIL ?X) was not well formed because: NIL is not an EL formula, and is not #$True, #$False, or an EL variable."))
+  (if (eq language #$EnglishLanguage)
+      *lexicon-lookup-mt*
+      (list #$MtSpace nil #$AnytimePSC)))
 
 (defun generate-text-w/sentential-force (object &optional (force :default) nl-preds
                                                   language-mt domain-mt mode)
