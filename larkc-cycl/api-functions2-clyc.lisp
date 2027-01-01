@@ -47,17 +47,23 @@
       (and (symbolp object) object (not (keywordp object)) (fboundp object)
            (not (macro-function object)) (not (special-operator-p object)))))
 
-(defmacro clyc-when-any ((var list-form) &body body)
+(defmacro clyc-when-any ((var list-form &optional function collection) &body body)
+  "BODY when LIST-FORM gives something. With nothing: NIL, but an error when
+COLLECTION is a list and FUNCTION none (forms test apilist: the server takes
+a list there for a function term, finds it something and calls)."
   `(let ((,var ,list-form))
-     (and ,var (progn ,@body))))
+     (cond (,var ,@body)
+           ((and (consp ,collection) (not (clyc-function-designator? ,function)))
+            (error "~s is not a function." ,function))
+           (t nil))))
 
 (defun all-genls-if (function col &optional mt tv)
   "[Cyc] Returns all genls of collection COL that satisfy FUNCTION"
-  (clyc-when-any (items (all-genls col mt tv)) (remove-if-not function items)))
+  (clyc-when-any (items (all-genls col mt tv) function col) (remove-if-not function items)))
 
 (defun all-specs-if (function col &optional mt tv)
   "[Cyc] Returns all specs of collection COL that satisfy FUNCTION"
-  (clyc-when-any (items (all-specs col mt tv)) (remove-if-not function items)))
+  (clyc-when-any (items (all-specs col mt tv) function col) (remove-if-not function items)))
 
 (defun all-genls-wrt (spec genl &optional mt tv)
   "[Cyc] Returns all genls of collection SPEC that are also specs of collection GENL"
@@ -91,11 +97,11 @@
 
 (defun any-all-genls (fn col &optional mt tv)
   "[Cyc] Return a non-nil result of applying FN to some all-genl of COL"
-  (clyc-when-any (items (all-genls col mt tv)) (some fn items)))
+  (clyc-when-any (items (all-genls col mt tv) fn col) (some fn items)))
 
 (defun any-all-specs (fn col &optional mt tv)
   "[Cyc] Return a non-nil result of applying FN to some all-spec of COL"
-  (clyc-when-any (items (all-specs col mt tv)) (some fn items)))
+  (clyc-when-any (items (all-specs col mt tv) fn col) (some fn items)))
 
 (defun any-genl-isa (col isa &optional mt tv)
   "[Cyc] Return some genl of COL that isa instance of ISA (if any such genl exists)"
@@ -293,7 +299,7 @@
 
 (defun any-wrt-all-isa (function term &optional mt tv)
   "[Cyc] Return the first encountered non-nil result of applying FUNCTION to the all-isa of TERM"
-  (clyc-when-any (items (all-isa term mt tv)) (some function items)))
+  (clyc-when-any (items (all-isa term mt tv) function term) (some function items)))
 
 (defun map-all-isa (fn term &optional mt tv)
   "[Cyc] Apply FUNCTION to every all-isa of TERM"
