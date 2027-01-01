@@ -1506,6 +1506,8 @@ First look for mt-insensitive counts, then, if not all mts are relevant, try to 
 
 (defun find-gaf (gaf-formula mt)
   "[Cyc] Find the assertion in MT with GAF-FORMULA as its formula. Return NIL if not present."
+  ;; [Clyc] 2026-12-31 (apisweep2): NIL for what is no formula
+  (unless (consp gaf-formula) (return-from find-gaf nil))
   ;; TODO - mt macro
   (let ((*relevant-mt-function* #'relevant-mt-is-eq)
         (*mt* mt))
@@ -1513,6 +1515,8 @@ First look for mt-insensitive counts, then, if not all mts are relevant, try to 
 
 (defun find-gaf-any-mt (gaf-formula)
   "[Cyc] Find any assertion in any mt with GAF-FORMULA as its formula. Return NIL if not present."
+  ;; [Clyc] 2026-12-31 (apisweep1): NIL for what is no formula
+  (unless (consp gaf-formula) (return-from find-gaf-any-mt nil))
   ;; TODO - mt macro
   (let ((*relevant-mt-function* #'relevant-mt-is-everything)
         (*mt* #$EverythingPSC))

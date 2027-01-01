@@ -1,0 +1,2 @@
+(length (gather-gaf-arg-index #$isa 1))
+(length (gather-nart-arg-index #$isa 1))

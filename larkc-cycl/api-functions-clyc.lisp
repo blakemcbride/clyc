@@ -261,6 +261,7 @@ of SUBSTRING that is looked for."
 (defun max-cols (cols &optional mt tv)
   "The members of COLS that have no proper genl among them."
   (declare (ignore tv))
+  (unless (listp cols) (error "~s is not of type: LIST." cols))
   (with-optional-mt-relevance (mt)
     (maximal-collections cols)))
 
@@ -452,6 +453,10 @@ more than one link, the support for the transitivity of #$genls."
 (defun cyc-query (sentence &optional mt properties)
   "The answers to SENTENCE in MT, as NEW-CYC-QUERY gives them. A continuable
 query is remembered, for CYC-CONTINUE-QUERY."
+  ;; [Clyc] 2026-12-31 (apisweep1): with no microtheory the server's API
+  ;; signals; a call from Lisp keeps the default.
+  (when (and (null mt) (fboundp 'clyc-api-request?) (funcall 'clyc-api-request?))
+    (error "~s ~s does not adequately specify a microtheory." sentence mt))
   (multiple-value-bind (answers halt-reason inference metrics)
       (new-cyc-query sentence mt properties)
     (when (inference-p inference)

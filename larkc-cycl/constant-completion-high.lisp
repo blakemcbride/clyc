@@ -77,7 +77,9 @@ and permission notice:
   "[Cyc] Return a list of constants whose names differ from STRING only by case."
   ;; [Clyc] 2026-12-29 (apistr): NIL for what is no valid name, as on the
   ;; server; it signalled a type error.
-  (unless (and (stringp string) (valid-constant-name-p string))
+  ;; [Clyc] 2026-12-31 (apisweep1): what is no string is an error there.
+  (unless (stringp string) (error "~s is not of type: STRING." string))
+  (unless (valid-constant-name-p string)
     (return-from constant-name-case-collisions nil))
   (let ((uses (constant-complete string nil t)))
     (delete string uses :test #'equal :key #'constant-name)))

@@ -25,8 +25,19 @@ ask() { # ask FORMS REPLIES PORT
     printf '%s\n' "$form" >&3
     if IFS= read -r -t 120 reply <&3; then
       if [ "${reply:0:3}" = 500 ]; then
-        while IFS= read -r -t 2 more <&3; do
+        while IFS= read -r -t ${APIPORT_DRAIN:-2} more <&3; do
           case "$more" in *"at com."*|*"at java."*|java.lang*) ;; *) reply="$reply $more" ;; esac
+        done
+      fi
+      # a string in the value may hold newlines: the reply goes on until
+      # its double quotes are even (2026-12-31; a reply of several lines had
+      # shifted every later line of a run)
+      if [ "${reply:0:3}" = 200 ]; then
+        for i in $(seq 1 400); do
+          q=${reply//\\\\/}; q=${q//\\\"/}; q=${q//[^\"]/}
+          [ $(( ${#q} % 2 )) -eq 0 ] && break
+          IFS= read -r -t 5 more <&3 || break
+          reply="$reply $more"
         done
       fi
       printf '%s\n' "$reply" | cut -c1-6000 >> "$2"

@@ -192,7 +192,9 @@ By definition, this satisfies CYCL-NAT-P but not NART-P."
 (defun find-nart (nart-hl-formula)
   "[Cyc] Return the nart implementing NART-HL-FORMULA, or NIL if none is present.
 Substitutions for existing sub-NARTs are performed."
-  (declare (type possibly-naut-p nart-hl-formula))
+  ;; [Clyc] 2026-12-31 (apisweep1): NIL for what is no function term
+  ;; formula, as the server answers; the type declaration signalled.
+  (unless (possibly-naut-p nart-hl-formula) (return-from find-nart nil))
   (let ((nart (nart-substitute nart-hl-formula)))
     (and (nart-p nart)
          nart)))

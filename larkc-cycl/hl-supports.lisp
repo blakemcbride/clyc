@@ -104,7 +104,8 @@ and permission notice:
 
 (defun hl-justify (support)
   "[Cyc] Return a list of supports."
-  (declare (type (satisfies support-p) support))
+  ;; [Clyc] 2026-12-31 (apisweep1): NIL for what is no support
+  (unless (support-p support) (return-from hl-justify nil))
   (support-justification support))
 
 ;; (defun hl-justify-expanded (support) ...) -- present in original Cyc, not in LarKC

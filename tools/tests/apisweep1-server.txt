@@ -1,0 +1,2107 @@
+500 "Not a number: #$Dog. "
+500 "Not a number: (#$genls #$Dog #$Animal). "
+500 "Not a number: #$isa. "
+500 "Not a number: \"dog\". "
+500 "    com.cyc.tool.subl.jrtl.nativeCode.type.exception.InvalidSubLExpressionException: '#$Dog' is not of the expected type 'NUMBER'. "
+500 "    com.cyc.tool.subl.jrtl.nativeCode.type.exception.InvalidSubLExpressionException: '(#$genls #$Dog #$Animal)' is not of the expected type 'NUMBER'. "
+500 "    com.cyc.tool.subl.jrtl.nativeCode.type.exception.InvalidSubLExpressionException: '#$isa' is not of the expected type 'NUMBER'. "
+500 "    com.cyc.tool.subl.jrtl.nativeCode.type.exception.InvalidSubLExpressionException: '\"dog\"' is not of the expected type 'NUMBER'. "
+500 "Cannot make an arity 1 function from #<Function /=> {req=2 ...} "
+500 "Cannot make an arity 1 function from #<Function /=> {req=2 ...} "
+500 "Cannot make an arity 1 function from #<Function /=> {req=2 ...} "
+500 "Cannot make an arity 1 function from #<Function /=> {req=2 ...} "
+500 "Cannot make an arity 1 function from #<Function <> {req=2 ...} "
+500 "Cannot make an arity 1 function from #<Function <> {req=2 ...} "
+500 "Cannot make an arity 1 function from #<Function <> {req=2 ...} "
+500 "Cannot make an arity 1 function from #<Function <> {req=2 ...} "
+500 "Cannot make an arity 1 function from #<Function <=> {req=2 ...} "
+500 "Cannot make an arity 1 function from #<Function <=> {req=2 ...} "
+500 "Cannot make an arity 1 function from #<Function <=> {req=2 ...} "
+500 "Cannot make an arity 1 function from #<Function <=> {req=2 ...} "
+500 "Cannot make an arity 1 function from #<Function => {req=2 ...} "
+500 "Cannot make an arity 1 function from #<Function => {req=2 ...} "
+500 "Cannot make an arity 1 function from #<Function => {req=2 ...} "
+500 "Cannot make an arity 1 function from #<Function => {req=2 ...} "
+500 "Cannot make an arity 1 function from #<Function >> {req=2 ...} "
+500 "Cannot make an arity 1 function from #<Function >> {req=2 ...} "
+500 "Cannot make an arity 1 function from #<Function >> {req=2 ...} "
+500 "Cannot make an arity 1 function from #<Function >> {req=2 ...} "
+500 "Cannot make an arity 1 function from #<Function >=> {req=2 ...} "
+500 "Cannot make an arity 1 function from #<Function >=> {req=2 ...} "
+500 "Cannot make an arity 1 function from #<Function >=> {req=2 ...} "
+500 "Cannot make an arity 1 function from #<Function >=> {req=2 ...} "
+500 "#$Dog is not of type: NUMBER. "
+500 "(#$genls #$Dog #$Animal) is not of type: NUMBER. "
+500 "#$isa is not of type: NUMBER. "
+500 "\"dog\" is not of type: NUMBER. "
+500 "#$Dog is not of type: NUMBER. "
+500 "(#$genls #$Dog #$Animal) is not of type: NUMBER. "
+500 "#$isa is not of type: NUMBER. "
+500 "\"dog\" is not of type: NUMBER. "
+500 "Not a number: #$Dog. "
+500 "Not a number: (#$genls #$Dog #$Animal). "
+500 "Not a number: #$isa. "
+500 "Not a number: \"dog\". "
+500 "#$Dog is not of type: SEQUENCE. "
+500 "(#$genls #$Dog #$Animal) is not of type: STRING. "
+500 "#$isa is not of type: SEQUENCE. "
+200 (#$Dog #$HotDog)
+200 ((#$genls #$Dog #$Animal))
+200 (#$isa)
+200 ("dog")
+200 NIL
+200 NIL
+200 (#$contains-Underspecified #$mutuallyCoherent #<(#$InverseBinaryPredicateFn #$isa)>)
+200 NIL
+200 NIL
+200 NIL
+200 (#<(#$MeaningInSystemFn #$SENSUS-Information1997 "ELEMENT")> #$is-Underspecified #$broaderTerm #$instantiationOf-Underspecified #$elementOf #$mutuallyCoherent #$isa)
+200 NIL
+200 (#$BiologicalTaxon #<(#$CollectionUnionFn (#$TheSet #$FacetInstanceCollection #$ClarifyingCollectionType))> #$FacetInstanceCollection #$BiologicalSpecies #$ObjectType #$StuffType #<(#$StuffTypeWRTPredFn #$timeSlices)> #$TemporalStuffType #$FixedOrderCollection #<(#$CollectionUnionFn (#$TheSet #$FirstOrderCollection #$Artifact-Generic))> #$FirstOrderCollection #$ExistingObjectType #$OrganismClassificationType #$DomesticatedAnimalType #<(#$CollectionUnionFn (#$TheSet #$Collection #$Predicate))> #$MathematicalOrComputationalThing #$MathematicalThing #<(#$CollectionDifferenceFn #$Thing #$PerceptualAgent)> #$AtemporalThing #$PartiallyIntangible #<(#$CollectionDifferenceFn #$Thing #$Person)> #$Intangible #$AspatialThing #$AbstractThing #<(#$CollectionUnionFn (#$TheSet #$Predicate #$SetOrCollection))> #$SetOrCollection #<(#$CollectionUnionFn (#$TheSet #$Collection #$Set-Mathematical))> #$Thing #<(#$CollectionUnionFn (#$TheSet #$TemporalThing #$Collection))> #$Collection #$ConventionalClassificationType #$SomeSampleKindsOfMammal-Biology-Topic)
+200 NIL
+200 (#$DefaultMonotonicPredicate #$SetOrCollectionPredicate #$FixedArityRelation #$BinaryRelation #$BinaryPredicate #$TaxonomicSlot #$ObjectPredicate #$IntangibleObjectPredicate #$IntangibleObjectRelatingPredicate #$TaxonomicPredicate #$TaxonomicPredicateForAnyThing #$TaxonomicSlotForAnyThing #$ReformulatorIrrelevantFORT #$VocabularyDefiningPredicate #$HLPredicate #$SagemanProfileTerm #$TemporallyQualifiableRelation #$FactGatheringForbiddenPredicate #$TruthFunction #<(#$CollectionUnionFn (#$TheSet #$Collection #$Predicate))> #<(#$MeaningInSystemFn #$SENSUS-Information1997 "REPRESENTATIONAL-OBJECT")> #$MathematicalObject #$PartiallyIntangibleIndividual #$IntangibleIndividual #$Location-Underspecified #$Trajector-Underspecified #$Individual #<(#$CollectionUnionFn (#$TheSet #$ComputerStorageDevice #$AbstractIndividual))> #$AbstractIndividual #$Relation #$MathematicalOrComputationalThing #$MathematicalThing #<(#$CollectionDifferenceFn #$Thing #$PerceptualAgent)> #$AtemporalThing #$PartiallyIntangible #<(#$CollectionDifferenceFn #$Thing #$Person)> #$Intangible #$AspatialThing #$AbstractThing #<(#$CollectionUnionFn (#$TheSet #$Predicate #$SetOrCollection))> #$Predicate #$SOEDefaultGraphablePredicate #$Thing #$Analyst-PertinentConcept)
+200 NIL
+200 (#$BiologicalTaxon #$FacetInstanceCollection #$rdfs:Resource #$owl:Thing #$AnonymousOWLTerm-211 #$AnonymousOWLTerm-62 #$BiologicalSpecies #$ObjectType #$StuffType #<(#$StuffTypeWRTPredFn #$timeSlices)> #$TemporalStuffType #$FixedOrderCollection #<(#$CollectionUnionFn (#$TheSet #$FirstOrderCollection #$Artifact-Generic))> #$FirstOrderCollection #$ExistingObjectType #$OrganismClassificationType #$DomesticatedAnimalType #$ConventionalClassificationType #$SpecializedKnowledge-Topic #$ScienceAndNature-Topic #$Biology-Topic #$SomeSampleKindsOfMammal-Biology-Topic #<(#$CollectionUnionFn (#$TheSet #$Collection #$Predicate))> #$MathematicalOrComputationalThing #$MathematicalThing #<(#$CollectionDifferenceFn #$Thing #$PerceptualAgent)> #$AtemporalThing #$PartiallyIntangible #<(#$CollectionDifferenceFn #$Thing #$Person)> #$Intangible #$AspatialThing #$AbstractThing #<(#$CollectionUnionFn (#$TheSet #$Predicate #$SetOrCollection))> #$SetOrCollection #<(#$CollectionUnionFn (#$TheSet #$Collection #$Set-Mathematical))> #$Thing #<(#$CollectionUnionFn (#$TheSet #$TemporalThing #$Collection))> #$Collection #<(#$CollectionUnionFn (#$TheSet #$FacetInstanceCollection #$ClarifyingCollectionType))> #$ClarifyingCollectionType #$QAClarifyingCollectionType #$KEClarifyingCollectionType)
+200 NIL
+200 (#$DefaultMonotonicPredicate #$SetOrCollectionPredicate #$TaxonomicSlot #$ObjectPredicate #$IntangibleObjectPredicate #$IntangibleObjectRelatingPredicate #$TaxonomicPredicate #$TaxonomicPredicateForAnyThing #$TaxonomicSlotForAnyThing #$ReformulatorIrrelevantFORT #$VocabularyDefiningPredicate #$HLPredicate #$SagemanProfileTerm #$TemporallyQualifiableRelation #$FactGatheringForbiddenPredicate #$SOEDefaultGraphablePredicate #$Analyst-PertinentConcept #$WFFSupportedTerm #$WFFSupportedPredicate #$WFFConstraintSatisfactionPredicate #$CycMetaphysics-Topic #$Fundamental-Topic #$Basics-Fundamental-Topic #$OwlExportableRelation #$rdf:Property #$FixedArityRelation #$BinaryRelation #$BinaryPredicate #$OWLProperty #$TruthFunction #<(#$CollectionUnionFn (#$TheSet #$Collection #$Predicate))> #<(#$MeaningInSystemFn #$SENSUS-Information1997 "REPRESENTATIONAL-OBJECT")> #$MathematicalObject #$IntangibleIndividual #$Location-Underspecified #$Trajector-Underspecified #$Individual #$PartiallyIntangibleIndividual #<(#$CollectionUnionFn (#$TheSet #$ComputerStorageDevice #$AbstractIndividual))> #$AbstractIndividual #$Relation #$MathematicalOrComputationalThing #$MathematicalThing #<(#$CollectionDifferenceFn #$Thing #$PerceptualAgent)> #$AtemporalThing #$PartiallyIntangible #<(#$CollectionDifferenceFn #$Thing #$Person)> #$Intangible #$AspatialThing #$AbstractThing #<(#$CollectionUnionFn (#$TheSet #$Predicate #$SetOrCollection))> #$Thing #$aura:Thing #$aura:Slot #$Predicate #$MRGeneralizedProperty)
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+500 "#$Dog is not of type: CHAR. "
+500 "(#$genls #$Dog #$Animal) is not of type: CHAR. "
+500 "#$isa is not of type: CHAR. "
+500 "\"dog\" is not of type: CHAR. "
+500 "#$Dog is not of type: CHAR. "
+500 "(#$genls #$Dog #$Animal) is not of type: CHAR. "
+500 "#$isa is not of type: CHAR. "
+500 "\"dog\" is not of type: CHAR. "
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+500 "#$Dog is not of type: LIST. "
+200 NIL
+500 "#$isa is not of type: LIST. "
+500 "\"dog\" is not of type: LIST. "
+500 "#$Dog is not of type: LIST. "
+200 NIL
+500 "#$isa is not of type: LIST. "
+500 "\"dog\" is not of type: LIST. "
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+500 "Cannot make an arity 1 function from #<Function AREF> {req=2 ...} "
+500 "Cannot make an arity 1 function from #<Function AREF> {req=2 ...} "
+500 "Cannot make an arity 1 function from #<Function AREF> {req=2 ...} "
+500 "Cannot make an arity 1 function from #<Function AREF> {req=2 ...} "
+200 NIL
+200 NIL
+200 (#$Thing)
+200 NIL
+200 NIL
+200 NIL
+200 (#$Collection)
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 :DEFAULT
+500 "(#$genls #$Dog #$Animal) is not of type STRUCTURE. "
+200 :DEFAULT
+500 "\"dog\" is not of type STRUCTURE. "
+200 :TRUE
+500 "(#$genls #$Dog #$Animal) is not of type STRUCTURE. "
+200 :TRUE
+500 "\"dog\" is not of type STRUCTURE. "
+200 NIL
+200 NIL
+200 2
+200 NIL
+500 "#$Dog is not of type: NUMBER. "
+500 "(#$genls #$Dog #$Animal) is not of type: NUMBER. "
+500 "#$isa is not of type: NUMBER. "
+500 "\"dog\" is not of type: NUMBER. "
+500 "Got invalid type for object: #$Dog. Wanted type: S#15591 Actual type: STRUCT "
+200 ((NIL ((:GENLS (#$genls #$Dog #$Animal) #$BaseKB :TRUE-DEF))))
+500 "Got invalid type for object: #$isa. Wanted type: S#15591 Actual type: STRUCT "
+500 "Got invalid type for object: \"dog\". Wanted type: S#15591 Actual type: STRING "
+200 0
+200 0
+200 0
+200 0
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+500 "#$Dog is not of type: NUMBER. "
+500 "(#$genls #$Dog #$Animal) is not of type: NUMBER. "
+500 "#$isa is not of type: NUMBER. "
+500 "\"dog\" is not of type: NUMBER. "
+200 T
+200 NIL
+200 T
+200 T
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 T
+200 NIL
+200 T
+200 T
+200 T
+200 T
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+500 "#$Dog is not of type: CHAR. "
+500 "(#$genls #$Dog #$Animal) is not of type: CHAR. "
+500 "#$isa is not of type: CHAR. "
+500 "\"dog\" is not of type: CHAR. "
+500 "#$Dog is not of type: LIST. "
+200 #(#$genls #$Dog #$Animal)
+500 "#$isa is not of type: LIST. "
+500 "\"dog\" is not of type: LIST. "
+500 "#$Dog does not have a slot: 5. "
+500 "(#$genls #$Dog #$Animal) is not of type STRUCTURE. "
+500 "#$isa does not have a slot: 5. "
+500 "\"dog\" is not of type STRUCTURE. "
+500 "#$Dog does not have a slot: 4. "
+500 "(#$genls #$Dog #$Animal) is not of type STRUCTURE. "
+500 "#$isa does not have a slot: 4. "
+500 "\"dog\" is not of type STRUCTURE. "
+200 NIL
+200 (#$genls #$Dog)
+200 NIL
+200 NIL
+500 "#$Dog is not of type: LIST. "
+500 "#$genls is not of type: LIST. "
+500 "#$isa is not of type: LIST. "
+500 "\"dog\" is not of type: LIST. "
+500 "#$Dog is not of type: LIST. "
+200 #$Dog
+500 "#$isa is not of type: LIST. "
+500 "\"dog\" is not of type: LIST. "
+200 #$Dog
+200 (#$genls #$Dog #$Animal)
+200 #$isa
+200 "dog"
+200 #$Dog
+200 (#$genls #$Dog #$Animal)
+200 #$isa
+200 "dog"
+200 #$Dog
+200 (#$genls #$Dog #$Animal)
+200 #$isa
+200 "dog"
+500 "#$Dog is not of type: LIST. "
+200 #$genls
+500 "#$isa is not of type: LIST. "
+500 "\"dog\" is not of type: LIST. "
+500 "#$Dog is not of type: SEQUENCE. "
+200 (#$genls #$Dog #$Animal)
+500 "#$isa is not of type: SEQUENCE. "
+200 "dog"
+500 "#$Dog is not of type: LIST. "
+500 "#$genls is not of type: LIST. "
+500 "#$isa is not of type: LIST. "
+500 "\"dog\" is not of type: LIST. "
+500 "#$Dog is not of type: LIST. "
+200 (#$Animal)
+500 "#$isa is not of type: LIST. "
+500 "\"dog\" is not of type: LIST. "
+500 "#$Dog is not of type: LIST. "
+200 (#$Dog #$Animal)
+500 "#$isa is not of type: LIST. "
+500 "\"dog\" is not of type: LIST. "
+500 "#$Dog is not of type: NUMBER. "
+500 "(#$genls #$Dog #$Animal) is not of type: NUMBER. "
+500 "#$isa is not of type: NUMBER. "
+500 "\"dog\" is not of type: NUMBER. "
+500 "#$Dog is not of type: CHAR. "
+500 "(#$genls #$Dog #$Animal) is not of type: CHAR. "
+500 "#$isa is not of type: CHAR. "
+500 "\"dog\" is not of type: CHAR. "
+500 "#$Dog is not of type: CHAR. "
+500 "(#$genls #$Dog #$Animal) is not of type: CHAR. "
+500 "#$isa is not of type: CHAR. "
+500 "\"dog\" is not of type: CHAR. "
+500 "Cannot make an arity 1 function from #<Function CHAR-EQUAL> {req=2 ...} "
+500 "Cannot make an arity 1 function from #<Function CHAR-EQUAL> {req=2 ...} "
+500 "Cannot make an arity 1 function from #<Function CHAR-EQUAL> {req=2 ...} "
+500 "Cannot make an arity 1 function from #<Function CHAR-EQUAL> {req=2 ...} "
+500 "Cannot make an arity 1 function from #<Function CHAR-GREATERP> {req=2 ...} "
+500 "Cannot make an arity 1 function from #<Function CHAR-GREATERP> {req=2 ...} "
+500 "Cannot make an arity 1 function from #<Function CHAR-GREATERP> {req=2 ...} "
+500 "Cannot make an arity 1 function from #<Function CHAR-GREATERP> {req=2 ...} "
+500 "Cannot make an arity 1 function from #<Function CHAR-LESSP> {req=2 ...} "
+500 "Cannot make an arity 1 function from #<Function CHAR-LESSP> {req=2 ...} "
+500 "Cannot make an arity 1 function from #<Function CHAR-LESSP> {req=2 ...} "
+500 "Cannot make an arity 1 function from #<Function CHAR-LESSP> {req=2 ...} "
+500 "Cannot make an arity 1 function from #<Function CHAR-NOT-EQUAL> {req=2 ...} "
+500 "Cannot make an arity 1 function from #<Function CHAR-NOT-EQUAL> {req=2 ...} "
+500 "Cannot make an arity 1 function from #<Function CHAR-NOT-EQUAL> {req=2 ...} "
+500 "Cannot make an arity 1 function from #<Function CHAR-NOT-EQUAL> {req=2 ...} "
+500 "Cannot make an arity 1 function from #<Function CHAR-NOT-GREATERP> {req=2 ...} "
+500 "Cannot make an arity 1 function from #<Function CHAR-NOT-GREATERP> {req=2 ...} "
+500 "Cannot make an arity 1 function from #<Function CHAR-NOT-GREATERP> {req=2 ...} "
+500 "Cannot make an arity 1 function from #<Function CHAR-NOT-GREATERP> {req=2 ...} "
+500 "Cannot make an arity 1 function from #<Function CHAR-NOT-LESSP> {req=2 ...} "
+500 "Cannot make an arity 1 function from #<Function CHAR-NOT-LESSP> {req=2 ...} "
+500 "Cannot make an arity 1 function from #<Function CHAR-NOT-LESSP> {req=2 ...} "
+500 "Cannot make an arity 1 function from #<Function CHAR-NOT-LESSP> {req=2 ...} "
+500 "#$Dog is not of type: CHAR. "
+500 "(#$genls #$Dog #$Animal) is not of type: CHAR. "
+500 "#$isa is not of type: CHAR. "
+500 "\"dog\" is not of type: CHAR. "
+500 "Cannot make an arity 1 function from #<Function CHAR/=> {req=2 ...} "
+500 "Cannot make an arity 1 function from #<Function CHAR/=> {req=2 ...} "
+500 "Cannot make an arity 1 function from #<Function CHAR/=> {req=2 ...} "
+500 "Cannot make an arity 1 function from #<Function CHAR/=> {req=2 ...} "
+500 "Cannot make an arity 1 function from #<Function CHAR<> {req=2 ...} "
+500 "Cannot make an arity 1 function from #<Function CHAR<> {req=2 ...} "
+500 "Cannot make an arity 1 function from #<Function CHAR<> {req=2 ...} "
+500 "Cannot make an arity 1 function from #<Function CHAR<> {req=2 ...} "
+500 "Cannot make an arity 1 function from #<Function CHAR<=> {req=2 ...} "
+500 "Cannot make an arity 1 function from #<Function CHAR<=> {req=2 ...} "
+500 "Cannot make an arity 1 function from #<Function CHAR<=> {req=2 ...} "
+500 "Cannot make an arity 1 function from #<Function CHAR<=> {req=2 ...} "
+500 "Cannot make an arity 1 function from #<Function CHAR=> {req=2 ...} "
+500 "Cannot make an arity 1 function from #<Function CHAR=> {req=2 ...} "
+500 "Cannot make an arity 1 function from #<Function CHAR=> {req=2 ...} "
+500 "Cannot make an arity 1 function from #<Function CHAR=> {req=2 ...} "
+500 "Cannot make an arity 1 function from #<Function CHAR>> {req=2 ...} "
+500 "Cannot make an arity 1 function from #<Function CHAR>> {req=2 ...} "
+500 "Cannot make an arity 1 function from #<Function CHAR>> {req=2 ...} "
+500 "Cannot make an arity 1 function from #<Function CHAR>> {req=2 ...} "
+500 "Cannot make an arity 1 function from #<Function CHAR>=> {req=2 ...} "
+500 "Cannot make an arity 1 function from #<Function CHAR>=> {req=2 ...} "
+500 "Cannot make an arity 1 function from #<Function CHAR>=> {req=2 ...} "
+500 "Cannot make an arity 1 function from #<Function CHAR>=> {req=2 ...} "
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+500 "#$Dog is not of type: HASHTABLE. "
+500 "(#$genls #$Dog #$Animal) is not of type: HASHTABLE. "
+500 "#$isa is not of type: HASHTABLE. "
+500 "\"dog\" is not of type: HASHTABLE. "
+500 "#$Dog is not of type: LIST. "
+500 "#$genls is not of type: LIST. "
+500 "#$isa is not of type: LIST. "
+500 "\"dog\" is not of type: LIST. "
+500 "#$Dog is not of type: SEQUENCE. "
+500 "#$genls is not of type: LIST. "
+500 "#$isa is not of type: SEQUENCE. "
+500 "\"dog\" is not of type: LIST. "
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+500 "#$Dog is not of type: NUMBER. "
+500 "(#$genls #$Dog #$Animal) is not of type: NUMBER. "
+500 "#$isa is not of type: NUMBER. "
+500 "\"dog\" is not of type: NUMBER. "
+200 "A #$BiologicalSpecies (scientific name 'Canis familiaris') that is a specialization of #$CanineAnimal (q.v.).  Each instance of #$Dog is a canine animal that has either been bred to be a domestic pet (see #$DomesticatedAnimal) or is a wild canine animal that is not an instance of #$Wolf, #$Fox, or any other non-dog specialization of #$CanineAnimal. Note that although #$Dog and #$Wolf are considered distinct #$BiologicalSpecies, instances of the two can and do interbreed successfully. This species classification is therefore unusual, and in some circles, controversial."
+200 NIL
+200 "A #$TaxonomicSlot (q.v.) that relates things of any  kind to collections (see #$Collection) of which they are instances.   <code>(#$isa THING COL)</code> means that <code>THING</code> is an instance of the collection <code>COL</code>.   #$isa is by far the most commonly-occurring predicate in the Cyc Knowledge  Base, and is one of the relations most fundamental to the Cyc ontology. An important logical feature of #$isa is that it \"transfers through\"  #$genls (q.v.): <code>(#$isa THING COL)</code> and <code>(#$genls COL SUPERCOL)</code> jointly  imply <code>(#$isa THING SUPERCOL)</code>.  This logical feature is expressed in a  rule that -- along with various other rules that also sanction the  derivation of #$isa sentences -- has been asserted to the Knowledge Base.   As a result, only a small fraction of the #$isa based ground atomic  formulas (or \"GAF\"s; see #$CycLClosedAtomicSentence) the Cyc system  \"knows\" to be true have been manually asserted; the vast majority  have been derived, or are derivable, automatically by the Cyc inference  engine via the use of such rules.  See also #$elementOf."
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 T
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 T
+200 NIL
+200 T
+200 NIL
+200 NIL
+200 T
+200 NIL
+200 NIL
+500 "#$Dog is not of type: SEQUENCE. "
+500 "(#$genls #$Dog #$Animal) is not of type: STRING. "
+500 "#$isa is not of type: SEQUENCE. "
+500 "#$Dog is not of type: SEQUENCE. "
+500 "(#$genls #$Dog #$Animal) is not of type: STRING. "
+500 "#$isa is not of type: SEQUENCE. "
+200 (#$DOGDAYAnAdventure-TheGame #$Dog #$Dog-MixedBreed #$DogBed #$DogBreedShow #$DogClassificationMicrotheorySpindle #$DogClassificationSpindleCollectorMt #$DogClassificationSpindleHeadMt #$DogCollar #$DogDayAfternoon-Movie #$DogDaysAreOver-SingleRecording #$DogFlu #$DogFood #$DogLitterX #$DogObedienceCompetition #$DogPossessorRedirect #$DogShow #$DogShowTypeByFocus #$DogTheBountyHunter-TelevisionSeries #$DogToy #$DogTreat #$DogTypeByBreed #$DogTypeByBreed-Mix #$DogTypeByBreed-Pure #$DogTypeByBreed-Wild #$DogTypeByBreedAndVariety #$DogTypeByBreedMixFn #$DogTypeByFunctionalGroup #$DogTypeByPhysicalVariety #$Doghouse #$Dogma-Movie #$Dogpile-SearchEngine #$DogriCharacter #$DogsMercury #$Dogtooth-Movie #$DogueDeBordeaux #$Dogwood #$DogwoodOrder #$doGetAccessToAccount #$doGetAccessToAccountOfType #$doGetAccessToAccountOfTypeOn #$doGetAccessToAccountOn #$doGetAccessToAccountOnFrom #$doGetAccessToData #$doGetAccessToDataFrom #$doGetAccessToDataOfType #$doGetAccessToElectronicMailboxOf #$doGetAccessToLocalEMailOf #$doGetCodeToExecuteAsOn #$doGetLoginInformationForAccount #$doGetLoginInformationForAccountSurreptitiously #$doGetTrojanProgramToExecuteAsOn #$dogTypeByBreedMix)
+200 #G"bd58daa0-9c29-11b1-9dad-c379636f7270"
+500 "(#$genls #$Dog #$Animal) is not of type STRUCTURE. "
+200 #G"bd588104-9c29-11b1-9dad-c379636f7270"
+500 "\"dog\" is not of type STRUCTURE. "
+200 #G"bd58daa0-9c29-11b1-9dad-c379636f7270"
+500 "(#$genls #$Dog #$Animal) is not of type STRUCTURE. "
+200 #G"bd588104-9c29-11b1-9dad-c379636f7270"
+500 "\"dog\" is not of type STRUCTURE. "
+500 "#$Dog is not of type: LIST. "
+500 "#$genls is not of type: STRING. "
+500 "#$isa is not of type: LIST. "
+500 "\"dog\" is not of type: LIST. "
+500 "#$Dog is not of type: LIST. "
+500 "#$genls is not of type: SEQUENCE. "
+500 "#$isa is not of type: LIST. "
+500 "\"dog\" is not of type: LIST. "
+200 "Dog"
+500 "(#$genls #$Dog #$Animal) is not of type STRUCTURE. "
+200 "isa"
+500 "\"dog\" is not of type STRUCTURE. "
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+500 "#$Dog is not of type: SEQUENCE. "
+500 "(#$genls #$Dog #$Animal) is not of type: STRING. "
+500 "#$isa is not of type: SEQUENCE. "
+200 #$Dog
+500 "#$Dog is not of type: SEQUENCE. "
+500 "(#$genls #$Dog #$Animal) is not of type: STRING. "
+500 "#$isa is not of type: SEQUENCE. "
+200 (#$Dog)
+200 "Dog"
+500 "(#$genls #$Dog #$Animal) is not of type STRUCTURE. "
+200 "isa"
+500 "\"dog\" is not of type STRUCTURE. "
+200 "cyc"
+500 "(#$genls #$Dog #$Animal) is not of type STRUCTURE. "
+200 "cyc"
+500 "\"dog\" is not of type STRUCTURE. "
+200 T
+200 NIL
+200 T
+200 NIL
+500 "#$Dog is not of type: SEQUENCE. "
+500 "(#$genls #$Dog #$Animal) is not of type: STRING. "
+500 "#$isa is not of type: SEQUENCE. "
+200 (#$AfricanWildDog #$Akita-TheDog #$AlabamaWaterdog #$AustralianCattleDog #$AustralianStumpyTailCattleDog #$BasqueShepherdDog #$BelgianSheepdog #$BerneseMountainDog #$BologneseDog #$BombSniffingDog #$Boxer-TheDog #$Brittany-TheDog #$BrittanyDog #$Bulldog #$BushDog #$CanaanDog #$CatalanSheepdog #$Chihuahua-Dog #$CornDog #$CroatianSheepdog #$CyclificationCollectorMt-PeterWagnerOwnsADog #$Dog #$DutchShepherdDog #$DwarfWaterdog #$FormosanMountainDog #$GermanShepherdDog #$GreaterSwissMountainDog #$Greyhound-Dog #$Harrier-TheDog #$Havanese-TheDog #$HotDog #$IcelandicSheepdog #$KaikadiDog #$Linux-YellowDog #$Maltese-TheDog #$McNabDog #$NaughtyDog #$Newfoundland-TheDog #$OldEnglishSheepdog #$OutsideDog #$ParadingAShowDog #$Pekingese-TheDog #$Pepper-TheDog #$Pointer-TheDog #$PolishLowlandSheepdog #$Pomeranian-TheDog #$PortugueseWaterDog #$PrairieDog #$Pug-TheDog #$PumiDog #$RaccoonDog #$Retriever-Dog #$Samoyed-TheDog #$Setter-TheDog #$ShetlandSheepdog #$Short-earedDog #$SpanishWaterDog #$TEP-PeterWagnerHasADog #$TEPResponseToPeterWagnerHasADog #$ThePrototypicalDog #$TheUnderdog #$ToyDog #$UtahPrairieDog #$VikhanSheepdog #$Watchdog #$WhiteShepherdDog)
+500 "#$Dog is not of type: SEQUENCE. "
+500 "(#$genls #$Dog) is not of type: STRING. "
+500 "#$isa is not of type: SEQUENCE. "
+200 T
+200 NIL
+200 T
+200 T
+500 "#$Dog is not of type: LIST. "
+200 (#$genls #$Dog #$Animal)
+500 "#$isa is not of type: LIST. "
+500 "\"dog\" is not of type: LIST. "
+500 "#$Dog is not of type: LIST. "
+200 (#$genls #$Dog #$Animal)
+500 "#$isa is not of type: LIST. "
+500 "\"dog\" is not of type: LIST. "
+500 "Unimplemented method : makeCopy(). "
+200 (#$genls #$Dog #$Animal)
+500 "Unimplemented method : makeCopy(). "
+200 "dog"
+200 #$Dog
+200 (#$genls #$Dog #$Animal)
+200 #$isa
+200 "dog"
+500 "#$Dog is not of type: NUMBER. "
+500 "(#$genls #$Dog #$Animal) is not of type: NUMBER. "
+500 "#$isa is not of type: NUMBER. "
+500 "\"dog\" is not of type: NUMBER. "
+200 1
+200 0
+200 0
+200 0
+200 0
+200 0
+200 0
+200 0
+200 265
+200 0
+200 0
+200 0
+200 19871011
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 T
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+500 "#$Dog is not of type: LIST. "
+200 T
+500 "#$isa is not of type: LIST. "
+500 "\"dog\" is not of type: LIST. "
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 T
+200 T
+200 T
+200 T
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 T
+200 T
+200 T
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 T
+200 T
+200 T
+200 T
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+500 "Invalid attempt to throw to the uncaught target: :UNEVALUATABLE "
+500 "Invalid attempt to throw to the uncaught target: :UNEVALUATABLE "
+500 "Invalid attempt to throw to the uncaught target: :UNEVALUATABLE "
+500 "Invalid attempt to throw to the uncaught target: :UNEVALUATABLE "
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+500 "#$Dog NIL does not adequately specify a microtheory. "
+500 "(#$genls #$Dog #$Animal) NIL does not adequately specify a microtheory. "
+500 "#$isa NIL does not adequately specify a microtheory. "
+500 "\"dog\" NIL does not adequately specify a microtheory. "
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+500 "#$Dog is not of type: STRING. "
+500 "(#$genls #$Dog #$Animal) is not of type: STRING. "
+500 "#$isa is not of type: STRING. "
+200 (#$ResourceWithURIFn "dog")
+200 NIL
+200 NIL
+200 NIL
+200 T
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 T
+200 NIL
+200 NIL
+200 T
+200 NIL
+200 T
+200 T
+200 T
+200 NIL
+200 T
+200 NIL
+200 T
+200 NIL
+200 T
+200 T
+200 T
+200 T
+200 T
+200 T
+200 T
+200 T
+200 T
+200 T
+200 NIL
+200 T
+200 NIL
+200 NIL
+200 T
+200 NIL
+200 T
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 T
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 T
+200 NIL
+200 T
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 T
+200 NIL
+200 T
+200 NIL
+200 T
+200 NIL
+200 T
+200 NIL
+200 T
+200 NIL
+200 T
+200 NIL
+200 NIL
+200 T
+200 NIL
+200 NIL
+200 NIL
+200 T
+200 NIL
+200 NIL
+200 #$Dog
+200 (#$genls #$Dog #$Animal)
+200 #$isa
+200 "dog"
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+500 "#$Dog is not of type: SEQUENCE. "
+500 "(#$genls #$Dog #$Animal) is not of type: STRING. "
+500 "#$isa is not of type: SEQUENCE. "
+200 "dog"
+200 "<CycLConstant>  <name>Dog</name>  <namespace>cyc</namespace>  <guid>bd58daa0-9c29-11b1-9dad-c379636f7270</guid>  <uri>urn:uuid:bd58daa0-9c29-11b1-9dad-c379636f7270</uri> </CycLConstant>"
+200 "<CycLAtomicSentence>  <Predicate>   <CycLConstant>    <name>genls</name>    <namespace>cyc</namespace>    <guid>bd58810e-9c29-11b1-9dad-c379636f7270</guid>    <uri>urn:uuid:bd58810e-9c29-11b1-9dad-c379636f7270</uri>   </CycLConstant>  </Predicate>  <argument-list>   <CycLConstant>    <name>Dog</name>    <namespace>cyc</namespace>    <guid>bd58daa0-9c29-11b1-9dad-c379636f7270</guid>    <uri>urn:uuid:bd58daa0-9c29-11b1-9dad-c379636f7270</uri>   </CycLConstant>   <CycLConstant>    <name>Animal</name>    <namespace>cyc</namespace>    <guid>bd58b031-9c29-11b1-9dad-c379636f7270</guid>    <uri>urn:uuid:bd58b031-9c29-11b1-9dad-c379636f7270</uri>   </CycLConstant>  </argument-list> </CycLAtomicSentence>"
+200 "<CycLConstant>  <name>isa</name>  <namespace>cyc</namespace>  <guid>bd588104-9c29-11b1-9dad-c379636f7270</guid>  <uri>urn:uuid:bd588104-9c29-11b1-9dad-c379636f7270</uri> </CycLConstant>"
+200 "<sublstring>dog</sublstring>"
+500 "Unimplemented method : Numbers.decode_float(). "
+500 "Unimplemented method : Numbers.decode_float(). "
+500 "Unimplemented method : Numbers.decode_float(). "
+500 "Unimplemented method : Numbers.decode_float(). "
+500 "#$Dog is not of type: NUMBER. "
+500 "(#$genls #$Dog #$Animal) is not of type: NUMBER. "
+500 "#$isa is not of type: NUMBER. "
+500 "\"dog\" is not of type: NUMBER. "
+200 1961
+500 "(#$genls #$Dog #$Animal) is not of type STRUCTURE. "
+200 13712
+500 "\"dog\" is not of type STRUCTURE. "
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 :DEFAULT
+500 "(#$genls #$Dog #$Animal) is not of type STRUCTURE. "
+200 :DEFAULT
+500 "\"dog\" is not of type STRUCTURE. "
+200 :TRUE
+500 "(#$genls #$Dog #$Animal) is not of type STRUCTURE. "
+200 :TRUE
+500 "\"dog\" is not of type STRUCTURE. "
+200 (#$MtSpace NIL #$AnytimePSC)
+200 (#$MtSpace NIL #$AnytimePSC)
+200 (#$MtSpace NIL #$AnytimePSC)
+200 (#$MtSpace NIL #$AnytimePSC)
+500 "#$Dog is not of type: SEQUENCE. "
+500 "(#$genls #$Dog #$Animal) is not of type: STRING. "
+500 "#$isa is not of type: SEQUENCE. "
+200 (#$Dog #$HotDog)
+500 "#$Dog is not of type: SEQUENCE. "
+500 "(#$genls #$Dog #$Animal) is not of type: STRING. "
+500 "#$isa is not of type: SEQUENCE. "
+200 (#$Dog #$HotDog)
+200 (#$denotation)
+200 (#$denotation)
+200 (#$denotation)
+200 (#$denotation)
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+500 "Corrupted dictionary; unsupported style :UNKNOWN. "
+500 "(#$genls #$Dog #$Animal) is not of type STRUCTURE. "
+500 "Corrupted dictionary; unsupported style :UNKNOWN. "
+500 "\"dog\" is not of type STRUCTURE. "
+500 "Corrupted dictionary; unsupported style :UNKNOWN. "
+500 "(#$genls #$Dog #$Animal) is not of type STRUCTURE. "
+500 "Corrupted dictionary; unsupported style :UNKNOWN. "
+500 "\"dog\" is not of type STRUCTURE. "
+500 "Corrupted dictionary; unsupported style :UNKNOWN. "
+500 "(#$genls #$Dog #$Animal) is not of type STRUCTURE. "
+500 "Corrupted dictionary; unsupported style :UNKNOWN. "
+500 "\"dog\" is not of type STRUCTURE. "
+500 "#$Dog is not of type: NUMBER. "
+500 "(#$genls #$Dog #$Animal) is not of type: NUMBER. "
+500 "#$isa is not of type: NUMBER. "
+500 "\"dog\" is not of type: NUMBER. "
+500 "#$Dog is not of type: CHAR. "
+500 "(#$genls #$Dog #$Animal) is not of type: CHAR. "
+500 "#$isa is not of type: CHAR. "
+500 "\"dog\" is not of type: CHAR. "
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+500 "Expected an integer instead got: #$Dog "
+500 "Expected an integer instead got: (#$genls #$Dog #$Animal) "
+500 "Expected an integer instead got: #$isa "
+500 "Expected an integer instead got: \"dog\" "
+500 "#$Dog is not of type: LIST. "
+500 "#$genls is not of type: LIST. "
+500 "#$isa is not of type: LIST. "
+500 "\"dog\" is not of type: LIST. "
+500 "#$Dog is not of type: SEQUENCE. "
+500 "#$genls is not of type: LIST. "
+500 "#$isa is not of type: SEQUENCE. "
+500 "\"dog\" is not of type: LIST. "
+200 T
+200 NIL
+200 NIL
+200 NIL
+500 "#$Dog is not of type: SEQUENCE. "
+200 NIL
+500 "#$isa is not of type: SEQUENCE. "
+500 "java.lang.StringIndexOutOfBoundsException: String index out of range: 7 "
+200 #$Dog
+200 (#$genls #$Dog #$Animal)
+200 #$isa
+200 "dog"
+200 NIL
+200 T
+200 NIL
+200 NIL
+200 T
+200 T
+200 T
+200 NIL
+200 NIL
+200 (#$not (#$genls #$Dog #$Animal))
+200 NIL
+200 NIL
+200 NIL
+200 T
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 (((NIL ((#$genls #$Dog #$Animal)))))
+200 NIL
+200 NIL
+200 NIL
+200 (((NIL ((#$genls #$Dog #$Animal))) NIL))
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 #$Dog
+200 (#$genls #$Dog #$Animal)
+200 #$isa
+200 "dog"
+200 NIL
+200 T
+200 NIL
+200 NIL
+200 NIL
+200 T
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+500 "#$Dog is not of type: INTEGER. "
+500 "(#$genls #$Dog #$Animal) is not of type: INTEGER. "
+500 "#$isa is not of type: INTEGER. "
+500 "\"dog\" is not of type: INTEGER. "
+500 "#$Dog is not of type: NUMBER. "
+500 "(#$genls #$Dog #$Animal) is not of type: NUMBER. "
+500 "#$isa is not of type: NUMBER. "
+500 "\"dog\" is not of type: NUMBER. "
+200 NIL
+200 (#$or #$Dog (#$and #$Dog #$Animal))
+200 NIL
+200 NIL
+200 "#$Dog is not an EL formula, and is not #$True, #$False, or an EL variable. "
+200 NIL
+200 "#$isa is not an EL formula, and is not #$True, #$False, or an EL variable. "
+200 "dog is not an EL formula, and is not #$True, #$False, or an EL variable. "
+200 "#$Dog is not an EL formula, and is not #$True, #$False, or an EL variable. "
+200 NIL
+200 "#$isa is not an EL formula, and is not #$True, #$False, or an EL variable. "
+200 "dog is not an EL formula, and is not #$True, #$False, or an EL variable. "
+500 "#$Dog is not of type: SEQUENCE. "
+200 NIL
+500 "#$isa is not of type: SEQUENCE. "
+500 "java.lang.StringIndexOutOfBoundsException: String index out of range: 4 "
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+500 "#$Dog is not of type: SEQUENCE. "
+500 "(#$genls #$Dog #$Animal) is not of type: STRING. "
+500 "#$isa is not of type: SEQUENCE. "
+500 "Invalid hl external id, 'dog',  for a cycl term. . "
+500 "#$Dog is not of type: NUMBER. "
+500 "(#$genls #$Dog #$Animal) is not of type: NUMBER. "
+500 "#$isa is not of type: NUMBER. "
+500 "\"dog\" is not of type: NUMBER. "
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+500 "#$Dog is not of type: NUMBER. "
+500 "(#$genls #$Dog #$Animal) is not of type: NUMBER. "
+500 "#$isa is not of type: NUMBER. "
+500 "\"dog\" is not of type: NUMBER. "
+500 "#$Dog is not of type: SEQUENCE. "
+500 "(#$genls #$Dog #$Animal) is not of type: STRING. "
+500 "#$isa is not of type: SEQUENCE. "
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+500 "#$Dog is not of type: STRING. "
+500 "(#$genls #$Dog #$Animal) is not of type: STRING. "
+500 "#$isa is not of type: STRING. "
+200 NIL
+500 "#$Dog is not of type: NUMBER. "
+500 "(#$genls #$Dog #$Animal) is not of type: NUMBER. "
+500 "#$isa is not of type: NUMBER. "
+500 "\"dog\" is not of type: NUMBER. "
+500 "#$Dog is not of type: LIST. "
+200 #$genls
+500 "#$isa is not of type: LIST. "
+500 "\"dog\" is not of type: LIST. "
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 (#$Dog)
+200 (#$genls #$Dog #$Animal)
+200 (#$isa)
+200 ("dog")
+500 "#$Dog is not of type: NUMBER. "
+500 "(#$genls #$Dog #$Animal) is not of type: NUMBER. "
+500 "#$isa is not of type: NUMBER. "
+500 "\"dog\" is not of type: NUMBER. "
+200 53
+200 53
+200 53
+200 53
+200 2
+200 2
+200 2
+200 2
+500 "#$Dog is not of type: NUMBER. "
+500 "(#$genls #$Dog #$Animal) is not of type: NUMBER. "
+500 "#$isa is not of type: NUMBER. "
+500 "\"dog\" is not of type: NUMBER. "
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+500 "#$Dog is not of type: NUMBER. "
+500 "(#$genls #$Dog #$Animal) is not of type: NUMBER. "
+500 "#$isa is not of type: NUMBER. "
+500 "\"dog\" is not of type: NUMBER. "
+200 #$Dog
+200 (#$genls #$Dog #$Animal)
+200 #$isa
+200 "dog"
+200 #$Dog
+200 NIL
+200 #$isa
+200 NIL
+200 T
+200 NIL
+200 T
+200 NIL
+500 "#$Dog is not of type: SEQUENCE. "
+200 NIL
+500 "#$isa is not of type: SEQUENCE. "
+500 "java.lang.StringIndexOutOfBoundsException: String index out of range: 3 "
+200 T
+200 T
+200 T
+200 T
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 #$termOfUnit
+500 "(#$genls #$Dog #$Animal) is not of type STRUCTURE. "
+200 #$termOfUnit
+500 "\"dog\" is not of type STRUCTURE. "
+200 #<(#$EdiblePartFn #$Egg-Chickens)>
+500 "(#$genls #$Dog #$Animal) is not of type STRUCTURE. "
+200 #<(#$CarDealerFn #$CitroenCar)>
+500 "\"dog\" is not of type STRUCTURE. "
+200 (#$EdiblePartFn #$Egg-Chickens)
+500 "(#$genls #$Dog #$Animal) is not of type STRUCTURE. "
+200 (#$CarDealerFn #$CitroenCar)
+500 "\"dog\" is not of type STRUCTURE. "
+200 NIL
+500 "(#$genls #$Dog #$Animal) is not of type STRUCTURE. "
+200 NIL
+500 "\"dog\" is not of type STRUCTURE. "
+200 NIL
+500 "(#$genls #$Dog #$Animal) is not of type STRUCTURE. "
+200 NIL
+500 "\"dog\" is not of type STRUCTURE. "
+200 NIL
+500 "(#$genls #$Dog #$Animal) is not of type STRUCTURE. "
+200 NIL
+500 "\"dog\" is not of type STRUCTURE. "
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 #$termOfUnit
+500 "(#$genls #$Dog #$Animal) is not of type STRUCTURE. "
+200 #$termOfUnit
+500 "\"dog\" is not of type STRUCTURE. "
+200 NIL
+200 T
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 (#<AS:(#$prettyString #$HotDog "dog"):#$EnglishMt> #<AS:(#$prettyString-Canonical #$Dog "dog"):#$EnglishMt> #<AS:(#$prettyString #$HotDog "dog"):#$EnglishMt> #<AS:(#$prettyString-Canonical #$Dog "dog"):#$EnglishMt>)
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 (#<AS:(#$genls #<(#$CollectionIntersection2Fn #$OrganismVarietyBySize (#$SpecsFn #$Dog))> (#$SpecsFn #$Dog)):#$CycHistoricalPossibilityTheoryMt> #<AS:(#$termOfUnit #<(#$CollectionIntersection2Fn #$OrganismVarietyBySize (#$SpecsFn #$Dog))> (#$CollectionIntersection2Fn #$OrganismVarietyBySize (#$SpecsFn #$Dog))):#$BaseKB>)
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 (#$mutuallyCoherent #$contains-Underspecified)
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 (#$mutuallyCoherent #<(#$InverseBinaryPredicateFn #$isa)>)
+200 NIL
+200 NIL
+200 NIL
+200 (#$mutuallyCoherent #$broaderTerm #$is-Underspecified #<(#$MeaningInSystemFn #$SENSUS-Information1997 "ELEMENT")>)
+200 NIL
+200 NIL
+200 NIL
+200 (#$knowsAbout #$hasState #$designationOfInformation #$designationOfThing #$mainColorOfObject #$significantColorOfObject #$contains-Underspecified #$artisticStyle #$hasStyle #$agentsExistentialState #$hasExistentialStatus #$personalFeatures #$relationshipStatus #$conceptuallyRelated #$stateOfDevice #$surfaceFeatureOfObject #$terrainType #$cwGenre #$aisFormat #$hasFormat #$educationLevel #$objectHasColorTinge #$expressionPegCategory #$conceptOfDomain #$simulationEmulatesSituationOfType)
+200 NIL
+200 NIL
+200 NIL
+200 (#$mutuallyCoherent #$elementOf)
+200 NIL
+200 (#$Poodle #$Individual #$HerdingDog-FunctionalGroup #$FemaleAnimal #$SpatialThing #$JuvenileAnimal #$PartiallyTangible #$SpatialThing-NonSituational #$SpatialThing-Localized)
+200 NIL
+200 NIL
+200 NIL
+200 (#$CanisGenus)
+200 NIL
+200 NIL
+200 NIL
+200 ("Dog" "Dogger" "Dogging" "Dogs" "doggy" "doggie" "doggies" "hound" "hounds" "Canis familiaris" "dogs")
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+500 "#$Dog is not of type: LIST. "
+200 ((#$genls "Mx4rvViBDpwpEbGdrcN5Y29ycA" "type") (#$Dog "Mx4rvVjaoJwpEbGdrcN5Y29ycA" "dog") (#$Animal "Mx4rvViwMZwpEbGdrcN5Y29ycA" "animal"))
+500 "#$isa is not of type: LIST. "
+500 "\"dog\" is not of type: LIST. "
+200 (#$Dog "Mx4rvVjaoJwpEbGdrcN5Y29ycA" "dog")
+200 ((#$genls #$Dog #$Animal) "Mw2DHiu9WIEOnCkRsZ2tw3ljb3JwHiu9WNqgnCkRsZ2tw3ljb3JwHiu9WLAxnCkRsZ2tw3ljb3Jw" "#$isa holds of The Coordination Set ?OBJ animal")
+200 (#$isa "Mx4rvViBBJwpEbGdrcN5Y29ycA" "is a")
+200 ("dog" "Mw-DZG9n" "\"dog\"")
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 "dog"
+200 NIL
+200 "is a"
+200 NIL
+200 #$Dog
+200 (#$genls #$Dog #$Animal)
+200 #$isa
+200 "dog"
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 T
+200 T
+200 T
+200 T
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+500 "#$Dog is not of type: GUID. "
+500 "(#$genls #$Dog #$Animal) is not of type: GUID. "
+500 "#$isa is not of type: GUID. "
+500 "\"dog\" is not of type: GUID. "
+500 "#$Dog is not of type: HASHTABLE. "
+500 "(#$genls #$Dog #$Animal) is not of type: HASHTABLE. "
+500 "#$isa is not of type: HASHTABLE. "
+500 "\"dog\" is not of type: HASHTABLE. "
+500 "#$Dog is not of type: HASHTABLE-ITERATOR. "
+500 "(#$genls #$Dog #$Animal) is not of type: HASHTABLE-ITERATOR. "
+500 "#$isa is not of type: HASHTABLE-ITERATOR. "
+500 "\"dog\" is not of type: HASHTABLE-ITERATOR. "
+500 "#$Dog is not of type: HASHTABLE-ITERATOR. "
+500 "(#$genls #$Dog #$Animal) is not of type: HASHTABLE-ITERATOR. "
+500 "#$isa is not of type: HASHTABLE-ITERATOR. "
+500 "\"dog\" is not of type: HASHTABLE-ITERATOR. "
+500 "#$Dog is not of type: HASHTABLE-ITERATOR. "
+500 "(#$genls #$Dog #$Animal) is not of type: HASHTABLE-ITERATOR. "
+500 "#$isa is not of type: HASHTABLE-ITERATOR. "
+500 "\"dog\" is not of type: HASHTABLE-ITERATOR. "
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+500 "#$Dog is not of type: HASHTABLE-ITERATOR. "
+500 "(#$genls #$Dog #$Animal) is not of type: HASHTABLE-ITERATOR. "
+500 "#$isa is not of type: HASHTABLE-ITERATOR. "
+500 "\"dog\" is not of type: HASHTABLE-ITERATOR. "
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+500 "#$Dog is not of type: HASHTABLE. "
+500 "(#$genls #$Dog #$Animal) is not of type: HASHTABLE. "
+500 "#$isa is not of type: HASHTABLE. "
+500 "\"dog\" is not of type: HASHTABLE. "
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+500 "#$Dog is not of type: LIST. "
+200 NIL
+500 "#$isa is not of type: LIST. "
+500 "\"dog\" is not of type: LIST. "
+500 "#$Dog is not of type: LIST. "
+200 NIL
+500 "#$isa is not of type: LIST. "
+500 "\"dog\" is not of type: LIST. "
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 T
+200 T
+200 T
+200 T
+200 #$Dog
+200 (#$genls #$Dog #$Animal)
+200 #$isa
+200 "dog"
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 "Dog"
+500 "(#$genls #$Dog #$Animal) is not of type STRUCTURE. "
+200 "isa"
+500 "\"dog\" is not of type STRUCTURE. "
+500 "Not a number: \"Dog\". "
+500 "(#$genls #$Dog #$Animal) is not of type STRUCTURE. "
+500 "Not a number: \"isa\". "
+500 "\"dog\" is not of type STRUCTURE. "
+500 "#$Dog does not have a slot: 4. "
+500 "(#$genls #$Dog #$Animal) is not of type STRUCTURE. "
+500 "#$isa does not have a slot: 4. "
+500 "\"dog\" is not of type STRUCTURE. "
+500 "#$Dog does not have a slot: 5. "
+500 "(#$genls #$Dog #$Animal) is not of type STRUCTURE. "
+500 "#$isa does not have a slot: 5. "
+500 "\"dog\" is not of type STRUCTURE. "
+200 #$Dog
+200 (#$genls #$Dog #$Animal)
+200 #$isa
+200 "dog"
+200 T
+200 NIL
+200 T
+200 T
+200 NIL
+200 T
+200 T
+200 T
+200 NIL
+200 NIL
+200 (#$ThePrototypicalDog)
+200 NIL
+200 NIL
+200 NIL
+500 "NIL is not of type STRUCTURE. "
+500 "NIL is not of type STRUCTURE. "
+500 "NIL is not of type STRUCTURE. "
+500 "NIL is not of type STRUCTURE. "
+500 "#$Dog is not of type: NUMBER. "
+500 "(#$genls #$Dog #$Animal) is not of type: NUMBER. "
+500 "#$isa is not of type: NUMBER. "
+500 "\"dog\" is not of type: NUMBER. "
+500 "java.lang.ClassCastException: com.cyc.cycjava.cycl.module0128$$sX10505_native cannot be cast to com.cyc.tool.subl.jrtl.nativeCode.type.number.SubLInteger "
+500 "java.lang.ClassCastException: com.cyc.tool.subl.jrtl.nativeCode.type.core.SubLConsPair cannot be cast to com.cyc.tool.subl.jrtl.nativeCode.type.number.SubLInteger "
+500 "java.lang.ClassCastException: com.cyc.cycjava.cycl.module0128$$sX10505_native cannot be cast to com.cyc.tool.subl.jrtl.nativeCode.type.number.SubLInteger "
+500 "java.lang.ClassCastException: com.cyc.tool.subl.jrtl.nativeCode.type.core.SubLString cannot be cast to com.cyc.tool.subl.jrtl.nativeCode.type.number.SubLInteger "
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 (#$DomesticatedAnimalType #$BiologicalSpecies #$SomeSampleKindsOfMammal-Biology-Topic #$ConventionalClassificationType)
+200 NIL
+200 (#$Predicate #$FactGatheringForbiddenPredicate #$TemporallyQualifiableRelation #$SagemanProfileTerm #$HLPredicate #$VocabularyDefiningPredicate #$ReformulatorIrrelevantFORT #$TaxonomicSlotForAnyThing #$SetOrCollectionPredicate #$DefaultMonotonicPredicate #$Analyst-PertinentConcept #$SOEDefaultGraphablePredicate)
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+500 "Got invalid type for object: #$Dog. Wanted type: INTEGERP Actual type: STRUCT "
+500 "Got invalid type for object: (#$genls #$Dog #$Animal). Wanted type: INTEGERP Actual type: LIST "
+500 "Got invalid type for object: #$isa. Wanted type: INTEGERP Actual type: STRUCT "
+500 "Got invalid type for object: \"dog\". Wanted type: INTEGERP Actual type: STRING "
+500 "#$Dog is not of type: SEQUENCE. "
+500 "(#$genls #$Dog #$Animal) is not of type: STRING. "
+500 "#$isa is not of type: SEQUENCE. "
+500 "#$Dog is not of type: SEQUENCE. "
+500 "(#$genls #$Dog #$Animal) is not of type: STRING. "
+500 "#$isa is not of type: SEQUENCE. "
+200 (#$DOGDAYAnAdventure-TheGame #$Dog #$Dog-MixedBreed #$DogBed #$DogBreedShow #$DogClassificationMicrotheorySpindle #$DogClassificationSpindleCollectorMt #$DogClassificationSpindleHeadMt #$DogCollar #$DogDayAfternoon-Movie #$DogDaysAreOver-SingleRecording #$DogFlu #$DogFood #$DogLitterX #$DogObedienceCompetition #$DogPossessorRedirect #$DogShow #$DogShowTypeByFocus #$DogTheBountyHunter-TelevisionSeries #$DogToy #$DogTreat #$DogTypeByBreed #$DogTypeByBreed-Mix #$DogTypeByBreed-Pure #$DogTypeByBreed-Wild #$DogTypeByBreedAndVariety #$DogTypeByBreedMixFn #$DogTypeByFunctionalGroup #$DogTypeByPhysicalVariety #$Doghouse #$Dogma-Movie #$Dogpile-SearchEngine #$DogriCharacter #$DogsMercury #$Dogtooth-Movie #$DogueDeBordeaux #$Dogwood #$DogwoodOrder #$doGetAccessToAccount #$doGetAccessToAccountOfType #$doGetAccessToAccountOfTypeOn #$doGetAccessToAccountOn #$doGetAccessToAccountOnFrom #$doGetAccessToData #$doGetAccessToDataFrom #$doGetAccessToDataOfType #$doGetAccessToElectronicMailboxOf #$doGetAccessToLocalEMailOf #$doGetCodeToExecuteAsOn #$doGetLoginInformationForAccount #$doGetLoginInformationForAccountSurreptitiously #$doGetTrojanProgramToExecuteAsOn #$dogTypeByBreedMix)
+500 "#$Dog is not of type: SEQUENCE. "
+500 "(#$genls #$Dog #$Animal) is not of type: STRING. "
+500 "#$isa is not of type: SEQUENCE. "
+200 NIL
+200 #G"bd58daa0-9c29-11b1-9dad-c379636f7270"
+500 "(#$genls #$Dog #$Animal) is not of type STRUCTURE. "
+200 #G"bd588104-9c29-11b1-9dad-c379636f7270"
+500 "\"dog\" is not of type STRUCTURE. "
+200 "Dog"
+500 "(#$genls #$Dog #$Animal) is not of type STRUCTURE. "
+200 "isa"
+500 "\"dog\" is not of type STRUCTURE. "
+500 "#$Dog is not of type: SEQUENCE. "
+500 "(#$genls #$Dog #$Animal) is not of type: STRING. "
+500 "#$isa is not of type: SEQUENCE. "
+200 (#$AfricanWildDog #$Akita-TheDog #$AlabamaWaterdog #$AustralianCattleDog #$AustralianStumpyTailCattleDog #$BasqueShepherdDog #$BelgianSheepdog #$BerneseMountainDog #$BologneseDog #$BombSniffingDog #$Boxer-TheDog #$Brittany-TheDog #$BrittanyDog #$Bulldog #$BushDog #$CanaanDog #$CatalanSheepdog #$Chihuahua-Dog #$CornDog #$CroatianSheepdog #$CyclificationCollectorMt-PeterWagnerOwnsADog #$Dog #$DutchShepherdDog #$DwarfWaterdog #$FormosanMountainDog #$GermanShepherdDog #$GreaterSwissMountainDog #$Greyhound-Dog #$Harrier-TheDog #$Havanese-TheDog #$HotDog #$IcelandicSheepdog #$KaikadiDog #$Linux-YellowDog #$Maltese-TheDog #$McNabDog #$NaughtyDog #$Newfoundland-TheDog #$OldEnglishSheepdog #$OutsideDog #$ParadingAShowDog #$Pekingese-TheDog #$Pepper-TheDog #$Pointer-TheDog #$PolishLowlandSheepdog #$Pomeranian-TheDog #$PortugueseWaterDog #$PrairieDog #$Pug-TheDog #$PumiDog #$RaccoonDog #$Retriever-Dog #$Samoyed-TheDog #$Setter-TheDog #$ShetlandSheepdog #$Short-earedDog #$SpanishWaterDog #$TEP-PeterWagnerHasADog #$TEPResponseToPeterWagnerHasADog #$ThePrototypicalDog #$TheUnderdog #$ToyDog #$UtahPrairieDog #$VikhanSheepdog #$Watchdog #$WhiteShepherdDog)
+200 :DEFAULT
+500 "(#$genls #$Dog #$Animal) is not of type STRUCTURE. "
+200 :DEFAULT
+500 "\"dog\" is not of type STRUCTURE. "
+200 (#<AS:(#$implies (#$isa ?MIC #$Microtheory) (#$genlMt ?MIC #$BaseKB)):#$BaseKB> #<AS:(#$isa #$TheSimpsonsMt #$PropositionalInformationThing):#$UniversalVocabularyMt> #<(:GENLS (#$genls #$PropositionalInformationThing #$Microtheory) #$BaseKB :TRUE-DEF)>)
+500 "(#$genls #$Dog #$Animal) is not of type STRUCTURE. "
+200 (#<AS:(#$implies (#$and (#$natFunction ?NAT ?FUNCTION) (#$resultIsa ?FUNCTION ?COL)) (#$isa ?NAT ?COL)):#$CoreCycLMt> #<AS:(#$resultIsa #$OrganismPartTypeFn #$ExistingObjectType):#$UniversalVocabularyMt> #<AS:(#$termOfUnit #<(#$OrganismPartTypeFn #$FemaleAnimal #$Rectum)> (#$OrganismPartTypeFn #$FemaleAnimal #$Rectum)):#$BaseKB> (:CODE (#$implies (#$termOfUnit ?NAT (?FUNCTION . ?ARGS)) (#$natFunction ?NAT ?FUNCTION)) #$BaseKB :TRUE-MON))
+500 "\"dog\" is not of type STRUCTURE. "
+200 :TRUE
+500 "(#$genls #$Dog #$Animal) is not of type STRUCTURE. "
+200 :TRUE
+500 "\"dog\" is not of type STRUCTURE. "
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 (#$EdiblePartFn #$Egg-Chickens)
+500 "(#$genls #$Dog #$Animal) is not of type STRUCTURE. "
+200 (#$CarDealerFn #$CitroenCar)
+500 "\"dog\" is not of type STRUCTURE. "
+200 NIL
+200 NIL
+200 (:POS)
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 (1 2)
+200 NIL
+200 (2 1)
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 (3 2 1)
+200 NIL
+200 (1 2)
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 (:POS :NEG)
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 #$Dog
+200 (#$Animal)
+200 #$isa
+200 "dog"
+500 "#$Dog is not of type: SEQUENCE. "
+200 3
+500 "#$isa is not of type: SEQUENCE. "
+200 3
+200 T
+200 NIL
+200 T
+200 NIL
+500 "java.lang.ClassCastException: com.cyc.cycjava.cycl.module0128$$sX10505_native cannot be cast to com.cyc.tool.subl.jrtl.nativeCode.type.core.SubLList "
+200 (#$genls #$Dog #$Animal)
+500 "java.lang.ClassCastException: com.cyc.cycjava.cycl.module0128$$sX10505_native cannot be cast to com.cyc.tool.subl.jrtl.nativeCode.type.core.SubLList "
+500 "java.lang.ClassCastException: com.cyc.tool.subl.jrtl.nativeCode.type.core.SubLString cannot be cast to com.cyc.tool.subl.jrtl.nativeCode.type.core.SubLList "
+500 "#$Dog is not of type: LIST. "
+200 3
+500 "#$isa is not of type: LIST. "
+500 "\"dog\" is not of type: LIST. "
+200 NIL
+200 T
+200 NIL
+200 NIL
+200 (#$Wolf #$Fox #$Coyote-Animal #$Jackal)
+200 NIL
+200 NIL
+200 NIL
+500 "#$Dog is not of type: NUMBER. "
+500 "(#$genls #$Dog #$Animal) is not of type: NUMBER. "
+500 "#$isa is not of type: NUMBER. "
+500 "\"dog\" is not of type: NUMBER. "
+500 "#$Dog is not of type: NUMBER. "
+500 "(#$genls #$Dog #$Animal) is not of type: NUMBER. "
+500 "#$isa is not of type: NUMBER. "
+500 "\"dog\" is not of type: NUMBER. "
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+500 "#$Dog is not of type: CHAR. "
+500 "(#$genls #$Dog #$Animal) is not of type: CHAR. "
+500 "#$isa is not of type: CHAR. "
+500 "\"dog\" is not of type: CHAR. "
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+500 "#$Dog is not of type: SYMBOL. "
+500 "(#$genls #$Dog #$Animal) is not of type: SYMBOL. "
+500 "#$isa is not of type: SYMBOL. "
+500 "\"dog\" is not of type: SYMBOL. "
+500 "#$Dog is not of type: NUMBER. "
+500 "(#$genls #$Dog #$Animal) is not of type: NUMBER. "
+500 "#$isa is not of type: NUMBER. "
+500 "\"dog\" is not of type: NUMBER. "
+500 "#$Dog is not of type: SEQUENCE. "
+200 (#$Animal #$genls)
+500 "#$isa is not of type: SEQUENCE. "
+500 "\"dog\" is not of type: LIST. "
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 (#$ThePrototypicalDog)
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 (#$BiologicalTribe #$BiologicalSuperorder #$BiologicalDomain #$BiologicalSuperfamily #$BiologicalSubfamily #$BiologicalFamily #$BiologicalSuborder #$BiologicalSubdivision #$BiologicalGenus #$BiologicalOrder #$BiologicalSubkingdom #$BiologicalPhylum #$BiologicalKingdom #$BiologicalDivision #$BiologicalClass #$BiologicalSubspecies #$BiologicalSubclass #$BiologicalSubphylum)
+200 NIL
+200 (#$VariableArityRelation #$TernaryRelation #$QuintaryRelation #$QuaternaryRelation #$UnaryRelation #<(#$ArityRelationFn 13)> #<(#$ArityRelationFn 11)> #<(#$ArityRelationFn 12)> #<(#$ArityRelationFn 10)> #<(#$ArityRelationFn 9)> #<(#$ArityRelationFn 7)> #<(#$ArityRelationFn 8)> #<(#$ArityRelationFn 6)> #<(#$ArityRelationFn 5)> #<(#$ArityRelationFn 4)> #<(#$ArityRelationFn 3)> #<(#$ArityRelationFn 2)> #<(#$ArityRelationFn 1)> #$FixedArityCodingFunction #$TransitiveBinaryPredicate #$IrreflexiveBinaryPredicate #$ReflexiveBinaryPredicate)
+200 NIL
+500 "#$Dog is not of type: SEQUENCE. "
+200 (#$Animal #$Dog #$genls)
+500 "#$isa is not of type: SEQUENCE. "
+500 "\"dog\" is not of type: LIST. "
+200 NIL
+200 NIL
+200 (#<(#$InverseBinaryPredicateFn #$isa)>)
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+500 "#$Dog is not of type: NUMBER. "
+500 "(#$genls #$Dog #$Animal) is not of type: NUMBER. "
+500 "#$isa is not of type: NUMBER. "
+500 "\"dog\" is not of type: NUMBER. "
+500 "#$Dog is not of type: SEQUENCE. "
+200 NIL
+500 "#$isa is not of type: SEQUENCE. "
+500 "\"dog\" is not of type: LIST. "
+500 "#$Dog is not of type: SEQUENCE. "
+200 #$Dog
+500 "#$isa is not of type: SEQUENCE. "
+500 "\"dog\" is not of type: LIST. "
+500 "#$Dog is not of type: SEQUENCE. "
+200 (#$Dog #$genls)
+500 "#$isa is not of type: SEQUENCE. "
+500 "\"dog\" is not of type: LIST. "
+200 NIL
+200 NIL
+200 (#<(#$InverseBinaryPredicateFn #$isa)>)
+200 NIL
+200 NIL
+200 NIL
+200 (#$elementOf #$mutuallyCoherent)
+200 NIL
+200 (#$CanisGenus)
+200 NIL
+200 NIL
+200 NIL
+200 (#$SomeSampleKindsOfMammal-Biology-Topic #$BiologicalSpecies #$DomesticatedAnimalType)
+200 NIL
+200 (#$SOEDefaultGraphablePredicate #$Analyst-PertinentConcept #$DefaultMonotonicPredicate #$SetOrCollectionPredicate #$TaxonomicSlotForAnyThing #$ReformulatorIrrelevantFORT #$VocabularyDefiningPredicate #$HLPredicate #$SagemanProfileTerm #$TemporallyQualifiableRelation #$FactGatheringForbiddenPredicate)
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 (#$hlPrototypicalInstance)
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+500 "#$Dog is not of type: SEQUENCE. "
+200 (#$Animal #$Dog #$genls)
+500 "#$isa is not of type: SEQUENCE. "
+500 "\"dog\" is not of type: LIST. "
+500 "#$Dog is not of type: NUMBER. "
+500 "(#$genls #$Dog #$Animal) is not of type: NUMBER. "
+500 "#$isa is not of type: NUMBER. "
+500 "\"dog\" is not of type: NUMBER. "
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 (#$EdiblePartFn #$Egg-Chickens)
+500 "(#$genls #$Dog #$Animal) is not of type STRUCTURE. "
+200 (#$CarDealerFn #$CitroenCar)
+500 "\"dog\" is not of type STRUCTURE. "
+200 1961
+500 "(#$genls #$Dog #$Animal) is not of type STRUCTURE. "
+200 13712
+500 "\"dog\" is not of type STRUCTURE. "
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 #$Dog
+200 (#$genls #$Dog #$Animal)
+200 #$isa
+200 "dog"
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+500 "#$Dog is not of type: LIST. "
+200 #$genls
+500 "#$isa is not of type: LIST. "
+500 "\"dog\" is not of type: LIST. "
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 (#$hlPrototypicalInstance)
+200 NIL
+500 "#$Dog is not of type: STRING. "
+500 "(#$genls #$Dog #$Animal) is not of type: STRING. "
+500 "#$isa is not of type: STRING. "
+200 "Dog"
+500 "#$Dog is not of type: STRING. "
+500 "(#$genls #$Dog #$Animal) is not of type: STRING. "
+500 "#$isa is not of type: STRING. "
+200 "dog"
+500 "#$Dog is not of type: STRING. "
+500 "(#$genls #$Dog #$Animal) is not of type: STRING. "
+500 "#$isa is not of type: STRING. "
+200 "DOG"
+200 0
+200 0
+200 1
+200 0
+200 0
+200 0
+200 0
+200 0
+200 0
+200 0
+200 0
+200 0
+200 0
+200 0
+200 0
+200 0
+200 174
+200 0
+200 433
+200 0
+200 0
+200 0
+200 0
+200 0
+200 0
+200 0
+200 0
+200 0
+200 188
+200 0
+200 526403
+200 2
+200 0
+200 0
+200 0
+200 0
+200 0
+200 0
+200 0
+200 0
+200 12
+200 0
+200 81
+200 0
+200 2
+200 0
+200 127
+200 2
+200 0
+200 0
+200 0
+200 0
+200 0
+200 0
+200 525613
+200 0
+200 0
+200 0
+200 148
+200 0
+200 0
+200 0
+200 0
+200 0
+500 "#$Dog is not of type: INTEGER. "
+500 "(#$genls #$Dog #$Animal) is not of type: INTEGER. "
+500 "#$isa is not of type: INTEGER. "
+500 "\"dog\" is not of type: INTEGER. "
+200 "Dog"
+200 "For All ?OBJ"
+200 "isa"
+200 "dog"
+500 "#$Dog is not of type: SEQUENCE. "
+500 "(#$genls #$Dog #$Animal) is not of type: STRING. "
+500 "#$isa is not of type: SEQUENCE. "
+200 "dog"
+500 "#$Dog is not of type: NUMBER. "
+500 "(#$genls #$Dog #$Animal) is not of type: NUMBER. "
+500 "#$isa is not of type: NUMBER. "
+500 "\"dog\" is not of type: NUMBER. "
+500 "#$Dog is not of type: LIST. "
+200 #$Dog
+500 "#$isa is not of type: LIST. "
+500 "\"dog\" is not of type: LIST. "
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 T
+200 NIL
+200 1961
+500 "(#$genls #$Dog #$Animal) is not of type STRUCTURE. "
+200 13712
+500 "\"dog\" is not of type STRUCTURE. "
+500 "Got invalid type for object: #$Dog. Wanted type: S#15591 Actual type: STRUCT "
+200 ((NIL ((:GENLS (#$genls #$Dog #$Animal) #$BaseKB :TRUE-DEF))))
+500 "Got invalid type for object: #$isa. Wanted type: S#15591 Actual type: STRUCT "
+500 "Got invalid type for object: \"dog\". Wanted type: S#15591 Actual type: STRING "
+200 ((#$Dog :UNKNOWN))
+200 (((#$genls #$Dog #$Animal) :ANSWERABLE))
+200 ((#$isa :UNKNOWN))
+200 (("dog" :UNKNOWN))
+500 "Got invalid type for object: #$Dog. Wanted type: S#15591 Actual type: STRUCT "
+200 "<?xml version=\"1.0\" encoding=\"US-ASCII\" standalone=\"yes\" ?> <root>   <binding/> </root>"
+500 "Got invalid type for object: #$isa. Wanted type: S#15591 Actual type: STRUCT "
+500 "Got invalid type for object: \"dog\". Wanted type: S#15591 Actual type: STRING "
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+500 "#$Dog is not of type: NUMBER. "
+500 "(#$genls #$Dog #$Animal) is not of type: NUMBER. "
+500 "#$isa is not of type: NUMBER. "
+500 "\"dog\" is not of type: NUMBER. "
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 T
+200 NIL
+200 NIL
+200 NIL
+200 T
+200 NIL
+200 0
+200 0
+200 0
+200 0
+200 149
+200 0
+200 410
+200 0
+200 12
+200 0
+200 81
+200 0
+200 0
+200 0
+200 322134
+200 0
+200 NIL
+200 ((((T . T)) ((:GENLS (#$genls #$Dog #$Animal) #$BaseKB :TRUE-DEF))))
+200 NIL
+200 NIL
+500 "#$Dog is not of type: LIST. "
+200 (#$Dog #$Animal)
+500 "#$isa is not of type: LIST. "
+500 "\"dog\" is not of type: LIST. "
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+500 "#$Dog is not of type: SEQUENCE. "
+200 (#$Animal #$Dog #$genls)
+500 "#$isa is not of type: SEQUENCE. "
+200 "god"
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+500 "Not a number: #$Dog. "
+500 "Not a number: (#$genls #$Dog #$Animal). "
+500 "Not a number: #$isa. "
+500 "Not a number: \"dog\". "
+200 (#$BombSniffingDog)
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+500 "#$Dog is not of type: SEQUENCE. "
+200 #$Dog
+500 "#$isa is not of type: SEQUENCE. "
+200 #\o
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+500 "#$Dog is not of type: SEQUENCE. "
+500 "(#$genls #$Dog #$Animal) is not of type: STRING. "
+500 "#$isa is not of type: SEQUENCE. "
+200 ("dog")
+200 NIL
+200 T
+200 NIL
+200 T
+500 "#$Dog is not of type: SEQUENCE. "
+200 NIL
+500 "#$isa is not of type: SEQUENCE. "
+500 "java.lang.StringIndexOutOfBoundsException: String index out of range: 6 "
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 T
+200 NIL
+200 T
+500 "#$Dog is not of type: NUMBER. "
+500 "(#$genls #$Dog #$Animal) is not of type: NUMBER. "
+500 "#$isa is not of type: NUMBER. "
+500 "\"dog\" is not of type: NUMBER. "
+500 "#$Dog is not of type: SEQUENCE. "
+200 NIL
+500 "#$isa is not of type: SEQUENCE. "
+500 "java.lang.StringIndexOutOfBoundsException: String index out of range: 5 "
+200 NIL
+200 NIL
+200 (#$geographicalSubRegions #$geopoliticalSubdivision #$genls)
+200 NIL
+200 NIL
+200 NIL
+200 (#$scaleEndPoints #$hungerLevelOf #$somehood #$currentIteratedCyclicInterval #$nextIteratedCyclicInterval #$previousIteratedCyclicInterval #$softwareHasFault #$reformulatorRuleProperties #$linkGrammarLinkTypeBasicLink #$lowAmountOf #$highAmountOf #$mediumAmountOf #$noAmountOf #$veryHighAmountOf #$lowToMediumAmountOf #$mediumToHighAmountOf #$positiveAmountOf #$highToVeryHighAmountOf #$mediumToVeryHighAmountOf #$veryLowToLowAmountOf #$veryLowAmountOf #<(#$InverseBinaryPredicateFn #$isa)>)
+200 NIL
+200 NIL
+200 NIL
+200 (#$nodesForSetConceptFilter #$hypothesisRelevantScoringSetsOrCollections #$isTheUnique #$geographicalSubRegions #$geopoliticalSubdivision #$genls)
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 (#$Coyote-Animal #$Wolf #$Jackal)
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+500 "Not a number: #$Dog. "
+500 "Not a number: (#$genls #$Dog #$Animal). "
+500 "Not a number: #$isa. "
+500 "Not a number: \"dog\". "
+200 "#$Dog"
+200 "(#$genls #$Dog #$Animal)"
+200 "#$isa"
+200 "dog"
+500 "#$Dog is not of type: STRING. "
+500 "(#$genls #$Dog #$Animal) is not of type: STRING. "
+500 "#$isa is not of type: STRING. "
+200 "Dog"
+500 "#$Dog is not of type: STRING. "
+500 "(#$genls #$Dog #$Animal) is not of type: STRING. "
+500 "#$isa is not of type: STRING. "
+200 "dog"
+500 "#$Dog is not of type: STRING. "
+500 "(#$genls #$Dog #$Animal) is not of type: STRING. "
+500 "#$isa is not of type: STRING. "
+500 "java.lang.IllegalArgumentException: Invalid UUID string: dog "
+500 "#$Dog is not of type: STRING. "
+500 "(#$genls #$Dog #$Animal) is not of type: STRING. "
+500 "#$isa is not of type: STRING. "
+200 "DOG"
+200 NIL
+200 NIL
+200 NIL
+200 T
+200 NIL
+200 NIL
+200 NIL
+200 T
+500 "Not a number: #$Dog. "
+500 "Not a number: (#$genls #$Dog #$Animal). "
+500 "Not a number: #$isa. "
+500 "Not a number: \"dog\". "
+500 "#$Dog is not of type: LIST. "
+200 #$genls
+500 "#$isa is not of type: LIST. "
+500 "\"dog\" is not of type: LIST. "
+500 "#$Dog is not of type: SEQUENCE. "
+200 #$Animal
+500 "#$isa is not of type: SEQUENCE. "
+200 #\g
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+500 "#$Dog is not of type: LIST. "
+200 #$Dog
+500 "#$isa is not of type: LIST. "
+500 "\"dog\" is not of type: LIST. "
+500 "#$Dog is not of type: SEQUENCE. "
+500 "NIL does not satisfy TV-P "
+500 "#$isa is not of type: SEQUENCE. "
+500 "java.lang.StringIndexOutOfBoundsException: String index out of range: 3 "
+500 "#$Dog is not of type: SEQUENCE. "
+500 "NIL does not satisfy TV-P "
+500 "#$isa is not of type: SEQUENCE. "
+500 "java.lang.StringIndexOutOfBoundsException: String index out of range: 3 "
+200 1961
+200 10748151
+200 13712
+200 67868
+500 "#$Dog is not of type: SYMBOL. "
+500 "(#$genls #$Dog #$Animal) is not of type: SYMBOL. "
+500 "#$isa is not of type: SYMBOL. "
+500 "\"dog\" is not of type: SYMBOL. "
+500 "#$Dog is not of type: SYMBOL. "
+500 "(#$genls #$Dog #$Animal) is not of type: SYMBOL. "
+500 "#$isa is not of type: SYMBOL. "
+500 "\"dog\" is not of type: SYMBOL. "
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+500 "#$Dog is not of type: NUMBER. "
+500 "(#$genls #$Dog #$Animal) is not of type: NUMBER. "
+500 "#$isa is not of type: NUMBER. "
+500 "\"dog\" is not of type: NUMBER. "
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+500 "#$Dog is not of type: SEQUENCE. "
+200 NIL
+500 "#$isa is not of type: SEQUENCE. "
+500 "java.lang.StringIndexOutOfBoundsException: String index out of range: 9 "
+500 "#$Dog is not of type: SEQUENCE. "
+200 #$Animal
+500 "#$isa is not of type: SEQUENCE. "
+200 #\g
+500 "#$Dog is not of type: NUMBER. "
+500 "(#$genls #$Dog #$Animal) is not of type: NUMBER. "
+500 "#$isa is not of type: NUMBER. "
+500 "\"dog\" is not of type: NUMBER. "
+200 NIL
+200 #$Dog
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+500 "Not a number: #$Dog. "
+500 "Not a number: (#$genls #$Dog #$Animal). "
+500 "Not a number: #$isa. "
+500 "Not a number: \"dog\". "
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 |S#10505|
+200 *DTP-CONS*
+200 |S#10505|
+200 *DTP-STRING*
+500 "#$Dog is not of type: LIST. "
+200 (#<(#$InverseBinaryPredicateFn #$subsetOf)> #$contains-Underspecified #$specs #<(#$InverseBinaryPredicateFn #$genls)> #$mutuallyCoherent)
+500 "#$isa is not of type: LIST. "
+500 "\"dog\" is not of type: LIST. "
+500 "#$Dog is not of type: LIST. "
+200 (#$broaderTerm #$generalizations #$most #$is-Underspecified #$subsetOf #$mutuallyCoherent #$genls)
+500 "#$isa is not of type: LIST. "
+500 "\"dog\" is not of type: LIST. "
+500 "#$Dog is not of type: LIST. "
+500 "#$isa is not of type: LIST. "
+500 "\"dog\" is not of type: LIST. "
+500 "#$Dog is not of type: LIST. "
+200 NIL
+500 "#$isa is not of type: LIST. "
+500 "\"dog\" is not of type: LIST. "
+500 "#$Dog is not of type: SEQUENCE. "
+200 (#$MtUnionFn #$genls #$Dog #$Animal)
+500 "#$isa is not of type: SEQUENCE. "
+200 (#$MtUnionFn . "dog")
+200 "dog-2"
+500 "#$Dog is not of type: CHAR. "
+500 "(#$genls #$Dog #$Animal) is not of type: CHAR. "
+500 "#$isa is not of type: CHAR. "
+500 "\"dog\" is not of type: CHAR. "
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 T
+200 NIL
+200 T
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 T
+500 "#$Dog is not of type: CHAR. "
+500 "(#$genls #$Dog #$Animal) is not of type: CHAR. "
+500 "#$isa is not of type: CHAR. "
+500 "\"dog\" is not of type: CHAR. "
+500 "#$Dog is not of type: CHAR. "
+500 "(#$genls #$Dog #$Animal) is not of type: CHAR. "
+500 "#$isa is not of type: CHAR. "
+500 "\"dog\" is not of type: CHAR. "
+200 NIL
+200 NIL
+200 NIL
+200 T
+200 T
+200 NIL
+200 T
+200 NIL
+200 T
+200 T
+200 T
+200 T
+200 1961
+500 "(#$genls #$Dog #$Animal) is not of type STRUCTURE. "
+200 13712
+500 "\"dog\" is not of type STRUCTURE. "
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 T
+200 NIL
+200 NIL
+200 NIL
+200 T
+200 NIL
+200 NIL
+500 "#$Dog is not of type: NUMBER. "
+500 "(#$genls #$Dog #$Animal) is not of type: NUMBER. "
+500 "#$isa is not of type: NUMBER. "
+500 "\"dog\" is not of type: NUMBER. "

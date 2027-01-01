@@ -43,7 +43,9 @@
 
 (defun bq-cons (car cdr) (cons car cdr))
 
-(defun bq-vector (list) (coerce list 'vector))
+(defun bq-vector (list)
+  (unless (listp list) (error "~s is not of type: LIST." list))
+  (coerce list 'vector))
 
 (defun nconc2 (list1 list2) (nconc list1 list2))
 
@@ -348,6 +350,10 @@ by a function, and not one CYCL-NART-P accepts."
 (defun fort-for-string (string)
   "The constant named STRING, or the function term STRING is the formula of.
 NIL when there is none."
+  ;; [Clyc] 2026-12-31 (apiport test apisweep1): as the server answers: a term is
+  ;; given back, anything else that is no string is NIL.
+  (when (fort-p string) (return-from fort-for-string string))
+  (unless (stringp string) (return-from fort-for-string nil))
   (let ((string (string-trim " " string)))
     (cond ((zerop (length string)) nil)
           ((char= (char string 0) #\()
@@ -539,6 +545,9 @@ microtheory among those that pass."
 (defun hl-justify-expanded (support)
   "The supports of SUPPORT, each replaced by its own supports for as long as
 it has any other than itself."
+  ;; [Clyc] 2026-12-31 (apiport test apisweep1): as the server answers
+  (unless (listp support) (error "~s is not of type: LIST." support))
+  (unless (support-p support) (return-from hl-justify-expanded nil))
   (let ((result nil) (seen nil))
     (labels ((expand (support)
                (unless (member support seen :test #'equal)
@@ -957,8 +966,9 @@ decides which one it is; FUNCALL is default.
   (bt:with-recursive-lock-held (*guardian-lock*)
     (let ((request (find request-id *guarding-requests* :key #'guardian-request-id)))
       (when request
-        (setf *guarding-requests* (remove request *guarding-requests*))
-        t))))
+        (setf *guarding-requests* (remove request *guarding-requests*)))
+      ;; [Clyc] 2026-12-31 (apisweep1): the server gives the ticket back
+      request-id)))
 
 (defun active-guardian-requests ()
   "[Cyc] Return a list of active guardian requests."
@@ -1285,6 +1295,7 @@ second value, for each term the predicates that give it. The strings of the
 KB are not indexed, so the first call reads all 514,000 such assertions
 (about a second) and later calls use that table until the KB changes."
   (declare (ignore ignore))
+  (unless (stringp string) (error "~s is not of type: STRING." string))
   (let ((key (and (stringp string) (clyc-denots-key string))))
     (if (or (null key) (string= key ""))
         (values nil nil)
@@ -1301,10 +1312,12 @@ KB are not indexed, so the first call reads all 514,000 such assertions
 ;;; two string predicates.
 (defun all-denots-of-string (string &rest ignore)
   (declare (ignore ignore))
+  (unless (stringp string) (error "~s is not of type: STRING." string))
   (denots-of-string string))
 
 (defun denots-of-name-string (string &rest ignore)
   (declare (ignore ignore))
+  (unless (stringp string) (error "~s is not of type: STRING." string))
   (denots-of-string string))
 
 (defun clyc-pretty-string-assertions (term predicate)
@@ -1612,6 +1625,11 @@ thing it is and a phrase for the kind, the last after a dot."
 
 (defun find-cycl-object-by-compact-hl-external-id-string (string)
   "[Cyc] The object whose COMPACT-HL-EXTERNAL-ID-STRING is STRING, or NIL."
+  ;; [Clyc] 2026-12-31 (apiport test apisweep1): as the server answers (an error
+  ;; for what is no string and for a string that is no id)
+  (unless (stringp string) (error "~s is not of type: STRING." string))
+  (unless (compact-hl-external-id-string? string)
+    (error "Invalid hl external id, '~a', for a cycl term." string))
   (ignore-errors
    ;; a function term comes back as its formula, as on the server
    (flexi-streams:with-input-from-sequence (stream (url-safe-base64-bytes string))
@@ -1933,9 +1951,11 @@ T for (and (isa ?X ?Y) (genls ?Y ?X)) and (and (isa ?A ?B) (genls ?A ?B)).)"
 
 (defun find-object-by-compact-hl-external-id-string (string)
   "The object whose compact id is STRING; an error if it is not one."
-  (if (compact-hl-external-id-string? string)
-      (find-cycl-object-by-compact-hl-external-id-string string)
-      (error "~s is not a compact HL external id string" string)))
+  ;; [Clyc] 2026-12-31 (apiport test apisweep1): as the server answers: NIL for a
+  ;; string that is no such id, an error only for what is no string.
+  (unless (stringp string) (error "~s is not of type: STRING." string))
+  (and (compact-hl-external-id-string? string)
+       (find-cycl-object-by-compact-hl-external-id-string string)))
 
 (defun easily-understood-by-humans (object)
   "Whether OBJECT is a reified term."

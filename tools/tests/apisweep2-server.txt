@@ -1,0 +1,954 @@
+500 "#$Animal is not of type: LIST. "
+500 "1 is not of type: LIST. "
+500 "#$BaseKB is not of type: LIST. "
+500 "#$BaseKB is not of type: LIST. "
+500 "#$isa is not of type: LIST. "
+500 "#$Animal is not of type: LIST. "
+500 "1 is not of type: LIST. "
+500 "#$BaseKB is not of type: LIST. "
+500 "#$BaseKB is not of type: LIST. "
+500 "#$isa is not of type: LIST. "
+500 "#$Animal is neither SET-P nor LISTP. "
+500 "1 is neither SET-P nor LISTP. "
+500 "#$BaseKB is neither SET-P nor LISTP. "
+500 "#$BaseKB is neither SET-P nor LISTP. "
+500 "#$isa is neither SET-P nor LISTP. "
+500 "#$Animal is not of type: LIST. "
+500 "1 is not of type: LIST. "
+500 "#$BaseKB is not of type: LIST. "
+500 "#$BaseKB is not of type: LIST. "
+500 "#$isa is not of type: LIST. "
+500 "#$Dog is not of type: FUNCTION. "
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 (#$ViviparousAnimal #$Homeotherm #$SentientAnimal #$NonHumanAnimal #$Quadruped #$Coelomate #$Amniote #$CarnivoreOrder #$Dog #$CanisGenus #$CanineAnimal #$Eutheria #$Mammal #$AirBreathingVertebrate #$Vertebrate #$ChordataPhylum #$Animal)
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+500 "#$Animal is not of type: LIST. "
+500 "1 is not of type: LIST. "
+500 "#$BaseKB is not of type: LIST. "
+500 "#$BaseKB is not of type: LIST. "
+500 "#$isa is not of type: LIST. "
+500 "#$Animal is not of type: LIST. "
+500 "1 is not of type: LIST. "
+500 "#$BaseKB is not of type: LIST. "
+500 "#$BaseKB is not of type: LIST. "
+500 "#$isa is not of type: LIST. "
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+500 "#$Animal is not of type: LIST. "
+500 "1 is not of type: LIST. "
+500 "#$BaseKB is not of type: LIST. "
+500 "#$BaseKB is not of type: LIST. "
+500 "#$isa is not of type: LIST. "
+500 "#$Animal is not of type: LIST. "
+500 "1 is not of type: LIST. "
+500 "#$BaseKB is not of type: LIST. "
+500 "#$BaseKB is not of type: LIST. "
+500 "#$isa is not of type: LIST. "
+500 "#$Animal is neither SET-P nor LISTP. "
+500 "1 is neither SET-P nor LISTP. "
+500 "#$BaseKB is neither SET-P nor LISTP. "
+500 "#$BaseKB is neither SET-P nor LISTP. "
+500 "#$isa is neither SET-P nor LISTP. "
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+500 "#$Dog is not of type: LIST. "
+500 "#$isa is not of type: LIST. "
+500 "#$BaseKB is not of type: LIST. "
+500 "#$Dog is not of type: LIST. "
+500 "#$genls is not of type: LIST. "
+500 "#$Animal is not of type: LIST. "
+500 "1 is not of type: LIST. "
+500 "#$BaseKB is not of type: LIST. "
+500 "#$BaseKB is not of type: LIST. "
+500 "#$isa is not of type: LIST. "
+500 "#$Animal is not of type: LIST. "
+500 "1 is not of type: LIST. "
+500 "#$BaseKB is not of type: LIST. "
+500 "#$BaseKB is not of type: LIST. "
+500 "#$isa is not of type: LIST. "
+500 "#$Dog is not of type: FUNCTION. "
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+500 "#$Dog is not of type: FUNCTION. "
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+500 "#$Dog is not of type: FUNCTION. "
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+500 "#$Dog is neither SET-P nor LISTP. "
+500 "#$isa is neither SET-P nor LISTP. "
+500 "#$BaseKB is neither SET-P nor LISTP. "
+500 "#$Dog is neither SET-P nor LISTP. "
+500 "#$genls is neither SET-P nor LISTP. "
+500 "#$Animal is not of type: LIST. "
+500 "1 is not of type: LIST. "
+500 "#$BaseKB is not of type: LIST. "
+500 "#$BaseKB is not of type: LIST. "
+500 "#$isa is not of type: LIST. "
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+500 "#$Animal is not of type: LIST. "
+500 "1 is not of type: LIST. "
+500 "#$BaseKB is not of type: LIST. "
+500 "#$BaseKB is not of type: LIST. "
+500 "#$isa is not of type: LIST. "
+500 "#$Animal is not of type: LIST. "
+500 "1 is not of type: LIST. "
+500 "#$BaseKB is not of type: LIST. "
+500 "#$BaseKB is not of type: LIST. "
+500 "#$isa is not of type: LIST. "
+500 "#$Animal is not of type: LIST. "
+500 "1 is not of type: LIST. "
+500 "#$BaseKB is not of type: LIST. "
+500 "#$BaseKB is not of type: LIST. "
+500 "#$isa is not of type: LIST. "
+500 "#$Animal is not of type: LIST. "
+500 "1 is not of type: LIST. "
+500 "#$BaseKB is not of type: LIST. "
+500 "#$BaseKB is not of type: LIST. "
+500 "#$isa is not of type: LIST. "
+500 "#$Animal is not of type: LIST. "
+500 "1 is not of type: LIST. "
+500 "#$BaseKB is not of type: LIST. "
+500 "#$BaseKB is not of type: LIST. "
+500 "#$isa is not of type: LIST. "
+500 "#$Animal is not of type: LIST. "
+500 "1 is not of type: LIST. "
+500 "#$BaseKB is not of type: LIST. "
+500 "#$BaseKB is not of type: LIST. "
+500 "#$isa is not of type: LIST. "
+500 "#$Animal is neither SET-P nor LISTP. "
+500 "1 is neither SET-P nor LISTP. "
+500 "#$BaseKB is neither SET-P nor LISTP. "
+500 "#$BaseKB is neither SET-P nor LISTP. "
+500 "#$isa is neither SET-P nor LISTP. "
+500 "#$Animal is not of type: LIST. "
+500 "1 is not of type: LIST. "
+500 "#$BaseKB is not of type: LIST. "
+500 "#$BaseKB is not of type: LIST. "
+500 "#$isa is not of type: LIST. "
+500 "#$Animal is not of type: LIST. "
+500 "1 is not of type: LIST. "
+500 "#$BaseKB is not of type: LIST. "
+500 "#$BaseKB is not of type: LIST. "
+500 "#$isa is not of type: LIST. "
+500 "#$Dog is not of type: FUNCTION. "
+200 NIL
+500 "(#$genls #$Dog #$Animal) is not of type: FUNCTION. "
+500 "#$Dog is not of type: FUNCTION. "
+500 "#$genls is not of type: FUNCTION. "
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 (#$Thing)
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+500 "#$Animal is not of type: NUMBER. "
+500 "java.lang.ClassCastException: com.cyc.cycjava.cycl.module0128$$sX10505_native cannot be cast to com.cyc.tool.subl.jrtl.nativeCode.type.number.SubLInteger "
+500 "#$BaseKB is not of type: NUMBER. "
+500 "#$BaseKB is not of type: NUMBER. "
+500 "#$isa is not of type: NUMBER. "
+500 "Got invalid type for object: #$Animal. Wanted type: S#15591 Actual type: STRUCT "
+500 "Got invalid type for object: 1. Wanted type: S#15591 Actual type: FIXNUM "
+500 "Got invalid type for object: #$BaseKB. Wanted type: S#15591 Actual type: STRUCT "
+500 "Got invalid type for object: #$BaseKB. Wanted type: S#15591 Actual type: STRUCT "
+500 "Got invalid type for object: #$isa. Wanted type: S#15591 Actual type: STRUCT "
+500 "Got invalid type for object: #$Animal. Wanted type: S#15591 Actual type: STRUCT "
+500 "Got invalid type for object: 1. Wanted type: S#15591 Actual type: FIXNUM "
+500 "Got invalid type for object: #$BaseKB. Wanted type: S#15591 Actual type: STRUCT "
+500 "Got invalid type for object: #$BaseKB. Wanted type: S#15591 Actual type: STRUCT "
+500 "Got invalid type for object: #$isa. Wanted type: S#15591 Actual type: STRUCT "
+500 "#$Animal is not of type: LIST. "
+500 "1 is not of type: LIST. "
+500 "#$BaseKB is not of type: LIST. "
+500 "#$BaseKB is not of type: LIST. "
+500 "#$isa is not of type: LIST. "
+500 "#$Animal is not of type: LIST. "
+500 "1 is not of type: LIST. "
+500 "#$BaseKB is not of type: LIST. "
+500 "#$BaseKB is not of type: LIST. "
+500 "#$isa is not of type: LIST. "
+500 "#$Dog is not of type: LIST. "
+500 "#$isa is not of type: LIST. "
+200 (#$Animal #$Dog #$genls)
+500 "#$Dog is not of type: LIST. "
+500 "#$genls is not of type: LIST. "
+500 "#$Dog is not of type: SEQUENCE. "
+500 "#$isa is not of type: SEQUENCE. "
+200 (#$genls #$Animal #$Dog)
+500 "#$Dog is not of type: SEQUENCE. "
+500 "#$genls is not of type: SEQUENCE. "
+500 "#$Dog is not of type: SEQUENCE. "
+500 "#$isa is not of type: SEQUENCE. "
+200 (#$genls #$Animal #$Dog)
+500 "#$Dog is not of type: SEQUENCE. "
+500 "#$genls is not of type: SEQUENCE. "
+500 "#$Dog is not of type: SEQUENCE. "
+500 "#$isa is not of type: SEQUENCE. "
+200 (#$genls #$Animal #$Dog)
+500 "#$Dog is not of type: SEQUENCE. "
+500 "#$genls is not of type: SEQUENCE. "
+500 "#$Dog is not of type: NUMBER. "
+500 "#$isa is not of type: NUMBER. "
+500 "(#$genls #$Dog #$Animal) is not of type: NUMBER. "
+500 "#$Dog is not of type: NUMBER. "
+500 "#$genls is not of type: NUMBER. "
+200 T
+200 T
+200 NIL
+200 T
+200 T
+500 "#$Animal is not of type: NUMBER. "
+500 "#$isa is not of type: STRING. "
+500 "#$BaseKB is not of type: NUMBER. "
+500 "#$BaseKB is not of type: NUMBER. "
+500 "#$isa is not of type: NUMBER. "
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 T
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+500 "#$Animal is not of type: SEQUENCE. "
+500 "1 is not of type: SEQUENCE. "
+500 "#$BaseKB is not of type: SEQUENCE. "
+500 "#$BaseKB is not of type: SEQUENCE. "
+500 "#$isa is not of type: SEQUENCE. "
+500 "#$Animal is not of type: SEQUENCE. "
+500 "1 is not of type: SEQUENCE. "
+500 "#$BaseKB is not of type: SEQUENCE. "
+500 "#$BaseKB is not of type: SEQUENCE. "
+500 "#$isa is not of type: SEQUENCE. "
+500 "#$Animal is not of type: SEQUENCE. "
+500 "1 is not of type: SEQUENCE. "
+500 "#$BaseKB is not of type: SEQUENCE. "
+500 "#$BaseKB is not of type: SEQUENCE. "
+500 "#$isa is not of type: SEQUENCE. "
+500 "#$Animal passes neither SPEECH-PART-PRED? nor NAME-STRING-PRED? "
+500 "1 passes neither SPEECH-PART-PRED? nor NAME-STRING-PRED? "
+500 "#$BaseKB passes neither SPEECH-PART-PRED? nor NAME-STRING-PRED? "
+500 "#$BaseKB passes neither SPEECH-PART-PRED? nor NAME-STRING-PRED? "
+500 "#$isa passes neither SPEECH-PART-PRED? nor NAME-STRING-PRED? "
+500 "Corrupted dictionary; unsupported style :UNKNOWN. "
+500 "Corrupted dictionary; unsupported style :UNKNOWN. "
+500 "(#$genls #$Dog #$Animal) is not of type STRUCTURE. "
+500 "Corrupted dictionary; unsupported style :UNKNOWN. "
+500 "Corrupted dictionary; unsupported style :UNKNOWN. "
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 #$Dog
+200 #$isa
+200 (#$or (#$isa ?OBJ #$Animal) (#$not (#$isa ?OBJ #$Dog)))
+200 #$Dog
+200 #$genls
+500 "#$Animal is not of type: NUMBER. "
+500 "#$isa is not of type: SEQUENCE. "
+500 "#$BaseKB is not of type: NUMBER. "
+500 "#$BaseKB is not of type: NUMBER. "
+500 "#$isa is not of type: NUMBER. "
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+500 "#$Dog is not of type: NUMBER. "
+500 "#$isa is not of type: NUMBER. "
+500 "(#$genls #$Dog #$Animal) is not of type: NUMBER. "
+500 "#$Dog is not of type: NUMBER. "
+500 "#$genls is not of type: NUMBER. "
+500 "#$Dog is not of type: SEQUENCE. "
+500 "#$isa is not of type: SEQUENCE. "
+200 (#$BaseKB #$BaseKB #$BaseKB)
+500 "#$Dog is not of type: SEQUENCE. "
+500 "#$genls is not of type: SEQUENCE. "
+500 "#$Animal is not of type: SEQUENCE. "
+500 "1 is not of type: SEQUENCE. "
+500 "#$BaseKB is not of type: SEQUENCE. "
+500 "#$BaseKB is not of type: SEQUENCE. "
+500 "#$isa is not of type: SEQUENCE. "
+500 "#$Dog is not of type: STRING. "
+500 "#$isa is not of type: STRING. "
+500 "(#$genls #$Dog #$Animal) is not of type: STRING. "
+500 "#$Dog is not of type: STRING. "
+500 "#$genls is not of type: STRING. "
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+500 "#$Animal is not of type: SEQUENCE. "
+500 "1 is not of type: SEQUENCE. "
+500 "#$BaseKB is not of type: SEQUENCE. "
+500 "#$BaseKB is not of type: SEQUENCE. "
+500 "#$isa is not of type: SEQUENCE. "
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 #$NonAbduciblePredicate
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 #$NonAbduciblePredicate
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 #$NonAbduciblePredicate
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 T
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 T
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+500 "#$Dog is not of type: SYMBOL. "
+500 "#$isa is not of type: SYMBOL. "
+500 "(#$genls #$Dog #$Animal) is not of type: SYMBOL. "
+500 "#$Dog is not of type: SYMBOL. "
+500 "#$genls is not of type: SYMBOL. "
+500 "#$Dog is not of type: LIST. "
+500 "#$isa is not of type: LIST. "
+200 NIL
+500 "#$Dog is not of type: LIST. "
+500 "#$genls is not of type: LIST. "
+500 "#$Animal is not of type: HASHTABLE. "
+500 "1 is not of type: HASHTABLE. "
+500 "#$BaseKB is not of type: HASHTABLE. "
+500 "#$BaseKB is not of type: HASHTABLE. "
+500 "#$isa is not of type: HASHTABLE. "
+500 "#$Animal is not of type: HASHTABLE. "
+500 "1 is not of type: HASHTABLE. "
+500 "#$BaseKB is not of type: HASHTABLE. "
+500 "#$BaseKB is not of type: HASHTABLE. "
+500 "#$isa is not of type: HASHTABLE. "
+500 "#$Dog is not of type: GUID. "
+500 "#$isa is not of type: GUID. "
+500 "(#$genls #$Dog #$Animal) is not of type: GUID. "
+500 "#$Dog is not of type: GUID. "
+500 "#$genls is not of type: GUID. "
+500 "#$Dog is not of type: GUID. "
+500 "#$isa is not of type: GUID. "
+500 "(#$genls #$Dog #$Animal) is not of type: GUID. "
+500 "#$Dog is not of type: GUID. "
+500 "#$genls is not of type: GUID. "
+500 "#$Dog is not of type: GUID. "
+500 "#$isa is not of type: GUID. "
+500 "(#$genls #$Dog #$Animal) is not of type: GUID. "
+500 "#$Dog is not of type: GUID. "
+500 "#$genls is not of type: GUID. "
+500 "#$Dog is not of type: GUID. "
+500 "#$isa is not of type: GUID. "
+500 "(#$genls #$Dog #$Animal) is not of type: GUID. "
+500 "#$Dog is not of type: GUID. "
+500 "#$genls is not of type: GUID. "
+500 "#$Dog is not of type: GUID. "
+500 "#$isa is not of type: GUID. "
+500 "(#$genls #$Dog #$Animal) is not of type: GUID. "
+500 "#$Dog is not of type: GUID. "
+500 "#$genls is not of type: GUID. "
+500 "#$Dog is not of type: GUID. "
+500 "#$isa is not of type: GUID. "
+500 "(#$genls #$Dog #$Animal) is not of type: GUID. "
+500 "#$Dog is not of type: GUID. "
+500 "#$genls is not of type: GUID. "
+500 "#$Dog is not of type: INTEGER. "
+500 "#$isa is not of type: INTEGER. "
+500 "(#$genls #$Dog #$Animal) is not of type: INTEGER. "
+500 "#$Dog is not of type: INTEGER. "
+500 "#$genls is not of type: INTEGER. "
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+500 "#$Dog is not of type: LIST. "
+500 "#$isa is not of type: LIST. "
+500 "#$BaseKB is not of type: LIST. "
+500 "#$Dog is not of type: LIST. "
+500 "#$genls is not of type: LIST. "
+500 "#$Animal is not of type: LIST. "
+500 "1 is not of type: LIST. "
+500 "#$BaseKB is not of type: LIST. "
+500 "#$BaseKB is not of type: LIST. "
+500 "#$isa is not of type: LIST. "
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+500 "#$Dog is not of type: NUMBER. "
+500 "#$isa is not of type: NUMBER. "
+500 "(#$genls #$Dog #$Animal) is not of type: NUMBER. "
+500 "#$Dog is not of type: NUMBER. "
+500 "#$genls is not of type: NUMBER. "
+500 "#$Dog is not of type: NUMBER. "
+500 "#$isa is not of type: NUMBER. "
+500 "(#$genls #$Dog #$Animal) is not of type: NUMBER. "
+500 "#$Dog is not of type: NUMBER. "
+500 "#$genls is not of type: NUMBER. "
+500 "java.lang.ClassCastException: com.cyc.cycjava.cycl.module0128$$sX10505_native cannot be cast to com.cyc.tool.subl.jrtl.nativeCode.type.number.SubLInteger "
+500 "java.lang.ClassCastException: com.cyc.cycjava.cycl.module0128$$sX10505_native cannot be cast to com.cyc.tool.subl.jrtl.nativeCode.type.number.SubLInteger "
+500 "java.lang.ClassCastException: com.cyc.tool.subl.jrtl.nativeCode.type.core.SubLConsPair cannot be cast to com.cyc.tool.subl.jrtl.nativeCode.type.number.SubLInteger "
+500 "java.lang.ClassCastException: com.cyc.cycjava.cycl.module0128$$sX10505_native cannot be cast to com.cyc.tool.subl.jrtl.nativeCode.type.number.SubLInteger "
+500 "java.lang.ClassCastException: com.cyc.cycjava.cycl.module0128$$sX10505_native cannot be cast to com.cyc.tool.subl.jrtl.nativeCode.type.number.SubLInteger "
+500 "#$Dog is not of type: LIST. "
+500 "#$isa is not of type: LIST. "
+200 (#$genls #$Dog #$Animal)
+500 "#$Dog is not of type: LIST. "
+500 "#$genls is not of type: LIST. "
+500 "#$Dog is not of type: LIST. "
+500 "#$isa is not of type: LIST. "
+500 "#$genls is not of type: SEQUENCE. "
+500 "#$Dog is not of type: LIST. "
+500 "#$genls is not of type: LIST. "
+500 "Unimplemented method : Numbers.logandc1(). "
+500 "Unimplemented method : Numbers.logandc1(). "
+500 "Unimplemented method : Numbers.logandc1(). "
+500 "Unimplemented method : Numbers.logandc1(). "
+500 "Unimplemented method : Numbers.logandc1(). "
+500 "Unimplemented method : Numbers.logandc2(). "
+500 "Unimplemented method : Numbers.logandc2(). "
+500 "Unimplemented method : Numbers.logandc2(). "
+500 "Unimplemented method : Numbers.logandc2(). "
+500 "Unimplemented method : Numbers.logandc2(). "
+500 "Unimplemented method : Numbers.logbitp(). "
+500 "Unimplemented method : Numbers.logbitp(). "
+500 "Unimplemented method : Numbers.logbitp(). "
+500 "Unimplemented method : Numbers.logbitp(). "
+500 "Unimplemented method : Numbers.logbitp(). "
+500 "Unimplemented method : Numbers.lognand(). "
+500 "Unimplemented method : Numbers.lognand(). "
+500 "Unimplemented method : Numbers.lognand(). "
+500 "Unimplemented method : Numbers.lognand(). "
+500 "Unimplemented method : Numbers.lognand(). "
+500 "Unimplemented method : Numbers.lognor(). "
+500 "Unimplemented method : Numbers.lognor(). "
+500 "Unimplemented method : Numbers.lognor(). "
+500 "Unimplemented method : Numbers.lognor(). "
+500 "Unimplemented method : Numbers.lognor(). "
+500 "Unimplemented method : Numbers.logorc1(). "
+500 "Unimplemented method : Numbers.logorc1(). "
+500 "Unimplemented method : Numbers.logorc1(). "
+500 "Unimplemented method : Numbers.logorc1(). "
+500 "Unimplemented method : Numbers.logorc1(). "
+500 "Unimplemented method : Numbers.logorc2(). "
+500 "Unimplemented method : Numbers.logorc2(). "
+500 "Unimplemented method : Numbers.logorc2(). "
+500 "Unimplemented method : Numbers.logorc2(). "
+500 "Unimplemented method : Numbers.logorc2(). "
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 (#$UniversalVocabularyMt)
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+500 "#$Animal is not of type: LIST. "
+500 "1 is not of type: LIST. "
+500 "#$BaseKB is not of type: LIST. "
+500 "#$BaseKB is not of type: LIST. "
+500 "#$isa is not of type: LIST. "
+500 "#$Animal is not of type: LIST. "
+500 "1 is not of type: LIST. "
+500 "#$BaseKB is not of type: LIST. "
+500 "#$BaseKB is not of type: LIST. "
+500 "#$isa is not of type: LIST. "
+500 "#$Animal is not of type: SEQUENCE. "
+500 "1 is not of type: SEQUENCE. "
+500 "#$BaseKB is not of type: SEQUENCE. "
+500 "#$BaseKB is not of type: SEQUENCE. "
+500 "#$isa is not of type: SEQUENCE. "
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 (#$Thing)
+200 NIL
+200 NIL
+200 NIL
+500 "#$Dog is not of type: SEQUENCE. "
+500 "#$isa is not of type: SEQUENCE. "
+500 "#$BaseKB is not of type: SEQUENCE. "
+500 "#$Dog is not of type: SEQUENCE. "
+500 "#$genls is not of type: SEQUENCE. "
+500 "#$Dog is not of type: NUMBER. "
+500 "#$isa is not of type: NUMBER. "
+500 "(#$genls #$Dog #$Animal) is not of type: NUMBER. "
+500 "#$Dog is not of type: NUMBER. "
+500 "#$genls is not of type: NUMBER. "
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+500 "#$Animal is not of type: LIST. "
+500 "1 is not of type: LIST. "
+500 "#$BaseKB is not of type: LIST. "
+500 "#$BaseKB is not of type: LIST. "
+500 "#$isa is not of type: LIST. "
+200 T
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 16777215
+200 16777215
+200 2
+200 16777215
+200 16777215
+500 "#$Dog is not of type: LIST. "
+500 "#$isa is not of type: LIST. "
+500 "#$BaseKB is not of type: LIST. "
+500 "#$Dog is not of type: LIST. "
+500 "#$genls is not of type: LIST. "
+500 "#$Animal is not of type: SEQUENCE. "
+500 "1 is not of type: SEQUENCE. "
+500 "#$BaseKB is not of type: SEQUENCE. "
+500 "#$BaseKB is not of type: SEQUENCE. "
+500 "#$isa is not of type: SEQUENCE. "
+500 "#$Animal is not of type: SEQUENCE. "
+500 "1 is not of type: SEQUENCE. "
+500 "#$BaseKB is not of type: SEQUENCE. "
+500 "#$BaseKB is not of type: SEQUENCE. "
+500 "#$isa is not of type: SEQUENCE. "
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+500 "1 is not of type: SEQUENCE. "
+200 NIL
+200 NIL
+500 "#$isa is not of type: SEQUENCE. "
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 (#$Predicate #$TransitiveBinaryPredicate #$ReflexiveBinaryPredicate #$RuleMacroPredicate #$DefaultMonotonicPredicate #$TaxonomicSlotForCollections #$ReformulatorIrrelevantFORT #$VocabularyDefiningPredicate #$KindLevelPredicate #$HLPredicate #$AristotelianPredicate #$SOEDefaultGraphablePredicate #$NonAbduciblePredicate)
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 (#$Predicate #$TransitiveBinaryPredicate #$ReflexiveBinaryPredicate #$RuleMacroPredicate #$DefaultMonotonicPredicate #$TaxonomicSlotForCollections #$ReformulatorIrrelevantFORT #$VocabularyDefiningPredicate #$KindLevelPredicate #$HLPredicate #$AristotelianPredicate #$SOEDefaultGraphablePredicate #$WFFConstraintSatisfactionPredicate #$Basics-Fundamental-Topic #$OwlExportableRelation #$NonAbduciblePredicate)
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 (#$Predicate #$TransitiveBinaryPredicate #$ReflexiveBinaryPredicate #$RuleMacroPredicate #$DefaultMonotonicPredicate #$TaxonomicSlotForCollections #$ReformulatorIrrelevantFORT #$VocabularyDefiningPredicate #$KindLevelPredicate #$HLPredicate #$AristotelianPredicate #$SOEDefaultGraphablePredicate #$NonAbduciblePredicate)
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+500 "Got invalid type for object: #$Animal. Wanted type: S#15591 Actual type: STRUCT "
+500 "Got invalid type for object: 1. Wanted type: S#15591 Actual type: FIXNUM "
+500 "Got invalid type for object: #$BaseKB. Wanted type: S#15591 Actual type: STRUCT "
+500 "Got invalid type for object: #$BaseKB. Wanted type: S#15591 Actual type: STRUCT "
+500 "Got invalid type for object: #$isa. Wanted type: S#15591 Actual type: STRUCT "
+500 "Got invalid type for object: #$Animal. Wanted type: S#15591 Actual type: STRUCT "
+500 "Got invalid type for object: 1. Wanted type: S#15591 Actual type: FIXNUM "
+500 "Got invalid type for object: #$BaseKB. Wanted type: S#15591 Actual type: STRUCT "
+500 "Got invalid type for object: #$BaseKB. Wanted type: S#15591 Actual type: STRUCT "
+500 "Got invalid type for object: #$isa. Wanted type: S#15591 Actual type: STRUCT "
+500 "#$Animal is not of type: LIST. "
+500 "1 is not of type: LIST. "
+500 "#$BaseKB is not of type: LIST. "
+500 "#$BaseKB is not of type: LIST. "
+500 "#$isa is not of type: LIST. "
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+500 "#$Animal is not of type: LIST. "
+500 "1 is not of type: LIST. "
+500 "#$BaseKB is not of type: LIST. "
+500 "#$BaseKB is not of type: LIST. "
+500 "#$isa is not of type: LIST. "
+500 "#$Animal is not of type: LIST. "
+500 "1 is not of type: LIST. "
+500 "#$BaseKB is not of type: LIST. "
+500 "#$BaseKB is not of type: LIST. "
+500 "#$isa is not of type: LIST. "
+500 "#$Animal is not of type: NUMBER. "
+500 "Not a number: #$isa. "
+500 "#$BaseKB is not of type: NUMBER. "
+500 "#$BaseKB is not of type: NUMBER. "
+500 "#$isa is not of type: NUMBER. "
+500 "#$Dog is not of type: LIST. "
+500 "#$isa is not of type: LIST. "
+200 (#$genls #$Dog #$Animal)
+500 "#$Dog is not of type: LIST. "
+500 "#$genls is not of type: LIST. "
+500 "#$Animal is not of type: HASHTABLE. "
+500 "1 is not of type: HASHTABLE. "
+500 "#$BaseKB is not of type: HASHTABLE. "
+500 "#$BaseKB is not of type: HASHTABLE. "
+500 "#$isa is not of type: HASHTABLE. "
+500 "#$Dog is not of type: SEQUENCE. "
+500 "#$isa is not of type: SEQUENCE. "
+500 "#$BaseKB is not of type: SEQUENCE. "
+500 "#$Dog is not of type: SEQUENCE. "
+500 "#$genls is not of type: SEQUENCE. "
+500 "#$Dog is not of type: LIST. "
+500 "#$isa is not of type: LIST. "
+200 (#$Animal #$Dog #$genls . #$BaseKB)
+500 "#$Dog is not of type: LIST. "
+500 "#$genls is not of type: LIST. "
+500 "#$Dog is not of type: NUMBER. "
+500 "#$isa is not of type: NUMBER. "
+500 "(#$genls #$Dog #$Animal) is not of type: NUMBER. "
+500 "#$Dog is not of type: NUMBER. "
+500 "#$genls is not of type: NUMBER. "
+500 "#$Dog is not of type: SEQUENCE. "
+500 "#$isa is not of type: SEQUENCE. "
+500 "#$BaseKB is not of type: SEQUENCE. "
+500 "#$Dog is not of type: SEQUENCE. "
+500 "#$genls is not of type: SEQUENCE. "
+200 NIL
+500 "1 is not of type: FUNCTION. "
+200 NIL
+200 NIL
+500 "#$isa is not of type: FUNCTION. "
+200 NIL
+500 "1 is not of type: FUNCTION. "
+200 NIL
+200 NIL
+500 "#$isa is not of type: FUNCTION. "
+200 NIL
+500 "1 is not of type: FUNCTION. "
+200 NIL
+200 NIL
+500 "#$isa is not of type: FUNCTION. "
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 T
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 T
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 T
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+500 "#$Dog is not of type: STRING. "
+500 "#$isa is not of type: STRING. "
+500 "(#$genls #$Dog #$Animal) is not of type: STRING. "
+500 "#$Dog is not of type: STRING. "
+500 "#$genls is not of type: STRING. "
+500 "#$Dog is not of type: STRING. "
+500 "#$isa is not of type: STRING. "
+500 "(#$genls #$Dog #$Animal) is not of type: STRING. "
+500 "#$Dog is not of type: STRING. "
+500 "#$genls is not of type: STRING. "
+500 "#$Animal is not of type: STRING. "
+500 "1 is not of type: STRING. "
+500 "#$BaseKB is not of type: STRING. "
+500 "#$BaseKB is not of type: STRING. "
+500 "#$isa is not of type: STRING. "
+500 "#$Dog is not of type: STRING. "
+500 "#$isa is not of type: STRING. "
+500 "(#$genls #$Dog #$Animal) is not of type: STRING. "
+500 "#$Dog is not of type: STRING. "
+500 "#$genls is not of type: STRING. "
+500 "#$Dog is not of type: STRING. "
+500 "#$isa is not of type: STRING. "
+500 "(#$genls #$Dog #$Animal) is not of type: STRING. "
+500 "#$Dog is not of type: STRING. "
+500 "#$genls is not of type: STRING. "
+500 "#$Dog is not of type: STRING. "
+500 "#$isa is not of type: STRING. "
+500 "(#$genls #$Dog #$Animal) is not of type: STRING. "
+500 "#$Dog is not of type: STRING. "
+500 "#$genls is not of type: STRING. "
+500 "#$Dog is not of type: STRING. "
+500 "#$isa is not of type: STRING. "
+500 "(#$genls #$Dog #$Animal) is not of type: STRING. "
+500 "#$Dog is not of type: STRING. "
+500 "#$genls is not of type: STRING. "
+500 "#$Animal is not of type: STRING. "
+500 "1 is not of type: STRING. "
+500 "#$BaseKB is not of type: STRING. "
+500 "#$BaseKB is not of type: STRING. "
+500 "#$isa is not of type: STRING. "
+500 "#$Animal is not of type: STRING. "
+500 "1 is not of type: STRING. "
+500 "#$BaseKB is not of type: STRING. "
+500 "#$BaseKB is not of type: STRING. "
+500 "#$isa is not of type: STRING. "
+500 "#$Dog is not of type: STRING. "
+500 "#$isa is not of type: STRING. "
+500 "(#$genls #$Dog #$Animal) is not of type: STRING. "
+500 "#$Dog is not of type: STRING. "
+500 "#$genls is not of type: STRING. "
+500 "#$Dog is not of type: STRING. "
+500 "#$isa is not of type: STRING. "
+500 "(#$genls #$Dog #$Animal) is not of type: STRING. "
+500 "#$Dog is not of type: STRING. "
+500 "#$genls is not of type: STRING. "
+500 "#$Dog is not of type: STRING. "
+500 "#$isa is not of type: STRING. "
+500 "(#$genls #$Dog #$Animal) is not of type: STRING. "
+500 "#$Dog is not of type: STRING. "
+500 "#$genls is not of type: STRING. "
+500 "#$Dog is not of type: STRING. "
+500 "#$isa is not of type: STRING. "
+500 "(#$genls #$Dog #$Animal) is not of type: STRING. "
+500 "#$Dog is not of type: STRING. "
+500 "#$genls is not of type: STRING. "
+500 "#$Dog is not of type: STRING. "
+500 "#$isa is not of type: STRING. "
+500 "(#$genls #$Dog #$Animal) is not of type: STRING. "
+500 "#$Dog is not of type: STRING. "
+500 "#$genls is not of type: STRING. "
+500 "#$Dog is not of type: STRING. "
+500 "#$isa is not of type: STRING. "
+500 "(#$genls #$Dog #$Animal) is not of type: STRING. "
+500 "#$Dog is not of type: STRING. "
+500 "#$genls is not of type: STRING. "
+500 "#$Dog is not of type: SEQUENCE. "
+500 "#$isa is not of type: SEQUENCE. "
+500 "#$BaseKB is not of type: NUMBER. "
+500 "#$Dog is not of type: SEQUENCE. "
+500 "#$genls is not of type: SEQUENCE. "
+500 "#$Dog is not of type: LIST. "
+500 "#$isa is not of type: LIST. "
+500 "#$BaseKB is not of type: LIST. "
+500 "#$Dog is not of type: LIST. "
+500 "#$genls is not of type: LIST. "
+500 "#$Dog is not of type: NUMBER. "
+500 "#$isa is not of type: NUMBER. "
+500 "(#$genls #$Dog #$Animal) is not of type: NUMBER. "
+500 "#$Dog is not of type: NUMBER. "
+500 "#$genls is not of type: NUMBER. "
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+500 "#$Animal is not of type: LIST. "
+500 "1 is not of type: LIST. "
+500 "#$BaseKB is not of type: LIST. "
+500 "#$BaseKB is not of type: LIST. "
+500 "#$isa is not of type: LIST. "
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 ((:ISA (#$isa #$genls #$TransitiveBinaryPredicate) #$UniversalVocabularyMt :TRUE-DEF) ((#$genls #$Dog #$CanisGenus) :TRUE) ((#$genls #$CanisGenus #$CanineAnimal) :TRUE) ((#$genls #$CanineAnimal #$Eutheria) :TRUE) ((#$genls #$Eutheria #$ViviparousAnimal) :TRUE) ((#$genls #$ViviparousAnimal #$Animal) :TRUE))
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 (((#$isa #$Dog #$DomesticatedAnimalType) #$True-JustificationTruth) ((#$genls #$DomesticatedAnimalType #$OrganismClassificationType) :TRUE) ((#$genls #$OrganismClassificationType #$ConventionalClassificationType) :TRUE) ((#$genls #$ConventionalClassificationType #$Collection) :TRUE) ((#$disjointWith #$Collection #$Individual) :TRUE) ((#$genls #<(#$CollectionUnionFn (#$TheSet #$SpatialThing #$VectorInterval))> #$Individual) :TRUE) ((#$genls #$SpatialThing #<(#$CollectionUnionFn (#$TheSet #$SpatialThing #$VectorInterval))>) :TRUE) ((#$genls #<(#$CollectionDifferenceFn #$SpatialThing #$Situation)> #$SpatialThing) :TRUE) ((#$genls #$SpatialThing-NonSituational #<(#$CollectionDifferenceFn #$SpatialThing #$Situation)>) :TRUE) ((#$genls #$EnduringThing-Localized #$SpatialThing-NonSituational) :TRUE) ((#$genls #$Agent-NonGeographical #$EnduringThing-Localized) :TRUE) ((#$genls #$EmbodiedAgent #$Agent-NonGeographical) :TRUE) ((#$genls #$PerceptualAgent-Embodied #$EmbodiedAgent) :TRUE) ((#$genls #$Animal #$PerceptualAgent-Embodied) :TRUE))
+200 NIL
+200 NIL
+200 NIL
+200 NIL
