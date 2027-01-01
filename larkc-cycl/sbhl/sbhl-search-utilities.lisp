@@ -927,7 +927,22 @@ from them."
                       'sbhl-sweep-forward-nots node)
   nil)
 
-;; (defun sbhl-sweep-forward-nots (node) ...) -- commented declareFunction, no body
+;; [Clyc] RECONSTRUCTED 2027-01-01: the Java has only the declaration. It is
+;; the second half of SBHL-SWEEP-FORWARD-STEP-FALSE-DISJOINS-AND-SWEEP-FORWARD-NOTS
+;; above, whose documentation names what it gathers: from a node reached over
+;; a false disjoins link, "the closures from them", that is its forward true
+;; closure in the transfers-through module, into the gather space like the
+;; first half. Without it a false search over #$negationInverse or
+;; #$disjointWith that met a false link ended in an undefined-function error
+;; (found by asserting (#$implies (#$isa ?P #$AsymmetricBinaryPredicate)
+;; (#$negationInverse ?P ?P)) again after removing it).
+(defun sbhl-sweep-forward-nots (node)
+  (let ((tt-module (get-sbhl-disjoins-search-tt-module (get-sbhl-module))))
+    (sbhl-sweep tt-module
+                (get-sbhl-module-forward-direction tt-module)
+                (sbhl-search-true-tv) *sbhl-gather-space*
+                'sbhl-consider-node node))
+  nil)
 
 (defun sbhl-sweep-and-gather-disjoins (node)
   "[Cyc] Used to gather the extremal disjoins. Sweeps the transfer through module
