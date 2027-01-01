@@ -1016,10 +1016,24 @@ and `(generate-sentence x)` the same with a capital letter and a full stop:
 ```
 
 It is new code. A term's name comes from the KB (`#$prettyString-Canonical`,
-then `#$prettyString`, then the words of the constant's own name), a relation
-with an English `#$genFormat` template uses it, and the rest follows a few
-fixed patterns. Nothing is inflected, so a sentence can read oddly ("France
-capital city Paris, France"); the OpenCyc KB has no lexicon to do better with.
+then `#$prettyString`, then the words of the constant's own name). A relation
+with an English `#$genFormat` template in the KB uses it (56 predicates that
+have facts); for the other 140 predicates that have facts, and for the 33
+most used functions that have no string, Clyc has templates of its own in
+`larkc-cycl/paraphrase-templates-clyc.lisp`:
+
+```lisp
+(generate-phrase '(#$broaderTerm #$Cylinder #$RoundObject))  ; "round thing is a broader term than cylinder"
+(generate-phrase '(#$argIsa #$bordersOn 2 #$GeographicalRegion))
+                       ; "argument 2 of `Borders On' must be an instance of `geographical region'"
+(generate-phrase '(#$disjointWith #$Dog #$Cat))              ; "no dog is a cat"
+(generate-phrase '(#$CityNamedFn "Kasulu" #$Tanzania))       ; "the city of Kasulu in Tanzania"
+```
+
+"a" or "an" goes by sound ("an hour", "a university", "an MRI") and a plural
+by spelling rules; no verb is inflected, because the OpenCyc KB has no
+lexicon. A relation with no template and no facts is written with its name
+between its arguments ("France borders on Germany").
 The browser shows this English on a term's and an assertion's page.
 `tools/run-forms.sh tools/tests/paraphrase-clyc.lisp` checks 29 examples.
 
@@ -1032,7 +1046,39 @@ English for those is poor ("#$isa holds of The Coordination Set Mars
 planet"). Where the KB's string for a function has a gap, Clyc fills it:
 `(#$FruitFn #$PearTree)` is "fruit of the pear tree".
 
-The other way, from English to terms, goes by the same strings:
+### From English to CycL
+
+`parse-english` reads a sentence of the kind `generate-phrase` writes. Every
+template is tried the other way round, the words in each gap are looked up
+as terms (a name, a number, a function term, a variable in capitals), and
+the readings come back best first: the ones the KB already holds as a fact,
+or when there is none the ones that pass the type check.
+
+```lisp
+(parse-english "Tanzania is a country.")          ; ((#$isa #$Tanzania #$Country))
+(parse-english "no dog is a cat")                 ; ((#$disjointWith #$Dog #$Cat) ...)
+(parse-english "if X is a dog, then X is a mammal")
+                                  ; ((#$implies (#$isa ?X #$Dog) (#$isa ?X #$Mammal)) ...)
+(parse-english "the city of Kasulu in Tanzania is a city")
+                                  ; ((#$isa (#$CityNamedFn "Kasulu" #$Tanzania) #$City))
+(parse-english "colorless green ideas sleep furiously")      ; NIL
+(parse-english-term "hot dog")                    ; what a phrase may name
+(ask-english "what is Mars?")     ; ("Mars is a planet" ...), and the CycL asked
+(ask-english "is every dog a mammal?")            ; ("Yes")
+(ask-english "which is a planet?")                ; ("Earth is a planet" ...)
+```
+
+A question word (what, who, which, something) becomes a variable, and
+"is X a Y?" and "is it true that ...?" are turned into the statement. This
+is not a grammar of English: a sentence that follows no template is not
+understood, and the OpenCyc server has no sentence parser to compare with.
+Each sentence gets three seconds (`*english-seconds*`). The tables are made
+from the KB at the first call (about seven seconds); after changing the KB
+call `(english-forget-index)`. `tools/tests/english-test.sh` writes 430 KB
+facts in English and reads them back (397 come back as the same fact) and
+checks 35 sentences and questions written by hand.
+
+From a string to terms, by the same strings:
 
 ```lisp
 (denots-of-string "hot-dog")       ; (#$HotDog), and which predicates gave it

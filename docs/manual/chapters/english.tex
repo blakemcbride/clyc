@@ -19,9 +19,24 @@ adds a capital letter and a full stop:
 "March 3, 2001"
 \end{clyc}
 
-This is done with names and fixed patterns. Words are not inflected, so some
-sentences read oddly. They are for checking what you wrote, not for
-publication.
+This is done with names and sentence templates. The knowledge base has a
+template for 56 of the predicates its facts use, and Clyc has its own for
+the other 140 and for the most used functions:
+
+\begin{clyc}
+* (generate-phrase '(#$disjointWith #$Dog #$Cat))
+"no dog is a cat"
+* (generate-phrase '(#$broaderTerm #$Cylinder #$RoundObject))
+"round thing is a broader term than cylinder"
+* (generate-phrase '(#$argIsa #$bordersOn 2 #$GeographicalRegion))
+"argument 2 of `Borders On' must be an instance of `geographical region'"
+* (generate-phrase '(#$CityNamedFn "Kasulu" #$Tanzania))
+"the city of Kasulu in Tanzania"
+\end{clyc}
+
+The knowledge base has no lexicon, so no verb is inflected and a relation
+with no template is written with its name between its arguments. The
+sentences are for checking what you wrote, not for publication.
 
 \section{English for your own terms}\index{English names}
 
@@ -51,10 +66,48 @@ Each |~a| stands for the next argument. To use them in another order give
 their numbers in place of the empty list: |(#$TheList 2 1)|. The microtheory
 matters. Patterns are looked for in \cyc{EnglishParaphraseMt}.
 
+\section{From English to CycL}\index{parse-english}
+
+\fn{parse-english} reads a sentence of the kind \fn{generate-phrase} writes.
+It tries every template the other way round, looks up the words in each gap
+as terms, and gives the readings best first: those the knowledge base already
+holds as a fact, or when there is none those that pass the type check.
+
+\begin{clyc}
+* (parse-english "Tanzania is a country.")
+((#$isa #$Tanzania #$Country))
+* (parse-english "if X is a dog, then X is a mammal")
+((#$implies (#$isa ?X #$Dog) (#$isa ?X #$Mammal))
+ (#$implies (#$isa ?X #$Dog) (#$isa #$X-MusicGroup #$Mammal))
+ (#$implies (#$isa ?X #$HotDog) (#$isa #$X-MusicGroup #$Mammal))
+ (#$implies (#$isa #$X-MusicGroup #$Dog) (#$isa ?X #$Mammal))
+ (#$implies (#$isa #$X-MusicGroup #$Dog) (#$isa #$X-MusicGroup #$Mammal)))
+* (parse-english "the city of Kasulu in Tanzania is a city")
+((#$isa (#$CityNamedFn "Kasulu" #$Tanzania) #$City))
+* (parse-english "colorless green ideas sleep furiously")
+NIL
+\end{clyc}
+
+\fn{ask-english} reads a question, asks it, and writes each answer out. A
+question word becomes a variable:
+
+\begin{clyc}
+* (ask-english "is every dog a mammal?")
+("Yes")
+(#$genls #$Dog #$Mammal)
+* (ask-english "Bahrain fils takes at most what arguments?")
+("Bahrain fils takes at most 2 arguments")
+(#$arityMax #$Fils-Bahrain ?WHAT)
+\end{clyc}
+
+The second value is the CycL that was asked. This is not a grammar of
+English: a sentence that follows no template has no reading. The first call
+takes about seven seconds to make its tables from the knowledge base; after
+you change the knowledge base, call \fn{english-forget-index}.
+
 \section{From English to terms}
 
-Clyc does not read English. It can find the terms that have a word or phrase
-as a name:
+To find the terms that have a word or phrase as a name:
 
 \begin{clyc}
 * (denots-of-string "hot dog")

@@ -167,7 +167,11 @@ letter a capital."
         (when (paraphrase-english-mt? (assertion-mt assertion))
           (let ((formula (gaf-formula assertion)))
             (when (stringp (third formula))
-              (return (values (third formula) (nart-expand (fourth formula)))))))))))
+              (return-from paraphrase-template
+                (values (third formula) (nart-expand (fourth formula))))))))
+      ;; [Clyc] 2026-12-31: none in the KB: Clyc's own (paraphrase-templates-clyc.lisp)
+      (when (fboundp 'clyc-gen-template)
+        (funcall 'clyc-gen-template relation)))))
 
 (defun paraphrase-ordinal (n)
   (if (integerp n)
@@ -181,6 +185,14 @@ letter a capital."
   "PHRASES as a list in English: a, b and c."
   (format nil "~{~#[~;~a~;~a and ~a~:;~@{~a~#[~;, and ~:;, ~]~}~]~}" phrases))
 
+;; [Clyc] 2026-12-31: in a sentence made from a #$genFormat template the
+;; server names a predicate as it names any constant, by its string in the
+;; KB or the words of its name ("the first argument to `Subject Roles' must
+;; have ...", "argument 2 of purpose is denotationally opaque"). 163 such
+;; sentences of real facts were compared; with a predicate's own name kept
+;; 36 were the same. Clyc's own sentences (no template) keep the name.
+(defvar *paraphrase-server-predicate-names?* nil)
+
 (defun paraphrase-template-items (argument-list args)
   "The strings to put into a template, from its ARGUMENT-LIST and the
 relation's ARGS. An entry is an argument's number, a list of a number and
@@ -192,8 +204,9 @@ numeric argument is 1 and the second otherwise."
         (singular? (eql 1 (find-if #'numberp args))))
     (flet ((arg (n) (and (integerp n) (<= 1 n (length args)) (nth (1- n) args))))
       (if (null entries)
-          (mapcar #'paraphrase-term args)
+          (let ((*paraphrase-server-predicate-names?* t)) (mapcar #'paraphrase-term args))
           (mapcar (lambda (entry)
+                    (let ((*paraphrase-server-predicate-names?* t))
                     (let ((entry (if (and (consp entry) (eq (car entry) #$TheList))
                                      (cdr entry)
                                      entry)))
@@ -206,26 +219,47 @@ numeric argument is 1 and the second otherwise."
                                       (paraphrase-join (mapcar #'paraphrase-term (nthcdr (1- n) args))))
                                      ((member :ordinal options) (paraphrase-ordinal (arg n)))
                                      ((member :plural options)
-                                      (concatenate 'string (paraphrase-term (arg n)) "s"))
+                                      (if (fboundp 'clyc-plural-phrase)
+                                          (funcall 'clyc-plural-phrase (paraphrase-term (arg n)))
+                                          (concatenate 'string (paraphrase-term (arg n)) "s")))
+                                     ;; [Clyc] 2026-12-31: with "a" or "an"
+                                     ((member :a options)
+                                      (let ((phrase (paraphrase-term (arg n))))
+                                        (format nil "~a ~a" (paraphrase-article phrase) phrase)))
                                      (t (paraphrase-term (arg n))))))
-                            (t ""))))
+                            (t "")))))
                   entries)))))
 
 (defun paraphrase-fill-template (template items)
   "TEMPLATE with each ~a or ~s replaced by the next of ITEMS."
   (with-output-to-string (out)
-    (let ((i 0) (n (length template)))
-      (loop while (< i n)
-            do (let ((c (char template i)))
-                 (cond ((and (char= c #\~) (< (1+ i) n))
-                        (let ((directive (char-downcase (char template (1+ i)))))
-                          (case directive
-                            (#\a (write-string (or (pop items) "") out))
-                            (#\s (write-string (or (pop items) "") out))
-                            (#\~ (write-char #\~ out))
-                            (t nil)))
-                        (incf i 2))
-                       (t (write-char c out) (incf i))))))))
+    (let ((i 0) (n (length template)) (last-char #\Space))
+      (flet ((put (string)
+               (write-string string out)
+               (when (plusp (length string))
+                 (setf last-char (char string (1- (length string)))))))
+        (loop while (< i n)
+              do (let ((c (char template i)))
+                   (cond ((and (char= c #\~) (< (1+ i) n))
+                          (let ((directive (char-downcase (char template (1+ i)))))
+                            (case directive
+                              ((#\a #\s)
+                               (let ((item (or (pop items) "")))
+                                 (put item)
+                                 ;; [Clyc] 2026-12-31: an item that writes nothing
+                                 ;; leaves one space, not two, as on the server
+                                 (when (and (string= item "") (char= last-char #\Space)
+                                            (< (+ i 2) n) (char= (char template (+ i 2)) #\Space))
+                                   (incf i))))
+                              (#\~ (put "~"))
+                              (t nil)))
+                          (incf i 2))
+                         ;; [Clyc] 2026-12-31: a line break or a run of spaces
+                         ;; in a template is one space, as on the server
+                         ((member c '(#\Space #\Newline #\Tab #\Return))
+                          (unless (char= last-char #\Space) (put " "))
+                          (incf i))
+                         (t (put (string c)) (incf i)))))))))
 
 (defun paraphrase-date (term)
   "English for a date term such as (#$DayFn 3 (#$MonthFn #$March (#$YearFn 2001)))."
@@ -240,9 +274,13 @@ numeric argument is 1 and the second otherwise."
                         (t (format nil "~d" year)))))))))
 
 (defun paraphrase-article (phrase)
-  (if (and (plusp (length phrase)) (find (char-downcase (char phrase 0)) "aeiou"))
-      "an"
-      "a"))
+  ;; [Clyc] 2026-12-31: by sound where the spelling misleads (an hour, a
+  ;; university, an MRI): CLYC-INDEFINITE-ARTICLE in paraphrase-templates-clyc.lisp
+  (if (fboundp 'clyc-indefinite-article)
+      (funcall 'clyc-indefinite-article phrase)
+      (if (and (plusp (length phrase)) (find (char-downcase (char phrase 0)) "aeiou"))
+          "an"
+          "a")))
 
 (defun paraphrase-variable-name (symbol)
   (string-left-trim "?" (symbol-name symbol)))
@@ -267,9 +305,20 @@ numeric argument is 1 and the second otherwise."
           ;; A predicate named as a term keeps its own name: the KB's strings
           ;; for predicates are nouns ("site" for #$objectFoundInLocation).
           ((constant-p term)
-           (if (paraphrase-predicate-name? term)
+           (if (and (paraphrase-predicate-name? term)
+                    (not *paraphrase-server-predicate-names?*)
+                    ;; [Clyc] 2026-12-31: only a predicate keeps its name; a
+                    ;; collection named with a small letter (#$oboGo:...) does not
+                    (ignore-errors (predicate? term)))
                (constant-name term)
-               (or (paraphrase-kb-string term) (paraphrase-server-name term))))
+               ;; [Clyc] 2026-12-31: a function named by itself has a gap in
+               ;; its string ("inhibition of ______"): written "inhibition of ..."
+               (let ((string (or (paraphrase-kb-string term) (paraphrase-server-name term))))
+                 (loop for position = (and (stringp string) (search "______" string))
+                       while position
+                       do (setf string (concatenate 'string (subseq string 0 position) "..."
+                                                    (subseq string (+ position 6)))))
+                 string)))
           ((keywordp term) (string-downcase (symbol-name term)))
           ((symbolp term) (paraphrase-variable-name term))
           ((assertion-p term) (paraphrase-term (assertion-el-formula term)))
@@ -290,14 +339,20 @@ numeric argument is 1 and the second otherwise."
                    (paraphrase-term (first args)) (paraphrase-term (second args))))
           ((and (eq operator #$ist) (= 2 (length args)))
            (format nil "in ~a, ~a" (paraphrase-term (first args)) (paraphrase-term (second args))))
+          ;; [Clyc] 2026-12-31: a collection whose phrase begins with "the"
+          ;; takes no article ("is an instance of the union of ...")
           ((and (eq operator #$isa) (= 2 (length args)))
            (let ((collection (paraphrase-term (second args))))
-             (format nil "~a is ~a ~a" (paraphrase-term (first args))
-                     (paraphrase-article collection) collection)))
+             (if (and (> (length collection) 4) (string-equal "the " collection :end2 4))
+                 (format nil "~a is an instance of ~a" (paraphrase-term (first args)) collection)
+                 (format nil "~a is ~a ~a" (paraphrase-term (first args))
+                         (paraphrase-article collection) collection))))
           ((and (eq operator #$genls) (= 2 (length args)))
            (let ((collection (paraphrase-term (second args))))
-             (format nil "every ~a is ~a ~a" (paraphrase-term (first args))
-                     (paraphrase-article collection) collection)))
+             (if (and (> (length collection) 4) (string-equal "the " collection :end2 4))
+                 (format nil "every ~a is a kind of ~a" (paraphrase-term (first args)) collection)
+                 (format nil "every ~a is ~a ~a" (paraphrase-term (first args))
+                         (paraphrase-article collection) collection))))
           ((member operator (list #$TheList #$TheSet))
            (format nil "the ~a of ~a" (if (eq operator #$TheSet) "set" "list")
                    (if args (paraphrase-join (mapcar #'paraphrase-term args)) "nothing")))
@@ -314,6 +369,7 @@ numeric argument is 1 and the second otherwise."
                            (or (paraphrase-predicate-name? operator)
                                (null (paraphrase-kb-string operator))))
                       (paraphrase-name-words operator))
+                     ((and (constant-p operator) (paraphrase-kb-string operator)))
                      (t (paraphrase-term operator))))
         (phrases (mapcar #'paraphrase-term args)))
     (cond ((and (fort-p operator) (ignore-errors (predicate? operator)))

@@ -590,6 +590,8 @@ and permission notice:
                                      (:file "kb-export")
                                      ;; [Clyc] new file: English for terms and sentences
                                      (:file "paraphrase")
+                                     ;; [Clyc] NEW: English templates for predicates the KB has none for
+                                     (:file "paraphrase-templates-clyc")
                                      ;; [Clyc] new file: the KB browser over HTTP
                                      (:file "kb-browser")
                                      ;; [Clyc] NEW: KE Text, Cyc's text format for a batch of changes
@@ -661,6 +663,7 @@ and permission notice:
                                      (:file "clyc-event-dates") ;; [Clyc] new: the event-dates extension
                                      (:file "qualitative-network") ;; [Clyc] new: the engine of the qualitative extension
                                      (:file "clyc-qualitative") ;; [Clyc] new: the qualitative extension, time
+                                     (:file "english-parse-clyc") ;; [Clyc] new: English to CycL, by the generation templates read the other way
                                      (:file "clyc-sksi") ;; [Clyc] new: the SKSI extension (tables outside the KB)
                                      (:file "clyc-sksi-tls") ;; [Clyc] new: encrypted connections for SKSI sources, through libssl
                                      (:file "clyc-sksi-db") ;; [Clyc] new: SQLite and PostgreSQL as SKSI sources
