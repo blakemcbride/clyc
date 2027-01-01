@@ -8,7 +8,7 @@ if [ "$1" = sweeps ]; then shift; list="$*"; else
 # The group run writes to a file as it goes, so that a run that is stopped or
 # runs out of its time still leaves its scores (2027-01-01: all109 ran over
 # 150 minutes beside other work and its output, held in a pipe, was lost).
-timeout 12600 ./run-all.sh > gen/run-all-live.out 2>&1; tail -1200 gen/run-all-live.out
+timeout 21600 ./run-all.sh > gen/run-all-live.out 2>&1; tail -1200 gen/run-all-live.out
 list="sweep roundtrip refind rulefind rules-sweep clone joins-sweep logic-sweep api-sweep forward-sweep module-sweep eval-sweep assert-sweep api-ill-sweep logic2-sweep ruleassert-sweep"; fi
 for s in $list; do echo "== $s"; timeout 2700 ./$s.sh 2>&1 | grep -a '^SWEEP\|^FORWARD\|^CONCLUSIONS\|^CLOSED\|^ROUND\|^REFIND\|^RULEFIND\|^RULES\|^CLONE\|^DERIVED\|^UNDERIVED\|^JOINS\|^LOGIC\|^API\|^ASKED\|^RULEASSERT\|^ASSERT\|^FUNCTIONS\|^LOST\|^STUCK\|^ERR\|^KIND' | cut -c1-200; done
 [ -n "$1" ] && exit
