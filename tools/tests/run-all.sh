@@ -49,7 +49,7 @@ if want misc; then
   printf '%-10s %s\n' paraphrase "$("$T/../run-forms.sh" "$T/paraphrase-clyc.lisp" 300 300 | grep '^SAME')"
   printf '%-10s %s\n' cyclops "$("$T/../run-forms.sh" "$T/cyclops-clyc.lisp" 300 300 | grep '^CYCLOPS')"
   printf '%-10s %s\n' macros "$("$T/../run-forms.sh" "$T/macros-clyc.lisp" 300 300 | grep '^SAME')"
-  printf '%-10s %s of 47 checks ok\n' browser "$("$T/browser-test.sh" | grep -c '^ok')"
+  printf '%-10s %s of 51 checks ok\n' browser "$("$T/browser-test.sh" | grep -c '^ok')"
   printf '%-10s %s of 205 checks ok\n' browsertools "$("$T/browser-tools-test.sh" | grep -c '^ok')"
   printf '%-10s %s\n' browsertoolsill "$("$T/browser-tools-ill-test.sh" 2>&1 | grep -a '^BROWSERTOOLSILL' | tail -1 | cut -c1-200)"
   printf '%-10s %s\n' browserindex "$("$T/browser-index-test.sh" 2>&1 | grep -a '^BROWSERINDEX' | tail -1 | cut -c1-200)"
