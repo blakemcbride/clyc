@@ -1,6 +1,8 @@
+FROZEN image built at commit 0cf5286d
 == Clyc extensions: none
 srcsent    SAME 27 of 27
 bigjoin    SAME 14 of 18
+bigjoin2   SAME 22 of 28
 timerel    SAME 2299 of 2299
 basic      SAME 93 of 95
 ruleq      SAME 6 of 6
@@ -116,8 +118,8 @@ quat2      SAME 4533 of 4533
 substfam   SAME 33 of 33
 binpos1    SAME 4995 of 5000
 binpos2    SAME 2485 of 2485
-binneg1    SAME 4924 of 5000
-binneg2    SAME 2451 of 2485
+binneg1    SAME 4938 of 5000
+binneg2    SAME 2458 of 2485
 cntset2    SAME 18 of 21
 ruled1     SAME 1110 of 1156
 asrtneg    SAME 51 of 52
@@ -150,6 +152,8 @@ colq3      SAME 1120 of 1120
 defnsweep1 SAME 1178 of 1200
 defnsweep2 SAME 1192 of 1200
 defnsweep3 SAME 767 of 768
+gap15      SAME 40 of 40
+gap16      SAME 46 of 47
 gap3       SAME 957 of 957
 gap4       SAME 4235 of 4235
 gap5       SAME 80 of 80
@@ -163,9 +167,12 @@ gap12      SAME 135 of 136
 gap13      SAME 55 of 55
 agentq     SAME 13 of 13
 genname    SAME 734 of 734
+whyg       SAME 50 of 50
+whyisa     SAME 60 of 60
+whydj      SAME 71 of 90
 denots     SAME 654 of 655
 denots2    SAME 936 of 937
-api        SAME 91 of 92
+api        SAME 92 of 92
 api2       SAME 140 of 140
 api3       SAME 80 of 80
 api4       SAME 39 of 39
@@ -179,7 +186,7 @@ inbase     SAME 485 of 486
 inbase2    SAME 648 of 651
 inbio      SAME 485 of 486
 inbase3    SAME 181 of 181
-api6       SAME 46 of 53
+api6       SAME 49 of 53
 depspec    SAME 71 of 71
 depspec2   SAME 76 of 77
 client     SAME 32 of 33
@@ -225,7 +232,7 @@ defnfns    SAME 60 of 61
 defnall    SAME 133 of 137
 apipred    SAME 95 of 101
 apifort    SAME 1642 of 1664
-apipair    SAME 574 of 590
+apipair    SAME 582 of 590
 apigt      SAME 171 of 180
 apilist    SAME 252 of 252
 colwt      SAME 8 of 8
@@ -254,13 +261,13 @@ itd2       SAME 20 of 20
 itd3       SAME 12 of 16
 openwff2   SAME 18 of 26
 tall       SAME 142 of 142
-gap14      SAME 60 of 70
+gap14      SAME 65 of 70
 postops    SAME 272 of 273
 postops2   SAME 670 of 676
 qprops3    SAME 787 of 808
 bookkeep   SAME 43 of 44
 unifeval   SAME 125 of 125
-apizero1   SAME 133 of 148
+apizero1   SAME 134 of 148
 apizero2   SAME 46 of 46
 evalall    SAME 520 of 562
 apizero3   SAME 45 of 49
@@ -269,15 +276,15 @@ illops     SAME 8 of 8
 illops2    SAME 19 of 19
 illops3    SAME 33 of 35
 illq       SAME 50 of 66
-apiill1    SAME 737 of 754
-apiill2    SAME 472 of 496
-apiill3    SAME 512 of 578
-apiill4    SAME 499 of 588
+apiill1    SAME 742 of 754
+apiill2    SAME 473 of 496
+apiill3    SAME 545 of 578
+apiill4    SAME 565 of 588
 notspecs   SAME 33 of 33
-apigood3   SAME 355 of 378
+apigood3   SAME 358 of 378
 apimembers SAME 174 of 175
 apisums    SAME 30 of 32
-fiapi      SAME 47 of 52
+fiapi      SAME 52 of 52
 hlmod      SAME 25 of 25
 evdirect   SAME 70 of 71
 utildirect SAME 39 of 41
@@ -382,8 +389,8 @@ timevis    SAME 22 of 22
 mtforms    SAME 22 of 22
 mtforms2   SAME 20 of 20
 mtforms3   SAME 7 of 7
-fnargs     SAME 6 of 6
-simpcnf    SAME 61 of 62
+fnargs     SAME 4 of 6
+simpcnf    SAME 59 of 62
 pragfam    SAME 19 of 19
 excshapes  SAME 20 of 20
 distfam    SAME 11 of 11
@@ -427,7 +434,7 @@ asrtmore2  SAME 600 of 600
 asrtmore3  SAME 600 of 600
 asrtmore4  SAME 486 of 486
 killsweep1 SAME 400 of 400
-killsweep2 SAME 145 of 150
+killsweep2 SAME 146 of 150
 killfam    SAME 6 of 8
 unasrt1    SAME 500 of 500
 unasrt2    SAME 500 of 500
@@ -856,7 +863,7 @@ sampassert4 SAME 157 of 159
 sampkill   SAME 120 of 120
 sampkill2  SAME 120 of 120
 sampkill3  SAME 120 of 120
-samprule   SAME 67 of 70
+samprule   SAME 66 of 70
 sampcount6 SAME 164 of 164
 fwdgenl    SAME 16 of 16
 fwdnat     SAME 19 of 19
@@ -990,13 +997,150 @@ tpc3       SAME 38 of 38
 tpc4       SAME 38 of 38
 tpc5       SAME 38 of 38
 tpc6       SAME 38 of 38
+clinscen   SAME 153 of 153
+shipscen   SAME 153 of 153
+uniscen    SAME 152 of 152
+skscen     SAME 56 of 56
+skprops    SAME 17 of 17
+clinprops  SAME 25 of 25
+uniprops   SAME 24 of 24
+clindeep   SAME 79 of 79
+unideep    SAME 78 of 78
+clinfwd    SAME 191 of 191
+unifwd     SAME 195 of 195
+skfwd      SAME 60 of 60
+clinmeta   SAME 72 of 72
+unimeta    SAME 67 of 67
+delscen    SAME 106 of 106
+fz1        SAME 47 of 47
+fz2        SAME 47 of 47
+fz3        SAME 47 of 47
+fz4        SAME 47 of 47
+fz5        SAME 46 of 46
+fz6        SAME 47 of 47
+fz7        SAME 47 of 47
+fz8        SAME 47 of 47
+fz9        SAME 47 of 47
+fz14       SAME 45 of 47
+fz34       SAME 47 of 47
+fz44       SAME 47 of 47
+gz2        SAME 76 of 76
+gz3        SAME 77 of 77
+gz5        SAME 77 of 77
+gz16       SAME 77 of 77
+hz1        SAME 41 of 41
+hz2        SAME 41 of 41
+hz3        SAME 40 of 40
+hz4        SAME 41 of 41
+iz1        SAME 53 of 53
+iz13       SAME 53 of 53
+iz32       SAME 53 of 53
+jz1        SAME 59 of 59
+jz2        SAME 59 of 59
+jz3        SAME 59 of 59
+kz1        SAME 71 of 71
+kz22       SAME 71 of 71
+kz26       SAME 71 of 71
+symnotisa  SAME 9 of 10
+fnres      SAME 23 of 23
+fnnest     SAME 15 of 15
+nestres    SAME 11 of 11
+lz1        SAME 21 of 21
+lz6        SAME 21 of 21
+lz8        SAME 21 of 21
+lz16       SAME 21 of 21
+lz26       SAME 21 of 21
+lz40       SAME 21 of 21
+converse   SAME 6 of 6
+neggenl    SAME 7 of 7
+mz2        SAME 56 of 56
+mz14       SAME 56 of 56
+mz27       SAME 56 of 56
+mz29       SAME 56 of 56
+nz1        SAME 53 of 53
+nz2        SAME 53 of 53
+nz3        SAME 53 of 53
+oz1        SAME 21 of 21
+oz9        SAME 21 of 21
+oz15       SAME 21 of 21
+fiprove    SAME 41 of 41
+fiport     SAME 67 of 68
+fiport2    SAME 31 of 31
+keport     SAME 37 of 37
+typeport   SAME 111 of 111
+typeport2  SAME 116 of 120
+sdcport    SAME 42 of 43
+sdcport2   SAME 121 of 123
+illask     SAME 26 of 26
+propport   SAME 181 of 181
+nartport   SAME 84 of 88
+mtport     SAME 94 of 94
+ruleport   SAME 122 of 123
+justport   SAME 36 of 36
+tmsport    SAME 137 of 137
+misc1port  SAME 78 of 78
+apisweep1  SAME 2006 of 2107
+apisweep1n SAME 18 of 18
+apisweep2  SAME 927 of 954
+apisweep2n SAME 2 of 2
+apisweep3  SAME 1338 of 1384
+apisweep3n SAME 8 of 8
+hollow     SAME 1809 of 1809
+real1      SAME 453 of 455
+genfmt     SAME 80 of 163
+javacancel SAME 10 of 10
 paraphrase SAME 29 of 29
 cyclops    CYCLOPS OK left-behind few
 macros     SAME 29 of 29
-browser    47 of 47 checks ok
+browser    51 of 51 checks ok
 browsertools 205 of 205 checks ok
 browsertoolsill BROWSERTOOLSILL 12144 of 12144
 browserindex BROWSERINDEX 3148 of 3148
+browserlq  BROWSERLQ 634 of 637
+unitext    UNITEXT on: 232 of 232 UNITEXT off: 232 of 232 as without the extension (226 unanswered) 
+evdateext  EVDATE-CHECK questions 930, forced by the dates 690, answered 690, wrong 0, missed 0 < (:WHY (:OPAQUE (:FACT "dateOfEvent") :GENLPREDS (:FACT "dateOfEvent") :GENLPREDS)) > (:WHY (:OPAQUE (:FACT "dateOfEvent") :GENLPREDS :GENLPREDS (:FACT "dateOfEvent"))) EVDATEEXT 73 of 74 
+qualnet    QUALNET 25 of 28
+qualtimeext QUALTIME-CHECK questions 2448, forced by the facts 1233 (stored as facts 51), answered 1233, wrong 0, missed 0 QUALTIMEEXT 158 of 158 
+qualspaceext QUALSPACE-CHECK questions 864, forced by the facts 424, answered 429, wrong 0, missed 1 (and 6 answers of the port, given with the extensions off too, that a placing contradicts) QUALSPACEEXT 158 of 158 
+qualcompassext QUALCOMPASS-CHECK questions 1296, forced by the facts 948, answered 948, wrong 0, missed 0 (and 0 answers of the port, given with the extensions off too, that a placing contradicts) QUALCOMPASSEXT 158 of 158 
+compassext COMPASSEXT on 4 of 4, off 4 of 4
+qualopen   QUALOPEN 3 of 3
+planrows   PLANROWS 11 of 11
+sksiext    SKSIEXT 268 of 268
+sksidb     SKSIDB 493 of 493 (sqlite postgresql mysql mariadb sparql)
+sbhlcache  SBHLCACHE 4020308 of 4020308
+dumpkb     DUMPKB 7 of 7 (280M written) 
+journalops JOURNALOPS ok: 51 entries (:ADD-ARGUMENT :ASSERT :CREATE :MERGE :REMOVE-ALL :REMOVE-ARGUMENT :RENAME :UNASSERT ) replayed, same counts 
+journalbad JOURNALBAD ok: 6 good entries applied, 7 bad ones passed over 
+CACHESOPS kbcaches   176380 compared, 0 differences
+CACHESOPS atcache    416142 compared, 0 differences
+CACHESOPS somewhere  3840 compared, 0 differences
+CACHESOPS sbhlgraph  77240 compared, 0 differences
+CACHESOPS sbhlcache  95363 compared, 0 differences
+CACHESOPS NEWFACTS tried 4160 found 4160 missed 0 unindexed 0
+CACHESOPS TMSCHK assertions 1883340 without-arguments 5 dead-supports 0 dead-dependents 0
+apijournal APIJOURNAL 6 of 6 (12:  1 :ADD-ARGUMENT 5 :ASSERT 3 :CREATE 1 :MERGE 1 :REMOVE-ALL 1 :RENAME  journal entries) 
+errkind    ERRKIND-SUMMARY 1929 functions in the table, 8362 calls, 0 faults, 0 timeouts 
+apiill     APIILL 40 of 40 
+apipar     APIPARALLEL ok: 6 clients at once, 270 questions, then 234 changes with 72 questions 
+biginput   BIGINPUT 18 of 18 
+browserill BROWSERILL 7592 of 7592 
+cfaslfuzz  CFASLFUZZ 2984 of 2984 
+textfuzz   TEXTFUZZ 1295 of 1295 
+dumpdamaged DUMPDAMAGED 63 of 63 
+worlddamaged WORLDDAMAGED 8 of 8 
+arity      ARITY 933 of 933 
+sbhlcache  SBHLCACHE 95373 questions, 0 differences 
+sbhlgraph  SBHLGRAPH 77320 comparisons, 0 differences 
+somewhere  SOMEWHERE 3840 sets compared, 0 differences 
+atcache    ATCACHE 416427 entries compared, 0 differences 
+kbcaches   KBCACHES 177000 entries compared, 0 differences 
+javaquery  SAME 12 of 12
+javaaccess SAME 180 of 185
+javaaccess2 SAME 85 of 91
+javaunit   UNIT 32 of 32
+javaunit2  UNIT2 57 of 58
+javaexamples EXAMPLES SAME 59 of 59
 == sweep
 SWEEP preds 126 gafs 525 asked 1102 missed 24 errors 0
 CLOSED preds 133 asked 713 not-true 1 errors 0
@@ -1063,6 +1207,6 @@ JOURNAL replayed 341 failed 0
 JOURNAL replayed constants 188199 narts 48239 assertions 1890130 new 208
 JOURNAL only-in-first 0 only-in-replay 0
 ;;; world started: 188,172 constants, 48,238 NARTs, 1,890,025 assertions
-;;; journal /tmp/clyc-journal.3DfmZE/j.lisp: 171 changes applied
+;;; journal /tmp/clyc-journal.2Cd0sH/j.lisp: 171 changes applied
 JOURNAL from-world constants 188199 narts 48239 assertions 1890130 new 208
 JOURNAL world: only-in-first 0 only-from-world 0

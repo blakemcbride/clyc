@@ -599,6 +599,15 @@ acceptable itself and have the type from its own function's result types."
                                        (or (nart-p col)
                                            (member col types)
                                            (and types
+                                                ;; [Clyc] 2027-01-01 (steps test
+                                                ;; fnargs, lost by the change
+                                                ;; above): not where the type is
+                                                ;; decided by a #$defnIff test
+                                                ;; that the term fails: the
+                                                ;; server refuses (F A (#$PlusFn
+                                                ;; 1 2)) where an #$Integer is
+                                                ;; wanted.
+                                                (not (defn-decided-type-rejects? col arg mt))
                                                 (let ((*ignoring-sdc?* t))
                                                   (notany (lambda (type)
                                                             (and (fort-p type)
