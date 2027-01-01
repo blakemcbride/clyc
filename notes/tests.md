@@ -860,3 +860,4 @@ To read a step test's differences item by item: `./steps-test.sh NAME > out.txt;
 
 - 2027-01-01, 00:40: `real1` 445 of 447 (27 lines added: `rules-mentioning`, six constant answers, the linked-English functions); `browser-test.sh` 51 of 51 (four checks of the `cg?CB-CF&ID` link); `apilist` 252 of 252 again; `english-sentences` 41 of 41.
 - 2027-01-01, 00:47: new scenario `clinscen` 153 of 153 (142 before the change to `removal-recursive-ask`; `notes/planner.md`, last section), in the `scen` group. `real1` has eight more lines (seven functions that answer NIL).
+- 2027-01-01, 00:55: new scenario `shipscen` 153 of 153 at the first run (shipping: a collection-denoting and a reifiable function, a rule with a negative conclusion, `#$transitiveViaArg`, `#$ist` and `#$assertedSentence` in rules, a skolem conclusion; both systems refuse the same two rules and answer no question by a rule that concludes `#$isa`), in the `scen` group.
