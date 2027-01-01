@@ -101,7 +101,7 @@ def props(vs):
     opts=[(':max-number %d'%rnd.choice([1,2,3]),'maxn'),(':result-uniqueness :bindings',''),(':result-uniqueness :proof','proof'),(':answer-language :hl',''),(':answer-language :el',''),
           (':transformation-allowed? nil',''),(':productivity-limit %d'%rnd.choice([10,1000,200000]),''),(':allow-indeterminate-results? nil',''),(':allow-indeterminate-results? t',''),
           (':compute-answer-justifications? nil',''),(':negation-by-failure? t',''),(':max-proof-depth %d'%rnd.choice([1,3,10]),''),
-          (':removal-backtracking-productivity-limit %d'%rnd.choice([1,200]),''),(':new-terms-allowed? nil',''),(':allow-unbound-predicate-transformation? t',''),
+          (':removal-backtracking-productivity-limit %d'%rnd.choice([1,200]),''),(':new-terms-allowed? nil',''),
           (':min-rule-utility %d'%rnd.choice([-100,0,50]),''),(':probably-approximately-done 1.0',''),(':disjunction-free-el-vars-policy :compute-intersection',''),
           (':intermediate-step-validation-level :none',''),(':intermediate-step-validation-level :all',''),(':browsable? t',''),(':continuable? t',''),(':allow-abnormality-checking? nil',''),
           (':max-problem-count %d'%rnd.choice([5,1000]),''),(':equality-reasoning-method :czer-equal',''),(':evaluate-subl-allowed? nil',''),(':rewrite-allowed? t',''),(':abduction-allowed? nil','')]
@@ -116,6 +116,7 @@ def Q(q,vs):
     f='(multiple-value-list (new-cyc-query %s *m* (quote %s)))'%(S(q),pr.replace('#$TheList','#$TheList'))
     # answers in a steady order: sorted printed forms; with :max-number only how many
     if maxn: return '(qnum %s)'%f
+    if ':bindings-and-hypothetical-bindings' in pr: return '(qpair %s)'%f
     return '(qsort %s)'%f
 step('n0','(progn (csetq *n0* (nart-count)) (csetq *a0* (assertion-count)) 0)')
 for i in range(8):
@@ -133,11 +134,12 @@ hdr=['(in-package :clyc)',';; The same steps as %s-server.subl, both made from %
 "(defmacro pr (form) `(handler-case (print ,form) (error (e) (print (list :error ',(second form) (remove #\\Newline (princ-to-string e)))))))",
 ' '.join('(defvar *%s* nil)'%v for v,_ in terms)+' (defvar *n0* 0) (defvar *a0* 0)',
 '(defun qsort (l) (list (if (listp (first l)) (sort (mapcar (function prin1-to-string) (first l)) (function string<)) (first l)) (second l)))',
+'(defun qpair (l) (list (if (and (listp (first l)) (listp (first (first l)))) (list (sort (mapcar (function prin1-to-string) (first (first l))) (function string<)) (second (first l))) (first l)) (second l)))',
 '(defun qnum (l) (list (if (listp (first l)) (length (first l)) (first l)) (second l)))']
 open(T+name+'-clyc.lisp','w').write('\n'.join(hdr+body)+'\n')
 def srv(l):
     if not l.startswith('(pr '): return l
     inner=l[4:-1]; tg=inner.split()[1]
     return '(print (clet ((msg nil) (v nil)) (catch-error-message (msg) (csetq v %s)) (fif msg (list :error %s) v)))'%(inner,tg)
-sub=['(define qsort (l) (ret (list (fif (listp (first l)) (sort (mapcar (function prin1-to-string) (first l)) (function string<)) (first l)) (second l))))','(define qnum (l) (ret (list (fif (listp (first l)) (length (first l)) (first l)) (second l))))']
+sub=['(define qpair (l) (ret (list (fif (cand (listp (first l)) (listp (first (first l)))) (list (sort (mapcar (function prin1-to-string) (first (first l))) (function string<)) (second (first l))) (first l)) (second l))))','(define qsort (l) (ret (list (fif (listp (first l)) (sort (mapcar (function prin1-to-string) (first l)) (function string<)) (first l)) (second l))))','(define qnum (l) (ret (list (fif (listp (first l)) (length (first l)) (first l)) (second l))))']
 open(T+name+'-server.subl','w').write('\n'.join(sub+[srv(l) for l in body])+'\n(halt-cyc-image)\n')

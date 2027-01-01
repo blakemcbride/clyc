@@ -171,6 +171,26 @@ two and normalizing introduced no new variables; otherwise NIL."
         (when (set-exclusive-or vars (sentence-free-variables disjunct))
           (return-from new-cyc-query-via-disjuncts
             (values nil :ill-formed nil nil)))))
+    ;; [Clyc] 2027-01-01 (random property scenarios rz3, rz8, rz14): with
+    ;; :return :bindings-and-hypothetical-bindings the answer is one pair,
+    ;; (all the bindings, the hypothetical bindings), as the server gives
+    ;; it for a disjunction; the pairs of the disjuncts were strung together.
+    (when (eq (getf query-properties :return) :bindings-and-hypothetical-bindings)
+      (let ((all-bindings nil) (hypothetical nil))
+        (dolist (disjunct disjuncts)
+          (multiple-value-bind (result halt-reason)
+              (new-cyc-query disjunct mt query-properties)
+            (push halt-reason halt-reasons)
+            (when (and (consp result) (listp (first result)))
+              (dolist (v-bindings (first result))
+                (pushnew v-bindings all-bindings :test #'equal))
+              (dolist (v-bindings (second result))
+                (pushnew v-bindings hypothetical :test #'equal)))))
+        (return-from new-cyc-query-via-disjuncts
+          (values (list (nreverse all-bindings) (nreverse hypothetical))
+                  (or (find :exhaust-total halt-reasons :test-not #'eq)
+                      :exhaust-total)
+                  nil nil))))
     (dolist (disjunct disjuncts)
       (multiple-value-bind (result halt-reason)
           (new-cyc-query disjunct mt query-properties)
