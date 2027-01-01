@@ -167,7 +167,13 @@ stands for; NIL for any other sentence or when its rule is not in MT."
                      rule-sentence
                      ;; [Clyc] the rule may be written (#$ist MT rule)
                      (multiple-value-bind (inner inner-mt) (unwrap-if-ist rule-sentence mt)
-                       (ignore-errors (find-assertion-cycl inner inner-mt))))))
+                       ;; [Clyc] 2027-01-01 (random scenarios): a sentence
+                       ;; stored as several rules, (#$implies (#$or (P ?X)
+                       ;; (Q ?X)) (R ?X)), names no one rule, and the server
+                       ;; refuses an exception to it. Here the exception
+                       ;; went to one of the two.
+                       (and (not (cdr (ignore-errors (find-assertions-cycl inner inner-mt))))
+                            (ignore-errors (find-assertion-cycl inner inner-mt)))))))
       (when (and (assertion-p rule) (rule-assertion? rule))
         (let ((variables (mapcar (lambda (name) (intern (string-upcase name) :clyc))
                                  (assertion-variable-names rule))))
