@@ -153,19 +153,21 @@ and permission notice:
                            (when (eq problem-var (mapped-problem-problem mapped-problem))
                              (when (removal-strategy-link-motivates-problem?
                                     strategy join-ordered-link problem)
-                               ;; do-problem-proofs with :proof-status :proven
-                               (do-problem-proofs (proof problem :proof-status :proven)
-                                 (let* ((restricted-non-focal-mapped-problem
-                                          ;; Likely join-ordered-link-restricted-non-focal-mapped-problem
-                                          ;; -- evidence: context is iterating proven proofs for
-                                          ;; a join-ordered link's supporting problem to propagate
-                                          ;; motivation to the restricted non-focal problem
-                                          (missing-larkc 36363))
-                                        (restricted-non-focal-problem
-                                          (mapped-problem-problem
-                                           restricted-non-focal-mapped-problem)))
-                                   (removal-strategy-possibly-propagate-motivation-to-problem
-                                    strategy restricted-non-focal-problem))))))))))
+                               ;; [Clyc] RECONSTRUCTED 2026-12-31 (was missing-larkc 36363,
+                               ;; reached by the step test sampedit and swallowed): the
+                               ;; original walked the proven proofs of the problem and
+                               ;; took for each the restricted non-focal problem it had
+                               ;; triggered. The link's own index (restriction link ->
+                               ;; triggering proof) gives the same problems, as in the
+                               ;; balanced strategy.
+                               (when (eq problem (join-ordered-link-focal-problem join-ordered-link))
+                                 (dolist (restriction-link
+                                          (join-ordered-link-restricted-non-focal-links join-ordered-link))
+                                   (when (join-ordered-link-restricted-non-focal-triggering-proof
+                                          join-ordered-link restriction-link)
+                                     (removal-strategy-possibly-propagate-motivation-to-problem
+                                      strategy
+                                      (problem-link-sole-supporting-problem restriction-link))))))))))))
                  (setf state (do-set-contents-update-state state))))
       (when (problem-relevant-to-strategy? problem strategy)
         (removal-strategy-possibly-activate-problem strategy problem))

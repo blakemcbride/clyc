@@ -506,3 +506,7 @@ The probe scripts of this morning are described in the sections above.
 A single open literal over the limit still gives nothing on both systems (`(arity ?X ?N)`: 0 answers, `:exhaust-total`), 26,283 with `:productivity-limit :positive-infinity`.
 
 The tactics of both systems on the 28 questions of `bigjoin2` after thirty steps (`tacs-sweep.sh bigjoin2 --server 30`, 2026-12-31): 289 problems in both, 26 with different tactics, all of them differences of where the two stand after thirty steps (a tactic executed in one and still possible in the other, a productivity lowered by the proofs found so far: `(genls ?X Mammal)` starts at 1,415,300 in both), none a different module or cost. Spec cardinalities of nine collections are equal on both (`spec-cardinality`, `all-specs`, `genl-cardinality`).
+
+## Removal strategy: motivation to restricted non-focal problems (2026-12-31)
+
+`removal-strategy-possibly-propagate-motivation-to-problem` had `missing-larkc 36363` where it walks the proven proofs of a join-ordered link's focal problem and gives removal motivation to the restricted non-focal problem each proof triggered. The step test `sampedit` reached it three times and the error was swallowed. RECONSTRUCTED as in the balanced strategy: the link's index of restriction links with a triggering proof gives those problems. `sampedit` 169 of 169, `bigscen` 10 of 10, `excscen` 14 of 14 as before; `swallowed.sh sampedit` shows nothing now.
