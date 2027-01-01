@@ -55,11 +55,20 @@
 
 (defun fpred-value-in-mt (term pred mt &optional (index-arg 1) (gather-arg 2) (truth :true))
   "[Cyc] Find the first gaf assertion such that: (a) the assertion is in microtheory MT ..."
-  (first (pred-values-in-mt term pred mt index-arg gather-arg truth)))
+  ;; [Clyc] 2027-01-01 (random accessor scenarios uz3, uz4, uz5, uz7, uz17,
+  ;; uz20): the first in the order of the index, which is the newest of
+  ;; several facts, as on the server and as FPRED-VALUE-IN-ANY-MT gives;
+  ;; the first of PRED-VALUES-IN-MT was the oldest.
+  (with-just-mt-relevant (mt)
+    (fpred-value term pred index-arg gather-arg truth)))
 
 (defun fpred-value-in-mts (term pred mts &optional (index-arg 1) (gather-arg 2) (truth :true))
   "[Cyc] Find the first gaf assertion such that: (a) the assertion is in one of the microtheories in MTS ..."
-  (first (pred-values-in-mts term pred mts index-arg gather-arg truth)))
+  ;; [Clyc] 2027-01-01 (uz6, uz7, uz13, uz19): the first in the order of the
+  ;; index, as FPRED-VALUE-IN-MT above.
+  (let ((*relevant-mts* mts)
+        (*relevant-mt-function* #'relevant-mt-is-in-list))
+    (fpred-value term pred index-arg gather-arg truth)))
 
 (defun some-pred-value-in-mt (term pred mt &optional (index-arg 1) (truth :true))
   "[Cyc] Find the first gaf assertion such that: (a) the assertion is in microtheory MT ... Return T if there is one."
