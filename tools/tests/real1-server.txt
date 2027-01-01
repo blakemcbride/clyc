@@ -430,3 +430,18 @@
 200 NIL
 200 NIL
 200 NIL
+200 ((#$HotDog ("hot dog" (("hot" #$HotDog NIL "<a href=\"cg?CB-CF&13068\" target=\"_self\">" NIL 0) (" " #$HotDog NIL NIL NIL 3) ("dog" #$HotDog NIL NIL "</a>" 4)))))
+200 ((#$UnitedStatesOfAmerica ("the United States" (("the" #$UnitedStatesOfAmerica NIL "<a href=\"cg?CB-CF&2726\" target=\"_self\">" NIL 0) (" " #$UnitedStatesOfAmerica NIL NIL NIL 3) ("United" #$UnitedStatesOfAmerica NIL NIL NIL 4) (" " #$UnitedStatesOfAmerica NIL NIL NIL 10) ("States" #$UnitedStatesOfAmerica NIL NIL "</a>" 11)))))
+200 ((12 ("12" (("12" 12 NIL NIL NIL 0)))))
+200 ((?X ("X" (("X" ?X NIL "<i>" "</i>" 0)))))
+200 ((#$isa ("is a" (("is" #$isa NIL "<a href=\"cg?CB-CF&13712\" target=\"_self\">" NIL 0) (" " #$isa NIL NIL NIL 2) ("a" #$isa NIL NIL "</a>" 3)))))
+200 ((#$BaseKB ("Cyc's knowledge of general truths" (("Cyc's" #$BaseKB NIL "<a href=\"cg?CB-CF&8323\" target=\"_self\">" NIL 0) (" " #$BaseKB NIL NIL NIL 5) ("knowledge" #$BaseKB NIL NIL NIL 6) (" " #$BaseKB NIL NIL NIL 15) ("of" #$BaseKB NIL NIL NIL 16) (" " #$BaseKB NIL NIL NIL 18) ("general" #$BaseKB NIL NIL NIL 19) (" " #$BaseKB NIL NIL NIL 26) ("truths" #$BaseKB NIL NIL "</a>" 27)))))
+200 (("hot dog" (("hot" #$HotDog NIL "<a href=\"cg?CB-CF&13068\" target=\"_self\">" NIL 0) (" " #$HotDog NIL NIL NIL 3) ("dog" #$HotDog NIL NIL "</a>" 4))))
+200 (("Cyc's knowledge of general truths" (("Cyc's" #$BaseKB NIL "<a href=\"cg?CB-CF&8323\" target=\"_self\">" NIL 0) (" " #$BaseKB NIL NIL NIL 5) ("knowledge" #$BaseKB NIL NIL NIL 6) (" " #$BaseKB NIL NIL NIL 15) ("of" #$BaseKB NIL NIL NIL 16) (" " #$BaseKB NIL NIL NIL 18) ("general" #$BaseKB NIL NIL NIL 19) (" " #$BaseKB NIL NIL NIL 26) ("truths" #$BaseKB NIL NIL "</a>" 27))) ("abc" (("abc" "abc" NIL NIL NIL 0))) ("12" (("12" 12 NIL NIL NIL 0))))
+200 ((#$Dog . "dog") (#$HotDog . "hot dog") (#$BaseKB . "Cyc's knowledge of general truths"))
+200 ((#$Dog "dog" #$Collection . "type of thing") (#$HotDog "hot dog" #$Collection . "type of thing"))
+200 "Dog?"
+200 ("dog" (("dog" #$Dog NIL "<a href=\"cg?CB-CF&1961\" target=\"_self\">" "</a>" 0)))
+200 1961
+200 13068
+200 8323

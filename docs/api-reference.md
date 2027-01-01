@@ -7099,7 +7099,7 @@ documentation string, it is given.
 - `generate-names-for-term`
 - `generate-phrase`: English for OBJECT: a term, a sentence or an assertion. A constant alone is named as the server names it, a predicate too (inside a sentence a predicate keeps its own name).
 - `generate-phrase-defn`
-- `generate-phrase-for-java`: English for OBJECT in the list a Java client expects: the string, then a list of its parts, here always the one part (STRING OBJECT NIL NIL NIL 0); the server puts links of its own browser in the fourth and fifth places.
+- `generate-phrase-for-java`: English for OBJECT as a Java client expects it: the string, then its words and spaces, each (TEXT OBJECT NIL OPEN-TAG CLOSE-TAG OFFSET).
 - `generate-question`: SENTENCE as an English question.
 - `generate-regular-string`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives (api-hollow-clyc.lisp).
 - `generate-speech-act`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives (api-hollow-clyc.lisp).

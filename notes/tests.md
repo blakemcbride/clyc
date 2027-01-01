@@ -858,3 +858,4 @@ To read a step test's differences item by item: `./steps-test.sh NAME > out.txt;
 - 2026-12-31, night: the chain of `why-genl?` and `why-isa?` is the server's (`notes/modules.md`, last section): `whyg` 50 of 50 (was 15; now in the `forms` group), `apipair` 579 of 590, `api6` 47 of 53, `api` 92 of 92, `apiill2` 472 of 496.
 - 2027-01-01: new forms tests `whyisa` 60 of 60 and `whydj` 71 of 90 (the server's justifications for random pairs; `notes/modules.md`, last section), both in the `forms` group. `apipair` 582 of 590, `api6` 49 of 53, `apiill1` 742 of 754, `apiill2` 473 of 496, `apiill3` 545 of 578, `apiill4` 565 of 588 (the four now through the API evaluator).
 
+- 2027-01-01, 00:40: `real1` 445 of 447 (27 lines added: `rules-mentioning`, six constant answers, the linked-English functions); `browser-test.sh` 51 of 51 (four checks of the `cg?CB-CF&ID` link); `apilist` 252 of 252 again; `english-sentences` 41 of 41.

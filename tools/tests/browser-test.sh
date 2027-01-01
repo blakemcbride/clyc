@@ -29,6 +29,10 @@ check "term page links to the hierarchy" "Its place in the hierarchy" "$U/term?c
 check "assertion page" "It was asserted" "$U/assertion?id=50061"
 check "search" "PlanetMercury" "$U/search?q=PlanetM"
 code  "search for an exact name redirects" 303 "$U/search?q=Dog"
+code  "the link of generate-phrase-for-java redirects" 303 "$U/cg?CB-CF&1961"
+check "and leads to the term" "Dog" -L "$U/cg?CB-CF&1961"
+check "the same for a function term" "FruitFn" -L "$U/cgi-bin/cg?CB-CF&-1530"
+code  "a link to no term" 404 "$U/cg?CB-CF&999999999"
 check "query" "PlanetJupiter" -G "$U/query" --data-urlencode 's=(#$isa ?X #$GasGiant)'
 check "query with reasons" "Because" -G "$U/query" --data-urlencode 's=(#$isa ?X #$GasGiant)' --data-urlencode why=1
 check "closed query with reasons" "Because" -G "$U/query" --data-urlencode 's=(#$isa #$PlanetMars #$Individual)' --data-urlencode why=1

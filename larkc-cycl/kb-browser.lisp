@@ -366,6 +366,22 @@ input,textarea,select{background:#22262a;color:#ddd;border:1px solid #555}}")
   "The status, page, content type and redirect location for a request."
   (browser-note-history path parameters)
   (cond ((string= path "/") (values "200 OK" (browser-home-page)))
+        ;; [Clyc] 2027-01-01: the link GENERATE-PHRASE-FOR-JAVA puts round a
+        ;; term, in the form of the Cyc browser: cg?CB-CF&ID with a
+        ;; constant's internal id, or minus the id of a function term. It
+        ;; leads to the term's page. Read only, as every GET here.
+        ((and (member path '("/cg" "/cgi-bin/cg") :test #'string=)
+              (consp (first parameters)) (consp (second parameters))
+              (string-equal (car (first parameters)) "cb-cf"))
+         (let* ((id (ignore-errors (parse-integer (car (second parameters)))))
+                (term (and id (< -1000000000 id 1000000000)
+                           (with-browser-kb
+                             (if (minusp id)
+                                 (find-nart-by-id (- id))
+                                 (find-constant-by-internal-id id))))))
+           (if term
+               (values "303 See Other" "" "text/plain" (browser-term-url term))
+               (error 'browser-not-found :text "No such term."))))
         ((string= path "/term") (values "200 OK" (with-browser-kb (browser-term-page parameters))))
         ((string= path "/gafs") (values "200 OK" (with-browser-kb (browser-gafs-page parameters))))
         ((string= path "/rules") (values "200 OK" (with-browser-kb (browser-rules-page parameters))))

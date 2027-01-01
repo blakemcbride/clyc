@@ -1417,12 +1417,68 @@ each in a list."
   "Make MT the microtheory in force from here on. Returns NIL."
   `(progn (setf *mt* ,mt) nil))
 
+;; [Clyc] 2027-01-01, rewritten from the server's answers: the parts are the
+;; words and the spaces between them, each (TEXT OBJECT NIL OPEN CLOSE
+;; OFFSET). For a term of the KB the first word has the opening tag of a
+;; link in the form of the Cyc browser, cg?CB-CF&ID (the constant's internal
+;; id; minus the id for a function term), and the last word the closing
+;; tag; a variable is in <i>. Clyc's browser answers that link
+;; (kb-browser.lisp). The list was (STRING ((STRING OBJECT NIL NIL NIL 0))
+;; NIL NIL) before. A sentence gives NIL on the server; here its English as
+;; one part.
+(defun clyc-phrase-link-tag (object)
+  (cond ((constant-p object)
+         (format nil "<a href=\"cg?CB-CF&~d\" target=\"_self\">" (constant-internal-id object)))
+        ((nart-p object)
+         (format nil "<a href=\"cg?CB-CF&-~d\" target=\"_self\">" (nart-id object)))))
+
 (defun generate-phrase-for-java (object)
-  "English for OBJECT in the list a Java client expects: the string, then a
-list of its parts, here always the one part (STRING OBJECT NIL NIL NIL 0);
-the server puts links of its own browser in the fourth and fifth places."
-  (let ((phrase (generate-phrase object)))
-    (list phrase (list (list phrase object nil nil nil 0)) nil nil)))
+  "English for OBJECT as a Java client expects it: the string, then its
+words and spaces, each (TEXT OBJECT NIL OPEN-TAG CLOSE-TAG OFFSET)."
+  (let* ((phrase (generate-phrase object))
+         (term (cond ((fort-p object) object)
+                     ((and (consp object) (fort-p (car object)))
+                      (ignore-errors (find-nart object)))))
+         (open (cond (term (clyc-phrase-link-tag term))
+                     ((and (symbolp object) object (not (keywordp object))
+                           (plusp (length (symbol-name object)))
+                           (char= (char (symbol-name object) 0) #\?))
+                      "<i>")))
+         (close (cond ((null open) nil) (term "</a>") (t "</i>"))))
+    (if (and (consp object) (null term))
+        (list phrase (list (list phrase object nil nil nil 0)))
+        (let ((parts nil) (start 0) (n (length phrase)) (shown (or term object)))
+          (loop while (< start n)
+                do (let* ((space? (char= (char phrase start) #\Space))
+                          (end (or (if space?
+                                       (position #\Space phrase :start start :test #'char/=)
+                                       (position #\Space phrase :start start))
+                                   n)))
+                     (push (list (subseq phrase start end) shown nil nil nil start) parts)
+                     (setf start end)))
+          (setf parts (nreverse parts))
+          (when (and parts open)
+            (setf (fourth (first parts)) open
+                  (fifth (car (last parts))) close))
+          (list phrase parts)))))
+
+(defun cycl-term-to-nl (v-term &rest options)
+  "A list of one (V-TERM PHRASE-AND-PARTS), the second as GENERATE-PHRASE-FOR-JAVA gives it."
+  (declare (ignore options))
+  (when (null v-term) (error "Got invalid type for object: NIL."))
+  (list (list v-term (generate-phrase-for-java v-term))))
+
+(defun cycl-terms-to-nl (terms &rest options)
+  "For each of TERMS the list (TERM PHRASE-AND-PARTS)."
+  (declare (ignore options))
+  (unless (listp terms) (error "~s is not of type: LIST." terms))
+  (mapcar (lambda (v-term) (list v-term (generate-phrase-for-java v-term))) terms))
+
+(defun generate-disambiguation-phrases-for-java (terms &rest options)
+  "For each of TERMS its phrase and parts, as GENERATE-PHRASE-FOR-JAVA gives them."
+  (declare (ignore options))
+  (unless (listp terms) (error "~s is not of type: LIST." terms))
+  (mapcar #'generate-phrase-for-java terms))
 
 ;;; [Clyc] NEW, from the server's answers (api5 and api6 forms): three of the
 ;;; API names that had no definition.
@@ -2059,10 +2115,16 @@ for each term and predicate."
                        (walk sentence))
                      (nreverse ordered)))
         (phrase (generate-phrase sentence)))
-    (if variables
-        (format nil "What values of ~a are there such that ~a?"
-                (paraphrase-join (mapcar #'princ-to-string variables)) phrase)
-        (format nil "Is it true that ~a?" phrase))))
+    (cond (variables
+           (format nil "What values of ~a are there such that ~a?"
+                   (paraphrase-join (mapcar #'princ-to-string variables)) phrase))
+          ;; [Clyc] 2027-01-01: what is no sentence: its phrase with a
+          ;; capital and a question mark ("Dog?"), as the server
+          ((not (consp sentence))
+           (format nil "~a?" (if (plusp (length phrase))
+                                 (concatenate 'string (string (char-upcase (char phrase 0))) (subseq phrase 1))
+                                 phrase)))
+          (t (format nil "Is it true that ~a?" phrase)))))
 
 (defun cyc-substitute-quoted-formula-arg-position (arg-position new formula)
   "FORMULA with NEW at ARG-POSITION, a (#$TheList N ...) of argument numbers
