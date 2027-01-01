@@ -529,9 +529,14 @@ the call, #$BaseKB and what it sees when nothing else is said."
 
 (defun isa-relevant-assertions (term &optional mt)
   "[Cyc] Return a list of all (e.g., inheritance) rules relevant to TERM by virtue of the collections of which it is an instance."
+  ;; [Clyc] 2027-01-01 (typed API sweep): the collections of TERM are taken
+  ;; in every microtheory and only the rules are looked up in MT. Asked in
+  ;; #$BaseKB about #$biologicalMother, the server gives the rules on
+  ;; #$Predicate, which the term is in by a fact of
+  ;; #$UniversalVocabularyMt; three of its rules were missing here.
   (with-optional-mt-relevance (mt)
     (remove-duplicates
-     (loop for col in (all-isa term)
+     (loop for col in (with-all-mts (all-isa term))
            when (fort-p col)
              append (append (ignore-errors (gather-isa-rule-index col :neg))
                             (ignore-errors (gather-isa-rule-index col :pos)))))))
@@ -605,7 +610,10 @@ the call, #$BaseKB and what it sees when nothing else is said."
 (defun cnf-formula-from-clauses (cnf-clauses)
   "[Cyc] Return a readable formula from a list of CNF-CLAUSES."
   (let ((formulas (mapcar #'cnf-formula cnf-clauses)))
-    (if (cdr formulas) (cons #$and formulas) (first formulas))))
+    ;; [Clyc] 2027-01-01: no clause is the empty conjunction, as on the server
+    (cond ((null formulas) (list #$and))
+          ((cdr formulas) (cons #$and formulas))
+          (t (first formulas)))))
 
 (defun dnf-formula-from-clauses (dnf-clauses)
   "[Cyc] Return a readable formula from a list of DNF-CLAUSES."

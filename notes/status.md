@@ -152,7 +152,7 @@ The test tool learned two things: the server's printer cuts a list at about 100 
 Recorded, not copied:
 
 - **A keyword in a `tv` place** (`:true`, `:true-def`): the server finds nothing (`all-genls` NIL, `genl?` NIL, `count-all-specs` 1), Clyc signals that it is no SBHL truth value. 79 such calls were taken out of the test.
-- **Speed**: `all-not-specs` and `max-not-isa` of a collection of animals take Clyc over half a minute (the server answers at once); left out of the generator. `(argn-genl-of #$Planet 3 #$InferencePSC)` never answers on the server.
+- **Size and speed**: `all-not-specs` of a collection of animals is 70,000 to 96,000 collections, worked out in about a second and a half but printed whole by Clyc's API (over half a minute through the port; the server's printer cuts at 100); `max-not-isa` of an individual does not end in 100 s (the most general of a list that long, compared pair by pair). Both are left out of the generator. `(argn-genl-of #$Planet 3 #$InferencePSC)` never answers on the server.
 - `isa-relevant-assertions` with no microtheory is an error on the server; with one, three rules of the form `(#$not (#$and (#$trueSentence ?SENT) (#$isa ?PRED #$Predicate) ...))` are in its answer and not in Clyc's (31 against at least 35).
 - `why-not-isa?`, `why-not-genl?`, `why-not-assert-genls?`: other justifications; `all-not-spec?` and `all-spec-any?` with the collection itself in the list; `instances?`, `all-not-genls` and the like with one argument are errors on the server; `(comment #$PlanetMars #$EverythingPSC)` is NIL there; `(gt-superiors #$genlInverse #$biologicalMother)` is NIL there.
 

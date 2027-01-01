@@ -1,0 +1,350 @@
+500 "Corrupted dictionary; unsupported style :UNKNOWN. "
+500 "Corrupted dictionary; unsupported style :UNKNOWN. "
+500 "Corrupted dictionary; unsupported style :UNKNOWN. "
+500 "Corrupted dictionary; unsupported style :UNKNOWN. "
+500 "Corrupted dictionary; unsupported style :UNKNOWN. "
+500 "Corrupted dictionary; unsupported style :UNKNOWN. "
+500 "Corrupted dictionary; unsupported style :UNKNOWN. "
+500 "Corrupted dictionary; unsupported style :UNKNOWN. "
+500 "Corrupted dictionary; unsupported style :UNKNOWN. "
+500 "Corrupted dictionary; unsupported style :UNKNOWN. "
+500 "Corrupted dictionary; unsupported style :UNKNOWN. "
+500 "Corrupted dictionary; unsupported style :UNKNOWN. "
+500 "Corrupted dictionary; unsupported style :UNKNOWN. "
+500 "Corrupted dictionary; unsupported style :UNKNOWN. "
+500 "Corrupted dictionary; unsupported style :UNKNOWN. "
+200 (1 5)
+200 (1 16 14)
+200 (1 37 2 51 1)
+200 (1)
+200 T
+200 NIL
+200 NIL
+200 T
+200 T
+200 T
+200 T
+200 NIL
+200 (1 2 3)
+200 (#$isa ?X #$Dog)
+200 NIL
+200 5
+200 #$loves
+200 #$genlInverse
+200 #$biologicalMother
+200 #$biologicalMother
+200 (#$not (#$implies (#$isa ?X #$Dog) (#$isa ?X #$Animal)))
+200 (#$not (#$isa ?X #$Dog))
+200 (#$not (#$isa #$PlanetMars #$Planet))
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 #$TerrestrialPlanet
+200 "Dog"
+200 #$DomesticCat
+200 #$PlanetMars
+200 T
+200 T
+500 "#$PlanetMars is not of type: LIST. "
+500 "#$hates is not of type: LIST. "
+200 (NIL NIL)
+200 (#$or #$CanisGenus (#$and #$CanisGenus #$Carnivore))
+200 NIL
+200 (#$or 2 (#$and 2 3))
+200 (#$or B)
+200 NIL
+500 "#$DomesticCat is not of type: LIST. "
+200 NIL
+500 "#$DomesticCat is not of type: STRING. "
+500 "#$Dog is not of type: STRING. "
+500 "#$PlanetMars is not of type: STRING. "
+500 "#$likesAsFriend is not of type: STRING. "
+200 NIL
+200 NIL
+500 "Invalid hl external id, 'Do',  for a cycl term. . "
+500 "Invalid hl external id, 'PlanetM',  for a cycl term. . "
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 79
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 (#$Cat)
+200 (#$AbrahamLincoln)
+200 (#$Carnivore)
+200 236349
+200 NIL
+200 NIL
+200 NIL
+200 #$Dog
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 T
+200 NIL
+200 T
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 (#<(#$SmallFn #$Planet)> #$RockyPlanetaryBody #$Planet)
+200 (#$RoundObject #$PlanetaryBody #<(#$SpatialScaleComparableIndividualsFn #$Kilometer)> #$owl:Thing)
+200 (#$CanisGenus)
+200 (#<(#$SmallFn #$Planet)> #$RockyPlanetaryBody #$Planet)
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 ((#$Dog "Mx4rvVjaoJwpEbGdrcN5Y29ycA" "dog"))
+200 ((#$PlanetEarth "Mx4rvVkL_pwpEbGdrcN5Y29ycA" "Earth") (#$DomesticCat "Mx4rvVkErZwpEbGdrcN5Y29ycA" "house cat"))
+200 ((#$PlanetEarth "Mx4rvVkL_pwpEbGdrcN5Y29ycA" "Earth"))
+200 ((#$TerrestrialPlanet "Mx4rwQOM9ZwpEbGdrcN5Y29ycA" "terrestrial planet") (#$Carnivore "Mx4rvVkE9ZwpEbGdrcN5Y29ycA" "carnivore"))
+200 (#$PlanetMars "Mx4rvVkBi5wpEbGdrcN5Y29ycA" "Mars")
+200 (#$PlanetEarth "Mx4rvVkL_pwpEbGdrcN5Y29ycA" "Earth")
+200 (#$biologicalMother "Mx4rvViwiJwpEbGdrcN5Y29ycA" "biological mother")
+500 "#$TerrestrialPlanet is not of type: HASHTABLE. "
+500 "#$Planet is not of type: HASHTABLE. "
+500 "#$AbrahamLincoln is not of type: HASHTABLE. "
+500 "#$likesAsFriend is not of type: HASHTABLE. "
+500 "#$likesAsFriend is not of type: GUID. "
+500 "#$CityOfAustinTX is not of type: GUID. "
+500 "#$AbrahamLincoln is not of type: GUID. "
+500 "#$Carnivore is not of type: GUID. "
+500 "#$likesAsFriend is not of type: GUID. "
+500 "#$CityOfAustinTX is not of type: GUID. "
+500 "#$Planet is not of type: GUID. "
+500 "#$Carnivore is not of type: GUID. "
+500 "#$CanisGenus is not of type: GUID. "
+500 "#$PlanetEarth is not of type: GUID. "
+500 "#$CityOfAustinTX is not of type: GUID. "
+500 "#$CanisGenus is not of type: GUID. "
+500 "#$DomesticCat is not of type: GUID. "
+500 "#$biologicalMother is not of type: GUID. "
+500 "#$Dog is not of type: GUID. "
+500 "#$biologicalMother is not of type: GUID. "
+500 "#$Carnivore is not of type: GUID. "
+500 "#$Carnivore is not of type: GUID. "
+500 "#$PlanetEarth is not of type: GUID. "
+500 "#$DomesticCat is not of type: GUID. "
+500 "#$PlanetMars is not of type: GUID. "
+500 "#$AbrahamLincoln is not of type: GUID. "
+500 "#$DomesticCat is not of type: GUID. "
+500 "#$AbrahamLincoln is not of type: GUID. "
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+500 "#$biologicalMother is not of type: GUID. "
+500 "#$AbrahamLincoln is not of type: GUID. "
+500 "#$CanisGenus is not of type: GUID. "
+500 "#$PlanetMars is not of type: GUID. "
+500 "#$Planet is not of type: HASHTABLE-ITERATOR. "
+500 "#$PlanetEarth is not of type: HASHTABLE-ITERATOR. "
+500 "#$AbrahamLincoln is not of type: HASHTABLE-ITERATOR. "
+500 "#$PlanetMars is not of type: HASHTABLE-ITERATOR. "
+500 "#$CanisGenus is not of type: HASHTABLE-ITERATOR. "
+500 "#$biologicalMother is not of type: HASHTABLE-ITERATOR. "
+500 "#$PlanetEarth is not of type: HASHTABLE-ITERATOR. "
+500 "#$CanisGenus is not of type: HASHTABLE-ITERATOR. "
+500 "#$Dog is not of type: HASHTABLE-ITERATOR. "
+500 "#$hates is not of type: HASHTABLE-ITERATOR. "
+500 "#$PlanetEarth is not of type: HASHTABLE-ITERATOR. "
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+500 "#$DomesticCat is not of type: HASHTABLE-ITERATOR. "
+500 "#$AbrahamLincoln is not of type: HASHTABLE-ITERATOR. "
+500 "#$Planet is not of type: HASHTABLE-ITERATOR. "
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 #$BaseKB
+200 #$EnglishMt
+200 #$InferencePSC
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 T
+200 NIL
+200 NIL
+200 NIL
+200 "hates"
+200 "CityOfAustinTX"
+200 "biologicalMother"
+500 "Not a number: \"Dog\". "
+500 "Not a number: \"likesAsFriend\". "
+500 "Not a number: \"Cat\". "
+500 "#$TerrestrialPlanet does not have a slot: 4. "
+500 "#$biologicalMother does not have a slot: 4. "
+500 "#$CanisGenus does not have a slot: 4. "
+500 "#$Cat does not have a slot: 4. "
+500 "#$hates does not have a slot: 5. "
+500 "#$CanisGenus does not have a slot: 5. "
+500 "#$Carnivore does not have a slot: 5. "
+500 "#$likesAsFriend does not have a slot: 5. "
+500 "#$PlanetMars is not of type: INTEGER. "
+500 "#$Cat is not of type: INTEGER. "
+500 "#$Carnivore is not of type: INTEGER. "
+500 "#$hates is not of type: INTEGER. "
+200 (#$BiologicalGenus)
+200 (#$TerrorismOWLExportBinaryPredicate #$Analyst-PertinentConcept #$CJDCotemporalObjectsSlotTestCollection #$CoexistingObjectsPredicate #$PersonalAssociationPredicate #$LikesPredicate #$InterAnimalRelationPredicate)
+200 (#$BinaryPredicate #$TemporalExistencePredicate #$TimeDependentRelation)
+200 (#$Individual)
+500 "#$Dog is not of type: LIST. "
+500 "#$likesAsFriend is not of type: LIST. "
+500 "#$PlanetMars is not of type: LIST. "
+500 "#$hates is not of type: LIST. "
+200 T
+200 NIL
+200 T
+200 T
+200 (#$Wolf #$Fox #$Coyote-Animal #$Jackal)
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 (#$UniversalVocabularyMt)
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+500 "#$PlanetMars is not of type: FUNCTION. "
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 48238
+200 #$PlanetMars
+200 #<(#$JuvenileFn #$Dog)>
+200 #$Carnivore
+200 "abc"
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 16777215
+200 16777215
+500 "#$Dog is not of type: LIST. "
+500 "#$AbrahamLincoln is not of type: LIST. "
+200 "Universe Data"
+200 "Base KB"
+200 "English"
+200 "Universal Vocabulary"
+200 "Planetm"
+200 "Dog"
+200 ""
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 ((?X))
+200 ((?W))
+200 NIL
+200 ((?W))
+200 NIL
+200 T
+200 T
+200 NIL
+200 5439
+200 4929
+200 2077
+200 2273
+200 T
+200 NIL
+200 NIL
+500 "#$TerrestrialPlanet is not of type: LIST. "
+500 "#$CityOfAustinTX is not of type: LIST. "
+500 "#$biologicalMother is not of type: LIST. "
+500 "#$Dog is not of type: LIST. "
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 ("dog")
+200 ("PlanetM")
+200 ("Dog")
+200 ("Do")
+200 NIL
+200 NIL
+200 NIL
+200 T
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 T
+200 NIL
+200 NIL
+200 NIL
+200 (#$InferiorTerrestrialPlanet)
+200 (#<(#$SubcollectionOfWithRelationToTypeFn #$Dog #$objectFoundInLocation #$House-Modern)> #<(#$SubcollectionOfWithRelationToTypeFn #$Dog #$on-Physical #$Sofa-PieceOfFurniture)> #<(#$JuvenileFn #$Dog)> #<(#$SubcollectionOfWithRelationToFn #$Dog #$sizeParameterOfObject #<(#$RelativeGenericValueFn #$sizeParameterOfObject #$Dog #$veryLowToLowAmountOf)>)> #<(#$FemaleFn #$Dog)> #$Koolie #$SportingDog-FunctionalGroup #$OutsideDog #$Terrier-ParsonJackRussell #$Terrier-ColoredBull #$ToyDog #$Bloodhound #$Basenji #$Borzoi #$Dachshund #$Beagle #$BassetHound #$IrishWolfhound #$Whippet #$Otterhound #$Saluki #$Harrier-TheDog #$RhodesianRidgeback #$Greyhound-Dog #$IbizanHound #$PharaohHound #$NorwegianElkhound #$Terrier-Silky #$Terrier-Skye #$Terrier-Sealyham #$Terrier-Scottish #$Terrier-Norwich #$Terrier-Norfolk #$Terrier-Manchester #$Terrier-Lakeland #$Terrier-KerryBlue #$Terrier-Irish #$Terrier-Cairn #$Terrier-Border #$Terrier-AmericanStaffordshire #$Terrier-Australian #$Terrier-Bedlington #$Terrier-Boston #$Terrier-Airedale #$Terrier-WhiteBull #$Terrier-StaffordshireBull #$Terrier-FoxSmooth #$Terrier-FoxWire #$Terrier-SoftCoatedWheaten #$Terrier-WestHighlandWhite #$WelshCorgi-Pembroke #$Hound #$Weimaraner #$ShetlandSheepdog #$ScottishDeerhound #$Schipperke #$Samoyed-TheDog #$DobermanPinscher #$Rottweiler #$Collie #$OldEnglishSheepdog #$SiberianHusky #$Newfoundland-TheDog #$Poodle #$Mastiff #$Bulldog #$LhasaApso #$SaintBernard #$Spaniel #$Kuvasz #$Retriever-Dog #$Terrier-FunctionalGroup #$Keeshond #$Setter-TheDog #$GreatDane #$Dalmatian #$ChowChow #$GermanShepherd #$BullMastiff #$Briard #$Boxer-TheDog #$BouvierDesFlandres #$BerneseMountainDog #$BorderCollie #$BelgianSheepdog #$BichonFrise #$AlaskanMalamute #$ChineseCrested #$AfghanHound #$Pointer-GermanWireHaired #$Pointer-GermanShorthaired #$GermanPointer-Wirehaired #$GreatPyrenees #$Pointer-TheDog #$PortugueseWaterDog #$Puli #$GiantSchnauzer #$StandardSchnauzer #$MiniatureSchnauzer #$SharPei ...)
+200 (#$PlanetInTheSolarSystem #$GasGiant #$TerrestrialPlanet #<(#$SmallFn #$Planet)> #<(#$LargeFn #$Planet)>)
+200 (#$DomesticCat-MixedBreed #$ManxCat #$DevonRex #$Balinese-Cat #$Abyssinian-Cat #$CornishRex #$MaineCoonCat #$HimalayanCat #$PersianCat #$BurmeseCat #$TabbyCat #$SiameseCat)
+500 "java.lang.IllegalArgumentException: Invalid UUID string: "
+500 "java.lang.IllegalArgumentException: Invalid UUID string: Do "
+500 "java.lang.IllegalArgumentException: Invalid UUID string: dog "
+200 T
+200 T
+200 T
+200 T
+200 -1
+200 4933
+200 6617
+200 2235
+200 12266
+500 "#$Carnivore is not of type: NUMBER. "
+500 "#$hates is not of type: NUMBER. "
+500 "#$AbrahamLincoln is not of type: NUMBER. "
+500 "#$biologicalMother is not of type: NUMBER. "
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 T
+200 T
+200 T
+200 NIL
+200 #$Dog
+200 NIL
+200 #$PlanetMars
+200 NIL
+200 NIL
+200 NIL
+200 NIL

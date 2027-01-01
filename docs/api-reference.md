@@ -6374,9 +6374,9 @@ Function, *not defined*.
 
 ## Other names the API accepts
 
-1543 further names are registered as callable through the API without a
+1578 further names are registered as callable through the API without a
 signature (SubL primitives, iteration macros, and functions of the original
-engine). Clyc defines 1439 of them. Where Clyc's own definition has a
+engine). Clyc defines 1474 of them. Where Clyc's own definition has a
 documentation string, it is given.
 
 - `*`: Return the product of its arguments. With no args, returns 1.
@@ -6400,17 +6400,31 @@ documentation string, it is given.
 - `add-determiner-agreement`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives (api-hollow-clyc.lisp).
 - `add-expansion-axiom`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives when the argument is of the kind it takes, and refuses another (api-hollow-clyc.lisp).
 - `add-external-kb-modification-event-filter-listener`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives (api-hollow-clyc.lisp).
+- `add-gen-template`: [Clyc] A hook with nothing to keep up in Clyc (kb-hooks-nocache-clyc.lisp): NIL.
+- `add-gen-template-expansion`: [Clyc] A hook with nothing to keep up in Clyc (kb-hooks-nocache-clyc.lisp): NIL.
+- `add-gen-template-query-sentence`: [Clyc] A hook with nothing to keep up in Clyc (kb-hooks-nocache-clyc.lisp): NIL.
 - `add-generation-assertion`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives (api-hollow-clyc.lisp).
 - `add-index-sub-words-for-arg`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives (api-hollow-clyc.lisp).
 - `add-ist`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives (api-hollow-clyc.lisp).
 - `add-lexicon-predicate`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives (api-hollow-clyc.lisp).
+- `add-merged-constant-guid`: [Clyc] A hook with nothing to keep up in Clyc (kb-hooks-nocache-clyc.lisp): NIL.
+- `add-pragmatic-assertion`: [Clyc] A hook with nothing to keep up in Clyc (kb-hooks-nocache-clyc.lisp): NIL.
 - `add-regular-suffix`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives (api-hollow-clyc.lisp).
+- `add-relation-all-instance`: [Clyc] A hook with nothing to keep up in Clyc (kb-hooks-nocache-clyc.lisp): NIL.
+- `add-relation-instance-all`: [Clyc] A hook with nothing to keep up in Clyc (kb-hooks-nocache-clyc.lisp): NIL.
 - `add-semantic-assertion`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives (api-hollow-clyc.lisp).
 - `add-speech-part-preds`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives (api-hollow-clyc.lisp).
+- `add-sub-word-indexed-assertion`: [Clyc] A hook with nothing to keep up in Clyc (kb-hooks-nocache-clyc.lisp): NIL.
+- `add-sublidentifier`: [Clyc] A hook with nothing to keep up in Clyc (kb-hooks-nocache-clyc.lisp): NIL.
 - `add-suf-function-int`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives when the argument is of the kind it takes, and refuses another (api-hollow-clyc.lisp).
 - `add-template-with-formula-and-gloss` (*not defined, nor on the server*)
+- `add-temporal-relation`: [Clyc] A hook with nothing to keep up in Clyc (kb-hooks-nocache-clyc.lisp): NIL.
 - `add-tiny-icon`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives (api-hollow-clyc.lisp).
 - `add-to-contraction-ht`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives (api-hollow-clyc.lisp).
+- `add-transitive-via-arg`: [Clyc] A hook with nothing to keep up in Clyc (kb-hooks-nocache-clyc.lisp): NIL.
+- `add-transitive-via-arg-inverse`: [Clyc] A hook with nothing to keep up in Clyc (kb-hooks-nocache-clyc.lisp): NIL.
+- `add-tva-cache-key`: [Clyc] A hook with nothing to keep up in Clyc (kb-hooks-nocache-clyc.lisp): NIL.
+- `add-uniquelyidentifiedintype`: [Clyc] A hook with nothing to keep up in Clyc (kb-hooks-nocache-clyc.lisp): NIL.
 - `add1`
 - `add2`
 - `adjoin`: Add ITEM to LIST unless it is already a member
@@ -6706,6 +6720,7 @@ documentation string, it is given.
 - `cyc-different-symbols`
 - `cyc-evaluate-subl` (*not defined*)
 - `cyc-even-number`
+- `cyc-except-added`: [Clyc] A hook with nothing to keep up in Clyc (kb-hooks-nocache-clyc.lisp): NIL.
 - `cyc-exp` (*not defined, nor on the server*)
 - `cyc-exponent`
 - `cyc-extended-number-p`
@@ -7364,6 +7379,7 @@ documentation string, it is given.
 - `maximizing-pph-links`: [Clyc] Runs BODY; there is nothing here for it to set up.
 - `may-use-dynamic-memory-for-nl-trie`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives (api-hollow-clyc.lisp).
 - `maybe-use-english`
+- `mdw-after-adding`: [Clyc] A hook with nothing to keep up in Clyc (kb-hooks-nocache-clyc.lisp): NIL.
 - `medium-bignum-p`: Whether OBJECT is an integer too big for 32 bits that fits in 64.
 - `member`: Return the tail of LIST beginning with first element satisfying EQLity,    :TEST, or :TEST-NOT with the given ITEM.
 - `member-if`: Return tail of LIST beginning with first element satisfying TEST.
@@ -7383,6 +7399,7 @@ documentation string, it is given.
 - `nbutlast`
 - `nconc`: Concatenates the lists given as arguments (by changing them)
 - `nconc2`
+- `negation-predicate-after-adding`: [Clyc] A hook with nothing to keep up in Clyc (kb-hooks-nocache-clyc.lisp): NIL.
 - `new-adhoc-concept-filter-spec`: The concept filter for just TERMS. (The server prints an unbound symbol in the microtheory's place; #$InferencePSC, as NEW-ADHOC-ISA-CONCEPT-FILTER-SPEC has it, stands there.)
 - `new-adhoc-genls-concept-filter-spec`: The concept filter for the kinds of COLLECTION.
 - `new-adhoc-isa-concept-filter-spec`: The concept filter for the instances of COLLECTION, as the server builds it.
@@ -7648,12 +7665,29 @@ documentation string, it is given.
 - `remove-duplicates`
 - `remove-external-kb-modification-event-filter-listener`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives (api-hollow-clyc.lisp).
 - `remove-from-contraction-ht`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives (api-hollow-clyc.lisp).
+- `remove-gen-template`: [Clyc] A hook with nothing to keep up in Clyc (kb-hooks-nocache-clyc.lisp): NIL.
+- `remove-gen-template-expansion`: [Clyc] A hook with nothing to keep up in Clyc (kb-hooks-nocache-clyc.lisp): NIL.
+- `remove-gen-template-query-sentence`: [Clyc] A hook with nothing to keep up in Clyc (kb-hooks-nocache-clyc.lisp): NIL.
+- `remove-generation-assertion`: [Clyc] A hook with nothing to keep up in Clyc (kb-hooks-nocache-clyc.lisp): NIL.
 - `remove-if`: Return a copy of sequence with elements satisfying PREDICATE removed.
 - `remove-if-not`: Return a copy of sequence with elements not satisfying PREDICATE removed.
 - `remove-index-sub-words-for-arg`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives (api-hollow-clyc.lisp).
+- `remove-lexicon-predicate`: [Clyc] A hook with nothing to keep up in Clyc (kb-hooks-nocache-clyc.lisp): NIL.
+- `remove-merged-constant-guid`: [Clyc] A hook with nothing to keep up in Clyc (kb-hooks-nocache-clyc.lisp): NIL.
+- `remove-pragmatic-assertion`: [Clyc] A hook with nothing to keep up in Clyc (kb-hooks-nocache-clyc.lisp): NIL.
 - `remove-regular-suffix`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives (api-hollow-clyc.lisp).
+- `remove-relation-all-instance`: [Clyc] A hook with nothing to keep up in Clyc (kb-hooks-nocache-clyc.lisp): NIL.
+- `remove-relation-instance-all`: [Clyc] A hook with nothing to keep up in Clyc (kb-hooks-nocache-clyc.lisp): NIL.
+- `remove-semantic-assertion`: [Clyc] A hook with nothing to keep up in Clyc (kb-hooks-nocache-clyc.lisp): NIL.
 - `remove-speech-part-preds`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives (api-hollow-clyc.lisp).
+- `remove-sub-word-indexed-assertion`: [Clyc] A hook with nothing to keep up in Clyc (kb-hooks-nocache-clyc.lisp): NIL.
+- `remove-sublidentifier`: [Clyc] A hook with nothing to keep up in Clyc (kb-hooks-nocache-clyc.lisp): NIL.
+- `remove-temporal-relation`: [Clyc] A hook with nothing to keep up in Clyc (kb-hooks-nocache-clyc.lisp): NIL.
 - `remove-tiny-icon`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives (api-hollow-clyc.lisp).
+- `remove-transitive-via-arg`: [Clyc] A hook with nothing to keep up in Clyc (kb-hooks-nocache-clyc.lisp): NIL.
+- `remove-transitive-via-arg-inverse`: [Clyc] A hook with nothing to keep up in Clyc (kb-hooks-nocache-clyc.lisp): NIL.
+- `remove-tva-cache-key`: [Clyc] A hook with nothing to keep up in Clyc (kb-hooks-nocache-clyc.lisp): NIL.
+- `remove-uniquelyidentifiedintype`: [Clyc] A hook with nothing to keep up in Clyc (kb-hooks-nocache-clyc.lisp): NIL.
 - `remprop`: Look on property list of SYMBOL for property with specified   INDICATOR. If found, splice this indicator and its value out of   the plist, and return the tail of the original list starting with   INDICATOR. If not found, return () with no side effects.    NOTE: The ANSI specification requires REMPROP to return true (not false)   or false (the symbol NIL). Portable code should not rely on any other value.
 - `rename-file`: Rename FILE to have the specified NEW-NAME. If FILE is a stream open to a file, then the associated file is renamed.
 - `replace`: Destructively modifies SEQUENCE1 by copying successive elements into it from the SEQUENCE2.  Elements are copied to the subsequence bounded by START1 and END1, from the subsequence bounded by START2 and END2. If these subsequences are not of the same length, then the shorter length determines how many elements are copied.
@@ -7755,6 +7789,7 @@ documentation string, it is given.
 - `sin`: Return the sine of NUMBER.
 - `single-byte-p`
 - `sixth`: Return the 6th object in a list or NIL if there is no 6th object.
+- `skolem-after-removing`: [Clyc] A hook with nothing to keep up in Clyc (kb-hooks-nocache-clyc.lisp): NIL.
 - `sksi-supported-external-term?` (*not defined, nor on the server*)
 - `sleep`: This function causes execution to be suspended for SECONDS. SECONDS may be any non-negative real number.
 - `smart-csomevector`

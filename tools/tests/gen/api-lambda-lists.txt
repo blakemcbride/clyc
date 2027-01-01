@@ -1,0 +1,311 @@
+active-guardian-requests|nil|nil
+add1|(number)|nil
+all-denots-of-string|(string &rest ignore)|nil
+all-fort-instances-in-all-mts|(&rest args)|nil
+all-genls-in-any-mt|(&rest args)|nil
+all-isa-in-any-mt|(term)|nil
+all-query-properties|nil|nil
+all-spec-mts|(&rest args)|nil
+api-dynamic-variable-p|(object)|nil
+api-lexical-variable-p|(object)|nil
+api-mutable-global-p|(object)|nil
+arg1-isa|(relation &optional mt)|nil
+arg2-isa|(relation &optional mt)|nil
+assemble-fixnums-to-integer|(sign &rest bytes)|nil
+bff-arbitrary-unions|(terms mt)|nil
+bff-most-general-10|(terms mt)|nil
+bff-most-general-20|(terms mt)|nil
+bff-most-general-5|(terms mt)|nil
+bignump|(object)|nil
+boolean|(object)|nil
+booleanp|(object)|nil
+bq-vector|(list)|nil
+bt-higher|(sb-kernel:instance)|nil
+bt-lower|(sb-kernel:instance)|nil
+canon-equal-hl-names?|(object1 object2)|nil
+canonicalize-hlmt|(mt)|nil
+cconcatenate|(sequence &rest sequences)|nil
+compact-hl-external-id-string?|(object)|nil
+compact-hl-external-id-string-p|(object)|nil
+complex-indexed-term-p|(object)|nil
+constant-count|nil|nil
+constant-guid|(constant)|nil
+constant-via-star-completion|(string &optional case-sensitive?)|nil
+creduce|(function sequence &optional (start 0) end (initial-value nil initial-value?))|nil
+cyc-1-byte-integer|(object)|nil
+cyc-2-byte-integer|(object)|nil
+cyc-4-byte-integer|(object)|nil
+cyc-8-byte-integer|(object)|nil
+cyc-absolute-value|(&rest args)|nil
+cyc-arc-cosecant|(&rest args)|nil
+cyc-arc-cosine|(&rest args)|nil
+cyc-arc-cotangent|(&rest args)|nil
+cyc-arc-secant|(&rest args)|nil
+cyc-arc-sine|(&rest args)|nil
+cyc-arc-tangent|(&rest args)|nil
+cyc-ascii-string-p|(object)|nil
+cyc-average|(&rest args)|nil
+cyc-bit-datatype|(object)|nil
+cyc-collection-denoting-unary-function-for|(&rest #:args0)|nil
+cyc-cosecant|(&rest args)|nil
+cyc-cosine|(&rest args)|nil
+cyc-cotangent|(&rest args)|nil
+cyc-difference|(&rest args)|nil
+cyc-different|(args)|nil
+cyc-different-symbols|(&rest #:args0)|nil
+cyc-even-number|(object)|nil
+cyc-exponent|(&rest args)|nil
+cyc-extended-number-p|(object)|nil
+cyc-greater-than|(&rest args)|nil
+cyc-greater-than-or-equal-to|(&rest args)|nil
+cyc-ground-term|(object)|nil
+cyc-guid-string-p|(object)|nil
+cyc-identity|(arg)|nil
+cyc-indexical-referent|(&rest #:args0)|nil
+cyc-individual-denoting-unary-function-for|(&rest #:args0)|nil
+cyc-individual-necessary|(object)|nil
+cyc-integer|(integer)|nil
+cyc-integer-range|(object)|nil
+cyc-integer-to-string|(&rest args)|nil
+cyc-interval-ended-by-last-subinterval-of-type|(&rest args)|nil
+cyc-inverse|(&rest #:args0)|nil
+cyc-ip4-address|(object)|nil
+cyc-ip4-network-address|(object)|nil
+cyc-later-than|(&rest args)|nil
+cycl-atomic-sentence?|(object)|nil
+cycl-atomic-term-p|(object)|nil
+cycl-constant-p|(object)|nil
+cycl-denotational-term-p|(object)|nil
+cyc-less-than|(&rest args)|nil
+cyc-less-than-or-equal-to|(&rest args)|nil
+cycl-expression?|(object)|nil
+cycl-expression-askable?|(object)|nil
+cycl-formula?|(object)|nil
+cyclify-string|(string)|nil
+cycl-indexed-term?|(object)|nil
+cyc-list-concatenate|(&rest args)|nil
+cyc-list-first|(&rest args)|nil
+cyc-list-last|(&rest args)|nil
+cyc-list-length|(&rest args)|nil
+cyc-list-member-set|(&rest #:args0)|nil
+cyc-list-nth|(&rest args)|nil
+cyc-list-of-type-necessary|(list)|nil
+cyc-list-of-type-sufficient|(object)|nil
+cyc-list-rest|(&rest #:args0)|nil
+cyc-list-reverse|(&rest #:args0)|nil
+cyc-list-search|(&rest #:args0)|nil
+cyc-list-subseq|(&rest #:args0)|nil
+cyc-list-without-repetition|(object)|nil
+cycl-nart-p|(object)|nil
+cycl-naut-p|(object)|nil
+cycl-non-atomic-reified-term?|(object)|nil
+cycl-non-atomic-term?|(object)|nil
+cycl-non-atomic-term-askable?|(object)|nil
+cyc-logarithm|(&rest args)|nil
+cycl-propositional-sentence?|(object)|nil
+cycl-reformulator-rule?|(object)|nil
+cycl-reifiable-denotational-term?|(object)|nil
+cycl-reifiable-non-atomic-term?|(object)|nil
+cycl-reified-denotational-term?|(object)|nil
+cycl-represented-atomic-term-p|(object)|nil
+cycl-represented-term?|(object)|nil
+cycl-sentence?|(object)|nil
+cycl-sentence-askable?|(object)|nil
+cycl-to-utf8-string|(object)|nil
+cycl-unbound-relation-formula-p|(object)|nil
+cycl-variable-p|(object)|nil
+cycl-var-list?|(object)|nil
+cyc-maximum|(&rest args)|nil
+cyc-max-range|(&rest args)|nil
+cyc-minimum|(&rest args)|nil
+cyc-min-range|(&rest args)|nil
+cyc-minus|(&rest args)|nil
+cycml-serialize-object-to-string|(object)|nil
+cyc-negative-integer|(integer)|nil
+cyc-negative-number|(object)|nil
+cyc-next-iterated-cyclic-interval|(&rest #:args0)|nil
+cyc-non-negative-integer|(integer)|nil
+cyc-non-negative-number|(object)|nil
+cyc-non-positive-integer|(object)|nil
+cyc-non-positive-number|(object)|nil
+cyc-number-string|(object)|nil
+cyc-numeral-string|(object)|nil
+cyc-numerically-equal|(&rest args)|nil
+cyc-numeric-string-necessary|(object)|nil
+cyc-odd-number|(object)|nil
+cyc-ordering-result|(ordering)|nil
+cyc-percent|(&rest #:args0)|nil
+cyc-plus|(&rest args)|nil
+cyc-plus-all|(&rest args)|nil
+cyc-position|(&rest #:args0)|nil
+cyc-positive-integer|(integer)|nil
+cyc-positive-number|(object)|nil
+cyc-prefix-substring|(&rest #:args0)|nil
+cyc-prime-number?|(object)|nil
+cyc-quantity-conversion|(&rest #:args0)|nil
+cyc-quantity-intersects|(&rest args)|nil
+cyc-quantity-subsumes|(&rest args)|nil
+cyc-quotient|(&rest args)|nil
+cyc-rational-number|(object)|nil
+cyc-real-0-1|(object)|nil
+cyc-real-number|(object)|nil
+cyc-recapitalize-smart|(&rest #:args0)|nil
+cyc-relation-arg|(&rest #:args0)|nil
+cyc-relation-arg-set|(&rest #:args0)|nil
+cyc-relation-args-list|(&rest #:args0)|nil
+cyc-relation-expression-arity|(&rest #:args0)|nil
+cyc-replace-substring|(&rest #:args0)|nil
+cyc-researchcyc-feature|nil|nil
+cyc-round-down|(&rest args)|nil
+cyc-round-up|(&rest args)|nil
+cyc-scientific-number-from-string|(&rest #:args0)|nil
+cyc-scientific-number-p|(object)|nil
+cyc-scientific-number-significant-digit-count|(&rest #:args0)|nil
+cyc-scientific-number-to-string|(&rest args)|nil
+cyc-secant|(&rest args)|nil
+cyc-significant-digits|(&rest #:args0)|nil
+cyc-sine|(&rest args)|nil
+cyc-sqrt|(&rest #:args0)|nil
+cyc-string-concat|(&rest #:args0)|nil
+cyc-strings-to-phrase|(&rest #:args0)|nil
+cyc-string-to-integer|(&rest #:args0)|nil
+cyc-string-to-real-number|(&rest #:args0)|nil
+cyc-string-upcase|(&rest #:args0)|nil
+cyc-substitute-formula|(&rest #:args0)|nil
+cyc-substitute-formula-arg|(&rest #:args0)|nil
+cyc-substitute-formula-arg-position|(&rest #:args0)|nil
+cyc-substring|(&rest #:args0)|nil
+cyc-substring-case-insensitive-predicate|(&rest #:args0)|nil
+cyc-substring-predicate|(&rest #:args0)|nil
+cyc-subword-predicate|(&rest #:args0)|nil
+cyc-suffix-substring|(&rest #:args0)|nil
+cyc-tangent|(&rest args)|nil
+cyc-term-from-sparql-uri|(uri)|nil
+cyc-trim-whitespace|(&rest #:args0)|nil
+cyc-unicode-denoting-ascii-string-p|(object)|nil
+cyc-zip-code-five-digit|(object)|nil
+cyc-zip-code-nine-digit|(object)|nil
+deduction-count|nil|nil
+denots-of-name-string|(string &rest ignore)|nil
+denots-of-string|(string &rest ignore)|nil
+denots-of-string&pred|(string predicate &rest ignore)|nil
+determine-denotation-preds|(mode)|nil
+dictionary-keys|(dictionary)|nil
+dictionary-length|(dictionary)|nil
+dictionary-lookup|(dictionary key &optional default)|nil
+dictionary-values|(dictionary)|nil
+disassemble-integer-to-fixnums|(integer)|nil
+disjoint-with?|(c1 c2 &optional mt tv)|nil
+easily-understood-by-humans|(object)|nil
+el-contraction|(object)|nil
+el-expand-all|(relation mt)|nil
+el-negate|(sentence)|nil
+el-variable-p|(object)|nil
+el-version|(object &optional mt)|nil
+el-wff?|(sentence &optional (mt *mt*) (v-properties nil))|nil
+empty-clause|nil|nil
+ensure-guardian-running|nil|nil
+expand-join-left|(list)|nil
+explanation-of-why-not-wff|(sentence &optional mt v-properties)|nil
+explanation-of-why-not-wff-ask|(sentence &optional mt v-properties)|nil
+false|(&rest rest)|nil
+find-all-matches-for-regular-expression|(pattern string)|nil
+find-constant-by-guid|(guid)|nil
+find-cycl-object-by-compact-hl-external-id-string|(string)|nil
+find-nart|(nart-hl-formula)|nil
+find-object-by-compact-hl-external-id-string|(string)|nil
+fixnump|(expr)|nil
+flatten|(tree)|nil
+fort-count|nil|nil
+fort-for-string|(string)|nil
+function-spec-p|(object)|nil
+gaf?|(object)|nil
+genl-in-any-mt?|(spec genl)|nil
+genl-mt?|(spec genl &optional (mt-mt *mt-mt*) tv)|nil
+genls|(col &optional mt tv)|nil
+gen-template-recipe-p|(object &optional a b c)|nil
+get-all-pretty-strings|(term &rest ignore)|nil
+get-code-for-language|(language)|nil
+get-cyc-term-external-idenitifiers-for-list|(terms)|nil
+get-cyc-term-external-identifiers|(term)|nil
+gethash-without-values|(key hash-table &optional default)|nil
+get-pretty-string-canonical|(term &rest ignore)|nil
+get-simplified-cycl-sentence|(sentence &rest ignore)|nil
+guid/=|(guid1 guid2)|nil
+guid<|(guid1 guid2)|nil
+guid<=|(guid1 guid2)|nil
+guid=|(guid1 guid2)|nil
+guid>|(guid1 guid2)|nil
+guid>=|(guid1 guid2)|nil
+guid-p|(sb-kernel::object)|nil
+guid-string-p|(object)|nil
+guid-to-string|(guid)|nil
+hash-table-iterator-done-p|(iterator)|nil
+hash-table-iterator-key|(iterator)|nil
+hash-table-iterator-next|(iterator)|nil
+hash-table-iterator-p|(object)|nil
+hash-table-iterator-value|(iterator)|nil
+hierarchical-collections?|(&rest args)|nil
+hl-external-id-string-p|(object)|nil
+hl-justify|(support)|nil
+hl-justify-expanded|(support)|nil
+hlmt-monad-mt|(hlmt)|nil
+hlmt-temporal-mt|(hlmt)|nil
+ibqe?|(object &optional mt)|nil
+id-index-count|(id-index)|nil
+id-index-empty-p|(id-index)|nil
+id-index-next-id|(id-index)|nil
+id-index-old-objects|(id-index)|nil
+int/|(number divisor)|nil
+isa|(v-term &optional mt tv)|nil
+kb-nart-hl-formula|(object)|nil
+kb-statistics|(&optional (stream *standard-output*))|nil
+lengths=|(sequences n &optional count-dotted?)|nil
+lexical-context-p|(object)|nil
+local-disjoint-with|(col &optional mt tv)|nil
+long-bignum-p|(object)|nil
+macro-operator-p|(object)|nil
+max-floor-mts-of-nat|(nat &optional mt arg2 arg3)|nil
+medium-bignum-p|(object)|nil
+member?|(item list &optional (test (function eql)) (key (function identity)))|nil
+monad-cycl-mt?|(object)|nil
+nart-count|nil|nil
+nart-substitute|(object)|nil
+non-negative-integer-p|(obj)|nil
+non-negative-scalar-interval?|(object &optional mt)|nil
+not-a-number-p|(object)|nil
+num-best-gaf-lookup-index|(asent truth &optional methods)|nil
+phrase-for-mt|(mt)|nil
+plural-noun-to-sg|(string)|nil
+positive-scalar-interval?|(object &optional mt)|nil
+pph-optimized-names-for-variables|(sentence &optional language-mt domain-mt mode)|nil
+predicate-p|(fort)|nil
+proof-suid|(proof)|nil
+query-literal-answerability-status|(sentence &optional mt v-properties)|nil
+relation-p|(fort)|nil
+remf|(plist indicator)|nil
+removal-ask|(asent &optional mt (truth :true) query-properties)|nil
+sample-leaf-specs|(col &optional (n 1) mt tv)|nil
+scalar-point-value?|(object &optional mt)|nil
+sentencify-string|(string)|nil
+sequencep|(object)|nil
+short-bignum-p|(object)|nil
+simple-indexed-term-p|(term)|nil
+specs|(col &optional mt tv)|nil
+string-to-guid|(string)|nil
+string-w/o-control-chars?|(string)|nil
+sub1|(number)|nil
+sxhash|(object)|nil
+sxhash-rot|(number bits)|nil
+tacit-coextensional?|(&rest args)|nil
+temporal-dimension-mt-p|(object)|nil
+time-has-arrived?|(universal-time)|nil
+tl-function-term-to-el|(object)|nil
+tree-matches-pattern|(tree pattern)|nil
+true|(&rest rest)|nil
+union-mt-relevance-contexts|(mts)|nil
+valid-sbhl-links-p|(object)|nil
+variable-count|nil|nil
+wff?|(formula &optional (type :elf) (mt *mt*))|nil
+wff-query?|(formula &optional (mt *mt*) (v-properties nil))|nil
+why-collections-intersect?|(c1 c2 &optional mt)|nil

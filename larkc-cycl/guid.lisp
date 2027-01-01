@@ -59,6 +59,16 @@ and permission notice:
 (defun string-to-guid (string)
   "Convert a UUID string to a GUID object."
   (declare (type string string))
+  ;; [Clyc] 2027-01-01 (typed API sweep): asked through the API, a string
+  ;; that is no UUID is the server's error; #G"dog" was made.
+  (when (and (fboundp 'clyc-api-request?) (funcall 'clyc-api-request?)
+             (not (and (= (length string) 36)
+                       (loop for char across string
+                             for i from 0
+                             always (if (member i '(8 13 18 23))
+                                        (char= char #\-)
+                                        (digit-char-p char 16))))))
+    (error "java.lang.IllegalArgumentException: Invalid UUID string: ~a" string))
   (%make-guid :string string))
 
 (defun guid-to-string (guid)

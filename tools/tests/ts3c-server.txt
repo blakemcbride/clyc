@@ -1,0 +1,346 @@
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 T
+200 T
+200 T
+200 T
+200 NIL
+200 T
+200 T
+200 T
+200 NIL
+200 T
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 (#$PlanetMars #$PlanetEarth #$PlanetVenus #$PlanetMercury)
+200 NIL
+500 "NIL is not of type STRUCTURE. "
+500 "NIL is not of type STRUCTURE. "
+500 "NIL is not of type STRUCTURE. "
+500 "NIL is not of type STRUCTURE. "
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 T
+200 NIL
+200 NIL
+200 T
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+500 "#$BaseKB is not of type: SEQUENCE. "
+500 "#$EnglishMt is not of type: LIST. "
+500 "#$EnglishMt is not of type: SEQUENCE. "
+500 "#$InferencePSC is not of type: SEQUENCE. "
+200 (#<AS:(#$implies (#$isa ?COL1 #$Collection) (#$or (#$genls ?COL1 ?COL2) (#$different ?COL1 ?COL2))):#$BaseKB> #<AS:(#$implies (#$and (#$isa ?COL #$Collection) (#$isa ?RELN #$BinaryPredicate) (#$overlappingExternalConcept ?RELN ?SOURCE ?STRING) (#$overlappingExternalConcept ?COL ?SOURCE ?STRING)) (#$extConceptOverlapsColAndReln ?COL ?RELN ?SOURCE ?STRING)):#$BaseKB> #<AS:(#$implies (#$and (#$isa ?INS1 #$Collection) (#$isa ?INS2 #$Collection) (#$equals ?INS1 ?INS2)) (#$coExtensional ?INS1 ?INS2)):#$BaseKB> #<AS:(#$implies (#$and (#$isa ?COL #$Collection) (#$identityPreservedUnder ?COL ?FUNC) (#$functionCorrespondingPredicate ?FUNC ?PRED ??N)) (#$reflexiveOn ?PRED ?COL)):#$BaseKB> #<AS:(#$isa ?OBJ #$Thing):#$BaseKB> #<AS:(#$not (#$and (#$isa ?X #$Thing) (#$memberOfList ?X #$TheEmptyList))):#$BaseKB> #<AS:(#$implies (#$genls ?COL #$Individual) (#$isa ?COL #$FirstOrderCollection)):#$BaseKB> #<AS:(#$implies (#$and (#$isa ?COL #$SecondOrderCollection) (#$argIsa ?PRED ?N ?COL) (#$argGenl ?PRED ?N ?INST)) (#$isa ?INST #$FirstOrderCollection)):#$BaseKB>)
+500 "No microtheory was specified. "
+500 "No microtheory was specified. "
+500 "No microtheory was specified. "
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 (#$Individual #$DomesticPet)
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 (2 1)
+200 (1 2)
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 (2)
+200 NIL
+200 NIL
+200 (3 2 1)
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 (:POS :NEG)
+200 NIL
+200 (#$UniversalVocabularyMt #$BaseKB)
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 #$DomesticCat
+200 #$TerrestrialPlanet
+200 #$TerrestrialPlanet
+200 #$TerrestrialPlanet
+200 #$Cat
+200 #$TerrestrialPlanet
+200 #$Planet
+200 #$TerrestrialPlanet
+200 (#$CanisGenus #$Planet #$DomesticCat)
+200 (#$TerrestrialPlanet #$Dog)
+200 NIL
+200 (#$CanisGenus #$DomesticCat)
+200 NIL
+200 NIL
+200 NIL
+200 (#$TerrestrialPlanet)
+200 (#$BaseKB)
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 (#$BaseKB)
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 (#$BaseKB)
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 (#$ThePrototypicalDog)
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 (#$likesAsFriend #$biologicalMother)
+200 NIL
+200 (#$likesAsFriend #$hates)
+200 (#$owns #$hates)
+200 NIL
+200 NIL
+200 (#$elInverse)
+200 NIL
+200 (#$typedGenlInverse #$inverseBinaryPredicateOf)
+200 NIL
+200 NIL
+200 (#$HerdingDog-FunctionalGroup #$NonSportingDog-FunctionalGroup #$WorkingDog-FunctionalGroup #$Terrier-Bull #$MiscellaneousClassDog-FunctionalGroup #$CockerSpaniel-AnySolidColorOtherThanBlackVariety #$CockerSpaniel-BlackVariety #$CockerSpaniel-PartiColorVariety #$Chihuahua-SmoothCoatVariety #$Chihuahua-LongCoatVariety #$EnglishToySpaniel-KingCharlesAndRubyVariety #$EnglishToySpaniel-PrinceCharlesAndBlenheimVariety #$Collie-SmoothCoatedVariety #$Collie-RoughCoatedVariety #$Dachshund-LonghairedVariety #$Dachshund-WirehairedVariety #$Dachshund-SmoothCoatedVariety #$Dog-MixedBreed #$BombSniffingDog #$AnatolianShepherd #$AustralianShepherd #$AustralianCattleDog #$WelshCorgi-Cardigan #$BeardedCollie #$Akita-TheDog #$Vizsla #$SharPei #$MiniatureSchnauzer #$StandardSchnauzer #$GiantSchnauzer #$Puli #$PortugueseWaterDog #$Pointer-TheDog #$GreatPyrenees #$GermanPointer-Wirehaired #$Pointer-GermanShorthaired #$Pointer-GermanWireHaired #$AfghanHound #$ChineseCrested #$AlaskanMalamute #$BichonFrise #$BelgianSheepdog #$BorderCollie #$BerneseMountainDog #$BouvierDesFlandres #$Boxer-TheDog #$Briard #$BullMastiff #$GermanShepherd #$ChowChow #$Dalmatian #$GreatDane #$Setter-TheDog #$Keeshond #$Terrier-FunctionalGroup #$Retriever-Dog #$Kuvasz #$Spaniel #$SaintBernard #$LhasaApso #$Bulldog #$Mastiff #$Poodle #$Newfoundland-TheDog #$SiberianHusky #$OldEnglishSheepdog #$Collie #$Rottweiler #$DobermanPinscher #$Samoyed-TheDog #$Schipperke #$ScottishDeerhound #$ShetlandSheepdog #$Weimaraner #$Hound #$WelshCorgi-Pembroke #$Terrier-WestHighlandWhite #$Terrier-SoftCoatedWheaten #$Terrier-FoxWire #$Terrier-FoxSmooth #$Terrier-StaffordshireBull #$Terrier-WhiteBull #$Terrier-Airedale #$Terrier-Boston #$Terrier-Bedlington #$Terrier-Australian #$Terrier-AmericanStaffordshire #$Terrier-Border #$Terrier-Cairn #$Terrier-Irish #$Terrier-KerryBlue #$Terrier-Lakeland #$Terrier-Manchester #$Terrier-Norfolk #$Terrier-Norwich #$Terrier-Scottish #$Terrier-Sealyham #$Terrier-Skye #$Terrier-Silky #$NorwegianElkhound ...)
+200 (#$DomesticCat #<(#$MaleFn #$Cat)> #<(#$JuvenileFn #$Cat)> #<(#$SubcollectionOfWithRelationToTypeFn #$Cat #$on-Physical #$Bookcase)>)
+200 (#<(#$LargeFn #$Planet)> #<(#$SmallFn #$Planet)> #$PlanetInTheSolarSystem)
+200 (#$Jackal #$Wolf #$Dog #$Coyote-Animal)
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 (#$TemporalThing)
+200 NIL
+200 NIL
+200 (#<(#$CollectionDifferenceFn #$Thing #$Person)> #$NaturalTangibleStuff #$SpatiallyBoundedThing #$SolidTangibleThing)
+200 (#<(#$CollectionDifferenceFn #$Thing #$Person)> #$FiniteSpatialThing #$NaturalTangibleStuff #$SpatiallyBoundedThing)
+200 (#<(#$CollectionDifferenceFn #$Thing #$Person)> #$NaturalTangibleStuff #$SpatiallyBoundedThing #$SolidTangibleThing)
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 (#$temporallyIntersects #$awareOf)
+200 #$DomesticCat
+200 #$DomesticCat
+200 #$DomesticCat
+200 #$Dog
+200 (#$Planet #$Cat)
+200 (#$DomesticCat #$CanisGenus)
+200 (#$Dog #$DomesticCat)
+200 (#$DomesticCat #$Planet)
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 (#$mother #$biologicalRelatives)
+200 (#$hasRightsOver #$hasOwnershipIn)
+200 NIL
+200 (#$CanineAnimal)
+200 (#$DomesticPet #$Cat)
+200 (#$CanineAnimal)
+200 (#$SpatialThing-Localized)
+200 (#$DomesticatedAnimalType #$BiologicalSpecies)
+200 (#$BiologicalGenus)
+200 (#$SpatiallyDisjointObjectType #$ExistingObjectType)
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 (#$loves)
+200 (#$genlInverse #$likesAsFriend)
+200 (#$owns #$genlInverse)
+200 (#$loves #$hates)
+200 (#$JuvenileFn #$Dog)
+200 (#$JuvenileFn #$Dog)
+200 336
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 (#$not (#$likesAsFriend #$AbrahamLincoln ?W))
+200 (#$not (#$genls #$Dog #$Animal))
+200 NIL
+200 NIL
+200 NIL
+200 T
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 T
+200 T
+200 T
+200 T
+200 NIL
+200 (#$Carnivore #$TerrestrialPlanet)
+200 NIL
+200 NIL
+200 NIL
+200 T
+200 T
+200 T
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 0
+200 0
+200 0
+200 0
+200 0
+200 0
+200 0
+200 0
+200 76
+200 0
+200 22
+200 0
+200 0
+200 0
+200 0
+200 30
+200 24
+200 0
+200 0
+200 0
+200 0
+200 0
+200 0

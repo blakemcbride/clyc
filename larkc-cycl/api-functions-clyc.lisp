@@ -139,8 +139,19 @@ of SUBSTRING that is looked for."
   (declare (ignore tv))
   ;; [Clyc] 2026-12-29: closed over disjointness; 2026-12-30: the most
   ;; general of ALL-NOT-ISA, which has the server's lists now
+  ;; [Clyc] 2027-01-01: the list is closed under specs (ALL-NOT-ISA adds the
+  ;; specs of each collection), so a member is among the most general exactly
+  ;; when none of its direct genls is a member. MAXIMAL-COLLECTIONS compared
+  ;; every pair and did not end in 100 s for #$PlanetMars, whose list holds
+  ;; tens of thousands of collections.
   (with-optional-mt-relevance (mt)
-    (maximal-collections (remove-if-not #'fort-p (all-not-isa v-term nil)))))
+    (let* ((all (remove-if-not #'fort-p (all-not-isa v-term nil)))
+           (table (make-hash-table :test #'eq :size (+ 16 (length all)))))
+      (dolist (col all) (setf (gethash col table) t))
+      (remove-if (lambda (col)
+                   (some (lambda (genl) (and (not (eq genl col)) (gethash genl table)))
+                         (ignore-errors (genls col))))
+                 all))))
 
 (defun instances (col &optional mt tv)
   "The terms asserted to be instances of COL."
@@ -163,11 +174,16 @@ of SUBSTRING that is looked for."
 
 (defun instance-siblings (v-term &optional mt tv)
   "The other instances of the collections V-TERM is asserted to be an instance of."
-  (let ((result nil))
+  ;; [Clyc] 2027-01-01: by a table. PUSHNEW looked through the whole result
+  ;; for every instance, and #$PlanetMars, an #$Individual by assertion, has
+  ;; over a hundred thousand siblings: no answer in 8 s.
+  (let ((result nil)
+        (seen (make-hash-table :test #'equal)))
     (dolist (col (isa v-term mt tv))
       (dolist (instance (instances col mt tv))
-        (unless (eq instance v-term)
-          (pushnew instance result))))
+        (unless (or (eq instance v-term) (gethash instance seen))
+          (setf (gethash instance seen) t)
+          (push instance result))))
     (nreverse result)))
 
 ;; [Clyc] 2026-12-29 (forms test apipred): the server answers T for whatever

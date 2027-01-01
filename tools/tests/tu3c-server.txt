@@ -1,0 +1,16 @@
+500 "#$EverythingPSC is not of type: SEQUENCE. "
+500 "#$BaseKB is not of type: SEQUENCE. "
+500 "#$EnglishMt is not of type: SEQUENCE. "
+200 T
+200 T
+200 T
+200 T
+200 200
+200 NIL
+200 NIL
+200 T
+200 T
+200 ((:REFLEXIVE (#$genls #$CanisGenus #$CanisGenus) #$BaseKB :TRUE-DEF))
+200 NIL
+200 NIL
+200 NIL

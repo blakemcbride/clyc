@@ -1,0 +1,349 @@
+200 2
+200 3
+200 4
+200 (#<(#$ResidentFn #$UnitedStatesOfAmerica)> #$CensusGroupOfCaucasians #$Male #$MaleAnimal #<(#$CollectionUnionFn (#$TheSet #$Octopus #$MaleHuman #$FemaleHuman))> #$MaleHuman #$AdultMaleHuman #<(#$TallFn #$AdultMaleHuman)> #$AgentNowTerminated #$ControlledVocabularyType #<(#$CollectionDifferenceFn #$Thing #$Person)> #<(#$CollectionDifferenceFn #$TemporalThing #$BiologicalLivingObject)> #<(#$FormerFn #$BiologicalLivingObject)> #$Deceased #$WesternHemispherePerson #$NorthAmericanCitizenOrSubject #$UnitedStatesPerson #$PersonWithNationality #<(#$CitizenFn #$UnitedStatesOfAmerica)> #$GovernmentEmployee #$NationalGovernmentEmployee #$USFederalEmployee #$OrganizationRepresentative #$Executive #$GovernmentLeader #$HeadOfGovernment #<(#$SubcollectionOfWithRelationFromTypeFn #$Agent-Generic #$hasMembers #$Organization)> #<(#$SubcollectionOfWithRelationFromTypeFn #$Agent-Generic #$hasMembers #$MultiIndividualAgent)> #<(#$SubcollectionOfWithRelationFromTypeFn #$Person #$hasMembers #$Organization)> #<(#$SubcollectionOfWithRelationFromTypeFn #$Person #$hasSeniorMembers #$Organization)> #$PresidentOfOrganization #$President-HeadOfGovernmentOrHeadOfState #$Executive-PublicOfficial #$Celebrity #$Celebrity-Political #<(#$CollectionUnionFn (#$TheSet #$LegalGovernmentOrganization #$Politician #$PoliticalParty))> #<(#$CollectionUnionFn (#$TheSet #$Politician #$GovernmentEmployee))> #$GovernmentRelatedEntity #$Politician #$Leader #<(#$CollectionUnionFn (#$TheSet #$HeadOfState #$HeadOfGovernment))> #$HeadOfState #$HeadOfState-Elected #<(#$CollectionUnionFn (#$TheSet #$GovernmentalOrganization #$PublicOfficial))> #<(#$SubcollectionOfWithRelationFromTypeFn #$Agent-Generic #$affiliatedWith #$Agent-Generic)> #<(#$SubcollectionOfWithRelationToTypeFn #$Agent-Generic #$affiliatedWith #$Agent-Generic)> #$Employee #$PublicSectorEmployee #$PublicOfficial #$ElectedOfficial #<(#$ElectedOfficialInRegionFn #$UnitedStatesOfAmerica)> #$UnitedStatesPresident #<(#$PastOrPresentPresidentFn #$UnitedStatesOfAmerica)> #$FamousHuman #$FamousIndividual #$HistoricTemporalThing #$HistoricFigure #<(#$CollectionUnionFn (#$TheSet #$Lawyer #$Accountant))> #$SexuallyMature #$AdultAnimal #$HumanAdult #$Professional-Adult #$LiterateAgent #$BusinessRelatedThing #$PersonWithOccupation #$SkilledPerson #$SkilledWorker #$Professional #$LegalProfessional #$AboveGround #$TerrestrialFunctioningObject #$TerrestrialOrganism #$Homeotherm #$AirBreathingVertebrate #$SentientAnimal #$LeftAndRightSidedObject #$FrontAndBackSidedObject #$BilateralObject #$TopAndBottomSidedObject #$HexalateralObject #<(#$CollectionUnionFn (#$TheSet #$AxisymmetricObject #$BilateralObject))> #$AxisymmetricObject #$BilaterallySymmetricObject #$CellularTangibleThing #$MulticellularOrganism #$Coelomate #$ChordataPhylum #$Vertebrate #$Amniote #$Mammal #$ViviparousAnimal #$Eutheria #$Primate #$Ape #$HominidaeFamily #$Biped #$Omnivore #$HomoGenus #$LegalAgent #$AnonymousOWLTerm-3 ...)
+200 (#<(#$CityInCountryFn #$UnitedStatesOfAmerica)> #$USCityOrCounty #$USCity #$CapitalCityOfRegion #$StateCapital #$AdministrativeDistrict #$Municipality #$AnonymousOWLTerm-61 #$AnonymousOWLTerm-90 #$AnonymousOWLTerm-44 #$AnonymousOWLTerm-86 #$AnonymousOWLTerm-210 #$AnonymousOWLTerm-153 #$AnonymousOWLTerm-99 #<(#$CollectionUnionFn (#$TheSet #$City #$PopulatedPlace))> #$PopulatedPlace #$AnonymousOWLTerm-816 #$AnonymousOWLTerm-286 #$GeographicalAgent #$NonNaturalThing #<(#$CollectionUnionFn (#$TheSet #$CommercialOrganization #$GovernmentalOrganization))> #<(#$CollectionUnionFn (#$TheSet #$GovernmentalOrganization #$PublicOfficial))> #$LegalAgent #$SocialBeing #$System #$FunctionalSystem #<(#$CollectionUnionFn (#$TheSet #$Action #$Artifact-Generic #$PropositionalConceptualWork))> #<(#$CollectionUnionFn (#$TheSet #$FirstOrderCollection #$Artifact-Generic))> #$CulturalThing #$Artifact-Generic #$Artifact-Agentive #$AnonymousOWLTerm-79 #$AnonymousOWLTerm-604 #$AnonymousOWLTerm-171 #$AnonymousOWLTerm-52 #$AnonymousOWLTerm-21 #$AnonymousOWLTerm-30 #$AnonymousOWLTerm-606 #$MultiIndividualAgent #$MultiIndividualAgent-Intelligent #<(#$GroupFn #$Agent-Generic)> #<(#$GroupFn #$IntelligentAgent)> #<(#$GroupFn #$SomethingExisting)> #<(#$GroupFn #$PartiallyTangible)> #<(#$GroupFn #$HomoSapiens)> #<(#$GroupFn #$Person)> #<(#$CollectionUnionFn (#$TheSet #$IntelligentAgent #$StructurallySpecificWork))> #<(#$CollectionUnionFn (#$TheSet #$IntelligentAgent #<(#$GroupFn #$IntelligentAgent)>))> #$IntelligentAgent #<(#$CollectionUnionFn (#$TheSet #$BiologicalLivingObject #<(#$GroupFn #$BiologicalLivingObject)>))> #$CompositeTangibleAndIntangibleObject #$Agent-PartiallyTangible #<(#$CollectionUnionFn (#$TheSet #$Person #<(#$GroupFn #$Person)>))> #<(#$CollectionUnionFn (#$TheSet #$Action #<(#$CollectionUnionFn (#$TheSet #$Person #$MultiPersonAgent))>))> #<(#$CollectionUnionFn (#$TheSet #$HomoSapiens #<(#$GroupFn #$HomoSapiens)>))> #<(#$CollectionUnionFn (#$TheSet #$Agent-Generic #<(#$GroupFn #$Agent-Generic)>))> #<(#$CollectionUnionFn (#$TheSet #$InformationBearingThing #$Agent-Generic))> #<(#$CollectionUnionFn (#$TheSet #$Agent-Generic #$ComputerAccount))> #$Agent-Generic #<(#$CollectionUnionFn (#$TheSet #$Person #$MultiPersonAgent))> #$MultiPersonAgent #$Group #<(#$CollectionUnionFn (#$TheSet #$SpecifiedInformationBearingThingType #$InformationStore))> #$PartiallyIntangible #$PartiallyIntangibleIndividual #$Container-Underspecified #$Expression-Underspecified #$InformationStore #<(#$CollectionUnionFn (#$TheSet #$Title #$Organization))> #$Organization #$GovernmentalOrganization #<(#$CollectionUnionFn (#$TheSet #$GeographicalRegion #$BodyOfWater #$Province #$LandTopographicalFeature #$County #$IndependentCountry #$City #$Airport-Physical #$Continent #$Roadway #$CountrySubsidiary))> #<(#$CollectionUnionFn (#$TheSet #$GeographicalRegion #$GeopoliticalEntity))> #$GeopoliticalEntityOrRegion #$Agent-Underspecified #$SurfaceRegion-Underspecified #$PositiveDimensionalThing #$PolyDimensionalThing #$ThreeDimensionalThing #$aura:TangibleEntity #$PartiallyTangible #$GeographicalThing #$GeographicalPlace #<(#$CollectionDifferenceFn #$Thing #$Person)> #<(#$CollectionDifferenceFn #$Thing #$PerceptualAgent)> #$AnonymousOWLTerm-97 #$AnonymousOWLTerm-541 #$AnonymousOWLTerm-51 #$AnonymousOWLTerm-439 #$rdfs:Resource #$owl:Thing #$Landmark-Underspecified #$Region-Underspecified #$Boundary-Underspecified #$SpatialThing-Localized #<(#$CollectionUnionFn (#$TheSet #$TemporalThing #$Collection))> #$TemporalThing #$TemporallyExistingThing #$SomethingExisting #<(#$CollectionDifferenceFn #$SpatialThing #$Situation)> ...)
+200 (#$BiologicalTaxon #$FacetInstanceCollection #$rdfs:Resource #$owl:Thing #$AnonymousOWLTerm-211 #$AnonymousOWLTerm-62 #$BiologicalSpecies #$ObjectType #$StuffType #<(#$StuffTypeWRTPredFn #$timeSlices)> #$TemporalStuffType #$FixedOrderCollection #<(#$CollectionUnionFn (#$TheSet #$FirstOrderCollection #$Artifact-Generic))> #$FirstOrderCollection #$ExistingObjectType #$ConventionalClassificationType #$OrganismClassificationType #<(#$CollectionUnionFn (#$TheSet #$Collection #$Predicate))> #$MathematicalOrComputationalThing #$MathematicalThing #<(#$CollectionDifferenceFn #$Thing #$PerceptualAgent)> #$AtemporalThing #$PartiallyIntangible #<(#$CollectionDifferenceFn #$Thing #$Person)> #$Intangible #$AspatialThing #$AbstractThing #<(#$CollectionUnionFn (#$TheSet #$Predicate #$SetOrCollection))> #$SetOrCollection #<(#$CollectionUnionFn (#$TheSet #$Collection #$Set-Mathematical))> #$Thing #<(#$CollectionUnionFn (#$TheSet #$TemporalThing #$Collection))> #$Collection #<(#$CollectionUnionFn (#$TheSet #$FacetInstanceCollection #$ClarifyingCollectionType))> #$ClarifyingCollectionType #$QAClarifyingCollectionType #$KEClarifyingCollectionType #$DomesticatedAnimalType)
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 (#$Sentient)
+200 (#$Animal)
+200 (#$Animal)
+200 (#$Sentient)
+200 (#$PerceptualAgent-Embodied)
+200 (#$SomethingExisting)
+200 (#$PerceptualAgent-Embodied)
+200 (#$Agent-Generic)
+200 (#$CityOfAustinTX #$Carnivore)
+200 (#$TerrestrialPlanet)
+200 NIL
+200 (#$DomesticCat #$CanisGenus)
+200 (#$DomesticCat #$AbrahamLincoln)
+200 (#$Carnivore #$TerrestrialPlanet #$CityOfAustinTX)
+200 (#$Carnivore #$CanisGenus #$CityOfAustinTX)
+200 NIL
+200 (#$Planet #$TerrestrialPlanet #$AbrahamLincoln)
+200 (#$CanisGenus #$Cat #$CityOfAustinTX)
+200 (#$Cat #$DomesticCat #$AbrahamLincoln)
+200 (#$AbrahamLincoln #$PlanetMars)
+200 (#$Carnivore #$Cat)
+200 NIL
+200 (#$Carnivore #$Cat)
+200 (#$Carnivore #$Dog #$CityOfAustinTX)
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 T
+200 T
+200 T
+200 T
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 #(A B)
+200 #(#$Planet #$Cat)
+200 #(#$CanisGenus #$DomesticCat)
+500 "#$AbrahamLincoln does not have a slot: 5. "
+500 "#$hates does not have a slot: 5. "
+500 "#$CityOfAustinTX does not have a slot: 5. "
+500 "#$PlanetEarth does not have a slot: 4. "
+500 "#$Cat does not have a slot: 4. "
+500 "#$CityOfAustinTX does not have a slot: 4. "
+500 "#$biologicalMother does not have a slot: 4. "
+200 T
+200 NIL
+200 T
+200 T
+200 #$UniverseDataMt
+200 #$EnglishMt
+200 #$InferencePSC
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 T
+200 NIL
+200 NIL
+200 NIL
+200 188111
+200 #G"bd58d12f-9c29-11b1-9dad-c379636f7270"
+200 #G"bd58daa0-9c29-11b1-9dad-c379636f7270"
+200 #G"c100624d-9c29-11b1-9dad-c379636f7270"
+200 (#$D-Day-TheMovie #$D-LinkType #$D-LinkUpgrade-TheSoftwarePatch #$D-MusicalNote #$D-TheLetter #$D12-TheBand #$DABCO #$DAConsultingGroupInc #$DAMLRestriction #$DAOUSystemsInc #$DAPursuitOfJustice-TheGame #$DAQ-1A-DemoConstant #$DAQ-SSKS-KS #$DAQStreamingData-SKSI-MappingConstant #$DAQVocabularySystem #$DARDOArmoredFightingVehicle #$DARPA-BAA-10-53 #$DARPA-BAA-10-71 #$DARPA-BAA-10-78 #$DARPA-BAA-10-84 #$DARPA-BAA-10-94 #$DARPA-BAA-12-17 #$DARPA-SN-10-60 #$DARPA-SN-10-63 #$DARPAAdvancedTechnologyOffice #$DARPADefenseSciencesOffice #$DARPAHeadquarters #$DARPAInformationAwarenessOffice #$DARPAInformationExploitationOffice #$DARPAInformationInnovationOffice #$DARPAInformationProcessingTechnologyOffice #$DARPAProgramOffice #$DARPASupportOffice #$DARPATechInfectionsMt #$DARPATechnicalOffice #$DARPATransformationalConvergenceTechnologyOffice #$DART-TheProgram #$DATARACEInc #$DAndNFinancialCorp-Corporation #$DB-50Connector #$DB2Database #$DB2UniversalDatabase-TheProgram #$DB4GTCar #$DB4Web-TheProgram #$DBContext #$DBCooper-Person #$DBEntryFn #$DBFusionLexicalMt #$DBKeyFunction #$DBKeyFunctionFn #$DBKeyObj #$DBMan-TheProgram #$DBPedia-CW #$DBPediaContentTest #$DBPediaMtDeterminationMt #$DBPediaOWLClass #$DBPediaOWLInstance #$DBPediaOWLProperty #$DBPediaOWLProperty-RelationToAngularDistance #$DBPediaOWLProperty-RelationToDate #$DBPediaOWLProperty-RelationToOWLInstance #$DBPediaOWLProperty-RelationToString #$DBPediaOWLPropertyAutoGeneratedLS #$DBPediaOWLPropertyTypeByArg2Isa #$DBPediaOntology #$DBPediaOntologyBridgingMt #$DBPediaOntologyMappingMt #$DBPediaOntologyNamespace #$DBPediaQueryMt #$DBPediaResourceNamespace #$DBPediaTripleStore #$DBPediaYagoNamespace #$DBQ-PennTag #$DBQueryInfoType #$DBQuestOne-TheGame #$DBSaturationQueryProfilingTest-operatesInRegion1 #$DBSaturationQueryProfilingTest-operatesInRegion2 #$DBSaturationUseCaseProfilingTestType #$DBSchemaSlot #$DBTable-ContentMtRelationship #$DBUTIL-PUB-SYS-TheProgram #$DBase #$DBaseIV #$DCC-Human-GIS #$DCComics #$DCComics-Publisher #$DCCook-NuclearPowerPlant #$DCForum-TheProgram #$DCForum2000-TheProgram #$DCLocation-CathPCI-Transformation #$DCP-Portal-TheProgram #$DCScriptsPatch-retrieve_password-TheSoftwarePatch #$DCStatus-CathPCI-Transformation #$DCSuperheroesMt #$DCTC-TheProgram #$DCTCUpgrade-TheSoftwarePatch #$DCTalk-MusicGroup #$DCUnited #$DCUniverseAnimatedOriginalMovies-Movie #$DCUniverseOnline-VideoGameProgram ...)
+200 NIL
+200 NIL
+500 "#$JuvenileFn is not of type: FUNCTION. "
+500 "#$FruitFn is not of type: FUNCTION. "
+500 "#$FruitFn is not of type: FUNCTION. "
+500 "#$PlusFn is not of type: FUNCTION. "
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+500 "#$biologicalMother is not of type: LIST. "
+500 "#$hates is not of type: LIST. "
+500 "#$CityOfAustinTX is not of type: LIST. "
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 T
+200 T
+200 T
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 2
+200 3
+200 NIL
+200 T
+200 T
+200 T
+200 T
+200 T
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 T
+200 T
+200 T
+200 T
+200 T
+200 NIL
+200 T
+200 T
+200 T
+200 T
+200 T
+200 T
+200 T
+200 T
+200 NIL
+200 NIL
+200 NIL
+200 T
+200 ""
+200 "#$Dog"
+200 "PlanetM"
+200 NIL
+200 T
+200 T
+200 NIL
+200 T
+200 T
+200 T
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 T
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 T
+200 T
+200 NIL
+200 T
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 T
+200 T
+200 NIL
+200 NIL
+200 NIL
+200 T
+200 NIL
+200 NIL
+200 NIL
+200 T
+200 T
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 "abc"
+200 #$biologicalMother
+200 3.5
+200 #$TerrestrialPlanet
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 T
+200 NIL
+200 NIL
+200 "<cyclvariable>?X</cyclvariable>"
+200 "<CycLConstant>  <name>CityOfAustinTX</name>  <namespace>cyc</namespace>  <guid>bd58b939-9c29-11b1-9dad-c379636f7270</guid>  <uri>urn:uuid:bd58b939-9c29-11b1-9dad-c379636f7270</uri> </CycLConstant>"
+200 "<sublrealnumber>3.5</sublrealnumber>"
+200 "<CycLConstant>  <name>Cat</name>  <namespace>cyc</namespace>  <guid>bd590573-9c29-11b1-9dad-c379636f7270</guid>  <uri>urn:uuid:bd590573-9c29-11b1-9dad-c379636f7270</uri> </CycLConstant>"
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 T
+200 NIL
+200 T
+200 T
+200 T
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+500 "Invalid attempt to throw to the uncaught target: :UNEVALUATABLE "
+500 "Invalid attempt to throw to the uncaught target: :UNEVALUATABLE "
+500 "Invalid attempt to throw to the uncaught target: :UNEVALUATABLE "
+500 "Invalid attempt to throw to the uncaught target: :UNEVALUATABLE "
+200 NIL
+200 T
+200 T
+200 NIL
+200 NIL
+200 T
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 T
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+500 "#$TerrestrialPlanet is not of type: STRING. "
+500 "#$hates is not of type: STRING. "
+500 "#$Cat is not of type: STRING. "
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 337085
+200 (#$denotation)
+200 (#$denotation)
+200 (#$denotation)
+200 (#$denotation)

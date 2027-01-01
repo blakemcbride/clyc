@@ -6,17 +6,17 @@ The KB names Lisp functions in ten predicates: `#$afterAdding` and `#$afterRemov
 
 | Predicate | Names | The server defines | Clyc defines of those | Clyc alone |
 |---|---|---|---|---|
-| `#$afterAdding` | 152 | 90 | 49 | 1 |
-| `#$afterRemoving` | 132 | 72 | 37 | 1 |
+| `#$afterAdding` | 152 | 90 | 66 | 1 |
+| `#$afterRemoving` | 132 | 72 | 55 | 1 |
 | `#$defnIff` | 72 | 64 | 64 | 4 |
 | `#$defnSufficient` | 15 | 13 | 13 | 2 |
 | `#$defnNecessary` | 4 | 4 | 4 | 0 |
 | `#$quotedDefnIff` | 70 | 69 | 69 | 1 |
 | `#$evaluationDefn` | 289 | 227 | 204 | 9 |
 | `#$expansionDefn` | 3 | 3 | 3 | 0 |
-| all | 707 | 522 | 427 | 18 |
+| all | 707 | 522 | 462 | 18 |
 
-## The server defines it and Clyc does not (95)
+## The server defines it and Clyc does not (60)
 
 | Function | Named by | Why not |
 |---|---|---|
@@ -25,30 +25,16 @@ The KB names Lisp functions in ten predicates: `#$afterAdding` and `#$afterRemov
 | `add-basic-speech-part-pred` | `#$afterAdding` 1 | keeps or reads a table of the lexicon or of English generation, which Clyc does not have |
 | `add-derivational-affix-base-pos` | `#$afterAdding` 1 | keeps or reads a table of the lexicon or of English generation, which Clyc does not have |
 | `add-determiner-agreement` | `#$afterAdding` 1, `#$afterRemoving` 1 | keeps or reads a table of the lexicon or of English generation, which Clyc does not have |
-| `add-gen-template` | `#$afterAdding` 2 | keeps or reads a table of the lexicon or of English generation, which Clyc does not have |
-| `add-gen-template-expansion` | `#$afterAdding` 1 | keeps or reads a table of the lexicon or of English generation, which Clyc does not have |
-| `add-gen-template-query-sentence` | `#$afterAdding` 1 | keeps or reads a table of the lexicon or of English generation, which Clyc does not have |
 | `add-generation-assertion` | `#$afterAdding` 14 | keeps or reads a table of the lexicon or of English generation, which Clyc does not have |
 | `add-index-sub-words-for-arg` | `#$afterAdding` 1 | keeps or reads a table of the lexicon or of English generation, which Clyc does not have |
 | `add-ist` | `#$afterAdding` 1 | keeps a cache of the server's engine; Clyc reads the assertions when asked and clears its own caches on every change, and the step tests hookfam to hookfam5 show the same answers |
 | `add-lexicon-predicate` | `#$afterAdding` 119 | keeps or reads a table of the lexicon or of English generation, which Clyc does not have |
-| `add-merged-constant-guid` | `#$afterAdding` 1 | keeps a cache of the server's engine; Clyc reads the assertions when asked and clears its own caches on every change, and the step tests hookfam to hookfam5 show the same answers |
-| `add-pragmatic-assertion` | `#$afterAdding` 3 | keeps or reads a table of the lexicon or of English generation, which Clyc does not have |
 | `add-regular-suffix` | `#$afterAdding` 1 | keeps or reads a table of the lexicon or of English generation, which Clyc does not have |
-| `add-relation-all-instance` | `#$afterAdding` 1 | keeps a cache of the server's engine; Clyc reads the assertions when asked and clears its own caches on every change, and the step tests hookfam to hookfam5 show the same answers |
-| `add-relation-instance-all` | `#$afterAdding` 1 | keeps a cache of the server's engine; Clyc reads the assertions when asked and clears its own caches on every change, and the step tests hookfam to hookfam5 show the same answers |
 | `add-scheduled-query` | `#$afterAdding` 1 | belongs to an application the port does not include |
 | `add-semantic-assertion` | `#$afterAdding` 186 | keeps or reads a table of the lexicon or of English generation, which Clyc does not have |
 | `add-speech-part-preds` | `#$afterAdding` 1 | keeps or reads a table of the lexicon or of English generation, which Clyc does not have |
-| `add-sub-word-indexed-assertion` | `#$afterAdding` 1 | keeps or reads a table of the lexicon or of English generation, which Clyc does not have |
-| `add-sublidentifier` | `#$afterAdding` 1 | keeps a cache of the server's engine; Clyc reads the assertions when asked and clears its own caches on every change, and the step tests hookfam to hookfam5 show the same answers |
-| `add-temporal-relation` | `#$afterAdding` 26 | keeps a cache of the server's engine; Clyc reads the assertions when asked and clears its own caches on every change, and the step tests hookfam to hookfam5 show the same answers |
 | `add-tiny-icon` | `#$afterAdding` 2 | keeps or reads a table of the lexicon or of English generation, which Clyc does not have |
 | `add-to-contraction-ht` | `#$afterAdding` 1 | keeps or reads a table of the lexicon or of English generation, which Clyc does not have |
-| `add-transitive-via-arg` | `#$afterAdding` 1 | keeps a cache of the server's engine; Clyc reads the assertions when asked and clears its own caches on every change, and the step tests hookfam to hookfam5 show the same answers |
-| `add-transitive-via-arg-inverse` | `#$afterAdding` 1 | keeps a cache of the server's engine; Clyc reads the assertions when asked and clears its own caches on every change, and the step tests hookfam to hookfam5 show the same answers |
-| `add-tva-cache-key` | `#$afterAdding` 200 | keeps a cache of the server's engine; Clyc reads the assertions when asked and clears its own caches on every change, and the step tests hookfam to hookfam5 show the same answers |
-| `add-uniquelyidentifiedintype` | `#$afterAdding` 1 | keeps a cache of the server's engine; Clyc reads the assertions when asked and clears its own caches on every change, and the step tests hookfam to hookfam5 show the same answers |
 | `after-wff-constraint-satisfied` | `#$afterAdding` 3 | keeps a cache of the server's engine; Clyc reads the assertions when asked and clears its own caches on every change, and the step tests hookfam to hookfam5 show the same answers |
 | `basic-datum-paraphrase-defn` | `#$evaluationDefn` 1 | keeps or reads a table of the lexicon or of English generation, which Clyc does not have |
 | `clear-unit-multiplication-factor-caches` | `#$afterAdding` 1, `#$afterRemoving` 1 | keeps a cache of the server's engine; Clyc reads the assertions when asked and clears its own caches on every change, and the step tests hookfam to hookfam5 show the same answers |
@@ -60,7 +46,6 @@ The KB names Lisp functions in ten predicates: `#$afterAdding` and `#$afterRemov
 | `cyc-content-of-file` | `#$evaluationDefn` 1 | left out on purpose: it would let a query run Lisp, read a file or fetch from the network |
 | `cyc-equals-quad-3d` | `#$evaluationDefn` 1 | not written |
 | `cyc-evaluate-subl` | `#$evaluationDefn` 1 | left out on purpose: it would let a query run Lisp, read a file or fetch from the network |
-| `cyc-except-added` | `#$afterAdding` 1 | keeps a cache of the server's engine; Clyc reads the assertions when asked and clears its own caches on every change, and the step tests hookfam to hookfam5 show the same answers |
 | `cyc-format` | `#$evaluationDefn` 1 | left out on purpose: it would let a query run Lisp, read a file or fetch from the network |
 | `cyc-get-from-http-source` | `#$evaluationDefn` 1 | left out on purpose: it would let a query run Lisp, read a file or fetch from the network |
 | `cyc-point-matches-quad-3d` | `#$evaluationDefn` 1 | not written |
@@ -80,8 +65,6 @@ The KB names Lisp functions in ten predicates: `#$afterAdding` and `#$afterRemov
 | `decache-some-equality-assertions-somewhere` | `#$afterAdding` 17, `#$afterRemoving` 17 | keeps a cache of the server's engine; Clyc reads the assertions when asked and clears its own caches on every change, and the step tests hookfam to hookfam5 show the same answers |
 | `generate-gke-gloss-wrt-mt` | `#$evaluationDefn` 1 | keeps or reads a table of the lexicon or of English generation, which Clyc does not have |
 | `hl-prototypical-instance-after-removing` | `#$afterRemoving` 1 | keeps a cache of the server's engine; Clyc reads the assertions when asked and clears its own caches on every change, and the step tests hookfam to hookfam5 show the same answers |
-| `mdw-after-adding` | `#$afterAdding` 1 | keeps a cache of the server's engine; Clyc reads the assertions when asked and clears its own caches on every change, and the step tests hookfam to hookfam5 show the same answers |
-| `negation-predicate-after-adding` | `#$afterAdding` 1 | keeps a cache of the server's engine; Clyc reads the assertions when asked and clears its own caches on every change, and the step tests hookfam to hookfam5 show the same answers |
 | `nodes-for-concept-filter-after-adding` | `#$afterAdding` 2, `#$afterRemoving` 2 | belongs to an application the port does not include |
 | `pgia-after-adding-pgia` | `#$afterAdding` 1 | keeps a cache of the server's engine; Clyc reads the assertions when asked and clears its own caches on every change, and the step tests hookfam to hookfam5 show the same answers |
 | `remove-affix-semantics` | `#$afterRemoving` 1 | keeps or reads a table of the lexicon or of English generation, which Clyc does not have |
@@ -90,33 +73,15 @@ The KB names Lisp functions in ten predicates: `#$afterAdding` and `#$afterRemov
 | `remove-dependent-term` | `#$afterRemoving` 4 | keeps a cache of the server's engine; Clyc reads the assertions when asked and clears its own caches on every change, and the step tests hookfam to hookfam5 show the same answers |
 | `remove-derivational-affix-base-pos` | `#$afterRemoving` 1 | keeps or reads a table of the lexicon or of English generation, which Clyc does not have |
 | `remove-from-contraction-ht` | `#$afterRemoving` 1 | keeps or reads a table of the lexicon or of English generation, which Clyc does not have |
-| `remove-gen-template` | `#$afterRemoving` 2 | keeps or reads a table of the lexicon or of English generation, which Clyc does not have |
-| `remove-gen-template-expansion` | `#$afterRemoving` 1 | keeps or reads a table of the lexicon or of English generation, which Clyc does not have |
-| `remove-gen-template-query-sentence` | `#$afterRemoving` 1 | keeps or reads a table of the lexicon or of English generation, which Clyc does not have |
-| `remove-generation-assertion` | `#$afterRemoving` 14 | keeps or reads a table of the lexicon or of English generation, which Clyc does not have |
 | `remove-index-sub-words-for-arg` | `#$afterRemoving` 1 | keeps or reads a table of the lexicon or of English generation, which Clyc does not have |
-| `remove-lexicon-predicate` | `#$afterRemoving` 119 | keeps or reads a table of the lexicon or of English generation, which Clyc does not have |
-| `remove-merged-constant-guid` | `#$afterRemoving` 1 | keeps a cache of the server's engine; Clyc reads the assertions when asked and clears its own caches on every change, and the step tests hookfam to hookfam5 show the same answers |
-| `remove-pragmatic-assertion` | `#$afterRemoving` 3 | keeps or reads a table of the lexicon or of English generation, which Clyc does not have |
 | `remove-regular-suffix` | `#$afterRemoving` 1 | keeps or reads a table of the lexicon or of English generation, which Clyc does not have |
-| `remove-relation-all-instance` | `#$afterRemoving` 1 | keeps a cache of the server's engine; Clyc reads the assertions when asked and clears its own caches on every change, and the step tests hookfam to hookfam5 show the same answers |
-| `remove-relation-instance-all` | `#$afterRemoving` 1 | keeps a cache of the server's engine; Clyc reads the assertions when asked and clears its own caches on every change, and the step tests hookfam to hookfam5 show the same answers |
-| `remove-semantic-assertion` | `#$afterRemoving` 186 | keeps or reads a table of the lexicon or of English generation, which Clyc does not have |
 | `remove-speech-part-preds` | `#$afterRemoving` 1 | keeps or reads a table of the lexicon or of English generation, which Clyc does not have |
-| `remove-sub-word-indexed-assertion` | `#$afterRemoving` 1 | keeps or reads a table of the lexicon or of English generation, which Clyc does not have |
-| `remove-sublidentifier` | `#$afterRemoving` 1 | keeps a cache of the server's engine; Clyc reads the assertions when asked and clears its own caches on every change, and the step tests hookfam to hookfam5 show the same answers |
-| `remove-temporal-relation` | `#$afterRemoving` 26 | keeps a cache of the server's engine; Clyc reads the assertions when asked and clears its own caches on every change, and the step tests hookfam to hookfam5 show the same answers |
 | `remove-tiny-icon` | `#$afterRemoving` 2 | keeps or reads a table of the lexicon or of English generation, which Clyc does not have |
-| `remove-transitive-via-arg` | `#$afterRemoving` 1 | keeps a cache of the server's engine; Clyc reads the assertions when asked and clears its own caches on every change, and the step tests hookfam to hookfam5 show the same answers |
-| `remove-transitive-via-arg-inverse` | `#$afterRemoving` 1 | keeps a cache of the server's engine; Clyc reads the assertions when asked and clears its own caches on every change, and the step tests hookfam to hookfam5 show the same answers |
-| `remove-tva-cache-key` | `#$afterRemoving` 200 | keeps a cache of the server's engine; Clyc reads the assertions when asked and clears its own caches on every change, and the step tests hookfam to hookfam5 show the same answers |
-| `remove-uniquelyidentifiedintype` | `#$afterRemoving` 1 | keeps a cache of the server's engine; Clyc reads the assertions when asked and clears its own caches on every change, and the step tests hookfam to hookfam5 show the same answers |
 | `sem-trans-template-defn` | `#$evaluationDefn` 1 | keeps or reads a table of the lexicon or of English generation, which Clyc does not have |
-| `skolem-after-removing` | `#$afterRemoving` 1 | keeps a cache of the server's engine; Clyc reads the assertions when asked and clears its own caches on every change, and the step tests hookfam to hookfam5 show the same answers |
 | `state-or-province-for-city-defn` | `#$evaluationDefn` 2 | not written: the server gives no value for the examples tried (notes/kb-editing.md) |
 | `text-topic-structure` | `#$evaluationDefn` 1 | keeps or reads a table of the lexicon or of English generation, which Clyc does not have |
 
-## Both define it (427)
+## Both define it (462)
 
 | Function | Named by |
 |---|---|
@@ -124,20 +89,34 @@ The KB names Lisp functions in ten predicates: `#$afterAdding` and `#$afterRemov
 | `add-arity-max` | `#$afterAdding` 1 |
 | `add-arity-min` | `#$afterAdding` 1 |
 | `add-base-mt` | `#$afterAdding` 1 |
+| `add-gen-template` | `#$afterAdding` 2 |
+| `add-gen-template-expansion` | `#$afterAdding` 1 |
+| `add-gen-template-query-sentence` | `#$afterAdding` 1 |
 | `add-genl-inverse` | `#$afterAdding` 1 |
 | `add-genl-predicate` | `#$afterAdding` 1 |
 | `add-iff-defn` | `#$afterAdding` 1 |
 | `add-iff-quoted-defn` | `#$afterAdding` 1 |
+| `add-merged-constant-guid` | `#$afterAdding` 1 |
 | `add-nec-defn` | `#$afterAdding` 1 |
 | `add-nec-quoted-defn` | `#$afterAdding` 1 |
 | `add-negation-inverse` | `#$afterAdding` 1 |
 | `add-old-constant-name` | `#$afterAdding` 1 |
+| `add-pragmatic-assertion` | `#$afterAdding` 3 |
+| `add-relation-all-instance` | `#$afterAdding` 1 |
+| `add-relation-instance-all` | `#$afterAdding` 1 |
+| `add-sub-word-indexed-assertion` | `#$afterAdding` 1 |
+| `add-sublidentifier` | `#$afterAdding` 1 |
 | `add-suf-defn` | `#$afterAdding` 1 |
 | `add-suf-function` | `#$afterAdding` 1 |
 | `add-suf-quoted-defn` | `#$afterAdding` 1 |
 | `add-suf-quoted-function` | `#$afterAdding` 2 |
+| `add-temporal-relation` | `#$afterAdding` 26 |
+| `add-transitive-via-arg` | `#$afterAdding` 1 |
+| `add-transitive-via-arg-inverse` | `#$afterAdding` 1 |
 | `add-true-rule` | `#$afterAdding` 1 |
+| `add-tva-cache-key` | `#$afterAdding` 200 |
 | `add-tva-cache-value` | `#$afterAdding` 1279 |
+| `add-uniquelyidentifiedintype` | `#$afterAdding` 1 |
 | `best-string-of-nl-phrase-defn` | `#$evaluationDefn` 1 |
 | `canonical-uri-for-term` | `#$evaluationDefn` 1 |
 | `clear-cached-cva-checks` | `#$afterAdding` 1, `#$afterRemoving` 1 |
@@ -202,6 +181,7 @@ The KB names Lisp functions in ten predicates: `#$afterAdding` and `#$afterRemov
 | `cyc-el-nth-metrically-succeeding-time-interval-of-type` | `#$evaluationDefn` 1 |
 | `cyc-el-variable-fn` | `#$evaluationDefn` 1 |
 | `cyc-even-number` | `#$defnIff` 1 |
+| `cyc-except-added` | `#$afterAdding` 1 |
 | `cyc-except-removed` | `#$afterRemoving` 1 |
 | `cyc-exponent` | `#$evaluationDefn` 1 |
 | `cyc-extended-number-p` | `#$defnSufficient` 1 |
@@ -496,8 +476,10 @@ The KB names Lisp functions in ten predicates: `#$afterAdding` and `#$afterRemov
 | `inter-arg-isa-after-removing` | `#$afterRemoving` 21 |
 | `keywordp` | `#$quotedDefnIff` 1 |
 | `listp` | `#$quotedDefnIff` 1 |
+| `mdw-after-adding` | `#$afterAdding` 1 |
 | `mdw-after-removing` | `#$afterRemoving` 1 |
 | `monad-cycl-mt?` | `#$defnIff` 1 |
+| `negation-predicate-after-adding` | `#$afterAdding` 1 |
 | `negation-predicate-after-removing` | `#$afterRemoving` 1 |
 | `non-negative-scalar-interval?` | `#$defnIff` 1 |
 | `open-cyc-uri-for-term` | `#$evaluationDefn` 1 |
@@ -522,22 +504,40 @@ The KB names Lisp functions in ten predicates: `#$afterAdding` and `#$afterRemov
 | `remove-arity-max` | `#$afterRemoving` 1 |
 | `remove-arity-min` | `#$afterRemoving` 1 |
 | `remove-base-mt` | `#$afterRemoving` 1 |
+| `remove-gen-template` | `#$afterRemoving` 2 |
+| `remove-gen-template-expansion` | `#$afterRemoving` 1 |
+| `remove-gen-template-query-sentence` | `#$afterRemoving` 1 |
+| `remove-generation-assertion` | `#$afterRemoving` 14 |
 | `remove-genl-inverse` | `#$afterRemoving` 1 |
 | `remove-genl-predicate` | `#$afterRemoving` 1 |
 | `remove-iff-defn` | `#$afterRemoving` 1 |
 | `remove-iff-quoted-defn` | `#$afterRemoving` 1 |
+| `remove-lexicon-predicate` | `#$afterRemoving` 119 |
+| `remove-merged-constant-guid` | `#$afterRemoving` 1 |
 | `remove-nec-defn` | `#$afterRemoving` 1 |
 | `remove-nec-quoted-defn` | `#$afterRemoving` 1 |
 | `remove-negation-inverse` | `#$afterRemoving` 1 |
 | `remove-old-constant-name` | `#$afterRemoving` 1 |
+| `remove-pragmatic-assertion` | `#$afterRemoving` 3 |
+| `remove-relation-all-instance` | `#$afterRemoving` 1 |
+| `remove-relation-instance-all` | `#$afterRemoving` 1 |
+| `remove-semantic-assertion` | `#$afterRemoving` 186 |
+| `remove-sub-word-indexed-assertion` | `#$afterRemoving` 1 |
+| `remove-sublidentifier` | `#$afterRemoving` 1 |
 | `remove-suf-defn` | `#$afterRemoving` 1 |
 | `remove-suf-function` | `#$afterRemoving` 1 |
 | `remove-suf-quoted-defn` | `#$afterRemoving` 1 |
 | `remove-suf-quoted-function` | `#$afterRemoving` 2 |
+| `remove-temporal-relation` | `#$afterRemoving` 26 |
+| `remove-transitive-via-arg` | `#$afterRemoving` 1 |
+| `remove-transitive-via-arg-inverse` | `#$afterRemoving` 1 |
+| `remove-tva-cache-key` | `#$afterRemoving` 200 |
 | `remove-tva-cache-value` | `#$afterRemoving` 1279 |
+| `remove-uniquelyidentifiedintype` | `#$afterRemoving` 1 |
 | `rewrite-of-after-adding` | `#$afterAdding` 1 |
 | `rtp-syntactic-constraint` | `#$defnIff` 1 |
 | `scalar-point-value?` | `#$defnSufficient` 1 |
+| `skolem-after-removing` | `#$afterRemoving` 1 |
 | `stringp` | `#$defnIff` 8, `#$defnSufficient` 13 |
 | `subl-non-variable-non-keyword-symbol-p` | `#$quotedDefnIff` 1 |
 | `symbolp` | `#$quotedDefnIff` 1 |

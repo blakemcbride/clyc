@@ -1,0 +1,333 @@
+200 0
+200 0
+200 0
+200 11452
+200 30
+200 35
+200 25
+200 0
+200 0
+200 0
+200 0
+200 0
+200 0
+200 0
+200 0
+200 0
+200 12
+200 0
+200 1
+200 0
+200 0
+200 0
+200 0
+200 0
+200 0
+200 0
+200 0
+200 0
+200 24
+200 0
+200 0
+200 0
+200 0
+200 0
+200 0
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 (#$stepsiblings #$intersectsWith #$siblingDisjointWith #$whollyLocatedAt-Spatial #$rivals #$registrySecurityZoneCode #$linesInside-Skinlike #$venturePartner #$friends #<(#$InverseBinaryPredicateFn #$startsAfterEndingOf)> #$agreementBasedOnProposal #$temporallyFinishedBy #$aligned-EdgeToEdge #$sportsTeamPlayers #<(#$PresentTenseVersionFn #$projectParticipants)> #<(#$InverseBinaryPredicateFn #$contiguousAfter)> #$politicalCampaignOf #$adoptiveMother #$filenameForSKS #$some #$challengee #$geopoliticalPowerConflictBetween #$rumorAbout #$remotelyConnectedTo #<(#$InverseBinaryPredicateFn #$dialects)> #$appointedToOrganization #$ingredients #$enemies #$highToVeryHighAmountOf #$sameYlocation #$lastPeriodOfPlay #$lineOfSight-ObjectToObject #$employer #$siblings #$interlockingObjects #$objectGoneUnder #<(#$PresentTenseVersionFn #$locusOfCellularProcess-Cell)> #$necessaryForAchieving #$sisterChromatids #$vicePresident #$mrDaysEqual #$equipmentTypesInconsistent #$componentInSystem-FunctionalRole #$worksWith #<(#$InverseBinaryPredicateFn #$inReplyTo)> #$marketDataProductWithContentType #$militaryPowerConflictBetween #$linked #$in-ImmersedFully #$occursDuringMajorStepsOf #$conceptTypeDomain #$accountHolder #$theoryIterations #$residesInRegion #$fACToryVerificationPredTypeForTopic #$conditionedStatementOfCaseStatement #$comprehensiveLexicalPSCForLanguage #$connectedTo-Directly #$soleHolderOfAccount #$spatiallyIncludes #$colinearQuantities #$queryVariables #$connectedToInside #$similarQueries #$quantityIntersects #$nationalAnthemOfCountry #$decisionFavors-CourtCase #$hasAlumni #$simultaneousWith #$tangentialProperPartOfSpaceRegion-Inverse #$analogousFeelings #$mother #$cyclistPrimaryProject #$acknowledgedAct #$in-Lodged #$traversalTo #$basesComplementaryBasePaired #$oppositeCollections #$subRegions #$normalOccupant #$negationMt #$coplanarCurves #$stepsister #$hasTradeRelationsWith #$humanMaleGivenNameOfString #$basinOfBodyOfWater #$drugIsFocalIngredientOfProduct #$bpv-ConcurrentMicrotheories #$redundantAssertions #$hasAgents #$ailmentEpidemicType #$sisterChromosomes #$ibtContentStrings #$disjointDirections #$sentTextMessageTo #$peerComputers #$economicPowerAccordBetween #$president #$oWLIndividual #$ogcGeometriesPartiallyOverlap ...)
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 (#$stepsiblings #$intersectsWith #$siblingDisjointWith #$whollyLocatedAt-Spatial #$rivals #$registrySecurityZoneCode #$linesInside-Skinlike #$venturePartner #$friends #<(#$InverseBinaryPredicateFn #$startsAfterEndingOf)> #$agreementBasedOnProposal #$temporallyFinishedBy #$aligned-EdgeToEdge #$sportsTeamPlayers #<(#$PresentTenseVersionFn #$projectParticipants)> #<(#$InverseBinaryPredicateFn #$contiguousAfter)> #$politicalCampaignOf #$adoptiveMother #$filenameForSKS #$some #$challengee #$geopoliticalPowerConflictBetween #$rumorAbout #$remotelyConnectedTo #<(#$InverseBinaryPredicateFn #$dialects)> #$appointedToOrganization #$ingredients #$enemies #$highToVeryHighAmountOf #$sameYlocation #$lastPeriodOfPlay #$lineOfSight-ObjectToObject #$employer #$siblings #$interlockingObjects #$objectGoneUnder #<(#$PresentTenseVersionFn #$locusOfCellularProcess-Cell)> #$necessaryForAchieving #$sisterChromatids #$vicePresident #$mrDaysEqual #$equipmentTypesInconsistent #$componentInSystem-FunctionalRole #$worksWith #<(#$InverseBinaryPredicateFn #$inReplyTo)> #$marketDataProductWithContentType #$militaryPowerConflictBetween #$linked #$in-ImmersedFully #$occursDuringMajorStepsOf #$conceptTypeDomain #$accountHolder #$theoryIterations #$residesInRegion #$fACToryVerificationPredTypeForTopic #$conditionedStatementOfCaseStatement #$comprehensiveLexicalPSCForLanguage #$connectedTo-Directly #$soleHolderOfAccount #$spatiallyIncludes #$colinearQuantities #$queryVariables #$connectedToInside #$similarQueries #$quantityIntersects #$nationalAnthemOfCountry #$decisionFavors-CourtCase #$hasAlumni #$simultaneousWith #$tangentialProperPartOfSpaceRegion-Inverse #$analogousFeelings #$mother #$cyclistPrimaryProject #$acknowledgedAct #$in-Lodged #$traversalTo #$basesComplementaryBasePaired #$oppositeCollections #$subRegions #$normalOccupant #$negationMt #$coplanarCurves #$stepsister #$hasTradeRelationsWith #$humanMaleGivenNameOfString #$basinOfBodyOfWater #$drugIsFocalIngredientOfProduct #$bpv-ConcurrentMicrotheories #$redundantAssertions #$hasAgents #$ailmentEpidemicType #$sisterChromosomes #$ibtContentStrings #$disjointDirections #$sentTextMessageTo #$peerComputers #$economicPowerAccordBetween #$president #$oWLIndividual #$ogcGeometriesPartiallyOverlap ...)
+200 NIL
+200 NIL
+200 NIL
+200 (#$stepsiblings #$intersectsWith #$siblingDisjointWith #$whollyLocatedAt-Spatial #$rivals #$registrySecurityZoneCode #$linesInside-Skinlike #$venturePartner #$friends #<(#$InverseBinaryPredicateFn #$startsAfterEndingOf)> #$agreementBasedOnProposal #$temporallyFinishedBy #$aligned-EdgeToEdge #$sportsTeamPlayers #<(#$PresentTenseVersionFn #$projectParticipants)> #<(#$InverseBinaryPredicateFn #$contiguousAfter)> #$politicalCampaignOf #$adoptiveMother #$filenameForSKS #$some #$challengee #$geopoliticalPowerConflictBetween #$rumorAbout #$remotelyConnectedTo #<(#$InverseBinaryPredicateFn #$dialects)> #$appointedToOrganization #$ingredients #$enemies #$highToVeryHighAmountOf #$sameYlocation #$lastPeriodOfPlay #$lineOfSight-ObjectToObject #$employer #$siblings #$interlockingObjects #$objectGoneUnder #<(#$PresentTenseVersionFn #$locusOfCellularProcess-Cell)> #$necessaryForAchieving #$sisterChromatids #$vicePresident #$mrDaysEqual #$equipmentTypesInconsistent #$componentInSystem-FunctionalRole #$worksWith #<(#$InverseBinaryPredicateFn #$inReplyTo)> #$marketDataProductWithContentType #$militaryPowerConflictBetween #$linked #$in-ImmersedFully #$occursDuringMajorStepsOf #$conceptTypeDomain #$accountHolder #$theoryIterations #$residesInRegion #$fACToryVerificationPredTypeForTopic #$conditionedStatementOfCaseStatement #$comprehensiveLexicalPSCForLanguage #$connectedTo-Directly #$soleHolderOfAccount #$spatiallyIncludes #$colinearQuantities #$queryVariables #$connectedToInside #$similarQueries #$quantityIntersects #$nationalAnthemOfCountry #$decisionFavors-CourtCase #$hasAlumni #$simultaneousWith #$tangentialProperPartOfSpaceRegion-Inverse #$analogousFeelings #$mother #$cyclistPrimaryProject #$acknowledgedAct #$in-Lodged #$traversalTo #$basesComplementaryBasePaired #$oppositeCollections #$subRegions #$normalOccupant #$negationMt #$coplanarCurves #$stepsister #$hasTradeRelationsWith #$humanMaleGivenNameOfString #$basinOfBodyOfWater #$drugIsFocalIngredientOfProduct #$bpv-ConcurrentMicrotheories #$redundantAssertions #$hasAgents #$ailmentEpidemicType #$sisterChromosomes #$ibtContentStrings #$disjointDirections #$sentTextMessageTo #$peerComputers #$economicPowerAccordBetween #$president #$oWLIndividual #$ogcGeometriesPartiallyOverlap ...)
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+500 "NIL is not a valid arg-position list "
+200 NIL
+500 "NIL is not a valid arg-position list "
+200 NIL
+200 NIL
+500 "NIL is not a valid arg-position list "
+500 "NIL is not a valid arg-position list "
+500 "NIL is not a valid arg-position list "
+500 "NIL is not a valid arg-position list 	at sun.reflect.NativeMethodAccessorImpl.invoke0(Native Method) 	at sun.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:62) 	at sun.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43) "
+500 "NIL is not a valid arg-position list "
+200 NIL
+500 "NIL is not a valid arg-position list "
+200 NIL
+500 "NIL is not a valid arg-position list 	at sun.reflect.NativeMethodAccessorImpl.invoke0(Native Method) 	at sun.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:62) 	at sun.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43) "
+500 "NIL is not a valid arg-position list 	at sun.reflect.NativeMethodAccessorImpl.invoke0(Native Method) 	at sun.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:62) 	at sun.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43) "
+500 "NIL is not a valid arg-position list "
+500 "NIL is not a valid arg-position list "
+500 "NIL is not a valid arg-position list 	at sun.reflect.NativeMethodAccessorImpl.invoke0(Native Method) 	at sun.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:62) 	at sun.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43) "
+500 "NIL is not a valid arg-position list "
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 T
+200 T
+200 T
+200 0
+200 22
+200 459
+200 0
+200 11
+200 149
+200 0
+200 0
+200 1
+200 0
+200 3
+200 0
+200 1230
+200 0
+200 (#$ObjectType)
+200 (#$ExistingObjectType)
+200 (#$ExistingObjectType)
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 #$CanisGenus
+200 #$Planet
+200 #$Carnivore
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 (#$elInverse)
+200 (#$dissentsFromDecision #$hasUnfriendlyStatusWith #$defectors #$dislikesEvent #$dislikesObject #$opposesAgent)
+200 (#$fosterMother #$stepmother #$adoptiveMother #$biologicalGrandmothers #$biologicalGrandfathers #$biologicalFather #$biologicalOffspring #$biologicalCousins #$biologicalSiblings)
+200 (#$fosterMother #$stepmother #$adoptiveMother #$biologicalGrandmothers #$biologicalGrandfathers #$biologicalFather #$biologicalOffspring #$biologicalCousins #$biologicalSiblings)
+200 (#$genlPreds)
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 (#$emergencyContactPerson #$friends #$hasPets)
+200 (#$emergencyContactPerson #$friends #$hasPets)
+200 (#$inverseBinaryPredicateOf #$typedGenlInverse)
+200 NIL
+200 (#$Fox #$Jackal #$Coyote-Animal #$Caninae #$AfricanWildDog #$Nyctereutes #$RaccoonDog #$Dhole #$SardinianDhole #$CerdocyonAvius #$Short-earedDog #$Speothos #$BushDog #$Plasmodium #$Titmouse #$Bedbug #$Sunfish #$Neisseriaceae-Family #$Australopithecus #$TaxaceaeFamily #<(#$CollectionUnionFn (#$TheSet #$Fungus #$Bacterium))> #$Flavimonas #$Flavobacterium #$Corynebacterium #$Enterococcaceae #$Staphylococcaceae #$Pangolin #$HumanWithDwarfism #$Oomycota #<(#$SubcollectionOfWithRelationToFn #$Person #$hasPhysiologicalConditionType #$Dwarfism)> #<(#$CollectionDifferenceFn #$Organism-Whole #$Animal)> #<(#$AbnormalFn #$Organism-Whole)> #<(#$SubcollectionOfWithRelationFromTypeFn #$Organism-Whole #$consumerInEcosystem #$Ecosystem)> #<(#$SubcollectionOfWithRelationFromTypeFn #$Organism-Whole #$producerInEcosystem #$Ecosystem)> #<(#$SubcollectionOfWithRelationFromFn #$Organism-Whole #$biologicalRelatives (#$SomeFn #$Organism-Whole))> #<(#$SubcollectionOfWithRelationFromFn #$Organism-Whole #$relatives (#$SomeFn #$Organism-Whole))> #$Ectotherm #$Clone #$Hermaphrodite #$Treponemataceae #$Exotic-Foreign #$Extraterrestrial #$Carnivore #$AquaticOrganism #$Animal #$TerrestrialOrganism #$Lichen #$Autotroph #$Heterotroph #$MulticellularOrganism #$Phototroph #$Martin-Bird #$MycobacteriumTuberculosis #$AerobicOrganism #$AnaerobicOrganism #$AcinetobacterLwoffi #$EubacteriumLimosum #$EubacteriumLentum #$EnterobacterGergoviae #$CitrobacterKoseri #$CitrobacterAmalonaticus #$BacteroidesVulgatus #$BacteroidesUniformis #$BacteroidesThetaiotaomicron #$BacteroidesObatus #$PeptostreptococcusMicros #$EnterococcusCasseliflavus #$ClostridiumSordellii #$StreptococcusSalivarius #$MexicanFreeTailedBat #$Vaccinated-Generic #$Unvaccinated-Generic #$EukaryoticOrganism #$DivisionGnetophyta #$Microorganism)
+200 (#$Oomycota #$BaskingShark #$Javelina #$RingTailedLemur #$Arthropod #$Sensor #$Elephantidae #$Ruminant #$InflatedHeelsplitter #$AquaticOrganism #$SemiSolidTangibleThing #$FatPocketbook #$OneDimensionalThing #$CumberlandMonkeyfacePearlyMussel #$SchistosomaJaponica #$OpenGISGeometry #$SpeckledPocketbook #$Translucent #$Acrocanthosaurus #$LittleWingPearlyMussel #$FungusBLO #$EquineAnimal #$Stirrupshell #$Twisted #$TwoDimensionalThing #$AppalachianMonkeyfacePearlyMussel #$LouisianaPearlshell #$PhysiologicalFeatureOfSurface #$CornerOnObject #$FineLinedPocketbook #$OuachitaRockPocketbook #$TrichinellaSpiralis #$Lubricant #$NecatorAmericanus #$Intangible #$EnergyStuff #$PaleLilliputPearlyMussel #$Virus #$Cnidaria #$ScaledAnimal #$Albatross #$Gorilla #$Porifera #$Swastika #$SouthernAcornshell #$FlatPigtoe #$Artifact-Generic #$DireWolf #<(#$ImitationOfCollectionFn #$Person)> #$EnterobiusVermicularis #$HaploidOrganism #<(#$MeaningInSystemFn #$SENSUS-Information1997 "ONE-OR-TWO-D-LOCATION")> #$HylobatidaeFamily #$SingleCellOrganism #$PinkMucketPearlyMussel #$PandaBear #$Platyhelminthes #$TarRiverSpinymussel #$OrangeFootPimpleBackPearlyMussel #$BirdwingPearlyMussel #$CrackingPearlyMussel #$VisualPattern #$WoollyMammoth #<(#$CollectionDifferenceFn #$Animal #$HomoSapiens)> #$SouthernCombshell #$Clubshell #$Transparent #$MedicalProcedureOrData #$MicroscopicScaleObject #$AnimalCell #$ArkansasFatmucket #$Australopithecus #$OnchocercaVolvulus #$Nematode #$WhiteWartybackPearlyMussel #$CarnivoreOrder #$YellowBlossomPearlyMussel #$Statement #$Lophophorata #$Quadruped #$HomogeneousStructure #$HigginsEyePearlyMussel #$BlackClubshell #$NonPersonAnimal #$AscarisLumbricoides #$WuchereriaBancrofti #$GreenBlossomPearlyMussel #$Cavity #$Pig #$Herbivore #$SurgicalProcedureOrCardiacValve #$AlmostTransparent #$BiochemicallyHarmfulSubstance #$Deceased #$GeographicalThing #$Bowerbird #$CumberlandBeanPearlyMussel #$SlowLoris #$Philodota #$Aardvark ...)
+200 (#$Coyote-Animal #$Wolf #$Jackal #<(#$CollectionIntersection2Fn #$OldWorldPolecat #$DomesticatedAnimal)> #<(#$JuvenileFn #$DomesticatedAnimal)> #$Breed #$DomesticPet #$Mule #$Livestock #$Poultry #$Horse-Domesticated #$Sheep-Domestic #$Goat-Domestic #$Pig-Domesticated #$BeastOfBurden)
+200 T
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 (#$mutualAcquaintances #$awareOf #$awareOfExistenceOf #$acquaintedWith #$linked #$spatiallyDisjoint #$spatiallyRelated #$partwiseDisjoint #$temporallyCoexist #$temporallyIntersects #$temporalBoundsIntersect #$temporallyRelated)
+200 NIL
+200 (#$temporallyIntersects #$temporalBoundsIntersect #$temporallyRelated)
+200 (#$mutualAcquaintances #$awareOfExistenceOf #$acquaintedWith #$spatiallyDisjoint #$spatiallyRelated #$partwiseDisjoint #$webConceptuallyRelated #$awareOf #$coreRelatives #$children #$linkedViaAffiliation #$linked #$temporallyCoexist #$isLicensedBy #$affiliatedWith #$relatives #$biologicalRelatives #$biologicalOffspring #$temporallyIntersects #$temporalBoundsIntersect #$temporallyRelated)
+200 (#$loves #$knowsAbout #$agentInterestedIn #$vestedInterest #$positiveVestedInterest #$likesObject #$awareOf #$temporallyRelated #$temporalBoundsIntersect #$temporallyIntersects #$temporallyCoexist #$awareOfExistenceOf #$linked #$acquaintedWith #$spatiallyRelated #$partwiseDisjoint #$spatiallyDisjoint #$mutualAcquaintances #$likesAsFriend)
+200 (#$hasEmotionAbout #$into-UnderspecifiedContainer #$likes-Generic #$knowsAbout #$agentInterestedIn #$vestedInterest #$positiveVestedInterest #$likesObject #$awareOfExistenceOf #$acquaintedWith #$spatiallyRelated #$partwiseDisjoint #$spatiallyDisjoint #$mutualAcquaintances #$likesAsFriend #$endsAfterStartingOf #$startsNoEarlierThanStartingOf #$startsAfterStartingOf #$ancestors #<(#$InverseBinaryPredicateFn #$children)> #$awareOf #$coreRelatives #$mother #$linkedViaAffiliation #$linked #$temporallyRelated #$temporalBoundsIntersect #$temporallyIntersects #$temporallyCoexist #$affiliatedWith #$relatives #$biologicalRelatives #$biologicalMother)
+200 (#$likesObject #$awareOfExistenceOf #$linked #$acquaintedWith #$spatiallyRelated #$partwiseDisjoint #$spatiallyDisjoint #$mutualAcquaintances #$likesAsFriend #$knowsAbout #$agentInterestedIn #$vestedInterest #$positiveVestedInterest #$economicInterestIn #$ableToAffect #$possessiveRelation #$hasOwnershipIn #$awareOf #$temporallyRelated #$temporalBoundsIntersect #$temporallyIntersects #$temporallyCoexist #$hasRightsOver #$owns)
+200 (#$temporallyRelated #$temporalBoundsIntersect #$temporallyIntersects #$knowsAbout #$awareOf #$agentInterestedIn #$vestedInterest #$negativeVestedInterest #$hates #$genlInverse)
+200 (#<(#$CollectionDifferenceFn #$SomethingExisting #$Organization)> #$PortableObject #$NonPersonAnimal #$TameAnimal #$DomesticatedAnimal #$DomesticPet #$TerrestrialFunctioningObject #$TerrestrialOrganism #$Homeotherm #$AirBreathingVertebrate #$Sentient #$SentientAnimal #$LeftAndRightSidedObject #$FrontAndBackSidedObject #$BilateralObject #$TopAndBottomSidedObject #$HexalateralObject #$HumanScaleObject #<(#$CollectionUnionFn (#$TheSet #$AxisymmetricObject #$BilateralObject))> #$AxisymmetricObject #$BilaterallySymmetricObject #$MulticellularOrganism #$Coelomate #$ChordataPhylum #$Vertebrate #$Amniote #$Mammal #$ViviparousAnimal #$Eutheria #$CompositeTangibleAndIntangibleObject #$Agent-PartiallyTangible #<(#$CollectionUnionFn (#$TheSet #$Person #$Animal))> #<(#$CollectionUnionFn (#$TheSet #$DeadAnimal #$Animal))> #<(#$CollectionUnionFn (#$TheSet #$AirTransportationDevice #$Animal))> #<(#$CollectionUnionFn (#$TheSet #$Animal #<(#$GroupFn #$Animal)>))> #<(#$CollectionUnionFn (#$TheSet #$SolidTangibleThing #$LiquidTangibleThing))> #<(#$CollectionUnionFn (#$TheSet #$SolidTangibleThing #$GaseousTangibleThing #$LiquidTangibleThing))> #$Container-Underspecified #$NonFluidlikeTangibleThing #$ContainerIndependentShapedThing #$SolidTangibleThing #$AerobicBLO #$AerobicOrganism #$Agent-NonGeographical #$EmbodiedAgent #$IndividualAgent #$PerceptualAgent #$PerceptualAgent-Embodied #<(#$CollectionUnionFn (#$TheSet #$PlantBLO #$AnimalBLO))> #$AnimalBLO #<(#$CollectionUnionFn (#$TheSet #$Agent-Generic #<(#$GroupFn #$Agent-Generic)>))> #<(#$CollectionUnionFn (#$TheSet #$InformationBearingThing #$Agent-Generic))> #$Agent-Underspecified #$PartiallyIntangible #$PartiallyIntangibleIndividual #<(#$CollectionUnionFn (#$TheSet #$Agent-Generic #$ComputerAccount))> #$Agent-Generic #$Agent-NonArtifactual #<(#$CollectionUnionFn (#$TheSet #$BiologicalLivingObject #<(#$GroupFn #$BiologicalLivingObject)>))> #<(#$CollectionUnionFn (#$TheSet #$BiologicalLivingObject #$FictionalCharacter))> #$OrganicMaterial #$FixedFunctionalSystem #$TemporallyContinuousThing #$System #$FunctionalSystem #$PhysicalSystem #$ThermodynamicSystem #$ThermodynamicSystem-Open #$Opaque #$BiologicalLivingObject #<(#$CollectionUnionFn (#$TheSet #$Organism-Whole #$Cell))> #$Organism-Whole #$EukaryoticOrganism #$Animal #$NonHumanAnimal #$CarnivoreOrder #$FelidaeFamily #$FelisGenus #$Cat #$DomesticCat #<(#$CollectionDifferenceFn #$Thing #$PerceptualAgent)> #$ExanimateObject #$NaturalTangibleStuff #$Landmark-Underspecified #$Region-Underspecified #$Boundary-Underspecified #$SpatialThing-Localized #$TemporallyExistingThing #$SomethingExisting #<(#$CollectionDifferenceFn #$SpatialThing #$Situation)> #$SpatialThing-NonSituational #$EnduringThing-Localized #$PolyDimensionalThing #$ThreeDimensionalThing #$PartiallyTangible #<(#$CollectionUnionFn (#$TheSet #$TemporalThing #$Collection))> #$TemporalThing #<(#$CollectionDifferenceFn #$Thing #$Person)> #<(#$CollectionDifferenceFn #$TemporalThing #$BiologicalLivingObject)> #$InanimateObject ...)
+200 (#<(#$CollectionDifferenceFn #$Thing #$PerceptualAgent)> #$ExanimateObject #$NaturalTangibleStuff #$Landmark-Underspecified #$Region-Underspecified #$Boundary-Underspecified #$SpatialThing-Localized #$TemporallyExistingThing #$SomethingExisting #<(#$CollectionDifferenceFn #$SpatialThing #$Situation)> #$SpatialThing-NonSituational #$EnduringThing-Localized #$PolyDimensionalThing #$ThreeDimensionalThing #$PartiallyTangible #<(#$CollectionUnionFn (#$TheSet #$TemporalThing #$Collection))> #$TemporalThing #<(#$CollectionDifferenceFn #$Thing #$Person)> #<(#$CollectionDifferenceFn #$TemporalThing #$BiologicalLivingObject)> #$InanimateObject #$InanimateObject-Natural #$FiniteSpatialThing #$AstronomicalObject #$SpatiallyBoundedThing #$AstronomicalBody #$PlanetaryBody #$PositiveDimensionalThing #$Thing #$Location-Underspecified #$Trajector-Underspecified #$Individual #<(#$CollectionUnionFn (#$TheSet #$SpatialThing #$VectorInterval))> #$SpatialThing #$SpatiallyContinuousThing #$ShapedObject #$RoundObject #$Planet)
+200 NIL
+200 (#$Carnivore #$Quadruped #$CanineAnimal #$CanisGenus #<(#$CollectionDifferenceFn #$SomethingExisting #$Organization)> #$PortableObject #$NonPersonAnimal #$TameAnimal #$DomesticatedAnimal #$DomesticPet #$TerrestrialFunctioningObject #$TerrestrialOrganism #$Homeotherm #$AirBreathingVertebrate #$Sentient #$SentientAnimal #$LeftAndRightSidedObject #$FrontAndBackSidedObject #$BilateralObject #$TopAndBottomSidedObject #$HexalateralObject #$HumanScaleObject #<(#$CollectionUnionFn (#$TheSet #$AxisymmetricObject #$BilateralObject))> #$AxisymmetricObject #$BilaterallySymmetricObject #$MulticellularOrganism #$Coelomate #$ChordataPhylum #$Vertebrate #$Amniote #$Mammal #$ViviparousAnimal #$Eutheria #$CompositeTangibleAndIntangibleObject #$Agent-PartiallyTangible #<(#$CollectionUnionFn (#$TheSet #$Person #$Animal))> #<(#$CollectionUnionFn (#$TheSet #$DeadAnimal #$Animal))> #<(#$CollectionUnionFn (#$TheSet #$AirTransportationDevice #$Animal))> #<(#$CollectionUnionFn (#$TheSet #$Animal #<(#$GroupFn #$Animal)>))> #<(#$CollectionUnionFn (#$TheSet #$SolidTangibleThing #$LiquidTangibleThing))> #<(#$CollectionUnionFn (#$TheSet #$SolidTangibleThing #$GaseousTangibleThing #$LiquidTangibleThing))> #$Container-Underspecified #$NonFluidlikeTangibleThing #$ContainerIndependentShapedThing #$SolidTangibleThing #$AerobicBLO #$AerobicOrganism #$Agent-NonGeographical #$EmbodiedAgent #$IndividualAgent #$PerceptualAgent #$PerceptualAgent-Embodied #<(#$CollectionUnionFn (#$TheSet #$PlantBLO #$AnimalBLO))> #$AnimalBLO #<(#$CollectionUnionFn (#$TheSet #$Agent-Generic #<(#$GroupFn #$Agent-Generic)>))> #<(#$CollectionUnionFn (#$TheSet #$InformationBearingThing #$Agent-Generic))> #$Agent-Underspecified #$PartiallyIntangible #$PartiallyIntangibleIndividual #<(#$CollectionUnionFn (#$TheSet #$Agent-Generic #$ComputerAccount))> #$Agent-Generic #$Agent-NonArtifactual #<(#$CollectionUnionFn (#$TheSet #$BiologicalLivingObject #<(#$GroupFn #$BiologicalLivingObject)>))> #<(#$CollectionUnionFn (#$TheSet #$BiologicalLivingObject #$FictionalCharacter))> #$OrganicMaterial #$NaturalTangibleStuff #$FixedFunctionalSystem #$FiniteSpatialThing #$SpatiallyContinuousThing #$SpatiallyBoundedThing #$TemporallyContinuousThing #$System #$FunctionalSystem #$PhysicalSystem #$ThermodynamicSystem #$ThermodynamicSystem-Open #$Landmark-Underspecified #$Region-Underspecified #$Boundary-Underspecified #$SpatialThing-Localized #<(#$CollectionUnionFn (#$TheSet #$TemporalThing #$Collection))> #$TemporalThing #$TemporallyExistingThing #$SomethingExisting #<(#$CollectionDifferenceFn #$SpatialThing #$Situation)> #$SpatialThing-NonSituational #$EnduringThing-Localized #$Location-Underspecified #$Trajector-Underspecified #$Individual #<(#$CollectionUnionFn (#$TheSet #$SpatialThing #$VectorInterval))> #$SpatialThing #$PositiveDimensionalThing #$PolyDimensionalThing #$ThreeDimensionalThing #$PartiallyTangible #$Opaque #$BiologicalLivingObject #<(#$CollectionUnionFn (#$TheSet #$Organism-Whole #$Cell))> #$Organism-Whole ...)
+200 (#$ThePrototypicalDog)
+200 (#$ThePrototypicalDog)
+200 (#$ThePrototypicalDog)
+200 (#$ThePrototypicalDog)
+200 (#$SolidPlanetaryBody #$Opaque #$Resources #$StructuralSupportStuff #$LandStuff #$RockyPlanetaryStuff #$Solid-StateOfMatter #<(#$SolidFn #$RockyPlanetaryStuff)> #$VeryHighAmountOfBioDeteriorationResistance #<(#$CollectionUnionFn (#$TheSet #$SolidTangibleThing #$LiquidTangibleThing))> #<(#$CollectionUnionFn (#$TheSet #$SolidTangibleThing #$GaseousTangibleThing #$LiquidTangibleThing))> #$Container-Underspecified #$SolidTangibleThing #$ContainerIndependentShapedThing #$NonFluidlikeTangibleThing #$StoneStuff #$Pileable #<(#$CollectionUnionFn (#$TheSet #$StoneObject-Natural #<(#$GroupFn #$StoneObject-Natural)>))> #$StoneObject-Natural #$RockyPlanetaryBody #<(#$SmallFn #$Planet)> #$TerrestrialPlanet #$CelestialObject #$CelestialBody #<(#$CollectionDifferenceFn #$Thing #$PerceptualAgent)> #$ExanimateObject #$NaturalTangibleStuff #<(#$CollectionDifferenceFn #$TemporalThing #$BiologicalLivingObject)> #$Agent-Underspecified #$SurfaceRegion-Underspecified #$SomethingExisting #<(#$CollectionDifferenceFn #$SpatialThing #$Situation)> #$SpatialThing-NonSituational #$EnduringThing-Localized #$PolyDimensionalThing #$ThreeDimensionalThing #$aura:TangibleEntity #$PartiallyTangible #$InanimateObject #$InanimateObject-Natural #$FiniteSpatialThing #$AstronomicalObject #$SpatiallyBoundedThing #$AstronomicalBody #$PlanetaryBody #$PositiveDimensionalThing #$SpatiallyContinuousThing #$ShapedObject #$RoundObject #$Landmark-Underspecified #$Region-Underspecified #$Boundary-Underspecified #<(#$CollectionUnionFn (#$TheSet #$SpatialThing #$VectorInterval))> #$SpatialThing #$Location-Underspecified #$Trajector-Underspecified #$Individual #<(#$CollectionUnionFn (#$TheSet #$TemporalThing #$Collection))> #$aura:Thing #$TemporalThing #$TemporallyExistingThing #$SpatialThing-Localized #<(#$CollectionDifferenceFn #$Thing #$Person)> #<(#$SpatialScaleComparableIndividualsFn #$Kilometer)> #$Thing #$rdfs:Resource #$owl:Thing #$Planet #$PlanetInTheSolarSystem)
+200 (#$SpatiallyDisjointObjectType #$BiologicalTaxon #$FacetInstanceCollection #$BiologicalSpecies #$ObjectType #$StuffType #<(#$StuffTypeWRTPredFn #$timeSlices)> #$TemporalStuffType #$FixedOrderCollection #<(#$CollectionUnionFn (#$TheSet #$FirstOrderCollection #$Artifact-Generic))> #$FirstOrderCollection #$ExistingObjectType #$OrganismClassificationType #$DomesticatedAnimalType #$ConventionalClassificationType #$SomeSampleKindsOfMammal-Biology-Topic #<(#$CollectionUnionFn (#$TheSet #$Collection #$Predicate))> #$MathematicalOrComputationalThing #$MathematicalThing #<(#$CollectionDifferenceFn #$Thing #$PerceptualAgent)> #$AtemporalThing #$PartiallyIntangible #<(#$CollectionDifferenceFn #$Thing #$Person)> #$Intangible #$AspatialThing #$AbstractThing #<(#$CollectionUnionFn (#$TheSet #$Predicate #$SetOrCollection))> #$SetOrCollection #<(#$CollectionUnionFn (#$TheSet #$Collection #$Set-Mathematical))> #$Thing #<(#$CollectionUnionFn (#$TheSet #$TemporalThing #$Collection))> #$Collection #<(#$CollectionUnionFn (#$TheSet #$FacetInstanceCollection #$ClarifyingCollectionType))> #$ClarifyingCollectionType #$QAClarifyingCollectionType #$KEClarifyingCollectionType)
+200 (#$Landmark-Underspecified #$Region-Underspecified #$Boundary-Underspecified #<(#$CollectionUnionFn (#$TheSet #$SpatialThing #$VectorInterval))> #$SpatialThing #$Location-Underspecified #$Trajector-Underspecified #$Individual #$TemporalThing #$TemporallyExistingThing #$SpatialThing-Localized #$ObjectType #$StuffType #<(#$StuffTypeWRTPredFn #$timeSlices)> #$TemporalStuffType #$FixedOrderCollection #<(#$CollectionUnionFn (#$TheSet #$FirstOrderCollection #$Artifact-Generic))> #$FirstOrderCollection #$ExistingObjectType #<(#$CollectionUnionFn (#$TheSet #$Collection #$Predicate))> #$MathematicalOrComputationalThing #$MathematicalThing #<(#$CollectionDifferenceFn #$Thing #$PerceptualAgent)> #$AtemporalThing #$PartiallyIntangible #<(#$CollectionDifferenceFn #$Thing #$Person)> #$Intangible #$AspatialThing #$AbstractThing #<(#$CollectionUnionFn (#$TheSet #$Predicate #$SetOrCollection))> #$SetOrCollection #<(#$CollectionUnionFn (#$TheSet #$Collection #$Set-Mathematical))> #$Thing #<(#$CollectionUnionFn (#$TheSet #$TemporalThing #$Collection))> #$Collection #$ConventionalClassificationType #$OrganismClassificationType #$DomesticatedAnimalType)
+200 (#$Location-Underspecified #$Trajector-Underspecified #$Individual #$ObjectType #$StuffType #<(#$StuffTypeWRTPredFn #$timeSlices)> #$TemporalStuffType #$FixedOrderCollection #<(#$CollectionUnionFn (#$TheSet #$FirstOrderCollection #$Artifact-Generic))> #$FirstOrderCollection #$ExistingObjectType #<(#$CollectionUnionFn (#$TheSet #$Collection #$Predicate))> #$MathematicalOrComputationalThing #$MathematicalThing #<(#$CollectionDifferenceFn #$Thing #$PerceptualAgent)> #$AtemporalThing #$PartiallyIntangible #<(#$CollectionDifferenceFn #$Thing #$Person)> #$Intangible #$AspatialThing #$AbstractThing #<(#$CollectionUnionFn (#$TheSet #$Predicate #$SetOrCollection))> #$SetOrCollection #<(#$CollectionUnionFn (#$TheSet #$Collection #$Set-Mathematical))> #$Thing #<(#$CollectionUnionFn (#$TheSet #$TemporalThing #$Collection))> #$Collection #$ConventionalClassificationType #$OrganismClassificationType #$DomesticatedAnimalType)
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 (#$inverseBinaryPredicateOf #$owl:inverseOf #$elInverse)
+200 (#$boyfriend #$girlfriend #$friends)
+200 (#$inverseBinaryPredicateOf #$owl:inverseOf #$elInverse)
+200 (#$investmentProperty #$cashReserves #$fixedAssetOf #$intangibleAssetOf #$assets #$hasPets #$owns)
+200 NIL
+200 (#$boyfriend #$girlfriend #$friends #$emergencyContactPerson #$likesAsFriend #$investmentProperty #$cashReserves #$fixedAssetOf #$intangibleAssetOf #$assets #$hasPets #$owns)
+200 (#$typedGenlInverse #$elInverse #$owl:inverseOf #$inverseBinaryPredicateOf #$genlInverse #$loves #$biologicalMother)
+200 (#$PlanetInTheSolarSystem #$GasGiant #<(#$LargeFn #$Planet)> #$InferiorTerrestrialPlanet #$TerrestrialPlanet #<(#$SmallFn #$Planet)> #$Planet #<(#$MaleFn #<(#$JuvenileFn #$Cat)>)> #<(#$SubcollectionOfWithRelationToTypeFn #<(#$JuvenileFn #$Cat)> #$on-Physical #$Terrace-Topographical)> #<(#$SubcollectionOfWithRelationToTypeFn #<(#$JuvenileFn #$Cat)> #$on-Physical #$Bed-PieceOfFurniture)> #<(#$SubcollectionOfWithRelationToTypeFn #<(#$JuvenileFn #$Cat)> #$objectFoundInLocation #$Basket)> #<(#$SubcollectionOfWithRelationToTypeFn #<(#$JuvenileFn #$Cat)> #$objectFoundInLocation #$OutdoorLocation)> #<(#$JuvenileFn #$Cat)> #<(#$SubcollectionOfWithRelationToTypeFn #$Cat #$on-Physical #$Bookcase)> #<(#$MaleFn #$Cat)> #$SiameseCat #$TabbyCat #$BurmeseCat #$PersianCat #$HimalayanCat #$MaineCoonCat #$CornishRex #$Abyssinian-Cat #$Balinese-Cat #$DevonRex #$ManxCat #$DomesticCat-MixedBreed #$DomesticCat #$Cat)
+200 (#<(#$FemaleFn #$Wolf-Red)> #$Wolf-Red #$Wolf-Gray #$RedWolf #$LDavidMech #$HokkaidoWolf #$Mission #$TibetanWolf #$RussianWolf #$IberianWolf #$VancouverIslandWolf #$WolfOfSoissons #$WolvesOfParis #$WolfOfGubbio #$WolfOfAnsbach #$WolfOfGysinge #$Wolf #<(#$SubcollectionOfWithRelationToFn #$Dog #$sizeParameterOfObject #<(#$RelativeGenericValueFn #$sizeParameterOfObject #$Dog #$veryLowToLowAmountOf)>)> #<(#$SubcollectionOfWithRelationToTypeFn #$Dog #$on-Physical #$Sofa-PieceOfFurniture)> #<(#$SubcollectionOfWithRelationToTypeFn #<(#$SubcollectionOfWithRelationToTypeFn #$Dog #$objectFoundInLocation #$House-Modern)> #$on-Physical #$FloorInAConstruction)> #<(#$SubcollectionOfWithRelationToTypeFn #$Dog #$objectFoundInLocation #$House-Modern)> #<(#$JuvenileFn #$Dog)> #<(#$FemaleFn #$Dog)> #$AnatolianShepherd #$AustralianShepherd #$AustralianCattleDog #$WelshCorgi-Cardigan #$BeardedCollie #$Akita-TheDog #$Vizsla #$SharPei #$MiniatureSchnauzer #$StandardSchnauzer #$GiantSchnauzer #$Puli #$PortugueseWaterDog #$Pointer-TheDog #$GreatPyrenees #$GermanPointer-Wirehaired #$Pointer-GermanShorthaired #$Pointer-GermanWireHaired #$AfghanHound #$ChineseCrested #$AlaskanMalamute #$BichonFrise #$BelgianSheepdog #$BorderCollie #$BerneseMountainDog #$BouvierDesFlandres #$Boxer-TheDog #$Briard #$BullMastiff #$GermanShepherd #$ChowChow #$Dalmatian #$GreatDane #$EnglishSetter #$GordonSetter #$IrishSetter #$Setter-TheDog #$Keeshond #$EnglishToyTerrierBlackTan #$ToyFoxTerrier #$TenterfieldTerrier #$JapaneseTerrier #$CeskyTerrier #$FoxTerrierSmooth #$RatoneroBodegueroAndaluz #$KaikadiDog #$AtlasTerrier #$ParsonRussellTerrier #$AmericanHairlessTerrier #$BullAndTerrier #$BrazilianTerrier #$GlenOfImaalTerrier #$EnglishWhiteTerrier #$ChileanFoxTerrier #$RatTerrier #$PlummerTerrier #$BullTerrierMiniature #$DandieDinmontTerrier #$BluePaulTerrier #$MiniatureFoxTerrier #$RussellTerrier #$Jagdterrier #$TeddyRooseveltTerrier #$WelshTerrier #$BlackRussianTerrier #$PatterdaleTerrier #$Terrier-FunctionalGroup #$NovaScotiaDuckTollingRetriever #$CurlyCoatedRetriever #$ChesapeakeBayRetriever #$LabradorRetriever #$GoldenRetriever #$Retriever-Dog #$Kuvasz #$AmericanWaterSpaniel #$CockerSpaniel #$Brittany-TheDog ...)
+200 (#<(#$FemaleFn #$Wolf-Red)> #$Wolf-Red #$Wolf-Gray #$RedWolf #$LDavidMech #$HokkaidoWolf #$Mission #$TibetanWolf #$RussianWolf #$IberianWolf #$VancouverIslandWolf #$WolfOfSoissons #$WolvesOfParis #$WolfOfGubbio #$WolfOfAnsbach #$WolfOfGysinge #$Wolf #<(#$FemaleFn #$Dog)> #<(#$SubcollectionOfWithRelationToFn #$Dog #$sizeParameterOfObject #<(#$RelativeGenericValueFn #$sizeParameterOfObject #$Dog #$veryLowToLowAmountOf)>)> #<(#$JuvenileFn #$Dog)> #<(#$SubcollectionOfWithRelationToTypeFn #$Dog #$on-Physical #$Sofa-PieceOfFurniture)> #<(#$SubcollectionOfWithRelationToTypeFn #<(#$SubcollectionOfWithRelationToTypeFn #$Dog #$objectFoundInLocation #$House-Modern)> #$on-Physical #$FloorInAConstruction)> #<(#$SubcollectionOfWithRelationToTypeFn #$Dog #$objectFoundInLocation #$House-Modern)> #$AnatolianShepherd #$AustralianShepherd #$AustralianCattleDog #$WelshCorgi-Cardigan #$BeardedCollie #$Akita-TheDog #$Vizsla #$SharPei #$MiniatureSchnauzer #$StandardSchnauzer #$GiantSchnauzer #$Puli #$PortugueseWaterDog #$Pointer-TheDog #$GreatPyrenees #$GermanPointer-Wirehaired #$Pointer-GermanShorthaired #$Pointer-GermanWireHaired #$AfghanHound #$ChineseCrested #$AlaskanMalamute #$BichonFrise #$BelgianSheepdog #$BorderCollie #$BerneseMountainDog #$BouvierDesFlandres #$Boxer-TheDog #$Briard #$BullMastiff #$GermanShepherd #$ChowChow #$Dalmatian #$GreatDane #$EnglishSetter #$GordonSetter #$IrishSetter #$Setter-TheDog #$Keeshond #$EnglishToyTerrierBlackTan #$ToyFoxTerrier #$TenterfieldTerrier #$JapaneseTerrier #$CeskyTerrier #$FoxTerrierSmooth #$RatoneroBodegueroAndaluz #$KaikadiDog #$AtlasTerrier #$ParsonRussellTerrier #$AmericanHairlessTerrier #$BullAndTerrier #$BrazilianTerrier #$GlenOfImaalTerrier #$EnglishWhiteTerrier #$ChileanFoxTerrier #$RatTerrier #$PlummerTerrier #$BullTerrierMiniature #$DandieDinmontTerrier #$BluePaulTerrier #$MiniatureFoxTerrier #$RussellTerrier #$Jagdterrier #$TeddyRooseveltTerrier #$WelshTerrier #$BlackRussianTerrier #$PatterdaleTerrier #$Terrier-FunctionalGroup #$NovaScotiaDuckTollingRetriever #$CurlyCoatedRetriever #$ChesapeakeBayRetriever #$LabradorRetriever #$GoldenRetriever #$Retriever-Dog #$Kuvasz #$AmericanWaterSpaniel #$CockerSpaniel #$Brittany-TheDog ...)
+200 (#$Jackal #<(#$FemaleFn #$Wolf-Red)> #$Wolf-Red #$Wolf-Gray #$RedWolf #$LDavidMech #$HokkaidoWolf #$Mission #$TibetanWolf #$RussianWolf #$IberianWolf #$VancouverIslandWolf #$WolfOfSoissons #$WolvesOfParis #$WolfOfGubbio #$WolfOfAnsbach #$WolfOfGysinge #$Wolf #<(#$FemaleFn #$Dog)> #<(#$SubcollectionOfWithRelationToFn #$Dog #$sizeParameterOfObject #<(#$RelativeGenericValueFn #$sizeParameterOfObject #$Dog #$veryLowToLowAmountOf)>)> #<(#$JuvenileFn #$Dog)> #<(#$SubcollectionOfWithRelationToTypeFn #$Dog #$on-Physical #$Sofa-PieceOfFurniture)> #<(#$SubcollectionOfWithRelationToTypeFn #<(#$SubcollectionOfWithRelationToTypeFn #$Dog #$objectFoundInLocation #$House-Modern)> #$on-Physical #$FloorInAConstruction)> #<(#$SubcollectionOfWithRelationToTypeFn #$Dog #$objectFoundInLocation #$House-Modern)> #$AnatolianShepherd #$AustralianShepherd #$AustralianCattleDog #$WelshCorgi-Cardigan #$BeardedCollie #$Akita-TheDog #$Vizsla #$SharPei #$MiniatureSchnauzer #$StandardSchnauzer #$GiantSchnauzer #$Puli #$PortugueseWaterDog #$Pointer-TheDog #$GreatPyrenees #$GermanPointer-Wirehaired #$Pointer-GermanShorthaired #$Pointer-GermanWireHaired #$AfghanHound #$ChineseCrested #$AlaskanMalamute #$BichonFrise #$BelgianSheepdog #$BorderCollie #$BerneseMountainDog #$BouvierDesFlandres #$Boxer-TheDog #$Briard #$BullMastiff #$GermanShepherd #$ChowChow #$Dalmatian #$GreatDane #$EnglishSetter #$GordonSetter #$IrishSetter #$Setter-TheDog #$Keeshond #$EnglishToyTerrierBlackTan #$ToyFoxTerrier #$TenterfieldTerrier #$JapaneseTerrier #$CeskyTerrier #$FoxTerrierSmooth #$RatoneroBodegueroAndaluz #$KaikadiDog #$AtlasTerrier #$ParsonRussellTerrier #$AmericanHairlessTerrier #$BullAndTerrier #$BrazilianTerrier #$GlenOfImaalTerrier #$EnglishWhiteTerrier #$ChileanFoxTerrier #$RatTerrier #$PlummerTerrier #$BullTerrierMiniature #$DandieDinmontTerrier #$BluePaulTerrier #$MiniatureFoxTerrier #$RussellTerrier #$Jagdterrier #$TeddyRooseveltTerrier #$WelshTerrier #$BlackRussianTerrier #$PatterdaleTerrier #$Terrier-FunctionalGroup #$NovaScotiaDuckTollingRetriever #$CurlyCoatedRetriever #$ChesapeakeBayRetriever #$LabradorRetriever #$GoldenRetriever #$Retriever-Dog #$Kuvasz #$AmericanWaterSpaniel #$CockerSpaniel ...)
+200 NIL
+200 NIL
+200 NIL
+200 T
+200 T
+200 T
+200 T
+200 T
+200 T
+200 NIL
+200 T
+200 T
+200 T
+200 T
+200 NIL
+200 T
+200 T
+200 T
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 (((#$genls #$Carnivore #$Organism-Whole) :TRUE) ((#$genls #$Organism-Whole #<(#$CollectionUnionFn (#$TheSet #$Organism-Whole #$Cell))>) :TRUE) ((#$genls #<(#$CollectionUnionFn (#$TheSet #$Organism-Whole #$Cell))> #$BiologicalLivingObject) :TRUE) ((#$disjointWith #$BiologicalLivingObject #<(#$CollectionDifferenceFn #$TemporalThing #$BiologicalLivingObject)>) :TRUE) ((#$genls #$InanimateObject #<(#$CollectionDifferenceFn #$TemporalThing #$BiologicalLivingObject)>) :TRUE) ((#$genls #$InanimateObject-Natural #$InanimateObject) :TRUE) ((#$genls #$AstronomicalObject #$InanimateObject-Natural) :TRUE) ((#$genls #$AstronomicalBody #$AstronomicalObject) :TRUE) ((#$genls #$PlanetaryBody #$AstronomicalBody) :TRUE) ((#$genls #$Planet #$PlanetaryBody) :TRUE))
+200 (((#$genls #$Planet #$PlanetaryBody) :TRUE) ((#$genls #$PlanetaryBody #$AstronomicalBody) :TRUE) ((#$genls #$AstronomicalBody #$AstronomicalObject) :TRUE) ((#$disjointWith #$AstronomicalObject #$OrganicMaterial) :TRUE) ((#$genls #$BiologicalLivingObject #$OrganicMaterial) :TRUE) ((#$genls #$Organism-Whole #$BiologicalLivingObject) :TRUE) ((#$genls #$Carnivore #$Organism-Whole) :TRUE))
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 ((:ISA (#$isa #$genls #$TransitiveBinaryPredicate) #$UniversalVocabularyMt :TRUE-DEF) ((#$genls #$Planet #$PlanetaryBody) :TRUE) ((#$genls #$PlanetaryBody #$AstronomicalBody) :TRUE) ((#$genls #$AstronomicalBody #$AstronomicalObject) :TRUE) ((#$disjointWith #$AstronomicalObject #$HumanScaleObject) :TRUE) ((#$genls #$TerrestrialFunctioningObject #$HumanScaleObject) :TRUE) ((#$genls #$TerrestrialOrganism #$TerrestrialFunctioningObject) :TRUE) ((#$genls #$CanineAnimal #$TerrestrialOrganism) :TRUE) ((#$genls #$CanisGenus #$CanineAnimal) :TRUE) ((#$genls #$Dog #$CanisGenus) :TRUE))
+200 ((:ISA (#$isa #$genls #$TransitiveBinaryPredicate) #$UniversalVocabularyMt :TRUE-DEF) ((#$genls #$CanisGenus #$CanineAnimal) :TRUE) ((#$genls #$CanineAnimal #$TerrestrialOrganism) :TRUE) ((#$genls #$TerrestrialOrganism #$TerrestrialFunctioningObject) :TRUE) ((#$genls #$TerrestrialFunctioningObject #$HumanScaleObject) :TRUE) ((#$disjointWith #$HumanScaleObject #$AstronomicalObject) :TRUE) ((#$genls #$AstronomicalBody #$AstronomicalObject) :TRUE) ((#$genls #$PlanetaryBody #$AstronomicalBody) :TRUE) ((#$genls #$SolidPlanetaryBody #$PlanetaryBody) :TRUE) ((#$genls #$RockyPlanetaryBody #$SolidPlanetaryBody) :TRUE) ((#$genls #$TerrestrialPlanet #$RockyPlanetaryBody) :TRUE))
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 (((#$genls #$Cat #$FelisGenus) :TRUE) ((#$isa #$FelisGenus #$BiologicalGenus) :TRUE) ((#$isa #$CanisGenus #$BiologicalGenus) :TRUE) ((#$isa #$BiologicalGenus #$BiologicalTaxonType) :TRUE) ((#$genls #$BiologicalTaxonType #$DisjointCollectionType) :TRUE) ((#$genls #$DisjointCollectionType #$SiblingDisjointCollectionType) :TRUE))
+200 ((:ISA (#$isa #$genls #$TransitiveBinaryPredicate) #$UniversalVocabularyMt :TRUE-DEF) ((#$genls #$Scavenger #$Carnivore) :TRUE) ((#$genls #$Crayfish #$Scavenger) :TRUE) ((#$genls #$Crayfish #$Crustacean) :TRUE) ((#$genls #$Crustacean #$Arthropod) :TRUE) ((#$genls #$Arthropod #$Invertebrate) :TRUE) ((#$disjointWith #$Invertebrate #$Vertebrate) :TRUE) ((#$genls #$AirBreathingVertebrate #$Vertebrate) :TRUE) ((#$genls #$Mammal #$AirBreathingVertebrate) :TRUE) ((#$genls #$Eutheria #$Mammal) :TRUE) ((#$genls #$CanineAnimal #$Eutheria) :TRUE) ((#$genls #$CanisGenus #$CanineAnimal) :TRUE) ((#$genls #$Dog #$CanisGenus) :TRUE))
+200 ((:ISA (#$isa #$genls #$TransitiveBinaryPredicate) #$UniversalVocabularyMt :TRUE-DEF) ((#$genls #$TerrestrialPlanet #<(#$SmallFn #$Planet)>) :TRUE) ((#$genls #<(#$SmallFn #$Planet)> #$Planet) :TRUE) ((#$genls #$Planet #$PlanetaryBody) :TRUE) ((#$genls #$PlanetaryBody #$AstronomicalBody) :TRUE) ((#$genls #$AstronomicalBody #$AstronomicalObject) :TRUE) ((#$disjointWith #$AstronomicalObject #$OrganicMaterial) :TRUE) ((#$genls #$BiologicalLivingObject #$OrganicMaterial) :TRUE) ((#$genls #$Organism-Whole #$BiologicalLivingObject) :TRUE) ((#$genls #$Carnivore #$Organism-Whole) :TRUE))
+200 (((#$isa #$Carnivore #$SpatiallyDisjointObjectType) #$True-JustificationTruth) ((#$genls #$SpatiallyDisjointObjectType #$ObjectType) :TRUE) ((#$genls #$ObjectType #$FirstOrderCollection) :TRUE) ((#$genls #$FirstOrderCollection #$FixedOrderCollection) :TRUE) ((#$genls #$FixedOrderCollection #$Collection) :TRUE) ((#$disjointWith #$Collection #$Individual) :TRUE) ((#$genls #<(#$CollectionUnionFn (#$TheSet #$SpatialThing #$VectorInterval))> #$Individual) :TRUE) ((#$genls #$SpatialThing #<(#$CollectionUnionFn (#$TheSet #$SpatialThing #$VectorInterval))>) :TRUE) ((#$genls #<(#$CollectionDifferenceFn #$SpatialThing #$Situation)> #$SpatialThing) :TRUE) ((#$genls #$SpatialThing-NonSituational #<(#$CollectionDifferenceFn #$SpatialThing #$Situation)>) :TRUE) ((#$genls #$EnduringThing-Localized #$SpatialThing-NonSituational) :TRUE) ((#$genls #$Agent-NonGeographical #$EnduringThing-Localized) :TRUE) ((#$genls #$EmbodiedAgent #$Agent-NonGeographical) :TRUE) ((#$genls #$PerceptualAgent-Embodied #$EmbodiedAgent) :TRUE) ((#$genls #$Animal #$PerceptualAgent-Embodied) :TRUE) ((#$genls #$ChordataPhylum #$Animal) :TRUE) ((#$genls #$Vertebrate #$ChordataPhylum) :TRUE) ((#$genls #$AirBreathingVertebrate #$Vertebrate) :TRUE) ((#$genls #$Mammal #$AirBreathingVertebrate) :TRUE) ((#$genls #$Eutheria #$Mammal) :TRUE) ((#$genls #$CarnivoreOrder #$Eutheria) :TRUE) ((#$genls #$FelidaeFamily #$CarnivoreOrder) :TRUE) ((#$genls #$FelisGenus #$FelidaeFamily) :TRUE) ((#$genls #$Cat #$FelisGenus) :TRUE))
+200 (((#$isa #$Planet #$ExistingObjectType) #$True-JustificationTruth) ((#$genls #$ExistingObjectType #$FirstOrderCollection) :TRUE) ((#$genls #$FirstOrderCollection #$FixedOrderCollection) :TRUE) ((#$genls #$FixedOrderCollection #$Collection) :TRUE) ((#$disjointWith #$Collection #$Individual) :TRUE) ((#$genls #<(#$CollectionUnionFn (#$TheSet #$SpatialThing #$VectorInterval))> #$Individual) :TRUE) ((#$genls #$SpatialThing #<(#$CollectionUnionFn (#$TheSet #$SpatialThing #$VectorInterval))>) :TRUE) ((#$genls #<(#$CollectionDifferenceFn #$SpatialThing #$Situation)> #$SpatialThing) :TRUE) ((#$genls #$SpatialThing-NonSituational #<(#$CollectionDifferenceFn #$SpatialThing #$Situation)>) :TRUE) ((#$genls #$EnduringThing-Localized #$SpatialThing-NonSituational) :TRUE) ((#$genls #$Agent-NonGeographical #$EnduringThing-Localized) :TRUE) ((#$genls #$EmbodiedAgent #$Agent-NonGeographical) :TRUE) ((#$genls #$PerceptualAgent-Embodied #$EmbodiedAgent) :TRUE) ((#$genls #$Animal #$PerceptualAgent-Embodied) :TRUE) ((#$genls #$ChordataPhylum #$Animal) :TRUE) ((#$genls #$Vertebrate #$ChordataPhylum) :TRUE) ((#$genls #$AirBreathingVertebrate #$Vertebrate) :TRUE) ((#$genls #$Mammal #$AirBreathingVertebrate) :TRUE) ((#$genls #$Eutheria #$Mammal) :TRUE) ((#$genls #$CanineAnimal #$Eutheria) :TRUE) ((#$genls #$CanisGenus #$CanineAnimal) :TRUE) ((#$genls #$Dog #$CanisGenus) :TRUE))
+200 (((#$isa #$Carnivore #$SpatiallyDisjointObjectType) #$True-JustificationTruth) ((#$genls #$SpatiallyDisjointObjectType #$ObjectType) :TRUE) ((#$genls #$ObjectType #$FirstOrderCollection) :TRUE) ((#$genls #$FirstOrderCollection #$FixedOrderCollection) :TRUE) ((#$genls #$FixedOrderCollection #$Collection) :TRUE) ((#$disjointWith #$Collection #$Individual) :TRUE) ((#$genls #<(#$CollectionUnionFn (#$TheSet #$SpatialThing #$VectorInterval))> #$Individual) :TRUE) ((#$genls #$SpatialThing #<(#$CollectionUnionFn (#$TheSet #$SpatialThing #$VectorInterval))>) :TRUE) ((#$genls #<(#$CollectionDifferenceFn #$SpatialThing #$Situation)> #$SpatialThing) :TRUE) ((#$genls #$SpatialThing-NonSituational #<(#$CollectionDifferenceFn #$SpatialThing #$Situation)>) :TRUE) ((#$genls #$EnduringThing-Localized #$SpatialThing-NonSituational) :TRUE) ((#$genls #$Agent-NonGeographical #$EnduringThing-Localized) :TRUE) ((#$genls #$EmbodiedAgent #$Agent-NonGeographical) :TRUE) ((#$genls #$PerceptualAgent-Embodied #$EmbodiedAgent) :TRUE) ((#$genls #$Animal #$PerceptualAgent-Embodied) :TRUE) ((#$genls #$ChordataPhylum #$Animal) :TRUE) ((#$genls #$Vertebrate #$ChordataPhylum) :TRUE) ((#$genls #$AirBreathingVertebrate #$Vertebrate) :TRUE) ((#$genls #$Mammal #$AirBreathingVertebrate) :TRUE) ((#$genls #$Eutheria #$Mammal) :TRUE) ((#$genls #$CanineAnimal #$Eutheria) :TRUE) ((#$genls #$CanisGenus #$CanineAnimal) :TRUE) ((#$genls #$Dog #$CanisGenus) :TRUE))
+200 (((#$isa #$hates #$BinaryPredicate) #$True-JustificationTruth) ((#$genls #$BinaryPredicate #$BinaryRelation) :TRUE) ((#$genls #$BinaryRelation #$FixedArityRelation) :TRUE) ((#$genls #$FixedArityRelation #$Relation) :TRUE) ((#$genls #$Relation #$AbstractIndividual) :TRUE) ((#$genls #$AbstractIndividual #$IntangibleIndividual) :TRUE) ((#$genls #$IntangibleIndividual #$Intangible) :TRUE) ((#$disjointWith #$Intangible #$PartiallyTangible) :TRUE) ((#$genls #$NonFluidlikeTangibleThing #$PartiallyTangible) :TRUE) ((#$genls #$CellularTangibleThing #$NonFluidlikeTangibleThing) :TRUE) ((#$genls #$MulticellularOrganism #$CellularTangibleThing) :TRUE) ((#$genls #$Coelomate #$MulticellularOrganism) :TRUE) ((#$genls #$ChordataPhylum #$Coelomate) :TRUE) ((#$genls #$Vertebrate #$ChordataPhylum) :TRUE) ((#$genls #$AirBreathingVertebrate #$Vertebrate) :TRUE) ((#$genls #$Mammal #$AirBreathingVertebrate) :TRUE) ((#$genls #$Eutheria #$Mammal) :TRUE) ((#$genls #$CanineAnimal #$Eutheria) :TRUE) ((#$genls #$CanisGenus #$CanineAnimal) :TRUE) ((#$genls #$Dog #$CanisGenus) :TRUE))
