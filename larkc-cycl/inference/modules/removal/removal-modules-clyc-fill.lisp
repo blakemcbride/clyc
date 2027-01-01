@@ -858,9 +858,17 @@ disjoint with the type the predicate requires at its place"
     (when (and (not (fully-bound-p pred))
                (if (consp pred)
                    (some (lambda (variable) (tree-find variable pred)) bindable-vars)
-                   (member pred bindable-vars))
-               (notany #'indexed-term-p (atomic-sentence-args asent)))
-      :disallowed)))
+                   (member pred bindable-vars)))
+      ;; 2027-01-01 (steps test clinmeta; tacs-sweep.sh jop): with a term
+      ;; among its arguments the server's literal is GROSSLY-DISPREFERRED,
+      ;; not without an opinion: of (#$and (#$genlPreds ?PR R) (?PR ?A X))
+      ;; it runs the order that starts with #$genlPreds and discards both
+      ;; the plain join and the other order, so a fact of a spec predicate
+      ;; answers for R too. Here the plain join was run when both literals
+      ;; were cheap, and the answer for R was lost.
+      (if (notany #'indexed-term-p (atomic-sentence-args asent))
+          :disallowed
+          :grossly-dispreferred))))
 
 ;; ASSUMPTION: as ALL-INSTANCES-POS-PREFERENCE, without the completeness
 ;; test, which is about #$isa: listing the quoted instances of a collection
