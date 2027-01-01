@@ -1069,14 +1069,17 @@ or when there is none the ones that pass the type check.
 ```
 
 A question word (what, who, which, something) becomes a variable, and
-"is X a Y?" and "is it true that ...?" are turned into the statement. This
+"is X a Y?", "what is a X?" and "is it true that ...?" are turned into the
+statement. A few common wordings are read beside the ones `generate-phrase`
+writes: "X is not a Y", "a dog is a mammal", "all dogs are mammals", "dogs
+are mammals". This
 is not a grammar of English: a sentence that follows no template is not
 understood, and the OpenCyc server has no sentence parser to compare with.
 Each sentence gets three seconds (`*english-seconds*`). The tables are made
 from the KB at the first call (about seven seconds); after changing the KB
 call `(english-forget-index)`. `tools/tests/english-test.sh` writes 430 KB
 facts in English and reads them back (396 come back as the same fact) and
-checks 35 sentences and questions written by hand.
+checks 41 sentences and questions written by hand.
 
 From a string to terms, by the same strings:
 

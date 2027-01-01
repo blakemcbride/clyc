@@ -654,4 +654,5 @@ Two more things from the same runs:
 
 - `all-genls-if`, `all-specs-if`, `any-all-genls`, `any-all-specs`, `any-wrt-all-isa` call the function only when there is something to call it on: with a collection that has no genls the server answers NIL whatever is given as the function, otherwise what is no function is an error (SBCL checks the function first). The three `some-all-` functions of predicates answer NIL for what is no function.
 - A string or a number as the truth-value argument of a taxonomy function is an error on the server; Clyc's functions do not look at that argument. The request is now checked for it (`clyc-check-api-truth-values`, `eval-in-api.lisp`; 158 functions have such an argument). The four ill-argument tests are run through the API evaluator now, as the server was asked (`-viaapi` files): `apiill3` 503 -> 545 of 578, `apiill4` 499 -> 565 of 588, `apiill1` 742 of 754, `apiill2` 473 of 496.
+- English parser, 2027-01-01: four more wordings are read: "X is not a Y", "a X is a Y", "all Xs are Ys", "Xs are Ys" (the plural undone by `english-singulars`), and the question "what is a X?". `english-sentences` 41 of 41.
 

@@ -534,6 +534,32 @@ arguments are not strings of words."
             (dolist (instance (english-slot-terms (subseq text 0 position)))
               (dolist (collection (english-slot-terms (subseq text (+ position (length article)))))
                 (add (list #$isa instance collection))))))
+        ;; other common wordings of the same two: "X is not a Y", "a X is
+        ;; a Y", "all Xs are Ys", "Xs are Ys"
+        (dolist (article '(" is not a " " is not an "))
+          (dolist (position (english-occurrences article text))
+            (dolist (instance (english-slot-terms (subseq text 0 position)))
+              (dolist (collection (english-slot-terms (subseq text (+ position (length article)))))
+                (add (list #$not (list #$isa instance collection)))))))
+        (dolist (prefix '("a " "an "))
+          (when (english-starts? prefix text)
+            (dolist (article '(" is a " " is an "))
+              (dolist (position (english-occurrences article text))
+                (when (> position (length prefix))
+                  (dolist (spec (english-slot-terms (subseq text (length prefix) position)))
+                    (dolist (genl (english-slot-terms (subseq text (+ position (length article)))))
+                      (add (list #$genls spec genl)))))))))
+        (dolist (position (english-occurrences " are " text))
+          (let* ((start (if (english-starts? "all " text) 4 0))
+                 (specs (and (> position start)
+                             (loop for singular in (english-singulars (subseq text start position))
+                                   append (english-slot-terms singular))))
+                 (genls (and specs
+                             (loop for singular in (english-singulars (subseq text (+ position 5)))
+                                   append (english-slot-terms singular)))))
+            (dolist (spec specs)
+              (dolist (genl genls)
+                (add (list #$genls spec genl))))))
         (dolist (formula (english-template-readings text (car (english-templates)) 1))
           (add formula))
         ;; "S and S", "S, S, and S", "S or S"
@@ -650,10 +676,13 @@ TEXT itself, a string, is always the last."
         (dolist (position (english-occurrences article text))
           (when (> position 3)
             (push (concatenate 'string (subseq text 3 position) " is" (subseq text position)) results)))))
-    ;; "what is X" -> "X is a what"
+    ;; "what is X" -> "X is a what"; "what is a X" -> "every X is a what"
     (dolist (prefix '("what is " "what are "))
       (when (english-starts? prefix text)
         (push (concatenate 'string (subseq text (length prefix)) " is a what") results)))
+    (dolist (prefix '("what is a " "what is an "))
+      (when (english-starts? prefix text)
+        (push (concatenate 'string "every " (subseq text (length prefix)) " is a what") results)))
     results))
 
 (defun english-question-readings (text)
