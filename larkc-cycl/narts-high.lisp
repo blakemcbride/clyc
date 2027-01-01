@@ -553,12 +553,25 @@ Returns OBJECT itself if no substitutions can be made."
                                             (ignore-errors (pred-values arg #$genls 1 2)))))
                                  cols)))))))
 
+;; [Clyc] 2027-01-01 (steps test fnres). The function terms made here while
+;; their arguments did not meet the function's argument types. Such a term
+;; has no result types, and the server gives it none later either, when an
+;; argument comes to be of the type; the argument-type checker asks
+;; CLYC-NART-HAS-RESULT-TYPES? (at-routines.lisp).
+(defglobal *clyc-narts-made-without-result-types*
+    (make-hash-table :test #'eq :weakness :key :synchronized t))
+
 (defun add-term-of-unit (argument assertion)
   (declare (ignore argument))
   (when (and (valid-assertion assertion)
              (gaf-assertion? assertion))
     (let ((nart (gaf-arg1 assertion))
           (formula (gaf-arg2 assertion)))
+      (when (and (nart-p nart)
+                 (consp formula)
+                 (fort-p (car formula))
+                 (not (naut-args-well-typed-anywhere? formula)))
+        (setf (gethash nart *clyc-narts-made-without-result-types*) t))
       ;; [Clyc] A term whose arguments do not meet the argument types gets
       ;; no result types, but the server still says what kind of thing it
       ;; is, from the kind of its function: (#$isa <nart> #$Individual) in

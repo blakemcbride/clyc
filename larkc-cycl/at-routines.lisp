@@ -1316,6 +1316,17 @@ allow-escape-quote-when-quote-predicate + with-sbhl-resourced-marking-spaces dan
                           (setf done? (at-finished? result)))))))))))
       result)))
 
+;; [Clyc] NEW. Whether the reified function term NART was given its
+;; function's result types when it was made: its arguments meet the
+;; function's argument types.
+(defun clyc-nart-has-result-types? (nart)
+  (let ((formula (ignore-errors (nart-el-formula nart))))
+    (cond ((gethash nart *clyc-narts-made-without-result-types*) nil)
+          ((not (consp formula)) t)
+          ((not (fort-p (car formula))) t)
+          ;; a term of the loaded KB: as it would be judged now
+          (t (and (ignore-errors (naut-args-well-typed-anywhere? formula)) t)))))
+
 (defun arg-collections-internal (arg constraint-type v-arg-type mt-info)
   "[Cyc] Compute the arg collections for ARG of CONSTRAINT-TYPE and V-ARG-TYPE; uncached."
   (declare (ignore mt-info))
@@ -1331,15 +1342,26 @@ allow-escape-quote-when-quote-predicate + with-sbhl-resourced-marking-spaces dan
        ;; being checked, has its result types only once its #$termOfUnit
        ;; hook has run: (#$isa X (F C)) for a new collection-denoting term
        ;; was refused. What its function gives is counted too.
+       ;; [Clyc] 2027-01-01 (steps test fnres): but not for a reified term
+       ;; whose arguments do not meet its function's argument types. The
+       ;; server gives such a term no result types when it is made (see
+       ;; ADD-TERM-OF-UNIT) and from then on holds nothing against it:
+       ;; with (F4 E), E not known to be of F4's argument type, reified,
+       ;; every sentence refused for the unreified term is well formed.
        (:strong-fort (if (nart-p arg)
                          (union (all-isa arg)
-                                (ignore-errors (naut-all-isa (nart-el-formula arg))))
+                                (and (clyc-nart-has-result-types? arg)
+                                     (ignore-errors (naut-all-isa (nart-el-formula arg)))))
                          (all-isa arg)))
        (:weak-fort (if (nart-p arg)
                        (union (weak-fort-isa-collections arg)
-                              (ignore-errors (naut-all-isa (nart-el-formula arg))))
+                              (and (clyc-nart-has-result-types? arg)
+                                   (ignore-errors (naut-all-isa (nart-el-formula arg)))))
                        (weak-fort-isa-collections arg)))
-       (:naut (ignore-errors (naut-all-isa arg)))))
+       (:naut (let ((nart (ignore-errors (find-nart arg))))
+                (if (and nart (not (clyc-nart-has-result-types? nart)))
+                    (all-isa nart)
+                    (ignore-errors (naut-all-isa arg)))))))
     (:quoted-isa
      (case v-arg-type
        (:strong-fort (all-quoted-isa arg))

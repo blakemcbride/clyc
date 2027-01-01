@@ -388,6 +388,21 @@ the relation's own first and then those of its genl predicates."
                      (ignore-errors (wff-violation-verbose-data)))))))
 
 (defun naut-arg-ok? (relation arg argnum mt)
+  ;; [Clyc] 2027-01-01 (steps test fnres): a reified term that was given no
+  ;; result types (its arguments do not meet its function's argument types)
+  ;; is held to nothing beyond what is stored of it, as on the server.
+  (let ((nart (and (consp arg) (ignore-errors (find-nart arg)))))
+    (when (and nart (not (clyc-nart-has-result-types? nart)))
+      (let ((types (ignore-errors (all-isa nart mt))))
+        (return-from naut-arg-ok?
+          (every (lambda (constraint)
+                   (or (not (fort-p constraint))
+                       (member constraint types)
+                       (notany (lambda (type)
+                                 (and (fort-p type)
+                                      (ignore-errors (disjoint-with? type constraint mt))))
+                               types)))
+                 (clyc-argn-isa-with-inherited relation argnum mt))))))
   (and (naut-args-acceptable? arg mt)
        (or (not *at-check-arg-quoted-isa?*)
            (clyc-naut-quoted-types-ok? relation arg argnum mt))
@@ -679,9 +694,20 @@ an instance of every applicable arg-type."
                   ;; own arguments are provably of the wrong type
                   ;; [Clyc] a function term new in this sentence, reified
                   ;; or not, is judged by what its function gives it
+                  ;; [Clyc] 2027-01-01 (steps test fnres): and by the types
+                  ;; another argument asks of it. With (#$interArgIsa1-2 R
+                  ;; KA KB) and an A of KA, the server refuses (R A (F C))
+                  ;; when F's result type is disjoint with KB, reified or
+                  ;; not; the inter-argument test was not made for a
+                  ;; function term.
                   ((or (nart-p arg) (consp arg))
-                   (setf isa-ok? (naut-arg-ok? reln (if (nart-p arg) (nart-el-formula arg) arg)
-                                               argnum mt)))
+                   (setf isa-ok? (and (naut-arg-ok? reln (if (nart-p arg) (nart-el-formula arg) arg)
+                                                    argnum mt)
+                                      (or (not *at-check-inter-arg-isa?*)
+                                          (let ((*at-arg-type* (if (nart-p arg) :weak-fort :naut)))
+                                            (not (ignore-errors
+                                                  (inter-arg-test-fails? reln arg argnum
+                                                                         :not-isa-disjoint))))))))
                   (t
                     (let ((*at-check-arg-quoted-isa?* nil)
                           (*at-check-arg-genls?* nil)
