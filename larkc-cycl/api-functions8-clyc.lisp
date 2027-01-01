@@ -343,3 +343,35 @@ tried: the list (:ERROR message) about SENTENCE consed to MT."
                   cyc-html-feature new-nl-interpretation new-nl-output-spec
                   pph-output-map-get-cycl pph-output-map-get-string pph-output-maps-p))
     (register-api-predefined-function name)))
+
+;;; [Clyc] 2026-12-31, night. Of the 110 names the API reference marked
+;;; "not defined", the server defines 30 (asked: fboundp of each); 80 are
+;;; in no system. These two macros are among the 30, written from its
+;;; answers: (with-paraphrase-precision P form...) binds the precision,
+;;; (with-paraphrase-mappings M form...) evaluates M, which must be NIL or
+;;; a mapping table, and then the forms.
+
+(defmacro with-paraphrase-precision (precision &body body)
+  `(let ((*paraphrase-precision* ,precision))
+     ,@body))
+
+(defmacro with-paraphrase-mappings (mappings &body body)
+  (let ((value (gensym "MAPPINGS")))
+    `(let ((,value ,mappings))
+       (when (or (stringp ,value) (numberp ,value))
+         (error "Got invalid type for object: ~s." ,value))
+       ,@body)))
+
+(toplevel
+  (register-api-predefined-macro 'with-paraphrase-precision)
+  (register-api-predefined-macro 'with-paraphrase-mappings))
+
+;; On the server both answer NIL (the first writes the start banner on the
+;; console, the second switches a trace of the task processor).
+(defun herald-start () nil)
+(defun show-api-tp-msgs () nil)
+
+(toplevel
+  (register-api-predefined-function 'herald-start)
+  (register-api-predefined-function 'show-api-tp-msgs))
+

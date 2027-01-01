@@ -167,6 +167,16 @@ Format: Function: NAME (param:type param ...) => return-types"
         (terpri stream)))))
 
 ;; [Clyc] NEW: the API tables as a Markdown reference (docs/api-reference.md).
+(defun clyc-api-names-absent-on-server ()
+  "[Clyc] The registered API names that the OpenCyc 4.0 server does not
+define either (its answer to FBOUNDP of each name Clyc lacked, 2026-12-31)."
+  (let ((file (merge-pathnames "tools/tests/api-absent-on-server.txt"
+                               (asdf:system-source-directory :clyc))))
+    (and (probe-file file)
+         (with-open-file (in file)
+           (loop for line = (read-line in nil) while line
+                 unless (string= line "") collect (string-trim " " line))))))
+
 (defun write-api-reference (file)
   "Write every registered Cyc API function and macro to FILE as Markdown:
 its typed argument list, what it returns, whether Clyc defines it, and the
@@ -192,6 +202,9 @@ documentation string it was registered with. Returns the number written."
                 (length entries) defined)
         (format out "them. A name marked *not defined* is in the tables of the original engine~%")
         (format out "but has no code here; calling it signals an undefined-function error.~%")
+        (format out "*not defined, nor on the server* marks the ~d of them that the OpenCyc 4.0~%"
+                (length (clyc-api-names-absent-on-server)))
+        (format out "server does not define either (asked 2026-12-31; `tools/tests/api-absent-on-server.txt`).~%")
         (format out "The text under each name is the documentation string of the original.~%~%")
         (let ((letter nil))
           (dolist (entry entries)
@@ -237,8 +250,10 @@ documentation string it was registered with. Returns the number written."
           (format out "documentation string, it is given.~%~%")
           (dolist (name others)
             (let ((doc (and (defined? name) (ignore-errors (documentation name 'function)))))
-              (format out "- `~a`~:[ (*not defined*)~;~]~@[: ~a~]~%"
+              (format out "- `~a`~:[ (*not defined~:[~;, nor on the server~]*)~;~*~]~@[: ~a~]~%"
                       (string-downcase (string name)) (defined? name)
+                      (member (string-downcase (string name)) (clyc-api-names-absent-on-server)
+                              :test #'string=)
                       (and (stringp doc) (plusp (length doc)) (one-line doc))))))))
     (length entries)))
 

@@ -398,3 +398,8 @@
 200 (:ERROR "The sentence (\"dog\" #$JuvenileFn #$Dog) is not a valid CycL sentence.")
 200 (:ERROR "The sentence (5 . :FOO) is not a valid CycL sentence.")
 200 (:ERROR "The sentence (:FOO . #$Dog) is not a valid CycL sentence.")
+200 "dog"
+200 "dog"
+200 "dog"
+200 NIL
+200 NIL

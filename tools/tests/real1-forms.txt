@@ -398,3 +398,8 @@
 (simple-boolean-query-cycl "dog" '(#$JuvenileFn #$Dog))
 (simple-boolean-query-cycl 5 :foo)
 (simple-boolean-query-cycl :foo #$Dog)
+(with-paraphrase-precision nil (generate-phrase #$Dog))
+(with-paraphrase-precision t (generate-phrase #$Dog))
+(with-paraphrase-mappings nil (generate-phrase #$Dog))
+(herald-start)
+(show-api-tp-msgs)
