@@ -768,7 +768,21 @@ deduction)."
                             (funcall in-view? assertion)
                             (assertion-has-truth assertion :true)
                             (or (eq term (first (gaf-formula assertion)))
-                                (formula-mentions-term? (gaf-formula assertion) term)))
+                                (formula-mentions-term? (gaf-formula assertion) term)
+                                ;; [Clyc] 2027-01-01 (random scenarios bz1,
+                                ;; bz5, bz6): also inside a function term
+                                ;; that is not reified, as the (#$TheSet a b)
+                                ;; of (#$elementOf c (#$TheSet a b)): the
+                                ;; fact is indexed on a and the server gives
+                                ;; it. Not inside a reified one, which is a
+                                ;; term of its own.
+                                (labels ((walk (object)
+                                           (cond ((eq object term) t)
+                                                 ((consp object)
+                                                  (loop for tail = object then (cdr tail)
+                                                        while (consp tail)
+                                                        thereis (walk (car tail)))))))
+                                  (some #'walk (rest (gaf-formula assertion))))))
                     collect (clyc-assertion-proof (list term (gaf-formula assertion)) assertion))
             (mapcar (lambda (assertion)
                       (clyc-assertion-proof (list term (gaf-formula assertion)) assertion))

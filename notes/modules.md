@@ -706,3 +706,13 @@ Recorded, not copied (each is another right justification, or the server's is wr
 
 Found on the way (steps test `symnotisa`, 9 of 10 since commit `12d361ef`, 10 of 10 again): a term whose argument is a function term made without result types gets no result type, also when a type the place wants was asserted of that argument later (`naut-args-well-typed-anywhere?`).
 
+## Meta predicates on new content at random (2027-01-01, `mkfuzz22.py`)
+
+`tools/tests/gen/mkfuzz22.py SEED` (prefix `bz`): new collections, individuals, predicates, a reifiable function, 12 facts, `#$relationAllInstance`, `#$relationInstanceAll`, `#$quotedIsa` and `#$elementOf` facts, a forward and a backward rule, four changes; 150 questions a seed of the kinds that belong to the 57 removal modules `docs/hl-module-status.md` lists as lacking a function of their own (`#$natFunction`, `#$natArgument`, `#$natArgumentsEqual`, `#$termOfUnit`, `#$assertedSentence`, `#$assertedPredicateArg`, `#$assertedTermSentences`, `#$termFormulas`, `#$elementOf`, `#$knownSentence`, `#$unknownSentence`, what the two `relation...` predicates give), bound and open, at depth 0 and 1. Those modules' own examples on KB constants were the same already (`modex` 138 of 138, `modex2` 55 of 56): other modules answer for them. 18 seeds, one fault:
+
+- `(#$assertedTermSentences T ?S)` left out a fact in which T is inside a function term that is not reified, as the `(#$TheSet a b)` of `(#$elementOf c (#$TheSet a b))`. The fact is indexed on T (the "other" index) and the server gives it. Inside a reified term it does not count, as before (`metafam`).
+
+After the fix all ten seeds run again are the same; `bz1`, `bz5`, `bz6` are in the `scen` group (34 of 34). The members of a `#$TheSet` are stored in the order of their GUIDs, drawn anew on each system: the generator uses sets of one.
+
+Also seen (`mkfuzz13` seed 203): a question at depth 2 on which both systems meet the same internal error, "... was a rejected proof": the server returns it as the halt reason, Clyc ends with `:uninitialized`; the answers are the same.
+
