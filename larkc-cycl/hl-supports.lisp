@@ -696,11 +696,29 @@ gives it, with every microtheory in view (at most 40)."
     (cond
       ((el-negation-p literal)
        (let ((new-literal (formula-arg1 literal :regularize))
-             (new-tv (missing-larkc 32094))) ;; likely inverse-tv — negation stripped from literal, so tv must be inverted
+             ;; [Clyc] was (missing-larkc 32094). RECONSTRUCTED 2027-01-01
+             ;; (random scenarios iz13 and iz32: an assert whose forward
+             ;; conclusion rests on a (#$not (#$isa X K)) support stopped
+             ;; with that error): the negation is taken off the literal, so
+             ;; the truth of the value is turned round and its strength kept.
+             (new-tv (tv-from-truth-strength (if (eq (tv-truth tv) :true) :false :true)
+                                             (tv-strength tv))))
          (destructuring-bind (predicate arg1 arg2) new-literal
            (with-inference-mt-relevance mt
-             (why-sbhl-relation? (get-sbhl-module predicate) arg1 arg2
-                                 nil (support-tv-to-sbhl-tv new-tv) :assertion)))))
+             ;; [Clyc] 2027-01-01: the SBHL search for why a relation is
+             ;; false reaches stripped code (1442). Then the facts are
+             ;; found as WHY-NOT-ISA? and WHY-NOT-GENL? give them (the
+             ;; chains up to two collections asserted disjoint, and that
+             ;; fact), as HL-JUSTIFY-DISJOINTWITH does.
+             (or (ignore-errors
+                  (why-sbhl-relation? (get-sbhl-module predicate) arg1 arg2
+                                      nil (support-tv-to-sbhl-tv new-tv) :assertion))
+                 (ignore-errors
+                  (loop for (fact) in (cond ((eq predicate #$isa) (why-not-isa? arg1 arg2))
+                                            ((eq predicate #$genls) (why-not-genl? arg1 arg2)))
+                        for assertion = (and (consp fact)
+                                             (or (find-assertion-cycl fact) (find-gaf-any-mt fact)))
+                        when assertion collect assertion)))))))
       ((el-formula-p literal)
        (destructuring-bind (predicate arg1 arg2) literal
          (with-inference-mt-relevance mt
