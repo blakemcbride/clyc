@@ -521,12 +521,21 @@ well as what is asserted."
             ;; (#$not (P A ?Y)); Clyc answered A.
             (unless (some (lambda (support)
                             (and (hl-support-p support)
-                                 (member (hl-support-module support) '(:opaque :reflexive))))
+                                 ;; [Clyc] 2027-01-01 (random support
+                                 ;; scenarios wz1): nor what holds by
+                                 ;; transitivity; with R transitive,
+                                 ;; (R B C), (R C A) and (#$negationInverse
+                                 ;; P R) the server does not give B for
+                                 ;; (#$not (P A ?Y)).
+                                 (member (hl-support-module support) '(:opaque :reflexive :transitivity))))
                           supports)
             (push (list v-bindings
                         (append supports
+                                ;; [Clyc] 2027-01-01: the module of the
+                                ;; support is :NEGATIONPREDS on the server;
+                                ;; :OPAQUE was written
                                 (list (make-hl-support
-                                       :opaque
+                                       :negationpreds
                                        (list meta-pred pred (atomic-sentence-predicate asent))))))
                   results))))))
     (nreverse results)))

@@ -487,6 +487,12 @@ open are not. ASSUMPTION: read off some twenty-five answers of the server."
                                          (gaf-formula object)
                                          (assertion-el-formula object)))))
         (mt (ignore-errors (assertion-mt object))))
+    ;; [Clyc] 2027-01-01 (random support scenarios wz1): a false fact is
+    ;; shown negated, #<AS:(#$not (P A B)):Mt>, as the server shows it.
+    (when (and formula
+               (ignore-errors (gaf-assertion? object))
+               (eq :false (ignore-errors (assertion-truth object))))
+      (setf formula (list #$not formula)))
     (cond (formula
            (write-string "#<AS:" stream)
            (prin1 formula stream)

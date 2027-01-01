@@ -157,10 +157,12 @@ and permission notice:
   (declare (ignore sense))
   (let ((arg1 (atomic-sentence-arg1 asent))
         (arg2 (atomic-sentence-arg2 asent)))
+    ;; [Clyc] 2027-01-01 (random support scenarios): the support is
+    ;; (:REFLEXIVE (#$not (P A A))) on the server; an :ISA support naming
+    ;; #$IrreflexiveBinaryPredicate was written here, in all three modules.
     (when (equal arg1 arg2)
       (removal-add-node
-       (make-hl-support :isa (list #$isa (atomic-sentence-predicate asent)
-                                   #$IrreflexiveBinaryPredicate)))))
+       (make-hl-support :reflexive (list #$not asent)))))
   nil)
 
 (defun removal-irreflexive-one-arg-completeness (asent)
@@ -176,8 +178,7 @@ and permission notice:
              (term-unify arg1 arg2 t t))
       (when v-bindings
         (removal-add-node
-         (make-hl-support :isa (list #$isa (atomic-sentence-predicate asent)
-                                     #$IrreflexiveBinaryPredicate))
+         (make-hl-support :reflexive (list #$not (subst-bindings v-bindings asent)))
          v-bindings
          justification))))
   nil)
@@ -198,7 +199,7 @@ and permission notice:
     (dolist (instance (removal-reflexive-map-iterator pred))
       (let ((v-bindings (term-unify args (list instance instance) t t)))
         (when v-bindings
-          (removal-add-node (make-hl-support :isa (list #$isa pred #$IrreflexiveBinaryPredicate))
+          (removal-add-node (make-hl-support :reflexive (list #$not (list pred instance instance)))
                             v-bindings))))
     nil))
 

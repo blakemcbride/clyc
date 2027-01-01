@@ -493,8 +493,17 @@ Returns OBJECT itself if no substitutions can be made."
         (*mt* #$EverythingPSC))
     (loop for arg in (cdr formula)
           for argnum from 1
+          ;; [Clyc] 2027-01-01 (steps test symnotisa, step fn-nest): an
+          ;; argument that is a function term made without result types
+          ;; fails, also when a type that the place wants was asserted of
+          ;; it afterwards: with (F B) made ill typed and then
+          ;; (#$isa (F B) KA) asserted, the server gives (F (F B)) no
+          ;; result type.
           always (or (and *clyc-type-test-exempt-term*
                           (eq arg *clyc-type-test-exempt-term*))
+                     (and (nart-p arg)
+                          (gethash arg (symbol-value '*clyc-narts-made-without-result-types*))
+                          (return nil))
                      ;; [Clyc] 2027-01-01 (steps test nestres): an argument
                      ;; that is a function term with result types of its
                      ;; own passes, whatever they are to the type of the

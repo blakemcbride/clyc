@@ -693,3 +693,16 @@ Two more things from the same runs:
 
 `tools/tests/gen/mkfuzz15.py SEED`: four collections, six individuals, a binary predicate with seven facts, and forty questions from thirty-three shapes (`#$elementOf` with `#$TheSet` and `#$TheSetOf`, `#$subsetOf`, `#$isa` and `#$genls` of `#$CollectionUnionFn`, `#$CollectionIntersectionFn`, `#$CollectionIntersection2Fn`, `#$CollectionDifferenceFn`, the three `#$SubcollectionOfWithRelation...` functions and `#$TheCollectionOf`, `#$different`, `#$equals`, `#$cardinality`, `#$extentCardinality`, `#$memberOfList`, `#$LengthOfListFn`, `#$Maximum`, joins and negations of these), at depths 0 and 1. Seeds 1 to 18: every answer the same but one kind, which is no fault: `(#$genls (#$CollectionIntersection2Fn A B) ?C)` gives the term itself with its arguments in the order of their GUIDs, and a new term's GUID is drawn anew on each system. The generator now asks that shape among named collections only. `tz6`, `tz12`, `tz17` are in the `scen` group (19 of 19 each). No fault found here.
 
+## The supports of answers at random (2027-01-01)
+
+`tools/tests/gen/mkfuzz18.py SEED`: the predicate hierarchy of `mkfuzz8.py` asked with `:return :bindings-and-supports`; for every answer the sorted supports are compared (an assertion by truth, predicate and sorted arguments). Ten seeds: 2 the same at first, 21 to 35 of 42 lines in the rest; now three the same (`wz1`, `wz6`, `wz9`, in the `scen` group, 42 of 42) and 35 to 41 of 42 in the others. The supports of every positive question agree. Fixed:
+
+- A false fact prints negated, `#<AS:(#$not (P A B)):Mt>`, as on the server (`print-object`, `api-functions6-clyc.lisp`). The support tests gained from it: `and2sup` 62 to 64 of 69, `sampsup` 169 to 175 of 179, `sampsup2` 164 to 174 of 178.
+- The support of an irreflexive answer is `(:REFLEXIVE (#$not (P A A)))`, in all three irreflexive modules; an `:ISA` support naming `#$IrreflexiveBinaryPredicate` was written.
+- The support that names a negation link has the module `:NEGATIONPREDS`, not `:OPAQUE`.
+- A real difference in answers: with R transitive, `(R B C)`, `(R C A)` and `(#$negationInverse P R)`, Clyc gave B for `(#$not (P A ?Y))` and the server does not. `negation-lookup-results` now passes over what holds by transitivity, as it does what a module computes and what holds by reflexivity.
+
+Recorded, not copied (each is another right justification, or the server's is wrong): the server names the derived link between the fact's predicate and the one asked, `(#$negationInverse Q' P)`, where Clyc gives the asserted chain (`#$genlPreds` Q' Q, then the link from Q); for an answer through `#$genlInverse` it adds a second proof with an `:ISA` support that calls the spec predicate symmetric, which it is not; for a negated fact of a genl predicate it gives the fact alone and Clyc adds the `#$genlPreds` support. Symmetric predicates are left out of the generator: their facts are stored in the order of the GUIDs of their arguments, which are drawn anew on each system, and the proofs follow that order.
+
+Found on the way (steps test `symnotisa`, 9 of 10 since commit `12d361ef`, 10 of 10 again): a term whose argument is a function term made without result types gets no result type, also when a type the place wants was asserted of that argument later (`naut-args-well-typed-anywhere?`).
+
