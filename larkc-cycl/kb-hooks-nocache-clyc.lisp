@@ -47,6 +47,9 @@
   add-sublidentifier remove-sublidentifier
   add-temporal-relation remove-temporal-relation
   cyc-except-added mdw-after-adding negation-predicate-after-adding skolem-after-removing
+  cyc-add-known-antecedent-rule cyc-remove-known-antecedent-rule
+  ;; an application the port does not include (scheduled queries)
+  add-scheduled-query
   ;; tables of the lexicon and of generation
   add-pragmatic-assertion remove-pragmatic-assertion
   add-sub-word-indexed-assertion remove-sub-word-indexed-assertion

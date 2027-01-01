@@ -525,6 +525,51 @@ for what is no sentence or is not well formed there."
     (error "Formula ~S was not well formed." sentence))
   t)
 
+;;; Ninth batch (2027-01-01).
+
+(defun kb-remove-nart (nart)
+  "Take the reified function term NART out of the KB (the store-level
+fellow of KB-CREATE-NART)."
+  (unless (nart-p nart)
+    (error "~S is not of type STRUCTURE." nart))
+  (remove-nart nart))
+
+(defun kb-timestamp-asserted-assertion (assertion who when why second)
+  "Stamp the asserted ASSERTION with the cyclist, the day, the purpose and
+the second."
+  (timestamp-asserted-assertion assertion who when why second))
+
+(defvar *clyc-low-memory-callbacks* nil
+  "Functions registered with REGISTER-LOW-MEMORY-CALLBACK. Clyc raises no
+low-memory event, so none is called.")
+
+(defun register-low-memory-callback (function)
+  "Note FUNCTION, the name of a defined function, to be called when memory
+runs low; NIL. (SBCL signals no such event to Clyc: the list is kept and
+nothing calls it.)"
+  (cond ((and (symbolp function) function (fboundp function))
+         (pushnew function *clyc-low-memory-callbacks*)
+         nil)
+        ((and (symbolp function) function)
+         (error "~S is not fboundp." function))
+        (t (error "~S is not of type: FUNCTION." function))))
+
+(defun regex-version ()
+  "What does the regular expressions here. (The server answers \"Native
+Java Regular Expressions\".)"
+  "Clyc regular expressions (Common Lisp)")
+
+(defmacro ctime (place &body body)
+  "[Cyc] Execute BODY and set PLACE, a variable, to the seconds it took."
+  (cond ((null place) `(error "Nihil ex nihil; can't set NIL."))
+        ((not (symbolp place)) `(error "~S is not of type: SYMBOL." ',place))
+        (t (let ((start (gensym "START")))
+             `(let ((,start (get-internal-real-time)))
+                ,@body
+                (setq ,place (/ (float (- (get-internal-real-time) ,start))
+                                internal-time-units-per-second))
+                nil)))))
+
 ;;; Macros that set a scene for a part of the server Clyc does not have:
 ;;; the body is run (the server's answers for each are in real2).
 
@@ -578,9 +623,11 @@ for what is no sentence or is not well formed there."
                   kb-lookup-kb-hl-support kb-kb-hl-support-argument kb-kb-hl-support-arguments
                   kb-kb-hl-support-dependents kb-kb-hl-support-set-argument
                   kb-kb-hl-support-set-dependents kb-kb-hl-support-add-dependent
-                  test-error test-verify test-verify-new uncanon-test))
+                  test-error test-verify test-verify-new uncanon-test
+                  kb-remove-nart kb-timestamp-asserted-assertion
+                  register-low-memory-callback regex-version))
     (register-api-predefined-function name))
-  (dolist (name '(verify-in-api do-indexed-terms do-all-fort-quoted-instances
+  (dolist (name '(ctime verify-in-api do-indexed-terms do-all-fort-quoted-instances
                   with-termination-on-lost-connection with-all-spec-predicates
                   with-pph-demerit-cutoff with-role-player-instance-level-relations
                   with-role-player-type-level-relations

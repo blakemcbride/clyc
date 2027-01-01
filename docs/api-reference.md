@@ -6374,9 +6374,9 @@ Function, *not defined*.
 
 ## Other names the API accepts
 
-1592 further names are registered as callable through the API without a
+1600 further names are registered as callable through the API without a
 signature (SubL primitives, iteration macros, and functions of the original
-engine). Clyc defines 1488 of them. Where Clyc's own definition has a
+engine). Clyc defines 1496 of them. Where Clyc's own definition has a
 documentation string, it is given.
 
 - `*`: Return the product of its arguments. With no args, returns 1.
@@ -6412,6 +6412,7 @@ documentation string, it is given.
 - `add-regular-suffix`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives (api-hollow-clyc.lisp).
 - `add-relation-all-instance`: [Clyc] A hook with nothing to keep up in Clyc (kb-hooks-nocache-clyc.lisp): NIL.
 - `add-relation-instance-all`: [Clyc] A hook with nothing to keep up in Clyc (kb-hooks-nocache-clyc.lisp): NIL.
+- `add-scheduled-query`: [Clyc] A hook with nothing to keep up in Clyc (kb-hooks-nocache-clyc.lisp): NIL.
 - `add-semantic-assertion`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives (api-hollow-clyc.lisp).
 - `add-speech-part-preds`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives (api-hollow-clyc.lisp).
 - `add-sub-word-indexed-assertion`: [Clyc] A hook with nothing to keep up in Clyc (kb-hooks-nocache-clyc.lisp): NIL.
@@ -6672,6 +6673,7 @@ documentation string, it is given.
 - `csetf-delete`: Delete ITEM from the sequence in PLACE.
 - `csome-vector`: BODY for each element of VECTOR until DONE is true.
 - `ct-cr-justify`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives (api-hollow-clyc.lisp).
+- `ctime`: [Cyc] Execute BODY and set PLACE, a variable, to the seconds it took.
 - `cunwind-on-failure`: PROTECTED-FORM; CLEANUP only when it does not finish.
 - `cunwind-protect-with-fail-clause`: PROTECTED-FORM, then CLEANUP always, FAIL-CLAUSE first when it does not finish.
 - `current-process`
@@ -6684,6 +6686,7 @@ documentation string, it is given.
 - `cyc-absolute-value`
 - `cyc-add-element-of`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives (api-hollow-clyc.lisp).
 - `cyc-add-english-suffix`
+- `cyc-add-known-antecedent-rule`: [Clyc] A hook with nothing to keep up in Clyc (kb-hooks-nocache-clyc.lisp): NIL.
 - `cyc-add-reformulation-assertion`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives (api-hollow-clyc.lisp).
 - `cyc-arc-cosecant`
 - `cyc-arc-cosine`
@@ -6812,6 +6815,7 @@ documentation string, it is given.
 - `cyc-relation-arg-set`
 - `cyc-relation-args-list`
 - `cyc-relation-expression-arity`
+- `cyc-remove-known-antecedent-rule`: [Clyc] A hook with nothing to keep up in Clyc (kb-hooks-nocache-clyc.lisp): NIL.
 - `cyc-remove-reformulation-assertion`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives (api-hollow-clyc.lisp).
 - `cyc-replace-substring`
 - `cyc-researchcyc-feature`: [Cyc] Whether this is a ResearchCyc image: it is not.
@@ -7301,7 +7305,9 @@ documentation string, it is given.
 - `kb-nart-hl-formula`: The formula of OBJECT, a function term. As on the server, any other KB object is read by its number: the formula of the function term with the number of that constant or assertion, if there is one.
 - `kb-rejustify-kb-hl-support`
 - `kb-remove-kb-hl-support`
+- `kb-remove-nart`: Take the reified function term NART out of the KB (the store-level fellow of KB-CREATE-NART).
 - `kb-statistics`
+- `kb-timestamp-asserted-assertion`: Stamp the asserted ASSERTION with the cyclist, the day, the purpose and the second.
 - `kbq-query-properties`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives (api-hollow-clyc.lisp).
 - `ke-assert-now-and-propagate-later`: [Clyc] Signals the error the OpenCyc 4.0 server signals for every call (api-hollow-clyc.lisp).
 - `ke-review`: [Clyc] Signals the error the OpenCyc 4.0 server signals for every call (api-hollow-clyc.lisp).
@@ -7652,7 +7658,9 @@ documentation string, it is given.
 - `reformulate-cycl`: [Clyc] Signals the error the OpenCyc 4.0 server signals for every call (api-hollow-clyc.lisp).
 - `reformulate-unknown-fet-term` (*not defined, nor on the server*)
 - `regex-pattern-p-impl`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives (api-hollow-clyc.lisp).
+- `regex-version`: What does the regular expressions here. (The server answers "Native Java Regular Expressions".)
 - `register-cyclify-parser` (*not defined, nor on the server*)
+- `register-low-memory-callback`: Note FUNCTION, the name of a defined function, to be called when memory runs low; NIL. (SBCL signals no such event to Clyc: the list is kept and nothing calls it.)
 - `register-solely-specific-removal-module-predicate`: [Cyc] If you want the specific removal modules for PREDICATE to supplant ALL generic removal modules, then register this property.
 - `related-denots-of-sense`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives (api-hollow-clyc.lisp).
 - `relation-p`: [Cyc] Is FORT a relation?

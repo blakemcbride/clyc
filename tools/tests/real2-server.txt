@@ -366,3 +366,12 @@
 500 "Formula    (#$isa #$Dog #$Dog)  was not well formed because:  #$Dog is known not to be an instance of #$Dog in mt #$BaseKB.   sbhl conflict: (#$isa #$Dog #$Dog) TRUE #$BaseKB       because: (#$isa #$Dog #$DomesticatedAnimalType) True-JustificationTruth                (#$genls #$DomesticatedAnimalType #$OrganismClassificationType) TRUE                (#$genls #$OrganismClassificationType #$ConventionalClassificationType) TRUE                (#$genls #$ConventionalClassificationType #$Collection) TRUE                (#$disjointWith #$Collection #$Individual) TRUE                (#$genls #<(#$CollectionUnionFn (#$TheSet #$SpatialThing #$VectorInterval))> #$Individual) TRUE                (#$genls #$SpatialThing #<(#$CollectionUnionFn (#$TheSet #$SpatialThing #$VectorInterval))>) TRUE                (#$genls #<(#$CollectionDifferenceFn #$SpatialThing #$Situation)> #$SpatialThing) TRUE                (#$genls #$SpatialThing-NonSituational #<(#$CollectionDifferenceFn #$SpatialThing #$Situation)>) TRUE                (#$genls #$EnduringThing-Localized #$SpatialThing-NonSituational) TRUE                (#$genls #$Agent-NonGeographical #$EnduringThing-Localized) TRUE                (#$genls #$EmbodiedAgent #$Agent-NonGeographical) TRUE                (#$genls #$PerceptualAgent-Embodied #$EmbodiedAgent) TRUE                (#$genls #$Animal #$PerceptualAgent-Embodied) TRUE                (#$genls #$ChordataPhylum #$Animal) TRUE                (#$genls #$Vertebrate #$ChordataPhylum) TRUE                (#$genls #$AirBreathingVertebrate #$Vertebrate) TRUE                (#$genls #$Mammal #$AirBreathingVertebrate) TRUE                (#$genls #$Eutheria #$Mammal) TRUE                (#$genls #$CanineAnimal #$Eutheria) TRUE                (#$genls #$CanisGenus #$CanineAnimal) TRUE                (#$genls #$Dog #$CanisGenus) TRUE "
 500 "Expected a cons, got 5 "
 200 T
+500 "Nihil ex nihil; can't set NIL. "
+500 "0 is not of type: SYMBOL. "
+500 "Nihil ex nihil; can't set NIL. "
+500 "arity"
+500 "NIL is not of type STRUCTURE. "
+500 "NIL is not of type: FUNCTION. "
+500 "FOO is not fboundp. "
+200 NIL
+200 T
