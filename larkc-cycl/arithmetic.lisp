@@ -183,7 +183,15 @@ the trigonometric functions."
           ;; multiplied by the reciprocal: 7 by 2.5 is 2.8, not
           ;; 2.8000000000000003
           (if (and (eql low-a high-a) (eql low-b high-b))
-              (values (/ low-a low-b) (/ low-a low-b))
+              ;; [Clyc] 2027-01-01 (random arithmetic scenarios oz9, oz13,
+              ;; oz15, oz17): a number by itself is 1 on the server, not
+              ;; 1.0 (0.5 by 0.5, 2.5 by 2.5), and 0 by a negative decimal
+              ;; is 0.0, not -0.0.
+              (let ((quotient (cond ((= low-a low-b) 1)
+                                    (t (/ low-a low-b)))))
+                (when (and (floatp quotient) (zerop quotient))
+                  (setf quotient (abs quotient)))
+                (values quotient quotient))
               (range-product low-a high-a (/ 1 high-b) (/ 1 low-b)))
         (make-quantity (cond ((equal unit-a unit-b) nil)
                              ((null unit-b) unit-a)
