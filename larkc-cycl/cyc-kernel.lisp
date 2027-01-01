@@ -321,8 +321,15 @@ stands for; NIL for any other sentence or when its rule is not in MT."
    assertion direction defaults to :backward.
    @return booleanp; t iff the assert succeeded.  If the assertion
    already existed, it is considered a success."
-  (declare (type (or null (satisfies possibly-mt-p)) mt)
-           (type (satisfies assert-properties-p) properties))
+  (declare (type (satisfies assert-properties-p) properties))
+  ;; [Clyc] 2027-01-01 (random microtheory scenarios jz2, jz3): NIL for a
+  ;; microtheory that has been killed, as on the server; the type
+  ;; declaration made it an error, which lost the rest of the caller's work.
+  ;; Anything else that is no microtheory is an error as before.
+  (when (invalid-constant? mt)
+    (return-from cyc-assert nil))
+  (unless (or (null mt) (possibly-mt-p mt))
+    (error "~s is not of type (OR NULL (SATISFIES POSSIBLY-MT-P))" mt))
   ;; [Clyc] 2026-12-30 (illops2): NIL for what is no sentence (a number, a
   ;; string, NIL), as on the server; it was a type error.
   (unless (possibly-sentence-p sentence)
