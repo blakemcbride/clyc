@@ -619,6 +619,32 @@ value T when that could be worked out."
                   (and (integerp arity) (/= arity (length (cdr object))))))
            (some #'clyc-ill-formed-function-term? (cdr object)))))
 
+;; [Clyc] 2027-01-01 (random scenarios zz34 and zz44, probe xg). A rule
+;; (#$implies (#$and (P ?X) (#$unknownSentence (#$thereExists ?Y (Q ?X ?Y))))
+;; (R ?X)) reached with ?X a function term gives two closed literals, parts
+;; of a split. When (P (F A)) has no proof the server makes no term for (F A)
+;; (it does when (P (F A)) is proved), whichever literal the rule names
+;; first: the second part of a split is not looked at while the first has
+;; nothing. Clyc worked both parts and made the term. Now a term is made
+;; only when every other part of the split already has a proof; otherwise
+;; the sentence is asked with the function term as it stands. (Where the
+;; other part is proved later, by a rule, the server has a term and Clyc has
+;; none: the split's parts are not worked in turn here.)
+(defvar *clyc-recursive-ask-keeps-terms?* nil)
+
+(defun clyc-split-sibling-without-proof? (problem)
+  "Whether PROBLEM is a part of a split another part of which has no proof yet."
+  (and problem
+       (ignore-errors
+        (do-problem-dependent-links (link problem)
+          (when (split-link-p link)
+            (dolist (mapped (problem-link-supporting-mapped-problems link))
+              (let ((sibling (mapped-problem-problem mapped)))
+                (when (and (not (eq sibling problem))
+                           (not (problem-has-some-proof? sibling)))
+                  (return-from clyc-split-sibling-without-proof? t))))))
+        nil)))
+
 (defun clyc-reify-for-recursive-ask (sentence mt)
   (or (ignore-errors
        (let ((functions (literal-terms-to-reify sentence mt)))
@@ -657,7 +683,7 @@ left out of the result."
              ;; (#$unknownSentence (P (F A))) (steps test skprops), and does
              ;; for (#$unknownSentence (#$thereExists ?Y (P (F A) ?Y)))
              ;; (clinscen, skscen)
-             (sentence (if quantified
+             (sentence (if (and quantified (not *clyc-recursive-ask-keeps-terms?*))
                            (clyc-reify-for-recursive-ask (sublis fresh sentence) mt)
                            (sublis fresh sentence)))
              (fresh-variables (mapcar #'cdr fresh)))
@@ -743,7 +769,9 @@ conjunction was given up, (#$and (#$isa ?X COL) (#$knownSentence
   (when (and (consp (atomic-sentence-arg1 asent))
              ;; 2027-01-01: not of a sentence that is no question
              (not (some #'clyc-ill-formed-function-term? (cdr (clyc-strip-there-exists (atomic-sentence-arg1 asent))))))
-    (unless (removal-recursive-ask (atomic-sentence-arg1 asent) *mt*)
+    (unless (let ((*clyc-recursive-ask-keeps-terms?*
+                    (clyc-split-sibling-without-proof? (currently-active-problem))))
+              (removal-recursive-ask (atomic-sentence-arg1 asent) *mt*))
       (removal-add-node (make-hl-support :opaque asent))))
   nil)
 
