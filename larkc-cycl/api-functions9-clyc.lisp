@@ -351,6 +351,78 @@ it has any; a skolem term is among them as (?SKOLEMFUNCTIONFN . VAR)."
           (push support result))))
     (nreverse result)))
 
+;;; Sixth batch (2027-01-01).
+
+;; (PRINT-NOT-READABLE is a condition of Common Lisp: its name cannot be a
+;; function here.)
+
+(defun check-denot (string denot mt &optional flag)
+  "NIL on the server for every call tried, a true denotation included."
+  (declare (ignore string denot mt flag))
+  nil)
+
+(defun relational-noun-possessed-argnums (pred mt term argnum-1 argnum-2)
+  "NIL on the server for every call tried; OpenCyc has no relational nouns."
+  (declare (ignore pred mt term argnum-1 argnum-2))
+  nil)
+
+(defun html-generate-phrase (object &optional (mt nil mt-given?))
+  "The English for OBJECT as HTML: a constant's phrase is a link to its page
+in the browser, a string or a number stands as it is."
+  (declare (ignore mt))
+  (cond ((and (constant-p object) mt-given?) (constant-name object))
+        ((constant-p object)
+         (format nil "<a href=\"cg?CB-CF&~a\" target=\"_self\">~a</a>"
+                 (constant-internal-id object)
+                 (or (ignore-errors (generate-phrase object)) (constant-name object))))
+        ((stringp object) object)
+        (t (princ-to-string object))))
+
+(defun pph-output-map-get-arg-position (map)
+  (unless (listp map)
+    (error "~S is not of type: LIST." map))
+  nil)
+
+(defun pph-output-map-to-html (map)
+  (unless (listp map)
+    (error "~S is not of type: LIST." map))
+  "")
+
+(defun pph-output-map-to-text (map)
+  (unless (listp map)
+    (error "~S is not of type: LIST." map))
+  nil)
+
+(defun pph-output-map-get-items (map)
+  (unless (listp map)
+    (error "~S is not of type: LIST." map))
+  nil)
+
+(defun show-generation-function-documentation (&optional function)
+  "It writes to the page being made; NIL."
+  (declare (ignore function))
+  nil)
+
+(defun set-task-processor-verbosity (level)
+  "Clyc's task processors write no trace: NIL, as on the server."
+  (declare (ignore level))
+  nil)
+
+(defun report-file-not-available (name)
+  "It writes a notice to the page being made; NIL."
+  (declare (ignore name))
+  nil)
+
+(defun get-all-sdbc-database-sub-protocols ()
+  "The database kinds the server's SDBC layer names."
+  (list "sybase-iq" "db2" "st" "derby" "sybase" "odbc" "microsoft-sqlserver" "sqlserver"
+        "oracle" "mysql" "postgresql"))
+
+(defmacro verify-in-api (form)
+  "NIL on the server for any form, which is not evaluated."
+  (declare (ignore form))
+  nil)
+
 ;;; Macros that set a scene for a part of the server Clyc does not have:
 ;;; the body is run (the server's answers for each are in real2).
 
@@ -393,9 +465,14 @@ it has any; a skolem term is among them as (?SKOLEMFUNCTIONFN . VAR)."
                   new-adhoc-concept-filter-spec new-adhoc-genls-concept-filter-spec
                   canon-assert-isomorphic? canonicalize-and-return-skolem-vars guest-warn
                   ensure-private-stream get-kb-mini-dump-timestamp cyc-find-constant
-                  kb-lookup-kb-hl-supports-mentioning-term))
+                  kb-lookup-kb-hl-supports-mentioning-term
+                  check-denot relational-noun-possessed-argnums
+                  html-generate-phrase pph-output-map-get-arg-position pph-output-map-to-html
+                  pph-output-map-to-text pph-output-map-get-items
+                  show-generation-function-documentation set-task-processor-verbosity
+                  report-file-not-available get-all-sdbc-database-sub-protocols))
     (register-api-predefined-function name))
-  (dolist (name '(do-indexed-terms do-all-fort-quoted-instances
+  (dolist (name '(verify-in-api do-indexed-terms do-all-fort-quoted-instances
                   with-termination-on-lost-connection with-all-spec-predicates
                   with-pph-demerit-cutoff with-role-player-instance-level-relations
                   with-role-player-type-level-relations

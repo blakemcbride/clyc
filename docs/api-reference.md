@@ -6374,9 +6374,9 @@ Function, *not defined*.
 
 ## Other names the API accepts
 
-1529 further names are registered as callable through the API without a
+1541 further names are registered as callable through the API without a
 signature (SubL primitives, iteration macros, and functions of the original
-engine). Clyc defines 1425 of them. Where Clyc's own definition has a
+engine). Clyc defines 1437 of them. Where Clyc's own definition has a
 documentation string, it is given.
 
 - `*`: Return the product of its arguments. With no args, returns 1.
@@ -6544,6 +6544,7 @@ documentation string, it is given.
 - `char>`: Return T if the arguments are in strictly decreasing alphabetic order.
 - `char>=`: Return T if the arguments are in strictly non-increasing alphabetic order.
 - `characterp`: Return true if OBJECT is a CHARACTER, and NIL otherwise.
+- `check-denot`: NIL on the server for every call tried, a true denotation included.
 - `cinc-alist`: Add DELTA to the number KEY has in ALIST, a place; a KEY not there is added with 0 first.
 - `city-named-fn-defn`: The function term for the city called NAME in REGION.
 - `clear-dictionary`
@@ -7128,6 +7129,7 @@ documentation string, it is given.
 - `get`: Look on the property list of SYMBOL for the specified INDICATOR. If this   is found, return the associated value, else return DEFAULT.
 - `get-abduced-support-sentence-for-proof-view`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives when the argument is of the kind it takes, and refuses another (api-hollow-clyc.lisp).
 - `get-all-pretty-strings`: TERM's #$prettyString strings (not the canonical one), oldest first.
+- `get-all-sdbc-database-sub-protocols`: The database kinds the server's SDBC layer names.
 - `get-ancestor-nodes`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives (api-hollow-clyc.lisp).
 - `get-cached-results-for-cycl-query`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives (api-hollow-clyc.lisp).
 - `get-code-for-language`: The two-letter code of LANGUAGE. English is the only one with phrases here.
@@ -7227,6 +7229,7 @@ documentation string, it is given.
 - `hlmt-monad-mt`
 - `hlmt-temporal-mt`
 - `hostname`: The name of the machine Clyc runs on.
+- `html-generate-phrase`: The English for OBJECT as HTML: a constant's phrase is a link to its page in the browser, a string or a number stands as it is.
 - `html-var-value` (*not defined*)
 - `http-port`: [Clyc] The port of the KB browser.
 - `http-server-base-url`: [Clyc] The address of the KB browser, which listens on this machine only.
@@ -7544,10 +7547,14 @@ documentation string, it is given.
 - `pph-inference-answer-justification-for-java` (*not defined*)
 - `pph-inference-answer-proofs` (*not defined, nor on the server*)
 - `pph-optimized-names-for-variables`: [Cyc] A list with one entry for each variable of SENTENCE, the variable first. The 4.0 server gives no name after it, and neither does this.
+- `pph-output-map-get-arg-position`
 - `pph-output-map-get-cycl`
+- `pph-output-map-get-items`
 - `pph-output-map-get-string`
 - `pph-output-map-get-string-offset`: The offset at which the strings of OUTPUT-MAP begin: 0 for anything, as on the server.
 - `pph-output-map-p`
+- `pph-output-map-to-html`
+- `pph-output-map-to-text`
 - `pph-output-maps-p`: [Clyc] ASSUMPTION: the server said yes to the empty list only, and no to every list tried for PPH-OUTPUT-MAP-P.
 - `pph-phrase-output-list-string`
 - `pph-proof-depth` (*not defined*)
@@ -7622,6 +7629,7 @@ documentation string, it is given.
 - `relation-p`: [Cyc] Is FORT a relation?
 - `relation-variable-inter-arg-genl-constraints`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives (api-hollow-clyc.lisp).
 - `relation-variable-inter-arg-isa-constraints`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives (api-hollow-clyc.lisp).
+- `relational-noun-possessed-argnums`: NIL on the server for every call tried; OpenCyc has no relational nouns.
 - `release-lock`
 - `rem`: Return second result of TRUNCATE.
 - `remf`: Destructively returns a plist without the given key/indicator.
@@ -7648,6 +7656,7 @@ documentation string, it is given.
 - `rename-file`: Rename FILE to have the specified NEW-NAME. If FILE is a stream open to a file, then the associated file is renamed.
 - `replace`: Destructively modifies SEQUENCE1 by copying successive elements into it from the SEQUENCE2.  Elements are copied to the subsequence bounded by START1 and END1, from the subsequence bounded by START2 and END2. If these subsequences are not of the same length, then the shorter length determines how many elements are copied.
 - `report-error`: Not implemented on the server, which signals this error for any arguments.
+- `report-file-not-available`: It writes a notice to the page being made; NIL.
 - `reset-term-classification-tree`: OpenCyc keeps no classification tree: NIL.
 - `resolve-new-constants`: [Clyc] ASSUMPTION: the server gave back everything it was given unchanged.
 - `rest`: Means the same as the cdr of a list.
@@ -7721,6 +7730,7 @@ documentation string, it is given.
 - `set-prefer-terse-paraphrase?`: [Clyc] Put VALUE for this parameter in the table PARAMETERS and give the table back.
 - `set-quantify-variables?`: [Clyc] Put VALUE for this parameter in the table PARAMETERS and give the table back.
 - `set-significant-digits-cutoff`: [Clyc] Put VALUE for this parameter in the table PARAMETERS and give the table back.
+- `set-task-processor-verbosity`: Clyc's task processors write no trace: NIL, as on the server.
 - `set-term-classification-tree-mt`
 - `set-use-indexical-dates?`: [Clyc] Put VALUE for this parameter in the table PARAMETERS and give the table back.
 - `set-use-smart-variable-replacement?`: [Clyc] Put VALUE for this parameter in the table PARAMETERS and give the table back.
@@ -7731,6 +7741,7 @@ documentation string, it is given.
 - `short-bignum-p`: An integer too big for a fixnum of the server (24 bits) that fits in 32 bits with its sign.
 - `short-site-name`: Return a string with the abbreviated site name, or NIL if not known.
 - `show-api-tp-msgs`
+- `show-generation-function-documentation`: It writes to the page being made; NIL.
 - `show-new-kb-state`
 - `show-processes`
 - `show-remote-user`: There is no remote user outside a page request: NIL.
@@ -7845,6 +7856,7 @@ documentation string, it is given.
 - `varmap-unique-el-var-wrt-vars`: [Clyc] VAR when it is not among VARS, or else a variable that is not: the first free one of ?X ?Y ?Z ?W, then ?X-1, ?X-2 and so on. ASSUMPTION: the letters after ?W go on backward through the alphabet (the server's order was seen as far as ?W).
 - `vector`: Construct a SIMPLE-VECTOR from the given objects.
 - `vectorp`: Return true if OBJECT is a VECTOR, and NIL otherwise.
+- `verify-in-api`: NIL on the server for any form, which is not evaluated.
 - `verify-not`
 - `warn`: Warn about a situation by signalling a condition formed by DATUM and    ARGUMENTS. While the condition is being signaled, a MUFFLE-WARNING restart    exists that causes WARN to immediately return NIL.
 - `warn-on-errors`: BODY, with an error turned into a warning. The value is NIL.
