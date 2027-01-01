@@ -167,6 +167,26 @@ and permission notice:
          justification))))
   nil)
 
+;; [Clyc] RECONSTRUCTED 2027-01-01 (random type-checker scenarios lz23, lz26,
+;; lz40) from the module's documentation ("by iterating over the instances of
+;; the arg-types of <irreflexive predicate>") and the server:
+;; (#$not (P ?X ?Y)) for an irreflexive or asymmetric P with an argument
+;; type gives each instance of the type paired with itself. The module had
+;; no functions and was passed over.
+(defun removal-irreflexive-map-cost (asent &optional sense)
+  (removal-reflexive-map-cost asent sense))
+
+(defun removal-irreflexive-map-expand (asent &optional sense)
+  (declare (ignore sense))
+  (let ((pred (atomic-sentence-predicate asent))
+        (args (list (atomic-sentence-arg1 asent) (atomic-sentence-arg2 asent))))
+    (dolist (instance (removal-reflexive-map-iterator pred))
+      (let ((v-bindings (term-unify args (list instance instance) t t)))
+        (when v-bindings
+          (removal-add-node (make-hl-support :isa (list #$isa pred #$IrreflexiveBinaryPredicate))
+                            v-bindings))))
+    nil))
+
 ;; A reflexive use of an irreflexive predicate has no answers: the module
 ;; supplants the others and adds nothing.
 (defun prune-reflexive-use-of-irreflexive-predicate-expand (asent &optional sense)
@@ -314,12 +334,12 @@ via
           :required-pattern '(:and ((:test non-hl-predicate-p) :not-fully-bound :not-fully-bound)
                                    ((:test inference-irreflexive-predicate?) . :anything))
           :cost 'removal-irreflexive-map-cost
-          :completeness-pattern '(:call removal-irreflexive-map-completeness :input)
-          :input-extract-pattern '(:template ((:bind predicate) :anything :anything)
-                                             (:value predicate))
-          :output-generate-pattern '(:call removal-irreflexive-map-iterator :input)
-          :output-decode-pattern '((:value predicate) :input :input)
-          :support 'removal-irreflexive-map-support
+          :completeness :grossly-incomplete
+          ;; [Clyc] The original gave input, output-generate and
+          ;; output-decode patterns around REMOVAL-IRREFLEXIVE-MAP-ITERATOR
+          ;; and a support function, none with a body; a plain expand
+          ;; function does the same, as for :removal-reflexive-map.
+          :expand 'removal-irreflexive-map-expand
           :documentation "(#$not (<irreflexive predicate> <not-fully-bound> <not-fully-bound>))
 by iterating over the instances of the arg-types of <irreflexive predicate>")))
 

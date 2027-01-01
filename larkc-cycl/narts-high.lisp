@@ -472,6 +472,21 @@ Returns OBJECT itself if no substitutions can be made."
 ;; (#$CityNamedFn "Juba" K), merges 56 and 78).
 (defvar *clyc-type-test-exempt-term* nil)
 
+(defun clyc-nart-with-own-result-types? (term)
+  "[Clyc] TERM is a reified function term that has one of its function's
+#$resultIsa collections among its stored types."
+  (and (nart-p term)
+       (let* ((formula (ignore-errors (nart-el-formula term)))
+              (functor (and (consp formula) (car formula))))
+         (and (fort-p functor)
+              (let ((*relevant-mt-function* #'relevant-mt-is-everything)
+                    (*mt* #$EverythingPSC))
+                (let ((result-cols (ignore-errors (pred-values functor #$resultIsa 1 2))))
+                  (and result-cols
+                       (some (lambda (col) (member col result-cols))
+                             (ignore-errors (pred-values term #$isa 1 2))))))
+              t))))
+
 (defun naut-args-well-typed-anywhere? (formula)
   (let ((functor (car formula))
         (*relevant-mt-function* #'relevant-mt-is-everything)
@@ -480,6 +495,14 @@ Returns OBJECT itself if no substitutions can be made."
           for argnum from 1
           always (or (and *clyc-type-test-exempt-term*
                           (eq arg *clyc-type-test-exempt-term*))
+                     ;; [Clyc] 2027-01-01 (steps test nestres): an argument
+                     ;; that is a function term with result types of its
+                     ;; own passes, whatever they are to the type of the
+                     ;; place. The server gives (OC (FA Y)) the result
+                     ;; types of OC when FA's result type is unrelated to
+                     ;; OC's argument type or above it (a disjoint one is
+                     ;; refused before), and none when (FA Y) has none.
+                     (clyc-nart-with-own-result-types? arg)
                      (and (not (fort-p arg))
                           ;; [Clyc] 2026-12-30 (countforms test strarg):
                           ;; a string is not known to be of a type. The
