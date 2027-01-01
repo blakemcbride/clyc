@@ -6374,9 +6374,9 @@ Function, *not defined*.
 
 ## Other names the API accepts
 
-1465 further names are registered as callable through the API without a
+1472 further names are registered as callable through the API without a
 signature (SubL primitives, iteration macros, and functions of the original
-engine). Clyc defines 1360 of them. Where Clyc's own definition has a
+engine). Clyc defines 1367 of them. Where Clyc's own definition has a
 documentation string, it is given.
 
 - `*`: Return the product of its arguments. With no args, returns 1.
@@ -7080,6 +7080,7 @@ documentation string, it is given.
 - `fresh-line`
 - `frob-case` (*not defined, nor on the server*)
 - `funcall-if`: FUNCTION applied to ARGS when FUNCTION is not NIL.
+- `funcall-stats`
 - `function-information`: [Clyc] Signals the error the OpenCyc 4.0 server signals for every call (api-hollow-clyc.lisp).
 - `function-spec-p`: SubL isFunctionSpec() — true if OBJECT is a valid function specifier: either a function object or a symbol naming a bound function.
 - `functionp`: Return true if OBJECT is a FUNCTION, and NIL otherwise.
@@ -7159,6 +7160,7 @@ documentation string, it is given.
 - `get-thread-private-area`: [Clyc] NIL: there are no memory areas.
 - `get-time` (*not defined, nor on the server*)
 - `get-timezone`: Hours west of Greenwich.
+- `get-tkb-image-root`
 - `get-universal-time`: Return a single integer for the current time of day in universal time format.
 - `get-user-name`: The name of the user Clyc runs as, or DEFAULT.
 - `get-variable-mappings-for-formulas-in-xml` (*not defined, nor on the server*)
@@ -7349,6 +7351,7 @@ documentation string, it is given.
 - `mod`: Return second result of FLOOR.
 - `monad-cycl-mt?`
 - `mult2`
+- `must-use-static-memory-for-nl-trie`
 - `mysentient-are-versions-supported?` (*not defined, nor on the server*)
 - `name-character`
 - `nart-substitute`: [Cyc] Substitute into OBJECT as many NARTs as possible. If the entire formula can be converted to a NART, it will. Returns OBJECT itself if no substitutions can be made.
@@ -7426,6 +7429,7 @@ documentation string, it is given.
 - `nl-interpretation-spec-p`: [Clyc] T for a property list (a list of even length).
 - `nl-trie-entry-denots`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives (api-hollow-clyc.lisp).
 - `nl-trie-matching-phrases`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives (api-hollow-clyc.lisp).
+- `nl-trie-rotation-index-initialized?`
 - `nodes-for-concept-filter-after-adding`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives (api-hollow-clyc.lisp).
 - `nodes-for-concept-filter-after-removing`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives (api-hollow-clyc.lisp).
 - `non-negative-integer-p`
@@ -7483,6 +7487,7 @@ documentation string, it is given.
 - `package-use-list`
 - `package-used-by-list`
 - `packagep`
+- `pad-table-initialized?`
 - `pairlis`: Construct an association list from KEYS and DATA (adding to ALIST).
 - `parameterized-test-value`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives (api-hollow-clyc.lisp).
 - `paraphrase-link-to-cb-start`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives when the argument is of the kind it takes, and refuses another (api-hollow-clyc.lisp).
@@ -7515,6 +7520,7 @@ documentation string, it is given.
 - `pph-optimized-names-for-variables`: [Cyc] A list with one entry for each variable of SENTENCE, the variable first. The 4.0 server gives no name after it, and neither does this.
 - `pph-output-map-get-cycl`
 - `pph-output-map-get-string`
+- `pph-output-map-p`
 - `pph-output-maps-p`: [Clyc] ASSUMPTION: the server said yes to the empty list only, and no to every list tried for PPH-OUTPUT-MAP-P.
 - `pph-proof-depth` (*not defined*)
 - `pph-summarize-term`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives when the argument is of the kind it takes, and refuses another (api-hollow-clyc.lisp).
@@ -7627,6 +7633,7 @@ documentation string, it is given.
 - `rplacd`: Change the CDR of CONS to X and return the CONS.
 - `rtp-parse-exp-w/vpp` (*not defined, nor on the server*)
 - `rtp-syntactic-constraint` (*not defined*)
+- `rules-mentioning`: The rules that mention V-TERM, among those in the microtheories now relevant; a rule indexed twice on the term comes twice, as on the server (177 for #$isa). NIL for what is no term of the KB.
 - `run-test` (*not defined*)
 - `rw-lock-name`
 - `rw-lock-release-read-lock`

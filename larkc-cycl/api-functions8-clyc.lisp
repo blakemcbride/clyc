@@ -417,3 +417,30 @@ KB has no fact of any of them)."
                   hostname cycl-term-to-search-query maybe-use-english list-of-all-errors cvs-id))
     (register-api-predefined-function name)))
 
+;;; [Clyc] 2027-01-01, from the server's answers.
+
+(defun rules-mentioning (v-term)
+  "The rules that mention V-TERM, among those in the microtheories now
+relevant; a rule indexed twice on the term comes twice, as on the server
+(177 for #$isa). NIL for what is no term of the KB."
+  (and (fort-p v-term)
+       (remove-if-not (lambda (assertion)
+                        (and (rule-assertion? assertion)
+                             (relevant-mt? (assertion-mt assertion))))
+                      (all-term-assertions v-term))))
+
+;; What the server answers, whatever the state: tables of its own that Clyc
+;; does not keep.
+(defun pad-table-initialized? () t)
+(defun nl-trie-rotation-index-initialized? () nil)
+(defun must-use-static-memory-for-nl-trie () t)
+(defun get-tkb-image-root () nil)
+(defun funcall-stats () nil)
+(defun pph-output-map-p (object) (declare (ignore object)) nil)
+
+(toplevel
+  (dolist (name '(rules-mentioning pad-table-initialized? nl-trie-rotation-index-initialized?
+                  must-use-static-memory-for-nl-trie get-tkb-image-root funcall-stats
+                  pph-output-map-p))
+    (register-api-predefined-function name)))
+
