@@ -588,7 +588,24 @@ acceptable itself and have the type from its own function's result types."
                               ;; (#$CollectionUnionFn (#$TheSet C1 C2)), and
                               ;; with sets of individuals, numbers and sets
                               ;; too (steps test elrt2, thirteen asked).
-                              (every (lambda (col) (or (nart-p col) (member col types))) cols))))
+                              ;; [Clyc] 2027-01-01 (steps test fnnest): nor
+                              ;; need the type be among the result types. The
+                              ;; server refuses (OB (FA X)) only when a result
+                              ;; type of FA is disjoint with the argument type
+                              ;; of OB, and takes it for a type that is
+                              ;; unrelated or more specific, in EL-WFF? and in
+                              ;; an assert; membership was asked for.
+                              (every (lambda (col)
+                                       (or (nart-p col)
+                                           (member col types)
+                                           (and types
+                                                (let ((*ignoring-sdc?* t))
+                                                  (notany (lambda (type)
+                                                            (and (fort-p type)
+                                                                 (ignore-errors
+                                                                  (disjoint-with? type col mt))))
+                                                          types)))))
+                                     cols))))
                       (t t)))))))
 ;; (defun at-nat-ok? (naut &optional mt) ...) -- no body, active declareFunction
 ;; (defun nat-functor-ok? (naut &optional mt) ...) -- no body, active declareFunction
