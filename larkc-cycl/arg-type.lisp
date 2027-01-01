@@ -920,8 +920,14 @@ an instance of every applicable arg-type."
             (pushnew col result))))
       (when (member argnum '(1 2))
         (dolist (inverse (ignore-errors (all-genl-inverses reln)))
-          (dolist (col (ignore-errors (clyc-arg-not-isa-collections-1 inverse (- 3 argnum))))
-            (pushnew col result)))))
+          ;; [Clyc] 2027-01-01 (random scenarios lz19, probe syprobe): not
+          ;; the relation itself. A symmetric predicate is its own inverse,
+          ;; and its #$arg2NotIsa was applied to the first argument too, so
+          ;; (P A B) was refused for an A of the excluded collection; the
+          ;; server takes it and refuses only (P B A).
+          (unless (eq inverse reln)
+            (dolist (col (ignore-errors (clyc-arg-not-isa-collections-1 inverse (- 3 argnum))))
+              (pushnew col result))))))
     result))
 
 (defun clyc-arg-not-isa-collections-1 (reln argnum)
