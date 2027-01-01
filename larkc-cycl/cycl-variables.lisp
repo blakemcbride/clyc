@@ -92,7 +92,12 @@ and permission notice:
 (defun make-el-var-name (object)
   (if (el-var-name? object)
       (string-upcase object)
-      (missing-larkc 31891)))
+      ;; [Clyc] was (missing-larkc 31891). RECONSTRUCTED 2027-01-01 from the
+      ;; server's answers: (MAKE-EL-VAR "dog") and (MAKE-EL-VAR 'FOO) give
+      ;; ?DOG and ?FOO: the name in capitals behind a question mark.
+      (concatenate 'string "?" (string-upcase (if (symbolp object)
+                                                  (symbol-name object)
+                                                  (princ-to-string object))))))
 
 ;; TODO - add a ? to the end of this name
 (defun invalid-variable-name-char (object)

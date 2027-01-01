@@ -1,0 +1,283 @@
+200 #$ClycYz2M
+200 #$ClycYz2M2
+200 #$ClycYz2M3
+200 #$ClycYz2Ca
+200 #$ClycYz2Cb
+200 #$ClycYz2Cc
+200 #$ClycYz2Cd
+200 #$ClycYz2X1
+200 #$ClycYz2X2
+200 #$ClycYz2X3
+200 #$ClycYz2X4
+200 #$ClycYz2X5
+200 #$clycYz2U1
+200 #$clycYz2U2
+200 #$clycYz2B1
+200 #$clycYz2B2
+200 #$ClycYz2Fn
+200 T
+200 T
+200 T
+200 T
+200 T
+200 T
+200 T
+200 T
+200 T
+200 T
+200 T
+200 T
+200 T
+200 T
+200 T
+200 T
+200 T
+200 T
+200 T
+200 T
+200 T
+200 T
+200 T
+200 T
+200 T
+200 T
+200 T
+200 T
+200 T
+200 T
+200 T
+200 T
+200 T
+200 T
+200 T
+200 T
+200 T
+200 T
+200 T
+200 T
+200 T
+200 T
+200 T
+200 T
+200 T
+200 T
+200 T
+200 T
+200 T
+200 NIL
+200 T
+200 NIL
+200 NIL
+200 (#$ist #$ClycYz2M2 (#$clycYz2B1 #$ClycYz2X4 #$ClycYz2X3))
+200 T
+200 #$ClycYz2X4
+200 (#$clycYz2B2 #$ClycYz2X4 #<(#$ClycYz2Fn #$ClycYz2X5)>)
+200 NIL
+200 T
+200 (#$implies (#$clycYz2U1 ?var0) (#$clycYz2U2 ?var0))
+200 NIL
+200 NIL
+200 T
+200 (#$clycYz2B2 #$ClycYz2X3 #$ClycYz2X3)
+200 NIL
+500 "Invalid API Request: QUANTIFIER? is not a valid API function symbol "
+200 (NIL ((#$clycYz2B2 #$ClycYz2X5 #$ClycYz2X3)))
+200 T
+200 NIL
+200 (#$BaseKB)
+500 "Invalid API Request: LIFTING-ASSERTION? is not a valid API function symbol "
+200 T
+200 NIL
+200 T
+200 NIL
+200 T
+200 T
+200 NIL
+200 NIL
+200 T
+200 (#$ist #$ClycYz2M (#$clycYz2B2 #$ClycYz2X5 #$ClycYz2X3))
+200 NIL
+200 T
+200 #$ClycYz2X3
+200 NIL
+500 "NIL is not of type STRUCTURE. "
+200 (#$Thing)
+200 T
+200 NIL
+200 #$Guest
+200 NIL
+200 NIL
+200 T
+200 T
+200 NIL
+200 (#$clycYz2U1 #$ClycYz2X3)
+200 (#$ist #$ClycYz2M2 (#$clycYz2B1 #$ClycYz2X4 #$ClycYz2X5))
+200 T
+200 NIL
+200 (#$clycYz2U2 #$ClycYz2X5)
+200 T
+200 T
+200 (#$ist #$ClycYz2M3 (#$clycYz2B2 #$ClycYz2X4 #$ClycYz2X3))
+200 NIL
+200 NIL
+500 "Invalid API Request: LIFTING-ASSERTION? is not a valid API function symbol "
+200 NIL
+200 NIL
+200 T
+200 NIL
+200 T
+200 NIL
+200 T
+200 (#$ist #$ClycYz2M3 (#$clycYz2B1 #$ClycYz2X3 #$ClycYz2X2))
+200 :DEFAULT
+500 "NIL is not of type STRUCTURE. "
+200 (#$clycYz2B1 #$ClycYz2X5 #$ClycYz2X2)
+200 T
+200 (#$Thing)
+200 NIL
+500 "Invalid API Request: KB-COLLECTION? is not a valid API function symbol "
+200 T
+200 NIL
+200 NIL
+500 "Invalid API Request: LIFTING-ASSERTION? is not a valid API function symbol "
+200 T
+200 NIL
+500 "Invalid API Request: LIFTING-ASSERTION? is not a valid API function symbol "
+500 "Cannot make an arity 2 function from #<Function EL-SENTENCE-ASSERTIBLE?> {req=1 opt=0 allowsrest=false} "
+200 NIL
+200 :FORWARD
+200 T
+200 NIL
+200 NIL
+200 #$ClycYz2M3
+200 T
+200 NIL
+200 T
+200 (#$clycYz2B2 #$ClycYz2X4 (#$ClycYz2Fn #$ClycYz2X5))
+200 NIL
+500 "Invalid API Request: QUANTIFIER? is not a valid API function symbol "
+200 NIL
+200 NIL
+200 NIL
+200 (#$ClycYz2M2 #$ClycYz2M)
+200 1
+200 T
+200 (#$clycYz2B2 #$ClycYz2X3 #$ClycYz2X3)
+200 NIL
+200 (#$ist #$ClycYz2M3 (#$clycYz2U2 #$ClycYz2X5))
+200 NIL
+200 T
+200 NIL
+200 #$ClycYz2M3
+200 (#$clycYz2B2 #$ClycYz2X5 #$ClycYz2X3)
+200 :FORWARD
+200 :FORWARD
+200 NIL
+200 T
+200 T
+200 T
+200 T
+200 NIL
+200 (#$ClycYz2Cd)
+200 T
+200 T
+200 T
+200 (#$BaseKB)
+200 NIL
+200 NIL
+200 T
+200 T
+200 NIL
+200 NIL
+200 T
+200 T
+200 T
+200 (:ASSERTED-TRUE-DEF)
+200 NIL
+500 "NIL is not of type STRUCTURE. "
+200 T
+200 #$ClycYz2X1
+200 (#$clycYz2U2 #$ClycYz2X5)
+200 NIL
+200 (#$implies (#$and (#$clycYz2U2 ?var0) (#$clycYz2B1 ?var0 ?var1)) (#$clycYz2B2 ?var1 ?var0))
+200 NIL
+200 NIL
+200 NIL
+500 "Invalid API Request: QUANTIFIER? is not a valid API function symbol "
+200 NIL
+200 (#$ist #$ClycYz2M2 (#$clycYz2B1 #$ClycYz2X4 #$ClycYz2X3))
+200 NIL
+200 T
+200 T
+200 NIL
+200 :TRUE
+200 (NIL ((#$clycYz2B1 #$ClycYz2X3 #$ClycYz2X2)))
+200 NIL
+200 NIL
+200 T
+200 NIL
+200 NIL
+200 T
+200 NIL
+200 NIL
+200 T
+200 NIL
+200 NIL
+200 NIL
+200 T
+200 (#$ist #$ClycYz2M3 (#$clycYz2B2 #$ClycYz2X1 #$ClycYz2X2))
+200 #$Guest
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 T
+200 NIL
+200 T
+200 (NIL ((#$clycYz2B2 #$ClycYz2X4 #$ClycYz2X4)))
+200 NIL
+200 T
+200 T
+200 (#$clycYz2U1 #$ClycYz2X3)
+200 T
+200 T
+200 T
+200 T
+500 "NIL is not of type STRUCTURE. "
+200 (#$clycYz2B2 #$ClycYz2X4 #$ClycYz2X3)
+200 NIL
+200 NIL
+200 (#$BaseKB)
+200 (#$Thing)
+200 NIL
+200 NIL
+200 T
+500 "Invalid API Request: SCOPING-RELATION? is not a valid API function symbol "
+200 T
+200 NIL
+500 "NIL is not of type STRUCTURE. "
+200 (#$ClycYz2Ca)
+200 #$ClycYz2M
+200 T
+500 "NIL is not of type STRUCTURE. "
+200 #$ClycYz2M3
+500 "Cannot make an arity 2 function from #<Function EL-SENTENCE-ASSERTIBLE?> {req=1 opt=0 allowsrest=false} "
+200 NIL
+200 T
+200 T
+200 T
+200 T
+200 T
+200 T
+200 T
+200 T
+200 T
+200 T
+200 T
+200 T
+200 T
+200 T
+200 T
+200 T
+200 T

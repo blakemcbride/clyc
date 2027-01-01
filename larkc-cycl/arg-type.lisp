@@ -580,6 +580,21 @@ acceptable itself and have the type from its own function's result types."
                             (fort-p (car arg))
                             (ignore-errors (isa? (car arg) #$Function-Denotational #$EverythingPSC)))
                        (and (naut-args-acceptable? arg mt)
+                            ;; [Clyc] 2027-01-01 (formula calls at random):
+                            ;; where a kind of something is wanted
+                            ;; (#$argGenl), a function term whose function
+                            ;; gives kinds (#$resultGenl) disjoint with it is
+                            ;; refused: the server takes no sentence with
+                            ;; (#$JuvenileFn (#$GroupFn #$Dog)), a kind of
+                            ;; #$Group where a kind of #$Animal is wanted.
+                            (let ((wanted (remove-if-not #'fort-p (ignore-errors (argn-genl functor argnum mt))))
+                                  (given (remove-if-not #'fort-p (ignore-errors (result-genl (car arg) mt))))
+                                  (*ignoring-sdc?* t))
+                              (notany (lambda (want)
+                                        (some (lambda (give)
+                                                (ignore-errors (disjoint-with? give want mt)))
+                                              given))
+                                      wanted))
                             (let ((types (ignore-errors (naut-all-isa arg mt))))
                               ;; [Clyc] 2026-12-27: a type that is itself a
                               ;; function term, as the (#$SetOfTypeFn

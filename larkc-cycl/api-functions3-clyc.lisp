@@ -636,8 +636,13 @@ the call, #$BaseKB and what it sees when nothing else is said."
   ;; [Clyc] 2026-12-30 (apiform 139): a variable alone is the sentence
   ;; (#$trueSentence VAR), as on the server; the canonicalizer reached
   ;; stripped code with it.
-  (canonicalize-cycl-sentence (if (el-var? formula) (list #$trueSentence formula) formula)
-                              (or mt *mt*)))
+  ;; [Clyc] 2027-01-01 (formula calls at random): translating makes no
+  ;; term. The server gives (#$GroupFn #$PlanetMars) back as it is and
+  ;; uses a reified term only where the KB has one; a new NART was made
+  ;; here, as in a question.
+  (let ((*clyc-czer-create-narts?* nil))
+    (canonicalize-cycl-sentence (if (el-var? formula) (list #$trueSentence formula) formula)
+                                (or mt *mt*))))
 
 (defun el-to-hl-query (formula &optional mt)
   "[Cyc] Translate el query FORMULA into its equivalent hl expressions"

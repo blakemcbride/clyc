@@ -1,0 +1,200 @@
+200 (#$isa #$Animal)
+200 ?Y
+200 (#$and (#$isa (#$JuvenileFn #<(#$JuvenileFn #$Dog)>) ?X) (#$or (#$not (#$equals #$Individual #$PlanetMars)) (#$not (#$isa (#$FruitFn #<(#$JuvenileFn #$Cat)>) #$Dog)) (#$and (#$equals (#$GroupFn (#$FruitFn 3.5)) (#$JuvenileFn (#$GroupFn #$Individual))) (#$disjointWith #$Thing (#$GroupFn ?DOG)) (#$likesAsFriend (#$PlusFn ?Z 2) "abc"))) (#$and (#$likesAsFriend #$BaseKB (#$PlusFn ?DOG 2)) (#$not (#$isa (#$FruitFn ?Z) (#$PlusFn ?X #<(#$GroupFn #$Animal)>)))))
+200 NIL
+200 (#$different (#$JuvenileFn ?DOG) ?Z)
+200 NIL
+200 (#$or (#$different #$Collection #$Dog) (#$isa ?DOG ?X))
+200 (?Y (#$or (#$disjointWith ?Z #$Cat) (#$equals (#$GroupFn #$Thing) 5)))
+200 NIL
+200 NIL
+200 (#$different (#$FruitFn #$BaseKB) (#$GroupFn #$Thing))
+200 (#$genls ?Y #$PlanetMars)
+200 NIL
+200 (#$equals (#$JuvenileFn (#$GroupFn #$Dog)) #$Individual)
+200 NIL
+200 (#$likesAsFriend #$Individual #$BaseKB ?X)
+200 (#$and (#$isa #$Animal #$PlanetMars) (#$likesAsFriend #$PlanetMars ?DOG))
+200 (#$likesAsFriend #$Individual #$Animal)
+200 NIL
+200 ((#$isa (#$GroupFn #$Thing) #$Individual))
+200 (#$thereExists ?X (#$equals (#$GroupFn ?Y) ?Y))
+200 NIL
+200 #$Animal
+200 ?DOG
+200 NIL
+200 T
+200 ?X
+200 (#$genls ?Y)
+200 NIL
+200 NIL
+200 NIL
+200 ?DOG
+500 "Cannot make an arity 1 function from #<Function EQUALS-EL?> {req=2 ...} "
+200 NIL
+200 NIL
+200 (#$not (#$implies (#$and (#$disjointWith #$Animal "") (#$thereExists ?X (#$genls (#$PlusFn 1 #$Cat) ?Y))) (#$or (#$isa #$Cat #$BaseKB) (#$not (#$genls #$Individual (#$PlusFn 2 #$Animal))))))
+200 (#$genls -2 ?X (#$FruitFn ?DOG))
+200 (#$or (#$forAll ?X (#$genls ?Y "")) (#$isa #$Animal #$Cat))
+200 #$Cat
+200 (#$or (#$different (#$JuvenileFn #$Collection) (#$GroupFn #$Collection)) (#$different ?DOG (#$FruitFn #$PlanetMars)))
+200 T
+200 NIL
+200 NIL
+200 #$equals
+200 (#$genls (#$PlusFn 2 #$Thing) #$Cat)
+200 (#$or (#$and (#$thereExists ?DOG (#$and (#$isa #$Collection 3.5) (#$likesAsFriend (#$PlusFn 1 (#$JuvenileFn #$Animal)) ?Z))) (#$different (#$PlusFn ?X (#$JuvenileFn #$Animal)) -2)) (#$disjointWith #$Individual #$Animal))
+200 (#$or (#$implies (#$equals (#$PlusFn ?X #$Animal) (#$FruitFn #$Cat)) (#$isa "abc" ?X)) (#$genls (#$FruitFn -2) (#$FruitFn (#$JuvenileFn #$Thing))))
+200 ?DOG
+500 "Cannot make an arity 1 function from #<Function EQUALS-EL?> {req=2 ...} "
+200 NIL
+200 NIL
+200 (#$likesAsFriend (#$JuvenileFn (#$JuvenileFn #$Dog)) #$Dog)
+200 NIL
+200 1
+200 (#$or (#$equals #$BaseKB #$BaseKB) (#$likesAsFriend #$Animal #$Individual))
+200 NIL
+200 T
+200 (#$disjointWith (#$FruitFn #$Thing))
+200 NIL
+200 T
+200 NIL
+200 NIL
+200 NIL
+200 (#$and (#$thereExists ?DOG (#$likesAsFriend ?DOG ?DOG)) (#$disjointWith #$Animal #$Thing))
+200 (#$isa #$Cat ?DOG)
+200 T
+200 (#$not (#$likesAsFriend "abc" #$Individual))
+200 (((((#$different #$Animal (#$FruitFn #$Dog)) (#$termOfUnit ?var0 (#$JuvenileFn ?var1))) ((#$likesAsFriend (#$PlusFn #$Cat 1) (#$JuvenileFn ?var1)))) ((?JUVENILEFN . ?var0) (?Y . ?var1))))
+200 (#$different #$Cat (#$PlusFn 2 (#$FruitFn #$Collection)))
+200 NIL
+200 (#$genls (#$GroupFn (#$GroupFn #$Thing)) "")
+200 (#$disjointWith #$Animal #$Individual #$Collection)
+200 NIL
+200 (((NIL ((#$isa (#$GroupFn #$PlanetMars) #$PlanetMars))) NIL))
+200 (#$different ?Z #$Cat)
+200 (#$or (#$thereExists ?Y (#$not (#$not (#$equals #$Dog (#$PlusFn 1 #$Animal))))) (#$different (#$JuvenileFn ?Z) #$Collection))
+200 ?X
+200 (#$disjointWith #$Animal #$Dog)
+200 NIL
+200 (#$or (#$implies (#$implies (#$implies (#$equals ?Y -2) (#$different (#$JuvenileFn #$Animal) (#$JuvenileFn ?Z))) (#$equals ?DOG (#$JuvenileFn (#$PlusFn ?X #$BaseKB)))) (#$genls #$Collection ?Y)) (#$likesAsFriend #$PlanetMars ""))
+200 (#$disjointWith (#$PlusFn 2 #$Thing) #$BaseKB)
+200 (#$disjointWith #$Collection #$Collection)
+200 (#$different (#$JuvenileFn (#$PlusFn ?X #$Cat)) (#$GroupFn (#$GroupFn ?Y)) (#$FruitFn (#$PlusFn ?X #$PlanetMars)))
+200 NIL
+200 2
+200 (#$likesAsFriend (#$PlusFn ?X #$Animal) ?X)
+200 NIL
+200 T
+200 (#$or (#$disjointWith #$Individual #$Cat) (#$disjointWith #$Dog "abc"))
+200 (#$likesAsFriend "abc" ?DOG)
+200 (#$genls "" #$Individual)
+200 (#$likesAsFriend ?Z #$Cat)
+200 NIL
+200 (#$isa (#$JuvenileFn ?Z) #$Cat)
+200 (#$genls #$Collection (#$JuvenileFn ?X))
+200 (#$likesAsFriend ?Y 3.5)
+200 "abc"
+200 NIL
+200 NIL
+200 ?X
+200 (?DOG)
+200 "abc"
+200 (#$likesAsFriend #$Individual (#$GroupFn #$BaseKB) #$BaseKB)
+200 NIL
+200 (#$disjointWith (#$FruitFn ?X) (#$GroupFn (#$FruitFn ?DOG)))
+200 (#$or (#$not (#$different ?X #$Cat)) (#$isa ?X (#$PlusFn 1 #$Thing)))
+200 #$isa
+200 (#$or (#$different #$Dog #$PlanetMars) (#$equals #$Cat (#$PlusFn 2 ?Z)))
+200 ?Y
+200 (#$isa #$PlanetMars #$Collection)
+200 NIL
+200 ?FOO
+200 #$different
+200 (#$equals #$BaseKB (#$GroupFn #$PlanetMars))
+200 (#$PlusFn ?X #$Cat)
+200 NIL
+200 T
+200 (#$or (#$equals ?DOG #$PlanetMars) (#$isa (#$PlusFn ?X "") "abc"))
+200 T
+200 (#$thereExists ?Z (#$not (#$and (#$likesAsFriend #$Thing ?Y) (#$likesAsFriend #$BaseKB #$Animal))))
+200 (#$likesAsFriend #$PlanetMars #$Individual)
+200 NIL
+500 "Cannot make an arity 1 function from #<Function EQUALS-EL?> {req=2 ...} "
+200 NIL
+200 5
+200 (#$not (#$thereExists ?Z (#$forAll ?Y (#$genls #$Collection (#$PlusFn 2 #$Thing)))))
+200 (#$or (#$isa (#$FruitFn ?DOG) (#$FruitFn (#$JuvenileFn 5))) (#$likesAsFriend #$Animal #$Animal))
+200 (#$or (#$thereExists ?Y (#$implies (#$implies (#$different (#$PlusFn 2 (#$GroupFn #$Individual)) #$Collection) (#$disjointWith #$Individual (#$GroupFn ?Y))) (#$likesAsFriend #$Cat (#$PlusFn ?X ?X)))) (#$isa #$Individual #$BaseKB))
+200 NIL
+200 NIL
+200 (#$likesAsFriend #$PlanetMars -2)
+200 T
+200 (#$likesAsFriend #$Individual 5)
+200 NIL
+200 #$PlusFn
+200 ?Y
+200 (#$genls (#$JuvenileFn #$BaseKB) ?Y)
+200 NIL
+200 (#$disjointWith #$Thing (#$GroupFn ?X))
+200 (#$equals (#$JuvenileFn (#$GroupFn #$Dog)) #$Collection)
+200 ?DOG
+200 T
+200 "abc"
+200 (#$likesAsFriend (#$PlusFn ?X #$Dog) #$BaseKB)
+200 NIL
+200 (#$likesAsFriend 5 (#$PlusFn 2 #$BaseKB))
+200 T
+200 NIL
+200 NIL
+200 (#$and (#$not (#$or (#$and (#$equals (#$GroupFn "abc") (#$GroupFn ?DOG)) (#$different 5 (#$JuvenileFn #$Collection))) (#$and (#$equals -2 #$BaseKB) (#$different (#$FruitFn ?X) (#$JuvenileFn (#$PlusFn 2 ?X)))))) (#$different #$BaseKB #$Collection))
+200 (#$disjointWith (#$GroupFn (#$JuvenileFn #$Collection)) #$Collection)
+200 (#$PlanetMars ?DOG)
+200 (#$different (#$GroupFn #$Collection) #$BaseKB)
+200 (#$or (#$thereExists ?X (#$equals #$PlanetMars (#$PlusFn ?X (#$FruitFn #$Thing)))) (#$different #$BaseKB #$Collection))
+200 (?DOG (#$or (#$equals #$Cat 5) (#$likesAsFriend (#$GroupFn #$Animal) ?X)))
+200 (#$different (#$PlusFn ?X ?DOG))
+200 #$Dog
+200 #$Animal
+200 T
+200 #$Dog
+200 (#$disjointWith (#$JuvenileFn #$Collection) #$Individual -2)
+200 NIL
+200 (#$not (#$thereExists ?X (#$isa 3.5 ?Y)))
+200 #$equals
+200 (#$genls #$Thing "abc")
+200 ?Y
+200 NIL
+500 "Cannot make an arity 1 function from #<Function EQUALS-EL?> {req=2 ...} "
+200 (#$equals #$Dog ?Z)
+200 NIL
+200 NIL
+200 (#$and (#$or (#$and (#$or (#$different (#$PlusFn 2 ?Z) #$Cat) (#$different #$PlanetMars #$Collection) (#$genls (#$PlusFn ?X (#$GroupFn #$PlanetMars)) #$Thing))) (#$forAll ?Z (#$isa ?DOG #$Collection))) (#$likesAsFriend "" #$Animal))
+200 ?Y
+200 ?Z
+200 NIL
+200 (#$not (#$likesAsFriend (#$PlusFn ?X #$BaseKB) #$Individual))
+200 T
+200 NIL
+200 (#$implies (#$isa (#$PlusFn 2 (#$FruitFn ?DOG)) #$Dog) (#$disjointWith #$Thing (#$PlusFn ?X (#$PlusFn #$Individual 1))))
+200 (#$and (#$isa ?X #$PlanetMars) (#$genls #$Dog ?Y))
+200 NIL
+200 (#$likesAsFriend ?X ?Y)
+500 "Cannot make an arity 1 function from #<Function EQUALS-EL?> {req=2 ...} "
+200 (#$genls ?DOG ?X)
+200 (#$disjointWith ?DOG (#$JuvenileFn #$BaseKB))
+200 NIL
+200 NIL
+200 NIL
+200 #$disjointWith
+200 (#$equals #$Dog #$Cat)
+200 (#$BaseKB (#$PlusFn ?X 3.5))
+200 (#$different #$Individual #$Cat)
+200 (#$equals "" (#$PlusFn 2 (#$JuvenileFn #$Cat)))
+200 (#$and (#$isa #$Collection #$Cat) (#$genls (#$GroupFn #$Dog) (#$FruitFn -2)))
+200 (#$thereExists ?X (#$implies (#$different "" (#$PlusFn ?X ?DOG)) (#$forAll ?DOG (#$genls #$Individual ?Z))))
+200 (#$not ?Y)
+200 (#$thereExists ?DOG (#$not (#$and (#$different (#$FruitFn "") #$Collection) (#$implies (#$isa #$Thing ?X) (#$equals (#$GroupFn (#$JuvenileFn #$Thing)) #$Collection)) (#$equals #$Collection (#$JuvenileFn (#$PlusFn ?X 3.5))))))
+200 NIL
+200 NIL
+200 (#$likesAsFriend #$Individual)

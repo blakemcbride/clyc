@@ -80,10 +80,18 @@ and permission notice:
 ;; (defun el-to-hl-fast (formula &optional mt) ...) -- active declareFunction, no body
 ;; (defun el-to-hl-really-fast (formula &optional mt) ...) -- active declareFunction, no body
 
+(declaim (special *clyc-czer-create-narts?*)) ; [Clyc] defined below
+
 (defun canonicalize-term (term &optional (mt *mt*))
   "[Cyc] Converts the EL term TERM to its canonical HL representation.
    @return HL term"
-  (let ((*mt* mt))
+  ;; [Clyc] 2027-01-01: called through the API it makes no term (the server
+  ;; reifies only what the KB already has).
+  (let ((*mt* mt)
+        (*clyc-czer-create-narts?* (and (symbol-value '*clyc-czer-create-narts?*)
+                                        (not (and (fboundp 'clyc-api-request?)
+                                                  (funcall 'clyc-api-request?)
+                                                  (not *within-assert*))))))
     (when (el-formula-p term)
       (setf term (copy-formula term)))
     (let ((*el-symbol-suffix-table* (make-hash-table :test #'eql))

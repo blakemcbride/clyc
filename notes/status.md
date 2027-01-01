@@ -118,3 +118,21 @@ Recorded, not resolved:
 
 `xz4`, `xz9`, `xz14` are in the `scen` group (38 of 38 each).
 
+## The same through the API port (2027-01-01, `mkfuzz20.py`)
+
+`tools/tests/gen/mkfuzz20.py SEED` writes `yzSEED-forms.txt` for `apiport-test.sh`: the content of `mkfuzz19.py` made with `ke-create-now` and `ke-assert-now`, then 200 calls. Of 171 names tried, 91 are no API functions on the server (`predicate?`, `collection?`, `hlmt-p`, `gaf-assertion?`, `rule-assertion?`, `genl-mts`, `max-arity` ...: internal there, all defined in Clyc), 80 are. Found:
+
+- `(the-cyclist)` was NIL in Clyc and is `#$Guest` on the server: the default cyclist is set at startup, before the KB is loaded, when the name finds no constant. It is now looked up when first asked for, so what `ke-assert-now` and `ke-assert-wff-now` assert carries `asserted-by` `#$Guest` and `asserted-when` the day, as on the server (`cyc-assert` and `fi-assert` stamp nothing on either).
+- Assertion ids are three apart: the server makes three assertions of its own at startup (1,889,845 against the 1,889,842 of the dump). Every setup step adds the same number on both. `assertion-id` is left out of the generator.
+
+## Formula functions of the API (2027-01-01, `mkfuzz21.py`, port test `formfn`)
+
+`tools/tests/gen/mkfuzz21.py SEED [NAME [COUNT]]` draws random CycL (literals, function terms, connectives, quantifiers over a few KB terms) and calls 238 names on it. The server's API knows about 50 of them (of 161 met, 121 are no API functions: `formula-arity`, `formula-args`, `el-conjunction-p`, `free-variables`, `negate`, `make-negation` ... are internal there). **The server stops answering after some hundreds of these calls** (at call 272 of one batch, 391 of another; the call itself, `cycl-gaf-p` or `fully-bound-p` of an ordinary sentence, answers when sent alone), so a seed is not a test; the 200 calls it answered, of 49 functions, are kept as the port test `formfn` (199 of 200). Found and fixed:
+
+- `make-el-var` reached stripped code (31891) for a name with no question mark: `(make-el-var "dog")` is `?DOG`.
+- `el-to-hl`, and `canonicalize-term` called through the API, made a NART for every closed function term (`(#$GroupFn #$PlanetMars)`), as a question does; the server makes none there and uses a reified term only where the KB has one.
+
+- `(el-formula-ok? '(#$genls (#$JuvenileFn (#$GroupFn #$Dog)) #$Collection))` was T: where a kind of something is wanted (`#$argGenl`, here a kind of `#$Animal`), a function term whose function gives kinds disjoint with it (`#$resultGenl` of `#$GroupFn` is `#$Group`) is now refused, in `naut-args-acceptable?`.
+
+Left: in `el-to-hl` of a sentence with an open function term the server keeps `(#$JuvenileFn ?var1)` in the literal beside its `#$termOfUnit`, Clyc puts the variable there.
+
