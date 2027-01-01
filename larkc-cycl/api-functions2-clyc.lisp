@@ -37,13 +37,22 @@
   (let ((specs (all-specs col mt tv)))
     (remove-if-not (lambda (candidate) (member candidate specs)) candidates)))
 
+;; [Clyc] 2026-12-31 (apisweep2): with something that is no function where
+;; the function belongs, the server answers NIL from each of these.
+(defun clyc-function-designator? (object)
+  (or (functionp object)
+      (and (symbolp object) object (not (keywordp object)) (fboundp object)
+           (not (macro-function object)) (not (special-operator-p object)))))
+
 (defun all-genls-if (function col &optional mt tv)
   "[Cyc] Returns all genls of collection COL that satisfy FUNCTION"
-  (remove-if-not function (all-genls col mt tv)))
+  (and (clyc-function-designator? function)
+       (remove-if-not function (all-genls col mt tv))))
 
 (defun all-specs-if (function col &optional mt tv)
   "[Cyc] Returns all specs of collection COL that satisfy FUNCTION"
-  (remove-if-not function (all-specs col mt tv)))
+  (and (clyc-function-designator? function)
+       (remove-if-not function (all-specs col mt tv))))
 
 (defun all-genls-wrt (spec genl &optional mt tv)
   "[Cyc] Returns all genls of collection SPEC that are also specs of collection GENL"
@@ -77,11 +86,11 @@
 
 (defun any-all-genls (fn col &optional mt tv)
   "[Cyc] Return a non-nil result of applying FN to some all-genl of COL"
-  (some fn (all-genls col mt tv)))
+  (and (clyc-function-designator? fn) (some fn (all-genls col mt tv))))
 
 (defun any-all-specs (fn col &optional mt tv)
   "[Cyc] Return a non-nil result of applying FN to some all-spec of COL"
-  (some fn (all-specs col mt tv)))
+  (and (clyc-function-designator? fn) (some fn (all-specs col mt tv))))
 
 (defun any-genl-isa (col isa &optional mt tv)
   "[Cyc] Return some genl of COL that isa instance of ISA (if any such genl exists)"
@@ -279,7 +288,7 @@
 
 (defun any-wrt-all-isa (function term &optional mt tv)
   "[Cyc] Return the first encountered non-nil result of applying FUNCTION to the all-isa of TERM"
-  (some function (all-isa term mt tv)))
+  (and (clyc-function-designator? function) (some function (all-isa term mt tv))))
 
 (defun map-all-isa (fn term &optional mt tv)
   "[Cyc] Apply FUNCTION to every all-isa of TERM"
@@ -461,6 +470,8 @@
   ;; other disjoint. Only what is asserted false counted here.
   ;; [Clyc] 2026-12-30 (apipair 590): T when COL is no collection (nothing
   ;; is a spec of #$PlanetMars), as the server answers.
+  ;; [Clyc] 2026-12-31 (apisweep2): the server's error for what is no list
+  (unless (listp not-specs) (error "~s is not of type: LIST." not-specs))
   (when (and (fort-p col) (not (ignore-errors (isa-in-any-mt? col #$Collection))))
     (return-from all-not-spec? t))
   (let ((negated (all-not-specs col mt tv)))
@@ -643,15 +654,15 @@
 
 (defun some-all-genl-preds (pred fn &optional mt tv)
   "[Cyc] Apply FN to each genlPred of PRED until FN returns a non-nil result"
-  (some fn (all-genl-predicates pred mt tv)))
+  (and (clyc-function-designator? fn) (some fn (all-genl-predicates pred mt tv))))
 
 (defun some-all-spec-preds (pred fn &optional mt tv)
   "[Cyc] Apply FN to each specPred of PRED until FN returns a non-nil result"
-  (some fn (all-spec-predicates pred mt tv)))
+  (and (clyc-function-designator? fn) (some fn (all-spec-predicates pred mt tv))))
 
 (defun some-all-genl-inverses (pred fn &optional mt tv)
   "[Cyc] Apply FN to each genlInverse of PRED until FN returns a non-nil result"
-  (some fn (all-genl-inverses pred mt tv)))
+  (and (clyc-function-designator? fn) (some fn (all-genl-inverses pred mt tv))))
 
 (defun union-all-genl-predicates (preds &optional mt tv)
   "[Cyc] Returns all genl-predicates of each predicate in PREDS"
@@ -1014,6 +1025,8 @@ stored sentence that calls the two disjoint; NIL when there is none."
 
 (defun argn-isa-of (collection argnum &optional mt)
   "[Cyc] Returns the relations for which COLLECTION is a local isa constraint applied to argument ARGNUM."
+  ;; [Clyc] 2026-12-31 (apisweep2): NIL for an argument place that is no number
+  (unless (integerp argnum) (return-from argn-isa-of nil))
   (with-optional-mt-relevance (mt)
     (let ((pred (nth (1- argnum) (list #$arg1Isa #$arg2Isa #$arg3Isa #$arg4Isa #$arg5Isa #$arg6Isa))))
       (remove-duplicates
@@ -1024,6 +1037,7 @@ stored sentence that calls the two disjoint; NIL when there is none."
 
 (defun argn-genl-of (collection argnum &optional mt)
   "[Cyc] Returns a list of the predicates for which COLLECTION is a local genl constraint applied to the Nth argument."
+  (unless (integerp argnum) (return-from argn-genl-of nil))
   (with-optional-mt-relevance (mt)
     (let ((pred (nth (1- argnum) (list #$arg1Genl #$arg2Genl #$arg3Genl #$arg4Genl #$arg5Genl #$arg6Genl))))
       (remove-duplicates
