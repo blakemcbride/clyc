@@ -302,7 +302,10 @@ tried: the list (:ERROR message) about SENTENCE consed to MT."
 (defun sample-different-leaf-instances (n col &optional mt)
   "[Clyc] One of the instances of COL (the server gives one whatever N is)."
   (declare (ignore n))
-  (and (fort-p col) (ignore-errors (sample-leaf-instances col 1 mt))))
+  ;; 2027-01-01 (forms test gap2): an error for what is no term, as the
+  ;; server with the arguments in the other order
+  (unless (fort-p col) (error "~s is not of type: FORT." col))
+  (ignore-errors (sample-leaf-instances col 1 mt)))
 
 (defun note-progress ()
   "[Clyc] NIL: no progress is being shown."

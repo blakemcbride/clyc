@@ -2010,8 +2010,19 @@ T for (and (isa ?X ?Y) (genls ?Y ?X)) and (and (isa ?A ?B) (genls ?A ?B)).)"
   ;; [Clyc] 2026-12-31 (apiport test apisweep1): as the server answers: NIL for a
   ;; string that is no such id, an error only for what is no string.
   (unless (stringp string) (error "~s is not of type: STRING." string))
-  (and (compact-hl-external-id-string? string)
-       (find-cycl-object-by-compact-hl-external-id-string string)))
+  ;; 2027-01-01 (forms test gap9): but a string that does decode to
+  ;; something and is not that thing's id is an error on the server
+  ;; ("hello", which decodes to 5), where "dog", which decodes to nothing,
+  ;; gives NIL.
+  (multiple-value-bind (decoded decoded?)
+      (ignore-errors
+       (values (flexi-streams:with-input-from-sequence (stream (url-safe-base64-bytes string))
+                 (cfasl-input stream))
+               t))
+    (cond ((not decoded?) nil)
+          ((ignore-errors (string= string (compact-hl-external-id-string decoded)))
+           (find-cycl-object-by-compact-hl-external-id-string string))
+          (t (error "Invalid hl external id, '~a', for a cycl term." string)))))
 
 (defun easily-understood-by-humans (object)
   "Whether OBJECT is a reified term."
@@ -2042,7 +2053,14 @@ other URI the term (#$ResourceWithURIFn URI)."
                   (string= site uri :end2 (length site))
                   (search mark uri :from-end t)))
          (id (and at (subseq uri (+ at (length mark))))))
-    (cond ((and id (plusp (length id)) (compact-hl-external-id-string-p id))
+    (cond ((and id (plusp (length id))
+                (or (compact-hl-external-id-string-p id)
+                    ;; 2027-01-01 (gap9): what decodes and is no id is an
+                    ;; error, as in the function called
+                    (ignore-errors
+                     (flexi-streams:with-input-from-sequence (stream (url-safe-base64-bytes id))
+                       (cfasl-input stream))
+                     t)))
            (find-object-by-compact-hl-external-id-string id))
           (t (list #$ResourceWithURIFn uri)))))
 

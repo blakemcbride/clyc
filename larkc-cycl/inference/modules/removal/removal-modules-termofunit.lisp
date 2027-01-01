@@ -154,12 +154,32 @@ and permission notice:
 ;; and with :new-terms-allowed? nil there is no answer. A formula that still
 ;; has an EL variable in it, as the canonicalizer leaves a #$termOfUnit
 ;; question asked alone, is given back the same way.
+;; [Clyc] 2027-01-01 (steps test skscen). A rule whose conclusion has an
+;; existential about the same kind of thing as its antecedent, (#$implies
+;; (#$isa ?P Person) (#$thereExists ?M (#$and (#$isa ?M Person) (mother ?P
+;; ?M)))), makes terms without end once a skolem term is a Person: the
+;; mother of the mother of ... Nothing in the transformation depth stops
+;; it, since each step is a restriction and a lookup. The server stops: its
+;; answers to (grandmother ?P ?G) at depth 2 hold function terms nested 30
+;; deep and none deeper (118 answers). Why 30 is not known; the bound is
+;; taken from those answers.
+(defparameter *clyc-skolemize-max-nesting* 30)
+
+(defun clyc-function-term-nesting (v-term)
+  "How deep function terms nest in V-TERM: 0 for an atom, 1 for (F A)."
+  (cond ((nart-p v-term) (clyc-function-term-nesting (nart-hl-formula v-term)))
+        ((consp v-term)
+         (1+ (loop for arg in (if (listp (cdr (last v-term))) (cdr v-term) nil)
+                   maximize (clyc-function-term-nesting arg))))
+        (t 0)))
+
 (defun removal-skolemize-create-required (asent &optional sense)
   (declare (ignore sense))
   (let ((naut (atomic-sentence-arg2 asent)))
     (and (consp naut)
          (fully-bound-p naut)
          (fort-p (nat-functor naut))
+         (<= (clyc-function-term-nesting naut) *clyc-skolemize-max-nesting*)
          ;; [Clyc] or of a function that is never reified: the server
          ;; answers (#$termOfUnit ?X (U a)) with the term for such a U
          ;; (steps-test.sh fnfam)

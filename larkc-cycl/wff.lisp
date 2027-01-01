@@ -836,6 +836,21 @@ that are."
                (ignore-errors (all-genls spec mt)))
          t)))
 
+;; [Clyc] 2027-01-01, RECONSTRUCTED (steps test skscen). The function below
+;; had nine stripped calls (8832 to 8835, 8778 to 8781, 10752) and signalled
+;; for every literal that names a skolem function, so a forward conclusion
+;; about a skolem term was lost with a swallowed error: the server concludes
+;; (#$isa (SKF-1 A) Person) from the skolem function's #$resultIsa when the
+;; term is reified, and Clyc did not. By the port's own notes the first four
+;; tested whether the argument place is evaluatable and the next four
+;; whether it is opaque; the last took the formula of a NART. ASSUMPTION for
+;; the first: the place of an evaluatable relation's argument is never
+;; skipped here (the function is NIL), since no helper of that name came
+;; with the port; the opaque test is OPAQUE-ARG?.
+(defun clyc-skolem-check-skips-arg? (relation argnum)
+  (declare (ignore relation argnum))
+  nil)
+
 (defun non-editable-skolem-reference? (object)
   "[Cyc] Return term or nil; term is object or a component of object that
 is returned iff that component has a variable within the scope of
@@ -855,21 +870,17 @@ a skolem as a functor."
                    (loop while (consp (rest args))
                          for arg = (first args)
                          do (unless (or
-                                    ;; missing-larkc 8832 — likely evaluatable-arg? check
-                                    (missing-larkc 8832)
+                                    (clyc-skolem-check-skips-arg? relation argnum)
                                     (quoted-argument? relation argnum)
-                                    ;; missing-larkc 8778 — likely opaque-arg? check
-                                    (missing-larkc 8778))
+                                    (ignore-errors (opaque-arg? object argnum)))
                               (setf ans (non-editable-skolem-reference? arg))
                               (when ans (return-from non-editable-skolem-reference? ans)))
                             (incf argnum)
                             (setf args (rest args)))
                    (unless (or
-                            ;; missing-larkc 8833 — likely evaluatable-arg? for last arg
-                            (missing-larkc 8833)
+                            (clyc-skolem-check-skips-arg? relation argnum)
                             (quoted-argument? relation argnum)
-                            ;; missing-larkc 8779 — likely opaque-arg? for last arg
-                            (missing-larkc 8779))
+                            (ignore-errors (opaque-arg? object argnum)))
                      (setf ans (non-editable-skolem-reference? (first args)))
                      (when ans (return-from non-editable-skolem-reference? ans))
                      (when (rest args)
@@ -884,29 +895,24 @@ a skolem as a functor."
                (loop while (consp (rest args))
                      for arg = (first args)
                      do (unless (or
-                                ;; missing-larkc 8834 — likely evaluatable-arg? check
-                                (missing-larkc 8834)
+                                (clyc-skolem-check-skips-arg? relation argnum)
                                 (quoted-argument? relation argnum)
-                                ;; missing-larkc 8780 — likely opaque-arg? check
-                                (missing-larkc 8780))
+                                (ignore-errors (opaque-arg? object argnum)))
                           (setf ans (non-editable-skolem-reference? arg))
                           (when ans (return-from non-editable-skolem-reference? ans)))
                         (incf argnum)
                         (setf args (rest args)))
                (unless (or
-                        ;; missing-larkc 8835 — likely evaluatable-arg? for last element
-                        (missing-larkc 8835)
+                        (clyc-skolem-check-skips-arg? relation argnum)
                         (quoted-argument? relation argnum)
-                        ;; missing-larkc 8781 — likely opaque-arg? for last element
-                        (missing-larkc 8781))
+                        (ignore-errors (opaque-arg? object argnum)))
                  (setf ans (non-editable-skolem-reference? (first args)))
                  (when ans (return-from non-editable-skolem-reference? ans))
                  (when (rest args)
                    (setf ans (non-editable-skolem-reference? (rest args))))))
              ans))))
     ((not (null object))
-     ;; missing-larkc 10752 — likely nart-el-formula or similar to get underlying formula
-     (non-editable-skolem-reference? (missing-larkc 10752)))
+     (non-editable-skolem-reference? (and (nart-p object) (nart-el-formula object))))
     (t nil)))
 
 (defun pred-of-editable-skolem-gaf? (pred)
