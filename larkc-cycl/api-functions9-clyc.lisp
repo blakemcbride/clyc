@@ -158,6 +158,30 @@ thing named STRING among the instances of TYPE in PLACE."
     (error "~S is not of type: SEQUENCE." string))
   nil)
 
+(defun nl-trie-search (string)
+  "The assertions that give STRING as a name of a term, whatever its case:
+those of #$prettyString and #$prettyString-Canonical (the lexicon OpenCyc
+has). Read from the table DENOTS-OF-STRING keeps."
+  (unless (typep string 'sequence)
+    (error "~S is not of type: SEQUENCE." string))
+  (and (stringp string)
+       (string/= "" (clyc-denots-key string))
+       (let ((key (clyc-denots-key string))
+             (result nil))
+         (dolist (entry (gethash key (denots-of-string-table)))
+           (dolist (pred (cdr entry))
+             (dolist (assertion (with-every-mt-relevant
+                                  (gather-gaf-arg-index (car entry) 1 pred)))
+               (let ((stored (ignore-errors (gaf-arg2 assertion))))
+                 ;; a stored "the Lamborghini" is found by "Lamborghini" as
+                 ;; well, as on the server
+                 (when (and (stringp stored)
+                            (let ((stored-key (clyc-denots-key stored)))
+                              (or (string= key stored-key)
+                                  (string= (concatenate 'string "the " key) stored-key))))
+                   (pushnew assertion result))))))
+         (nreverse result))))
+
 ;;; Macros that set a scene for a part of the server Clyc does not have:
 ;;; the body is run (the server's answers for each are in real2).
 
@@ -189,7 +213,7 @@ thing named STRING among the instances of TYPE in PLACE."
                   rtp-syntactic-constraint hl-wff?
                   default-reformulator-mode-precedence show-remote-user enforce-must
                   report-error typed-denots-of-string-at-place
-                  nl-trie-semtrans-templates-of-string))
+                  nl-trie-semtrans-templates-of-string nl-trie-search))
     (register-api-predefined-function name))
   (dolist (name '(with-termination-on-lost-connection with-all-spec-predicates
                   with-pph-demerit-cutoff with-role-player-instance-level-relations

@@ -6374,9 +6374,9 @@ Function, *not defined*.
 
 ## Other names the API accepts
 
-1501 further names are registered as callable through the API without a
+1502 further names are registered as callable through the API without a
 signature (SubL primitives, iteration macros, and functions of the original
-engine). Clyc defines 1397 of them. Where Clyc's own definition has a
+engine). Clyc defines 1398 of them. Where Clyc's own definition has a
 documentation string, it is given.
 
 - `*`: Return the product of its arguments. With no args, returns 1.
@@ -7438,6 +7438,7 @@ documentation string, it is given.
 - `nl-trie-entry-denots`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives (api-hollow-clyc.lisp).
 - `nl-trie-matching-phrases`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives (api-hollow-clyc.lisp).
 - `nl-trie-rotation-index-initialized?`
+- `nl-trie-search`: The assertions that give STRING as a name of a term, whatever its case: those of #$prettyString and #$prettyString-Canonical (the lexicon OpenCyc has). Read from the table DENOTS-OF-STRING keeps.
 - `nl-trie-semtrans-templates-of-string`: OpenCyc's lexicon has no semantic translation templates in its trie: NIL.
 - `nodes-for-concept-filter-after-adding`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives (api-hollow-clyc.lisp).
 - `nodes-for-concept-filter-after-removing`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives (api-hollow-clyc.lisp).

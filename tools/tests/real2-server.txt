@@ -200,3 +200,31 @@
 200 T
 200 T
 200 T
+200 (#<AS:(#$prettyString #$HotDog "dog"):#$EnglishMt> #<AS:(#$prettyString #$Dog "Dog"):#$EnglishMt> #<AS:(#$prettyString-Canonical #$Dog "dog"):#$EnglishMt>)
+200 (#<AS:(#$prettyString-Canonical #$HotDog "hot dog"):#$EnglishMt>)
+200 NIL
+200 (#<AS:(#$prettyString #$HotDog "dogs"):#$EnglishMt> #<AS:(#$prettyString #$Dog "dogs"):#$EnglishMt> #<AS:(#$prettyString #$Dog "Dogs"):#$EnglishMt>)
+200 (#<AS:(#$prettyString #$HotDog "dog"):#$EnglishMt> #<AS:(#$prettyString #$Dog "Dog"):#$EnglishMt> #<AS:(#$prettyString-Canonical #$Dog "dog"):#$EnglishMt>)
+200 (#<AS:(#$prettyString #$HotDog "dog"):#$EnglishMt> #<AS:(#$prettyString #$Dog "Dog"):#$EnglishMt> #<AS:(#$prettyString-Canonical #$Dog "dog"):#$EnglishMt>)
+200 (#<AS:(#$prettyString #$Ares-TheGod "Mars"):#$EnglishMt> #<AS:(#$prettyString #$MutilatingSomeone "mars"):#$EnglishMt> #<AS:(#$prettyString-Canonical #$PlanetMars "Mars"):#$EnglishMt>)
+200 (#<AS:(#$prettyString-Canonical #<(#$TerritoryFn #$UnitedStatesOfAmerica)> "the United States"):#$EnglishMt> #<AS:(#$prettyString-Canonical #$UnitedStatesOfAmerica "the United States"):#$EnglishMt>)
+200 (#<AS:(#$prettyString #$UnitedStatesOfAmerica "United States"):#$EnglishMt> #<AS:(#$prettyString-Canonical #<(#$TerritoryFn #$UnitedStatesOfAmerica)> "the United States"):#$EnglishMt> #<AS:(#$prettyString-Canonical #$UnitedStatesOfAmerica "the United States"):#$EnglishMt>)
+200 (#<AS:(#$prettyString #$WateringAPlant "water"):#$EnglishMt> #<AS:(#$prettyString #<(#$MakingAvailableFn #$Water)> "water"):#$EnglishMt> #<AS:(#$prettyString #$Watering-SecretionEvent "water"):#$EnglishMt> #<AS:(#$prettyString-Canonical #$Water "water"):#$EnglishMt> #<AS:(#$prettyString-Canonical #<(#$LiquidFn #$Water)> "water"):#$EnglishMt>)
+200 (#<AS:(#$prettyString-Canonical #$isa "is a"):#$EnglishMt>)
+200 (#<AS:(#$prettyString #$LamborghiniTheCompany "Lamborghini"):#$EnglishMt> #<AS:(#$prettyString-Canonical #$LamborghiniTheCompany "the Lamborghini"):#$EnglishMt> #<AS:(#$prettyString-Canonical #$LamborghiniCar "Lamborghini"):#$EnglishMt>)
+200 NIL
+200 (#<AS:(#$prettyString-Canonical #$HotDog "hot dog"):#$EnglishMt>)
+200 (#<AS:(#$prettyString-Canonical #$HotDog "hot dog"):#$EnglishMt>)
+200 (#<AS:(#$prettyString-Canonical #<(#$TerritoryFn #$France)> "France"):#$EnglishMt> #<AS:(#$prettyString-Canonical #$France "France"):#$EnglishMt>)
+200 (#<AS:(#$prettyString-Canonical #<(#$TerritoryFn #$France)> "France"):#$EnglishMt> #<AS:(#$prettyString-Canonical #$France "France"):#$EnglishMt>)
+200 (#<AS:(#$prettyString #$WalkingAPet "walking"):#$EnglishMt> #<AS:(#$prettyString #$Walking-Generic "walking"):#$EnglishMt> #<AS:(#$prettyString-Canonical #$Walking-TheMagazine "Walking"):#$EnglishMt> #<AS:(#$prettyString-Canonical #$AnimalWalkingProcess "walking"):#$EnglishMt>)
+200 (#<AS:(#$prettyString #$Cat "cats"):#$EnglishMt>)
+200 (#<AS:(#$prettyString-Canonical #$Collection "type of thing"):#$EnglishMt>)
+500 "5 is not of type: SEQUENCE. "
+200 NIL
+200 (1 2 3)
+200 5
+200 "a"
+200 #$Dog
+500 "Cannot make an arity 0 function from #<Function CYC-IDENTITY> {req=1 ...} "
+500 "Cannot make an arity 2 function from #<Function CYC-IDENTITY> {req=1 opt=0 allowsrest=false} "

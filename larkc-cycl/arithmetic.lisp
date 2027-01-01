@@ -468,5 +468,7 @@ an evaluatable function."
   (let ((integer (first args)))
     (if (integerp integer) (princ-to-string integer) (throw-unevaluatable))))
 
-(defun cyc-identity (&rest args)
-  (first (arithmetic-args args)))
+;; [Clyc] 2027-01-01 (apisweep3): the one argument as it is, a list too
+;; (the server gives (1 2 3) for it; its first number was given here).
+(defun cyc-identity (arg)
+  arg)
