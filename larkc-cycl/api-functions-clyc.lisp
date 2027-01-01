@@ -280,6 +280,16 @@ CANDIDATES if given."
   "The most general collections that are specs of every one of COLS, among
 CANDIDATES if given."
   (unless cols (return-from max-floor-cols nil)) ; [Clyc] as the server answers
+  ;; [Clyc] 2027-01-01 (random scenarios kz22, kz26: #$genls cycles): the
+  ;; ported SBHL-MAX-FLOORS is asked first. With the most specific of COLS
+  ;; on a cycle the server gives that one collection when it is the only
+  ;; most specific one and the whole cycle otherwise, which is what that
+  ;; function does; the reckoning below gave the whole cycle always.
+  (let ((floors (and (every #'fort-p cols)
+                     (ignore-errors
+                      (sbhl-max-floors (get-sbhl-module #$genls) cols candidates mt tv)))))
+    (when floors
+      (return-from max-floor-cols floors)))
   (with-optional-mt-relevance (mt)
     (let ((common (reduce #'intersection
                           (mapcar (lambda (col) (adjoin col (all-specs col nil tv))) cols))))

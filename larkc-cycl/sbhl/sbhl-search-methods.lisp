@@ -512,13 +512,30 @@ All unmarked nodes are returned, as they are the extremal ones."
             ;; member of an extremal cycle came back; the server places a
             ;; forward conclusion in both of two microtheories that are each
             ;; a #$genlMt of the other (steps tests tmh1 to tmh8).
+            ;; [Clyc] 2027-01-01 (random scenarios kz22, kz26: #$genls
+            ;; cycles made by asserts): the whole cycle is unmarked, as the
+            ;; name of the stripped function says. With only the members of
+            ;; NODES unmarked, the rest of the cycle stayed marked and
+            ;; stopped the marking from a later node below the cycle, so
+            ;; (min-cols (K1 K2 K4)) with K1 and K2 on a cycle above K4 gave
+            ;; K2 and K4, and three collections on one cycle gave one of
+            ;; them where the server gives all three.
             (remhash node *sbhl-space*)
-            (dolist (other (clyc-sbhl-cycle-mates node unique-nodes))
+            (dolist (other (clyc-sbhl-cycle-members node))
               (remhash other *sbhl-space*))))))
     (dolist (node unique-nodes)
       (unless (sbhl-search-path-termination-p node)
         (push node result)))
     result))
+
+;; [Clyc] NEW. Every node, other than NODE, on a cycle with NODE: what NODE
+;; reaches by true links of the module of the search under way and what
+;; reaches NODE.
+(defun clyc-sbhl-cycle-members (node &optional module mt tv)
+  (let* ((module (or module *sbhl-search-module* *sbhl-module*))
+         (up (remove node (sbhl-all-forward-true-nodes module node mt tv))))
+    (and up
+         (intersection up (sbhl-all-backward-true-nodes module node mt tv)))))
 
 ;; [Clyc] NEW. The members of CANDIDATES, other than NODE, that are on a
 ;; cycle with NODE: each reaches the other by true links of MODULE (the
