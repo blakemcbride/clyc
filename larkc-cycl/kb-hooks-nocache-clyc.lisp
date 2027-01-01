@@ -120,3 +120,18 @@
 (clyc-define-unevaluatable
   cyc-term-uri-fn state-or-province-for-city-defn cyc-time-interval-of-spec-string
   cyc-equals-quad-3d cyc-point-matches-quad-3d cyc-arbitrary-path-4d-ordering cyc-unique-ws)
+
+;; [Clyc] The evaluation functions of the lexicon (2027-01-01). OpenCyc's
+;; lexicon is empty, and its server gives no value for any argument tried
+;; (NIL, strings, constants, sentences); GENERATE-GKE-GLOSS-WRT-MT ends there
+;; in an error about a function its image lacks, which is no value either.
+(clyc-define-unevaluatable
+  cyc-strings-of-word-sequence cyc-substitute-nlte basic-datum-paraphrase-defn
+  sem-trans-template-defn text-topic-structure generate-gke-gloss-wrt-mt)
+
+(defun cyc-word-strings (word part-of-speech)
+  "[Cyc] The strings of WORD as PART-OF-SPEECH. With OpenCyc's empty lexicon
+the server gives the empty set for every pair (NIL, constants)."
+  (declare (ignore word part-of-speech))
+  #$TheEmptySet)
+(register-api-predefined-function 'cyc-word-strings)

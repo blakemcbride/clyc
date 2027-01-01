@@ -12,32 +12,25 @@ The KB names Lisp functions in ten predicates: `#$afterAdding` and `#$afterRemov
 | `#$defnSufficient` | 15 | 13 | 13 | 2 |
 | `#$defnNecessary` | 4 | 4 | 4 | 0 |
 | `#$quotedDefnIff` | 70 | 69 | 69 | 1 |
-| `#$evaluationDefn` | 289 | 227 | 211 | 9 |
+| `#$evaluationDefn` | 289 | 227 | 218 | 9 |
 | `#$expansionDefn` | 3 | 3 | 3 | 0 |
-| all | 707 | 522 | 506 | 18 |
+| all | 707 | 522 | 513 | 18 |
 
-## The server defines it and Clyc does not (16)
+## The server defines it and Clyc does not (9)
 
 | Function | Named by | Why not |
 |---|---|---|
-| `basic-datum-paraphrase-defn` | `#$evaluationDefn` 1 | keeps or reads a table of the lexicon or of English generation, which Clyc does not have |
 | `cyc-content-of-file` | `#$evaluationDefn` 1 | left out on purpose: it would let a query run Lisp, read a file or fetch from the network |
 | `cyc-evaluate-subl` | `#$evaluationDefn` 1 | left out on purpose: it would let a query run Lisp, read a file or fetch from the network |
 | `cyc-format` | `#$evaluationDefn` 1 | left out on purpose: it would let a query run Lisp, read a file or fetch from the network |
 | `cyc-get-from-http-source` | `#$evaluationDefn` 1 | left out on purpose: it would let a query run Lisp, read a file or fetch from the network |
-| `cyc-strings-of-word-sequence` | `#$evaluationDefn` 1 | keeps or reads a table of the lexicon or of English generation, which Clyc does not have |
-| `cyc-substitute-nlte` | `#$evaluationDefn` 1 | keeps or reads a table of the lexicon or of English generation, which Clyc does not have |
 | `cyc-transform-relation-tuples` | `#$evaluationDefn` 1 | not written: the server gives no value for the examples tried (notes/kb-editing.md) |
 | `cyc-true-subl` | `#$evaluationDefn` 1 | left out on purpose: it would let a query run Lisp, read a file or fetch from the network |
 | `cyc-types-most-often-asserted-using-tool` | `#$evaluationDefn` 1 | not written |
 | `cyc-url-source` | `#$evaluationDefn` 1 | left out on purpose: it would let a query run Lisp, read a file or fetch from the network |
-| `cyc-word-strings` | `#$evaluationDefn` 1 | keeps or reads a table of the lexicon or of English generation, which Clyc does not have |
 | `cyc-xml-value-string` | `#$evaluationDefn` 1 | left out on purpose: it would let a query run Lisp, read a file or fetch from the network |
-| `generate-gke-gloss-wrt-mt` | `#$evaluationDefn` 1 | keeps or reads a table of the lexicon or of English generation, which Clyc does not have |
-| `sem-trans-template-defn` | `#$evaluationDefn` 1 | keeps or reads a table of the lexicon or of English generation, which Clyc does not have |
-| `text-topic-structure` | `#$evaluationDefn` 1 | keeps or reads a table of the lexicon or of English generation, which Clyc does not have |
 
-## Both define it (506)
+## Both define it (513)
 
 | Function | Named by |
 |---|---|
@@ -89,6 +82,7 @@ The KB names Lisp functions in ten predicates: `#$afterAdding` and `#$afterRemov
 | `add-tva-cache-value` | `#$afterAdding` 1279 |
 | `add-uniquelyidentifiedintype` | `#$afterAdding` 1 |
 | `after-wff-constraint-satisfied` | `#$afterAdding` 3 |
+| `basic-datum-paraphrase-defn` | `#$evaluationDefn` 1 |
 | `best-string-of-nl-phrase-defn` | `#$evaluationDefn` 1 |
 | `canonical-uri-for-term` | `#$evaluationDefn` 1 |
 | `clear-cached-cva-checks` | `#$afterAdding` 1, `#$afterRemoving` 1 |
@@ -337,6 +331,7 @@ The KB names Lisp functions in ten predicates: `#$afterAdding` and `#$afterRemov
 | `cyc-string-tokenize` | `#$evaluationDefn` 1 |
 | `cyc-string-upcase` | `#$evaluationDefn` 1 |
 | `cyc-stringify-fn` | `#$evaluationDefn` 1 |
+| `cyc-strings-of-word-sequence` | `#$evaluationDefn` 1 |
 | `cyc-strings-to-phrase` | `#$evaluationDefn` 1 |
 | `cyc-subl-asserted-argument-token-p` | `#$defnIff` 1 |
 | `cyc-subl-escape` | `#$quotedDefnIff` 1 |
@@ -351,6 +346,7 @@ The KB names Lisp functions in ten predicates: `#$afterAdding` and `#$afterRemov
 | `cyc-substitute-formula-arg` | `#$evaluationDefn` 1 |
 | `cyc-substitute-formula-arg-position` | `#$evaluationDefn` 1 |
 | `cyc-substitute-from-list` | `#$evaluationDefn` 1 |
+| `cyc-substitute-nlte` | `#$evaluationDefn` 1 |
 | `cyc-substring` | `#$evaluationDefn` 1 |
 | `cyc-substring-case-insensitive-predicate` | `#$evaluationDefn` 1 |
 | `cyc-substring-predicate` | `#$evaluationDefn` 2 |
@@ -380,6 +376,7 @@ The KB names Lisp functions in ten predicates: `#$afterAdding` and `#$afterRemov
 | `cyc-typicality-reference-set-property?` | `#$quotedDefnIff` 1 |
 | `cyc-unicode-denoting-ascii-string-p` | `#$defnIff` 1 |
 | `cyc-unique-ws` | `#$evaluationDefn` 1 |
+| `cyc-word-strings` | `#$evaluationDefn` 1 |
 | `cyc-year-of-date` | `#$evaluationDefn` 1 |
 | `cyc-zip-code-five-digit` | `#$defnIff` 1 |
 | `cyc-zip-code-nine-digit` | `#$defnIff` 1 |
@@ -446,6 +443,7 @@ The KB names Lisp functions in ten predicates: `#$afterAdding` and `#$afterRemov
 | `functionp` | `#$defnIff` 1 |
 | `gaf?` | `#$quotedDefnIff` 1 |
 | `gen-template-recipe-p` | `#$quotedDefnIff` 1 |
+| `generate-gke-gloss-wrt-mt` | `#$evaluationDefn` 1 |
 | `generate-names-for-term` | `#$evaluationDefn` 1 |
 | `generate-phrase-defn` | `#$evaluationDefn` 1 |
 | `genls-after-adding` | `#$afterAdding` 1 |
@@ -536,12 +534,14 @@ The KB names Lisp functions in ten predicates: `#$afterAdding` and `#$afterRemov
 | `rewrite-of-after-adding` | `#$afterAdding` 1 |
 | `rtp-syntactic-constraint` | `#$defnIff` 1 |
 | `scalar-point-value?` | `#$defnSufficient` 1 |
+| `sem-trans-template-defn` | `#$evaluationDefn` 1 |
 | `skolem-after-removing` | `#$afterRemoving` 1 |
 | `state-or-province-for-city-defn` | `#$evaluationDefn` 2 |
 | `stringp` | `#$defnIff` 8, `#$defnSufficient` 13 |
 | `subl-non-variable-non-keyword-symbol-p` | `#$quotedDefnIff` 1 |
 | `symbolp` | `#$quotedDefnIff` 1 |
 | `temporal-dimension-mt-p` | `#$defnIff` 1 |
+| `text-topic-structure` | `#$evaluationDefn` 1 |
 | `tl-assertion-term-to-el` | `#$expansionDefn` 1 |
 | `tl-function-term-to-el` | `#$expansionDefn` 1 |
 | `tl-var-to-el` | `#$expansionDefn` 1 |

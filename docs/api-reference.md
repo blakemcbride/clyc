@@ -6374,9 +6374,9 @@ Function, *not defined*.
 
 ## Other names the API accepts
 
-1645 further names are registered as callable through the API without a
+1663 further names are registered as callable through the API without a
 signature (SubL primitives, iteration macros, and functions of the original
-engine). Clyc defines 1542 of them. Where Clyc's own definition has a
+engine). Clyc defines 1560 of them. Where Clyc's own definition has a
 documentation string, it is given.
 
 - `*`: Return the product of its arguments. With no args, returns 1.
@@ -6414,6 +6414,7 @@ documentation string, it is given.
 - `add-regular-suffix`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives (api-hollow-clyc.lisp).
 - `add-relation-all-instance`: [Clyc] A hook with nothing to keep up in Clyc (kb-hooks-nocache-clyc.lisp): NIL.
 - `add-relation-instance-all`: [Clyc] A hook with nothing to keep up in Clyc (kb-hooks-nocache-clyc.lisp): NIL.
+- `add-rule-template-direction`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives (api-hollow-clyc.lisp).
 - `add-scheduled-query`: [Clyc] A hook with nothing to keep up in Clyc (kb-hooks-nocache-clyc.lisp): NIL.
 - `add-semantic-assertion`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives (api-hollow-clyc.lisp).
 - `add-single-query-schedule`: [Clyc] Signals the error the OpenCyc 4.0 server signals for every call (api-hollow-clyc.lisp).
@@ -6479,6 +6480,7 @@ documentation string, it is given.
 - `augmented-query-string-for-cycl-terms` (*not defined, nor on the server*)
 - `b-test-form`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives (api-hollow-clyc.lisp).
 - `b-verify`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives (api-hollow-clyc.lisp).
+- `basic-datum-paraphrase-defn`: [Clyc] No value, as on the OpenCyc 4.0 server (kb-hooks-nocache-clyc.lisp).
 - `bbf-all-edges-subsumed-by-preds` (*not defined, nor on the server*)
 - `bbf-backward-true`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives when the argument is of the kind it takes, and refuses another (api-hollow-clyc.lisp).
 - `bbf-forward-true`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives when the argument is of the kind it takes, and refuses another (api-hollow-clyc.lisp).
@@ -6680,6 +6682,7 @@ documentation string, it is given.
 - `cunwind-on-failure`: PROTECTED-FORM; CLEANUP only when it does not finish.
 - `cunwind-protect-with-fail-clause`: PROTECTED-FORM, then CLEANUP always, FAIL-CLAUSE first when it does not finish.
 - `current-process`
+- `current-rewrite-mt`: [Clyc] Signals the error the OpenCyc 4.0 server signals for every call (api-hollow-clyc.lisp).
 - `cvs-id`
 - `cwith-output-to-string`: Run BODY with STREAM-VAR a string stream, then set RESULT-VAR to what was written.
 - `cyc-1-byte-integer`
@@ -6737,7 +6740,11 @@ documentation string, it is given.
 - `cyc-greater-than-or-equal-to`
 - `cyc-ground-term`
 - `cyc-guid-string-p`
+- `cyc-html-division`: [Clyc] No value, as on the OpenCyc 4.0 server (kb-hooks-nocache-clyc.lisp).
 - `cyc-html-feature`: [Clyc] T: there is an HTML browser.
+- `cyc-html-table`: [Clyc] No value, as on the OpenCyc 4.0 server (kb-hooks-nocache-clyc.lisp).
+- `cyc-html-table-data-variable-arity`: [Cyc] The evaluation function of the HTML table cell with any number of parts. OpenCyc gives no value for it; what is no list is refused.
+- `cyc-html-table-row`: [Clyc] No value, as on the OpenCyc 4.0 server (kb-hooks-nocache-clyc.lisp).
 - `cyc-http-url-encode`
 - `cyc-identity`
 - `cyc-image-id`: [Cyc] Accessor for *CYC-IMAGE-ID*
@@ -6853,6 +6860,7 @@ documentation string, it is given.
 - `cyc-string-to-real-number`
 - `cyc-string-tokenize-new` (*not defined, nor on the server*)
 - `cyc-string-upcase`
+- `cyc-strings-of-word-sequence`: [Clyc] No value, as on the OpenCyc 4.0 server (kb-hooks-nocache-clyc.lisp).
 - `cyc-strings-to-phrase`
 - `cyc-subl-escape`
 - `cyc-subl-expression`
@@ -6861,6 +6869,7 @@ documentation string, it is given.
 - `cyc-substitute-formula`
 - `cyc-substitute-formula-arg`
 - `cyc-substitute-formula-arg-position`
+- `cyc-substitute-nlte`: [Clyc] No value, as on the OpenCyc 4.0 server (kb-hooks-nocache-clyc.lisp).
 - `cyc-substring`
 - `cyc-substring-case-insensitive-predicate`
 - `cyc-substring-predicate`
@@ -6887,6 +6896,7 @@ documentation string, it is given.
 - `cyc-types-most-often-asserted-using-tool` (*not defined*)
 - `cyc-unicode-denoting-ascii-string-p`
 - `cyc-unique-ws`: [Clyc] No value, as on the OpenCyc 4.0 server (kb-hooks-nocache-clyc.lisp).
+- `cyc-word-strings`: [Cyc] The strings of WORD as PART-OF-SPEECH. With OpenCyc's empty lexicon the server gives the empty set for every pair (NIL, constants).
 - `cyc-zip-code-five-digit`
 - `cyc-zip-code-nine-digit`
 - `cycl-asserted-assertion?`
@@ -7120,6 +7130,7 @@ documentation string, it is given.
 - `force-output`
 - `form-verify`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives (api-hollow-clyc.lisp).
 - `format`: Provides various facilities for formatting output.   CONTROL-STRING contains a string to be output, possibly with embedded   directives, which are flagged with the escape character "~". Directives   generally expand into additional text to be output, usually consuming one   or more of the FORMAT-ARGUMENTS in the process. A few useful directives   are:         ~A or ~nA   Prints one argument as if by PRINC         ~S or ~nS   Prints one argument as if by PRIN1         ~D or ~nD   Prints one argument as a decimal integer         ~%          Does a TERPRI         ~&          Does a FRESH-LINE   where n is the width of the field in which the object is printed.    DESTINATION controls where the result will go. If DESTINATION is T, then   the output is sent to the standard output stream. If it is NIL, then the   output is returned in a string as the value of the call. Otherwise,   DESTINATION must be a stream to which the output will be sent.    Example:   (FORMAT NIL "The answer is ~D." 10) => "The answer is 10."    FORMAT has many additional capabilities not described here. Consult the   manual for details.
+- `format-navigator-preferences`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives (api-hollow-clyc.lisp).
 - `fort-for-string`: The constant named STRING, or the function term STRING is the formula of. NIL when there is none.
 - `fourth`: Return the 4th object in a list or NIL if there is no 4th object.
 - `fresh-line`
@@ -7141,6 +7152,7 @@ documentation string, it is given.
 - `gen-template-recipe-p`
 - `generate-disambiguation-phrases`: [Cyc] A list of (OBJECT . PHRASE), one for each of OBJECTS. On the server objects whose phrases would be the same get different ones; here each gets its ordinary phrase.
 - `generate-disambiguation-phrases-and-types`: [Cyc] For each of OBJECTS a list of the object, a phrase for it, the kind of thing it is and a phrase for the kind, the last after a dot.
+- `generate-gke-gloss-wrt-mt`: [Clyc] No value, as on the OpenCyc 4.0 server (kb-hooks-nocache-clyc.lisp).
 - `generate-names-for-term`
 - `generate-phrase`: English for OBJECT: a term, a sentence or an assertion. A constant alone is named as the server names it, a predicate too (inside a sentence a predicate keeps its own name).
 - `generate-phrase-defn`
@@ -7292,6 +7304,7 @@ documentation string, it is given.
 - `inference-input-el-query`
 - `inference-removal-module`: [Cyc] Declare an inference removal module named NAME with properties in PLIST.
 - `infinity-p`
+- `initialize-all-sbhl-caching`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives (api-hollow-clyc.lisp).
 - `initialize-api-task-processors`: [Cyc] Initialize the task processor pool for requests.
 - `input-stream-p`: Can STREAM perform input operations?
 - `int/`: Integer division, toward zero: (int/ -7 2) is -3.
@@ -7723,6 +7736,7 @@ documentation string, it is given.
 - `remove-regular-suffix`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives (api-hollow-clyc.lisp).
 - `remove-relation-all-instance`: [Clyc] A hook with nothing to keep up in Clyc (kb-hooks-nocache-clyc.lisp): NIL.
 - `remove-relation-instance-all`: [Clyc] A hook with nothing to keep up in Clyc (kb-hooks-nocache-clyc.lisp): NIL.
+- `remove-rule-template-direction`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives (api-hollow-clyc.lisp).
 - `remove-semantic-assertion`: [Clyc] A hook with nothing to keep up in Clyc (kb-hooks-nocache-clyc.lisp): NIL.
 - `remove-single-query-schedule`: [Clyc] Signals the error the OpenCyc 4.0 server signals for every call (api-hollow-clyc.lisp).
 - `remove-speech-part-preds`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives (api-hollow-clyc.lisp).
@@ -7777,6 +7791,7 @@ documentation string, it is given.
 - `second`: Return the 2nd object in a list or NIL if there is no 2nd object.
 - `seed-random`
 - `seize-lock`
+- `sem-trans-template-defn`: [Clyc] No value, as on the OpenCyc 4.0 server (kb-hooks-nocache-clyc.lisp).
 - `semaphore-current-count`
 - `semaphore-drain`: [Clyc] Take every permit there is; their number is returned.
 - `semaphore-name`
@@ -7912,6 +7927,7 @@ documentation string, it is given.
 - `test-error`
 - `test-verify`
 - `test-verify-new`
+- `text-topic-structure`: [Clyc] No value, as on the OpenCyc 4.0 server (kb-hooks-nocache-clyc.lisp).
 - `the-cyclist-is-guest?`: [Cyc] Whether no cyclist, or #$Guest, is the current one.
 - `the-date`
 - `the-second`
@@ -8022,5 +8038,7 @@ documentation string, it is given.
 - `xml-get-upwards-closure-from-string`
 - `xml-history`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives (api-hollow-clyc.lisp).
 - `xml-query-variable`
+- `xml-server-defaults`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives (api-hollow-clyc.lisp).
+- `xml-server-status`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives (api-hollow-clyc.lisp).
 - `xml-tools`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives (api-hollow-clyc.lisp).
 - `zerop`: Is this number zero?

@@ -1,0 +1,41 @@
+500 "Invalid attempt to throw to the uncaught target: :UNEVALUATABLE "
+500 "Invalid attempt to throw to the uncaught target: :UNEVALUATABLE "
+500 "Invalid attempt to throw to the uncaught target: :UNEVALUATABLE "
+500 "Invalid attempt to throw to the uncaught target: :UNEVALUATABLE "
+500 "Invalid attempt to throw to the uncaught target: :UNEVALUATABLE "
+500 "Invalid attempt to throw to the uncaught target: :UNEVALUATABLE "
+500 "Invalid attempt to throw to the uncaught target: :UNEVALUATABLE "
+500 "The value \"a\" failed to match the CDESTRUCTURING-BIND pattern (|S#6511| . |S#1525|). "
+500 "The value NIL failed to match the CDESTRUCTURING-BIND pattern (|S#6511| . |S#1525|). "
+500 "Invalid attempt to throw to the uncaught target: :UNEVALUATABLE "
+500 "Invalid attempt to throw to the uncaught target: :UNEVALUATABLE "
+500 "Invalid attempt to throw to the uncaught target: :UNEVALUATABLE "
+200 #$TheEmptySet
+200 #$TheEmptySet
+200 #$TheEmptySet
+500 "Invalid attempt to throw to the uncaught target: :UNEVALUATABLE "
+500 "Invalid attempt to throw to the uncaught target: :UNEVALUATABLE "
+500 "Invalid attempt to throw to the uncaught target: :UNEVALUATABLE "
+500 "Invalid attempt to throw to the uncaught target: :UNEVALUATABLE "
+500 "Invalid attempt to throw to the uncaught target: :UNEVALUATABLE "
+500 "Invalid attempt to throw to the uncaught target: :UNEVALUATABLE "
+500 "Invalid attempt to throw to the uncaught target: :UNEVALUATABLE "
+500 "S#39916 is not fboundp. "
+500 "S#39916 is not fboundp. "
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+500 "NIL is not of type STRUCTURE. "
+200 NIL
+500 "NIL is not of type STRUCTURE. "
+500 "NIL is not of type STRUCTURE. "
+500 "5 is not of type STRUCTURE. "
+500 "NIL is not of type STRUCTURE. "
+200 0
+200 0
+500 "Invalid API Request: EVALUATE-TERM is not a valid API function symbol "
+200 (((?X . #$TheEmptySet)))

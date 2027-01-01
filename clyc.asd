@@ -588,6 +588,7 @@ and permission notice:
                (:file "removal-closed-tactics-clyc")
                                      ;; [Clyc] NEW: functions that do nothing on the OpenCyc server
                                      (:file "api-hollow-clyc")
+                                     (:file "api-functions10-clyc")
                                      ;; [Clyc] new file: the last functions called but never defined
                                      (:file "undefined-functions-clyc")
                                      (:file "kb-export")
