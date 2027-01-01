@@ -109,7 +109,11 @@ and permission notice:
    (<direction> should be :up unless all nodes are low in the hierarchy)"
   (declare (type fort-p predicate))
   (declare (type list forts))
-  (gtm predicate :max-nodes forts mt direction))
+  ;; [Clyc] 2027-01-01 (typed API sweep): nothing for a predicate that is not
+  ;; transitive (the server's NIL for #$hates and #$likesAsFriend, whatever
+  ;; the nodes; stripped code 4004 was reached here).
+  (when (and forts (ignore-errors (isa-in-any-mt? predicate #$TransitiveBinaryPredicate)))
+    (gtm predicate :max-nodes forts mt direction)))
 
 (defun gtm-max-nodes (nodes &optional mt (direction *gt-max-nodes-direction*))
   "[Cyc] Returns returns the least-subordinate elements of <nodes>

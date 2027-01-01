@@ -237,7 +237,10 @@
 
 (defun gt-min-nodes (predicate forts &optional mt)
   "[Cyc] Returns returns the most-subordinate elements of FORTS"
-  (gt-nodes-without forts (lambda (other node) (gt-has-superior? predicate other node mt))))
+  ;; [Clyc] 2027-01-01 (typed API sweep): nothing for a predicate that is not
+  ;; transitive, as on the server (the nodes came back as they were).
+  (when (ignore-errors (isa-in-any-mt? predicate #$TransitiveBinaryPredicate))
+    (gt-nodes-without forts (lambda (other node) (gt-has-superior? predicate other node mt)))))
 
 (defun gt-min-superiors (predicate fort &optional mt)
   "[Cyc] Returns minimal superiors of FORT via transitive PREDICATE"
@@ -286,15 +289,17 @@
 
 (defun gt-min-ceilings (predicate forts &optional candidates mt)
   "[Cyc] Returns the most-subordinate common superiors of FORTS (when CANDIDATES is non-nil, the result must subset it)"
-  (let ((common (reduce (lambda (a b) (intersection a b :test #'equal))
-                        (mapcar (lambda (fort) (cons fort (gt-all-superiors predicate fort mt))) forts))))
+  (let ((common (and forts ; [Clyc] 2027-01-01: no nodes, no ceilings (was an error)
+                     (reduce (lambda (a b) (intersection a b :test #'equal))
+                             (mapcar (lambda (fort) (cons fort (gt-all-superiors predicate fort mt))) forts)))))
     (when candidates (setf common (intersection common candidates :test #'equal)))
     (gt-min-nodes predicate common mt)))
 
 (defun gt-max-floors (predicate forts &optional candidates mt)
   "[Cyc] Returns the least-subordinate elements or common inferiors of FORTS (when CANDIDATES is non-nil, the result must subset it)"
-  (let ((common (reduce (lambda (a b) (intersection a b :test #'equal))
-                        (mapcar (lambda (fort) (cons fort (gt-all-inferiors predicate fort mt))) forts))))
+  (let ((common (and forts
+                     (reduce (lambda (a b) (intersection a b :test #'equal))
+                             (mapcar (lambda (fort) (cons fort (gt-all-inferiors predicate fort mt))) forts)))))
     (when candidates (setf common (intersection common candidates :test #'equal)))
     (gt-nodes-without common (lambda (other node) (gt-has-superior? predicate node other mt)))))
 
@@ -533,10 +538,13 @@ the call, #$BaseKB and what it sees when nothing else is said."
 
 (defun isa-relevant-assertions-wrt-type (term collection &optional mt)
   "[Cyc] Returns a list of all (e.g., inheritance) rules that may apply to TERM by virtue of it being an instance of COLLECTION"
-  (declare (ignore term))
+  ;; [Clyc] 2027-01-01 (typed API sweep): none for a term that is no
+  ;; instance of COLLECTION (the server's NIL for four such pairs; the rules
+  ;; of #$Thing came back for any term).
   (with-optional-mt-relevance (mt)
     (remove-duplicates
-     (loop for col in (adjoin collection (all-genls collection))
+     (loop for col in (and (ignore-errors (isa? term collection))
+                           (adjoin collection (all-genls collection)))
            when (fort-p col)
              append (append (ignore-errors (gather-isa-rule-index col :neg))
                             (ignore-errors (gather-isa-rule-index col :pos)))))))
@@ -547,7 +555,9 @@ the call, #$BaseKB and what it sees when nothing else is said."
 
 (defun argument-equal (argument1 argument2)
   "[Cyc] Return T iff ARGUMENT1 and ARGUMENT2 are equivalent arguments."
-  (or (eq argument1 argument2)
+  ;; [Clyc] 2027-01-01 (typed API sweep): NIL for what is no argument
+  ;; (a constant and itself), as on the server.
+  (or (and (eq argument1 argument2) (argument-p argument1))
       (and (asserted-argument-p argument1) (asserted-argument-p argument2)
            (eq (asserted-argument-tv argument1) (asserted-argument-tv argument2)))))
 
@@ -807,11 +817,19 @@ letter the capital before the small one."
 
 (defun creation-time (fort &optional (mt #$BookkeepingMt))
   "[Cyc] Identify when FORT was created."
-  (bookkeeping-fpred-value #$myCreationTime fort mt))
+  ;; [Clyc] 2027-01-01 (typed API sweep): the bookkeeping facts are in
+  ;; #$BookkeepingMt alone; any other microtheory gives NIL on the server
+  ;; and reached stripped code (30009) here.
+  (and (eq mt #$BookkeepingMt)
+       (bookkeeping-fpred-value #$myCreationTime fort mt)))
 
 (defun creator (fort &optional (mt #$BookkeepingMt))
   "[Cyc] Identify the cyclist who created FORT."
-  (bookkeeping-fpred-value #$myCreator fort mt))
+  ;; [Clyc] 2027-01-01 (typed API sweep): the bookkeeping facts are in
+  ;; #$BookkeepingMt alone; any other microtheory gives NIL on the server
+  ;; and reached stripped code (30009) here.
+  (and (eq mt #$BookkeepingMt)
+       (bookkeeping-fpred-value #$myCreator fort mt)))
 
 (defun random-constant ()
   "Some constant of the KB."

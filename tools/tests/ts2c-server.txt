@@ -1,0 +1,320 @@
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 T
+200 T
+200 T
+200 T
+200 T
+200 T
+200 T
+200 T
+200 T
+200 T
+200 T
+200 NIL
+200 (#<(#$JuvenileFn #$Cattle-Domestic)> #<(#$FemaleFn #$Cornish-Fowl)> #<(#$MaleFn #$Chicken)> #<(#$JuvenileFn #$Chicken)> #$Livestock #$Goose-Domestic #$Horse-Gelding #$Horse-Domesticated #$TabbyCat #$DomesticPet #$Goat-Domestic #$Sheep-Domestic #$Pig-Domesticated #$BeastOfBurden #$Mule #$Cornish-Fowl #$Bull-Cattle #$Ox #$Calf-TheAnimal #$Cattle-Domestic #$DomesticatedAnimal #$Cattle #$Cat #$Sheep #<(#$JuvenileFn #$Sheep)> #$Dog #<(#$FarmedFn #$Cattle)> #$TrenchFever-Bacterium #$SpermWhale #$Arthropod #$OviparousAnimal #$Eagle #$Constrictor #$Gopher-Rodent #$Powassan-Virus #$Primate #$Hawk #$Exotic-Foreign #$Ant #$Javelina #$Oncovirus #$HistoplasmaCapsulatum #$Spaniel #$BrownRecluseSpider #$Leopard #$PrayingMantis #$IxodidTick #$Cow #$Wormwood #$KyasanurForestDiseaseVirus #$Shigella-Dysenteriae #$RickettsiaConorii #$AnaerobicBacterium-Oxyphobic #$Turfgrass #$Thrush-Bird #$GalaAppleTree #$BlackAngusCattle #$CorynebacteriumDiphtheriae #$WestNileEncephalitis-Virus #$Goldfish #$StLouisEncephalitis-Virus #$Giant #$Cephalopod #$WelshPony #$VenezuelanEquineEncephalitisVirus #$LegionellaPneumophila #$Platypus #$TropicalFish #$BrownBear #$TexasLonghornCattle #$ViviparousAnimal #$Otter #$Warbler #$StJohnsWort-Plant #$OropoucheVirus #$Duck #$HumpbackWhale #$MustangHorse #$GermanShepherd #$Locust #$Mite #$HolsteinCattle #$AlphaHemolyticStreptococcus #$CockerSpaniel #$WesternEquineEncephalitisVirus #$MarburgVirus #$Cockatiel #$Horse-ColdBlood #$DomesticCat-MixedBreed #$BassetHound #$Bass-Fish #$Squid #$Retrovirus #$SinNombre-Virus #$SubalpineLarchTree #$Waterfowl #$Dwarf-Mythical #$LassaFever-Virus #$HimalayanCat #$SuckingLouse ...)
+200 (#$episodes #$worksAtFacility #$polityOfIssue #<(#$PresentTenseVersionFn #$objectMoving)> #$countyOfCity #$defectors #$intelligenceOperativeForGovernment #<(#$PresentTenseVersionFn #$scoringPlayer)> #$landmarksOfCity #$supportsForce-General #$financesOrganization #$hasHardwarePackage #$sisterInLaw #$deviceControlledBy #$hasAsChiefExecutiveOfGovernment #$legalOwnerOf #$polynucleotideStrandsComplementaryBasePaired #$posting-Military #$ableToControl #$directsTransportationOf #$armedWithProjectile #$receivedTrainingAt #$hasTradeRelationsWith #$nodeInFileSharingSystem #$agentHasCreditors #$coCellMembers #$coworkers #<(#$PresentTenseVersionFn #$connectorInAttachment)> #$pathForUnit #<(#$PresentTenseVersionFn #$animalHandled)> #$hasResourceRequest #<(#$PresentTenseVersionFn #$eventOccursWithin)> #$equipmentTypesInconsistent #$mainRegionOfOperation #$enemies #$primarySupervisor #$vesselsWholeCrew #$hasAsCavity #$presidentOfCountry #<(#$PresentTenseVersionFn #$citizen-BinarySituationPredicate)> #$in-ContClosed #$enzymeComplementOfCell #$textualPCWSections #<(#$PresentTenseVersionFn #$host)> #$salesRepresentatives #$covers-Dustlike #$buys #$coversPartially #$permanentlyNortheastOf #$packageProgrammingLanguages #<(#$PresentTenseVersionFn #$eventOccursInCountry)> #$biasedAgainst #$armedWithWeapon #$onProbationInOrganization #$stateHasUSRepresentatives #$hasReligiousLeaders #<(#$PresentTenseVersionFn #$buildingPhysicallyDamaged)> #<(#$PresentTenseVersionFn #$departingEmployee)> #$governmentOfGeoEntityMembers #$targetedWith #<(#$PresentTenseVersionFn #$towardLocation)> #$corporateVicePresident #$cocSpecifications #$myToDoList #$campaignManagerOf #<(#$PresentTenseVersionFn #$birthChild)> #$permanentlyNorthOf #$nodeInNetwork #$halts #$linkedThroughSniping #$materialsSuppliers #$moratoriumOn #<(#$PresentTenseVersionFn #$transmittingCell)> #$mentorOf #$worksWith #$in-Snugly #<(#$PresentTenseVersionFn #$eventResults)> #$normativeSpecificationParts #$landInBodyOfWater #$employer #$programInSeriesUsesLibrary #$tacticalAreaBoundary #$superPeerSoftwareAgents #<(#$PresentTenseVersionFn #$translationAlong)> #$technicalSupporters #$controlsRemotely #$memberAgents-Inverse #$computerUserHasActivated #$derivativeSpecificationOf #$residesInRegion #$memberAgents #$expatriateFrom #$peerComputers #$intimatelyAcquaintedWith #<(#$ElectFn #$primeMinister)> #$stepsInPlan #$holdConversation #$covers-Hairlike #$rivals #$orgDeclaredEnemy ...)
+200 (#$ThePrototypicalClarifyingCollectionType #$AnucleatedEukaryoticCell #$AnucleatedCell #$EukaryoticCell #$NLUtteranceAttribute #$NumericInterval #$RegionTypeByTerrain #$EdibleStuffTypeByPreparationStyle #$FoodTypeByPreparationStyle #$NucleicAcidSequence-GIS #$LifeTypeByBLOType #$SportsTeamTypeByLeague #$OpeningAFacility #$ClosingAFacility #$DecreaseEvent #$IncreaseEvent #$DefaultDisjointEdibleStuffType #$Winning #$WesternHemispherePerson #$Network #$Fantasy #$CaptiveAnimal #$ProtectionSituation #$NewspaperIssue #$CalendarSecond #<(#$SubcollectionOfWithRelationFromTypeFn #$SomethingExisting #$outputsCreated #$CreationEvent)> #$Sensor #$Integer #$DrugSubstance #$DataStream #<(#$SubcollectionOfWithRelationToTypeFn #$SocialBeing #$owns #$SomethingExisting)> #$Perspective #$Band-MusicGroup #$Vendor #$PastelColor #$Artist #$Possession #$DangerousSituation #$CooperationEvent #$AdultAnimal #$AbductingSomeone #$Celebrity #$BroadcastMediaShow-CW #$EthnicGroupOfCaucasians #$BoneTheStuff #$HominidaeFamily #$Quantity #$Primate #$LegalCorporation #$Axiom #$FoodManufacturingOrganization #$GroundsOfOrganization #$LiquidTangibleThing #$Goal #$Gimmick #$BiologicalSubspecies #$SimpleRepairing #$RDFTripleStore-Physical #$BiologicalSex #$Diplomatic #$Employee #$FindingSomething #$Nickname #$ShootingAProjectileWeapon #$EthnicGroupOfArabs #$Mythology #$Garment #$School-AcademicOrganization #$OrganizationOfIndividuals #$HalogenElementType #$Language #$EnergyStuff #$AsianCitizenOrSubject #$Building #$ExplosiveMaterial #$TechniqueType #$ExposureEvent #$Abbreviation #$UniformResourceIdentifier #$Shiny #$AirTransportationDevice #$Omnivore #$FloweringPlant #$ZipCode #<(#$DeadPhysicalRemainsFn #$Animal)> #$Address-PhysicalLocationDesignator #$Criminal #$PeriodicalSeries #$Reflectivity #$PrintedStyleOfWriting #$ParalysisTypeByAffectedBodyRegion #$Referral #$CapitalCityOfRegion #$WrittenReportOnSituation-CW #$Electrolyte #$SchoolInstitution #$Clothing-Generic #$PhysicalUrgeType #$FeintingAttack #$KidnappingSomeone ...)
+200 NIL
+200 NIL
+200 (#$PlanetMars #$PlanetUranus #$PlanetNeptune #$PlanetPluto #$PlanetSaturn #$PlanetMercury #$PlanetVenus #$Krypton-ThePlanet #$PlanetJupiter)
+200 (#$ThePrototypicalDog)
+500 "NIL is not of type STRUCTURE. "
+500 "NIL is not of type STRUCTURE. "
+500 "NIL is not of type STRUCTURE. "
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 T
+200 NIL
+200 NIL
+200 T
+200 T
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+500 "#$EnglishMt is not of type: LIST. "
+500 "#$BaseKB is not of type: SEQUENCE. "
+500 "#$UniverseDataMt is not of type: LIST. "
+500 "#$InferencePSC is not of type: LIST. "
+500 "No microtheory was specified. "
+200 (#<AS:(#$isa ?OBJ #$Thing):#$BaseKB> #<AS:(#$not (#$and (#$isa ?X #$Thing) (#$memberOfList ?X #$TheEmptyList))):#$BaseKB> #<AS:(#$implies (#$and (#$isa ?INST1 #$BinaryPredicate) (#$negationPreds ?INST1 ?INST2)) (#$isa ?INST2 #$BinaryPredicate)):#$BaseKB> #<AS:(#$implies (#$and (#$isa ?BINPRED #$BinaryPredicate) (#$arg1Isa ?BINPRED ?COL2) (#$requiredArg2Pred ?COL1 ?BINPRED)) (#$relationExistsAll ?BINPRED ?COL2 ?COL1)):#$BaseKB> #<AS:(#$implies (#$and (#$isa ?PRED #$BinaryPredicate) (#$isa ?PRED #$CommutativeRelation)) (#$isa ?PRED #$SymmetricBinaryPredicate)):#$BaseKB> #<AS:(#$implies (#$and (#$isa ?COL #$Collection) (#$isa ?RELN #$BinaryPredicate) (#$overlappingExternalConcept ?RELN ?SOURCE ?STRING) (#$overlappingExternalConcept ?COL ?SOURCE ?STRING)) (#$extConceptOverlapsColAndReln ?COL ?RELN ?SOURCE ?STRING)):#$BaseKB> #<AS:(#$implies (#$and (#$isa ?PRED #$BinaryPredicate) (#$functionCorrespondingPredicate-Canonical ?FUNC ?PRED 2) (#$equals ?VALUE (?FUNC ?ARG))) (?PRED ?ARG ?VALUE)):#$BaseKB> #<AS:(#$implies (#$and (#$isa ?PRED #$BinaryPredicate) (#$genlPreds ?PRED ?GENL-PRED) (#$arg2Isa ?PRED ?COL2) (#$requiredArg1Pred ?COL1 ?PRED)) (#$relationAllExists ?GENL-PRED ?COL1 ?COL2)):#$BaseKB> #<AS:(#$implies (#$and (#$isa ?INST1 #$BinaryPredicate) (#$negationPreds ?INST1 ?INST2)) (#$isa ?INST2 #$BinaryPredicate)):#$BaseKB> #<AS:(#$implies (#$arity ?REL 2) (#$isa ?REL #$BinaryRelation)):#$BaseKB> #<AS:(#$implies (#$isa ?REL #$BinaryRelation) (#$arity ?REL 2)):#$CoreCycLMt> #<AS:(#$implies (#$and (#$isa ?PRED #$FixedArityRelation) (#$arity ?PRED ?ARITY) (#$genlPreds ?SPECPRED ?PRED)) (#$arity ?SPECPRED ?ARITY)):#$BaseKB> #<AS:(#$implies (#$and (#$isa ?RELN #$FixedArityRelation) (#$isa ?RELN #$MicrotheoryDesignatingRelation) (#$arity ?RELN ?ARITY)) (#$greaterThanOrEqualTo ?ARITY 2)):#$BaseKB> #<AS:(#$implies (#$and (#$isa ?CONNECT #$FixedArityRelation) (#$isa ?CONNECT #$LogicalConnective) (#$arity ?CONNECT ?ARITY) (#$isa ?ARG-N-QUOTED-ISA #$ArgQuotedIsaBinaryPredicate) (#$constrainsArg ?ARG-N-QUOTED-ISA ?N) (#$integerBetween 1 ?N ?ARITY)) (?ARG-N-QUOTED-ISA ?CONNECT #$CycLSentence-Assertible)):#$BaseKB> #<AS:(#$not (#$and (#$trueSentence ?SENT) (#$isa ?PRED #$Predicate) (#$argN ?SENT 0 ?PRED) (#$isa ?DISJ-INST ?DISJ-COL) (#$disjointWith ?COL ?DISJ-COL) (#$argIsa ?PRED ?N ?COL) (#$argN ?SENT ?N ?DISJ-INST))):#$BaseKB> #<AS:(#$not (#$and (#$trueSentence ?SENT) (#$isa ?PRED #$Predicate) (#$argN ?SENT 0 ?PRED) (#$disjointWith ?COL ?DISJ-COL) (#$argN ?SENT ?N ?DISJ-COL) (#$argGenl ?PRED ?N ?COL))):#$BaseKB> #<AS:(#$not (#$and (#$isa ?PRED #$Predicate) (#$disjointWith ?COL ?DISJCOL) (#$argGenl ?PRED ?N ?COL) (#$trueSentence (#$thereExists ?SENT (#$and (#$trueSentence ?SENT) (#$argN ?SENT 0 ?PRED) (#$argN ?SENT ?N ?DISJCOL)))))):#$BaseKB> #<AS:(#$implies (#$and (#$isa ?INS1 #$Predicate) (#$isa ?INS2 #$SymmetricBinaryPredicate) (#$isa ?INS3 #$PositiveInteger) (#$transitiveViaArgInverse ?INS1 ?INS2 ?INS3)) (#$transitiveViaArg ?INS1 ?INS2 ?INS3)):#$BaseKB> #<AS:(#$implies (#$and (#$isa ?INS1 #$Predicate) (#$isa ?INS2 #$SymmetricBinaryPredicate) (#$isa ?INS3 #$PositiveInteger) (#$transitiveViaArg ?INS1 ?INS2 ?INS3)) (#$transitiveViaArgInverse ?INS1 ?INS2 ?INS3)):#$BaseKB> #<AS:(#$implies (#$and (#$isa ?INST1 #$Predicate) (#$arity ?INST1 ?INST2)) (#$isa ?INST2 #$NonNegativeInteger)):#$BaseKB> #<AS:(#$not (#$and (#$isa ?PRED #$AntiTransitiveBinaryPredicate) (?PRED ?X ?Y) (?PRED ?X ?Z) (?PRED ?Y ?Z))):#$BaseKB> #<AS:(#$not (#$and (#$isa ?PRED #$AntiTransitiveBinaryPredicate) (#$isa ?PRED #$TransitiveBinaryPredicate) (?PRED ??A ?B) (?PRED ?B ??C))):#$BaseKB> #<AS:(#$not (#$and (#$isa ?PRED #$IrreflexiveBinaryPredicate) (?PRED ?OBJ ?OBJ))):#$BaseKB> #<AS:(#$not (#$and (#$isa ?PRED #$IrreflexiveBinaryPredicate) (#$equals ?OBJ1 ?OBJ2) (?PRED ?OBJ1 ?OBJ2))):#$BaseKB> #<AS:(#$implies (#$and (#$isa ?SLOT #$IrreflexiveBinaryPredicate) (#$isa ?SLOT #$TransitiveBinaryPredicate)) (#$isa ?SLOT #$AsymmetricBinaryPredicate)):#$BaseKB> #<AS:(#$implies (#$and (#$isa ?SLOT #$AntiSymmetricBinaryPredicate) (#$isa ?SLOT #$IrreflexiveBinaryPredicate)) (#$isa ?SLOT #$AsymmetricBinaryPredicate)):#$BaseKB> #<AS:(#$implies (#$and (#$isa ?PRED #$IrreflexiveBinaryPredicate) (?PRED ?OBJ1 ?OBJ2)) (#$different ?OBJ1 ?OBJ2)):#$BaseKB> #<AS:(#$implies (#$isa ?PRED #$IrreflexiveBinaryPredicate) (#$genlPreds ?PRED #$different)):#$BaseKB> #<AS:(#$implies (#$and (#$isa ?SLOT #$IrreflexiveBinaryPredicate) (#$isa ?SLOT #$TransitiveBinaryPredicate)) (#$isa ?SLOT #$AsymmetricBinaryPredicate)):#$BaseKB> #<AS:(#$implies (#$and (#$isa ?SLOT #$AntiSymmetricBinaryPredicate) (#$isa ?SLOT #$IrreflexiveBinaryPredicate)) (#$isa ?SLOT #$AsymmetricBinaryPredicate)):#$BaseKB> #<AS:(#$not (#$and (#$isa ?PRED #$AsymmetricBinaryPredicate) (?PRED ?ARG1 ?ARG2) (?PRED ?ARG2 ?ARG1))):#$BaseKB> #<AS:(#$not (#$and (#$isa ?PRED #$AsymmetricBinaryPredicate) (#$isa ?PRED #$SymmetricBinaryPredicate) (?PRED ?ANYTHING1 ?ANYTHING2))):#$BaseKB> #<AS:(#$implies (#$isa ?PRED #$AsymmetricBinaryPredicate) (#$negationInverse ?PRED ?PRED)):#$UniversalVocabularyMt> #<AS:(#$implies (#$and (#$isa ?SLOT #$AntiSymmetricBinaryPredicate) (#$isa ?SLOT #$IrreflexiveBinaryPredicate)) (#$isa ?SLOT #$AsymmetricBinaryPredicate)):#$BaseKB> #<AS:(#$not (#$and (#$isa ?PRED #$AntiSymmetricBinaryPredicate) (#$admittedArgument ?ARG1 1 ?PRED) (#$admittedArgument ?ARG1 2 ?PRED) (#$different ?ARG1 ?ARG2) (?PRED ?ARG2 ?ARG1) (?PRED ?ARG1 ?ARG2) (#$admittedArgument ?ARG2 1 ?PRED) (#$admittedArgument ?ARG2 2 ?PRED))):#$BaseKB>)
+200 (#<AS:(#$isa ?OBJ #$Thing):#$BaseKB> #<AS:(#$not (#$and (#$isa ?X #$Thing) (#$memberOfList ?X #$TheEmptyList))):#$BaseKB> #<AS:(#$not (#$and (#$trueSentence ?SENT) (#$isa ?PRED #$Predicate) (#$argN ?SENT 0 ?PRED) (#$isa ?DISJ-INST ?DISJ-COL) (#$disjointWith ?COL ?DISJ-COL) (#$argIsa ?PRED ?N ?COL) (#$argN ?SENT ?N ?DISJ-INST))):#$BaseKB> #<AS:(#$not (#$and (#$trueSentence ?SENT) (#$isa ?PRED #$Predicate) (#$argN ?SENT 0 ?PRED) (#$disjointWith ?COL ?DISJ-COL) (#$argN ?SENT ?N ?DISJ-COL) (#$argGenl ?PRED ?N ?COL))):#$BaseKB> #<AS:(#$not (#$and (#$isa ?PRED #$Predicate) (#$disjointWith ?COL ?DISJCOL) (#$argGenl ?PRED ?N ?COL) (#$trueSentence (#$thereExists ?SENT (#$and (#$trueSentence ?SENT) (#$argN ?SENT 0 ?PRED) (#$argN ?SENT ?N ?DISJCOL)))))):#$BaseKB> #<AS:(#$implies (#$and (#$isa ?INS1 #$Predicate) (#$isa ?INS2 #$SymmetricBinaryPredicate) (#$isa ?INS3 #$PositiveInteger) (#$transitiveViaArgInverse ?INS1 ?INS2 ?INS3)) (#$transitiveViaArg ?INS1 ?INS2 ?INS3)):#$BaseKB> #<AS:(#$implies (#$and (#$isa ?INS1 #$Predicate) (#$isa ?INS2 #$SymmetricBinaryPredicate) (#$isa ?INS3 #$PositiveInteger) (#$transitiveViaArg ?INS1 ?INS2 ?INS3)) (#$transitiveViaArgInverse ?INS1 ?INS2 ?INS3)):#$BaseKB> #<AS:(#$implies (#$and (#$isa ?INST1 #$Predicate) (#$arity ?INST1 ?INST2)) (#$isa ?INST2 #$NonNegativeInteger)):#$BaseKB> #<AS:(#$implies (#$and (#$isa ?INST1 #$BinaryPredicate) (#$negationPreds ?INST1 ?INST2)) (#$isa ?INST2 #$BinaryPredicate)):#$BaseKB> #<AS:(#$implies (#$and (#$isa ?BINPRED #$BinaryPredicate) (#$arg1Isa ?BINPRED ?COL2) (#$requiredArg2Pred ?COL1 ?BINPRED)) (#$relationExistsAll ?BINPRED ?COL2 ?COL1)):#$BaseKB> #<AS:(#$implies (#$and (#$isa ?PRED #$BinaryPredicate) (#$isa ?PRED #$CommutativeRelation)) (#$isa ?PRED #$SymmetricBinaryPredicate)):#$BaseKB> #<AS:(#$implies (#$and (#$isa ?COL #$Collection) (#$isa ?RELN #$BinaryPredicate) (#$overlappingExternalConcept ?RELN ?SOURCE ?STRING) (#$overlappingExternalConcept ?COL ?SOURCE ?STRING)) (#$extConceptOverlapsColAndReln ?COL ?RELN ?SOURCE ?STRING)):#$BaseKB> #<AS:(#$implies (#$and (#$isa ?PRED #$BinaryPredicate) (#$functionCorrespondingPredicate-Canonical ?FUNC ?PRED 2) (#$equals ?VALUE (?FUNC ?ARG))) (?PRED ?ARG ?VALUE)):#$BaseKB> #<AS:(#$implies (#$and (#$isa ?PRED #$BinaryPredicate) (#$genlPreds ?PRED ?GENL-PRED) (#$arg2Isa ?PRED ?COL2) (#$requiredArg1Pred ?COL1 ?PRED)) (#$relationAllExists ?GENL-PRED ?COL1 ?COL2)):#$BaseKB> #<AS:(#$implies (#$and (#$isa ?INST1 #$BinaryPredicate) (#$negationPreds ?INST1 ?INST2)) (#$isa ?INST2 #$BinaryPredicate)):#$BaseKB> #<AS:(#$implies (#$arity ?REL 2) (#$isa ?REL #$BinaryRelation)):#$BaseKB> #<AS:(#$implies (#$isa ?REL #$BinaryRelation) (#$arity ?REL 2)):#$CoreCycLMt> #<AS:(#$implies (#$and (#$isa ?PRED #$FixedArityRelation) (#$arity ?PRED ?ARITY) (#$genlPreds ?SPECPRED ?PRED)) (#$arity ?SPECPRED ?ARITY)):#$BaseKB> #<AS:(#$implies (#$and (#$isa ?RELN #$FixedArityRelation) (#$isa ?RELN #$MicrotheoryDesignatingRelation) (#$arity ?RELN ?ARITY)) (#$greaterThanOrEqualTo ?ARITY 2)):#$BaseKB> #<AS:(#$implies (#$and (#$isa ?CONNECT #$FixedArityRelation) (#$isa ?CONNECT #$LogicalConnective) (#$arity ?CONNECT ?ARITY) (#$isa ?ARG-N-QUOTED-ISA #$ArgQuotedIsaBinaryPredicate) (#$constrainsArg ?ARG-N-QUOTED-ISA ?N) (#$integerBetween 1 ?N ?ARITY)) (?ARG-N-QUOTED-ISA ?CONNECT #$CycLSentence-Assertible)):#$BaseKB>)
+500 "No microtheory was specified. "
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 (#$prettyString #$prettyString-Canonical #$broaderTerm #$synonymousExternalConcept #$comment #$genls #$isa)
+200 (2 1)
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 (3 2 1)
+200 NIL
+200 (#$SubcollectionOfWithRelationToTypeFn)
+200 (1)
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 (#$AilmentMt #$USHealthcareMt #$DualistGeopoliticalMt #$BaseKB #$MicrobiologyMt #$Davson-DanielliModel #$WebSearchEnhancementMt #$WordSenseDisambiguationMt #$MultiMediaAnalysisMt #$OrganizationMt #$UniversalVocabularyMt #$GeneralLexiconMt #$DiscourseModellingVocabularyMt #$HumanSocialLifeMt #$ProductUsageVocabularyMt #$AmbientConditionsMt #$BiologyMt #<(#$ContextOfPCWFn #$MR2011Ontology)> #$PathSystemsVocabularyMt #$BigOWLBridgingMt #$ParseTreeRepresentationVocabularyMt #$JobMt #$NaivePhysicsMt #$CultureGMt #$MilitaryGVocabularyMt #$EnglishConceptualUnderspecificationMt #<(#$MappingMtFn #<(#$OWLOntologyFn #$SKOSCoreNamespace)>)> #$HumanActivitiesMt #$ModernMilitaryTacticsMt)
+200 NIL
+200 NIL
+200 NIL
+200 (:POS :NEG)
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 #$Cat
+200 #$TerrestrialPlanet
+200 #$DomesticCat
+200 #$Planet
+200 #$TerrestrialPlanet
+200 #$TerrestrialPlanet
+200 #$Planet
+200 #$Dog
+200 NIL
+200 (#$Carnivore #$Planet)
+200 (#$Planet)
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 (#$genlInverse)
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 (#$ThePrototypicalDog)
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 (#$biologicalMother #$loves #$genlInverse)
+200 (#$hates #$likesAsFriend)
+200 (#$owns #$hates #$likesAsFriend)
+200 NIL
+200 NIL
+200 NIL
+200 (#$hasPets #$friends #$emergencyContactPerson)
+200 NIL
+200 (#$hasPets #$assets)
+200 NIL
+200 (#$InferiorTerrestrialPlanet)
+200 (#$Mustelidae #$Scavenger #$CanineAnimal #$InsectEater #$Predator #$TasmanianDevil)
+200 (#$DomesticCat #<(#$MaleFn #$Cat)> #<(#$JuvenileFn #$Cat)> #<(#$SubcollectionOfWithRelationToTypeFn #$Cat #$on-Physical #$Bookcase)>)
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 (#$SocialBeing)
+200 (#$SocialBeing)
+200 (#$BinaryPredicate)
+200 NIL
+200 (#<(#$CollectionDifferenceFn #$Thing #$Person)> #$FiniteSpatialThing #$NaturalTangibleStuff #$SpatiallyBoundedThing)
+200 (#<(#$CollectionDifferenceFn #$Thing #$Person)> #$FiniteSpatialThing #$NaturalTangibleStuff #$SpatiallyBoundedThing)
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 (#$hates)
+200 #$DomesticCat
+200 #$Planet
+200 #$Cat
+200 #$Carnivore
+200 NIL
+200 (#$DomesticCat #$TerrestrialPlanet #$Dog)
+200 NIL
+200 NIL
+200 (#$biologicalOffspring)
+200 NIL
+200 (#$mother #$biologicalRelatives)
+200 (#$likesObject)
+200 (#$negativeVestedInterest)
+200 NIL
+200 (#$CanisGenus)
+200 (#<(#$SpatialScaleComparableIndividualsFn #$Kilometer)> #$PlanetaryBody #$RoundObject)
+200 (#<(#$CollectionDifferenceFn #$Thing #$Person)> #$Organism-Whole)
+200 (#$FelisGenus)
+200 (#$ClarifyingCollectionType #$OrganismClassificationType #$SpatiallyDisjointObjectType)
+200 (#$TemporalExistencePredicate #$BinaryPredicate)
+200 (#$InterAnimalRelationPredicate #$LikesPredicate #$PersonalAssociationPredicate #$CoexistingObjectsPredicate #$CJDCotemporalObjectsSlotTestCollection #$Analyst-PertinentConcept #$TerrorismOWLExportBinaryPredicate)
+200 (#$DomesticatedAnimalType #$BiologicalSpecies)
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 (#$genlInverse #$hates)
+200 (#$genlInverse #$owns)
+200 (#$JuvenileFn #$Dog)
+200 (#$JuvenileFn #$Dog)
+200 336
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 (#$not (#$likesAsFriend #$AbrahamLincoln ?W))
+200 (#$isa #$Dog #$Cat)
+200 (#$not (#$isa ?X #$Dog))
+200 (#$not (#$implies (#$isa ?X #$Dog) (#$isa ?X #$Animal)))
+200 NIL
+200 NIL
+200 T
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 T
+200 T
+200 NIL
+200 (#$Dog)
+200 (#$Dog #$Cat)
+200 NIL
+200 (#$Planet)
+200 T
+200 NIL
+200 NIL
+200 T
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 0
+200 0
+200 0
+200 0
+200 0
+200 0
+200 0
+200 0
+200 76
+200 22
+200 0
+200 459
+200 0
+200 0
+200 0
+200 45
+200 43
+200 27
+200 0
+200 0
+200 0
+200 0
+200 0
+200 0

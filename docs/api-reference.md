@@ -6374,9 +6374,9 @@ Function, *not defined*.
 
 ## Other names the API accepts
 
-1541 further names are registered as callable through the API without a
+1543 further names are registered as callable through the API without a
 signature (SubL primitives, iteration macros, and functions of the original
-engine). Clyc defines 1437 of them. Where Clyc's own definition has a
+engine). Clyc defines 1439 of them. Where Clyc's own definition has a
 documentation string, it is given.
 
 - `*`: Return the product of its arguments. With no args, returns 1.
@@ -7230,6 +7230,7 @@ documentation string, it is given.
 - `hlmt-temporal-mt`
 - `hostname`: The name of the machine Clyc runs on.
 - `html-generate-phrase`: The English for OBJECT as HTML: a constant's phrase is a link to its page in the browser, a string or a number stands as it is.
+- `html-generate-text`: The English for OBJECT as an HTML sentence: as HTML-GENERATE-PHRASE, with a capital first letter and a full stop.
 - `html-var-value` (*not defined*)
 - `http-port`: [Clyc] The port of the KB browser.
 - `http-server-base-url`: [Clyc] The address of the KB browser, which listens on this machine only.
@@ -7487,6 +7488,7 @@ documentation string, it is given.
 - `nthcdr`: Performs the cdr function n times on a list.
 - `null`: Return true if OBJECT is a NULL, and NIL otherwise.
 - `num-best-gaf-lookup-index`
+- `num-hlmt-index`: The number of assertions at the microtheory index of MT. (For a microtheory whose assertions are not indexed by it, as #$BaseKB, the server gives a small number of another kind, 604; 0 here.)
 - `numberp`: Return true if OBJECT is a NUMBER, and NIL otherwise.
 - `nunion`: Destructively return the union of LIST1 and LIST2.
 - `oddp`: Is this integer odd?

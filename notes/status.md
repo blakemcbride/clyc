@@ -136,3 +136,23 @@ Recorded, not resolved:
 
 Left: in `el-to-hl` of a sentence with an open function term the server keeps `(#$JuvenileFn ?var1)` in the literal beside its `#$termOfUnit`, Clyc puts the variable there.
 
+## Typed sweep of the API (2027-01-01, `gen/mksweep-typed.py`, port tests `ts2a` to `ts2d`)
+
+`tools/tests/gen/mksweep-typed.py SEED` calls every API function that Clyc defines and that is registered with an argument list (589; 178 that change the KB, write, ask long questions or answer at random are left out), four times each, with arguments of the registered types drawn by type and by argument name (a `pred` is a predicate, a `col` a collection, an `assertion` one of 25 real assertions found by its sentence; `gen/api-signatures.txt` and `gen/api-assertions.txt`). The earlier sweeps (`apisweep1` to 3) gave every function the same few arguments. Seed 2: 1,300 calls in four parts of one server start each, **1,264 the same**. Found and fixed in one batch:
+
+- `creator`, `creation-time`, `reviewer` with a microtheory other than `#$BookkeepingMt` reached stripped code (30009); NIL, as on the server.
+- `gt-max-nodes` reached stripped code (4004) and `gt-min-nodes` gave the nodes back for a predicate that is not transitive; NIL on the server for `#$hates` and `#$likesAsFriend` whatever the nodes.
+- `gt-min-ceilings` and `gt-max-floors` with no nodes were an error.
+- `not-isa-among` gave the collections the term is not known to be in; the server gives those it is known not to be in (`not-isa?`).
+- `isa-relevant-assertions-wrt-type` gave the rules of `#$Thing` for a term that is no instance of the collection; none on the server.
+- `argument-equal` of a thing that is no argument and itself was T.
+
+The test tool learned two things: the server's printer cuts a list at about 100 items with `...`, and such an answer is the same when every item shown is in Clyc's list (`cut_same` in `apiport-test.sh`; before, every long list counted as a difference); Clyc's replies are kept to 3,000,000 characters, not 6,000. `APIPORT_KEEP=FILE` keeps Clyc's raw replies.
+
+Recorded, not copied:
+
+- **A keyword in a `tv` place** (`:true`, `:true-def`): the server finds nothing (`all-genls` NIL, `genl?` NIL, `count-all-specs` 1), Clyc signals that it is no SBHL truth value. 79 such calls were taken out of the test.
+- **Speed**: `all-not-specs` and `max-not-isa` of a collection of animals take Clyc over half a minute (the server answers at once); left out of the generator. `(argn-genl-of #$Planet 3 #$InferencePSC)` never answers on the server.
+- `isa-relevant-assertions` with no microtheory is an error on the server; with one, three rules of the form `(#$not (#$and (#$trueSentence ?SENT) (#$isa ?PRED #$Predicate) ...))` are in its answer and not in Clyc's (31 against at least 35).
+- `why-not-isa?`, `why-not-genl?`, `why-not-assert-genls?`: other justifications; `all-not-spec?` and `all-spec-any?` with the collection itself in the list; `instances?`, `all-not-genls` and the like with one argument are errors on the server; `(comment #$PlanetMars #$EverythingPSC)` is NIL there; `(gt-superiors #$genlInverse #$biologicalMother)` is NIL there.
+

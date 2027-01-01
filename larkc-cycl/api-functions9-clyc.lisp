@@ -423,6 +423,31 @@ in the browser, a string or a number stands as it is."
   (declare (ignore form))
   nil)
 
+;;; Seventh batch (2027-01-01).
+
+(defun html-generate-text (object &optional (mt nil mt-given?))
+  "The English for OBJECT as an HTML sentence: as HTML-GENERATE-PHRASE, with a
+capital first letter and a full stop."
+  (declare (ignore mt))
+  (flet ((capital (string)
+           (if (plusp (length string))
+               (concatenate 'string (string (char-upcase (char string 0))) (subseq string 1))
+               string)))
+    (cond ((and (constant-p object) mt-given?)
+           (format nil "~a." (constant-name object)))
+          ((constant-p object)
+           (format nil "<a href=\"cg?CB-CF&~a\" target=\"_self\">~a</a>."
+                   (constant-internal-id object)
+                   (capital (or (ignore-errors (generate-phrase object)) (constant-name object)))))
+          ((stringp object) (format nil "~a." (capital object)))
+          (t (format nil "~a." object)))))
+
+(defun num-hlmt-index (mt)
+  "The number of assertions at the microtheory index of MT. (For a
+microtheory whose assertions are not indexed by it, as #$BaseKB, the server
+gives a small number of another kind, 604; 0 here.)"
+  (if (fort-p mt) (num-mt-index mt) 0))
+
 ;;; Macros that set a scene for a part of the server Clyc does not have:
 ;;; the body is run (the server's answers for each are in real2).
 
@@ -470,7 +495,8 @@ in the browser, a string or a number stands as it is."
                   html-generate-phrase pph-output-map-get-arg-position pph-output-map-to-html
                   pph-output-map-to-text pph-output-map-get-items
                   show-generation-function-documentation set-task-processor-verbosity
-                  report-file-not-available get-all-sdbc-database-sub-protocols))
+                  report-file-not-available get-all-sdbc-database-sub-protocols
+                  html-generate-text num-hlmt-index))
     (register-api-predefined-function name))
   (dolist (name '(verify-in-api do-indexed-terms do-all-fort-quoted-instances
                   with-termination-on-lost-connection with-all-spec-predicates

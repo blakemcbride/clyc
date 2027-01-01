@@ -1,0 +1,345 @@
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 T
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 (#$MtSpace NIL #$AnytimePSC)
+200 (#$MtSpace NIL #$AnytimePSC)
+200 (#$MtSpace NIL #$AnytimePSC)
+200 (#$MtSpace NIL #$AnytimePSC)
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+500 "#$likesAsFriend is not of type: LIST. "
+500 "#$biologicalMother is not of type: LIST. "
+500 "#$CanisGenus is not of type: LIST. "
+500 "#$Cat is not of type: LIST. "
+500 "#$CanisGenus is not of type: LIST. "
+200 (#$or)
+500 "#$Carnivore is not of type: LIST. "
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 T
+200 T
+200 NIL
+200 NIL
+200 NIL
+200 (((((#$isa #$Dog #$Cat)) NIL) NIL))
+200 (((((#$isa #$Dog #$Cat)) NIL) NIL))
+200 (((NIL ((#$isa ?var0 #$Dog))) ((?X . ?var0))))
+200 (((NIL ((#$isa #$PlanetMars #$Planet)))))
+200 NIL
+200 NIL
+200 NIL
+200 T
+200 T
+200 T
+200 NIL
+200 NIL
+200 T
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 #<AS:(#$termOfUnit #<(#$GroupFn #$Arrow)> (#$GroupFn #$Arrow)):#$BaseKB>
+200 #<AS:(#$termOfUnit #<(#$MobFn #$WheatKernel)> (#$MobFn #$WheatKernel)):#$BaseKB>
+200 NIL
+200 NIL
+200 NIL
+200 #<|S#14450| 2>
+200 #<|S#14450| 3>
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 #<(#$DrugProductFn #$TriamcinoloneAcetonide)>
+200 #<(#$GroupFn #$Arrow)>
+200 #<(#$GraduateFn #$DentalSchool)>
+200 ?var2
+200 ?var3
+200 ?var0
+200 #$hates
+200 #$PlanetEarth
+200 T
+200 T
+200 T
+200 T
+200 T
+200 T
+200 T
+200 T
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 T
+200 T
+200 T
+200 #$genls
+200 #$prettyString-Canonical
+200 #$negationPreds
+200 #$PlanetMars
+200 #$Cat
+200 #$AustralianCattleDog
+200 #$PlanetMars
+200 "#$JuvenileFn is a Cyc function, and in particular a #$CollectionDenotingFunction.  (#$JuvenileFn ORGCLASSTYPE) represents that subcollection of #$JuvenileAnimal whose instances are the juveniles of the group of animals denoted by ORGCLASSTYPE.  E.g., (#$JuvenileFn #$Deer) denotes the collection of all fawns.  Certain kinds of organisms have no juveniles (e.g., the members of #$Amoeba)."
+200 "juvenile ______"
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 #$genls
+200 #$genls
+200 #$typeGenls
+200 #$comment
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 (#<AS:(#$termOfUnit #<(#$JuvenileFn #$Cat)> (#$JuvenileFn #$Cat)):#$BaseKB> #<AS:(#$termOfUnit #<(#$JuvenileFn #$Mammal)> (#$JuvenileFn #$Mammal)):#$BaseKB> #<AS:(#$termOfUnit #<(#$JuvenileFn #$Sheep)> (#$JuvenileFn #$Sheep)):#$BaseKB> #<AS:(#$termOfUnit #<(#$JuvenileFn #$Chicken)> (#$JuvenileFn #$Chicken)):#$BaseKB> #<AS:(#$termOfUnit #<(#$JuvenileFn #$Goat)> (#$JuvenileFn #$Goat)):#$BaseKB> #<AS:(#$termOfUnit #<(#$JuvenileFn #$Deer)> (#$JuvenileFn #$Deer)):#$BaseKB> #<AS:(#$termOfUnit #<(#$JuvenileFn #$Dog)> (#$JuvenileFn #$Dog)):#$BaseKB> #<AS:(#$termOfUnit #<(#$JuvenileFn #$Horse)> (#$JuvenileFn #$Horse)):#$BaseKB> #<AS:(#$termOfUnit #<(#$JuvenileFn #$Goose-Bird)> (#$JuvenileFn #$Goose-Bird)):#$BaseKB> #<AS:(#$termOfUnit #<(#$JuvenileFn #$AssateaguePony)> (#$JuvenileFn #$AssateaguePony)):#$BaseKB> #<AS:(#$termOfUnit #<(#$JuvenileFn #$Elephant)> (#$JuvenileFn #$Elephant)):#$BaseKB> #<AS:(#$termOfUnit #<(#$JuvenileFn #$Cattle-Domestic)> (#$JuvenileFn #$Cattle-Domestic)):#$BaseKB> #<AS:(#$termOfUnit #<(#$JuvenileFn #$FemaleHuman)> (#$JuvenileFn #$FemaleHuman)):#$BaseKB> #<AS:(#$termOfUnit #<(#$JuvenileFn #$MaleHuman)> (#$JuvenileFn #$MaleHuman)):#$BaseKB> #<AS:(#$termOfUnit #<(#$JuvenileFn #$DomesticatedAnimal)> (#$JuvenileFn #$DomesticatedAnimal)):#$BaseKB> #<AS:(#$termOfUnit #<(#$JuvenileFn #$Bat-Mammal)> (#$JuvenileFn #$Bat-Mammal)):#$BaseKB> #<AS:(#$termOfUnit #<(#$JuvenileFn #$HomoSapiens)> (#$JuvenileFn #$HomoSapiens)):#$BaseKB> #<AS:(#$termOfUnit #<(#$JuvenileFn #$CarnivoreOrder)> (#$JuvenileFn #$CarnivoreOrder)):#$BaseKB> #<AS:(#$termOfUnit #<(#$JuvenileFn #$Duck)> (#$JuvenileFn #$Duck)):#$BaseKB> #<AS:(#$termOfUnit #<(#$JuvenileFn #$Cetacean)> (#$JuvenileFn #$Cetacean)):#$BaseKB> #<AS:(#$termOfUnit #<(#$JuvenileFn #$Pachyderm)> (#$JuvenileFn #$Pachyderm)):#$BaseKB> #<AS:(#$termOfUnit #<(#$JuvenileFn #$Penguin)> (#$JuvenileFn #$Penguin)):#$BaseKB>)
+200 NIL
+200 (#<AS:(#$termOfUnit #<(#$FruitFn #$PumpkinPlant)> (#$FruitFn #$PumpkinPlant)):#$BaseKB> #<AS:(#$termOfUnit #<(#$FruitFn #$CerealPlant)> (#$FruitFn #$CerealPlant)):#$BaseKB> #<AS:(#$termOfUnit #<(#$FruitFn #$CherryTree)> (#$FruitFn #$CherryTree)):#$BaseKB> #<AS:(#$termOfUnit #<(#$FruitFn #$ChestnutTree)> (#$FruitFn #$ChestnutTree)):#$BaseKB> #<AS:(#$termOfUnit #<(#$FruitFn #$StrawberryPlant)> (#$FruitFn #$StrawberryPlant)):#$BaseKB> #<AS:(#$termOfUnit #<(#$FruitFn #$BeanPlant)> (#$FruitFn #$BeanPlant)):#$BaseKB> #<AS:(#$termOfUnit #<(#$FruitFn #$CucumberPlant)> (#$FruitFn #$CucumberPlant)):#$BaseKB> #<AS:(#$termOfUnit #<(#$FruitFn #$WalnutTree)> (#$FruitFn #$WalnutTree)):#$BaseKB> #<AS:(#$termOfUnit #<(#$FruitFn #$OliveTree)> (#$FruitFn #$OliveTree)):#$BaseKB> #<AS:(#$termOfUnit #<(#$FruitFn #$TomatoPlant)> (#$FruitFn #$TomatoPlant)):#$BaseKB> #<AS:(#$termOfUnit #<(#$FruitFn #$LycheeTree)> (#$FruitFn #$LycheeTree)):#$BaseKB> #<AS:(#$termOfUnit #<(#$FruitFn #$AppleTree)> (#$FruitFn #$AppleTree)):#$BaseKB> #<AS:(#$termOfUnit #<(#$FruitFn #$PlumTree)> (#$FruitFn #$PlumTree)):#$BaseKB> #<AS:(#$termOfUnit #<(#$FruitFn #$GrapeVine)> (#$FruitFn #$GrapeVine)):#$BaseKB> #<AS:(#$termOfUnit #<(#$FruitFn #$PeachTree)> (#$FruitFn #$PeachTree)):#$BaseKB> #<AS:(#$termOfUnit #<(#$FruitFn #$GrapefruitTree)> (#$FruitFn #$GrapefruitTree)):#$BaseKB> #<AS:(#$termOfUnit #<(#$FruitFn #$EggplantPlant)> (#$FruitFn #$EggplantPlant)):#$BaseKB> #<AS:(#$termOfUnit #<(#$FruitFn #$OkraPlant)> (#$FruitFn #$OkraPlant)):#$BaseKB> #<AS:(#$termOfUnit #<(#$FruitFn #$SquashPlant)> (#$FruitFn #$SquashPlant)):#$BaseKB> #<AS:(#$termOfUnit #<(#$FruitFn #$PepperPlant)> (#$FruitFn #$PepperPlant)):#$BaseKB> #<AS:(#$termOfUnit #<(#$FruitFn #$BlueberryBush)> (#$FruitFn #$BlueberryBush)):#$BaseKB> #<AS:(#$termOfUnit #<(#$FruitFn #$CranberryBush)> (#$FruitFn #$CranberryBush)):#$BaseKB> #<AS:(#$termOfUnit #<(#$FruitFn #$BananaTree)> (#$FruitFn #$BananaTree)):#$BaseKB> #<AS:(#$termOfUnit #<(#$FruitFn #$BreadfruitTree)> (#$FruitFn #$BreadfruitTree)):#$BaseKB> #<AS:(#$termOfUnit #<(#$FruitFn #$DatePalm)> (#$FruitFn #$DatePalm)):#$BaseKB> #<AS:(#$termOfUnit #<(#$FruitFn #$FigTree)> (#$FruitFn #$FigTree)):#$BaseKB> #<AS:(#$termOfUnit #<(#$FruitFn #$Legume-ThePlant)> (#$FruitFn #$Legume-ThePlant)):#$BaseKB> #<AS:(#$termOfUnit #<(#$FruitFn #$LemonTree)> (#$FruitFn #$LemonTree)):#$BaseKB> #<AS:(#$termOfUnit #<(#$FruitFn #$LimeTree)> (#$FruitFn #$LimeTree)):#$BaseKB> #<AS:(#$termOfUnit #<(#$FruitFn #$OrangeTree)> (#$FruitFn #$OrangeTree)):#$BaseKB> #<AS:(#$termOfUnit #<(#$FruitFn #$PearTree)> (#$FruitFn #$PearTree)):#$BaseKB> #<AS:(#$termOfUnit #<(#$FruitFn #$PineapplePlant)> (#$FruitFn #$PineapplePlant)):#$BaseKB> #<AS:(#$termOfUnit #<(#$FruitFn #$CoconutPalm)> (#$FruitFn #$CoconutPalm)):#$BaseKB> #<AS:(#$termOfUnit #<(#$FruitFn #$FlaxPlant)> (#$FruitFn #$FlaxPlant)):#$BaseKB> #<AS:(#$termOfUnit #<(#$FruitFn #$NutmegTree)> (#$FruitFn #$NutmegTree)):#$BaseKB> #<AS:(#$termOfUnit #<(#$FruitFn #$SesamePlant)> (#$FruitFn #$SesamePlant)):#$BaseKB> #<AS:(#$termOfUnit #<(#$FruitFn #$WatermelonPlant)> (#$FruitFn #$WatermelonPlant)):#$BaseKB> #<AS:(#$termOfUnit #<(#$FruitFn #$HoneydewMelonPlant)> (#$FruitFn #$HoneydewMelonPlant)):#$BaseKB> #<AS:(#$termOfUnit #<(#$FruitFn #$CantaloupePlant)> (#$FruitFn #$CantaloupePlant)):#$BaseKB> #<AS:(#$termOfUnit #<(#$FruitFn #$MangoTree)> (#$FruitFn #$MangoTree)):#$BaseKB> #<AS:(#$termOfUnit #<(#$FruitFn #$GourdPlant)> (#$FruitFn #$GourdPlant)):#$BaseKB> #<AS:(#$termOfUnit #<(#$FruitFn #$PomegranateTree)> (#$FruitFn #$PomegranateTree)):#$BaseKB> #<AS:(#$termOfUnit #<(#$FruitFn #$FilbertTree)> (#$FruitFn #$FilbertTree)):#$BaseKB> #<AS:(#$termOfUnit #<(#$FruitFn #$ZucchiniPlant)> (#$FruitFn #$ZucchiniPlant)):#$BaseKB> #<AS:(#$termOfUnit #<(#$FruitFn #$PecanTree)> (#$FruitFn #$PecanTree)):#$BaseKB> #<AS:(#$termOfUnit #<(#$FruitFn #$AvocadoTree)> (#$FruitFn #$AvocadoTree)):#$BaseKB> #<AS:(#$termOfUnit #<(#$FruitFn #$AfricanOilPalm)> (#$FruitFn #$AfricanOilPalm)):#$BaseKB> #<AS:(#$termOfUnit #<(#$FruitFn #$MelonPlant)> (#$FruitFn #$MelonPlant)):#$BaseKB> #<AS:(#$termOfUnit #<(#$FruitFn #$VanillaOrchid)> (#$FruitFn #$VanillaOrchid)):#$BaseKB> #<AS:(#$termOfUnit #<(#$FruitFn #$AlmondTree)> (#$FruitFn #$AlmondTree)):#$BaseKB> #<AS:(#$termOfUnit #<(#$FruitFn #$KiwifruitVine)> (#$FruitFn #$KiwifruitVine)):#$BaseKB> #<AS:(#$termOfUnit #<(#$FruitFn #$BlackberryBush)> (#$FruitFn #$BlackberryBush)):#$BaseKB> #<AS:(#$termOfUnit #<(#$FruitFn #$ApricotTree)> (#$FruitFn #$ApricotTree)):#$BaseKB> #<AS:(#$termOfUnit #<(#$FruitFn #$RaspberryPlant)> (#$FruitFn #$RaspberryPlant)):#$BaseKB> #<AS:(#$termOfUnit #<(#$FruitFn #$HazelTree)> (#$FruitFn #$HazelTree)):#$BaseKB> #<AS:(#$termOfUnit #<(#$FruitFn #$MacadamiaTree)> (#$FruitFn #$MacadamiaTree)):#$BaseKB> #<AS:(#$termOfUnit #<(#$FruitFn #$RedGrapeVine)> (#$FruitFn #$RedGrapeVine)):#$BaseKB> #<AS:(#$termOfUnit #<(#$FruitFn #$WhiteGrapeVine)> (#$FruitFn #$WhiteGrapeVine)):#$BaseKB> #<AS:(#$termOfUnit #<(#$FruitFn #$RomaTomatoPlant)> (#$FruitFn #$RomaTomatoPlant)):#$BaseKB> #<AS:(#$termOfUnit #<(#$FruitFn #$PlumTomatoPlant)> (#$FruitFn #$PlumTomatoPlant)):#$BaseKB> #<AS:(#$termOfUnit #<(#$FruitFn #$ThreeSistersTomatoPlant)> (#$FruitFn #$ThreeSistersTomatoPlant)):#$BaseKB> #<AS:(#$termOfUnit #<(#$FruitFn #$FourthOfJulyTomatoVariety)> (#$FruitFn #$FourthOfJulyTomatoVariety)):#$BaseKB> #<AS:(#$termOfUnit #<(#$FruitFn #$CherryTomatoPlant)> (#$FruitFn #$CherryTomatoPlant)):#$BaseKB> #<AS:(#$termOfUnit #<(#$FruitFn #$RedDeliciousAppleTree)> (#$FruitFn #$RedDeliciousAppleTree)):#$BaseKB> #<AS:(#$termOfUnit #<(#$FruitFn #$AdamsPearmainAppleTree)> (#$FruitFn #$AdamsPearmainAppleTree)):#$BaseKB> #<AS:(#$termOfUnit #<(#$FruitFn #$AmbrosiaAppleTree)> (#$FruitFn #$AmbrosiaAppleTree)):#$BaseKB> #<AS:(#$termOfUnit #<(#$FruitFn #$BraeburnAppleTree)> (#$FruitFn #$BraeburnAppleTree)):#$BaseKB> #<AS:(#$termOfUnit #<(#$FruitFn #$GalaAppleTree)> (#$FruitFn #$GalaAppleTree)):#$BaseKB> #<AS:(#$termOfUnit #<(#$F
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 (#<AS:(#$termOfUnit #<(#$SubcollectionOfWithRelationFromTypeFn #$Person #$likesAsFriend #$PerceptualAgent-Embodied)> (#$SubcollectionOfWithRelationFromTypeFn #$Person #$likesAsFriend #$PerceptualAgent-Embodied)):#$BaseKB>)
+200 (#<AS:(#$termOfUnit #<(#$FieldAppliedToFn #$Demography #$PlanetEarth)> (#$FieldAppliedToFn #$Demography #$PlanetEarth)):#$BaseKB> #<AS:(#$termOfUnit #<(#$DecreaseInValueReturnedByFn #<(#$SupplyRateOfToFn #$Petroleum-CrudeOil)> #$PlanetEarth)> (#$DecreaseInValueReturnedByFn #<(#$SupplyRateOfToFn #$Petroleum-CrudeOil)> #$PlanetEarth)):#$BaseKB>)
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 (#<AS:(#$genlInverse #$stepsiblings #$stepsiblings):#$UniversalVocabularyMt> #<AS:(#$genlInverse #$intersectsWith #$intersectsWith):#$UniversalVocabularyMt> #<AS:(#$genlInverse #$siblingDisjointWith #$siblingDisjointWith):#$UniversalVocabularyMt> #<AS:(#$genlInverse #$whollyLocatedAt-Spatial #$spatiallySubsumes):#$UniversalVocabularyMt> #<AS:(#$genlInverse #$actionMotives #$for-UnderspecifiedLocation):#$UniversalVocabularyMt> #<AS:(#$genlInverse #$rivals #$rivals):#$UniversalVocabularyMt> #<AS:(#$genlInverse #$registrySecurityZoneCode #$identificationStrings):#$UniversalVocabularyMt> #<AS:(#$genlInverse #$linesInside-Skinlike #$surrounds-3D):#$UniversalVocabularyMt> #<AS:(#$genlInverse #$venturePartner #$venturePartner):#$UniversalVocabularyMt> #<AS:(#$genlInverse #$friends #$friends):#$UniversalVocabularyMt> #<AS:(#$genlInverse #<(#$InverseBinaryPredicateFn #$startsAfterEndingOf)> #$startsAfterEndingOf):#$UniversalVocabularyMt> #<AS:(#$genlInverse #$agreementBasedOnProposal #$startsNoEarlierThanStartingOf):#$UniversalVocabularyMt> #<AS:(#$genlInverse #$temporallyFinishedBy #$startsAfterStartingOf):#$UniversalVocabularyMt> #<AS:(#$genlInverse #$aligned-EdgeToEdge #$alignedAlongEdge):#$UniversalVocabularyMt> #<AS:(#$genlInverse #$sportsTeamPlayers #<(#$InverseBinaryPredicateFn #$sportsTeamPlayers)>):#$UniversalVocabularyMt> #<AS:(#$genlInverse #<(#$PresentTenseVersionFn #$projectParticipants)> #$knowsAbout):#$UniversalVocabularyMt> #<AS:(#$genlInverse #<(#$InverseBinaryPredicateFn #$contiguousAfter)> #$contiguousAfter):#$UniversalVocabularyMt> #<AS:(#$genlInverse #$politicalCampaignOf #$possessiveRelation):#$UniversalVocabularyMt> #<AS:(#$genlInverse #$conceptuallyCoRelated #$conceptuallyCoRelated):#$UniversalVocabularyMt> #<AS:(#$genlInverse #$adoptiveMother #$adoptedChildren):#$UniversalVocabularyMt> #<AS:(#$genlInverse #$filenameForSKS #$signifies):#$UniversalVocabularyMt> #<AS:(#$genlInverse #$some #$some):#$UniversalVocabularyMt> #<AS:(#$genlInverse #$challengee #$vestedInterest):#$UniversalVocabularyMt> #<AS:(#$genlInverse #$religiousStudentOf #<(#$InverseBinaryPredicateFn #$religiousStudentOf)>):#$UniversalVocabularyMt> #<AS:(#$genlInverse #$geopoliticalPowerConflictBetween #$geopoliticalPowerConflictBetween):#$UniversalVocabularyMt> #<AS:(#$genlInverse #$rumorAbout #$abstractInfoAbout):#$UniversalVocabularyMt> #<AS:(#$genlInverse #$remotelyConnectedTo #$remotelyConnectedTo):#$UniversalVocabularyMt> #<AS:(#$genlInverse #<(#$InverseBinaryPredicateFn #$dialects)> #$dialects):#$UniversalVocabularyMt> #<AS:(#$genlInverse #$appointedToOrganization #$hasMembers):#$UniversalVocabularyMt> #<AS:(#$genlInverse #$ingredients #$broaderTerm-NonTaxonomic):#$UniversalVocabularyMt> #<AS:(#$genlInverse #$structureContainsLinks #<(#$InverseBinaryPredicateFn #$structureContainsLinks)>):#$UniversalVocabularyMt> #<AS:(#$genlInverse #$enemies #$enemies):#$UniversalVocabularyMt> #<AS:(#$genlInverse #$highToVeryHighAmountOf #$isa):#$UniversalVocabularyMt> #<AS:(#$genlInverse #$sameYlocation #$sameYlocation):#$UniversalVocabularyMt> #<AS:(#$genlInverse #$lastPeriodOfPlay #$startsAfterStartingOf):#$UniversalVocabularyMt> #<AS:(#$genlInverse #$lineOfSight-ObjectToObject #$lineOfSight-ObjectToObject):#$UniversalVocabularyMt> #<AS:(#$genlInverse #$employer #$employees):#$UniversalVocabularyMt> #<AS:(#$genlInverse #$siblings #$siblings):#$UniversalVocabularyMt> #<AS:(#$genlInverse #$interlockingObjects #$interlockingObjects):#$UniversalVocabularyMt> #<AS:(#$genlInverse #$connectedAlongAlignedLengths #$connectedAlongLength):#$UniversalVocabularyMt> #<AS:(#$genlInverse #$objectGoneUnder #$temporallySubsumes):#$UniversalVocabularyMt> #<AS:(#$genlInverse #$suppliers #$clients):#$UniversalVocabularyMt> #<AS:(#$genlInverse #<(#$PresentTenseVersionFn #$locusOfCellularProcess-Cell)> #<(#$InverseBinaryPredicateFn #<(#$PresentTenseVersionFn #$locusOfCellularProcess-Cell)>)>):#$UniversalVocabularyMt> #<AS:(#$genlInverse #$necessaryForAchieving #$requires-Underspecified):#$UniversalVocabularyMt> #<AS:(#$genlInverse #$sisterChromatids #$sisterChromatids):#$UniversalVocabularyMt> #<AS:(#$genlInverse #$vicePresident #$represents):#$UniversalVocabularyMt> #<AS:(#$genlInverse #$mrDaysEqual #$mrDaysEqual):#$UniversalVocabularyMt> #<AS:(#$genlInverse #$equipmentTypesInconsistent #$equipmentTypesInconsistent):#$UniversalVocabularyMt> #<AS:(#$genlInverse #$componentInSystem-FunctionalRole #$broaderTerm-NonTaxonomic):#$UniversalVocabularyMt> #<AS:(#$genlInverse #$worksWith #$worksWith):#$UniversalVocabularyMt> #<AS:(#$genlInverse #$airportServicesCity #$economicInterestIn):#$UniversalVocabularyMt> #<AS:(#$genlInverse #$outsideSpaceRegion #$outsideSpaceRegion-Inverse):#$UniversalVocabularyMt> #<AS:(#$genlInverse #<(#$InverseBinaryPredicateFn #$inReplyTo)> #$inReplyTo):#$UniversalVocabularyMt> #<AS:(#$genlInverse #$marketDataProductWithContentType #$marketDataProductHasInformationOfType):#$UniversalVocabularyMt> #<AS:(#$genlInverse #$militaryPowerConflictBetween #$militaryPowerConflictBetween):#$UniversalVocabularyMt> #<AS:(#$genlInverse #$linked #$linked):#$UniversalVocabularyMt> #<AS:(#$genlInverse #$equalStrings-CaseInsensitive #$equalStrings-CaseInsensitive):#$UniversalVocabularyMt> #<AS:(#$genlInverse #$in-ImmersedFully #$surroundsCompletely):#$UniversalVocabularyMt> #<AS:(#$genlInverse #$occursDuringMajorStepsOf #$properSubEventTypes):#$UniversalVocabularyMt> #<AS:(#$genlInverse #$conceptTypeDomain #$coreConceptOfDomain):#$UniversalVocabularyMt> #<AS:(#$genlInverse #$accountHolder #$awareOf):#$UniversalVocabularyMt> #<AS:(#$genlInverse #$theoryIterations #$genlMt):#$UniversalVocabularyMt> #<AS:(#$genlInverse #$mutualAcquaintances #$acquaintedWith):#$UniversalVocabularyMt> #<AS:(#$genlInverse #$residesInRegion #$possessiveRelation):#$UniversalVocabularyMt> #<AS:(#$genlInverse #$fACToryVerificationPredTypeForTopic #$topicOf):#$UniversalVocabularyMt> #<AS:(#$genlInverse #$conditionedStatementOfCaseStatement #$nearestProperSubsu
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 "Earth"
+500 "Got invalid type for object: #$Carnivore. Wanted type: S#39396 Actual type: STRUCT 	at sun.reflect.NativeMethodAccessorImpl.invoke0(Native Method) 	at sun.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:62) 	at sun.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43) "
+200 "Mars"
+200 "Austin"
+200 NIL
+200 (#$temporallyRelated #$linked #$awareOf)
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 (#$biologicalOffspring)
+200 (#$temporallyRelated #$linked #$awareOf #<(#$InverseBinaryPredicateFn #$children)>)
+200 (#$partwiseDisjoint #$spatiallyRelated #$linked #$temporallyRelated #$awareOf)
+200 (#$partwiseDisjoint #$spatiallyRelated #$linked #$temporallyRelated #$awareOf #$into-UnderspecifiedContainer)
+200 (#$awareOf #$temporallyRelated)
+200 (#$likesAsFriend)
+200 (#$likesAsFriend)
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 (#$mutualAcquaintances #$likesObject)
+200 (#$negativeVestedInterest)
+200 (#$qaPreferPredForFollowupGeneration)
+200 (#$biologicalRelatives #$mother)
+200 (#$Poodle #$Individual #$HerdingDog-FunctionalGroup #$FemaleAnimal #$SpatialThing #$JuvenileAnimal #$PartiallyTangible #$SpatialThing-NonSituational #$SpatialThing-Localized)
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 :ASSERTED-TRUE-DEF
+200 :ASSERTED-TRUE-DEF
+200 :ASSERTED-TRUE-MON
+200 :ASSERTED-TRUE-MON
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+500 "NIL is not of type: FUNCTION. "
+500 "NIL is not of type: FUNCTION. "
+500 "T is not fboundp. "
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+200 NIL

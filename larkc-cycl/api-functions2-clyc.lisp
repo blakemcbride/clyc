@@ -289,7 +289,10 @@ a list there for a function term, finds it something and calls)."
 
 (defun not-isa-among (term collections &optional mt tv)
   "[Cyc] Returns those elements of COLLECTIONS that do NOT include TERM"
-  (remove-if (lambda (collection) (isa? term collection mt tv)) collections))
+  ;; [Clyc] 2027-01-01 (typed API sweep): those TERM is known not to be in
+  ;; (NOT-ISA?), not those it is not known to be in: the server gives NIL for
+  ;; #$AbrahamLincoln and (#$TerrestrialPlanet #$Planet #$Dog).
+  (remove-if-not (lambda (collection) (ignore-errors (not-isa? term collection mt tv))) collections))
 
 (defun all-isas-wrt (term isa &optional mt tv)
   "[Cyc] Returns all isa of term TERM that are also instances of collection ISA"

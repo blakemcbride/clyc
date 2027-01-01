@@ -40,7 +40,9 @@ ask() { # ask FORMS REPLIES PORT
           reply="$reply $more"
         done
       fi
-      printf '%s\n' "$reply" | cut -c1-6000 >> "$2"
+      # (2027-01-01: 3,000,000 and not 6,000, so that a long list of Clyc's
+      # still holds the items of a server list that its printer cut)
+      printf '%s\n' "$reply" | cut -c1-3000000 >> "$2"
     else
       echo "NO-REPLY" >> "$2"; break
     fi
@@ -90,6 +92,7 @@ rb=--rebuild; [ -n "$CLYC_FROZEN_CORE" ] && rb=
 if ready $((base+1)); then ask "$here/$name-forms.txt" "$out/clyc.txt" $((base+1)); else echo "Clyc not ready"; fi
 pid=$(ss -ltnp 2>/dev/null | grep ":$((base+1)) " | grep -o 'pid=[0-9]*' | head -1 | cut -d= -f2)
 [ -n "$pid" ] && kill "$pid"
+[ -n "$APIPORT_KEEP" ] && cp "$out/clyc.txt" "$APIPORT_KEEP"   # Clyc's replies, for a closer look
 python3 - "$here/$name-forms.txt" "$here/$name-server.txt" "$out/clyc.txt" "$name" <<'PY'
 import re, sys
 def norm(line):
@@ -114,6 +117,34 @@ def norm(line):
         cur += ch
     if cur: items.append(cur)
     return '200 (' + ' '.join(sorted(items)) + ')'
+def cut_same(s, c):
+    # [Clyc] 2027-01-01: the server's printer cuts a long list short with
+    # "...": such an answer is the same when every item it shows is in
+    # Clyc's list and Clyc's is at least as long.
+    # (a server line that the 6,000-character cap of its own run cut has
+    # no closing parenthesis: its last item is partial and is left out)
+    capped = s.startswith('200 (') and not s.endswith(')') and len(s) > 5900
+    if capped:
+        s = s[:s.rfind(' ')] + ' ...)'
+    if not (s.startswith('200 (') and s.endswith(')') and c.startswith('200 (') and ' ... ' in ' ' + s[5:-1] + ' '):
+        return False
+    def split(text):
+        items, depth, cur, instr = [], 0, '', False
+        for ch in text[5:-1]:
+            if ch == '"': instr = not instr
+            if not instr:
+                if ch == '(': depth += 1
+                elif ch == ')': depth -= 1
+                elif ch == ' ' and depth == 0:
+                    if cur: items.append(cur)
+                    cur = ''
+                    continue
+            cur += ch
+        if cur: items.append(cur)
+        return items
+    shown = [x for x in split(s) if x != '...']
+    have = split(c)
+    return len(have) >= len(shown) and set(shown) <= set(have)
 forms = [l.rstrip('\n') for l in open(sys.argv[1]) if l.strip()]
 server = [l.rstrip('\n') for l in open(sys.argv[2])]
 clyc = [l.rstrip('\n') for l in open(sys.argv[3])]
@@ -121,7 +152,7 @@ same = 0
 for i, form in enumerate(forms):
     s = server[i] if i < len(server) else 'MISSING'
     c = clyc[i] if i < len(clyc) else 'MISSING'
-    if norm(s) == norm(c):
+    if norm(s) == norm(c) or cut_same(norm(s), norm(c)):
         same += 1
     else:
         print('F', form); print('S', s[:400]); print('C', c[:400])

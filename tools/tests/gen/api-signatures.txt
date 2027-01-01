@@ -1,0 +1,589 @@
+acquire-api-services-lease|(lease-duration-in-milliseconds uuid-string)|((lease-duration-in-milliseconds integerp) (uuid-string stringp))
+all-dependent-specs|(col &optional mt tv)|((col el-fort-p))
+all-genl-inverses|(pred &optional mt tv)|((pred fort-p))
+all-genl-predicates|(pred &optional mt tv)|((pred fort-p))
+all-genl-preds-among|(pred candidates &optional mt tv)|((pred el-fort-p) (candidates listp))
+all-genl?|(spec genls &optional mt tv)|((spec el-fort-p) (genls listp))
+all-genls|(col &optional mt tv)|((col el-fort-p))
+all-genls-among|(col candidates &optional mt tv)|((col el-fort-p) (candidates listp))
+all-genls-if|(function col &optional mt tv)|((function function-spec-p) (col el-fort-p))
+all-genls-wrt|(spec genl &optional mt tv)|((spec el-fort-p) (genl el-fort-p))
+all-instances|(col &optional mt tv)|((col el-fort-p))
+all-instances-among|(col terms &optional mt tv)|((col hl-term-p) (terms listp))
+all-instances-in-all-mts|(collection)|((collection el-fort-p))
+all-isa|(term &optional mt tv)|((term hl-term-p))
+all-isa-among|(term collections &optional mt tv)|((term hl-term-p) (collections listp))
+all-isas-wrt|(term isa &optional mt tv)|((term el-fort-p) (isa el-fort-p))
+all-not-genl-inverses|(pred &optional mt tv)|((pred fort-p))
+all-not-genl-predicates|(pred &optional mt tv)|((pred fort-p))
+all-not-genls|(col &optional mt tv)|((col el-fort-p))
+all-not-instances|(col &optional mt tv)|((col el-fort-p))
+all-not-isa|(term &optional mt tv)|((term hl-term-p))
+all-not-spec-inverses|(pred &optional mt tv)|((pred fort-p))
+all-not-spec-predicates|(pred &optional mt tv)|((pred fort-p))
+all-not-spec?|(col not-specs &optional mt tv)|((col el-fort-p) (not-specs listp))
+all-not-specs|(col &optional mt tv)|((col el-fort-p))
+all-quoted-instances|(col &optional mt tv)|((col el-fort-p))
+all-quoted-isa|(term &optional mt tv)|((term hl-term-p))
+all-quoted-isa-among|(term collections &optional mt tv)|((term hl-term-p) (collections listp))
+all-quoted-isa?|(term collections &optional mt tv)|((term hl-term-p) (collections listp))
+all-quoted-isas-wrt|(term isa &optional mt tv)|((term el-fort-p) (isa el-fort-p))
+all-relation-constraint-sentences|(relation &optional mt)|nil
+all-spec-any?|(specs genls &optional mt tv)|((specs listp) (genls listp))
+all-spec-inverses|(pred &optional mt tv)|((pred fort-p))
+all-spec-predicates|(pred &optional mt tv)|((pred fort-p))
+all-spec-preds-wrt-arg|(pred fort arg &optional mt tv)|((pred fort-p) (fort fort-p) (arg integerp))
+all-spec-preds-wrt-type|(pred col arg &optional mt tv)|((pred fort-p) (col fort-p) (arg integerp))
+all-spec?|(genl specs &optional mt tv)|((genl el-fort-p) (specs listp))
+all-specs|(col &optional mt tv)|((col el-fort-p))
+all-specs-among|(col candidates &optional mt tv)|((col el-fort-p) (candidates listp))
+all-specs-if|(function col &optional mt tv)|((function function-spec-p) (col el-fort-p))
+all-sufficient-defns|(col &optional mt)|nil
+all-term-assertions|(term &optional remove-duplicates?)|((term indexed-term-p))
+anti-symmetric-predicate?|(predicate)|nil
+any-all-genls|(fn col &optional mt tv)|((fn function-spec-p) (col el-fort-p))
+any-all-specs|(fn col &optional mt tv)|((fn function-spec-p) (col el-fort-p))
+any-disjoint-collection-pair|(cols &optional mt)|((cols listp))
+any-disjoint-collection-pair?|(cols &optional mt)|((cols listp))
+any-genl-all?|(specs genls &optional mt tv)|((specs listp) (genls listp))
+any-genl-any?|(specs genls &optional mt tv)|((specs listp) (genls listp))
+any-genl-isa|(col isa &optional mt tv)|((col el-fort-p) (isa el-fort-p))
+any-genl-mt?|(spec genls &optional (mt-mt *mt-mt*) tv)|((spec el-fort-p) (genls el-fort-p))
+any-genl-predicate?|(spec genls &optional mt tv)|((spec fort-p) (genls listp))
+any-genl?|(spec genls &optional mt tv)|((spec el-fort-p) (genls listp))
+any-isa-any?|(terms collections &optional mt tv)|((terms listp) (collections listp))
+any-isa?|(term collections &optional mt tv)|((term hl-term-p) (collections listp))
+any-not-genl-predicate?|(pred not-genls &optional mt tv)|((pred fort-p) (not-genls listp))
+any-not-genl?|(col not-genls &optional mt tv)|((col el-fort-p) (not-genls listp))
+any-quoted-isa?|(term collections &optional mt tv)|((term hl-term-p) (collections listp))
+any-spec?|(genl specs &optional mt tv)|((genl el-fort-p) (specs listp))
+any-wrt-all-isa|(function term &optional mt tv)|((function function-spec-p) (term hl-term-p))
+argn-genl|(relation argnum &optional mt)|((argnum integerp))
+argn-genl-of|(collection argnum &optional mt)|((argnum integerp))
+argn-isa|(relation argnum &optional mt)|((argnum integerp))
+argn-isa-of|(collection argnum &optional mt)|((argnum integerp))
+argn-quoted-isa|(relation argnum &optional mt)|((argnum integerp))
+argument-equal|(argument1 argument2)|nil
+argument-p|(object)|nil
+argument-strength|(argument)|((argument argument-p))
+argument-truth|(argument)|((argument argument-p))
+arity|(relation)|nil
+ask-justified|(sentence &optional mt backchain number time depth)|nil
+ask-template|(template sentence &optional mt backchain number time depth)|nil
+ask-template-eval|(template sentence &optional mt backchain number time depth)|nil
+ask-variable|(variable-token sentence &optional mt backchain number time depth)|nil
+asserted-argument-p|(object)|nil
+asserted-assertion?|(assertion)|((assertion assertion-p))
+asserted-by|(assertion)|((assertion assertion-p))
+asserted-when|(assertion)|((assertion assertion-p))
+assertion-cnf|(assertion)|((assertion assertion-p))
+assertion-direction|(assertion)|((assertion assertion-p))
+assertion-el-formula|(assertion)|((assertion assertion-p))
+assertion-el-ist-formula|(assertion)|((assertion assertion-p))
+assertion-formula|(assertion)|((assertion assertion-p))
+assertion-has-dependents-p|(assertion)|((assertion assertion-p))
+assertion-has-meta-assertions?|(assertion)|((assertion assertion-p))
+assertion-has-truth|(assertion truth)|((assertion assertion-p) (truth truth-p))
+assertion-has-truth?|(assertion truth)|((assertion assertion-p) (truth truth-p))
+assertion-id|(assertion)|((assertion assertion-p))
+assertion-ist-formula|(assertion)|((assertion assertion-p))
+assertion-mentions-term|(assertion term)|((assertion assertion-p) (term hl-term-p))
+assertion-mentions-term?|(assertion term)|((assertion assertion-p) (term hl-term-p))
+assertion-mt|(assertion)|((assertion assertion-p))
+assertion-p|(object)|nil
+assertion-strength|(assertion)|((assertion assertion-p))
+assertion-truth|(assertion)|((assertion assertion-p))
+assertion-variable-names|(assertion)|((assertion assertion-p))
+assertions-mentioning-terms|(term-list &optional include-meta-assertions?)|nil
+asymmetric-predicate?|(predicate)|nil
+atomic-clause-p|(clause)|nil
+backward-assertion?|(assertion)|nil
+binary-predicate?|(predicate)|nil
+cancel-guardian-request|(request-id)|((request-id fixnump))
+canonicalize-term|(term &optional (mt *mt*))|nil
+clause-equal|(clause1 clause2)|nil
+clause-literal|(clause sense num)|((clause clause-p) (sense sense-p) (num integerp))
+clause-p|(object)|nil
+clause-without-literal|(clause sense num)|((clause clause-p) (sense sense-p) (num integerp))
+close-java-api-socket|(uuid-string)|((uuid-string stringp))
+cnf-formula|(cnf &optional (truth :true))|((cnf cnf-p) (truth truth-p))
+cnf-formula-from-clauses|(cnf-clauses)|((cnf-clauses listp))
+cnf-p|(object)|nil
+code-assertion?|(assertion)|nil
+collection-leaves|(col &optional mt tv)|((col el-fort-p))
+collections-coextensional?|(col-1 col-2 &optional mt)|((col-1 el-fort-p) (col-2 el-fort-p))
+collections-disjoint?|(col-1 col-2 &optional mt)|((col-1 el-fort-p) (col-2 el-fort-p))
+collections-intersect?|(col-1 col-2 &optional mt)|((col-1 el-fort-p) (col-2 el-fort-p))
+comment|(fort &optional mt)|((fort fort-p))
+commutative-function?|(function)|nil
+commutative-relation?|(relation)|nil
+constant-apropos|(substring &optional case-sensitive? (start zero_integer) end)|((substring stringp) (case-sensitive? booleanp) (start fixnump))
+constant-complete|(prefix &optional case-sensitive? exact-length? (start zero_integer) end)|((prefix stringp) (case-sensitive? booleanp) (exact-length? booleanp) (start fixnump))
+constant-complete-exact|(string &optional (start zero_integer) end)|((string stringp) (start fixnump))
+constant-external-id|(constant)|((constant constant-p))
+constant-info-from-guid-strings|(guid-string-list)|((guid-string-list listp))
+constant-info-from-name-strings|(name-string-list)|((name-string-list listp))
+constant-internal-id|(constant)|((constant constant-p))
+constant-name|(constant)|((constant constant-p))
+constant-name-available|(name)|((name stringp))
+constant-name-case-collision|(string)|((string valid-constant-name-p))
+constant-name-case-collisions|(string)|((string valid-constant-name-p))
+constant-name-within-namespace|(constant)|((constant constant-p))
+constant-namespace|(constant)|((constant constant-p))
+constant-p|(object)|nil
+constant-postfix|(postfix &optional case-sensitive? (start zero_integer) end)|((postfix stringp) (case-sensitive? booleanp) (start fixnump))
+count-all-instances|(collection &optional mt tv)|((collection el-fort-p))
+count-all-quoted-instances|(collection &optional mt tv)|((collection el-fort-p))
+count-all-specs|(collection &optional mt tv)|((collection el-fort-p))
+create-constant|(name &optional external-id)|((name constant-name-spec-p) (external-id (nil-or constant-external-id-p)))
+creation-time|(fort &optional (mt #$BookkeepingMt))|((fort fort-p) (mt hlmt-p))
+creator|(fort &optional (mt #$BookkeepingMt))|((fort fort-p) (mt hlmt-p))
+cyc-add-argument|(sentence cycl-supports &optional mt properties verify-supports)|((sentence possibly-sentence-p) (cycl-supports list-of-cycl-support-p) (mt (nil-or possibly-mt-p)) (properties assert-properties-p) (verify-supports booleanp))
+cyc-api-remote-eval|(api-request machine port)|((api-request consp) (machine stringp) (port integerp))
+cyc-assert|(sentence &optional mt properties)|((sentence possibly-sentence-p) (mt (nil-or possibly-mt-p)) (properties assert-properties-p))
+cyc-continue-query|(&optional (query-id :last) properties)|((query-id query-id-p) (properties legacy-query-properties-p))
+cyc-create|(name external-id)|((name new-constant-name-spec-p) (external-id (nil-or constant-external-id-p)))
+cyc-create-new-ephemeral|(name)|((name new-constant-name-spec-p))
+cyc-create-new-permanent|(name)|((name new-constant-name-spec-p))
+cyc-edit|(old-sentence new-sentence &optional old-mt (new-mt old-mt) properties)|((old-sentence possibly-sentence-p) (new-sentence possibly-sentence-p) (old-mt (nil-or possibly-mt-p)) (new-mt (nil-or possibly-mt-p)))
+cyc-find-or-create|(name external-id)|((name valid-constant-name-p) (external-id (nil-or constant-external-id-p)))
+cyc-kill|(fort)|((fort fort-p))
+cyc-merge|(kill-fort keep-fort)|((kill-fort fort-p) (keep-fort fort-p))
+cyc-query|(sentence &optional mt properties)|((sentence possibly-sentence-p) (mt (nil-or possibly-mt-p)) (properties legacy-query-properties-p))
+cyc-recreate|(constant)|((constant constant-p))
+cyc-remove-all-arguments|(sentence &optional mt)|((sentence possibly-sentence-p) (mt (nil-or possibly-mt-p)))
+cyc-remove-argument|(sentence cycl-supports &optional mt)|((sentence possibly-sentence-p) (cycl-supports list-of-cycl-support-p) (mt (nil-or possibly-mt-p)))
+cyc-rename|(constant name)|((constant constant-p) (name valid-constant-name-p))
+cyc-rename-variables|(sentence rename-variable-list &optional mt)|((sentence possibly-sentence-p) (mt (nil-or possibly-mt-p)) (rename-variable-list alist-p))
+cyc-rewrite|(source-fort target-fort)|((source-fort fort-p) (target-fort fort-p))
+cyc-tms-reconsider-sentence|(sentence &optional mt)|((sentence possibly-sentence-p) (mt (nil-or possibly-mt-p)))
+cyc-unassert|(sentence &optional mt)|((sentence possibly-sentence-p) (mt (nil-or possibly-mt-p)))
+deduced-assertion?|(assertion)|((assertion assertion-p))
+deduction-assertion|(deduction)|((deduction deduction-p))
+deduction-id|(deduction)|((deduction deduction-p))
+deduction-p|(object)|nil
+deduction-strength|(deduction)|((deduction deduction-p))
+deduction-truth|(deduction)|((deduction deduction-p))
+default-el-var-for-hl-var|(variable)|((variable variable-p))
+defining-defns|(col &optional mt)|nil
+denots-mt-for-language|(language)|nil
+diagnose-el-formula|(sentence &optional mt (io-mode :nl))|((sentence listp))
+direction-p|(object)|nil
+dnf-formula|(dnf)|nil
+dnf-formula-from-clauses|(dnf-clauses)|((dnf-clauses listp))
+el-formula-ok?|(formula &optional mt)|((formula listp))
+el-fort-p|(object)|nil
+el-query-ok?|(formula &optional mt)|((formula listp))
+el-strength-p|(object)|nil
+el-to-hl|(formula &optional mt)|((formula el-formula-p))
+el-to-hl-query|(formula &optional mt)|((formula el-formula-p))
+el-var?|(object)|nil
+el-wff-syntax?|(sentence &optional mt)|nil
+empty-clause?|(clause)|((clause clause-p))
+equals-el?|(object1 object2 &optional mt clausal-form)|nil
+evaluation-result-quoted-isa|(functor &optional mt)|nil
+fi-ask|(formula &optional mt backchain number time depth)|nil
+fi-assert|(formula mt &optional (strength :default) direction)|nil
+fi-blast|(formula mt)|nil
+fi-complete|(prefix &optional case-sensitive?)|nil
+fi-continue-last-ask|(&optional backchain number time depth reconsider-deep)|nil
+fi-create|(name &optional external-id)|nil
+fi-edit|(old-formula new-formula &optional old-mt (new-mt old-mt) (strength :default) direction)|nil
+fi-find|(name)|nil
+fi-find-or-create|(name &optional external-id)|nil
+fi-kill|(fort)|nil
+fi-lookup|(formula mt)|nil
+fi-rename|(constant name)|nil
+fi-tms-reconsider-formula|(formula mt)|nil
+fi-tms-reconsider-gafs|(term &optional arg predicate mt)|nil
+fi-tms-reconsider-mt|(mt)|nil
+fi-tms-reconsider-term|(term &optional mt)|nil
+fi-unassert|(formula mt)|nil
+find-all-assertions|(cnf)|((cnf cnf-p))
+find-all-gafs|(gaf-formula)|((gaf-formula el-formula-p))
+find-assertion|(cnf mt)|((cnf cnf-p) (mt hlmt-p))
+find-assertion-any-mt|(cnf)|((cnf cnf-p))
+find-assertion-by-id|(id)|((id integerp))
+find-constant|(name)|((name stringp))
+find-constant-by-external-id|(external-id)|((external-id constant-external-id-p))
+find-constant-by-internal-id|(id)|((id constant-internal-id-p))
+find-deduction-by-id|(id)|((id integerp))
+find-gaf|(gaf-formula mt)|((gaf-formula el-formula-p) (mt hlmt-p))
+find-gaf-any-mt|(gaf-formula)|((gaf-formula el-formula-p))
+find-nart-by-id|(id)|((id integerp))
+find-or-create-constant|(name &optional external-id)|((name stringp))
+find-variable-by-id|(id)|((id integerp))
+fort-el-formula|(fort)|((fort fort-p))
+fort-p|(object)|nil
+forward-assertion?|(assertion)|nil
+fpred-value|(term pred &optional (index-arg one_integer) (gather-arg two_integer) (truth :true))|((term indexed-term-p) (pred fort-p) (index-arg integerp) (gather-arg integerp) (truth truth-p))
+fpred-value-in-any-mt|(term pred &optional (index-arg one_integer) (gather-arg two_integer) (truth :true))|((term indexed-term-p) (pred fort-p) (index-arg integerp) (gather-arg integerp) (truth truth-p))
+fpred-value-in-mt|(term pred mt &optional (index-arg one_integer) (gather-arg two_integer) (truth :true))|((term indexed-term-p) (pred fort-p) (mt hlmt-p) (index-arg integerp) (gather-arg integerp) (truth truth-p))
+fpred-value-in-mts|(term pred mts &optional (index-arg one_integer) (gather-arg two_integer) (truth :true))|((term indexed-term-p) (pred fort-p) (mts listp) (index-arg integerp) (gather-arg integerp) (truth truth-p))
+fpred-value-in-relevant-mts|(term pred &optional mt (index-arg one_integer) (gather-arg two_integer) (truth :true))|((term indexed-term-p) (pred fort-p) (index-arg integerp) (gather-arg integerp) (truth truth-p))
+fully-bound-p|(object)|nil
+gaf-arg0|(assertion)|((assertion assertion-p))
+gaf-arg1|(assertion)|((assertion assertion-p))
+gaf-arg2|(assertion)|((assertion assertion-p))
+gaf-arg3|(assertion)|((assertion assertion-p))
+gaf-arg4|(assertion)|((assertion assertion-p))
+gaf-arg5|(assertion)|((assertion assertion-p))
+gaf-cnf?|(cnf)|nil
+gaf-predicate|(assertion)|((assertion assertion-p))
+gather-decontextualized-ist-predicate-rule-index|(pred sense &optional direction)|((sense sense-p))
+gather-exception-rule-index|(rule &optional mt direction)|nil
+gather-function-extent-index|(func)|nil
+gather-function-rule-index|(func &optional mt direction)|nil
+gather-gaf-arg-index|(term argnum &optional pred mt (truth :true))|((argnum positive-integer-p))
+gather-genl-mt-rule-index|(genl-mt sense &optional rule-mt direction)|((sense sense-p))
+gather-genls-rule-index|(collection sense &optional mt direction)|((sense sense-p))
+gather-index|(term &optional remove-duplicates?)|nil
+gather-index-in-any-mt|(term &optional remove-duplicates?)|nil
+gather-isa-rule-index|(collection sense &optional mt direction)|((sense sense-p))
+gather-mt-index|(term)|nil
+gather-nart-arg-index|(term argnum &optional func)|((argnum positive-integer-p))
+gather-other-index|(term)|nil
+gather-pragma-rule-index|(rule &optional mt direction)|nil
+gather-predicate-extent-index|(pred &optional mt (truth :true))|nil
+gather-predicate-rule-index|(pred sense &optional mt direction)|((sense sense-p))
+gather-quoted-isa-rule-index|(collection sense &optional mt direction)|((sense sense-p))
+gather-term-assertions|(term &optional mt)|nil
+generate-text-w/sentential-force|(object &optional force nl-preds language-mt domain-mt mode)|nil
+genl-inverse-roots|(pred &optional mt tv)|((pred fort-p))
+genl-inverse-siblings|(pred &optional mt tv)|((pred fort-p))
+genl-inverse?|(spec genl &optional mt tv)|((spec fort-p) (genl fort-p))
+genl-inverses|(pred &optional mt tv)|((pred fort-p))
+genl-predicate-roots|(pred &optional mt tv)|((pred fort-p))
+genl-predicate-siblings|(pred &optional mt tv)|((pred fort-p))
+genl-predicate?|(spec genl &optional mt tv)|((spec fort-p) (genl fort-p))
+genl-predicates|(pred &optional mt tv)|((pred fort-p))
+genl-siblings|(col &optional mt tv)|((col el-fort-p))
+genl?|(spec genl &optional mt tv)|((spec el-fort-p) (genl el-fort-p))
+gentemp-constant|(start-name &optional (prefix makestring ("TMP")))|((start-name stringp))
+get-api-user-variable|(var)|nil
+get-asserted-argument|(assertion)|((assertion assertion-p))
+get-language-for-code|(code)|nil
+ground-clause-p|(clause)|nil
+ground?|(expression &optional (var? (quote cyc-var?)))|nil
+gt-all-accessible|(predicate fort &optional mt)|((predicate fort-p) (fort gt-term-p))
+gt-all-dependent-inferiors|(predicate fort &optional mt)|((predicate fort-p) (fort gt-term-p))
+gt-all-inferiors|(predicate fort &optional mt)|((predicate fort-p) (fort gt-term-p))
+gt-all-superiors|(predicate fort &optional mt)|((predicate fort-p) (fort gt-term-p))
+gt-any-superior-path|(predicate inferior superior &optional mt)|((predicate fort-p) (inferior gt-term-p) (superior gt-term-p))
+gt-co-inferiors|(predicate fort &optional mt)|((predicate fort-p) (fort gt-term-p))
+gt-co-superiors|(predicate fort &optional mt)|((predicate fort-p) (fort gt-term-p))
+gt-completes-cycle?|(predicate fort1 fort2 &optional mt)|((predicate fort-p) (fort1 gt-term-p) (fort2 gt-term-p))
+gt-compose-fn-all-inferiors|(predicate fort fn &optional (combine-fn *gt-combine-fn*) mt)|((predicate fort-p) (fort gt-term-p) (fn function-spec-p))
+gt-compose-fn-all-superiors|(predicate fort fn &optional (combine-fn (function cons)) mt)|((predicate fort-p) (fort gt-term-p) (fn function-spec-p))
+gt-compose-pred-all-inferiors|(predicate fort compose-pred &optional (compose-index-arg *gt-compose-index-arg*) (compose-gather-arg *gt-compose-gather-arg*) mt)|((predicate fort-p) (fort gt-term-p) (compose-pred predicate-in-any-mt?))
+gt-compose-pred-all-superiors|(predicate fort compose-pred &optional (compose-index-arg *gt-compose-index-arg*) (compose-gather-arg *gt-compose-gather-arg*) mt)|((predicate fort-p) (fort gt-term-p) (compose-pred predicate-in-any-mt?))
+gt-cycles?|(predicate fort &optional mt)|((predicate fort-p) (fort gt-term-p))
+gt-has-inferior?|(predicate superior inferior &optional mt)|((predicate fort-p) (superior gt-term-p) (inferior gt-term-p))
+gt-has-superior?|(predicate inferior superior &optional mt)|((predicate fort-p) (inferior gt-term-p) (superior gt-term-p))
+gt-inferiors|(predicate fort &optional mt)|((predicate fort-p) (fort gt-term-p))
+gt-leaves|(predicate fort &optional mt)|((predicate fort-p) (fort gt-term-p))
+gt-max-floors|(predicate forts &optional candidates mt)|((predicate fort-p) (forts listp))
+gt-max-inferiors|(predicate fort &optional mt)|((predicate fort-p) (fort gt-term-p))
+gt-max-inferiors-excluding|(predicate superior inferior &optional mt)|((predicate fort-p) (inferior gt-term-p) (superior gt-term-p))
+gt-max-nodes|(predicate forts &optional mt (direction *gt-max-nodes-direction*))|((predicate fort-p) (forts listp))
+gt-min-ceilings|(predicate forts &optional candidates mt)|((predicate fort-p) (forts listp))
+gt-min-nodes|(predicate forts &optional mt)|((predicate fort-p) (forts listp))
+gt-min-superiors|(predicate fort &optional mt)|((predicate fort-p) (fort gt-term-p))
+gt-min-superiors-excluding|(predicate inferior superior &optional mt)|((predicate fort-p) (inferior gt-term-p) (superior gt-term-p))
+gt-redundant-inferiors|(predicate fort &optional mt)|((predicate fort-p) (fort gt-term-p))
+gt-redundant-superiors|(predicate fort &optional mt)|((predicate fort-p) (fort gt-term-p))
+gt-roots|(predicate fort &optional mt)|((predicate fort-p) (fort gt-term-p))
+gt-superiors|(predicate fort &optional mt)|((predicate fort-p) (fort gt-term-p))
+gt-why-completes-cycle?|(predicate fort1 fort2 &optional mt)|((predicate fort-p) (fort1 gt-term-p) (fort2 gt-term-p))
+gt-why-superior?|(predicate superior inferior &optional mt)|((predicate fort-p) (superior gt-term-p) (inferior gt-term-p))
+guardian-request-id-p|(request-id)|nil
+hl-assert-bookkeeping-binary-gaf|(pred arg1 arg2 mt)|((pred fort-p) (mt hlmt-p))
+hl-support-module-p|(object)|nil
+hl-support-p|(object)|nil
+hl-term-p|(obj)|nil
+hl-unassert-bookkeeping-binary-gaf|(pred arg1 arg2 mt)|((pred fort-p) (mt hlmt-p))
+indexed-term-p|(object)|nil
+individual?|(term)|nil
+initialize-java-api-passive-socket|(uuid-string)|((uuid-string stringp))
+instance-siblings|(term &optional mt tv)|((term el-fort-p))
+instances|(col &optional mt tv)|((col el-fort-p))
+instances?|(collection &optional mt tv)|((collection el-fort-p))
+inter-arg-isa1-2|(relation &optional mt)|nil
+intersecting-predicates?|(pred1 pred2 &optional mt)|((pred1 fort-p) (pred2 fort-p))
+irreflexive-predicate?|(predicate)|nil
+isa-any?|(term collections &optional mt tv)|((term hl-term-p) (collections listp))
+isa-in-any-mt?|(term collection)|nil
+isa-in-mts?|(term collection mts)|((collection el-fort-p))
+isa-relevant-assertions|(term &optional mt)|nil
+isa-relevant-assertions-wrt-type|(term collection &optional mt)|nil
+isa-siblings|(term &optional mt tv)|((term hl-term-p))
+isa?|(term collection &optional mt tv)|((collection el-fort-p))
+kb-assertion-arguments|(assertion)|((assertion assertion-p))
+kb-assertion-asserted-by|(assertion)|((assertion assertion-p))
+kb-assertion-asserted-second|(assertion)|((assertion assertion-p))
+kb-assertion-asserted-when|(assertion)|((assertion assertion-p))
+kb-assertion-asserted-why|(assertion)|((assertion assertion-p))
+kb-assertion-cnf|(assertion)|((assertion assertion-p))
+kb-assertion-cons|(assertion)|((assertion assertion-p))
+kb-assertion-dependents|(assertion)|((assertion assertion-p))
+kb-assertion-direction|(assertion)|((assertion assertion-p))
+kb-assertion-gaf-hl-formula|(assertion)|((assertion assertion-p))
+kb-assertion-mt|(assertion)|((assertion assertion-p))
+kb-assertion-strength|(assertion)|((assertion assertion-p))
+kb-assertion-truth|(assertion)|((assertion assertion-p))
+kb-assertion-variable-names|(assertion)|((assertion assertion-p))
+kb-constant-apropos|(substring &optional case-sensitive? (start zero_integer) end)|((substring stringp) (case-sensitive? booleanp) (start fixnump) (end (nil-or fixnump)))
+kb-constant-complete|(prefix &optional case-sensitive? exact-length? (start zero_integer) end)|((prefix stringp) (case-sensitive? booleanp) (exact-length? booleanp) (start fixnump) (end (nil-or fixnump)))
+kb-constant-complete-exact|(string &optional (start zero_integer) end)|((string stringp) (start fixnump) (end (nil-or fixnump)))
+kb-constant-guid|(constant)|((constant constant-p))
+kb-constant-merged-guid|(constant)|((constant constant-p))
+kb-constant-name|(constant)|((constant constant-p))
+kb-constant-postfix|(postfix &optional case-sensitive? (start zero_integer) end)|((postfix stringp) (case-sensitive? booleanp) (start fixnump) (end (nil-or fixnump)))
+kb-create-asserted-argument|(assertion truth strength)|((assertion assertion-p) (truth truth-p) (strength el-strength-p))
+kb-create-assertion|(cnf mt)|((cnf cnf-p) (mt hlmt-p))
+kb-create-constant|(name external-id)|((name constant-name-spec-p) (external-id constant-external-id-p))
+kb-create-deduction|(assertion supports truth)|((assertion support-p) (supports hl-justification-p) (truth truth-p))
+kb-deduction-assertion|(deduction)|((deduction deduction-p))
+kb-deduction-strength|(deduction)|((deduction deduction-p))
+kb-deduction-supports|(deduction)|((deduction deduction-p))
+kb-deduction-truth|(deduction)|((deduction deduction-p))
+kb-gaf-assertion?|(assertion)|((assertion assertion-p))
+kb-lookup-asserted-argument|(assertion truth strength)|((assertion assertion-p) (truth truth-p) (strength el-strength-p))
+kb-lookup-assertion|(cnf mt)|((cnf cnf-p) (mt hlmt-p))
+kb-lookup-constant-by-guid|(guid)|((guid guid-p))
+kb-lookup-constant-by-name|(name)|((name stringp))
+kb-lookup-deduction|(assertion supports truth)|((assertion support-p) (supports hl-justification-p) (truth truth-p))
+kb-n-constants-after|(n string &optional case-sensitive? (start zero_integer) end strict?)|((n non-negative-integer-p) (string stringp) (case-sensitive? booleanp) (start fixnump) (end (nil-or fixnump)))
+kb-n-constants-before|(n string &optional case-sensitive? (start zero_integer) end strict?)|((n non-negative-integer-p) (string stringp) (case-sensitive? booleanp) (start fixnump) (end (nil-or fixnump)))
+kb-possibly-assertion-cnf|(assertion)|((assertion assertion-p))
+kb-remove-asserted-argument|(assertion asserted-argument)|((assertion assertion-p) (asserted-argument asserted-argument-p))
+kb-remove-assertion|(assertion)|((assertion assertion-p))
+kb-remove-constant|(constant)|((constant constant-p))
+kb-remove-deduction|(deduction)|((deduction deduction-p))
+kb-rename-constant|(constant new-name)|((constant constant-p) (new-name valid-constant-name-p))
+kb-set-assertion-asserted-by|(assertion assertor)|((assertion assertion-p) (assertor (nil-or fort-p)))
+kb-set-assertion-asserted-second|(assertion universal-second)|((assertion assertion-p) (universal-second (nil-or universal-second-p)))
+kb-set-assertion-asserted-when|(assertion universal-date)|((assertion assertion-p) (universal-date (nil-or universal-date-p)))
+kb-set-assertion-asserted-why|(assertion reason)|((assertion assertion-p) (reason (nil-or fort-p)))
+kb-set-assertion-direction|(assertion new-direction)|((assertion assertion-p) (new-direction direction-p))
+kb-set-assertion-strength|(assertion new-strength)|((assertion assertion-p) (new-strength el-strength-p))
+kb-set-assertion-truth|(assertion new-truth)|((assertion assertion-p) (new-truth truth-p))
+kb-set-assertion-variable-names|(assertion new-variable-names)|((assertion assertion-p) (new-variable-names listp))
+kb-set-deduction-strength|(deduction new-strength)|((deduction deduction-p) (new-strength el-strength-p))
+ke-assert-now|(formula mt &optional (strength :default) direction)|nil
+ke-assert-wff-now|(formula mt &optional (strength :default) direction)|nil
+ke-create-now|(name &optional external-id)|nil
+ke-kill-now|(fort)|nil
+ke-unassert-now|(formula mt)|nil
+key-decontextualized-ist-predicate-rule-index|(pred &optional sense)|nil
+key-exception-rule-index|(rule &optional mt)|nil
+key-function-rule-index|(func &optional mt)|nil
+key-gaf-arg-index|(term &optional argnum pred)|nil
+key-genl-mt-rule-index|(col &optional sense mt)|nil
+key-genls-rule-index|(col &optional sense mt)|nil
+key-isa-rule-index|(col &optional sense mt)|nil
+key-nart-arg-index|(term &optional argnum func)|nil
+key-pragma-rule-index|(rule &optional mt)|nil
+key-predicate-extent-index|(pred)|nil
+key-predicate-rule-index|(pred &optional sense mt)|nil
+key-quoted-isa-rule-index|(col &optional sense mt)|nil
+kill-process-named|(name)|((name stringp))
+lighter-col|(col-a col-b)|((col-a el-fort-p) (col-b el-fort-p))
+lightest-of-cols|(cols)|((cols listp))
+make-clause|(neg-lits pos-lits)|((neg-lits listp) (pos-lits listp))
+make-hl-support|(hl-module sentence &optional (mt *mt*) (tv :true-def))|((hl-module hl-support-module-p) (sentence possibly-cycl-sentence-p) (mt hlmt-p) (tv tv-p))
+map-all-genl-preds|(pred fn &optional mt tv)|((pred fort-p) (fn function-spec-p))
+map-all-genls|(fn col &optional mt tv)|((fn function-spec-p) (col el-fort-p))
+map-all-instances|(fn col &optional mt tv)|((fn function-spec-p) (col el-fort-p))
+map-all-isa|(fn term &optional mt tv)|((fn function-spec-p) (term hl-term-p))
+map-all-quoted-isa|(fn term &optional mt tv)|((fn function-spec-p) (term hl-term-p))
+map-all-spec-preds|(pred fn &optional mt tv)|((pred fort-p) (fn function-spec-p))
+map-all-specs|(fn col &optional mt tv)|((fn function-spec-p) (col el-fort-p))
+map-instances|(function term &optional mt tv)|((function function-spec-p) (term el-fort-p))
+map-mt-contents|(function term &optional truth gafs-only)|((function function-spec-p))
+map-mt-index|(function mt &optional truth gafs-only)|((function function-spec-p))
+map-other-index|(function term &optional truth gafs-only)|((function function-spec-p))
+map-term|(function term)|((function function-spec-p))
+map-term-gafs|(function term &optional truth)|((function function-spec-p))
+map-term-selective|(function term test &optional truth)|((function function-spec-p) (test function-spec-p))
+max-cols|(cols &optional mt tv)|((cols listp))
+max-floor-cols|(cols &optional candidates mt tv)|((cols listp))
+max-floor-mts-of-genl-inverse-paths|(spec genl-inverse &optional tv)|((spec fort-p) (genl-inverse fort-p))
+max-floor-mts-of-genl-predicate-paths|(spec genl &optional tv)|((spec fort-p) (genl fort-p))
+max-floor-mts-of-genls-paths|(spec genl &optional tv)|((spec el-fort-p) (genl el-fort-p))
+max-floor-mts-of-isa-paths|(term collection &optional tv)|((term hl-term-p) (collection el-fort-p))
+max-floor-predicates|(preds &optional candidates mt tv)|((preds listp))
+max-instances|(col &optional mt tv)|((col el-fort-p))
+max-not-genl-inverses|(pred &optional mt tv)|((pred fort-p))
+max-not-genl-predicates|(pred &optional mt tv)|((pred fort-p))
+max-not-genls|(col &optional mt tv)|((col el-fort-p))
+max-not-isa|(term &optional mt tv)|((term hl-term-p))
+max-predicates|(preds &optional mt tv)|((preds listp))
+max-spec-inverses|(pred &optional mt tv)|((pred fort-p))
+max-spec-predicates|(pred &optional mt tv)|((pred fort-p))
+max-specs|(col &optional mt tv)|((col el-fort-p))
+min-argn-genl|(relation n &optional mt)|((n integerp))
+min-argn-isa|(relation n &optional mt)|((relation indexed-term-p) (n integerp))
+min-ceiling-cols|(cols &optional candidates mt tv)|((cols listp))
+min-ceiling-predicates|(preds &optional candidates mt tv)|((preds listp))
+min-col|(cols &optional mt tv)|((cols listp))
+min-cols|(cols &optional mt tv)|((cols list-of-collections-p))
+min-genl-inverses|(pred &optional mt tv)|((pred fort-p))
+min-genl-predicates|(pred &optional mt tv)|((pred fort-p))
+min-genls|(col &optional mt tv)|nil
+min-isa|(term &optional mt tv)|((term hl-term-p))
+min-not-instances|(col &optional mt tv)|((col el-fort-p))
+min-not-spec-inverses|(pred &optional mt tv)|((pred fort-p))
+min-not-spec-predicates|(pred &optional mt tv)|((pred fort-p))
+min-not-specs|(col &optional mt tv)|((col el-fort-p))
+min-predicates|(preds &optional mt tv)|((preds listp))
+nart-el-formula|(nart)|((nart nart-p))
+nart-hl-formula|(nart)|((nart nart-p))
+nart-id|(nart)|((nart nart-p))
+nart-p|(object)|nil
+naut-p|(object)|nil
+necessary-defns|(col &optional mt)|nil
+neg-lits|(clause)|((clause clause-p))
+negate|(form)|((form el-formula-p))
+negated?|(form)|((form el-formula-p))
+nil-or-integer-p|(object)|nil
+not-fully-bound-p|(object)|nil
+not-genl-inverse?|(spec not-genl &optional mt tv)|((spec fort-p) (not-genl fort-p))
+not-genl-inverses|(pred &optional mt tv)|((pred fort-p))
+not-genl-predicate?|(spec not-genl &optional mt tv)|((spec fort-p) (not-genl fort-p))
+not-genl-predicates|(pred &optional mt tv)|((pred fort-p))
+not-genl?|(col not-genl &optional mt tv)|((col el-fort-p) (not-genl el-fort-p))
+not-isa-among|(term collections &optional mt tv)|((term hl-term-p) (collections listp))
+not-isa?|(term collection &optional mt tv)|((term hl-term-p) (collection el-fort-p))
+not-quoted-isa?|(term collection &optional mt tv)|((term hl-term-p) (collection el-fort-p))
+not-spec-inverses|(pred &optional mt tv)|((pred fort-p))
+not-spec-predicates|(pred &optional mt tv)|((pred fort-p))
+num-decontextualized-ist-predicate-rule-index|(pred &optional sense direction)|nil
+num-exception-rule-index|(rule &optional mt direction)|nil
+num-function-extent-index|(func)|nil
+num-function-rule-index|(func &optional mt direction)|nil
+num-gaf-arg-index|(term &optional argnum pred mt)|nil
+num-genl-mt-rule-index|(col &optional sense mt direction)|nil
+num-genls-rule-index|(col &optional sense mt direction)|nil
+num-index|(term)|nil
+num-isa-rule-index|(col &optional sense mt direction)|nil
+num-mt-index|(term)|nil
+num-nart-arg-index|(term &optional argnum func)|nil
+num-other-index|(term)|nil
+num-pragma-rule-index|(rule &optional mt direction)|nil
+num-predicate-extent-index|(pred &optional mt)|nil
+num-predicate-rule-index|(pred &optional sense mt direction)|nil
+num-quoted-isa-rule-index|(col &optional sense mt direction)|nil
+open-cyc-continue-query|(problem-store-id inference-id properties &optional nl-generation-properties inference-answer-process-function incremental-results?)|nil
+open-cyc-start-continuable-query|(sentence mt &optional properties nl-generation-properties inference-answer-process-function incremental-results? optimize-query-sentence-variables?)|nil
+pos-lits|(clause)|((clause clause-p))
+pph-precision-p|(object)|nil
+pred-refs|(pred &optional (gather-arg one_integer) (truth :true))|((pred fort-p) (gather-arg integerp) (truth truth-p))
+pred-refs-in-any-mt|(pred &optional (gather-arg one_integer) (truth :true))|((pred fort-p) (gather-arg integerp) (truth truth-p))
+pred-refs-in-mt|(pred mt &optional (gather-arg one_integer) (truth :true))|((pred fort-p) (mt hlmt-p) (gather-arg integerp) (truth truth-p))
+pred-refs-in-mts|(pred mts &optional (gather-arg one_integer) (truth :true))|((pred fort-p) (mts listp) (gather-arg integerp) (truth truth-p))
+pred-refs-in-relevant-mts|(pred &optional mt (gather-arg one_integer) (truth :true))|((pred fort-p) (gather-arg integerp) (truth truth-p))
+pred-u-v-holds|(pred u v &optional (u-arg one_integer) (v-arg two_integer) (truth :true))|((pred fort-p) (u indexed-term-p) (v hl-term-p) (u-arg integerp) (v-arg integerp) (truth truth-p))
+pred-u-v-holds-in-any-mt|(pred u v &optional (u-arg one_integer) (v-arg two_integer) (truth :true))|((pred fort-p) (u indexed-term-p) (v hl-term-p) (u-arg integerp) (v-arg integerp) (truth truth-p))
+pred-u-v-holds-in-mt|(pred u v mt &optional (u-arg one_integer) (v-arg two_integer) (truth :true))|((pred fort-p) (u indexed-term-p) (v hl-term-p) (mt hlmt-p) (u-arg integerp) (v-arg integerp) (truth truth-p))
+pred-u-v-holds-in-mts|(pred u v mts &optional (u-arg one_integer) (v-arg two_integer) (truth :true))|((pred fort-p) (u indexed-term-p) (v hl-term-p) (mts listp) (u-arg integerp) (v-arg integerp) (truth truth-p))
+pred-u-v-holds-in-relevant-mts|(pred u v &optional mt (u-arg one_integer) (v-arg two_integer) (truth :true))|((pred fort-p) (u indexed-term-p) (v hl-term-p) (u-arg integerp) (v-arg integerp) (truth truth-p))
+pred-value-tuples|(term pred index-arg gather-args &optional (truth :true))|((term indexed-term-p) (pred fort-p) (index-arg integerp) (gather-args listp) (truth truth-p))
+pred-value-tuples-in-any-mt|(term pred index-arg gather-args &optional (truth :true))|((term indexed-term-p) (pred fort-p) (index-arg integerp) (gather-args listp) (truth truth-p))
+pred-value-tuples-in-mt|(term pred index-arg gather-args mt &optional (truth :true))|((term indexed-term-p) (pred fort-p) (index-arg integerp) (gather-args listp) (mt hlmt-p) (truth truth-p))
+pred-value-tuples-in-mts|(term pred index-arg gather-args mts &optional (truth :true))|((term indexed-term-p) (pred fort-p) (index-arg integerp) (gather-args listp) (mts listp) (truth truth-p))
+pred-value-tuples-in-relevant-mts|(term pred index-arg gather-args &optional mt (truth :true))|((term indexed-term-p) (pred fort-p) (index-arg integerp) (gather-args listp) (truth truth-p))
+pred-values|(term pred &optional (index-arg one_integer) (gather-arg two_integer) (truth :true))|((term indexed-term-p) (pred fort-p) (index-arg integerp) (gather-arg integerp) (truth truth-p))
+pred-values-in-any-mt|(term pred &optional (index-arg one_integer) (gather-arg two_integer) (truth :true))|((term indexed-term-p) (pred fort-p) (index-arg integerp) (gather-arg integerp) (truth truth-p))
+pred-values-in-mt|(term pred mt &optional (index-arg one_integer) (gather-arg two_integer) (truth :true))|((term indexed-term-p) (pred fort-p) (mt hlmt-p) (index-arg integerp) (gather-arg integerp) (truth truth-p))
+pred-values-in-mts|(term pred mts &optional (index-arg one_integer) (gather-arg two_integer) (truth :true))|((term indexed-term-p) (pred fort-p) (mts listp) (index-arg integerp) (gather-arg integerp) (truth truth-p))
+pred-values-in-relevant-mts|(term pred &optional mt (index-arg one_integer) (gather-arg two_integer) (truth :true))|((term indexed-term-p) (pred fort-p) (index-arg integerp) (gather-arg integerp) (truth truth-p))
+put-api-user-variable|(var value)|nil
+query-justified|(sentence &optional mt query-properties)|nil
+query-results-to-xml-string|(sentence mt &optional properties format)|nil
+query-template|(template sentence &optional mt query-properties)|nil
+query-template-eval|(template sentence &optional mt query-properties)|nil
+query-variable|(variable-token sentence &optional mt query-properties)|nil
+quoted-instances|(col &optional mt tv)|((col el-fort-p))
+quoted-isa-any?|(term collections &optional mt tv)|((term hl-term-p) (collections listp))
+quoted-isa-in-any-mt?|(term collection)|nil
+quoted-isa?|(term collection &optional mt tv)|((collection el-fort-p))
+random-constant|(&optional (test (function true)))|nil
+random-nart|(&optional (test (function true)))|nil
+reflexive-predicate?|(predicate)|nil
+relation?|(relation)|nil
+release-resources-for-java-api-client|(uuid-string &optional abnormal?)|((uuid-string stringp))
+relevant-num-function-extent-index|(func)|nil
+relevant-num-gaf-arg-index|(term &optional argnum pred)|nil
+relevant-num-nart-arg-index|(term &optional argnum func)|nil
+relevant-num-predicate-extent-index|(pred)|nil
+remove-constant|(constant)|((constant constant-p))
+remove-fort|(fort)|((fort fort-p))
+remove-nart|(nart)|((nart nart-p))
+remove-term-indices|(term)|nil
+rename-constant|(constant new-name)|((constant constant-p) (new-name stringp))
+result-isa|(functor &optional mt)|nil
+result-quoted-isa|(functor &optional mt)|nil
+reviewer|(fort &optional (mt constant_handles.reader_make_constant_shell (makestring ("BookkeepingMt"))))|((fort fort-p) (mt hlmt-p))
+schedule-guardian-request|(checker-fn parameter notification-fn &optional process interrupt-p)|((checker-fn function-spec-p) (notification-fn function-spec-p) (interrupt-p booleanp))
+sense-p|(object)|nil
+set-or-collection?|(term)|nil
+shallower-col|(col-a col-b)|((col-a el-fort-p) (col-b el-fort-p))
+some-all-genl-inverses|(pred fn &optional mt tv)|((pred fort-p) (fn function-spec-p))
+some-all-genl-preds|(pred fn &optional mt tv)|((pred fort-p) (fn function-spec-p))
+some-all-spec-preds|(pred fn &optional mt tv)|((pred fort-p) (fn function-spec-p))
+some-pred-value|(term pred &optional (index-arg one_integer) (truth :true))|((term indexed-term-p) (pred fort-p) (index-arg integerp) (truth truth-p))
+some-pred-value-in-any-mt|(term pred &optional (index-arg one_integer) (truth :true))|((term indexed-term-p) (pred fort-p) (index-arg integerp) (truth truth-p))
+some-pred-value-in-mt|(term pred mt &optional (index-arg one_integer) (truth :true))|((term indexed-term-p) (pred fort-p) (mt hlmt-p) (index-arg integerp) (truth truth-p))
+some-pred-value-in-mts|(term pred mts &optional (index-arg one_integer) (truth :true))|((term indexed-term-p) (pred fort-p) (mts listp) (index-arg integerp) (truth truth-p))
+some-pred-value-in-relevant-mts|(term pred &optional mt (index-arg one_integer) (truth :true))|((term indexed-term-p) (pred fort-p) (index-arg integerp) (truth truth-p))
+spec-inverse-siblings|(pred &optional mt tv)|((pred fort-p))
+spec-inverse?|(genl spec &optional mt tv)|((spec fort-p) (genl fort-p))
+spec-inverses|(pred &optional mt tv)|((pred fort-p))
+spec-predicate-siblings|(pred &optional mt tv)|((pred fort-p))
+spec-predicate?|(genl spec &optional mt tv)|((genl fort-p) (spec fort-p))
+spec-predicates|(pred &optional mt tv)|((pred fort-p))
+spec-siblings|(col &optional mt tv)|((col el-fort-p))
+spec?|(genl spec &optional mt tv)|((genl el-fort-p) (spec el-fort-p))
+sufficient-defns|(col &optional mt)|nil
+support-module|(support)|((support support-p))
+support-mt|(support)|((support support-p))
+support-p|(object)|nil
+support-sentence|(support)|((support support-p))
+support-strength|(support)|((support support-p))
+support-truth|(support)|((support support-p))
+symmetric-predicate?|(predicate)|nil
+task-processor-request|(request id priority requestor client-bindings &optional uuid-string)|((request consp) (id integerp) (priority integerp) (requestor stringp) (client-bindings listp))
+transitive-predicate?|(predicate)|nil
+truth-p|(object)|nil
+union-all-genl-inverses|(preds &optional mt tv)|((preds listp))
+union-all-genl-predicates|(preds &optional mt tv)|((preds listp))
+union-all-genls|(cols &optional mt tv)|((cols listp))
+union-all-instances|(cols &optional mt tv)|((cols listp))
+union-all-isa|(terms &optional mt tv)|((terms listp))
+union-all-quoted-instances|(cols &optional mt tv)|((cols listp))
+union-all-spec-inverses|(preds &optional mt tv)|((preds listp))
+union-all-spec-predicates|(preds &optional mt tv)|((preds listp))
+union-all-specs|(cols &optional mt tv)|((cols listp))
+uniquify-constant-name|(name)|((name valid-constant-name-p))
+valid-api-function-p|(operator)|((operator symbolp))
+valid-api-macro-p|(operator)|((operator symbolp))
+valid-api-operator-p|(operator)|((operator symbolp))
+valid-constant|(constant &optional robust)|nil
+valid-constant-name|(string)|nil
+valid-constant-name-char|(char)|((char characterp))
+valid-constant-name-char-p|(char)|((char characterp))
+valid-constant-name-p|(string)|nil
+valid-constant?|(constant &optional robust)|nil
+variable-id|(variable)|((variable variable-p))
+variable-p|(object)|nil
+why-collections-disjoint?|(c1 c2 &optional mt)|((c1 el-fort-p) (c2 el-fort-p))
+why-genl-inverse?|(pred genl-inverse &optional mt tv behavior)|((pred fort-p) (genl-inverse fort-p))
+why-genl-predicate?|(spec genl &optional mt tv behavior)|((spec fort-p) (genl fort-p))
+why-genl?|(spec genl &optional mt tv behavior)|((spec el-fort-p) (genl el-fort-p))
+why-isa?|(term collection &optional mt tv behavior)|((term hl-term-p) (collection el-fort-p))
+why-not-assert-genls?|(spec genl &optional mt)|((spec el-fort-p) (genl el-fort-p))
+why-not-genl-inverse?|(spec genl &optional mt tv behavior)|((spec fort-p) (genl fort-p))
+why-not-genl-predicate?|(spec genl &optional mt tv behavior)|((spec fort-p) (genl fort-p))
+why-not-genl?|(spec genl &optional mt tv behavior)|((spec el-fort-p) (genl el-fort-p))
+why-not-isa?|(term collection &optional mt tv behavior)|((term hl-term-p) (collection el-fort-p))

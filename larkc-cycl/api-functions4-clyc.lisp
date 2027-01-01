@@ -933,7 +933,8 @@ Iteration halts as soon as DONE becomes non-nil."
 
 (defun reviewer (fort &optional (mt #$BookkeepingMt))
   "[Cyc] Identify the cyclist who reviewed FORT."
-  (bookkeeping-fpred-value #$myReviewer fort mt))
+  (and (eq mt #$BookkeepingMt) ; [Clyc] as CREATOR
+       (bookkeeping-fpred-value #$myReviewer fort mt)))
 
 ;;; The guardian: a thread that calls each request's checker every
 ;;; *GUARDIAN-TIMESLICE* seconds and, the first time one returns NIL, calls
