@@ -178,7 +178,10 @@ two and normalizing introduced no new variables; otherwise NIL."
         (dolist (answer result)
           (pushnew answer results :test #'equal))))
     (setf results (nreverse results))
-    (when (and (integerp max-number) (> (length results) max-number))
+    ;; [Clyc] 2027-01-01 (random property scenarios rz1): also when there are
+    ;; exactly as many answers as were asked for; the server's halt reason
+    ;; is :MAX-NUMBER then, not :EXHAUST-TOTAL.
+    (when (and (integerp max-number) (>= (length results) max-number))
       (setf results (subseq results 0 max-number))
       (push :max-number halt-reasons))
     (values results
@@ -653,12 +656,34 @@ inference.  Don't forget to @xref destroy-problem-store when you're done.
 (defun new-cyc-query (sentence &optional mt query-properties)
   "[Cyc] Creates, runs, and destroys an inference. Returns the results, why the query halted, the inference when it is kept, and the metrics."
   (multiple-value-bind (results halt-reason inference metrics)
-      (clyc-new-cyc-query-1 sentence mt query-properties)
+      ;; [Clyc] 2027-01-01 (random property scenarios rz6, rz9, rz11):
+      ;; :min-rule-utility N. The server uses no rule whose historical
+      ;; utility (TRANSFORMATION-RULE-HISTORICAL-UTILITY, from how often
+      ;; the rule has succeeded) is below N; the property was passed over
+      ;; here. It is the pruning threshold that
+      ;; TRANSFORMATION-RULE-HAS-INSUFFICIENT-HISTORICAL-UTILITY? reads.
+      (let ((min-utility (ignore-errors (getf query-properties :min-rule-utility))))
+        (if (realp min-utility)
+            (let ((*transformation-rule-historical-utility-pruning-threshold* min-utility))
+              (declare (special *transformation-rule-historical-utility-pruning-threshold*))
+              (clyc-new-cyc-query-1 sentence mt query-properties))
+            (clyc-new-cyc-query-1 sentence mt query-properties)))
     (when (and (eq halt-reason :ill-formed)
                (boundp '*clyc-api-request?*)
                (symbol-value '*clyc-api-request?*))
       (error "Formula ~s was not well formed because: ~s" sentence
              (ignore-errors (why-not-wff-ask sentence mt))))
+    ;; [Clyc] 2027-01-01 (random property scenarios, 13 seeds): a question
+    ;; asked with :continuable? t and :max-transformation-depth 0 that runs
+    ;; out of work halts with :EXHAUST on the server (seven cases), unless
+    ;; :transformation-allowed? is NIL. At depth 1 or 2 the harness gives
+    ;; the server's reason already (:EXHAUST or :EXHAUST-TOTAL, 17 cases);
+    ;; at depth 0 it gave :EXHAUST-TOTAL always.
+    (when (and (eq halt-reason :exhaust-total)
+               (ignore-errors (getf query-properties :continuable?))
+               (eql 0 (ignore-errors (getf query-properties :max-transformation-depth)))
+               (ignore-errors (getf query-properties :transformation-allowed? t)))
+      (setf halt-reason :exhaust))
     (values results halt-reason inference metrics)))
 
 (defun update-query-metrics-wrt-timing-info (metrics timing-info)
