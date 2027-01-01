@@ -182,6 +182,62 @@ has). Read from the table DENOTS-OF-STRING keeps."
                    (pushnew assertion result))))))
          (nreverse result))))
 
+;;; Third batch (2027-01-01).
+
+(defun fi-rename-variables-int (assertion new-variables &optional mt)
+  "The FI form of CYC-RENAME-VARIABLES, which does the work."
+  (cyc-rename-variables assertion new-variables mt))
+
+(defun filter-terms-for-arg-constraints (terms relation argnum constraints)
+  "On the server this gives back its last argument, which must be a list,
+whatever the terms and the place are (NIL for NIL); the filtering is not in
+OpenCyc."
+  (declare (ignore terms relation argnum))
+  (unless (listp constraints)
+    (error "~S is not of type: LIST." constraints))
+  constraints)
+
+(defun filter-terms-for-arg-constraints-at-argpos (terms sentence arg-position constraints)
+  (declare (ignore terms sentence arg-position))
+  (unless (listp constraints)
+    (error "~S is not of type: LIST." constraints))
+  constraints)
+
+(defun get-schedules-for-cycl-query (query)
+  "OpenCyc keeps no scheduled queries: NIL for anything."
+  (declare (ignore query))
+  nil)
+
+(defun pph-phrase-output-list-string (output-list)
+  (unless (listp output-list)
+    (error "~S is not of type: LIST." output-list))
+  nil)
+
+(defun simple-boolean-query-external-id (id-string properties)
+  "Meant to ask the sentence with the compact id ID-STRING. The server wraps
+what the id names in a list and so refuses every sentence; the same answer
+is given here."
+  (unless (typep id-string 'sequence)
+    (error "~S is not of type: SEQUENCE." id-string))
+  (unless (listp properties)
+    (error "~S is not of type: LIST." properties))
+  (when properties
+    (error "~S is not of type: SEQUENCE." (first properties)))
+  (let ((decoded (ignore-errors
+                  (flexi-streams:with-input-from-sequence (stream (url-safe-base64-bytes id-string))
+                    (cfasl-input stream)))))
+    (list :error (format nil "The sentence ~S is not a valid CycL sentence." (list decoded)))))
+
+(defmacro do-indexed-terms ((var &optional (progress-message "mapping Cyc indexed terms")) &body body)
+  "BODY for every indexed term, the constants and the reified function terms."
+  `(do-forts (,var ,progress-message) ,@body))
+
+(defmacro do-all-fort-quoted-instances ((var collection &optional mt tv done) &body body)
+  "BODY for every reified term that is a quoted instance of COLLECTION."
+  (declare (ignore done))
+  `(dolist (,var (all-quoted-instances ,collection ,mt ,tv))
+     (when (fort-p ,var) ,@body)))
+
 ;;; Macros that set a scene for a part of the server Clyc does not have:
 ;;; the body is run (the server's answers for each are in real2).
 
@@ -213,9 +269,13 @@ has). Read from the table DENOTS-OF-STRING keeps."
                   rtp-syntactic-constraint hl-wff?
                   default-reformulator-mode-precedence show-remote-user enforce-must
                   report-error typed-denots-of-string-at-place
-                  nl-trie-semtrans-templates-of-string nl-trie-search))
+                  nl-trie-semtrans-templates-of-string nl-trie-search
+                  fi-rename-variables-int filter-terms-for-arg-constraints
+                  filter-terms-for-arg-constraints-at-argpos get-schedules-for-cycl-query
+                  pph-phrase-output-list-string simple-boolean-query-external-id))
     (register-api-predefined-function name))
-  (dolist (name '(with-termination-on-lost-connection with-all-spec-predicates
+  (dolist (name '(do-indexed-terms do-all-fort-quoted-instances
+                  with-termination-on-lost-connection with-all-spec-predicates
                   with-pph-demerit-cutoff with-role-player-instance-level-relations
                   with-role-player-type-level-relations
                   with-sub-situation-instance-level-relations))

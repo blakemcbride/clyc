@@ -6374,9 +6374,9 @@ Function, *not defined*.
 
 ## Other names the API accepts
 
-1502 further names are registered as callable through the API without a
+1510 further names are registered as callable through the API without a
 signature (SubL primitives, iteration macros, and functions of the original
-engine). Clyc defines 1398 of them. Where Clyc's own definition has a
+engine). Clyc defines 1406 of them. Where Clyc's own definition has a
 documentation string, it is given.
 
 - `*`: Return the product of its arguments. With no args, returns 1.
@@ -6965,9 +6965,11 @@ documentation string, it is given.
 - `div2`
 - `do-alist-keys`
 - `do-alist-values`
+- `do-all-fort-quoted-instances`: BODY for every reified term that is a quoted instance of COLLECTION.
 - `do-dictionary`
 - `do-gaf-arg-index-naut`: [Clyc] Do BODY with VAR each fact that has the function term NAUT as an argument.
 - `do-id-index`: Iterate over all values in the id-index, binding id/object to the stored key/value.  If the :tombstone is T then tombstones will be iterated as well with value NIL; else they are skipped.
+- `do-indexed-terms`: BODY for every indexed term, the constants and the reified function terms.
 - `do-kb-suid-table`
 - `do-list`
 - `do-list-index`
@@ -7032,6 +7034,7 @@ documentation string, it is given.
 - `fi-merge`
 - `fi-prove`: [Clyc] Try to prove FORMULA in MT. For (#$implies A B) the antecedent A is supposed in a new hypothetical context below MT (FI-HYPOTHESIZE) and B is asked there of the supposed terms; the answer is that query's: (NIL) when B follows and has no variable left, a list of bindings, or NIL. An antecedent that cannot be supposed proves the implication: (NIL). Anything else is asked as it stands. The context and its terms are left in the KB, as on the server.
 - `fi-reassert`: Assert FORMULA in MT again: remove what is there and assert it afresh.
+- `fi-rename-variables-int`: The FI form of CYC-RENAME-VARIABLES, which does the work.
 - `fi-timestamp-assertion`: Record who made the assertions last asserted through this interface, and when.
 - `fi-timestamp-constant`: Record who made the constant last created through this interface, and when.
 - `fif-feature`
@@ -7042,6 +7045,8 @@ documentation string, it is given.
 - `file-string-length`
 - `file-write-date`: Return the write date of the file specified by PATHSPEC. An error of type FILE-ERROR is signaled if no such file exists, or if PATHSPEC is a wild pathname.
 - `fill`: Replace the specified elements of SEQUENCE with ITEM.
+- `filter-terms-for-arg-constraints`: On the server this gives back its last argument, which must be a list, whatever the terms and the place are (NIL for NIL); the filtering is not in OpenCyc.
+- `filter-terms-for-arg-constraints-at-argpos`
 - `fimplies`: True unless A is true and B is not (T or NIL: the server's COR gives T).
 - `fimplies-feature`
 - `find`
@@ -7153,6 +7158,7 @@ documentation string, it is given.
 - `get-role-player-equivalences`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives when the argument is of the kind it takes, and refuses another (api-hollow-clyc.lisp).
 - `get-role-player-equivalences-for-pred-and-script`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives (api-hollow-clyc.lisp).
 - `get-scheduled-query-queue`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives (api-hollow-clyc.lisp).
+- `get-schedules-for-cycl-query`: OpenCyc keeps no scheduled queries: NIL for anything.
 - `get-script-graph-info`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives (api-hollow-clyc.lisp).
 - `get-sentence-for-proof-view`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives when the argument is of the kind it takes, and refuses another (api-hollow-clyc.lisp).
 - `get-simplified-cycl-sentence`: SENTENCE simplified: nested conjunctions flattened, double negation and #$True and #$False removed, a quantifier whose variable is not used dropped.
@@ -7533,6 +7539,7 @@ documentation string, it is given.
 - `pph-output-map-get-string-offset`: The offset at which the strings of OUTPUT-MAP begin: 0 for anything, as on the server.
 - `pph-output-map-p`
 - `pph-output-maps-p`: [Clyc] ASSUMPTION: the server said yes to the empty list only, and no to every list tried for PPH-OUTPUT-MAP-P.
+- `pph-phrase-output-list-string`
 - `pph-proof-depth` (*not defined*)
 - `pph-summarize-term`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives when the argument is of the kind it takes, and refuses another (api-hollow-clyc.lisp).
 - `pph-symbol-string`: [Clyc] How a symbol or a constant is named in a paraphrase; NIL for a string or a number.
@@ -7718,6 +7725,7 @@ documentation string, it is given.
 - `show-remote-user`: There is no remote user outside a page request: NIL.
 - `silently`: BODY with nothing printed and warnings dropped.
 - `simple-boolean-query-cycl`: [Clyc] As on the OpenCyc 4.0 server, where it fails for every sentence tried: the list (:ERROR message) about SENTENCE consed to MT.
+- `simple-boolean-query-external-id`: Meant to ask the sentence with the compact id ID-STRING. The server wraps what the id names in a list and so refuses every sentence; the same answer is given here.
 - `simple-indexed-term-p`
 - `simple-reader-error`
 - `sin`: Return the sine of NUMBER.

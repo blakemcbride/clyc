@@ -228,3 +228,30 @@
 200 #$Dog
 500 "Cannot make an arity 0 function from #<Function CYC-IDENTITY> {req=1 ...} "
 500 "Cannot make an arity 2 function from #<Function CYC-IDENTITY> {req=1 opt=0 allowsrest=false} "
+200 (:ERROR "The sentence ((#$isa #$Dog #$Collection)) is not a valid CycL sentence.")
+200 (:ERROR "The sentence ((#$isa #$Dog #$Individual)) is not a valid CycL sentence.")
+200 (:ERROR "The sentence ((#$isa ?X #$Dog)) is not a valid CycL sentence.")
+500 ":MAX-NUMBER is not of type: SEQUENCE. "
+500 "#$BaseKB is not of type: LIST. "
+200 (:ERROR "The sentence ((#$likesAsFriend #$Dog #$Cat)) is not a valid CycL sentence.")
+200 (:ERROR "The sentence ((#$ist #$BaseKB (#$isa #$Dog #$Collection))) is not a valid CycL sentence.")
+200 (:ERROR "The sentence (\"dog\") is not a valid CycL sentence.")
+200 (:ERROR "The sentence (79) is not a valid CycL sentence.")
+200 (5)
+500 "5 is not of type: LIST. "
+200 NIL
+200 NIL
+200 NIL
+200 NIL
+500 "\"abc\" is not of type: LIST. "
+500 "5 is not of type: LIST. "
+500 "#$Dog is not of type: LIST. "
+200 NIL
+200 (#$BaseKB)
+200 NIL
+200 NIL
+200 2
+200 (#$True #$False)
+200 T
+200 NIL
+200 NIL
