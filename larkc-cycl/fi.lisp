@@ -586,8 +586,14 @@ commutative binary predicate; else NIL."
                        (cond ((consp item) (clyc-sentence-has-bare-symbol? item))
                              ((null item) t)
                              ((symbolp item)
+                              ;; (2027-01-01, countforms test unrule1: a
+                              ;; variable written small, ?var0, is one too;
+                              ;; a rule given so was no longer unasserted)
                               (not (or (keywordp item) (eq item t)
-                                       (ignore-errors (el-var? item)))))
+                                       (ignore-errors (el-var? item))
+                                       (let ((name (symbol-name item)))
+                                         (and (plusp (length name))
+                                              (char= (char name 0) #\?))))))
                              (t nil))))))
 
 (defun clyc-bare-symbol-sentence-not-in-kb? (sentence mt)

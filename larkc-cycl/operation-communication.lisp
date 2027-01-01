@@ -206,14 +206,19 @@ and stomp all over each other.")
 
 (defun the-cyclist ()
   ;; [Clyc] 2027-01-01 (random API scenarios yz1): the default cyclist is
-  ;; set at startup, before a KB is loaded, and so stayed NIL; it is looked
-  ;; up here when first asked for. The server's is #$Guest, and what
-  ;; KE-ASSERT-NOW asserts is stamped with it and the day.
+  ;; set at startup, before a KB is loaded, and so stayed NIL. For a request
+  ;; through the API it is looked up when asked for: the server's is
+  ;; #$Guest, and what KE-ASSERT-NOW asserts there is stamped with it and
+  ;; the day. Not elsewhere: at the Lisp prompt and in the KB browser no
+  ;; cyclist means no stamp, and the browser's options page can set one and
+  ;; clear it again (full regression all112: browser and browsertools lost
+  ;; three checks when the default held everywhere).
   (or *the-cyclist*
-      (let ((default (and (stringp *default-cyclist-name*)
-                          (ignore-errors (find-constant *default-cyclist-name*)))))
-        (when (and default (ignore-errors (valid-constant? default)))
-          (setf *the-cyclist* default)))))
+      (and (fboundp 'clyc-api-request?)
+           (funcall 'clyc-api-request?)
+           (let ((default (and (stringp *default-cyclist-name*)
+                               (ignore-errors (find-constant *default-cyclist-name*)))))
+             (and default (ignore-errors (valid-constant? default)) default)))))
 
 (defun set-the-cyclist (&optional name)
   (let ((fort (map-cyclist-name-to-cyclist-term name)))

@@ -509,7 +509,16 @@ tautology: each of its clauses has some literal both ways, as in
     (setf right-sentence (clyc-apply-kappa-literals right-sentence))
     (when (term-of-unit-gaf-sentence? right-sentence)
       (return-from cyc-unassert nil))
-    (let ((counting-and-absent? nil))
+    (let ((counting-and-absent? nil)
+          ;; [Clyc] 2027-01-01 (countforms test unrule1, lost in all112): a
+          ;; sentence that is in the KB as it stands is no tautology,
+          ;; whatever the canonicalizer makes of it now. After the rule that
+          ;; gives every binary relation its arity was unasserted, a rule on
+          ;; #$quotedIsa canonicalized to #$True (its predicate had no
+          ;; arity), and unasserting it answered NIL though it was removed.
+          (was-there? (and (consp right-sentence)
+                           (ignore-errors (find-assertion-cycl right-sentence right-mt))
+                           t)))
     (with-kb-journal-entry (result (list :unassert
                                          (kb-journal-term right-sentence)
                                          (kb-journal-term right-mt)))
@@ -548,10 +557,10 @@ tautology: each of its clauses has some literal both ways, as in
         ;; also when only the canonicalizer sees it, as for
         ;; (#$xor (P ?X) (P ?X)), which comes to #$False.
         (let ((kind (or (clyc-el-truth-by-form right-sentence)
-                        (let ((canonical (ignore-errors
+                        (let ((canonical (and (not was-there?) (ignore-errors
                                           (let ((*clyc-czer-create-narts?* nil))
                                             (declare (special *clyc-czer-create-narts?*))
-                                            (canonicalize-cycl right-sentence right-mt)))))
+                                            (canonicalize-cycl right-sentence right-mt))))))
                           (cond ((eq canonical #$True) :tautology)
                                 ((eq canonical #$False) :contradiction))))))
           (when kind
