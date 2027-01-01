@@ -344,12 +344,8 @@ it has any; a skolem term is among them as (?SKOLEMFUNCTIONFN . VAR)."
 
 (defun kb-lookup-kb-hl-supports-mentioning-term (term)
   "The stored HL supports whose sentence mentions TERM."
-  (let ((result nil))
-    (when (fort-p term)
-      (do-kb-hl-supports (support)
-        (when (expression-find term (ignore-errors (kb-hl-support-sentence support)) t)
-          (push support result))))
-    (nreverse result)))
+  (and (fort-p term)
+       (ignore-errors (lookup-kb-hl-supports-mentioning-term term))))
 
 ;;; Sixth batch (2027-01-01).
 
@@ -448,6 +444,87 @@ microtheory whose assertions are not indexed by it, as #$BaseKB, the server
 gives a small number of another kind, 604; 0 here.)"
   (if (fort-p mt) (num-mt-index mt) 0))
 
+;;; Eighth batch (2027-01-01): the store-level functions of the stored HL
+;;; supports (a support that is not an assertion, kept because a deduction
+;;; rests on it), over the structures of kb-hl-supports.lisp. They are the
+;;; fellows of KB-CREATE-ASSERTION and the like: the layer the HL storage
+;;; modules call.
+
+(defun clyc-kb-hl-support-checked (kb-hl-support)
+  (unless (kb-hl-support-p kb-hl-support)
+    (error "~S is not of type STRUCTURE." kb-hl-support))
+  kb-hl-support)
+
+(defun kb-create-kb-hl-support (hl-support justification)
+  "A new stored support for HL-SUPPORT, justified by JUSTIFICATION."
+  (create-kb-hl-support hl-support justification))
+
+(defun kb-remove-kb-hl-support (kb-hl-support)
+  (remove-kb-hl-support (clyc-kb-hl-support-checked kb-hl-support)))
+
+(defun kb-rejustify-kb-hl-support (kb-hl-support)
+  (tms-rejustify-kb-hl-support (clyc-kb-hl-support-checked kb-hl-support)))
+
+(defun kb-lookup-kb-hl-support (hl-support)
+  "The stored support for HL-SUPPORT, a list (MODULE SENTENCE MT TV), or NIL."
+  (destructuring-bind (&optional module sentence mt tv &rest more) (and (listp hl-support) hl-support)
+    (declare (ignore module sentence mt tv))
+    (when (or more (not (= (length hl-support) 4)))
+      (error "The value ~S failed to match the pattern (MODULE SENTENCE MT TV)." hl-support)))
+  (lookup-kb-hl-support hl-support))
+
+(defun kb-kb-hl-support-argument (kb-hl-support)
+  "The deduction that justifies KB-HL-SUPPORT."
+  (kb-hl-support-content-get-argument
+   (kb-hl-support-content (clyc-kb-hl-support-checked kb-hl-support))))
+
+(defun kb-kb-hl-support-arguments (kb-hl-support)
+  (let ((argument (kb-kb-hl-support-argument kb-hl-support)))
+    (and argument (list argument))))
+
+(defun kb-kb-hl-support-dependents (kb-hl-support)
+  "The deductions that rest on KB-HL-SUPPORT."
+  (set-contents-element-list
+   (kb-hl-support-content-get-dependents
+    (kb-hl-support-content (clyc-kb-hl-support-checked kb-hl-support)))))
+
+(defun kb-kb-hl-support-set-argument (kb-hl-support deduction)
+  (kb-hl-support-content-set-argument
+   (kb-hl-support-content (clyc-kb-hl-support-checked kb-hl-support)) deduction)
+  kb-hl-support)
+
+(defun kb-kb-hl-support-set-dependents (kb-hl-support dependents)
+  (kb-hl-support-content-set-dependents
+   (kb-hl-support-content (clyc-kb-hl-support-checked kb-hl-support)) dependents)
+  kb-hl-support)
+
+(defun kb-kb-hl-support-add-dependent (kb-hl-support deduction)
+  (kb-hl-support-add-dependent (clyc-kb-hl-support-checked kb-hl-support) deduction)
+  kb-hl-support)
+
+;;; The helpers of the server's test files, which answer NIL for anything.
+
+(defun test-error (message)
+  (declare (ignore message))
+  nil)
+
+(defun test-verify (value message)
+  (declare (ignore value message))
+  nil)
+
+(defun test-verify-new (value message)
+  (declare (ignore value message))
+  nil)
+
+(defun uncanon-test (sentence mt)
+  "T when SENTENCE is taken apart and put together again in MT; an error
+for what is no sentence or is not well formed there."
+  (unless (consp sentence)
+    (error "Expected a cons, got ~S" sentence))
+  (unless (el-wff-assertible? sentence mt)
+    (error "Formula ~S was not well formed." sentence))
+  t)
+
 ;;; Macros that set a scene for a part of the server Clyc does not have:
 ;;; the body is run (the server's answers for each are in real2).
 
@@ -496,7 +573,12 @@ gives a small number of another kind, 604; 0 here.)"
                   pph-output-map-to-text pph-output-map-get-items
                   show-generation-function-documentation set-task-processor-verbosity
                   report-file-not-available get-all-sdbc-database-sub-protocols
-                  html-generate-text num-hlmt-index))
+                  html-generate-text num-hlmt-index
+                  kb-create-kb-hl-support kb-remove-kb-hl-support kb-rejustify-kb-hl-support
+                  kb-lookup-kb-hl-support kb-kb-hl-support-argument kb-kb-hl-support-arguments
+                  kb-kb-hl-support-dependents kb-kb-hl-support-set-argument
+                  kb-kb-hl-support-set-dependents kb-kb-hl-support-add-dependent
+                  test-error test-verify test-verify-new uncanon-test))
     (register-api-predefined-function name))
   (dolist (name '(verify-in-api do-indexed-terms do-all-fort-quoted-instances
                   with-termination-on-lost-connection with-all-spec-predicates

@@ -6374,9 +6374,9 @@ Function, *not defined*.
 
 ## Other names the API accepts
 
-1578 further names are registered as callable through the API without a
+1592 further names are registered as callable through the API without a
 signature (SubL primitives, iteration macros, and functions of the original
-engine). Clyc defines 1474 of them. Where Clyc's own definition has a
+engine). Clyc defines 1488 of them. Where Clyc's own definition has a
 documentation string, it is given.
 
 - `*`: Return the product of its arguments. With no args, returns 1.
@@ -7288,9 +7288,19 @@ documentation string, it is given.
 - `isqrt`: Return the greatest integer less than or equal to the square root of N.
 - `join-formulas-along-variable-mappings` (*not defined, nor on the server*)
 - `join-queries-along-variable-mappings` (*not defined, nor on the server*)
+- `kb-create-kb-hl-support`: A new stored support for HL-SUPPORT, justified by JUSTIFICATION.
+- `kb-kb-hl-support-add-dependent`
+- `kb-kb-hl-support-argument`: The deduction that justifies KB-HL-SUPPORT.
+- `kb-kb-hl-support-arguments`
+- `kb-kb-hl-support-dependents`: The deductions that rest on KB-HL-SUPPORT.
+- `kb-kb-hl-support-set-argument`
+- `kb-kb-hl-support-set-dependents`
 - `kb-loaded`: [Cyc] @return nil or integerp; Return the current KB version.
+- `kb-lookup-kb-hl-support`: The stored support for HL-SUPPORT, a list (MODULE SENTENCE MT TV), or NIL.
 - `kb-lookup-kb-hl-supports-mentioning-term`: The stored HL supports whose sentence mentions TERM.
 - `kb-nart-hl-formula`: The formula of OBJECT, a function term. As on the server, any other KB object is read by its number: the formula of the function term with the number of that constant or assertion, if there is one.
+- `kb-rejustify-kb-hl-support`
+- `kb-remove-kb-hl-support`
 - `kb-statistics`
 - `kbq-query-properties`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives (api-hollow-clyc.lisp).
 - `ke-assert-now-and-propagate-later`: [Clyc] Signals the error the OpenCyc 4.0 server signals for every call (api-hollow-clyc.lisp).
@@ -7855,6 +7865,9 @@ documentation string, it is given.
 - `tenth`: Return the 10th object in a list or NIL if there is no 10th object.
 - `terminate-active-task-process`: [Clyc] End the task TASK-ID of the client GIVEBACK-INFO for REASON, :CANCEL or :ABORT.
 - `terpri`
+- `test-error`
+- `test-verify`
+- `test-verify-new`
 - `the-cyclist-is-guest?`: [Cyc] Whether no cyclist, or #$Guest, is the current one.
 - `the-date`
 - `the-second`
@@ -7875,6 +7888,7 @@ documentation string, it is given.
 - `typed-denots-of-string`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives when the argument is of the kind it takes, and refuses another (api-hollow-clyc.lisp).
 - `typed-denots-of-string-at-place`: The one reading the server gives for a name with no entry of its own: the thing named STRING among the instances of TYPE in PLACE.
 - `uia-term-phrase-memoized` (*not defined, nor on the server*)
+- `uncanon-test`: T when SENTENCE is taken apart and put together again in MT; an error for what is no sentence or is not well formed there.
 - `undeclare-inference-removal-module`: Take the removal module NAME out of use. Returns T if there was one.
 - `unify-el-possible`: [Clyc] Whether the EL formulas FORMULA1 and FORMULA2 could be made equal by giving their variables values: a variable goes with anything, lists go together when they are as long as each other and their items go together.
 - `unintern`: Makes SYMBOL no longer present in PACKAGE. If SYMBOL was present then T is returned, otherwise NIL. If PACKAGE is SYMBOL's home package, then it is made uninterned.
