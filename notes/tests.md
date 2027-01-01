@@ -851,3 +851,4 @@ To read a step test's differences item by item: `./steps-test.sh NAME > out.txt;
 - 2026-12-31: `apiport-test.sh misc1port` 78 of 78 (six small API functions; `notes/status.md`, last section). In the `apiport` group.
 - 2026-12-31: the API sweeps against the server, in the `apiport` group (`notes/self-checks.md`, last section): `apisweep1` 2,007 of 2,107, `apisweep1n` 18 of 18, `apisweep2` 899 of 954, `apisweep2n` 2 of 2. The group sets `APIPORT_DRAIN=0.4`.
 - 2026-12-31: `apisweep3` 1,337 of 1,384 and `apisweep3n` 8 of 8 (in the `apiport` group). With the argument-count check: `apisweep1` 2,007 of 2,107, `apisweep2` 899 of 954, `fiport` 67 of 68, `keport` 37 of 37, `api` 91 of 92, `apigood3` and `java-query` 12 of 12 as before.
+- 2026-12-31: `apiport-test.sh hollow` 970 of 970 (the 192 functions that do nothing on the server; `notes/status.md`, last section). In the `apiport` group.

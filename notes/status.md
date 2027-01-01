@@ -53,3 +53,13 @@ Through the API port the server says of every name whether it is an API function
 - Three names break the connection when called so (`cb-show-owl-importer`, `cb-c-unbound-rule`, `nl-trie-search` with a constant); `repeat-forever` and `nl-interp-spec-request-pragmatics` never answer.
 
 What this says for the API functions: what is left among the missing names is mostly the browser's page handlers and functions that are empty in OpenCyc. The faults worth finding are in functions Clyc has, and the API-port scenarios find them.
+
+## Functions that do nothing on the server (2026-12-31, `api-hollow-clyc.lisp`, port test `hollow`)
+
+The 446 missing functions that take one to three arguments and whose names do not suggest files, processes, pages, macros or tests were called on the server with eight tuples of arguments of ten kinds (3,300 calls), the missing ones of no argument once. A generator (scratch) kept those whose answer never changed: 90 give a fixed value (NIL for 86), 2 give their first argument back, 27 give the same error from inside for everything ("S#... is not fboundp", "Unimplemented method", "Invalid attempt to throw to the uncaught target: :UNEVALUATABLE"), 41 give an iterator that is already done (the `alexandria` KB-store functions; the server's API has no function to read an iterator with), 30 of no argument give NIL and 4 an error. 192 in all after two that were written by hand the same day. Functions named as adding, setting, removing or creating something were kept only when they fail from inside. They are defined in `larkc-cycl/api-hollow-clyc.lisp` to answer the same; `apiport-test.sh hollow` calls every one with the same arguments: 970 of 970.
+
+The 284 others answered differently for different arguments: they are real and are the list to write from (`word-variants`, `words-of-string`, `typed-denots-of-string`, `rules-mentioning`, `useless-nart?`, `make-set-from-list`, `hl-wff?`, ...).
+
+The count of the API functions, as the README now states it: the server's tables have about 3,300 names; 494 are internals of its Lisp runtime (`sublisp::...`: the float printer, the reader, backquote) and 415 are page handlers of its browser (`cb-...`, `html-...`), which are another row of the table. Of the other about 2,440 Clyc defines about 1,790 (208 of the 858 that were missing on the morning of this day are defined now), about 73%.
+
+The probe wrote two files in the server's directory (`notes/server-probing.md`, last section); both were removed.
