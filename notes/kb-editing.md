@@ -1051,3 +1051,9 @@ New scenario `skscen` (rules with an existential conclusion, backward and forwar
 - With the skolem mothers persons, `(implies (isa ?P Person) (thereExists ?M (and (isa ?M Person) (hasMother ?P ?M))))` makes the mother of the mother of ... without end: each step is a restriction and a `#$termOfUnit` lookup (`:removal-skolemize-create`), no transformation, so the depth limit does not count it. Clyc did not return. The server returns: its answers to `(granny ?P ?G)` at depth 2 hold terms nested 30 deep and none deeper, 118 answers. `*clyc-skolemize-max-nesting*` (30) in `removal-skolemize-create-required` gives the same 118 in a third of a second. Why the server stops at 30 was not found.
 
 Unchanged: `skolems`, `skfn`, `exfam`, `forward`, `fwdnat`, `funscen`, `fnfam`, `clinscen`, `uniscen`.
+
+## Truth maintenance under random change, 41 scenarios the same (2027-01-01)
+
+`tools/tests/gen/mkfuzz3.py SEED`: eleven rules drawn from 28 shapes (joins, `#$unknownSentence`, bounded existentials, a reifiable function in a conclusion and in an antecedent, arithmetic, negative conclusions, a disjunction, `#$elementOf`), all asserted forward before 24 facts, up to two `#$exceptWhen`, then eight change steps (two unasserts, two asserts, both, a rule unasserted and asserted again, a kill). After each step every predicate is read at depth 0 and the numbers of NARTs and assertions are compared. Seeds 1 to 41 against the server: every line of every scenario the same (41 lines each). `hz1` to `hz4` are kept in the `scen` group.
+- With the second generator (backward and forward rules mixed, `mkfuzz2.py`) 35 more seeds (32 to 66): 30 the same, five with one to three answer sets different at depth 2 only (four with more here, one with one more on the server): the depth-limit order dependence, none followed.
+
