@@ -795,15 +795,18 @@ a list there for a function term, finds it something and calls)."
 
 (defun all-not-spec-predicates (pred &optional mt tv)
   "[Cyc] Returns all negated specPreds of predicate PRED"
-  (union (union (not-spec-predicates pred mt tv)
-                (clyc-implied-negation-preds pred #$negationPreds mt tv))
-         (clyc-false-link-not-spec-preds pred mt tv nil)))
+  ;; [Clyc] CL:UNION, not the SubL-ordered one of subl-support.lisp: this
+  ;; function is new, and its order was fitted to the server's list with
+  ;; CL's (forms test notspecs: the server prints the first 100 only).
+  (cl:union (cl:union (not-spec-predicates pred mt tv)
+                      (clyc-implied-negation-preds pred #$negationPreds mt tv))
+            (clyc-false-link-not-spec-preds pred mt tv nil)))
 
 (defun all-not-spec-inverses (pred &optional mt tv)
   "[Cyc] Returns all predicates having PRED as a negated genlInverse"
-  (union (union (not-spec-inverses pred mt tv)
-                (clyc-implied-negation-preds pred #$negationInverse mt tv))
-         (clyc-false-link-not-spec-preds pred mt tv t)))
+  (cl:union (cl:union (not-spec-inverses pred mt tv)
+                      (clyc-implied-negation-preds pred #$negationInverse mt tv))
+            (clyc-false-link-not-spec-preds pred mt tv t)))
 
 (defun not-genl-predicate? (spec not-genl &optional mt tv)
   "[Cyc] Is NOT-GENL known to be not a genlPred of SPEC?"

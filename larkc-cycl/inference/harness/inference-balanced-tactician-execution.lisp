@@ -213,7 +213,31 @@ those with an allowed tactic beside them, in eight.")
               (single-literal-problem-p lookahead-problem)
               (ignore-errors
                (inference-chooses-to-throw-away-all-transformations-on-problem?
-                inference lookahead-problem))))))
+                inference lookahead-problem))
+              ;; [Clyc] 2027-01-02, later: and no rule may apply to the
+              ;; other literals either, once the first has bound their
+              ;; variables. (#$and (#$isa ?P #$BinaryPredicate) (?P b ?Y))
+              ;; at rule depth 1 lost the answer a rule gives for one of
+              ;; the predicates (steps test qshapes, 7 of 8, found by the
+              ;; full regression): the tactic that starts with the #$isa
+              ;; literal is disallowed, yet it is the one way to a problem
+              ;; (q b ?Y) that a rule can conclude.
+              (clyc-problem-literals-all-untransformable? (tactic-problem tactic) inference)))))
+
+(defun clyc-problem-literals-all-untransformable? (problem inference)
+  "[Clyc] NEW. T when every literal of PROBLEM has a predicate that INFERENCE applies no rule to: an HL or evaluatable predicate named in the literal itself."
+  (let ((allow-hl? (inference-allow-hl-predicate-transformation? inference))
+        (allow-evaluatable? (inference-allow-evaluatable-predicate-transformation? inference)))
+    (and (not (inference-allow-unbound-predicate-transformation? inference))
+         (every (lambda (clause)
+                  (every (lambda (lit)
+                           (let ((predicate (ignore-errors (atomic-sentence-predicate (second lit)))))
+                             (and (fort-p predicate)
+                                  (or (and (not allow-hl?) (hl-predicate-p predicate))
+                                      (and (not allow-evaluatable?)
+                                           (inference-evaluatable-predicate? predicate))))))
+                         (append (first clause) (second clause))))
+                (problem-query problem)))))
 
 (defun balanced-strategy-execute-strategem (strategy strategem &optional motivation)
   "[Cyc] @return one of (:interesting, :uninteresting)"
