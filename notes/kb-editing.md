@@ -1111,3 +1111,6 @@ Unchanged: `skolems`, `skfn`, `exfam`, `forward`, `fwdnat`, `funscen`, `fnfam`, 
 
 Left (8): asserting a fact again into a microtheory with a time dimension or into a `#$ContextOfPCWInterpretationFn` one gives NIL on the server and is done here (3); `(#$resultIsa F C)` asserted again makes one or two deductions here and none on the server (3); two rules with `#$different` in the antecedent make 70 and 20 deductions here against 74 and 22.
 
+## Symmetric predicates and the stored order (2027-01-02)
+
+A fact of a symmetric predicate is stored with its arguments in canonical order, and for two constants that order is the order of their external identifiers (`canonicalizer-constant-<`). A constant made now has a random identifier on both systems, so which of `(r A B)` and `(r B A)` is stored differs from run to run. While the predicate is symmetric that does not show: assert, unassert and questions sort first. Once `(#$isa r #$SymmetricBinaryPredicate)` is withdrawn, the stored fact stays as it is, a question gives only that order, and `cyc-unassert` of the other order returns T and removes nothing, on the server as in Clyc.
