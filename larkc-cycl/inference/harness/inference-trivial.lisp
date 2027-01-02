@@ -84,7 +84,14 @@ and permission notice:
   (let ((truth (if (pos-atomic-clause-p sentence-clause) :true :false)))
     (destructuring-bind (hl-mt hl-sentence)
         (atomic-clause-asent sentence-clause)
-      (let* ((max-time (inference-properties-max-time trivial-query-properties))
+      (let* ((max-time (let ((given (inference-properties-max-time trivial-query-properties)))
+                         ;; [Clyc] 2027-01-02: at least a twentieth of a
+                         ;; second. With :max-time 0 the server answers a
+                         ;; quick one-literal question in full (its timer
+                         ;; does not fire before the answer is there) and
+                         ;; Clyc did 26 times in 30, which made one line of
+                         ;; the forms test qprops differ from run to run.
+                         (if (and (realp given) (< given 1/20)) 1/20 given)))
              (return-type (inference-properties-return-type trivial-query-properties))
              (answer-language (inference-properties-answer-language trivial-query-properties))
              (productivity-limit (strategy-dynamic-properties-productivity-limit trivial-query-properties))
