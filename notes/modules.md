@@ -793,3 +793,15 @@ The KB stores 69 facts with direction `:code` (37 with two arguments: the eleven
 
 Clyc the same now.
 
+## Negation by failure (2027-01-02)
+
+The query property `:negation-by-failure? t`. The original names the modules that need it in `*modules-require-negation-by-failure*`; none was shipped. What the server does, from `negcnt`, `nbfcnt` and direct probes:
+
+- With the property on, `(#$not (P a b))` for two forts is true whenever `(P a b)` is not, for P one of `#$isa`, `#$genls`, `#$quotedIsa`, `#$genlPreds`, `#$genlInverse`, `#$genlMt`, `#$conceptuallyRelated`, `#$disjointWith`, `#$negationPreds`. The support is `(:MINIMIZE (#$not (P a b)))`. A true link gets no answer: `(#$not (#$genlPreds #$innerLayerOf #$layerOf))`.
+- Not `#$negationInverse`, though the list names a module for it: none of 41 such questions was answered.
+- Other predicates are not touched by the property, except through `#$minimizeExtent`, which worked before.
+- Without the property: `(#$not (#$negationPreds P Q))` is true, with a `:NEGATIONPREDS` support, when P is Q or one lies below the other (`#$superTaxons` and `#$genls` both ways round; not for siblings, inverse links or unrelated predicates).
+- `(#$not (#$negationInverse A B))` with A or B a fort that is no predicate has no answer, while the same with `#$negationPreds` or `#$genlInverse`, or with a number, gets the `:ADMIT` proof.
+
+The modules are in `removal-modules-clyc-core.lisp` (`removal-negation-by-failure-expand`, `removal-not-negationpreds-genlpreds-expand`); the exception is in `removal-not-admitted-neg-applies?`.
+

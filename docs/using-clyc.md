@@ -1683,6 +1683,8 @@ out and the other does not, and where the type checkers part.
 | `metacnt` | meta questions (`#$assertedSentence`, `#$ist-Asserted`, `#$assertedTermSentences` and others) over random stored facts | 598 of 598 |
 | `codecnt` | thirteen questions on each stored fact of direction `:code` | 481 of 481 |
 | `eqcnt` | equality questions for random terms and for pairs a `#$rewriteOf` fact joins | 720 of 720 |
+| `negcnt` | negations over random stored facts, at depth 0 and 1 and by failure | 629 of 629 |
+| `nbfcnt` | `:negation-by-failure?` over the hierarchy predicates | 1031 of 1031 |
 | `listcnt` | answer counts of listing questions (`#$nearestIsa`, `#$nearestGenls`, `#$quotedIsa`, `#$coExtensional`, `#$typeGenls`, `#$nearestCommonSpecs` and others) for 30 random terms and 30 random collections | 540 of 540 |
 | `ruled1`, `ruled1b` | the 184 predicates that rules conclude, at depth 1 | 1,103 of 1,156; with whole answer sets 37 of 44 |
 | `fnisa1`, `fngenls1` | the types and genls of a term of every function with typed arguments | 4,969 of 4,986 |

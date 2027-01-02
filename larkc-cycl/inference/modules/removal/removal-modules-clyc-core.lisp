@@ -459,6 +459,86 @@ extent, or for #$isa the collection, is completely known, and the sentence is no
 (toplevel
   (inference-removal-module-use-generic #$isa :removal-completely-decidable-neg))
 
+;;; [Clyc] NEW 2027-01-02 (forms test nbfcnt): (#$not (#$negationPreds P Q))
+;;; is true when one of the two is the other or lies below it: what holds of
+;;; the lower holds of the upper, so neither can deny the other. The server
+;;; gives it with a :NEGATIONPREDS support for #$superTaxons with #$genls
+;;; both ways round, #$innerLayerOf with #$layerOf both ways and #$superTaxons
+;;; with itself, and not for siblings (#$innerLayerOf, #$outerLayerOf), for
+;;; predicates joined by an inverse link, or for unrelated ones. It gives
+;;; nothing of the kind for #$negationInverse.
+(defun removal-not-negationpreds-genlpreds-expand (asent &optional sense)
+  (declare (ignore sense))
+  (let ((pred1 (atomic-sentence-arg1 asent))
+        (pred2 (atomic-sentence-arg2 asent)))
+    (when (and (fort-p pred1) (fort-p pred2)
+               (ignore-errors (predicate? pred1))
+               (ignore-errors (predicate? pred2))
+               (or (eq pred1 pred2)
+                   (ignore-errors (genl-predicate? pred1 pred2))
+                   (ignore-errors (genl-predicate? pred2 pred1))))
+      (removal-add-node (make-hl-support :negationpreds (list #$not asent)))))
+  nil)
+
+(toplevel
+  (inference-removal-module :removal-not-negationpreds-genlpreds
+    (list :sense :neg
+          :predicate #$negationPreds
+          :required-pattern (list #$negationPreds :fort :fort)
+          :cost-expression '*clyc-core-module-cost*
+          :expand 'removal-not-negationpreds-genlpreds-expand
+          :documentation "(#$not (#$negationPreds <predicate> <predicate>)), when one of the two
+is the other or a spec-pred of it"
+          :example "(#$not (#$negationPreds #$superTaxons #$genls))")))
+
+;;; [Clyc] NEW 2027-01-02 (forms test negcnt): negation by failure, the query
+;;; property :NEGATION-BY-FAILURE?. The modules the original lists in
+;;; *MODULES-REQUIRE-NEGATION-BY-FAILURE* were not shipped. From what the
+;;; server does: with the property on, (#$not (P a b)) for one of the
+;;; hierarchy predicates below is true when (P a b) is not, with the support
+;;; (:MINIMIZE (#$not (P a b))): (#$not (#$genlPreds #$innerLayerOf #$isa)),
+;;; (#$not (#$genlMt #$BaseKB #$BiologyMt)), (#$not (#$quotedIsa
+;;; #$LexicalSuffix #$TerrorismOntologyConstant)); and no answer for
+;;; (#$not (#$genlPreds #$innerLayerOf #$layerOf)), which is a true link.
+;;; Without the property none of them applies. Not #$negationInverse, though
+;;; the original's list names a module for it: the server answered none of
+;;; 41 such questions (forms test nbfcnt).
+(defun removal-negation-by-failure-required (asent &optional sense)
+  (declare (ignore sense))
+  (and *negation-by-failure*
+       (fully-bound-p asent)
+       (every #'fort-p (atomic-sentence-args asent))
+       (notany #'clyc-hypothetical-stand-in? (atomic-sentence-args asent))
+       t))
+
+(defun removal-negation-by-failure-expand (asent &optional sense)
+  (declare (ignore sense))
+  (when (and *negation-by-failure*
+             (null (removal-recursive-ask asent *mt*)))
+    (removal-add-node (make-hl-support :minimize (list #$not asent))))
+  nil)
+
+(toplevel
+  (loop for (name predicate) in (list (list :removal-not-isa-collection-check #$isa)
+                                      (list :removal-not-quoted-isa-collection-check #$quotedIsa)
+                                      (list :removal-not-conceptually-related #$conceptuallyRelated)
+                                      (list :removal-not-disjointwith-by-failure #$disjointWith)
+                                      (list :removal-not-genlinverse-by-failure #$genlInverse)
+                                      (list :removal-not-genlmt-check #$genlMt)
+                                      (list :removal-not-genlpreds-by-failure #$genlPreds)
+                                      (list :removal-not-superset-by-failure #$genls)
+                                      (list :removal-not-negationpreds-check #$negationPreds))
+        do (inference-removal-module name
+             (list :sense :neg
+                   :predicate predicate
+                   :required-pattern (list predicate :fort :fort)
+                   :required 'removal-negation-by-failure-required
+                   :cost-expression '*clyc-core-module-cost*
+                   :expand 'removal-negation-by-failure-expand
+                   :documentation "(#$not (<predicate> <fort> <fort>)) with :NEGATION-BY-FAILURE? on:
+true when the sentence itself is not"
+                   :example "(#$not (#$genlMt #$BaseKB #$BiologyMt))"))))
+
 ;;; (#$backchainRequired P): what is true of P is to come from rules, not
 ;;; from looking. LarKC did not ship removal-modules-backchain-required. NEW,
 ;;; from what the server does: with the assertion, a literal of P gets no

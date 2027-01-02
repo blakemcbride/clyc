@@ -954,6 +954,13 @@ negated literal."
          ;; no answer
          (ignore-errors (hlmt-p *mt*))
          (not (member pred (list #$admittedSentence #$admittedArgument)))
+         ;; [Clyc] 2027-01-02 (forms test nbfcnt): not for #$negationInverse
+         ;; between two terms. The server has no answer for (#$not
+         ;; (#$negationInverse #$Dog #$superTaxons)) or with (#$JuvenileFn
+         ;; #$Dog) there, and gives the :ADMIT proof for the number 3 and
+         ;; for the same questions with #$negationPreds and #$genlInverse.
+         (not (and (eq pred #$negationInverse)
+                   (every #'fort-p (atomic-sentence-args asent))))
          ;; Judged leniently, as an assert is, not strictly as
          ;; #$admittedSentence is: the server does not deny a stored fact
          ;; whose argument has its type in a microtheory out of view,

@@ -7543,7 +7543,7 @@ documentation string, it is given.
 - `notify-user`: [Clyc] Signals the error the OpenCyc 4.0 server signals for every call (api-hollow-clyc.lisp).
 - `nreconc`: Return (NCONC (NREVERSE X) Y).
 - `nreverse`: Return a sequence of the same elements in reverse order; the argument    is destroyed.
-- `nset-difference`: Destructively return the elements of LIST1 which are not in LIST2.
+- `nset-difference`: SubL's order: the elements of LIST1 that are not in LIST2, as they stand in LIST1.
 - `nset-exclusive-or`: Destructively return a list with elements which appear but once in LIST1    and LIST2.
 - `nstring-capitalize`
 - `nstring-downcase`
@@ -7560,7 +7560,7 @@ documentation string, it is given.
 - `num-best-gaf-lookup-index`
 - `num-hlmt-index`: The number of assertions at the microtheory index of MT. (For a microtheory whose assertions are not indexed by it, as #$BaseKB, the server gives a small number of another kind, 604; 0 here.)
 - `numberp`: Return true if OBJECT is a NUMBER, and NIL otherwise.
-- `nunion`: Destructively return the union of LIST1 and LIST2.
+- `nunion`: SubL's order: LIST1 and then the elements of LIST2 that are not in it.
 - `oddp`: Is this integer odd?
 - `old-add-suf-defn`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives when the argument is of the kind it takes, and refuses another (api-hollow-clyc.lisp).
 - `old-add-suf-quoted-defn`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives when the argument is of the kind it takes, and refuses another (api-hollow-clyc.lisp).
@@ -7863,7 +7863,7 @@ documentation string, it is given.
 - `sme-lexify-term-with-id`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives (api-hollow-clyc.lisp).
 - `software-type`: Return a string describing the supporting software.
 - `software-version`: Return a string describing version of the supporting software, or NIL   if not available.
-- `sort`: Destructively sort SEQUENCE. PREDICATE should return non-NIL if    ARG1 is to precede ARG2.
+- `sort`
 - `spec-pos-pred?`: [Clyc] Gives the fixed value the OpenCyc 4.0 server gives (api-hollow-clyc.lisp).
 - `specs`: The collections asserted to be specs of COL.
 - `sqrt`: Return the square root of NUMBER.
@@ -7952,7 +7952,7 @@ documentation string, it is given.
 - `undeclare-inference-removal-module`: Take the removal module NAME out of use. Returns T if there was one.
 - `unify-el-possible`: [Clyc] Whether the EL formulas FORMULA1 and FORMULA2 could be made equal by giving their variables values: a variable goes with anything, lists go together when they are as long as each other and their items go together.
 - `unintern`: Makes SYMBOL no longer present in PACKAGE. If SYMBOL was present then T is returned, otherwise NIL. If PACKAGE is SYMBOL's home package, then it is made uninterned.
-- `union`: Return the union of LIST1 and LIST2.
+- `union`: SubL's order: LIST1, with each element of LIST2 that is not there yet put in front.
 - `union-mt-relevance-contexts`: [Clyc] One microtheory that stands for looking in all of MTS: of two, the one that sees the other when one does; otherwise their #$MtUnionFn term.
 - `unread-char`
 - `update-test-results` (*not defined*)
