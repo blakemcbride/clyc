@@ -305,6 +305,26 @@ place as SubL has them: REQUIRED arguments, then one for each of KEYWORDS."
          (cons 'clyc-subl-make-string (cdr form)))
         (t form)))
 
+(defun clyc-api-binding-operator-kind (operator)
+  "[Clyc] How the second element of a form of OPERATOR names variables:
+:BINDINGS a list of (VARIABLE FORM ...), :SPEC one (VARIABLE FORM ...),
+:PATTERN variables only; NIL for an operator that binds none there."
+  (and (symbolp operator) operator
+       (let ((name (symbol-name operator)))
+         (cond ((member name '("CLET" "LET" "LET*" "CDO" "DO" "DO*") :test #'string=)
+                :bindings)
+               ((member name '("CDOTIMES" "CDOLIST" "CSOME" "CDOHASH" "DOLIST" "DOTIMES"
+                               "CDOSUBLISTS" "DO-ALIST" "DO-PLIST" "CDOLIST-NUMBERED"
+                               "DO-LIST" "DO-LIST-INDEX")
+                        :test #'string=)
+                :spec)
+               ((member name '("LAMBDA" "CMULTIPLE-VALUE-BIND" "MULTIPLE-VALUE-BIND"
+                               "CDESTRUCTURING-BIND" "DESTRUCTURING-BIND"
+                               "CMULTIPLE-VALUE-SETQ")
+                        :test #'string=)
+                :pattern)
+               (t nil)))))
+
 (defun clyc-api-expand-backquotes (form)
   (cond ((atom form) form)
         ((eq (car form) 'quote) form)
@@ -316,12 +336,35 @@ place as SubL has them: REQUIRED arguments, then one for each of KEYWORDS."
               (find #\` (second form)))
          (list 'clyc-api-read-from-string (second form)))
         (t (let ((result nil)
-                 (rest form))
+                 (rest form)
+                 (index 0)
+                 (binder (clyc-api-binding-operator-kind (car form))))
              (loop while (consp rest)
                    do (let ((item (pop rest)))
-                        (if (and (clyc-api-marker? item "`") (consp rest))
-                            (push (clyc-api-backquote-template (pop rest)) result)
-                            (push (clyc-api-expand-backquotes item) result))))
+                        (cond ((and (clyc-api-marker? item "`") (consp rest))
+                               (push (clyc-api-backquote-template (pop rest)) result))
+                              ;; [Clyc] 2027-01-02: the variables an operator
+                              ;; binds are not calls. (clet ((log nil)) ...)
+                              ;; had its binding rewritten as a call of the
+                              ;; SubL LOG and LOG was unbound in the body
+                              ;; (forms test sublforms).
+                              ((and binder (= index 1) (consp item))
+                               (push (ecase binder
+                                       (:bindings
+                                        (mapcar (lambda (binding)
+                                                  (if (consp binding)
+                                                      (cons (car binding)
+                                                            (mapcar #'clyc-api-expand-backquotes
+                                                                    (cdr binding)))
+                                                      binding))
+                                                item))
+                                       (:spec
+                                        (cons (car item)
+                                              (mapcar #'clyc-api-expand-backquotes (cdr item))))
+                                       (:pattern item))
+                                     result))
+                              (t (push (clyc-api-expand-backquotes item) result)))
+                        (incf index)))
              (let ((expanded (nreverse result)))
                (when rest
                  (setf (cdr (last expanded)) rest))

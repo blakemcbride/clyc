@@ -826,7 +826,11 @@ Same condition-variable wakeup mechanism as process-wait."
        (unless ,finished (setq ,var ,value))
        nil)))
 (defmacro cunwind-protect (protected &body cleanup) `(unwind-protect ,protected ,@cleanup))
-(defmacro cdo (vars end &body body) `(do ,vars ,end ,@body))
+;; [Clyc] 2027-01-02: DO*, not DO. SubL's CDO steps its variables one after
+;; the other, so a later step sees the new value of an earlier variable: on
+;; the OpenCyc server (cdo ((i 0 (+ i 1)) (acc nil (cons i acc))) ((= i 3) acc))
+;; is (3 2 1), and was (2 1 0) here (forms test sublforms).
+(defmacro cdo (vars end &body body) `(do* ,vars ,end ,@body))
 (defmacro csetf (&rest pairs) `(setf ,@pairs))
 (defmacro pcase (key &body clauses) `(case ,key ,@clauses))
 (defmacro cprogv (symbols values &body body) `(progv ,symbols ,values ,@body))
