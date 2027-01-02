@@ -554,7 +554,19 @@ Q inherits the predicate has too: the server answers
                                (tva-declared-spec-preds pred))))
       (let ((specs (tva-specs q)))
         (when specs
-          (push (list (cons q (atomic-sentence-args asent)) specs) cases))))
+          (push (list (cons q (atomic-sentence-args asent)) specs) cases)
+          ;; [Clyc] 2027-01-02 (forms test gpcnt): a symmetric predicate
+          ;; below the one asked is read the other way round too. The server
+          ;; answers (#$no #$EndingAnAgreement ?X) (#$disjointWith is below
+          ;; #$no) with #$Collection, #$Person and eleven more that are
+          ;; asserted as (#$disjointWith <answer> <a genl of the term>);
+          ;; only the facts with the genl in first place were found.
+          ;; (The predicate asked is the case that matters: the facts of
+          ;; the predicates below it are gathered for it, in stored order.)
+          (when (and (= 2 (length (atomic-sentence-args asent)))
+                     (ignore-errors (symmetric-predicate? q)))
+            (push (list (list q (atomic-sentence-arg2 asent) (atomic-sentence-arg1 asent)) specs)
+                  cases)))))
     (nreverse cases)))
 
 ;; [Clyc] 2026-12-26: what the lookup module passes over, the tva modules
@@ -581,15 +593,23 @@ transitive closure mode asks for it, and whose code was stripped."
           do (multiple-value-bind (assertions allowed) (tva-candidate-assertions case-asent specs)
                (dolist (assertion assertions)
                  (let* ((asserted (rest (gaf-formula assertion)))
-                        (tuple (loop for arg in args
-                                     for value in asserted
-                                     for values in allowed
-                                     collect (if values arg value))))
+                        ;; [Clyc] 2027-01-02: a case of TVA-CASES may have
+                        ;; the two arguments the other way round (a
+                        ;; symmetric predicate); its tuple is turned back.
+                        (case-args (atomic-sentence-args case-asent))
+                        (swapped? (not (equal case-args args)))
+                        (case-tuple (loop for arg in case-args
+                                          for value in asserted
+                                          for values in allowed
+                                          collect (if values arg value)))
+                        (tuple (if swapped? (reverse case-tuple) case-tuple))
+                        (asserted (if swapped? (reverse asserted) asserted)))
                    ;; the assertion itself is the lookup module's answer,
                    ;; unless its direction is :code, which lookup passes
                    ;; over: the server gives (#$resultIsa #$DBEntryFn #$Thing),
                    ;; a :code fact, with a :tva support (answers test sampand).
-                   (unless (and (equal tuple asserted)
+                   (unless (and (not swapped?)
+                                (equal tuple asserted)
                                 (clyc-lookup-takes-assertion? assertion))
                      (let ((v-bindings (term-unify args tuple t t)))
                        (when (and v-bindings (not (gethash v-bindings results)))
