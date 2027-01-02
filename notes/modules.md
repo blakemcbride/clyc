@@ -782,3 +782,14 @@ A trial rule that fits the T answers ("the genls are left out only when the two 
 
 The TVA answers of `(P a ?X)` take the stored facts of P and of the predicates below it whose first argument is reached from `a` through the transitive predicate the KB declares (`#$genls` for `#$no`, `#$disjointWith`). For a symmetric P the server also takes the facts whose second argument is reached that way: `(#$disjointWith #$Collection #$Individual)` gives `(#$no #$EndingAnAgreement #$Collection)`. `tva-cases` now adds, for a symmetric predicate of two arguments, the case with the arguments the other way round, and the answers' tuples are turned back (forms test `gpcnt`).
 
+## Facts of direction `:code` (2027-01-02)
+
+The KB stores 69 facts with direction `:code` (37 with two arguments: the eleven `#$definingTimeUnit` facts, ten `#$genlPreds` links, seven `(#$resultIsa F #$Thing)` and others). What the server does with one, found by `metacnt` and `codecnt`:
+
+- the plain question is answered (by `:tva` or by the hierarchy; the lookup module passes the assertion over);
+- it is not an asserted fact: `#$assertedSentence`, `#$exactlyAssertedSentence` and `#$ist-Asserted` have no answer for it, and `#$assertedTermSentences` leaves it out of a term's sentences;
+- it does not answer `(?P a b)`;
+- `(#$ist ?MT F)` names the microtheory it is stored in.
+
+Clyc the same now.
+

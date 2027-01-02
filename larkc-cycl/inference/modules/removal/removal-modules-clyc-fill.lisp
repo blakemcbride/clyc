@@ -110,6 +110,11 @@ predicate is a variable; looked up through its first indexed argument."
          (lambda (assertion)
            (and (gaf-assertion? assertion)
                 (assertion-has-truth assertion :true)
+                ;; [Clyc] 2027-01-02 (forms test codecnt): not a fact of
+                ;; direction :code, which the lookup passes over for a
+                ;; given predicate too: the server has no answer for
+                ;; (?P #$CalendarMonth #$MonthsDuration) (36 such facts).
+                (not (eq :code (assertion-direction assertion)))
                 (relevant-mt? (assertion-mt assertion))
                 (= arity (length (rest (gaf-formula assertion))))
                 (term-unify asent (gaf-formula assertion) t t)))

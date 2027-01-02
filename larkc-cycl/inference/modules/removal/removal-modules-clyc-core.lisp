@@ -969,8 +969,13 @@ conjunction was given up, (#$and (#$isa ?X COL) (#$knownSentence
           ;; #$GeneralLexiconMt); otherwise #$InferencePSC, as for
           ;; (#$ist ?MT (#$disjointWith #$Dog #$Cat)).
           ((and (consp bound-sentence) (fully-bound-p bound-sentence))
+           ;; [Clyc] 2027-01-02 (codecnt): and #$resultIsa, whose :code
+           ;; facts are answered with a :tva support: (#$ist ?MT
+           ;; (#$resultIsa #$DBEntryFn #$Thing)) gives
+           ;; #$UniversalVocabularyMt, where that fact is stored.
            (or (and (member (formula-arg0 bound-sentence)
-                            (list #$genlMt #$genlPreds #$genlInverse #$quotedIsa #$disjointWith))
+                            (list #$genlMt #$genlPreds #$genlInverse #$quotedIsa #$disjointWith
+                                  #$resultIsa))
                     (remove-duplicates
                      (mapcar #'assertion-mt
                              (remove-if-not (lambda (assertion)
