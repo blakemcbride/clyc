@@ -1114,3 +1114,7 @@ Left (8): asserting a fact again into a microtheory with a time dimension or int
 ## Symmetric predicates and the stored order (2027-01-02)
 
 A fact of a symmetric predicate is stored with its arguments in canonical order, and for two constants that order is the order of their external identifiers (`canonicalizer-constant-<`). A constant made now has a random identifier on both systems, so which of `(r A B)` and `(r B A)` is stored differs from run to run. While the predicate is symmetric that does not show: assert, unassert and questions sort first. Once `(#$isa r #$SymmetricBinaryPredicate)` is withdrawn, the stored fact stays as it is, a question gives only that order, and `cyc-unassert` of the other order returns T and removes nothing, on the server as in Clyc.
+
+## Editing functions with no reference (2027-01-01)
+
+From the scenario `bkscen`: on the OpenCyc server `cyc-rename-variables` returns NIL and changes nothing whatever the shape of its list; `ke-assert`, `ke-unassert`, `ke-create`, `ke-kill` (without `-now`) only queue and return T, and refuse a Guest; `fi-timestamp-assertion-int` and the `fi-tms-reconsider-...-int` functions are not defined. Clyc carries each out. The `kb-set-assertion-...` functions, `kb-rename-constant` and `fi-reassert-int` agree step for step.

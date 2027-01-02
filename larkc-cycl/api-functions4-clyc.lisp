@@ -1049,7 +1049,14 @@ if it is provably possible to do so without changing the logical intent of SENTE
 RENAME-VARIABLE-LIST is a list of (OLD . NEW) pairs of EL variables. [Clyc] Nothing is
 done when two variables would get the same name. The change is not written to the journal."
   (let ((assertion (ignore-errors (find-assertion-cycl sentence (or mt *mt*)))))
-    (when (and (assertion-p assertion) (listp rename-variable-list))
+    (when (and (assertion-p assertion) (listp rename-variable-list)
+               ;; [Clyc] 2027-01-01: a pair that is not (OLD . NEW) of
+               ;; names, such as (?Z ?W), gives NIL and not a Lisp error
+               (every (lambda (pair)
+                        (and (consp pair)
+                             (typep (car pair) '(or string symbol))
+                             (typep (cdr pair) '(and (or string symbol) (not null)))))
+                      rename-variable-list))
       (flet ((bare (name)
                (string-upcase (string-left-trim "?" (string name)))))
         (let* ((old-names (assertion-variable-names assertion))
