@@ -287,6 +287,22 @@ gives the server's numbers for (#$or (#$isa ?X #$Planet) (#$genls ?X #$Planet))
            (and (eq (first sentence) #$implies)
                 (null (sentence-free-variables (second sentence)))))))
 
+;; [Clyc] NEW 2027-01-02. The terms that stand in for the variable of a
+;; #$forAll. Such a term is any thing at all, so what the KB does not say of
+;; it is not thereby false (see REMOVAL-COMPLETELY-DECIDABLE-NEG-REQUIRED).
+(defglobal *clyc-hypothetical-stand-ins* (make-hash-table :test #'eq))
+
+;; T while the #$forAll code itself asks whether the antecedent can hold of
+;; the stand-in at all (a closed antecedent); that test is meant to see the
+;; closed world.
+(defvar *clyc-stand-in-closed-world-ok?* nil)
+
+(defun clyc-hypothetical-stand-in? (term)
+  (and (not *clyc-stand-in-closed-world-ok?*)
+       (constant-p term)
+       (gethash term *clyc-hypothetical-stand-ins*)
+       t))
+
 (defun new-hypothetical-constant (prefix)
   (loop for name = (format nil "~a-~d" prefix (incf *hypothetical-term-counter*))
         unless (find-constant name)
@@ -354,15 +370,17 @@ above."
                       ;; :conditional-sentence? (steps-test.sh hypscen).
                       (if (and for-all?
                                (ignore-errors
-                                (new-cyc-query (list #$not antecedent)
-                                               (if real-mt? (suppose-mt) mt)
-                                               '(:max-number 1))))
+                                (let ((*clyc-stand-in-closed-world-ok?* t))
+                                  (new-cyc-query (list #$not antecedent)
+                                                 (if real-mt? (suppose-mt) mt)
+                                                 '(:max-number 1)))))
                           (setf contradiction? t)
                           (ignore-errors (cyc-assert-wff antecedent (suppose-mt)))))))
              (stand-in (variable sentence)
                (let ((term (new-hypothetical-constant
                             (hypothetical-term-prefix variable sentence))))
                  (push term made)
+                 (setf (gethash term *clyc-hypothetical-stand-ins*) t)
                  (push (cons term variable) stand-ins)
                  term))
              ;; [Clyc] 2026-12-30 (steps test schoolscen). When the new term

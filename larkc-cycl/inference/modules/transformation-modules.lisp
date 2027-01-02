@@ -284,7 +284,17 @@ and permission notice:
               (transformation-add-node
                rule examine :pos v-bindings
                (list (make-hl-support :genlpreds
-                                      (list #$genlPreds spec-pred predicate))))))))))
+                                      (list #$genlPreds spec-pred predicate))))
+              ;; [Clyc] 2027-01-02 (forms test widecnt; probed on fresh
+              ;; terms): only the first conclusion of the rule that fits.
+              ;; With (#$implies (T ?X ?Y) (#$or (S ?X ?Y) (S ?Y ?X))), S
+              ;; below G, and a proof that goes through the second
+              ;; conclusion only, the server proves the S sentence and not
+              ;; the G one. Clyc used every conclusion, and so proved
+              ;; (#$broaderTerm <individual> <individual>) for any two, by
+              ;; the second conclusion of a rule about
+              ;; #$SetOrCollectionDifferenceFn and #$elementOf.
+              (return-from trans-predicate-genlpreds-pos-expand nil)))))))
   nil)
 
 (defun trans-predicate-genlpreds-required (asent)

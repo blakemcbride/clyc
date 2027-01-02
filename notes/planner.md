@@ -594,3 +594,7 @@ Now (`clyc-rule-closed-requirement-unmet?` in `abnormal.lisp`, called from `hand
 
 Effect: `(#$broaderTerm #$DogLitterX ?X)` at depth 1 takes 3 s and 15,436 problems and ends with `:EXHAUST-TOTAL` (the server: 29,223 problems; its extra ones are the `#$resultIsa` facts listed for `(#$natFunction T ?F)`, which Clyc answers first and finds empty). The forms test `rule1cnt` (120 such questions) runs in 1.5 minutes where it took about 50, and is 120 of 120.
 
+## A rule used for a predicate above its own: the first fitting conclusion only (2027-01-02)
+
+`:trans-predicate-genlpreds-pos` lets a rule that concludes `(S ...)` answer a literal `(G ...)` when S is below G. Its expand function was stripped and reconstructed on 2026-12-2x to try every conclusion of the rule with S. The server tries one: with `(#$implies (T ?X ?Y) (#$or (S ?X ?Y) (S ?Y ?X)))`, `(#$arg1Isa S #$Collection)`, `(T a K)` and `(#$genlPreds S G)`, it proves `(S K a)` (through the second conclusion; the first conclusion's other disjunct is refuted by `:ADMIT`) and does not prove `(G K a)`, nor answers `(G K ?Z)` or `(G ?Z a)`. Clyc now stops at the first conclusion that unifies. Not probed: whether "first" means the first in the stored clause or the first that unifies (in every case seen the first one unifies).
+

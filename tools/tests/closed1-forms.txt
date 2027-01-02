@@ -275,3 +275,4 @@
 (new-cyc-query (quote (#$not (#$argsIsa #$Ell #$SingleFixedDimensionMicrotheory))) #$EverythingPSC (quote (:max-transformation-depth 1 :max-time 30)))
 (new-cyc-query (quote (#$not (#$argsIsa #$Ell #$NumericInterval))) #$EverythingPSC (quote (:max-transformation-depth 1 :max-time 30)))
 (new-cyc-query (quote (#$unknownSentence (#$argsIsa #$Ell #$SingleFixedDimensionMicrotheory))) #$EverythingPSC)
+(new-cyc-query (quote (#$broaderTerm #$CityOfMusayidQatar #$MarathonOilCorp)) #$EverythingPSC (quote (:max-transformation-depth 1 :max-time 30)))

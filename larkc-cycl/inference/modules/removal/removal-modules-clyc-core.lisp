@@ -421,6 +421,14 @@ sentence of a variable-arity relation by #$admittedSentence."
                       (not (and (fort-p (car arg))
                                 (ignore-errors (function? (car arg)))))))
                (atomic-sentence-args asent))
+       ;; [Clyc] 2027-01-02 (forms test widecnt): not for the term that
+       ;; stands in for the variable of a #$forAll. It is not among the
+       ;; listed instances of a #$completelyEnumerableCollection, and so
+       ;; (#$forAll ?Y (#$or (#$isa ?Y K) (#$not (#$isa ?Y C)))) came out
+       ;; true for any K; the server does not prove it. Through a KB rule
+       ;; with such a condition that proved (#$broaderTerm #$Individual
+       ;; <any term>).
+       (notany #'clyc-hypothetical-stand-in? (atomic-sentence-args asent))
        (removal-completely-decidable-neg-gaf asent)
        t))
 
