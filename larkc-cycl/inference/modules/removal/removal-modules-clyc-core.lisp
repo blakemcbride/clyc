@@ -214,10 +214,12 @@
                (ignore-errors (quiet-has-type? term col *mt*))))
          (ignore-errors (pred-values-in-relevant-mts relation #$argsIsa *mt*))))
 
-(defun removal-admitted-argument-check-expand (asent &optional sense)
-  (declare (ignore sense))
-  (destructuring-bind (term argnum relation) (formula-args asent)
-    (when (and (integerp argnum)
+(defun clyc-admitted-argument? (term argnum relation)
+  "[Clyc] NEW. T when TERM is admitted as argument ARGNUM of RELATION, as the
+server's #$admittedArgument has it. Also used for each argument of a
+sentence of a variable-arity relation by #$admittedSentence."
+  (progn
+    (and (and (integerp argnum)
                (fort-p relation)
                ;; [Clyc] and a relation: the server admits nothing as an
                ;; argument of #$Cat or #$BaseKB (answers test modjoin2)
@@ -262,7 +264,18 @@
                ;; test admcol2: 168 checks at places 7 and up of relations
                ;; with a fixed arity of 7 to 9, none admitted).
                (<= argnum 6)
+               ;; A number or a string is no kind of a collection (varadm:
+               ;; the place of a variable-arity relation with #$arg1Genl).
+               (or (not (clyc-variable-arity-relation? relation))
+                   (fort-p term)
+                   (consp term)
+                   (every (lambda (col) (eq col #$Thing))
+                          (ignore-errors (argn-genl relation argnum *mt*))))
+               ;; A number or a string gets the full check at any place
+               ;; (steps test varadm: 5 and "s" are admitted nowhere a
+               ;; collection of the scenario is asked for).
                (if (and (clyc-variable-arity-relation? relation)
+                        (fort-p term)
                         (let ((rest-from (ignore-errors (arg-and-rest-isa-min-argnum relation *mt*))))
                           (not (and (integerp rest-from) (< argnum rest-from)))))
                    ;; Its #$argsIsa collections are asked for in full,
@@ -290,6 +303,12 @@
                    (ignore-errors (let ((*at-check-arg-format?* nil)
                                         (*clyc-defn-wff-depth* 99))
                                     (relation-arg-ok? relation term argnum *mt*)))))
+         t)))
+
+(defun removal-admitted-argument-check-expand (asent &optional sense)
+  (declare (ignore sense))
+  (destructuring-bind (term argnum relation) (formula-args asent)
+    (when (clyc-admitted-argument? term argnum relation)
       (removal-add-node (make-hl-support :opaque asent))))
   nil)
 

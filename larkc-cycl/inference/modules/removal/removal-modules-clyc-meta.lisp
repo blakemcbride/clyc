@@ -890,15 +890,33 @@ deduction)."
                ;; typefam2, typefam3). And the strict check alone let pass
                ;; what an assert refuses (an instance with a disjoint second
                ;; type), which the server does not admit either.
-               (if (some (lambda (arg)
-                           (and (consp arg)
-                                (not (and (fort-p (car arg))
-                                          (ignore-errors (reifiable-functor? (car arg)))))))
-                         (formula-args (nart-expand sentence)))
-                   (ignore-errors (el-wff? sentence *mt*))
-                   (and (ignore-errors (let ((*wff-mode* :strict))
-                                         (el-wff? sentence *mt*)))
-                        (ignore-errors (el-wff? sentence *mt*)))))
+               ;; [Clyc] 2027-01-02 (steps test varadm): a sentence of a
+               ;; variable-arity predicate is judged argument by argument
+               ;; as #$admittedArgument judges each (a term that may have
+               ;; the type is admitted, and nothing past the sixth place),
+               ;; and as an assert judges the whole.
+               (cond
+                 ((let ((relation (formula-arg0 sentence)))
+                    (and (fort-p relation)
+                         (ignore-errors (predicate? relation))
+                         (clyc-variable-arity-relation? relation)))
+                  (and (ignore-errors (el-wff? sentence *mt*))
+                       (let ((relation (formula-arg0 sentence))
+                             (argnum 0))
+                         (every (lambda (arg)
+                                  (incf argnum)
+                                  (clyc-admitted-argument? arg argnum relation))
+                                (formula-args sentence)))))
+                 ((some (lambda (arg)
+                          (and (consp arg)
+                               (not (and (fort-p (car arg))
+                                         (ignore-errors (reifiable-functor? (car arg)))))))
+                        (formula-args (nart-expand sentence)))
+                  (ignore-errors (el-wff? sentence *mt*)))
+                 (t
+                  (and (ignore-errors (let ((*wff-mode* :strict))
+                                        (el-wff? sentence *mt*)))
+                       (ignore-errors (el-wff? sentence *mt*))))))
       (list (list sentence)))))
 
 ;; ASSUMPTION: a sentence is consistent when it is well formed and its negation

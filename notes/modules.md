@@ -731,3 +731,8 @@ Found from one answer: `(#$broaderTerm #$RiverBend-NuclearPowerPlant ?X)` at rul
 
 The conclusions drawn this way are odd ones (a power plant is a path), but they are the server's, and the argument check itself is now the same on 2,026 checks. `prules` went from 74 to 77 of 78 and `mtrules` from 99 to 100 of 102 with it; the question that started it has the server's 79 answers exactly.
 
+Later the same day, from a scenario on freshly made relations (`varadm`, 31 of 31; generator `gen/mkvaradm.py`; 25 before):
+
+- `#$admittedSentence` for a sentence of a variable-arity predicate is judged the same way: each argument as `#$admittedArgument` judges it (`clyc-admitted-argument?`, now shared), and the whole as an assert does. `(P a n n)`, with `n` only an `#$Individual` and the rest places asking for a collection `n` is not known to be in, is admitted; seven arguments are not.
+- A number or a string gets no such leniency: it is admitted only where the full check admits it, and at no place with an `#$argGenl`.
+
