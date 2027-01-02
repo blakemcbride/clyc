@@ -995,12 +995,16 @@ result. Outside a task processor it is returned in a list instead."
     (when (inference-p inference)
       (let ((properties (copy-list properties)))
         (setf (getf properties :continuable?) t)
-        (multiple-value-bind (answers halt-reason)
-            (continue-inference inference properties)
-          (when (and inference-answer-process-function
-                     (fboundp inference-answer-process-function))
-            (setf answers (funcall inference-answer-process-function answers)))
-          (clyc-open-cyc-post-run inference answers halt-reason nil))))))
+        ;; [Clyc] 2027-01-02: CONTINUE-INFERENCE refuses an inference with
+        ;; nothing more; the client is told so, with no answers, as before.
+        (if (continuable-inference-p inference)
+            (multiple-value-bind (answers halt-reason)
+                (continue-inference inference properties)
+              (when (and inference-answer-process-function
+                         (fboundp inference-answer-process-function))
+                (setf answers (funcall inference-answer-process-function answers)))
+              (clyc-open-cyc-post-run inference answers halt-reason nil))
+            (clyc-open-cyc-post-run inference nil (inference-suspend-status inference) nil))))))
 
 (defun open-cyc-release-inference-resources-for-client ()
   "Nothing is kept for a client beyond the problem stores it can destroy."

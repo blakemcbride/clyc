@@ -556,3 +556,12 @@ Answers: `modjoin` 135 of 143 (133), the rest unchanged (`modex` 138, `modex2` 5
 
 The sets now: `tqm` 5 of 282, `tqk` 1 of 47, `tqp` 3 of 377, `tqt` 26 of 520, `tqs` 26 of 139, `tqq` 2 of 18, `tqx` 12 of 92, `tqr` (depth 1, three steps) 2 of 188. Nearly all that is left in `tqt` and `tqs` is the lookup Clyc keeps for a literal with every place open, where the server makes no tactic (on purpose). Left in `tqx`: `(#$equals 5 6)` and a closed `#$assertedSentence` (no tactic on the server), `#$sentenceImplies`, `#$temporallySubsumes`, `(#$arg1Isa #$genls #$Planet)` (an extra `REMOVAL-RELATION-TYPE`), `#$evaluate` of a wrong value.
 
+## Continued inferences and the halt reason (2027-01-02)
+
+What the server does, from `contq` to `contq5` and its tactics after a stop:
+
+- A continuable question (`:continuable? t`; the depth default is 0) that runs out of work halts `:EXHAUST` when something is only set aside, `:EXHAUST-TOTAL` when nothing is. What is set aside at the depth limit is a problem with a possible `DETERMINE-NEW-TRANSFORMATION-TACTICS` tactic that the strategy would not throw away: an ordinary predicate's literal, also as a part of a conjunction. `#$isa` and `#$genls` literals (no rule use without the encouraging facts), a literal a complete module answered, and any question with `:transformation-allowed? nil` leave nothing: `:EXHAUST-TOTAL`. A question that is not continuable is always `:EXHAUST-TOTAL`.
+- Continued at the same depth it halts `:EXHAUST` again, with no answers, as often as asked. Continued at a greater depth it takes the rule steps; when nothing deeper waits it halts `:EXHAUST-TOTAL`.
+- `:continuable?` is a property of each run and NIL when not given: a run continued with no properties is the last one. `continue-inference` on an inference that cannot be continued (halted `:EXHAUST-TOTAL`, or last run without `:continuable? t`, also after `:MAX-NUMBER`) signals "Got invalid type for object ... Wanted type: CONTINUABLE-INFERENCE-P".
+
+In Clyc: `balanced-strategy-chooses-to-leave-problem-set-aside?` and `clyc-problem-awaits-transformation?` decide what stays set aside when the run ends (`balanced-strategy-throw-away-uninteresting-set-asides-int` scans the store, since a part of a conjunction is not in the strategy's own list, and keeps the root problem with it: the wish for rule steps reaches the parts from the root when the run is continued). The earlier patch at the end of `new-cyc-query` that turned every `:EXHAUST-TOTAL` at depth 0 into `:EXHAUST` is gone.

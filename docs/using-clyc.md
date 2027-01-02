@@ -359,17 +359,22 @@ inference is the third value of `new-cyc-query`:
     (new-cyc-query '(#$isa ?X #$Planet) #$EverythingPSC
                    '(:continuable? t :max-number 3))
   ...)                                         ; 3 answers, :MAX-NUMBER
-(continue-inference inference '(:max-number 4)) ; 4 more, :MAX-NUMBER
+(continue-inference inference '(:max-number 4 :continuable? t)) ; 4 more, :MAX-NUMBER
 (continue-inference inference)                  ; the last 4, :EXHAUST-TOTAL
 ```
 
 `:max-number` counts the answers of each run, and only new answers are
-returned. Once the reason is `:exhaust-total` there is nothing more, and
-`continue-inference` returns no answers. `cyc-query` remembers its last
-continuable inference, so `(cyc-continue-query :last '(:max-number 4))` does
-the same without holding the inference. The server needs `:continuable? t`
-passed again on each call; Clyc keeps it on. Disjunctive queries cannot be
-continued.
+returned. As on the server, `:continuable? t` is passed again on each call
+that is to be followed by another: a run continued without it is the last,
+and `continue-inference` on an inference that cannot be continued (one that
+ended `:exhaust-total`, or was last run without `:continuable? t`) signals an
+error. A continuable question that has run out of work ends `:exhaust`, not
+`:exhaust-total`, while some part of it only waits for more rule depth;
+continued with a greater `:max-transformation-depth` it takes those rule
+steps. `cyc-query` remembers its last continuable inference, and
+`(cyc-continue-query :last '(:max-number 4))` continues it, keeps it
+continuable, and gives NIL when there is nothing more. Disjunctive queries
+cannot be continued.
 
 ### When an answer looks wrong
 

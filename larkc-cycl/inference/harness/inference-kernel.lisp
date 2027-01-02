@@ -693,17 +693,10 @@ inference.  Don't forget to @xref destroy-problem-store when you're done.
                (symbol-value '*clyc-api-request?*))
       (error "Formula ~s was not well formed because: ~s" sentence
              (ignore-errors (why-not-wff-ask sentence mt))))
-    ;; [Clyc] 2027-01-01 (random property scenarios, 13 seeds): a question
-    ;; asked with :continuable? t and :max-transformation-depth 0 that runs
-    ;; out of work halts with :EXHAUST on the server (seven cases), unless
-    ;; :transformation-allowed? is NIL. At depth 1 or 2 the harness gives
-    ;; the server's reason already (:EXHAUST or :EXHAUST-TOTAL, 17 cases);
-    ;; at depth 0 it gave :EXHAUST-TOTAL always.
-    (when (and (eq halt-reason :exhaust-total)
-               (ignore-errors (getf query-properties :continuable?))
-               (eql 0 (ignore-errors (getf query-properties :max-transformation-depth)))
-               (ignore-errors (getf query-properties :transformation-allowed? t)))
-      (setf halt-reason :exhaust))
+    ;; [Clyc] 2027-01-02: the halt reason :EXHAUST of a continuable question
+    ;; is no longer set here (it was, for every question at depth 0): it
+    ;; comes from the problems the strategy leaves set aside, see
+    ;; BALANCED-STRATEGY-CHOOSES-TO-LEAVE-PROBLEM-SET-ASIDE?.
     (values results halt-reason inference metrics)))
 
 (defun update-query-metrics-wrt-timing-info (metrics timing-info)
@@ -848,16 +841,16 @@ canonicalized DNF as input.
   "Run a suspended continuable INFERENCE further, under QUERY-PROPERTIES
 (:max-number, :max-time and the other dynamic ones). Returns the new answers,
 the reason it stopped, the inference and the metrics."
-  ;; Whether it can be continued again is itself one of the properties set on
-  ;; each run, so it stays on unless the caller turns it off.
-  (let ((dynamic-properties (extract-query-dynamic-properties
-                             (if (eq (getf query-properties :continuable? :unset) :unset)
-                                 (list* :continuable? t query-properties)
-                                 query-properties))))
-    (if (continuable-inference-p inference)
-        (continue-inference-int inference dynamic-properties dynamic-properties)
-        ;; nothing more to be had: no answers, and why it stopped
-        (values nil (inference-suspend-status inference) inference nil))))
+  ;; [Clyc] 2027-01-02, from the server (tools/tests/contq4-forms.txt):
+  ;; whether it can be continued again is one of the properties of each run
+  ;; and is NIL when not given, so a run continued with no properties ends
+  ;; :EXHAUST-TOTAL; and an inference that cannot be continued is refused
+  ;; with an error (Clyc gave no answers and the old halt reason).
+  (let ((dynamic-properties (extract-query-dynamic-properties query-properties)))
+    (unless (continuable-inference-p inference)
+      (error "Got invalid type for object: ~a. Wanted type: CONTINUABLE-INFERENCE-P Actual type: ~a"
+             inference (type-of inference)))
+    (continue-inference-int inference dynamic-properties dynamic-properties)))
 
 (defun continue-inference-int (inference input-dynamic-properties overridden-dynamic-properties)
   (inference-update-properties inference input-dynamic-properties overridden-dynamic-properties)

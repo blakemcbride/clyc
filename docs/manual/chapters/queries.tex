@@ -174,20 +174,25 @@ answers.
     (setf *inference* inference)
     (list answers why))
 ((#$PlanetTauBooB #$PlanetEarth #$Krypton-ThePlanet) :MAX-NUMBER)
-* (values (continue-inference *inference* '(:max-number 4)))
+* (values (continue-inference *inference*
+                             '(:max-number 4 :continuable? t)))
 (((?X . #$PlanetPluto)) ((?X . #$PlanetUranus)) ((?X . #$PlanetJupiter))
  ((?X . #$PlanetNeptune)))
 * (continue-inference *inference*)
 (((?X . #$PlanetSaturn)) ((?X . #$PlanetVenus)) ((?X . #$PlanetMercury))
  ((?X . #$PlanetMars)))
 :EXHAUST-TOTAL
-#<INFERENCE 0>
-NIL
 \end{clyc}
 
 \kw{max-number} counts the answers of each run, and only new answers are given.
 The template of the first call is not carried over: the later runs gave
 bindings. Pass \kw{return} again if you want it.
+Pass \kw{continuable?} again too on every run that another is to follow: a run
+continued without it is the last, and continuing an inference that cannot be
+continued is an error, as on the OpenCyc server. A continuable question that
+has run out of work stops with \kw{exhaust}, not \kw{exhaust-total}, while
+some part of it only waits for more rule depth; continued with a greater
+\kw{max-transformation-depth} it takes those rule steps.
 A question with \cyc{or} at the top cannot be continued.
 
 \section{Measuring}
@@ -199,7 +204,7 @@ A question with \cyc{or} at the top cannot be continued.
                 #$EverythingPSC
                 '(:metrics (:answer-count :total-steps :problem-count
                             :total-time))))
-(37 63 17 11001/1000000)
+(37 63 17 11/1000)
 \end{clyc}
 
 The names are \kw{answer-count}, \kw{total-steps}, \kw{steps-to-first-answer},
@@ -281,9 +286,7 @@ be left out; then the current microtheory counts, so give it.
 * (why-isa? #$PlanetMars #$AstronomicalBody #$UniverseDataMt)
 (((#$isa #$PlanetMars #$Planet) :TRUE)
  ((#$genls #$Planet #$PlanetaryBody) :TRUE)
- ((#$genls #$PlanetaryBody #$AstronomicalBody) :TRUE)
- (:ISA (#$isa #$genls #$TransitiveBinaryPredicate) #$UniversalVocabularyMt
-  :TRUE-DEF))
+ ((#$genls #$PlanetaryBody #$AstronomicalBody) :TRUE))
 \end{clyc}
 
 \section{Writing good questions}

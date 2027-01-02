@@ -787,8 +787,15 @@ first is the formula in a list when it is asserted in MT itself, else NIL."
   "[Cyc] Continues a query started by @xref cyc-query. If QUERY-ID is :last, the most recent query is continued."
   ;; The server's own cyc-continue-query only signals that it is deprecated.
   (let ((inference (if (eq query-id :last) *last-cyc-query-inference* query-id)))
-    (when (inference-p inference)
-      (continue-inference inference properties))))
+    ;; [Clyc] 2027-01-02: CONTINUE-INFERENCE now takes :continuable? as NIL
+    ;; when it is not given, as on the server; this function of Clyc's own
+    ;; keeps the query continuable unless told otherwise, and gives NIL for
+    ;; a query that has nothing more.
+    (when (continuable-inference-p inference)
+      (continue-inference inference
+                          (if (eq (getf properties :continuable? :unset) :unset)
+                              (list* :continuable? t properties)
+                              properties)))))
 
 ;; [Clyc] 2026-12-31 (apiport test fiport): both are errors on the server,
 ;; with these words. They continued and described the last query here.

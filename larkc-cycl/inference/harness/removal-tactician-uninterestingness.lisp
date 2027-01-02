@@ -648,8 +648,11 @@ because then the intended completeness of META-REMOVAL-TACTIC is inapplicable."
     (let ((thrown-away-count 0))
       (dolist (set-aside-problem set-aside-problems)
         (if (removal-strategy-chooses-to-leave-problem-set-aside? strategy set-aside-problem)
-            ;; Likely re-marks the problem as set-aside
-            (missing-larkc 35463)
+            ;; [Clyc] was (missing-larkc 35463), "likely re-marks the problem
+            ;; as set-aside". RECONSTRUCTED 2027-01-02 as its fellow in the
+            ;; balanced strategy; a continuable question with
+            ;; :transformation-allowed? NIL ended in this error.
+            (strategy-note-problem-set-aside strategy set-aside-problem)
             (incf thrown-away-count)))
       thrown-away-count)))
 

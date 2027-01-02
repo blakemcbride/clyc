@@ -1095,7 +1095,24 @@ because then the intended completeness of META-REMOVAL-TACTIC is inapplicable."
     total-thrown-away-count))
 
 (defun balanced-strategy-throw-away-uninteresting-set-asides-int (strategy)
-  (let ((set-aside-problems (balanced-strategy-set-aside-problems-to-reconsider strategy)))
+  (let ((set-aside-problems (balanced-strategy-set-aside-problems-to-reconsider strategy))
+        (root (strategy-root-problem strategy))
+        (keep-root? nil))
+    ;; [Clyc] NEW 2027-01-02: a part of a conjunction that only waits for
+    ;; rule depth is not in the strategy's list of set-aside problems, and
+    ;; the server's halt reason counts it ((#$and (#$definingMt T ?X)
+    ;; (#$genlMt ?X ?Y)) at depth 0 is :EXHAUST). The root problem is kept
+    ;; with it: when the question is continued at a greater depth, it is
+    ;; from the root that the wish for rule steps reaches the parts again
+    ;; (continued from depth 0 to 1, a join gave none of its rule answers).
+    (when (and (inference-continuable? (strategy-inference strategy))
+               (strategy-sets-aside-all-transformation? strategy))
+      (do-problem-store-problems (id problem (strategy-problem-store strategy))
+        (when (clyc-problem-awaits-transformation? strategy problem)
+          (setf keep-root? t)
+          (pushnew problem set-aside-problems)))
+      (when (and keep-root? root)
+        (pushnew root set-aside-problems)))
     (strategy-clear-set-asides strategy)
     (let ((thrown-away-count 0))
       (dolist (set-aside-problem set-aside-problems)
@@ -1103,24 +1120,37 @@ because then the intended completeness of META-REMOVAL-TACTIC is inapplicable."
             ;; RECONSTRUCTED: a problem that is still only set aside is
             ;; noted again (the set was cleared above); the others count as
             ;; thrown away.
-            (balanced-strategy-chooses-to-leave-problem-set-aside? strategy set-aside-problem)
+            (or (and keep-root? (eq set-aside-problem root))
+                (balanced-strategy-chooses-to-leave-problem-set-aside? strategy set-aside-problem))
             (strategy-note-problem-set-aside strategy set-aside-problem)
             (setf thrown-away-count (+ thrown-away-count 1))))
       thrown-away-count)))
 
-;; [Clyc] declared with no body. ASSUMPTION: a problem stays set aside when
-;; the strategy would still set it aside for one of its motivations. With
-;; this the halt reason of a finished continuable query is :EXHAUST-TOTAL, as
-;; on the server; keeping every problem that is not thrown away for both
-;; motivations gave :EXHAUST.
-;; A strategy that sets aside all transformation (a continuable query with no
-;; rule steps allowed) would keep every problem by the second test, and the
-;; server does not: its finished join is :EXHAUST-TOTAL. So that blanket
-;; reason is not counted.
+;; [Clyc] declared with no body. RECONSTRUCTED 2027-01-02 from the server's
+;; halt reasons and tactics (tools/tests/contq-forms.txt, contq4): a finished
+;; continuable question halts :EXHAUST exactly when some problem still has a
+;; possible tactic that would make rule steps and that the strategy does not
+;; throw away, only holds back for the depth limit. (#$facets-Strict ?X C) at
+;; depth 0 is :EXHAUST and stays so on every continuation at that depth;
+;; (#$isa ?X C) and (#$genls C ?X), where rules are not used, and a literal
+;; answered by a complete module are :EXHAUST-TOTAL; so is any question
+;; that cannot be continued. Before, every problem was kept when the
+;; strategy set aside all transformation, or none.
+(defun clyc-problem-awaits-transformation? (strategy problem)
+  (dolist (tactic (problem-tactics problem) nil)
+    (when (and (eq :possible (tactic-status tactic))
+               (or (meta-transformation-tactic-p tactic)
+                   (transformation-tactic-p tactic))
+               (not (ignore-errors
+                     (balanced-strategy-chooses-to-throw-away-tactic? strategy tactic :transformation))))
+      (return t))))
+
 (defun balanced-strategy-chooses-to-leave-problem-set-aside? (strategy problem)
-  (or (balanced-strategy-chooses-to-set-aside-problem? strategy problem :removal)
-      (and (not (strategy-sets-aside-all-transformation? strategy))
-           (balanced-strategy-chooses-to-set-aside-problem? strategy problem :transformation))))
+  (cond ((not (inference-continuable? (strategy-inference strategy))) nil)
+        ((strategy-sets-aside-all-transformation? strategy)
+         (clyc-problem-awaits-transformation? strategy problem))
+        (t (or (balanced-strategy-chooses-to-set-aside-problem? strategy problem :removal)
+               (balanced-strategy-chooses-to-set-aside-problem? strategy problem :transformation)))))
 
 (defun balanced-strategy-reconsider-set-asides (strategy)
   (balanced-strategy-clear-set-aside-problems strategy)
