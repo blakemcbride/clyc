@@ -163,6 +163,8 @@ two and normalizing introduced no new variables; otherwise NIL."
     (return-from new-cyc-query-via-disjuncts (values nil :exhaust-total nil nil)))
   (let ((results nil)
         (halt-reasons nil)
+        (disjunct-metrics nil)
+        (wanted-metrics (let ((m (getf query-properties :metrics))) (and (listp m) m)))
         (max-number (getf query-properties :max-number)))
     ;; The OpenCyc 4.0 server rejects a disjunction whose disjuncts do not all
     ;; have the same free variables (tested).
@@ -192,9 +194,20 @@ two and normalizing introduced no new variables; otherwise NIL."
                       :exhaust-total)
                   nil nil))))
     (dolist (disjunct disjuncts)
-      (multiple-value-bind (result halt-reason)
-          (new-cyc-query disjunct mt query-properties)
+      (multiple-value-bind (result halt-reason inference metrics)
+          (new-cyc-query disjunct mt
+                         ;; [Clyc] with :total-steps among the metrics a
+                         ;; disjunct is not answered by the trivial
+                         ;; strategist, which has no problem store to count
+                         ;; (the server's disjunction has a store)
+                         (if (and (consp wanted-metrics)
+                                  (not (member :total-steps wanted-metrics)))
+                             (list* :metrics (append wanted-metrics (list :total-steps))
+                                    query-properties)
+                             query-properties))
+        (declare (ignore inference))
         (push halt-reason halt-reasons)
+        (push metrics disjunct-metrics)
         (dolist (answer result)
           (pushnew answer results :test #'equal))))
     (setf results (nreverse results))
@@ -208,7 +221,41 @@ two and normalizing introduced no new variables; otherwise NIL."
             (or (find :exhaust-total halt-reasons :test-not #'eq)
                 :exhaust-total)
             nil
-            nil)))
+            (clyc-disjunction-metrics (getf query-properties :metrics)
+                                      (nreverse disjunct-metrics)
+                                      (length results)))))
+
+(defun clyc-disjunction-metrics (names disjunct-metrics answer-count)
+  "[Clyc] NEW 2027-01-02, ASSUMPTION. The metrics of a disjunction, which
+Clyc answers with one inference for each disjunct where the server has one
+store: a disjunctive root problem with a union tactic and a union link for
+each disjunct, one answer link, and a union proof above every proof. So the
+counts of the disjuncts are added up and the root's share put on top, which
+gives the server's numbers for (#$or (#$isa ?X #$Planet) (#$genls ?X #$Planet))
+(3 problems, 4 tactics, 21 links, 36 proofs; tools/tests/metrics-forms.txt)."
+  (when (and (consp names) (every #'listp disjunct-metrics))
+    (let ((n (length disjunct-metrics)))
+      (loop for name in names
+            for i from 0
+            for values = (mapcar (lambda (metrics) (nth i metrics)) disjunct-metrics)
+            collect
+            (cond
+              ((eq name :answer-count) answer-count)
+              ((notevery #'realp values) (find-if-not #'null values))
+              (t
+               (let ((sum (reduce #'+ values)))
+                 (case name
+                   ((:problem-count :finished-problem-count :disjunctive-problem-count
+                     :link-count :structural-link-count :neutral-problem-count)
+                    (+ sum 1))
+                   (:good-problem-count (if (plusp answer-count) (+ sum 1) sum))
+                   (:no-good-problem-count (if (plusp answer-count) sum (+ sum 1)))
+                   ((:tactic-count :executed-tactic-count) (+ sum n))
+                   (:proof-count (* 2 sum))
+                   ;; the server counts one step less for each disjunct
+                   ;; than for the same literal asked alone (26 for 16 and 12)
+                   (:total-steps (- sum n))
+                   (t sum)))))))))
 
 ;;; [Clyc] Hypothetical reasoning. NEW: the original's code for conditional
 ;;; sentences is not in LarKC. This does what the OpenCyc server can be seen
