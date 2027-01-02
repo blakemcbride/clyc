@@ -32,9 +32,110 @@
            cl:boolean
            ;; [Clyc] 2026-12-30: SubL's keep the first of equal elements (below)
            cl:remove-duplicates
-           cl:delete-duplicates))
+           cl:delete-duplicates
+           ;; [Clyc] 2027-01-02: SubL's order of the result (below)
+           cl:union
+           cl:nunion
+           cl:set-exclusive-or
+           cl:nset-difference
+           ;; [Clyc] 2027-01-02: SubL's SORT is stable (below)
+           cl:sort))
 
 (in-package :clyc)
+
+;; [Clyc] NEW 2027-01-02. The order in which SubL's set functions give their
+;; result, asked of the OpenCyc server, where Lisp leaves it open and SBCL
+;; does otherwise (INTERSECTION and SET-DIFFERENCE agree already):
+;;   (union '(1 2 3) '(5 4 3))            (4 5 1 2 3)   SBCL (2 1 5 4 3)
+;;   (nunion '(1 2 3) '(5 4 3))           (1 2 3 5 4)   SBCL (2 1 5 4 3)
+;;   (set-exclusive-or '(1 2 3) '(3 4 5)) (2 1 5 4)     SBCL (5 4 2 1)
+;;   (nset-difference '(1 2 3 4) '(2))    (1 3 4)       SBCL (4 3 1)
+;; The port called Lisp's, so a list the original built with one of these
+;; could come out in another order than Cyc's. These are SubL's, taking
+;; Lisp's keywords. Long lists with a standard test go through a hash table.
+(defun clyc-set-function-hash-test (test)
+  (cond ((member test (list 'eq #'eq)) 'eq)
+        ((member test (list 'eql #'eql)) 'eql)
+        ((member test (list 'equal #'equal)) 'equal)
+        ((member test (list 'equalp #'equalp)) 'equalp)
+        (t nil)))
+
+(defun union (list1 list2 &key key (test #'eql) test-not)
+  "SubL's order: LIST1, with each element of LIST2 that is not there yet put in front."
+  (when test-not
+    (return-from union (cl:union list1 list2 :key key :test-not test-not)))
+  (let ((result list1)
+        (hash-test (and (or (nthcdr 20 list1) (nthcdr 20 list2))
+                        (clyc-set-function-hash-test test))))
+    (flet ((key-of (x) (if key (funcall key x) x)))
+      (if hash-test
+          (let ((table (make-hash-table :test hash-test)))
+            (dolist (x list1) (setf (gethash (key-of x) table) t))
+            (dolist (x list2)
+              (let ((k (key-of x)))
+                (unless (gethash k table)
+                  (setf (gethash k table) t)
+                  (push x result)))))
+          (dolist (x list2)
+            (unless (member (key-of x) result :test test :key key)
+              (push x result)))))
+    result))
+
+(defun nunion (list1 list2 &key key (test #'eql) test-not)
+  "SubL's order: LIST1 and then the elements of LIST2 that are not in it."
+  (when test-not
+    (return-from nunion (cl:nunion list1 list2 :key key :test-not test-not)))
+  (let ((new nil)
+        (hash-test (and (or (nthcdr 20 list1) (nthcdr 20 list2))
+                        (clyc-set-function-hash-test test))))
+    (flet ((key-of (x) (if key (funcall key x) x)))
+      (if hash-test
+          (let ((table (make-hash-table :test hash-test)))
+            (dolist (x list1) (setf (gethash (key-of x) table) t))
+            (dolist (x list2)
+              (let ((k (key-of x)))
+                (unless (gethash k table)
+                  (setf (gethash k table) t)
+                  (push x new)))))
+          (dolist (x list2)
+            (let ((k (key-of x)))
+              (unless (or (member k list1 :test test :key key)
+                          (member k new :test test :key key))
+                (push x new))))))
+    (nconc list1 (nreverse new))))
+
+(defun set-exclusive-or (list1 list2 &key key (test #'eql) test-not)
+  "SubL's order: what only LIST1 has, last first, then what only LIST2 has, last first."
+  (when test-not
+    (return-from set-exclusive-or
+      (cl:set-exclusive-or list1 list2 :key key :test-not test-not)))
+  (flet ((only (a b)
+           (let ((result nil))
+             (dolist (x a result)
+               (unless (member (if key (funcall key x) x) b :test test :key key)
+                 (push x result))))))
+    (append (only list1 list2) (only list2 list1))))
+
+(defun nset-difference (list1 list2 &key key (test #'eql) test-not)
+  "SubL's order: the elements of LIST1 that are not in LIST2, as they stand in LIST1."
+  (when test-not
+    (return-from nset-difference
+      (cl:nset-difference list1 list2 :key key :test-not test-not)))
+  (let ((hash-test (and (nthcdr 20 list2) (clyc-set-function-hash-test test))))
+    (flet ((key-of (x) (if key (funcall key x) x)))
+      (if hash-test
+          (let ((table (make-hash-table :test hash-test)))
+            (dolist (x list2) (setf (gethash (key-of x) table) t))
+            (delete-if (lambda (x) (gethash (key-of x) table)) list1))
+          (delete-if (lambda (x) (member (key-of x) list2 :test test :key key)) list1)))))
+
+;; [Clyc] NEW 2027-01-02. SubL's SORT keeps equal elements in the order they
+;; had, for a vector as for a list (asked of the OpenCyc server with forty
+;; elements of four keys). SBCL's does for a list and does not for a vector,
+;; so where the original sorted a vector, ties could come out differently.
+(declaim (inline sort))
+(defun sort (sequence predicate &rest keys)
+  (apply #'cl:stable-sort sequence predicate keys))
 
 ;; [Clyc] NEW 2026-12-30. SubL's REMOVE-DUPLICATES and DELETE-DUPLICATES keep
 ;; the FIRST of equal elements, Lisp's the last: on the OpenCyc server

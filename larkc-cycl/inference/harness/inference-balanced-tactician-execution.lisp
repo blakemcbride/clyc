@@ -188,15 +188,32 @@ remove from boxes during selection if necessary. (quiescence)
 
 (defparameter *balanced-strategy-does-not-activate-disallowed-tactics-wrt-removal?* t)
 
-(defparameter *clyc-disallowed-tactics-not-activated-wrt-transformation?* nil
-  "[Clyc] NEW 2027-01-02, an experiment left off. When true a disallowed
-logical tactic is not activated for rule steps either. On the server the
-second join-ordered tactic of (#$and (#$isa ?X #$Planet) (#$isa ?X ?Y)) at
-rule depth 1 stays possible and 14 problems are made; Clyc executes it and
-makes 25 (the metric :PROBLEM-COUNT, tools/tests/metrics-forms.txt). But
-with the switch on nine scenarios lost rule answers (tmj7 10 of 34, negscen
-20 of 22, tmq8, tmz6, tmg8 and four more), so this is not the server's
-reason for leaving that tactic alone.")
+(defparameter *clyc-disallowed-tactics-not-activated-wrt-transformation?* t
+  "[Clyc] NEW 2027-01-02. When true a disallowed join-ordered tactic is not
+activated for rule steps when no rule may be applied to the problem it
+starts with. Such a tactic never runs for lookup, so its one use is to let
+rules conclude its first literal; where the inference throws away all
+transformations on that literal (an HL predicate such as #$isa, without
+:allow-hl-predicate-transformation? and with no collection that encourages
+backchaining) it has none. From three problem stores of the server. For
+(#$and (#$isa ?X #$Planet) (#$isa ?X ?Y)) at rule depth 1 the tactic that
+starts with (#$isa ?X ?Y) stays possible: 14 problems, where Clyc ran it
+and made 25 (the metric :PROBLEM-COUNT, tools/tests/metrics-forms.txt). For
+(#$and (p1 ?X) (#$not (p2 ?X))) the tactic that starts with the negated
+literal is disallowed too and the server runs it, alone or beside an
+allowed one, and rules conclude the negation (scenario tmj7). Leaving every
+disallowed tactic alone lost rule answers in nine scenarios; leaving alone
+those with an allowed tactic beside them, in eight.")
+
+(defun clyc-logical-tactic-useless-wrt-transformation? (tactic strategy)
+  (and (join-ordered-tactic-p tactic)
+       (let ((lookahead-problem (ignore-errors (logical-tactic-lookahead-problem tactic)))
+             (inference (ignore-errors (strategy-inference strategy))))
+         (and lookahead-problem inference
+              (single-literal-problem-p lookahead-problem)
+              (ignore-errors
+               (inference-chooses-to-throw-away-all-transformations-on-problem?
+                inference lookahead-problem))))))
 
 (defun balanced-strategy-execute-strategem (strategy strategem &optional motivation)
   "[Cyc] @return one of (:interesting, :uninteresting)"
@@ -216,10 +233,11 @@ reason for leaving that tactic alone.")
        (let ((tactic strategem))
          (declare (type balanced-strategy-motivation-p motivation))
          (unless (and *balanced-strategy-does-not-activate-disallowed-tactics-wrt-removal?*
+                      (tactic-disallowed? strategem strategy)
                       (or (eq motivation :removal)
                           (and *clyc-disallowed-tactics-not-activated-wrt-transformation?*
-                               (eq motivation :transformation)))
-                      (tactic-disallowed? strategem strategy))
+                               (eq motivation :transformation)
+                               (clyc-logical-tactic-useless-wrt-transformation? strategem strategy))))
            (balanced-strategy-possibly-propagate-motivation-to-link-head strategy motivation tactic)
            (let* ((strategem-var tactic)
                   (problem (strategem-problem strategem-var)))
