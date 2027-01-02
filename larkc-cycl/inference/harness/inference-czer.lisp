@@ -667,12 +667,57 @@ Assumes *inference-czer-fixed-vars-table* is bound."
     (:test equal)
   (inference-canonicalize-ask-int cycl-query mt disjunction-free-el-vars-policy))
 
+;; [Clyc] NEW 2027-01-02 (forms test fncnt): the formula inside a (#$Quote
+;; ...) of a question is held to the grammar, though not to the argument
+;; types. The server refuses (its halt reason is :ILL-FORMED) a question with
+;; (#$Quote (#$JuvenileFn #$Dog #$France 3)), (#$Quote (#$genls #$isa)) or
+;; (#$Quote (#$and #$isa #$PlanetMars)), and takes (#$Quote (#$genls "abc"
+;; #$PlanetMars)) and (#$Quote (#$isa 2.5 3)): 22 refused and 21 taken of 43
+;; quoted formulas, by this rule without exception. The type checker does
+;; not look inside a quotation, so such a question was answered here.
+(defun clyc-quoted-syntax-violation? (formula)
+  "Whether FORMULA, the content of a quotation, breaks the grammar: a relation
+of fixed arity with another number of arguments, or a connective with an
+argument that is no sentence; at any depth."
+  (and (consp formula)
+       (listp (cdr formula))
+       (null (cdr (last formula)))
+       (let ((operator (first formula))
+             (args (rest formula)))
+         (or (and (fort-p operator)
+                  (let ((arity (ignore-errors (arity operator))))
+                    (and (integerp arity)
+                         (not (ignore-errors (variable-arity? operator)))
+                         (/= arity (length args)))))
+             (and (fort-p operator)
+                  (ignore-errors (logical-connective-p operator))
+                  (notevery (lambda (arg)
+                              (or (el-var? arg)
+                                  (and (consp arg)
+                                       (or (el-var? (first arg))
+                                           (and (fort-p (first arg))
+                                                (or (ignore-errors (predicate? (first arg)))
+                                                    (ignore-errors (cyc-const-logical-operator-p (first arg)))))))))
+                            args))
+             (some #'clyc-quoted-syntax-violation? args)))))
+
+(defun clyc-quotation-ill-formed? (sentence)
+  (and (consp sentence)
+       (or (and (eq (first sentence) #$Quote)
+                (consp (cdr sentence))
+                (null (cddr sentence))
+                (clyc-quoted-syntax-violation? (second sentence)))
+           (loop for rest on sentence
+                 thereis (and (consp rest) (clyc-quotation-ill-formed? (car rest)))))))
+
 (defun inference-canonicalize-ask-int (cycl-query mt disjunction-free-el-vars-policy)
   "[Cyc] Computes the hl-query based on CYCL-QUERY and MT
 This is only used for the initial input to the inference
 @return 0 :ill-formed, problem-query-p, or cycl-truth-value-p
 @return 1 binding-list-p; EL vars -> HL vars
 @return 2 listp; a list of free EL vars"
+  (when (ignore-errors (clyc-quotation-ill-formed? cycl-query))
+    (return-from inference-canonicalize-ask-int (values :ill-formed nil nil)))
   (let ((czer-result nil))
     (unless mt
       (setf mt *mt*))

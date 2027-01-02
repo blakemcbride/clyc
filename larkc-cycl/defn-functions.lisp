@@ -476,10 +476,14 @@ microtheory and with NIL, the answers are the same)."
 
 (defun defn-quantity-bounds (object)
   "The minimum and maximum of the number or quantity OBJECT, or NIL."
-  (let ((result (catch :unevaluatable
-                  (multiple-value-bind (unit low high) (parse-quantity object)
-                    (declare (ignore unit))
-                    (list low high)))))
+  ;; [Clyc] 2027-01-02 (forms test defnall): for these type tests only an
+  ;; instance of #$UnitOfMeasure is a unit, though the arithmetic takes any
+  ;; constant (arithmetic.lisp, which loads later: hence PROGV)
+  (let ((result (progv '(*units-must-be-declared?*) '(t)
+                  (catch :unevaluatable
+                    (multiple-value-bind (unit low high) (parse-quantity object)
+                      (declare (ignore unit))
+                      (list low high))))))
     (and (consp result) result)))
 
 (define-defn-with-mt ibqe? (object)

@@ -90,6 +90,13 @@
         (loop while (< i length)
               do (let ((char (char string i)))
                    (cond ((char= char #\+) (write-char #\Space out) (incf i))
+                         ;; [Clyc] 2027-01-02 (fncnt): a % that is not
+                         ;; followed by two hex digits leaves no value
+                         ;; ("%zz")
+                         ((and (char= char #\%) (<= (+ i 3) length)
+                               (not (and (digit-char-p (char string (+ i 1)) 16)
+                                         (digit-char-p (char string (+ i 2)) 16))))
+                          (throw-unevaluatable))
                          ((and (char= char #\%) (<= (+ i 3) length)
                                (parse-integer string :start (1+ i) :end (+ i 3) :radix 16 :junk-allowed t))
                           (write-char (code-char (parse-integer string :start (1+ i) :end (+ i 3) :radix 16)) out)
@@ -121,8 +128,12 @@
 (define-evaluation-function cyc-stringify-fn (object)
   (if (stringp object)
       object
+      ;; [Clyc] 2027-01-02 (fncnt): a reified term as the server prints it,
+      ;; "#<(#$JuvenileFn #$Dog)>"
       (let ((*print-pretty* nil) (*package* (find-package :clyc)))
-        (prin1-to-string (nart-expand object)))))
+        (if (nart-p object)
+            (format nil "#<~a>" (prin1-to-string (nart-expand object)))
+            (prin1-to-string (nart-expand object))))))
 
 ;; The server gives nothing for this function. Written from the KB's comment.
 (define-evaluation-function hex-int-from-string (string)
@@ -251,6 +262,10 @@ else, the rest by how they print."
   (if (null position)
       new
       (let ((n (first position)))
+        ;; [Clyc] 2027-01-02 (fncnt): a place past the end changes
+        ;; nothing, as on the server
+        (when (and (consp formula) (integerp n) (>= n (length formula)))
+          (return-from substitute-at-arg-position formula))
         (unless (and (consp formula) (integerp n) (< -1 n (length formula)))
           (throw-unevaluatable))
         (append (subseq formula 0 n)
@@ -604,10 +619,11 @@ the scale of TO. NIL when the two are not connected."
       (unless factor (throw-unevaluatable))
       (if (integerp factor)
           (make-quantity to (* low factor) (* high factor))
-          (make-quantity to
-                         (coerce (* low factor) 'double-float)
-                         (coerce (* high factor) 'double-float)
-                         t)))))
+          ;; [Clyc] 2027-01-02 (fncnt): the number times the factor as a
+          ;; decimal, as on the server: ten seconds in days is
+          ;; 1.1574074074074073E-4, not the ...75E-4 of the exact division
+          (let ((factor (coerce factor 'double-float)))
+            (make-quantity to (* low factor) (* high factor) t))))))
 
 ;;; Numbers in scientific notation: (#$ScientificNumberFn SIGNIFICAND EXPONENT)
 ;;; stands for d.ddd times ten to the EXPONENT, where the d are the digits of

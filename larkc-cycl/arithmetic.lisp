@@ -446,9 +446,19 @@ the trigonometric functions."
     (make-quantity unit high high)))
 
 ;; The server returns its argument unchanged for these two.
-(define-arithmetic-function cyc-min-range (a)
-  (multiple-value-bind (unit low high) (parse-quantity a)
-    (make-quantity unit low high)))
+;; [Clyc] 2027-01-02 (forms test fncnt): with several arguments the range
+;; they all share, which for plain numbers is there only when they are the
+;; same: (#$MinRangeFn 1 1 1) is 1 on the server and three different numbers
+;; have no value. It took one argument only.
+(define-arithmetic-function cyc-min-range (a &rest more)
+  (if (null more)
+      (multiple-value-bind (unit low high) (parse-quantity a)
+        (make-quantity unit low high))
+      (multiple-value-bind (unit lows highs) (same-unit-quantities (cons a more))
+        (let ((low (apply #'max lows))
+              (high (apply #'min highs)))
+          (when (> low high) (throw-unevaluatable))
+          (make-quantity unit low high)))))
 
 ;; [Clyc] 2026-12-30 (forms test evalall): with several arguments
 ;; #$MaxRangeFn is the range that covers them all, (#$MaxRangeFn 3 7 2.5) =
@@ -457,8 +467,10 @@ the trigonometric functions."
   (if (null more)
       (multiple-value-bind (unit low high) (parse-quantity a)
         (make-quantity unit low high))
+      ;; [Clyc] 2027-01-02 (fncnt): a range with nothing between its ends
+      ;; is the number: (#$MaxRangeFn 1 1) is 1, not (#$Unity 1 1)
       (multiple-value-bind (unit lows highs) (same-unit-quantities (cons a more))
-        (list (or unit #$Unity) (apply #'min lows) (apply #'max highs)))))
+        (make-quantity unit (apply #'min lows) (apply #'max highs)))))
 
 ;;; Functions over a set or list: (#$Maximum SET FUNCTION) applies FUNCTION to
 ;;; each member and combines the results.
@@ -470,7 +482,13 @@ microtheory of the question. An empty one cannot be evaluated (the server
 gives no value for the sum or the greatest of nothing)."
   (let* ((collection (nart-expand collection))
          (items (cond ((not (consp collection)) nil)
-                      ((member (car collection) (list #$TheSet #$TheList))
+                      ;; [Clyc] 2027-01-02 (fncnt): a set holds a thing once,
+                      ;; as the server's canonicalizer leaves it: the sum of
+                      ;; (#$TheSet 100 100) is 100 and the average of
+                      ;; (#$TheSet 100 1 1) is 50.5
+                      ((eq (car collection) #$TheSet)
+                       (remove-duplicates (cdr collection) :test #'equal :from-end t))
+                      ((eq (car collection) #$TheList)
                        (cdr collection))
                       ((member (car collection) (list #$TheSetOf #$TheCollectionOf))
                        (the-set-of-elements-by-query collection *mt*)))))
@@ -501,7 +519,7 @@ an evaluatable function."
 (define-arithmetic-function cyc-plus-all (collection function)
   (multiple-value-bind (unit lows highs)
       (same-unit-quantities (collection-values collection function))
-    (make-quantity unit (apply #'+ lows) (apply #'+ highs))))
+    (make-quantity unit (clean-float (apply #'+ lows)) (clean-float (apply #'+ highs)))))
 
 (define-arithmetic-function cyc-times-all (collection function)
   (apply #'cyc-times (collection-values collection function)))
@@ -510,8 +528,8 @@ an evaluatable function."
   (multiple-value-bind (unit lows highs)
       (same-unit-quantities (collection-values collection function))
     (make-quantity unit
-                   (/ (apply #'+ lows) (length lows))
-                   (/ (apply #'+ highs) (length highs)))))
+                   (/ (clean-float (apply #'+ lows)) (length lows))
+                   (/ (clean-float (apply #'+ highs)) (length highs)))))
 
 (defun sorted-collection-values (collection function)
   "The values, smallest first; they must share a unit."

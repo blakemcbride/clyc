@@ -67,7 +67,9 @@ they arrived as one list of arguments and not as one argument that is a list."
   (if (stringp object) object (throw-unevaluatable)))
 
 (defun evaluation-set-items (object)
-  (cond ((and (consp object) (eq (car object) #$TheSet)) (cdr object))
+  ;; [Clyc] 2027-01-02 (forms test fncnt): each element once
+  (cond ((and (consp object) (eq (car object) #$TheSet))
+         (remove-duplicates (cdr object) :test #'equal :from-end t))
         ((eq object #$TheEmptySet) nil)   ; [Clyc] 2026-12-29
         (t (throw-unevaluatable))))
 
@@ -181,7 +183,10 @@ they arrived as one list of arguments and not as one argument that is a list."
 (define-evaluation-function cyc-string-to-real-number (s)
   (let* ((*read-eval* nil)
          (*read-default-float-format* 'double-float)
-         (s (evaluation-string s)))
+         ;; [Clyc] 2027-01-02 (fncnt): blanks around the number and commas
+         ;; in it are passed over, as on the server ("1,000" is 1000,
+         ;; "  7" is 7)
+         (s (remove #\, (string-trim " " (evaluation-string s)))))
     (unless (every (lambda (c) (or (digit-char-p c) (find c "+-.eEdD/"))) s)
       (throw-unevaluatable))
     (let ((value (read-from-string s)))
@@ -367,9 +372,12 @@ they arrived as one list of arguments and not as one argument that is a list."
 ;;; Formulas
 
 (define-evaluation-function cyc-relation-arg (n formula)
-  (unless (and (integerp n) (consp formula) (<= 0 n) (< n (length formula)))
-    (throw-unevaluatable))
-  (nth n (nart-expand formula)))
+  ;; [Clyc] 2027-01-02 (fncnt): of a reified term too ((#$FormulaArgFn 0
+  ;; (#$JuvenileFn #$PlanetMars)) is #$JuvenileFn)
+  (let ((formula (nart-expand formula)))
+    (unless (and (integerp n) (consp formula) (<= 0 n) (< n (length formula)))
+      (throw-unevaluatable))
+    (nth n formula)))
 
 (define-evaluation-function cyc-relation-args-list (formula)
   (let ((formula (nart-expand formula)))
@@ -382,10 +390,24 @@ they arrived as one list of arguments and not as one argument that is a list."
     (evaluation-make-set (copy-list (cdr formula)))))
 
 (define-evaluation-function cyc-make-formula (operator args)
-  (cons operator (copy-list (arithmetic-el-list-items args))))
+  ;; [Clyc] 2027-01-02 (fncnt): no value when the relation takes another
+  ;; number of arguments ((#$MakeFormulaFn #$isa (#$TheList (#$TheList 1
+  ;; 2))) and with an empty list)
+  (let ((items (copy-list (arithmetic-el-list-items args))))
+    (when (and (fort-p operator)
+               (let ((arity (ignore-errors (arity operator))))
+                 (and (integerp arity)
+                      (not (ignore-errors (variable-arity? operator)))
+                      (/= arity (length items)))))
+      (throw-unevaluatable))
+    (cons operator items)))
 
 (define-evaluation-function cyc-substitute-formula (new old formula)
-  (subst new old (nart-expand formula) :test #'equal))
+  ;; [Clyc] 2027-01-02 (forms test fncnt): a function term is found whether
+  ;; it stands reified or written out; the canonicalizer reifies the one
+  ;; given as OLD and leaves the one inside a quotation
+  (subst new old (nart-expand formula)
+         :test (lambda (a b) (or (equal a b) (equal (nart-expand a) (nart-expand b))))))
 
 ;; The server's argument order: (#$SubstituteFormulaArgFn 2 #$Thing <formula>).
 (define-evaluation-function cyc-substitute-formula-arg (n new formula)
