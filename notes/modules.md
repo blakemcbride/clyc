@@ -817,3 +817,15 @@ The server's arithmetic does not ask whether the head of a quantity is a `#$Unit
 
 In Clyc: `evaluation-unit-p` (any constant; a reified function term still has to be a unit), `arithmetic-args` with `*cyc-evaluate-arg-list*` (the evaluator passes the arguments of a relation without fixed arity as one list; that list is recognised by identity, not by its first element), `cyc-quotient`.
 
+## The order of a set's elements (2027-01-02)
+
+Probed on the server by name (`cyc-evaluate`, which does not canonicalize) and in queries (which do):
+
+- The canonicalizer puts the arguments of a `(#$TheSet ...)` in its order: constants, reified function terms, numbers by value, strings, other terms. Clyc's does the same (`canon-term-<`).
+- `#$ListOfSetElementsFn` does not sort: by name it gives 15 constants, 12 strings or 10 numbers back as written. In a query the set reaches it already in order.
+- `#$SetOrCollectionUnionFn`, `#$SetOrCollectionIntersection2Fn`, `#$SetOrCollectionDifferenceFn` and `#$SetExtentFn` of an explicit set give their result in that order, each element once, by name too (`evaluation-make-sorted-set`).
+- `#$SetOfListMembersFn` does not sort and keeps the last of a repeated item: `(#$TheList 1 5 2 #$Cat 13 5)` gives `(#$TheSet 1 2 #$Cat 13 5)`.
+- The union takes two sets; with three it has no value.
+
+In package `CLYC`, `remove-duplicates` is SubL's and keeps the first; `cl:remove-duplicates` keeps the last.
+

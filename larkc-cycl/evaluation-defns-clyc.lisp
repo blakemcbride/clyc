@@ -74,6 +74,18 @@ they arrived as one list of arguments and not as one argument that is a list."
 (defun evaluation-make-set (items)
   (cons #$TheSet (remove-duplicates items :test #'equal :from-end t)))
 
+;; [Clyc] 2027-01-02 (forms test lstcnt, and 12 direct probes): the set the
+;; server gives for a union, an intersection, a difference or the extent of
+;; an explicit set has each element once, in the canonicalizer's order
+;; (constants, reified terms, numbers, strings, other terms):
+;; (#$SetOrCollectionIntersection2Fn (#$TheSet 3 #$Dog "b" 1 #$Cat "a") ...)
+;; is (#$TheSet #$Dog #$Cat 1 3 "a" "b").
+(defun evaluation-make-sorted-set (items)
+  (let ((items (remove-duplicates items :test #'equal :from-end t)))
+    (cons #$TheSet
+          (or (ignore-errors (stable-sort (copy-list items) #'canon-term-<))
+              items))))
+
 (defun evaluation-make-list (items)
   ;; [Clyc] 2026-12-30 (forms test evdirect): a list with nothing in it is
   ;; #$TheEmptyList on the server, by name and through the evaluator
@@ -245,12 +257,21 @@ they arrived as one list of arguments and not as one argument that is a list."
 (define-evaluation-function cyc-list-reverse (list)
   (evaluation-make-list (reverse (arithmetic-el-list-items list))))
 
+;; [Clyc] 2027-01-02 (lstcnt): of an item that stands more than once the last
+;; stays, and nothing is put in order, as on the server: (#$TheList 1 5 2
+;; #$Cat 13 5) gives (#$TheSet 1 2 #$Cat 13 5).
 (define-evaluation-function cyc-list-member-set (list)
-  (evaluation-make-set (copy-list (arithmetic-el-list-items list))))
+  ;; CL's REMOVE-DUPLICATES, which keeps the last; the one of this package
+  ;; keeps the first, as SubL's does
+  (cons #$TheSet (cl:remove-duplicates (copy-list (arithmetic-el-list-items list)) :test #'equal)))
 
 ;; Positions count from 1 and the end is included, as on the server:
 ;; (#$SublistFromToFn (#$TheList 1 2 3 4) 1 3) is (#$TheList 1 2 3).
 (define-evaluation-function cyc-list-subseq (list start end)
+  ;; [Clyc] 2027-01-02 (lstcnt): an end before the start has no value on the
+  ;; server ((#$SublistFromToFn (#$TheList (#$Meter 3) -4) 2 1)); it gave
+  ;; the empty list.
+  (when (< end start) (throw-unevaluatable))
   (evaluation-make-list (subseq (arithmetic-el-list-items list) (1- start) end)))
 
 (define-evaluation-function cyc-position (item list)
@@ -280,12 +301,12 @@ they arrived as one list of arguments and not as one argument that is a list."
 ;;; Sets
 
 (define-evaluation-function cyc-set-union (&rest sets)
-  (evaluation-make-set (loop for set in sets append (evaluation-set-items set))))
+  (evaluation-make-sorted-set (loop for set in sets append (evaluation-set-items set))))
 
 ;; [Clyc] 2026-12-29 (answers test emptyset): when nothing is left the
 ;; server's value is #$TheEmptySet, not (#$TheSet).
 (defun evaluation-make-set-or-empty (items)
-  (if items (evaluation-make-set items) #$TheEmptySet))
+  (if items (evaluation-make-sorted-set items) #$TheEmptySet))
 
 (define-evaluation-function cyc-set-intersection (a b)
   (let ((b-items (evaluation-set-items b)))
@@ -307,7 +328,7 @@ they arrived as one list of arguments and not as one argument that is a list."
           ;; collection is its instances, as on the server
           ((clyc-evaluation-collection? set)
            (evaluation-make-set (clyc-evaluation-collection-instances set)))
-          (t (evaluation-make-set (copy-list (evaluation-set-items set)))))))
+          (t (evaluation-make-sorted-set (copy-list (evaluation-set-items set)))))))
 
 (defun clyc-evaluation-collection? (object)
   (and (fort-p object) (ignore-errors (isa? object #$Collection #$InferencePSC)) t))

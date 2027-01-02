@@ -176,7 +176,13 @@ else, the rest by how they print."
   (when (clyc-evaluation-collection? set)
     (return-from cyc-set-element-list
       (evaluation-el-list (clyc-evaluation-collection-instances set))))
-  (evaluation-el-list (sort (copy-list (evaluation-set-items set)) #'evaluation-term<)))
+  ;; [Clyc] 2027-01-02 (lstcnt): the elements as they stand, each once. The
+  ;; server does not put them in order here: asked by name it gives 15
+  ;; constants, 12 strings and 10 numbers back as written. In a query the
+  ;; canonicalizer has put the set in order before this is called, which is
+  ;; why (#$TheSet 3 1 2) gives (#$TheList 1 2 3) there.
+  (evaluation-el-list (remove-duplicates (copy-list (evaluation-set-items set))
+                                         :test #'equal :from-end t)))
 
 (define-evaluation-function cyc-sort-set-via-bin-pred-fn (set predicate)
   (evaluation-el-list

@@ -268,7 +268,11 @@ assertion gives its formula."
   (declare (ignore sense))
   (let ((list (removal-formula-arg asent 2)))
     (when (and (eq (first list) #$TheList)
-               (not (member (formula-arg asent 1) (rest list) :test #'equal)))
+               ;; [Clyc] 2027-01-02 (forms test lstcnt): a function term
+               ;; is the same thing reified or not; (#$not (#$memberOfList
+               ;; (#$JuvenileFn #$Dog) (#$TheList 2.5 "cat" (#$JuvenileFn
+               ;; #$Dog)))) was affirmed.
+               (not (member (formula-arg asent 1) (rest list) :test #'same-term-modulo-narts?)))
       (removal-add-node (make-hl-support :opaque (list #$not asent)))))
   nil)
 
