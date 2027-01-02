@@ -294,6 +294,9 @@ else, the rest by how they print."
   (or (generate-phrase object) (throw-unevaluatable)))
 
 (define-evaluation-function generate-names-for-term (term)
+  ;; [Clyc] 2027-01-02 (evalall): a number has no names to ask for; the
+  ;; server does not evaluate (#$NamesForTermFn 3).
+  (when (numberp term) (throw-unevaluatable))
   (evaluation-el-list
    (remove-duplicates
     (remove-if-not #'stringp
@@ -944,6 +947,9 @@ on every Cyc image. This is the last part of an OpenCyc URI."
                       local))))
 
 (defun bilateral-form-of-sentence (sentence function)
+  ;; [Clyc] 2027-01-02 (evalall): a number is no sentence; the server does
+  ;; not evaluate (#$BilateralFormOfSentence-Left 3).
+  (when (numberp sentence) (throw-unevaluatable))
   (labels ((walk (x)
              (cond ((consp x) (cons (walk (car x)) (walk (cdr x))))
                    ((and (fort-p x)
