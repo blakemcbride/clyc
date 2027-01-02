@@ -145,7 +145,10 @@
   (let ((sub (evaluation-string sub)) (string (evaluation-string string)))
     (and (plusp (length sub))
          (loop for start = 0 then (1+ position)
-               for position = (search sub string :start2 start)
+               ;; [Clyc] 2027-01-02 (forms test strcnt): without regard to
+               ;; case, as on the server: "doherty" is a subword of
+               ;; "Shannen Doherty" (13 such questions)
+               for position = (search sub string :start2 start :test #'char-equal)
                while position
                thereis (and (or (zerop position)
                                 (char= #\Space (char string (1- position))))

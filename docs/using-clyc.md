@@ -1687,6 +1687,7 @@ out and the other does not, and where the type checkers part.
 | `nbfcnt` | `:negation-by-failure?` over the hierarchy predicates | 1031 of 1031 |
 | `numcnt` | comparisons and arithmetic joined to stored facts with a number or `(F n)` value | 568 of 568 |
 | `setcnt` | set questions (`#$TheSetOf`, `#$elementOf`, `#$subsetOf`, cardinality) over random stored facts | 720 of 720 |
+| `strcnt` | the string functions and predicates in queries | 1,443 of 1,443 |
 | `listcnt` | answer counts of listing questions (`#$nearestIsa`, `#$nearestGenls`, `#$quotedIsa`, `#$coExtensional`, `#$typeGenls`, `#$nearestCommonSpecs` and others) for 30 random terms and 30 random collections | 540 of 540 |
 | `ruled1`, `ruled1b` | the 184 predicates that rules conclude, at depth 1 | 1,103 of 1,156; with whole answer sets 37 of 44 |
 | `fnisa1`, `fngenls1` | the types and genls of a term of every function with typed arguments | 4,969 of 4,986 |

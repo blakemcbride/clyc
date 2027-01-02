@@ -181,15 +181,38 @@ they arrived as one list of arguments and not as one argument that is a list."
         (subseq string 0 (- (length string) (length suffix)))
         string)))
 
-(define-evaluation-function cyc-string-tokenize (string)
-  (evaluation-make-list
-   (loop with string = (evaluation-string string)
-         with start = 0
-         for end = (position #\Space string :start start)
-         for token = (subseq string start end)
-         unless (zerop (length token)) collect token
-         while end
-         do (setf start (1+ end)))))
+;; [Clyc] 2027-01-02 (forms test strcnt): the function has two arguments, the
+;; string and a list of separator strings; with one it had no value in a
+;; query. As the server does it (probed): the string is cut at every place
+;; one of the separators stands, empty pieces are kept ("one  two" at " "
+;; gives "one" "" "two"; " a b " gives "" "a" "b" ""), no separators give
+;; the string whole, and a second argument that is no list (a string, a
+;; (#$TheSet ...)) or a separator that is no string gives no value.
+(define-evaluation-function cyc-string-tokenize (string separators)
+  (let ((string (evaluation-string string))
+        (separators (cond ((eq separators #$TheEmptyList) nil)
+                          ((and (consp separators) (eq (first separators) #$TheList))
+                           (rest separators))
+                          (t (throw-unevaluatable)))))
+    (unless (every (lambda (separator) (and (stringp separator) (plusp (length separator))))
+                   separators)
+      (throw-unevaluatable))
+    (evaluation-make-list
+     (loop with tokens = nil
+           with start = 0
+           with position = 0
+           while (< position (length string))
+           do (let ((separator (find-if (lambda (separator)
+                                          (let ((end (+ position (length separator))))
+                                            (and (<= end (length string))
+                                                 (string= separator string :start2 position :end2 end))))
+                                        separators)))
+                (cond (separator
+                       (push (subseq string start position) tokens)
+                       (setf position (+ position (length separator))
+                             start position))
+                      (t (incf position))))
+           finally (return (nreverse (cons (subseq string start) tokens)))))))
 
 (define-evaluation-function cyc-substring-predicate (sub string)
   (and (search (evaluation-string sub) (evaluation-string string)) t))
