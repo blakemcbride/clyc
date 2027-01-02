@@ -188,6 +188,16 @@ remove from boxes during selection if necessary. (quiescence)
 
 (defparameter *balanced-strategy-does-not-activate-disallowed-tactics-wrt-removal?* t)
 
+(defparameter *clyc-disallowed-tactics-not-activated-wrt-transformation?* nil
+  "[Clyc] NEW 2027-01-02, an experiment left off. When true a disallowed
+logical tactic is not activated for rule steps either. On the server the
+second join-ordered tactic of (#$and (#$isa ?X #$Planet) (#$isa ?X ?Y)) at
+rule depth 1 stays possible and 14 problems are made; Clyc executes it and
+makes 25 (the metric :PROBLEM-COUNT, tools/tests/metrics-forms.txt). But
+with the switch on nine scenarios lost rule answers (tmj7 10 of 34, negscen
+20 of 22, tmq8, tmz6, tmg8 and four more), so this is not the server's
+reason for leaving that tactic alone.")
+
 (defun balanced-strategy-execute-strategem (strategy strategem &optional motivation)
   "[Cyc] @return one of (:interesting, :uninteresting)"
   (declare (type balanced-strategy-p strategy))
@@ -206,7 +216,9 @@ remove from boxes during selection if necessary. (quiescence)
        (let ((tactic strategem))
          (declare (type balanced-strategy-motivation-p motivation))
          (unless (and *balanced-strategy-does-not-activate-disallowed-tactics-wrt-removal?*
-                      (eq motivation :removal)
+                      (or (eq motivation :removal)
+                          (and *clyc-disallowed-tactics-not-activated-wrt-transformation?*
+                               (eq motivation :transformation)))
                       (tactic-disallowed? strategem strategy))
            (balanced-strategy-possibly-propagate-motivation-to-link-head strategy motivation tactic)
            (let* ((strategem-var tactic)

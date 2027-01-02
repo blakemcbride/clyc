@@ -729,6 +729,17 @@ a misspelt limit went unnoticed."
                (symbol-value '*clyc-api-request?*))
       (error "Formula ~s was not well formed because: ~s" sentence
              (ignore-errors (why-not-wff-ask sentence mt))))
+    ;; [Clyc] 2027-01-02: a question answered on the quick path had NIL for
+    ;; the metric :COMPLETE-TOTAL-TIME; the server always gives a number.
+    (let ((wanted (and (listp query-properties) (ignore-errors (getf query-properties :metrics)))))
+      (when (and (consp wanted) (consp metrics)
+                 (eql (ignore-errors (list-length wanted)) (ignore-errors (list-length metrics))))
+        (loop for name in wanted
+              for cell on metrics
+              when (and (member name '(:complete-total-time :complete-user-time
+                                       :complete-system-time :total-time))
+                        (null (car cell)))
+                do (setf (car cell) 0))))
     ;; [Clyc] 2027-01-02: the halt reason :EXHAUST of a continuable question
     ;; is no longer set here (it was, for every question at depth 0): it
     ;; comes from the problems the strategy leaves set aside, see
