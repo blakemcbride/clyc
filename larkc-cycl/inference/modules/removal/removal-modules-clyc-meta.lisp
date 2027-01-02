@@ -765,6 +765,7 @@ deduction)."
                                          (*relevant-mt-function* #'relevant-mt-is-everything))
                                      (gather-index-in-any-mt term t))
                   when (and (gaf-assertion? assertion)
+                            (not (eq :code (assertion-direction assertion)))
                             (funcall in-view? assertion)
                             (assertion-has-truth assertion :true)
                             (or (eq term (first (gaf-formula assertion)))
@@ -2431,8 +2432,15 @@ fort among its arguments or as its predicate."
                                (gather-gaf-arg-index (formula-arg sentence (1+ argnum)) (1+ argnum)
                                                      (and (fort-p pred) pred))))
                              ((fort-p pred) (ignore-errors (gather-predicate-extent-index pred))))))
+      ;; [Clyc] 2027-01-02 (forms test metacnt): not a fact of direction
+      ;; :code. The server gives nothing for (#$exactlyAssertedSentence
+      ;; (#$definingTimeUnit #$CalendarMonth ?X)) or (#$ist-Asserted ?M ...)
+      ;; of that fact, and leaves (#$genlPreds #$greaterThan
+      ;; #$greaterThanOrEqualTo) out of #$assertedTermSentences; all three
+      ;; facts are stored with that direction.
       (loop for assertion in candidates
             when (and (gaf-assertion? assertion)
+                      (not (eq :code (assertion-direction assertion)))
                       (funcall in-view? assertion)
                       (term-unify sentence (gaf-formula assertion) t t))
               collect assertion))))

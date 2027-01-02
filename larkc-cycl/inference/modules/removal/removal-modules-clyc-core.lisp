@@ -1186,7 +1186,11 @@ hierarchy link counts too."
         (seen nil))
     (when (el-formula-p sentence)
       (dolist (permuted (clyc-commutative-forms sentence))
-        (dolist (assertion (asserted-gafs-matching permuted t))
+        (dolist (assertion (remove-if (lambda (assertion)
+                                        ;; [Clyc] 2027-01-02 (metacnt): not
+                                        ;; a fact of direction :code
+                                        (eq :code (assertion-direction assertion)))
+                                      (asserted-gafs-matching permuted t)))
           (let ((v-bindings (term-unify (list mt-arg permuted)
                                         (list (assertion-mt assertion) (gaf-formula assertion))
                                         t t)))

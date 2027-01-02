@@ -1680,6 +1680,7 @@ out and the other does not, and where the type checkers part.
 | `terncnt` | open questions over three-argument facts | 112 of 112 |
 | `widecnt` | `#$broaderTerm` for random terms, open and closed, with and without a rule step | 301 of 301 |
 | `join1cnt` | joins of two literals with one rule step, from random stored facts | 175 of 175 |
+| `metacnt` | meta questions (`#$assertedSentence`, `#$ist-Asserted`, `#$assertedTermSentences` and others) over random stored facts | 598 of 598 |
 | `listcnt` | answer counts of listing questions (`#$nearestIsa`, `#$nearestGenls`, `#$quotedIsa`, `#$coExtensional`, `#$typeGenls`, `#$nearestCommonSpecs` and others) for 30 random terms and 30 random collections | 540 of 540 |
 | `ruled1`, `ruled1b` | the 184 predicates that rules conclude, at depth 1 | 1,103 of 1,156; with whole answer sets 37 of 44 |
 | `fnisa1`, `fngenls1` | the types and genls of a term of every function with typed arguments | 4,969 of 4,986 |
