@@ -169,7 +169,12 @@ year and a day later is the next year."
     (let ((unit-precision (position unit (date-duration-units)))
           (precision (length date))
           (date (copy-list date)))
-      (unless (and unit-precision (= low high) (>= low 0)) (throw-unevaluatable))
+      ;; [Clyc] 2027-01-02 (forms test datecnt): a duration below nothing
+      ;; moves the date the other way, as on the server: three months
+      ;; before March 2100 with (#$MonthsDuration -3) is June 2100, and a
+      ;; day less (#$MinutesDuration -3) is the same day (the finer unit is
+      ;; rounded up, to none). It had no value here.
+      (unless (and unit-precision (= low high)) (throw-unevaluatable))
       (incf unit-precision)
       (cond ((<= unit-precision precision)
              (unless (integerp low) (throw-unevaluatable))
