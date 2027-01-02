@@ -710,13 +710,39 @@ argument that is no sentence; at any depth."
            (loop for rest on sentence
                  thereis (and (consp rest) (clyc-quotation-ill-formed? (car rest)))))))
 
+;; [Clyc] NEW 2027-01-02 (forms test wffcnt): a question that is a constant,
+;; string or number once its wrappers are taken off is ill-formed on the
+;; server: (#$ist #$BaseKB #$Dog), (#$ist #$BaseKB 3), (#$trueSentence
+;; #$Dog), (#$ist #$BaseKB (#$ist #$BaseKB #$Dog)), (#$thereExists ?X (#$ist
+;; #$BaseKB #$Dog)). The wrappers are #$ist with a closed microtheory,
+;; #$trueSentence and #$thereExists. Not so inside a conjunction, with a
+;; variable for the microtheory or for the sentence, or under #$knownSentence
+;; (no answer, halt reason :EXHAUST-TOTAL, there as here).
+(defun clyc-query-unwraps-to-atom? (sentence)
+  (loop repeat 20
+        do (cond ((not (consp sentence))
+                  (return (and sentence (not (el-var? sentence)) (not (keywordp sentence)))))
+                 ((not (and (listp (cdr sentence)) (null (cdr (last sentence)))))
+                  (return nil))
+                 ((and (eq (first sentence) #$ist) (= 3 (length sentence))
+                       (not (el-var? (second sentence))))
+                  (setf sentence (third sentence)))
+                 ((and (eq (first sentence) #$trueSentence) (= 2 (length sentence)))
+                  (setf sentence (second sentence)))
+                 ((and (eq (first sentence) #$thereExists) (= 3 (length sentence))
+                       (el-var? (second sentence)))
+                  (setf sentence (third sentence)))
+                 (t (return nil)))))
+
 (defun inference-canonicalize-ask-int (cycl-query mt disjunction-free-el-vars-policy)
   "[Cyc] Computes the hl-query based on CYCL-QUERY and MT
 This is only used for the initial input to the inference
 @return 0 :ill-formed, problem-query-p, or cycl-truth-value-p
 @return 1 binding-list-p; EL vars -> HL vars
 @return 2 listp; a list of free EL vars"
-  (when (ignore-errors (clyc-quotation-ill-formed? cycl-query))
+  (when (or (ignore-errors (clyc-quotation-ill-formed? cycl-query))
+            (and (consp cycl-query)
+                 (ignore-errors (clyc-query-unwraps-to-atom? cycl-query))))
     (return-from inference-canonicalize-ask-int (values :ill-formed nil nil)))
   (let ((czer-result nil))
     (unless mt

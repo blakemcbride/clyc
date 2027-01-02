@@ -1692,6 +1692,7 @@ out and the other does not, and where the type checkers part.
 | `datecnt` | the date functions and temporal predicates in queries | 1,806 of 1,806 |
 | `mathcnt` | the numeric functions and comparisons in queries, with random numbers and quantities | 3,507 of 3,507 |
 | `fncnt` | 70 more evaluatable relations in queries (formula functions, aggregates over a set, trigonometry, conversions, string forms) | 2,717 of 2,717 |
+| `wffcnt` | 46 kinds of broken question (arity, types, terms in sentence places), answers and halt reason | 2,530 of 2,530 |
 | `listcnt` | answer counts of listing questions (`#$nearestIsa`, `#$nearestGenls`, `#$quotedIsa`, `#$coExtensional`, `#$typeGenls`, `#$nearestCommonSpecs` and others) for 30 random terms and 30 random collections | 540 of 540 |
 | `ruled1`, `ruled1b` | the 184 predicates that rules conclude, at depth 1 | 1,103 of 1,156; with whole answer sets 37 of 44 |
 | `fnisa1`, `fngenls1` | the types and genls of a term of every function with typed arguments | 4,969 of 4,986 |
