@@ -805,3 +805,15 @@ The query property `:negation-by-failure? t`. The original names the modules tha
 
 The modules are in `removal-modules-clyc-core.lisp` (`removal-negation-by-failure-expand`, `removal-not-negationpreds-genlpreds-expand`); the exception is in `removal-not-admitted-neg-applies?`.
 
+## Arithmetic on any `(F n)` (2027-01-02)
+
+The server's arithmetic does not ask whether the head of a quantity is a `#$UnitOfMeasure`. Probed directly:
+
+- `(#$PlusFn (#$ArityRelationFn 6) (#$ArityRelationFn 77))` is `(#$ArityRelationFn 83)`; the same with `#$JuvenileFn`, `#$YearFn`, `#$TheList`, `#$TheSet`, and with `#$Dog`, `#$isa`, `#$BaseKB` in `cyc-evaluate` (a query refuses those as ill-formed). A range works too: `(#$ArityRelationFn 6 9)` plus `(#$ArityRelationFn 1)` is `(#$ArityRelationFn 7 10)`.
+- Two different heads do not add; they divide to a `(#$PerFn F G)` quantity. A head times a plain number keeps the head; two heads do not multiply. `#$SquareRootFn` and `#$Minimum` give nothing.
+- A function term as the head (`((#$JuvenileFn #$Dog) 6)`) and a string are not units.
+- `#$greaterThan`, `#$greaterThanOrEqualTo`, `#$numericallyEquals` and the rest compare such terms; `#$quantitySubsumes` does not (`*units-must-be-declared?*`; `#$quantityIntersects` was left with it, unprobed).
+- `#$QuotientFn` of two whole numbers with a whole result: an integer while both are below 2^24 or the divisor is 1, a decimal otherwise (16777214 by 2 is 8388607; 16777216 by 2 is 8388608.0).
+
+In Clyc: `evaluation-unit-p` (any constant; a reified function term still has to be a unit), `arithmetic-args` with `*cyc-evaluate-arg-list*` (the evaluator passes the arguments of a relation without fixed arity as one list; that list is recognised by identity, not by its first element), `cyc-quotient`.
+

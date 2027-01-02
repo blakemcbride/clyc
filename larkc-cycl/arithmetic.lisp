@@ -70,12 +70,34 @@ and permission notice:
   (let ((only (first args)))
     (if (and (= 1 (length args))
              (listp only)
-             (not (fort-p (first only))))
+             ;; [Clyc] 2027-01-02 (forms test numcnt): the very list the
+             ;; evaluator passed is the argument list, whatever it starts
+             ;; with. Going by its first element alone, (#$TimesFn <reified
+             ;; term> 2) was read as one quantity and had no value, and
+             ;; (#$TimesFn #$AbstractThing 2) would be (#$AbstractThing 2)
+             ;; now that any constant can be a unit.
+             (or (and *cyc-evaluate-arg-list* (eq only *cyc-evaluate-arg-list*))
+                 (not (fort-p (first only)))))
         only
         args)))
 
+(defvar *units-must-be-declared?* nil
+  "[Clyc] T while #$quantitySubsumes or #$quantityIntersects is decided: there
+only an instance of #$UnitOfMeasure is a unit. The server denies
+(#$quantitySubsumes (#$ArityRelationFn 1 6) (#$ArityRelationFn 2)) and each of
+33 joins of a stored (F n) with (#$quantitySubsumes ?Q (F n)), while it
+affirms #$greaterThan and #$numericallyEquals for the same terms.")
+
 (defun evaluation-unit-p (object)
-  (cond ((fort-p object) (and (isa-in-any-mt? object #$UnitOfMeasure) t))
+  ;; [Clyc] 2027-01-02 (forms test numcnt): any constant counts, as on the
+  ;; server, which does not ask whether it is a #$UnitOfMeasure: it gives
+  ;; (#$ArityRelationFn 83) for (#$PlusFn (#$ArityRelationFn 6)
+  ;; (#$ArityRelationFn 77)), (#$Dog 7) for (#$PlusFn (#$Dog 6) (#$Dog 1)),
+  ;; and the same with #$isa, #$TheList and #$BaseKB; 190 joins of a stored
+  ;; term such as (#$StringOfLengthFn 8) with an #$evaluate or a comparison
+  ;; had no answer here. A reified function term must be a unit as before.
+  (cond ((and (constant-p object) (not *units-must-be-declared?*)) t)
+        ((fort-p object) (and (isa-in-any-mt? object #$UnitOfMeasure) t))
         ((consp object)
          (or (eq (car object) #$PerFn)
              ;; [Clyc] EXTENSION: a unit with a prefix, ((#$Kilo #$Meter) 2)
@@ -188,6 +210,17 @@ the trigonometric functions."
               ;; 1.0 (0.5 by 0.5, 2.5 by 2.5), and 0 by a negative decimal
               ;; is 0.0, not -0.0.
               (let ((quotient (cond ((= low-a low-b) 1)
+                                    ;; [Clyc] 2027-01-02 (forms test numcnt):
+                                    ;; a whole number of 2^24 or more,
+                                    ;; divided by anything but 1, gives a
+                                    ;; decimal on the server: 16777216 by 2
+                                    ;; is 8388608.0 and 16777214 by 2 is
+                                    ;; 8388607; 19999999 by 1 is 19999999.
+                                    ((and (integerp low-a) (integerp low-b)
+                                          (/= low-b 1)
+                                          (or (>= (abs low-a) 16777216)
+                                              (>= (abs low-b) 16777216)))
+                                     (/ (coerce low-a 'double-float) low-b))
                                     (t (/ low-a low-b)))))
                 (when (and (floatp quotient) (zerop quotient))
                   (setf quotient (abs quotient)))
@@ -278,10 +311,16 @@ the trigonometric functions."
   (<= high-1 low-2))
 (define-arithmetic-predicate cyc-numerically-equal (low-1 high-1 low-2 high-2)
   (and (= low-1 low-2) (= high-1 high-2)))
-(define-arithmetic-predicate cyc-quantity-subsumes (low-1 high-1 low-2 high-2)
-  (and (<= low-1 low-2) (<= high-2 high-1)))
-(define-arithmetic-predicate cyc-quantity-intersects (low-1 high-1 low-2 high-2)
-  (and (<= low-1 high-2) (<= low-2 high-1)))
+(define-arithmetic-function cyc-quantity-subsumes (a b)
+  (multiple-value-bind (unit lows highs)
+      (let ((*units-must-be-declared?* t)) (comparable-quantities a b))
+    (declare (ignore unit))
+    (and (<= (first lows) (second lows)) (<= (second highs) (first highs)))))
+(define-arithmetic-function cyc-quantity-intersects (a b)
+  (multiple-value-bind (unit lows highs)
+      (let ((*units-must-be-declared?* t)) (comparable-quantities a b))
+    (declare (ignore unit))
+    (and (<= (first lows) (second highs)) (<= (second lows) (first highs)))))
 
 (define-arithmetic-function cyc-min-quant-value (a)
   (multiple-value-bind (unit low high) (parse-quantity a)

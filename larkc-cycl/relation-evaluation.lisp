@@ -111,6 +111,10 @@ A third returned value is T iff the evaluation included evaluation of a contextu
 (defun* valid-evaluation (answer contextualized?) (:inline t)
   (values answer t contextualized?))
 
+(defvar *cyc-evaluate-arg-list* nil
+  "[Clyc] The list of evaluated arguments that CYC-EVALUATE-INTERNAL is passing
+as one argument to the function of a relation with no fixed arity.")
+
 (defun cyc-evaluate-internal (formula consider-expansion?)
   (let ((relation (formula-operator formula)))
     (unless (evaluatable-relation? relation)
@@ -132,7 +136,10 @@ A third returned value is T iff the evaluation included evaluation of a contextu
               (let ((*cyc-evaluate-relation* relation))
                 (let ((arity (evaluation-arity relation)))
                   (if (not arity)
-                      (setf answer (possibly-cyc-api-funcall-1 evaluation-function args))
+                      ;; [Clyc] the list is marked as the argument list
+                      ;; for ARITHMETIC-ARGS
+                      (let ((*cyc-evaluate-arg-list* args))
+                        (setf answer (possibly-cyc-api-funcall-1 evaluation-function args)))
                       (progn
                         (unless (= arity (length args))
                           (throw :unevaluatable t))
