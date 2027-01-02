@@ -401,12 +401,26 @@ its first argument is properly under its second."
     ;; on the server once the number times ten to the PLACES reaches 2^24
     ;; ((... 3 6) is 3, (... 3 7) is 3.0, (... 1234 4) is 1234, (... 1234 5)
     ;; is 1234.0; 75 cases asked).
+    ;; [Clyc] 2027-01-02 (forms test mathcnt, 24 probes): to tens or
+    ;; hundreds the result is a decimal (41 to -1 is 40.0, 5 to -1 is 0.0);
+    ;; a decimal number is first multiplied by ten to the PLACES and that
+    ;; product tidied before the half goes to the even side, so 2.675 to 2
+    ;; places is 2.68 (267.5, not 267.49999999999997) and 1.005 is 1; and a
+    ;; whole result of 2^24 or more is a decimal.
     (flet ((decimal (number)
-             (let ((rounded (round-to-power-of-ten number (- places))))
-               (if (and (integerp places) (plusp places) (integerp number) (integerp rounded)
-                        (>= (abs (* number (expt 10 places))) (expt 2 24)))
-                   (coerce rounded 'double-float)
-                   rounded))))
+             (let ((rounded (if (and (floatp number) (integerp places) (plusp places))
+                                (let ((value (/ (round (rational (clean-float (* number (expt 10 places)))))
+                                                (expt 10 places))))
+                                  (if (integerp value) value (coerce value 'double-float)))
+                                (round-to-power-of-ten number (- places)))))
+               (cond ((and (integerp places) (plusp places) (integerp number) (integerp rounded)
+                           (>= (abs (* number (expt 10 places))) (expt 2 24)))
+                      (coerce rounded 'double-float))
+                     ((and (integerp places) (minusp places))
+                      (coerce rounded 'double-float))
+                     ((and (integerp rounded) (>= (abs rounded) (expt 2 24)))
+                      (coerce rounded 'double-float))
+                     (t rounded)))))
       (make-quantity unit (decimal low) (decimal high)))))
 
 (defun round-to-significant-digits (number digits)
@@ -423,6 +437,9 @@ its first argument is properly under its second."
   ;; server gives nothing for (#$SignificantDigitsFn 123.456 2), Clyc gave 2.0
   ;; (answers test evalfns3)
   (unless (and (integerp digits) (plusp digits)) (throw-unevaluatable))
+  ;; [Clyc] 2027-01-02 (mathcnt): more digits than a number can hold leave
+  ;; it as it is ((#$SignificantDigitsFn 123456789 6) is 6); it had no value
+  (when (> digits 300) (return-from cyc-significant-digits quantity))
   (multiple-value-bind (unit low high) (parse-quantity quantity)
     (make-quantity unit
                    (round-to-significant-digits low digits)
@@ -431,8 +448,18 @@ its first argument is properly under its second."
 ;; The result keeps its floats: (#$ToleranceFn (#$Mile 100) 0.01) is (#$Mile 99.0 101.0).
 (define-evaluation-function cyc-tolerance (quantity fraction)
   (multiple-value-bind (unit low high) (parse-quantity quantity)
-    (let ((fraction (evaluation-number fraction)))
-      (make-quantity unit (- low (* low fraction)) (+ high (* high fraction)) t))))
+    ;; [Clyc] 2027-01-02 (mathcnt, 9 probes): the fraction of the middle of
+    ;; the quantity is taken off its low end and added to its high end,
+    ;; whatever the signs ((... -10 2) is (#$Unity -30 10), (... 10 -2) is
+    ;; (#$Unity -10 30), (... (#$Meter 2 4) 2) is (#$Meter -4 10)), and the
+    ;; ends are tidied ((... 0.6 43.4) is (#$Unity -25.44 26.64)).
+    (let* ((fraction (evaluation-number fraction))
+           ;; each step tidied as the product and the difference are:
+           ;; (... 5 0.8293) is (#$Unity 0.8535 9.1465)
+           (delta (clean-float (abs (* (/ (+ low high) 2) fraction)))))
+      (flet ((end (value)
+               (if (floatp value) (clean-float value) (arithmetic-result value))))
+        (make-quantity unit (end (- low delta)) (end (+ high delta)) t)))))
 
 ;; [Clyc] 2026-12-28: the walk over the facts is a function of its own
 ;; (UNIT-CONVERSION-REACHABLE), used also for absolute conversion and by the

@@ -48,6 +48,56 @@ and permission notice:
 (defun throw-unevaluatable ()
   (throw :unevaluatable t))
 
+;;; [Clyc] NEW 2027-01-02 (forms test mathcnt, 405 direct probes): how the
+;;; server tidies a decimal result. (#$PlusFn 0.1 0.2) is 0.3 there, not
+;;; 0.30000000000000004; (#$TimesFn 0.57 100) is the integer 57 and
+;;; (#$TimesFn 1.15 100) the decimal 115.0; (#$ExponentFn 1.1 10) stays
+;;; 2.5937424601000023. The rule that fits every case asked:
+;;;  - round the result to 15 significant digits; if what is left has more
+;;;    than 10 significant digits, or is the result itself, nothing changes
+;;;    (5.100000000000005 gives 5.1, 5.100000000000006 stays; 1.2345678910000002
+;;;    gives 1.234567891, 1.2345678912000002 stays);
+;;;  - otherwise that shorter decimal is the result, and when it is whole it
+;;;    is an integer if it is below 2^24 and its scientific form (one digit
+;;;    before the point, times a power of ten) multiplies back to it exactly
+;;;    in floating point: 57, 100, 105, 120, 128, 1000 do; 109, 110, 113,
+;;;    115, 116, 230, 255, 435, 995 do not and stay decimals.
+;;; The sum, difference, product, negation, remainder, whole power, logarithm
+;;; and tolerance are tidied; the quotient, reciprocal, square root and
+;;; absolute value are not ((#$QuotientFn 0.3 0.1) is 2.9999999999999996).
+(defun decimal-magnitude (rational)
+  "The power of ten of the first digit of the positive RATIONAL."
+  (let ((magnitude (floor (log (coerce rational 'double-float) 10d0))))
+    (loop while (>= rational (expt 10 (1+ magnitude))) do (incf magnitude))
+    (loop while (< rational (expt 10 magnitude)) do (decf magnitude))
+    magnitude))
+
+(defun whole-number-multiplies-back? (n)
+  (let* ((n (abs n))
+         (power (expt 10d0 (1- (length (format nil "~d" n)))))
+         (value (coerce n 'double-float)))
+    (= value (* (/ value power) power))))
+
+(defun clean-float (x)
+  "X, a result of arithmetic, tidied as the server tidies it; see above."
+  (if (not (floatp x))
+      x
+      (or (ignore-errors
+           (let ((exact (rational x)))
+             (unless (zerop exact)
+               (let* ((scale (expt 10 (- (decimal-magnitude (abs exact)) 14)))
+                      (digits (round (/ exact scale)))
+                      (short (* digits scale))
+                      (nearest (coerce short 'double-float)))
+                 (cond ((= nearest x) x)
+                       ((> (length (string-right-trim "0" (format nil "~d" (abs digits)))) 10) x)
+                       ((and (integerp short)
+                             (< (abs short) 16777216)
+                             (whole-number-multiplies-back? short))
+                        short)
+                       (t nearest))))))
+          x)))
+
 (defun arithmetic-result (number)
   "Cyc gives an integer where an exact result is whole and a float otherwise."
   (cond ((integerp number) number)
@@ -169,13 +219,13 @@ the trigonometric functions."
   ;; on the server
   (when (null quantities) (throw-unevaluatable))
   (multiple-value-bind (unit lows highs) (same-unit-quantities quantities)
-    (make-quantity unit (apply #'+ lows) (apply #'+ highs))))
+    (make-quantity unit (clean-float (apply #'+ lows)) (clean-float (apply #'+ highs)))))
 
 (define-arithmetic-function cyc-difference (a b)
   (multiple-value-bind (unit lows highs) (same-unit-quantities (list a b))
     (make-quantity unit
-                   (- (first lows) (second highs))
-                   (- (first highs) (second lows)))))
+                   (clean-float (- (first lows) (second highs)))
+                   (clean-float (- (first highs) (second lows))))))
 
 (defun range-product (low-1 high-1 low-2 high-2)
   (let ((products (list (* low-1 low-2) (* low-1 high-2) (* high-1 low-2) (* high-1 high-2))))
@@ -183,6 +233,14 @@ the trigonometric functions."
 
 (define-arithmetic-function cyc-times (&rest quantities)
   ;; A unit times a plain number keeps the unit; two units do not multiply.
+  ;; [Clyc] 2027-01-02: the integer 1 as a factor changes nothing, and what
+  ;; is left alone is not tidied either ((#$TimesFn 56.99999999999999 1)
+  ;; stays, with 1.0 it is 57).
+  (let ((others (remove 1 quantities :test #'eql)))
+    (when (and (rest quantities) (= 1 (length others)))
+      (return-from cyc-times
+        (multiple-value-bind (unit low high) (parse-quantity (first others))
+          (make-quantity unit low high)))))
   (let ((unit nil) (low 1) (high 1))
     (dolist (quantity quantities)
       (multiple-value-bind (u l h) (parse-quantity quantity)
@@ -191,15 +249,41 @@ the trigonometric functions."
           (setf unit u))
         (multiple-value-setq (low high) (range-product low high l h))))
     ;; [Clyc] 2026-12-30 (evalall): a product that is nothing is 0, not 0.0
-    ;; or -0.0, as on the server ((#$TimesFn 2.5 0) = 0)
-    (when (and (floatp low) (zerop low)) (setf low 0))
-    (when (and (floatp high) (zerop high)) (setf high 0))
-    (make-quantity unit low high)))
+    ;; or -0.0, as on the server ((#$TimesFn 2.5 0) = 0). 2027-01-02
+    ;; (mathcnt): that is the integer 0 as a factor, which gives plain 0
+    ;; whatever the rest ((#$TimesFn (#$DaysDuration -3 15) 0) is 0); a
+    ;; quantity of nothing times a decimal keeps its unit and is 0.0
+    ;; ((#$TimesFn (#$Meter 0) 0.5792) is (#$Meter 0.0)).
+    (when (member 0 quantities :test #'eql)
+      (return-from cyc-times 0))
+    (when (and (null unit) (floatp low) (zerop low)) (setf low 0))
+    (when (and (null unit) (floatp high) (zerop high)) (setf high 0))
+    (when (and (floatp low) (zerop low)) (setf low (abs low)))
+    (when (and (floatp high) (zerop high)) (setf high (abs high)))
+    (make-quantity unit (clean-float low) (clean-float high))))
 
 (define-arithmetic-function cyc-quotient (a b)
   (multiple-value-bind (unit-a low-a high-a) (parse-quantity a)
     (multiple-value-bind (unit-b low-b high-b) (parse-quantity b)
       (when (<= low-b 0 high-b) (throw-unevaluatable))
+      ;; [Clyc] 2027-01-02 (mathcnt): two units the KB connects divide to a
+      ;; plain number, the coarser one first put into the finer: two days
+      ;; by four seconds is 43200, an hour by seven minutes
+      ;; 8.571428571428571, a year by a day 365.242. Units it does not
+      ;; connect (a meter by an inch) give a (#$PerFn ...) quantity as
+      ;; before.
+      (when (and unit-a unit-b (not (equal unit-a unit-b)))
+        (let ((factor (ignore-errors (unit-conversion-factor unit-a unit-b))))
+          (when (and factor (plusp factor))
+            (flet ((scaled (number by)
+                     (let ((product (* (rational number) by)))
+                       (cond ((integerp product) product)
+                             ((floatp number) (coerce product 'double-float))
+                             (t product)))))
+              (if (>= factor 1)
+                  (setf low-a (scaled low-a factor) high-a (scaled high-a factor))
+                  (setf low-b (scaled low-b (/ 1 factor)) high-b (scaled high-b (/ 1 factor))))
+              (setf unit-a nil unit-b nil)))))
       (multiple-value-bind (low high)
           ;; [Clyc] 2026-12-30 (evalall): a plain number is divided, not
           ;; multiplied by the reciprocal: 7 by 2.5 is 2.8, not
@@ -225,7 +309,19 @@ the trigonometric functions."
                 (when (and (floatp quotient) (zerop quotient))
                   (setf quotient (abs quotient)))
                 (values quotient quotient))
-              (range-product low-a high-a (/ 1 high-b) (/ 1 low-b)))
+              ;; [Clyc] 2027-01-02: each end divided, not multiplied by a
+              ;; reciprocal: (#$Unity 18 26) by 0.89 ends in
+              ;; 29.213483146067414 on the server, not ...418.
+              (let ((quotients (list (/ low-a low-b) (/ low-a high-b)
+                                     (/ high-a low-b) (/ high-a high-b))))
+                (values (apply #'min quotients) (apply #'max quotients))))
+        ;; [Clyc] 2027-01-02 (mathcnt): the quotient of two plain numbers
+        ;; is left as it comes (0.3 by 0.1 is 2.9999999999999996); with a
+        ;; quantity as either it is tidied ((#$Inch 34.3) by 0.2 is
+        ;; (#$Inch 171.5), (#$Unity -45.41) by 100 is -0.4541).
+        (when (or (consp a) (consp b) (nart-p a) (nart-p b))
+          (setf low (clean-float (arithmetic-result low))
+                high (clean-float (arithmetic-result high))))
         (make-quantity (cond ((equal unit-a unit-b) nil)
                              ((null unit-b) unit-a)
                              (t (list #$PerFn (or unit-a #$Unity) unit-b)))
@@ -233,7 +329,7 @@ the trigonometric functions."
 
 (define-arithmetic-function cyc-minus (a)
   (multiple-value-bind (unit low high) (parse-quantity a)
-    (make-quantity unit (- high) (- low))))
+    (make-quantity unit (clean-float (- high)) (clean-float (- low)))))
 
 (define-arithmetic-function cyc-absolute-value (a)
   (multiple-value-bind (unit low high) (parse-quantity a)
@@ -242,13 +338,28 @@ the trigonometric functions."
           (t (make-quantity unit 0 (max (- low) high))))))
 
 (define-arithmetic-function cyc-modulo (a b)
-  (arithmetic-result (mod (parse-number a) (parse-number b))))
+  ;; [Clyc] 2027-01-02 (mathcnt): the remainder of the numbers as they are
+  ;; held, exactly, and then tidied, as on the server: 1000000 by 12.1 is
+  ;; 7.600000000029361 (12.1 is held a hair below 12.1), 1 by 0.1 is 0.1,
+  ;; -42.27 by 2 is 1.73. CL's MOD of two floats rounds on the way (it gave
+  ;; 7.599999999976717, 0.0 and 1.7299999999999969).
+  (let ((a (parse-number a))
+        (b (parse-number b)))
+    (if (and (integerp a) (integerp b))
+        (mod a b)
+        (clean-float (coerce (mod (rational a) (rational b)) 'double-float)))))
 
 (define-arithmetic-function cyc-exponent (a b)
   (let ((base (parse-number a))
         (power (parse-number b)))
+    ;; [Clyc] 2027-01-02 (mathcnt): a whole power of a decimal is tidied
+    ;; (1.1 to the 5 is 1.61051), and a power below nothing is a decimal
+    ;; even when whole (1 to the -1 is 1.0).
     (arithmetic-result (if (integerp power)
-                           (expt base power)
+                           (let ((result (expt base power)))
+                             (cond ((floatp result) (clean-float result))
+                                   ((minusp power) (coerce result 'double-float))
+                                   (t result)))
                            (let ((result (expt (coerce base 'double-float)
                                                (coerce power 'double-float))))
                              (if (realp result) result (throw-unevaluatable)))))))
@@ -261,7 +372,9 @@ the trigonometric functions."
     (when (and (plusp number) (zerop base))
       (return-from cyc-logarithm 0.0d0))
     (unless (and (plusp number) (plusp base) (/= base 1)) (throw-unevaluatable))
-    (log (coerce number 'double-float) (coerce base 'double-float))))
+    ;; [Clyc] 2027-01-02 (mathcnt): tidied, so 1000 to the base 10 is 3
+    ;; and 100 to the base 10, which comes out exact, stays 2.0
+    (clean-float (log (coerce number 'double-float) (coerce base 'double-float)))))
 
 (defmacro define-rounding-function (name function)
   `(define-arithmetic-function ,name (a)

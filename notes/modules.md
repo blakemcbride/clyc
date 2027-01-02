@@ -829,3 +829,18 @@ Probed on the server by name (`cyc-evaluate`, which does not canonicalize) and i
 
 In package `CLYC`, `remove-duplicates` is SubL's and keeps the first; `cl:remove-duplicates` keeps the last.
 
+## How the server tidies a decimal result (2027-01-02)
+
+The server does not give the bare floating-point value of a sum or a product. Found with three probes of 405 expressions asked by name (`cyc-evaluate`), each beside the plain IEEE value:
+
+- **The rule** (`clean-float` in `arithmetic.lisp`). Round the result to 15 significant digits. If what is left still has more than 10 significant digits, or is the result itself, nothing changes. Otherwise the shorter decimal is the result. Examples: 0.30000000000000004 gives 0.3; 504.70487999999995 gives 504.70488; 5.100000000000005 gives 5.1 and 5.100000000000006 stays; 1.2345678910000002 gives 1.234567891 (10 digits) and 1.2345678912000002 stays (11); 2.5937424601000023 (1.1 to the 10th) stays.
+- **A whole result** becomes an integer when it is below 2^24 and its scientific form multiplies back exactly in floating point, that is `(n / 10^(d-1)) * 10^(d-1) = n` for a number of d digits. 57, 58, 65, 80, 90, 100, 101, 105, 120, 128, 256, 1000, 12345 and 1000000 do and come out as integers; 109, 110, 113, 115, 116, 230, 255, 410, 435, 510, 820 and 995 do not and come out as 115.0 and so on; 1.0E14 is too large. A result that is exactly whole to begin with (2.5 x 4) is not touched and stays 10.0.
+- **Tidied**: `#$PlusFn`, `#$DifferenceFn`, `#$TimesFn`, `#$MinusFn`, `#$ModuloFn`, `#$ExponentFn` with a whole power, `#$LogarithmFn`, `#$ToleranceFn`, `#$Percent`, and `#$QuotientFn` when an operand is a quantity. **Not tidied**: `#$QuotientFn` of two plain numbers (0.3 by 0.1 is 2.9999999999999996), `#$ReciprocalFn`, `#$SquareRootFn`, `#$AbsoluteValueFn`, a power that is not whole.
+- The integer 1 as a factor of `#$TimesFn` changes nothing and the other factor is returned untidied; the integer 0 as a factor gives plain 0; adding the integer 0 does tidy.
+- `#$ModuloFn` is the exact remainder of the two numbers as floating point holds them (1000000 by 12.1 is 7.600000000029361), then tidied (1 by 0.1 is 0.1).
+- `#$RoundClosestToNthDecimalFn`: a decimal is multiplied by ten to the places, that product tidied, then rounded with a half to the even side (2.675 to 2 is 2.68; 0.125 is 0.12; 0.135 is 0.14); to a negative place the result is a decimal (40.0); a whole result of 2^24 or more is a decimal.
+- `#$ToleranceFn Q F`: the fraction F of the middle of Q, as a positive amount, off the low end and onto the high end, each step tidied.
+- `#$ReciprocalFn` of `(U n)` is `((#$PerFn #$Unity U) 1/n)`, of `((#$PerFn A B) n)` it is `((#$PerFn B A) 1/n)`, of a range the ends change places, of a range that holds 0 nothing. `#$SquareRootFn` takes a range without a unit.
+- `#$QuotientFn` of two units the KB connects is a plain number (the coarser put into the finer first); unconnected units give a `#$PerFn` quantity. A range is divided end by end.
+- Where the server gives `NaN` (a root of a negative number) or `Inf` (0 to a negative power), Clyc gives no value.
+

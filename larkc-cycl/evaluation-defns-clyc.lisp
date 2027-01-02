@@ -95,28 +95,54 @@ they arrived as one list of arguments and not as one argument that is a list."
 
 ;;; Numbers
 
-(define-evaluation-function cyc-sqrt (x)
-  (let ((x (evaluation-number x)))
-    (when (minusp x) (throw-unevaluatable))
-    ;; [Clyc] the whole root of an integer is an integer, of a float a float
-    ;; (the server: 4 for 16, 2.0 for 4.0)
-    (let ((root (sqrt (coerce x 'double-float))))
-      (if (and (integerp x) (= root (ffloor root)))
-          (truncate root)
-          (arithmetic-result root)))))
+(defun sqrt-of-number (x)
+  (when (minusp x) (throw-unevaluatable))
+  ;; [Clyc] the whole root of an integer is an integer, of a float a float
+  ;; (the server: 4 for 16, 2.0 for 4.0)
+  (let ((root (sqrt (coerce x 'double-float))))
+    (if (and (integerp x) (= root (ffloor root)))
+        (truncate root)
+        (arithmetic-result root))))
 
+;; [Clyc] 2027-01-02 (forms test mathcnt): also of a range without a unit,
+;; end by end ((#$Unity 2 8) gives (#$Unity 1.4142135623730951
+;; 2.8284271247461903), (#$Unity 16) gives 4); with a unit there is no value
+;; ((#$Meter 16)).
+(define-evaluation-function cyc-sqrt (x)
+  (if (not (consp x))
+      (sqrt-of-number (evaluation-number x))
+      (multiple-value-bind (unit low high) (parse-quantity x)
+        (when unit (throw-unevaluatable))
+        (make-quantity nil (sqrt-of-number low) (sqrt-of-number high) t))))
+
+;; [Clyc] 2027-01-02 (mathcnt): also of a quantity, as on the server: of
+;; (#$Meter 4) it is ((#$PerFn #$Unity #$Meter) 0.25), of ((#$PerFn #$Meter
+;; #$SecondsDuration) 4) it is ((#$PerFn #$SecondsDuration #$Meter) 0.25), of
+;; a range the ends change places, and a range that holds 0 has none. It had
+;; no value for anything but a plain number.
 (define-evaluation-function cyc-inverse (x)
-  (arithmetic-result (/ 1 (evaluation-number x))))
+  (if (not (consp x))
+      (arithmetic-result (/ 1 (evaluation-number x)))
+      (multiple-value-bind (unit low high) (parse-quantity x)
+        (when (<= low 0 high) (throw-unevaluatable))
+        (make-quantity (cond ((null unit) nil)
+                             ((and (consp unit) (eq (first unit) #$PerFn) (= 3 (length unit)))
+                              (list #$PerFn (third unit) (second unit)))
+                             (t (list #$PerFn #$Unity unit)))
+                       (arithmetic-result (/ 1 high))
+                       (arithmetic-result (/ 1 low))))))
 
 ;; [Clyc] 2026-12-30 (evalall): with two numbers a range,
 ;; (#$Percent 3 7) = (#$Unity 0.03 0.07).
 (define-evaluation-function cyc-percent (&rest numbers)
   (destructuring-bind (x &optional (y nil y?)) numbers
+    ;; [Clyc] 2027-01-02 (mathcnt): tidied, (#$Percent 44.3) is 0.443 on
+    ;; the server and not 0.44299999999999995
     (if y?
         (list #$Unity
-              (arithmetic-result (/ (evaluation-number x) 100))
-              (arithmetic-result (/ (evaluation-number y) 100)))
-        (arithmetic-result (/ (evaluation-number x) 100)))))
+              (clean-float (arithmetic-result (/ (evaluation-number x) 100)))
+              (clean-float (arithmetic-result (/ (evaluation-number y) 100))))
+        (clean-float (arithmetic-result (/ (evaluation-number x) 100))))))
 
 (define-evaluation-function cyc-residue (x y)
   (arithmetic-result (rem (evaluation-number x) (evaluation-number y))))
