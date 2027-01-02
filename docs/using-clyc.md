@@ -1665,7 +1665,7 @@ out and the other does not, and where the type checkers part.
 | `teradm` | `#$admittedSentence` for stored sentences of predicates with three to five places, each argument replaced in turn | 580 of 580 |
 | `varadm` | scenario: `#$admittedArgument` and `#$admittedSentence` on newly made relations of variable arity | 31 of 31 |
 | `admcol`, `admcol2`, `admcol3`, `admcol4`, `admcol5` | `#$admittedArgument` on relations of variable arity, at places past the sixth, with `#$argsIsa` and at `#$argGenl` places | 2,086 of 2,086 |
-| `rule1cnt`, `rule1cnt2`, `rule1cnt3` | answer counts of questions with one rule step, for random terms, collections, predicates and functions | 464 of 464 |
+| `rule1cnt`, `rule1cnt2`, `rule1cnt3`, `rule1cnt4` | answer counts of questions with one rule step, for random terms, collections, predicates, functions and stored facts | 605 of 605 |
 | `djcnt` | the number of `(#$disjointWith C ?X)` answers for 60 random collections | 60 of 60 |
 | `listcnt` | answer counts of listing questions (`#$nearestIsa`, `#$nearestGenls`, `#$quotedIsa`, `#$coExtensional`, `#$typeGenls`, `#$nearestCommonSpecs` and others) for 30 random terms and 30 random collections | 540 of 540 |
 | `ruled1`, `ruled1b` | the 184 predicates that rules conclude, at depth 1 | 1,103 of 1,156; with whole answer sets 37 of 44 |
