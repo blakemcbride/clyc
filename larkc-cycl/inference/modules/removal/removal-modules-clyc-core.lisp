@@ -203,6 +203,17 @@
 ;; binding below must be a dynamic one.
 (defvar *clyc-defn-wff-depth* 0)
 
+(defun clyc-variable-arity-relation? (relation)
+  "[Clyc] NEW. T when RELATION has no fixed #$arity."
+  (not (integerp (ignore-errors (arity relation)))))
+
+(defun clyc-args-isa-admit? (relation term)
+  "[Clyc] NEW. T when TERM is known to be an instance of every #$argsIsa collection of RELATION."
+  (every (lambda (col)
+           (or (eq col #$Thing)
+               (ignore-errors (quiet-has-type? term col *mt*))))
+         (ignore-errors (pred-values-in-relevant-mts relation #$argsIsa *mt*))))
+
 (defun removal-admitted-argument-check-expand (asent &optional sense)
   (declare (ignore sense))
   (destructuring-bind (term argnum relation) (formula-args asent)
@@ -232,10 +243,44 @@
                ;; where that sentence is ill formed and the whole sentence
                ;; with it is refused), so the check of DEFN-FUNCTIONS is
                ;; switched off by its depth.
-               (ignore-errors (let ((*wff-mode* :strict)
-                                    (*at-check-arg-format?* nil)
-                                    (*clyc-defn-wff-depth* 99))
-                                (relation-arg-ok? relation term argnum *mt*)))
+               ;; [Clyc] 2027-01-02 (forms test admcol, 620 checks on the
+               ;; constrained places of the variable-arity relations): for
+               ;; a relation of variable arity the server does not ask that
+               ;; the term is known to have the type, only that it may have
+               ;; it (the check of an assert, below): it admits
+               ;; #$BillClinton as the first argument of
+               ;; #$marksBoundariesOfRegion (a #$MilitaryAgent), and so
+               ;; concludes (#$isa TERM #$Path-Spatial) from the rule with
+               ;; #$arg5Isa and #$admittedArgument. And it admits nothing
+               ;; at a place past the sixth of such a relation.
+               ;; A place before the first one an #$argAndRestIsa names
+               ;; is checked as for a fixed arity (ARG-ISA-PRED makes the
+               ;; same three-way choice): #$BillClinton is not admitted as
+               ;; the first argument of #$doOutputFunctionArgs, a
+               ;; #$ComputerProgrammer, whose #$argAndRestIsa starts at 3.
+               ;; No place past the sixth, whatever the relation (forms
+               ;; test admcol2: 168 checks at places 7 and up of relations
+               ;; with a fixed arity of 7 to 9, none admitted).
+               (<= argnum 6)
+               (if (and (clyc-variable-arity-relation? relation)
+                        (let ((rest-from (ignore-errors (arg-and-rest-isa-min-argnum relation *mt*))))
+                          (not (and (integerp rest-from) (< argnum rest-from)))))
+                   ;; Its #$argsIsa collections are asked for in full,
+                   ;; though (the server does not admit a power plant as
+                   ;; an argument of #$defaultReformulatorModePrecedence,
+                   ;; whose arguments are each a #$ReformulatorMode).
+                   ;; So are the collections it must be a kind of (forms
+                   ;; test admcol4: #$Dog is not admitted as the first
+                   ;; argument of #$VintageFn).
+                   (and (clyc-args-isa-admit? relation term)
+                        (every (lambda (col)
+                                 (or (eq col #$Thing)
+                                     (ignore-errors (genl? term col *mt*))))
+                               (ignore-errors (argn-genl relation argnum *mt*))))
+                   (ignore-errors (let ((*wff-mode* :strict)
+                                        (*at-check-arg-format?* nil)
+                                        (*clyc-defn-wff-depth* 99))
+                                    (relation-arg-ok? relation term argnum *mt*))))
                ;; And the argument must pass the check an assert makes:
                ;; the strict one alone admitted an instance of the type
                ;; that also has a type disjoint with it (#$QueensGuard as

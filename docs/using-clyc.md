@@ -1483,7 +1483,7 @@ answers differ from `NAME-server.txt`.
 | `ternary` | 58 questions from facts of 29 predicates with three or four arguments, one and two places open | 58 |
 | `negs` | 146 negated questions: sampled facts with an argument taken from another fact of the same predicate, or the arguments swapped | 146 |
 | `wrules` | 89 of the `wide2` questions asked with one rule step | 89 |
-| `prules` | 78 questions with one rule step: two-literal chains and their single literals | 74 |
+| `prules` | 78 questions with one rule step: two-literal chains and their single literals | 77 |
 | `modinc` | 37 example questions of inference modules whose own functions were stripped (the examples in `docs/hl-module-status.md` whose terms the KB has) | 35 |
 | `disjoint` | 24 questions with `#$disjointWith`: one argument open, both given, negated, in a conjunction | 24 |
 | `sentarg` | 44 questions with a compound sentence under `#$ist`, `#$knownSentence`, `#$unknownSentence` and `#$consistent`, and counting quantifiers | 42 |
@@ -1501,7 +1501,7 @@ answers differ from `NAME-server.txt`.
 | `rules2` | the same 181 with rules, depth 2 | 180 |
 | `joins` | 181 two-literal conjunctions built from the same facts | 100 (the 81 others are joins with a wide-open literal such as `(#$comment ?X ?C)`, which the server gives up and Clyc answers; with that difference switched off, 181) |
 | `triples` | 130 three-literal conjunctions: 70 chains and 60 with one shared variable | 113 |
-| `mtrules` | 102 `(#$ist MT ...)` questions in 62 microtheories, with one rule step | 98 |
+| `mtrules` | 102 `(#$ist MT ...)` questions in 62 microtheories, with one rule step | 100 |
 | `negjoins` | 120 joins of a literal with `#$unknownSentence`, `#$not` or `#$different` of a second one | 117 |
 | `exjoins` | 120 joins with `#$thereExists` inside or around the conjunction | 115 |
 | `metapreds` | 198 questions about assertions as objects and other predicates answered by code (`#$assertionMt`, `#$assertionArguments`, `#$deductionSupports`, `#$denotes`, `#$exactlyAssertedSentence`, `#$equalSymbols` and others) | 194 |
@@ -1662,6 +1662,7 @@ out and the other does not, and where the type checkers part.
 | `binneg1`, `binneg2` | the same sentences negated | 7,373 of 7,485 (the rest are negations Clyc proves from `#$negationInverse` and the server does not) |
 | `wffbin1` to `wffbin3`, `wffmore1`, `wffmore2` | `el-wff?` of those sentences in two microtheories, and of sentences for the predicates of other arities | 10,433 of 10,438 |
 | `binadm1`, `binadm2`, `binarg1` to `binarg3` | `#$admittedSentence` and `#$admittedArgument` for both places of every binary predicate | 22,362 of 22,425 |
+| `admcol`, `admcol2`, `admcol3`, `admcol4` | `#$admittedArgument` on relations of variable arity, at places past the sixth, with `#$argsIsa` and at `#$argGenl` places | 2,026 of 2,026 |
 | `ruled1`, `ruled1b` | the 184 predicates that rules conclude, at depth 1 | 1,103 of 1,156; with whole answer sets 37 of 44 |
 | `fnisa1`, `fngenls1` | the types and genls of a term of every function with typed arguments | 4,969 of 4,986 |
 | `termq1` to `termq3` | eleven taxonomy questions about 580 terms drawn at random, whole answer sets | 6,380 of 6,380 |
@@ -1962,10 +1963,10 @@ Where they differ:
   is a spec-pred of `#$subsetOf`.
 - `joins`: in all 82, joins with `#$comment`, the server gives nothing and
   Clyc the answers.
-- `prules`: the server's `(#$broaderTerm X ?Y)` with one rule step has three
-  answers with no visible source (`(#$CycLObjectTypeFn #$CycLSentence)` and
-  the like), `(#$broaderTerm ?X #$Occident)` lacks `#$TheEmptySet` here, and
-  one `#$rewriteOf` join gives 12 answers for the server's 3. Two joins of an
+- `prules`: one `#$rewriteOf` join gives 12 answers for the server's 3.
+  (Three `#$broaderTerm` questions differed until 2027-01-02: the server
+  admits a term as an argument of a variable-arity relation when it may
+  have the type, and concludes the type from that.) Two joins of an
   inherited literal with a rule-derived one give more answers than the
   server (1,367 for 1,114 and 240 for 120): each literal may take its own
   rule step, as the scenario tests require, and the extra answers are true.
@@ -1988,9 +1989,8 @@ Where they differ:
   the server names a deduction as an asserted-argument keyword; and it prints
   a support that is not an assertion as an object where Clyc gives its sentence.
 - `evalpreds`: `#$easilyUnderstoodByHumans`, which is not done.
-- `mtrules`: three `#$broaderTerm` questions (see `prules`), two
-  `#$disjointWith` enumerations in a narrow microtheory, where the server
-  lists no sibling-disjoint collections, and one `#$typeGenls` answer.
+- `mtrules`: two `#$disjointWith` enumerations in a narrow microtheory,
+  where the server lists no sibling-disjoint collections.
 
 The server is not always right. Its empty answer for a join such as
 `(#$and (#$isa ?X #$Planet) (#$comment ?X ?C))` comes from how it ranks the

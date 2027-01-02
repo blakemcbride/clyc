@@ -719,3 +719,15 @@ Also seen (`mkfuzz13` seed 203): a question at depth 2 on which both systems mee
 ## Regular expressions (2027-01-01)
 
 `#$regexStringMatch`, `#$regexSubstringMatch` and the API function `find-all-matches-for-regular-expression` match with `larkc-cycl/clyc-regex.lisp`, in the syntax of java.util.regex (the server's matcher). A pattern is parsed into a tree and compiled into closures that backtrack; compiled patterns are kept by their text. `find-all-matches-for-regular-expression` looks for each match in what is left of the string after the one before, as the server does (so `^a` in `aaa` gives three, and `\G` and look-behind see only what is left), and stops at a match of nothing. Test: `forms-test.sh regex2`.
+
+## `#$admittedArgument` on relations of variable arity, and past the sixth place (2027-01-02)
+
+Found from one answer: `(#$broaderTerm #$RiverBend-NuclearPowerPlant ?X)` at rule depth 1 gave the server's `#$Path-Spatial` no place in Clyc's answers. The server proves it with `(#$implies (#$and (#$arg5Isa ?REL ?COLL) (#$admittedArgument ?TERM 5 ?REL)) (#$isa ?TERM ?COLL))` and admits the power plant as the fifth argument of `#$transportsObjectType`, whose fifth argument is a `#$Path-Spatial`. Four forms tests pin the rule down (`admcol` 620, `admcol2` 480, `admcol3` 660, `admcol4` 266: all agree):
+
+- A relation with a fixed `#$arity`: the term must be known to have each type of the place (as before).
+- A relation of variable arity (no `#$arity`): the types `#$argIsa` gives the place are not asked for, only that the term may have them (the check an assert makes, so a type disjoint with the term's refuses it). The server admits `#$BillClinton` as the first argument of `#$marksBoundariesOfRegion` (a `#$MilitaryAgent`), and not as the second of `#$citySectionBoundedBy` (a `#$Street-Generic`). This is the three-way choice of `arg-isa-pred`: for such a relation the constraint predicate is `#$argsIsa`, or `#$argAndRestIsa` from the place it names.
+- Asked in full for such a relation all the same: every `#$argsIsa` collection (a power plant is no argument of `#$defaultReformulatorModePrecedence`), every `#$argGenl` collection of the place (`#$Dog` is no first argument of `#$VintageFn`), and the types of a place before the first one an `#$argAndRestIsa` names (`#$BillClinton` is no first argument of `#$doOutputFunctionArgs`, whose `#$argAndRestIsa` starts at 3).
+- No place past the sixth is admitted, for any relation and any term (168 checks at places 7 to 9 of relations with that many places: none). There are only `#$arg1Isa` to `#$arg6Isa`.
+
+The conclusions drawn this way are odd ones (a power plant is a path), but they are the server's, and the argument check itself is now the same on 2,026 checks. `prules` went from 74 to 77 of 78 and `mtrules` from 99 to 100 of 102 with it; the question that started it has the server's 79 answers exactly.
+
