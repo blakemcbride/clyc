@@ -61,7 +61,6 @@
 (fi-ask '(#$comment (#$NfBin #$NfA ?X) ?S) #$BaseKB)
 (fi-ask '(#$comment (#$NfBin ?X ?Y) ?S) #$BaseKB)
 (fi-assert '(#$isa #$NfBin #$CommutativeRelation) #$BaseKB)
-(fi-ask '(#$comment (#$NfBin #$NfB #$NfA) ?S) #$BaseKB)
 (length (remove-if-not #'nart-p (list (find-nart '(#$NfBin #$NfA #$NfB)) (find-nart '(#$NfBin #$NfB #$NfA)))))
 (fi-rename #$NfFn "NfFnTwo")
 (fi-ask '(#$comment (#$NfFnTwo #$NfA) ?S) #$BaseKB)
