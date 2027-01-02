@@ -975,4 +975,5 @@ To read a step test's differences item by item: `./steps-test.sh NAME > out.txt;
   - `(#$and (#$conceptuallyRelated ?X #$pragmaticallyNormal) (#$not (#$conceptuallyRelated #$pragmaticRequirement ?X)))`: Clyc gives `#$pragmaticRequirement`, the server nothing, though both prove the closed `(#$not (#$conceptuallyRelated #$pragmaticRequirement #$pragmaticRequirement))` (the predicate is irreflexive; `:ADMIT` on the server). Open.
   - a three-literal join over `#$quotedIsa` that ends at `:MAX-TIME` on both (54,224 and 14,137 answers in 30 s).
 - 2027-01-02, 08:55: `apisweep1` 2,010 of 2,107 (was 2,012) since `0229305a`: `max-not-isa` and `all-not-isa` of `#$isa`, the same `(#$ArityRelationFn 2)` lines as in `apifort` (the server's inconsistent siblings, `notes/modules.md`). Steady value.
+- 2027-01-02, 09:00: new forms test `litcnt`, 204 of 204 on the first run: facts whose second argument is a number (32 predicates) or a string (the two the KB has besides `#$comment`: `#$prettyString`, `#$prettyString-Canonical`): `(P a ?X)`, `(P ?X v)`, the closed fact and its negation, `(?P a v)` and a three-literal join.
 
