@@ -1831,7 +1831,11 @@ limit."
   (append (list :max-transformation-depth
                 (cond ((null backchain) 0) ((integerp backchain) backchain) (t nil)))
           (and number (list :max-number number))
-          (and time (list :max-time time))))
+          (and time (list :max-time time))
+          ;; [Clyc] 2027-01-02: DEPTH is the proof depth, as on the server
+          ;; ((ask-variable V S MT 1 NIL NIL 2) gives what :max-proof-depth 2
+          ;; gives); it was passed over.
+          (and (integerp depth) (list :max-proof-depth depth))))
 
 (defun fi-ask (formula &optional mt backchain number time depth)
   "[Cyc] Ask for bindings for free variables which will satisfy FORMULA within MT. If BACKCHAIN is NIL, no inference is performed."
@@ -1845,13 +1849,18 @@ limit."
   ;; differ only in a variable the template leaves out: so the server, for
   ;; this and for ask-template; query-variable and ask-variable give each
   ;; value once (steps-test.sh fiscen).
-  (mapcar (lambda (answer) (sublis answer template))
-          (new-cyc-query sentence mt query-properties)))
+  ;; [Clyc] 2027-01-02: the halt reason is the second value of these four,
+  ;; as on the server (tools/tests/askfam2-forms.txt); it was NIL.
+  (multiple-value-bind (answers halt-reason)
+      (new-cyc-query sentence mt query-properties)
+    (values (mapcar (lambda (answer) (sublis answer template)) answers)
+            halt-reason)))
 
 (defun query-variable (variable-token sentence &optional mt query-properties)
   "[Cyc] Ask SENTENCE in MT treating VARIABLE-TOKEN as an indicator of the one free variable for which a list of answers is desired."
-  (remove-duplicates (query-template variable-token sentence mt query-properties)
-                     :test #'equal))
+  (multiple-value-bind (results halt-reason)
+      (query-template variable-token sentence mt query-properties)
+    (values (remove-duplicates results :test #'equal) halt-reason)))
 
 (defun ask-template (template sentence &optional mt backchain number time depth)
   "[Cyc] Ask SENTENCE in MT. Return results of substituting bindings into TEMPLATE. Deprecated in favor of query-template."
@@ -1859,8 +1868,9 @@ limit."
 
 (defun ask-variable (variable-token sentence &optional mt backchain number time depth)
   "[Cyc] Ask SENTENCE in MT treating VARIABLE-TOKEN as an indicator of the one free variable for which a list of answers is desired."
-  (remove-duplicates (ask-template variable-token sentence mt backchain number time depth)
-                     :test #'equal))
+  (multiple-value-bind (results halt-reason)
+      (ask-template variable-token sentence mt backchain number time depth)
+    (values (remove-duplicates results :test #'equal) halt-reason)))
 
 (defun query-justified (sentence &optional mt query-properties)
   "[Cyc] Ask for bindings for free variables which will satisfy SENTENCE within MT. Returns bindings and HL supports."
