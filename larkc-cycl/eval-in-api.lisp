@@ -117,6 +117,8 @@ and permission notice:
               "STRING-LESSP" "STRING-GREATERP")
             2 '(:start1 :end1 :start2 :end2))
       (note '("PARSE-INTEGER") 1 '(:start :end :radix :junk-allowed))
+      ;; [Clyc] 2027-01-02 (forms test sublib1)
+      (note '("READ-FROM-STRING") 3 '(:start :end :preserve-whitespace))
       (note '("FIND-IF" "POSITION-IF" "COUNT-IF" "FIND-IF-NOT" "POSITION-IF-NOT") 2 '(:key :start :end))
       (note '("REMOVE-IF" "DELETE-IF" "REMOVE-IF-NOT" "DELETE-IF-NOT") 2 '(:key :start :end :count))
       (note '("SUBSTITUTE-IF" "NSUBSTITUTE-IF") 3 '(:key :start :end :count)))
@@ -259,6 +261,27 @@ place as SubL has them: REQUIRED arguments, then one for each of KEYWORDS."
        (unless ,finished (setq ,var ,value))
        ,value)))
 
+;; [Clyc] NEW 2027-01-02. SubL's STRING/= answers T or NIL ((string/= "a" "b")
+;; is T on the OpenCyc server), Lisp's the place where the strings part (0).
+(defun clyc-subl-string/= (string1 string2 &optional (start1 0) end1 (start2 0) end2)
+  (and (string/= string1 string2 :start1 (or start1 0) :end1 end1
+                                 :start2 (or start2 0) :end2 end2)
+       t))
+
+;; [Clyc] NEW 2027-01-02 (forms test sublib1). On the server INTEGER-LENGTH
+;; of a negative number is that of its size ((integer-length -1) is 1, of
+;; -256 it is 9), and the second value of PARSE-INTEGER counts from START
+;; ((parse-integer "12 34" 3) gives 34 and 2, Lisp 34 and 5).
+(defun clyc-subl-integer-length (integer)
+  (integer-length (abs integer)))
+
+(defun clyc-subl-parse-integer (string &optional (start 0) end (radix 10) junk-allowed)
+  (let ((start (or start 0)))
+    (multiple-value-bind (value position)
+        (parse-integer string :start start :end end :radix (or radix 10)
+                              :junk-allowed junk-allowed)
+      (values value (- position start)))))
+
 ;; [Clyc] NEW 2027-01-01. SubL's HASH-TABLE-TEST gives the function
 ;; (#<Function EQL> on the OpenCyc server), Lisp's the name, so a client's
 ;; (eq (hash-table-test H) (function equal)) was NIL (forms test apithin1).
@@ -276,7 +299,10 @@ place as SubL has them: REQUIRED arguments, then one for each of KEYWORDS."
                  "FBOUNDP" clyc-subl-fboundp "PUTF" clyc-subl-putf "CCATCH" clyc-subl-ccatch
                  "PRINC-TO-STRING" clyc-subl-princ-to-string
                  "PRIN1-TO-STRING" clyc-subl-prin1-to-string
-                 "HASH-TABLE-TEST" clyc-subl-hash-table-test)
+                 "HASH-TABLE-TEST" clyc-subl-hash-table-test
+                 "STRING/=" clyc-subl-string/=
+                 "INTEGER-LENGTH" clyc-subl-integer-length
+                 "PARSE-INTEGER" clyc-subl-parse-integer)
           by #'cddr
           do (setf (gethash name table) replacement))
     table))
