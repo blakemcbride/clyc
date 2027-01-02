@@ -1255,6 +1255,16 @@ allow-escape-quote-when-quote-predicate + with-sbhl-resourced-marking-spaces dan
                           (ignore-errors (gather-gaf-arg-index inverse 1 #$interArgDifferent)))))
              (ignore-errors (all-genl-inverses reln)))))
 
+;; [Clyc] NEW 2027-01-02 (forms test quantcnt). Two terms that a #$rewriteOf
+;; fact makes equal are not different for an #$interArgDifferent constraint:
+;; the server does not admit (#$coExtensional #$List (#$ListOfTypeFn #$Thing))
+;; (and so proves its negation by :ADMIT), as it does not admit
+;; (#$coExtensional #$List #$List).
+(defun clyc-inter-arg-same? (arg1 arg2)
+  (or (equals? arg1 arg2)
+      (and (or (fort-p arg1) (fort-p arg2))
+           (ignore-errors (rewrite-equal? arg1 arg2)))))
+
 (defun mal-inter-arg-different? (reln ind-arg ind-argnum dep-arg dep-argnum)
   "[Cyc] Are there any inter-arg-different constraints that ARG violates for relation RELN?"
   (unless *at-check-inter-arg-different?*
@@ -1264,7 +1274,7 @@ allow-escape-quote-when-quote-predicate + with-sbhl-resourced-marking-spaces dan
   ;; #$Dog) is refused on the server with every microtheory in view
   ;; (:MAL-ARG-WRT-INTER-ARG-DIFFERENT ... (:VIA-GENL-INVERSE #$genls)); only
   ;; the genl predicates were looked at.
-  (when (and (equals? dep-arg ind-arg)
+  (when (and (clyc-inter-arg-same? dep-arg ind-arg)
              (clyc-inter-arg-different-via-inverse? reln ind-argnum dep-argnum))
     (when *noting-at-violations?*
       (note-at-violation (list :inter-arg-different reln ind-argnum ind-arg dep-argnum dep-arg)))
@@ -1289,7 +1299,7 @@ allow-escape-quote-when-quote-predicate + with-sbhl-resourced-marking-spaces dan
                       (destructuring-bind (argnum1 argnum2) inter-arg-different
                         (when (and (eq argnum1 dep-argnum)
                                    (eq argnum2 ind-argnum))
-                          (when (equals? dep-arg ind-arg)
+                          (when (clyc-inter-arg-same? dep-arg ind-arg)
                             (when *noting-at-violations?*
                               ;; missing-larkc 11306 likely notes inter-arg-different violations (Quote branch) -- [Clyc] RECONSTRUCTED below
                               (note-at-violation (list :inter-arg-different reln ind-argnum ind-arg dep-argnum dep-arg)))
@@ -1308,7 +1318,7 @@ allow-escape-quote-when-quote-predicate + with-sbhl-resourced-marking-spaces dan
                     (destructuring-bind (argnum1 argnum2) inter-arg-different
                       (when (and (eq argnum1 dep-argnum)
                                  (eq argnum2 ind-argnum))
-                        (when (equals? dep-arg ind-arg)
+                        (when (clyc-inter-arg-same? dep-arg ind-arg)
                           (when *noting-at-violations?*
                             ;; missing-larkc 11307 likely notes inter-arg-different violations (non-Quote) -- [Clyc] RECONSTRUCTED below
                             (note-at-violation (list :inter-arg-different reln ind-argnum ind-arg dep-argnum dep-arg)))

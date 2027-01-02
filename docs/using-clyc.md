@@ -1673,6 +1673,7 @@ out and the other does not, and where the type checkers part.
 | `reflq` | reflexive answers of 16 reflexive predicates and the quantity-bound predicates | 141 of 141 |
 | `closed1` | closed questions with one rule step: altered stored facts, asked positively, negatively and as unknown | 277 of 277 |
 | `istcnt` | `#$ist` questions over random facts of 80 microtheories | 477 of 477 |
+| `quantcnt` | questions with `#$thereExists`, disjunctions, `#$unknownSentence`, `#$different` and negated parts over random stored facts | 486 of 486 |
 | `listcnt` | answer counts of listing questions (`#$nearestIsa`, `#$nearestGenls`, `#$quotedIsa`, `#$coExtensional`, `#$typeGenls`, `#$nearestCommonSpecs` and others) for 30 random terms and 30 random collections | 540 of 540 |
 | `ruled1`, `ruled1b` | the 184 predicates that rules conclude, at depth 1 | 1,103 of 1,156; with whole answer sets 37 of 44 |
 | `fnisa1`, `fngenls1` | the types and genls of a term of every function with typed arguments | 4,969 of 4,986 |
