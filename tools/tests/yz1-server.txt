@@ -67,7 +67,7 @@
 200 T
 200 T
 200 (#$BaseKB)
-200 20270101
+200 T
 200 NIL
 200 NIL
 200 #$Guest
@@ -80,7 +80,7 @@
 200 1
 200 (#$ist #$ClycYz1M3 (#$clycYz1U1 #$ClycYz1X2))
 200 #$ClycYz1X4
-200 20270101
+200 T
 200 NIL
 200 NIL
 200 #$ClycYz1M
@@ -239,7 +239,7 @@
 200 (#$clycYz1B1 #$ClycYz1X3 #$ClycYz1X1)
 200 NIL
 500 "Invalid API Request: LIFTING-ASSERTION? is not a valid API function symbol "
-200 20270101
+200 T
 200 NIL
 200 NIL
 200 (#$ClycYz1M3)
