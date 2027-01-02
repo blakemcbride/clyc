@@ -754,3 +754,23 @@ Two more from the forms test `djcnt` (the number of `(#$disjointWith C ?X)` answ
 
 `postops2` went from 670 to 672 of 676 with these.
 
+### The server is not consistent here (2027-01-02, later)
+
+The full regression showed the cost of the rule above: `apifort` 1,630 of 1,664 (was 1,642) and `apimembers` 168 of 175 (was 174). All 18 lines are `all-not-isa` and `max-not-isa` of `#$mother`, `#$likesAsFriend`, `#$relatives`, `#$spouse`, `#$JuvenileFn` and `#$YearFn`: the server's lists hold `(#$ArityRelationFn 2)` (for the predicates) or `(#$ArityRelationFn 1)` (for the functions), and Clyc's no longer do. The KB has `(#$rewriteOf #$BinaryRelation (#$ArityRelationFn 2))` and the same for 1, 3, 4 and 5.
+
+What the server answers, asked pair by pair (`sdc?`):
+
+| pair | server |
+|---|---|
+| `#$BinaryRelation`, `(#$ArityRelationFn 2)`, either order | NIL |
+| `#$BinaryPredicate`, `(#$ArityRelationFn 2)` | T; the other order NIL |
+| `#$BinaryFunction`, `(#$ArityRelationFn 2)` | T; the other order NIL |
+| `#$UnaryFunction`, `(#$ArityRelationFn 1)`; `#$TernaryFunction`, `(#$ArityRelationFn 3)` | T |
+| `#$UnaryPredicate`, `(#$ArityRelationFn 1)`; `#$TernaryPredicate`, `(#$ArityRelationFn 3)`; `#$QuaternaryPredicate`, 4; `#$QuintaryPredicate`, 5 | NIL |
+| `#$ThoracicVertebra` (a kind of `#$BoneTheStuff`) and `(#$TissueTypeOfOrganismPartTypeFn #$Bone-BodyPart)`, either order | NIL |
+| `#$Meitnerium` and the resistance term, either order | NIL |
+
+All these cases have the same shape in the hierarchy (one sibling pair, the constant and its function term, under one sibling-disjoint type). `why-collections-disjoint?` gives for the functions a path through `#$FixedArityRelation`, which is a genl of the function term itself, and for `#$BinaryPredicate` the pair `#$BinaryRelation` and the function term, the pair it does not call disjoint when asked directly. `*sdc-common-spec-exception?*` is NIL on the server; bound to T, the `#$BinaryPredicate` answer becomes NIL.
+
+A trial rule that fits the T answers ("the genls are left out only when the two equal collections have a kind in common") restored the 18 lines and lost `djcnt` (the bone case) and is wrong for the four predicate lines above. Not kept. A binary predicate is an instance of the collection of relations of arity 2, so the server's T answers (and `#$mother` "is not" an `(#$ArityRelationFn 2)`) are false; Clyc's answer is the true one and stays. The 18 lines are recorded as the server's.
+
