@@ -1142,7 +1142,38 @@ with *WITHIN-FORWARD-INFERENCE?* off)."
   (destructuring-bind (a b &rest ignore) (formula-args asent)
     (declare (ignore ignore))
     (mapcar (lambda (col) (list a b col))
-            (maximal-collections (intersection (adjoin a (all-specs a)) (adjoin b (all-specs b)))))))
+            (clyc-nearest-common-specs a b))))
+
+;; [Clyc] 2027-01-02 (forms test listcnt): the same answers as before, which
+;; were the most general members of the intersection of the two lists of
+;; specs, found by comparing every pair: (#$nearestCommonSpecs
+;; #$TemporallyExistingThing #$Animal ?X) took more than ten minutes (the
+;; server answers at once, with #$Animal). Now: when one collection is a
+;; kind of the other it is the answer; otherwise the common specs are found
+;; with a hash table, and one is kept when none of its own genls is among
+;; them (but for a genl that is its spec as well).
+(defun clyc-nearest-common-specs (a b)
+  (cond ((ignore-errors (genl? b a)) (list b))
+        ((ignore-errors (genl? a b)) (list a))
+        (t
+         (let ((specs-of-a (make-hash-table :test #'eq))
+               (common (make-hash-table :test #'eq))
+               (result nil))
+           (dolist (spec (all-specs a))
+             (setf (gethash spec specs-of-a) t))
+           (dolist (spec (all-specs b))
+             (when (gethash spec specs-of-a)
+               (setf (gethash spec common) t)))
+           (maphash (lambda (col ignore)
+                      (declare (ignore ignore))
+                      (unless (some (lambda (genl)
+                                      (and (not (eq genl col))
+                                           (gethash genl common)
+                                           (not (genl? genl col))))
+                                    (all-genls col))
+                        (push col result)))
+                    common)
+           result))))
 
 (defun nearest-by (values more-general?)
   "The members of VALUES with none of the others below them."
