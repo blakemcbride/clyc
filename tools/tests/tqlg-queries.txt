@@ -1,0 +1,3 @@
+(#$and (#$requiredActorSlots #$AttachmentEvent ?X) (#$requiredActorSlots #$ChemicalBonding ?X))
+(#$and (#$quantityRange #$DensityOfPopulation ?X) (#$quantityRange #$Fullness ?X))
+(#$and (#$typedGenlInverse #$portalHasCovering ?Y) (#$arg2Isa ?Y ?Z))

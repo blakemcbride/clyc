@@ -987,13 +987,25 @@ answered (dispreferred, as before); one of a quantified or compound sentence
 must wait until it is closed: taken first it found nothing and the
 conjunction was given up, (#$and (#$isa ?X COL) (#$knownSentence
 (#$thereExists ?Y (#$isa ?X ?Y)))) (forms test sentsup, 2026-12-29)."
-  (declare (ignore bindable-vars strategic-context))
+  (declare (ignore strategic-context))
+  ;; [Clyc] 2027-01-02 (forms test logcnt): when another literal can bind a
+  ;; variable of the sentence, the literal waits for it. Asked open, the
+  ;; sentence is listed, and a listing holds less than a closed question
+  ;; proves: (#$and (#$arg3QuotedIsa #$scenarioReferent ?X) (#$knownSentence
+  ;; (#$disjointWith ?X #$TruthValue))) has the answer #$SubLString on the
+  ;; server and had none here, the eleven collections listed as disjoint
+  ;; with #$TruthValue not holding it.
   (let ((sentence (atomic-sentence-arg1 asent)))
-    (if (and (consp sentence)
-             (fort-p (car sentence))
-             (not (removal-recursive-ask-compound? sentence)))
-        :dispreferred
-        :disallowed)))
+    (cond ((not (and (consp sentence)
+                     (fort-p (car sentence))
+                     (not (removal-recursive-ask-compound? sentence))))
+           :disallowed)
+          ;; (not :disallowed: two such literals would shut each other out)
+          ((and (listp bindable-vars)
+                (some (lambda (variable) (tree-find variable sentence))
+                      bindable-vars))
+           :grossly-dispreferred)
+          (t :dispreferred))))
 
 (defun removal-unknown-sentence-expand (asent &optional sense)
   (declare (ignore sense))

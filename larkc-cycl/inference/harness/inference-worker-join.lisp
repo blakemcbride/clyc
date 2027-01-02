@@ -370,6 +370,21 @@ and permission notice:
         (memoized-problem-global-preference-level first-problem strategic-context first-problem-shared-vars)
       (multiple-value-bind (second-preference-level second-justification)
           (memoized-problem-global-preference-level second-problem strategic-context second-problem-shared-vars)
+        ;; [Clyc] 2027-01-02 (forms test logcnt; tacs-sweep.sh tqlg, tqd): a
+        ;; join of two problems that are both dispreferred (each has only
+        ;; incomplete listings) is grossly dispreferred on the server, where
+        ;; the two join orders stay dispreferred, so that one literal is
+        ;; listed and the other checked for each value. A listing holds less
+        ;; than a closed question proves: (#$and (#$quantityRange
+        ;; #$DensityOfPopulation ?X) (#$quantityRange #$Fullness ?X)) has
+        ;; #$PartiallyTangible on the server (listed for #$Fullness, proved
+        ;; for the other through #$transitiveViaArg) and had nothing here,
+        ;; the two listings having no member in common. The server's levels
+        ;; in 416 stored join problems are the lower of the two otherwise.
+        (when (and (eq first-preference-level :dispreferred)
+                   (eq second-preference-level :dispreferred))
+          (return-from compute-join-tactic-preference-level
+            (values :grossly-dispreferred "both problems are dispreferred")))
         (if (preference-level-< first-preference-level second-preference-level)
             (let ((justification (concatenate 'string "first problem: " first-justification)))
               (values first-preference-level justification))
