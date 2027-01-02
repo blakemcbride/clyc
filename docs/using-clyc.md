@@ -1662,6 +1662,7 @@ out and the other does not, and where the type checkers part.
 | `binneg1`, `binneg2` | the same sentences negated | 7,373 of 7,485 (the rest are negations Clyc proves from `#$negationInverse` and the server does not) |
 | `wffbin1` to `wffbin3`, `wffmore1`, `wffmore2` | `el-wff?` of those sentences in two microtheories, and of sentences for the predicates of other arities | 10,433 of 10,438 |
 | `binadm1`, `binadm2`, `binarg1` to `binarg3` | `#$admittedSentence` and `#$admittedArgument` for both places of every binary predicate | 22,362 of 22,425 |
+| `teradm` | `#$admittedSentence` for stored sentences of predicates with three to five places, each argument replaced in turn | 580 of 580 |
 | `admcol`, `admcol2`, `admcol3`, `admcol4` | `#$admittedArgument` on relations of variable arity, at places past the sixth, with `#$argsIsa` and at `#$argGenl` places | 2,026 of 2,026 |
 | `ruled1`, `ruled1b` | the 184 predicates that rules conclude, at depth 1 | 1,103 of 1,156; with whole answer sets 37 of 44 |
 | `fnisa1`, `fngenls1` | the types and genls of a term of every function with typed arguments | 4,969 of 4,986 |
