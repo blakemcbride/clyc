@@ -502,6 +502,7 @@ and permission notice:
                                      ;; [Clyc] new file: modules for predicates whose module files are MISSING-LARKC
                                      (:file "inference/modules/removal/removal-modules-clyc-core")
                                      ;; [Clyc] new file: term, formula and assertion predicates
+                                     (:file "clyc-regex") ;; [Clyc] new: regular expressions in Java's syntax
                                      (:file "inference/modules/removal/removal-modules-clyc-meta")
                                      ;; [Clyc] new file: bodies for module functions that had none
                                      (:file "inference/modules/removal/removal-modules-clyc-fill")

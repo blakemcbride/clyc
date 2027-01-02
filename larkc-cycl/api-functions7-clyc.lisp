@@ -84,7 +84,8 @@ The OpenCyc KB has no such constant, so there every term is kept."
   (check-type pattern string)
   (check-type string string)
   (unless (clyc-regex-parse pattern)
-    (error "~s is not a regular expression that is understood here." pattern))
+    (error "~a" (or (clyc-regex-syntax-error-text pattern)
+                    (format nil "~s is not a regular expression that is understood here." pattern))))
   (let ((matches nil) (rest string))
     (loop
       (multiple-value-bind (start end) (clyc-regex-search pattern rest)

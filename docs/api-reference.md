@@ -7317,7 +7317,7 @@ documentation string, it is given.
 - `intersection`: Return the intersection of LIST1 and LIST2.
 - `interval-token-value`: [Clyc] The third element of TOKEN.
 - `invoke-lexification-wizard`: [Clyc] Signals the error the OpenCyc 4.0 server signals for every call (api-hollow-clyc.lisp).
-- `is-regex-implementation-available?`: [Clyc] NIL: Clyc has no regular expressions (the server answers T).
+- `is-regex-implementation-available?`: [Clyc] T: regular expressions in Java's syntax are matched by clyc-regex.lisp.
 - `is-regular-expressions-support-available?`
 - `isa`: The collections V-TERM is asserted to be an instance of.
 - `isqrt`: Return the greatest integer less than or equal to the square root of N.

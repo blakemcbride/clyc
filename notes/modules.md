@@ -716,3 +716,6 @@ After the fix all ten seeds run again are the same; `bz1`, `bz5`, `bz6` are in t
 
 Also seen (`mkfuzz13` seed 203): a question at depth 2 on which both systems meet the same internal error, "... was a rejected proof": the server returns it as the halt reason, Clyc ends with `:uninitialized`; the answers are the same.
 
+## Regular expressions (2027-01-02)
+
+`#$regexStringMatch`, `#$regexSubstringMatch` and the API function `find-all-matches-for-regular-expression` match with `larkc-cycl/clyc-regex.lisp`, in the syntax of java.util.regex (the server's matcher). A pattern is parsed into a tree and compiled into closures that backtrack; compiled patterns are kept by their text. `find-all-matches-for-regular-expression` looks for each match in what is left of the string after the one before, as the server does (so `^a` in `aaa` gives three, and `\G` and look-behind see only what is left), and stops at a match of nothing. Test: `forms-test.sh regex2`.

@@ -181,7 +181,11 @@ What works, each checked against the server:
   `#$kbSentence`, `#$admittedSentence`, `#$consistent`, the `#$nearest...`
   family (`#$nearestCommonIsa`, `#$nearestDifferentGenls`, `#$nearestGenlMt`
   and so on), `#$extentCardinality`, `#$negationPreds` and
-  `#$negationInverse`. `#$isa` also answers for a number or string, by the
+  `#$negationInverse`. `(#$regexStringMatch PATTERN STRING)` and
+  `#$regexSubstringMatch` take regular expressions in Java's syntax, as the
+  server does (counted and reluctant repeats, look-around, back-references,
+  `\b`, `(?i)` and the rest; the API function is
+  `find-all-matches-for-regular-expression`). `#$isa` also answers for a number or string, by the
   collection's defining function, and for an unreified function term.
 - An assertion named by its sentence: `#$assertionMt`, `#$assertionDirection`,
   `#$assertionTruth`, `#$assertionArguments` (what it rests on: its being

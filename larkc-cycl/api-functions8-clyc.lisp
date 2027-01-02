@@ -246,8 +246,8 @@ and symbols): any other function term is a plain :NAUT."
   (format nil "~acgi-bin/" (http-server-base-url)))
 
 (defun is-regex-implementation-available? ()
-  "[Clyc] NIL: Clyc has no regular expressions (the server answers T)."
-  nil)
+  "[Clyc] T: regular expressions in Java's syntax are matched by clyc-regex.lisp."
+  t)
 
 (defun is-regular-expressions-support-available? ()
   (is-regex-implementation-available?))
