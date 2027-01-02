@@ -774,3 +774,7 @@ All these cases have the same shape in the hierarchy (one sibling pair, the cons
 
 A trial rule that fits the T answers ("the genls are left out only when the two equal collections have a kind in common") restored the 18 lines and lost `djcnt` (the bone case) and is wrong for the four predicate lines above. Not kept. A binary predicate is an instance of the collection of relations of arity 2, so the server's T answers (and `#$mother` "is not" an `(#$ArityRelationFn 2)`) are false; Clyc's answer is the true one and stays. The 18 lines are recorded as the server's.
 
+## Reflexive answers the server does not give (2027-01-02)
+
+`#$minQuantValue`, `#$maxQuantValue` and `#$sentenceImplies` are `#$ReflexiveBinaryPredicate`s with a module of their own on the server (`#$RemovalModuleSupportedPredicate-Specific`). For a constant or NART the server gives no reflexive answer with them, open or closed, at depth 0 or 1: `(#$minQuantValue #$Zero ?X)` and `(#$minQuantValue #$Zero #$Zero)` have none, `(#$minQuantValue 3 ?X)` gives 3 and `(#$minQuantValue (#$Meter 3) ?X)` the term. Clyc's reflexive modules now refuse these three for a fort argument (`clyc-reflexive-refused?` in `removal-modules-reflexivity.lisp`). The other eleven reflexive predicates with own modules that were probed (`#$subsetOf`, `#$spatiallyIntersects`, the temporal ones, `#$termFormulas`, `#$genlsDown`, `#$elementOf` and others) already agreed. The answer mattered beyond itself: it let the quantity rules run on places and collections (forms tests `reflq`, `rule2cnt`).
+

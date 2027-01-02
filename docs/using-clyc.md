@@ -1669,7 +1669,8 @@ out and the other does not, and where the type checkers part.
 | `djcnt` | the number of `(#$disjointWith C ?X)` answers for 60 random collections | 60 of 60 |
 | `mtcnt` | answer counts of open questions asked in 110 random microtheories | 549 of 549 |
 | `natcnt` | answer counts of questions about function terms, stored and newly reified, of 60 random functions | 598 of 598 |
-| `rule2cnt` | answer counts and halt reasons of questions with two rule steps, from random stored facts | 114 of 114 |
+| `rule2cnt` | answer counts and halt reasons of questions with two rule steps, from random stored facts | 115 of 115 |
+| `reflq` | reflexive answers of 16 reflexive predicates and the quantity-bound predicates | 141 of 141 |
 | `listcnt` | answer counts of listing questions (`#$nearestIsa`, `#$nearestGenls`, `#$quotedIsa`, `#$coExtensional`, `#$typeGenls`, `#$nearestCommonSpecs` and others) for 30 random terms and 30 random collections | 540 of 540 |
 | `ruled1`, `ruled1b` | the 184 predicates that rules conclude, at depth 1 | 1,103 of 1,156; with whole answer sets 37 of 44 |
 | `fnisa1`, `fngenls1` | the types and genls of a term of every function with typed arguments | 4,969 of 4,986 |

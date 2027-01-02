@@ -112,3 +112,4 @@
 (clet ((r (multiple-value-list (new-cyc-query (quote (#$siblingDisjointExceptions ?X #$SatelliteTransmission-Uplink)) #$EverythingPSC (quote (:max-transformation-depth 2 :max-time 40)))))) (list (length (first r)) (second r)))
 (clet ((r (multiple-value-list (new-cyc-query (quote (#$arg2QuotedIsa #$ist-Intermediate ?X)) #$EverythingPSC (quote (:max-transformation-depth 2 :max-time 40)))))) (list (length (first r)) (second r)))
 (clet ((r (multiple-value-list (new-cyc-query (quote (#$arg2QuotedIsa ?X #$CycLSentence-Assertible)) #$EverythingPSC (quote (:max-transformation-depth 2 :max-time 40)))))) (list (length (first r)) (second r)))
+(clet ((r (multiple-value-list (new-cyc-query (quote (#$broaderTerm ?X #$WesternEurope)) #$EverythingPSC (quote (:max-transformation-depth 2 :max-time 40)))))) (list (length (first r)) (second r)))

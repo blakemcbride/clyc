@@ -42,11 +42,28 @@ and permission notice:
 
 ;; [Clyc] The body was stripped. RECONSTRUCTED from the module's documentation
 ;; ("by unification of <arg1> and <arg2>") and the one-argument function below.
+;; [Clyc] NEW 2027-01-02 (forms test rule2cnt, reflq). The server gives no
+;; reflexive answer for a constant or NART with #$minQuantValue,
+;; #$maxQuantValue or #$sentenceImplies: (#$minQuantValue #$Zero #$Zero) is
+;; not proved and (#$minQuantValue #$WesternEurope ?X) has no answer, while
+;; (#$minQuantValue 3 ?X) gives 3. (All three are reflexive predicates with
+;; a module of their own on the server.) Clyc's answer fed the quantity
+;; rules with places and collections: (#$broaderTerm ?X #$WesternEurope)
+;; with two rule steps made 103,236 problems where the server makes 13,729.
+(defun clyc-reflexive-refused-predicate? (pred)
+  (and (member pred (list #$minQuantValue #$maxQuantValue #$sentenceImplies)) t))
+
+(defun clyc-reflexive-refused? (asent)
+  (and (clyc-reflexive-refused-predicate? (atomic-sentence-predicate asent))
+       (or (fort-p (atomic-sentence-arg1 asent))
+           (fort-p (atomic-sentence-arg2 asent)))))
+
 (defun removal-reflexive-both-expand (asent &optional sense)
   (declare (ignore sense))
   (let ((arg1 (atomic-sentence-arg1 asent))
         (arg2 (atomic-sentence-arg2 asent)))
-    (cond ((equal arg1 arg2)
+    (cond ((clyc-reflexive-refused? asent) nil)
+          ((equal arg1 arg2)
            (removal-add-node (make-hl-support :reflexive asent)))
           ;; [Clyc] or the two are the same thing by a #$rewriteOf fact: the
           ;; server gives (#$coExtensional #$List (#$ListOfTypeFn #$Thing)),
@@ -81,7 +98,8 @@ and permission notice:
           ;; #$temporallyCooriginating in either place, with the date itself
           ;; and a :REFLEXIVE support; an evaluated predicate
           ;; ((#$greaterThanOrEqualTo 3 ?X)) gets nothing at any depth.
-          (and (or (fort-p arg1) (fort-p arg2)
+          (and (not (clyc-reflexive-refused? asent))
+               (or (fort-p arg1) (fort-p arg2)
                    (let* ((pred (atomic-sentence-predicate asent))
                           (evaluated? (ignore-errors (inference-evaluatable-predicate? pred))))
                      (or (not (or evaluated?
@@ -127,7 +145,8 @@ and permission notice:
 
 (defun removal-reflexive-map-iterator (pred)
   "The terms PRED holds of reflexively: the instances of its smallest argument type."
-  (let ((type (best-reflexive-pred-arg-type pred)))
+  (let ((type (and (not (clyc-reflexive-refused-predicate? pred))
+                   (best-reflexive-pred-arg-type pred))))
     (when type
       ;; constants and NARTs only, as on the server
       (remove-if-not #'fort-p (all-instances type)))))
