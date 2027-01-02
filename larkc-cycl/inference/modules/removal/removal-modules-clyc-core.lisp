@@ -338,10 +338,28 @@ sentence of a variable-arity relation by #$admittedSentence."
                                      (or (eq col #$Thing)
                                          (ignore-errors (genl? term col *mt*))))
                                    (clyc-place-genl-collections relation argnum)))
-                       (ignore-errors (let ((*wff-mode* :strict)
-                                            (*at-check-arg-format?* nil)
-                                            (*clyc-defn-wff-depth* 99))
-                                        (relation-arg-ok? relation term argnum *mt*)))))
+                       (and
+                        ;; [Clyc] 2027-01-02 (forms test nartarg): a
+                        ;; reified function term must be a kind of each
+                        ;; collection the place asks a kind of. The check
+                        ;; below let (#$TerritoryFn #$France), an individual,
+                        ;; pass as the second argument of
+                        ;; #$prescriptionSpecifiesAdministrationRouteType
+                        ;; (#$arg2Genl #$AdministeringADrug); the server
+                        ;; does not admit it. Through the KB's rule from
+                        ;; #$arg2Genl and #$admittedArgument to #$genls that
+                        ;; gave 70 false #$broaderTerm answers.
+                        (let ((nart (cond ((nart-p term) term)
+                                          ((consp term) (ignore-errors (find-nart term))))))
+                          (or (null nart)
+                              (every (lambda (col)
+                                       (or (eq col #$Thing)
+                                           (ignore-errors (genl? nart col *mt*))))
+                                     (clyc-place-genl-collections relation argnum))))
+                        (ignore-errors (let ((*wff-mode* :strict)
+                                             (*at-check-arg-format?* nil)
+                                             (*clyc-defn-wff-depth* 99))
+                                         (relation-arg-ok? relation term argnum *mt*))))))
                ;; And the argument must pass the check an assert makes:
                ;; the strict one alone admitted an instance of the type
                ;; that also has a type disjoint with it (#$QueensGuard as

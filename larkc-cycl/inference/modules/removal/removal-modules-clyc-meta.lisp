@@ -2053,11 +2053,19 @@ stated of every instance of a collection the term belongs to"
 
 (defun removal-quoted-instances (collection)
   "The terms asserted, in a relevant microtheory, to be quoted instances of COLLECTION or of a spec of it."
-  (remove-duplicates
-   (loop for spec in (adjoin collection (all-specs collection))
-         when (fort-p spec)
-           append (pred-values spec #$quotedIsa 2 1))
-   :test #'equal))
+  ;; [Clyc] 2027-01-02 (forms tests nartarg, quantcnt): not a function term
+  ;; that is not reified. The KB has a few #$quotedIsa facts about one
+  ;; ((#$EndingOfSitTypeFn #$G1Phase), of an #$UnreifiableFunction;
+  ;; (#$IntervalBeforeFn #$Now #$AnIndefiniteAmountOfTime)). The server
+  ;; leaves them out of the list, and neither system proves the closed
+  ;; sentence (the check module asks for a constant or NART).
+  (remove-if
+   #'consp
+   (remove-duplicates
+    (loop for spec in (adjoin collection (all-specs collection))
+          when (fort-p spec)
+            append (pred-values spec #$quotedIsa 2 1))
+    :test #'equal)))
 
 ;;; #$quotedIsa with both arguments given. The original check modules are
 ;;; registered, and their expand functions were stripped.
