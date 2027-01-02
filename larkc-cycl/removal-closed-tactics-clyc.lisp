@@ -72,7 +72,11 @@ and, with COMPLETE?, is complete."
   (:removal-nearest-isa 0.5 nil)
   (:removal-nearest-genls 0.5 nil)
   (:removal-known-sentence 0.5 t)
-  (:removal-unknown-sentence 0.5 t)
+  ;; [Clyc] 2027-01-02: no entry for :removal-unknown-sentence. With the
+  ;; server's cost (0.5, complete) the clinic scenarios lost rule answers
+  ;; (clinprops 19 of 25, clinscen 142 of 153, clindeep 76 of 79; found by
+  ;; full regression all113): the cheap check then ran before the rule
+  ;; steps of the join it stands in.
   (:removal-member-of-list 0.5 t)
   (:removal-term-chosen 0 t)
   (:removal-admitted-sentence 1 t)
