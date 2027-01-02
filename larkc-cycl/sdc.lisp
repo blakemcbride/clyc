@@ -91,10 +91,29 @@ and permission notice:
             (setf (gethash col *sdc-all-isa-cache*) (all-isa col mt tv))))
       (all-isa col mt tv)))
 
+;; [Clyc] NEW 2027-01-02. Two collections that a #$rewriteOf fact makes equal
+;; are not siblings: #$ElectricalConductor and (#$StuffTypeByResistanceFn
+;; #$ConductorResistance) are both instances of a sibling-disjoint type and
+;; neither is a genl of the other in the hierarchy, so Clyc called them
+;; disjoint, and with them #$Meitnerium (a kind of the first) and the
+;; function term. The server does not, and lists #$Aluminum and the other
+;; kinds of the function term as disjoint with #$Meitnerium where Clyc listed
+;; the function term (forms test rule1cnt3).
+(defun clyc-sdc-rewrite-equal-to-any? (col cols)
+  (and (fort-p col)
+       ;; a count in the index first: nearly no collection has such a fact
+       (or (plusp (or (ignore-errors (num-gaf-arg-index col 1 #$rewriteOf)) 0))
+           (plusp (or (ignore-errors (num-gaf-arg-index col 2 #$rewriteOf)) 0)))
+       (some (lambda (other)
+               (member (or (and (consp other) (ignore-errors (find-nart other))) other) cols))
+             (ignore-errors (rewrite-equal-terms col)))))
+
 (defun any-isa-common-sdct-given-genls (c1-genls c2 mt tv)
   (let* ((c2-genls (sdc-genls-including-self c2 mt tv))
-         (c1-only (set-difference c1-genls c2-genls))
-         (c2-only (set-difference c2-genls c1-genls))
+         (c1-only (remove-if (lambda (g1) (clyc-sdc-rewrite-equal-to-any? g1 c2-genls))
+                             (set-difference c1-genls c2-genls)))
+         (c2-only (remove-if (lambda (g2) (clyc-sdc-rewrite-equal-to-any? g2 c1-genls))
+                             (set-difference c2-genls c1-genls)))
          (sdct? (make-hash-table :test #'eq))
          (c1-sdcts (make-hash-table :test #'eq)))
     (when (and c1-only c2-only)
@@ -125,15 +144,28 @@ and permission notice:
 
 (defun any-isa-common-sdct (c1 c2 &optional mt tv)
   "[Cyc] Returns a sibling-disjoint collection type common to C1 and C2, if any."
-  (when (and (fort-p c1) (fort-p c2))
+  (when (and (fort-p c1) (fort-p c2)
+             ;; [Clyc] 2027-01-02 (forms test djcnt): not when the two
+             ;; themselves are declared an exception. #$RoundObject and
+             ;; #$PlaneFigure are; Clyc still called them disjoint through
+             ;; #$FlatSurfaceRegion, a genl of the second that is a shape
+             ;; type too and has no exception with the first. (An exception
+             ;; between one of them and a proper genl of the other takes
+             ;; away that pair only, see below.)
+             (not (clyc-direct-sdc-exception? c1 c2 mt)))
     (any-isa-common-sdct-given-genls (sdc-genls-including-self c1 mt tv) c2 mt tv)))
+
+(defun clyc-direct-sdc-exception? (c1 c2 &optional mt)
+  "[Clyc] NEW, in place of the bodiless DIRECT-SDC-EXCEPTION?."
+  (and (member c2 (ignore-errors (direct-sdc-exceptions c1 mt)) :test #'equal) t))
 
 
 (defun any-isa-common-sdct-among (c1s c2 &optional mt tv)
   "[Cyc] Like ANY-ISA-COMMON-SDCT for any of C1S. Returns the type and the C1 it was found for."
   (when (fort-p c2)
     (dolist (c1 c1s)
-      (when (fort-p c1)
+      (when (and (fort-p c1)
+                 (not (clyc-direct-sdc-exception? c1 c2 mt)))
         (let ((sdct (any-isa-common-sdct-given-genls (sdc-genls-including-self c1 mt tv) c2 mt tv)))
           (when sdct
             (return-from any-isa-common-sdct-among (values sdct c1)))))))

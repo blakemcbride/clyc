@@ -737,3 +737,20 @@ Later the same day, from a scenario on freshly made relations (`varadm`, 31 of 3
 - A number or a string gets no such leniency: it is admitted only where the full check admits it, and at no place with an `#$argGenl`.
 - Followed from the forms tests `rule1cnt` and `admcol5` (60 of 60): a relation counts as of variable arity only when it is declared one (`#$VariableArityRelation`); `#$CopyFileFn`, with no `#$arity` at all, is checked in full. The collections of an `#$argAndRestGenl` are asked for in full from its first place on. And a relation of fixed arity that has `#$argsIsa` (four in the KB) is not asked for that collection in full either, since `arg-isa-pred` gives `#$argNIsa` for it: the server admits `#$DogLitterX` as an argument of `#$NLSimpleBinaryConjunctionFn`.
 
+## Collections that `#$rewriteOf` makes equal (2027-01-02)
+
+Found from `(#$disjointWith #$Meitnerium ?X)`: the server lists `#$Aluminum`, `#$Copper`, `#$Gold`, `#$Nickel`, `#$Silver` and `#$Zinc`, Clyc listed `(#$StuffTypeByResistanceFn #$ConductorResistance)` in their place (602 answers and 597). The KB has `(#$rewriteOf #$ElectricalConductor (#$StuffTypeByResistanceFn #$ConductorResistance))`; the two are separate nodes of the hierarchy (`genl?` is NIL both ways on both systems), both instances of the sibling-disjoint type `#$ExistingStuffTypeByElectricalResistance`. Clyc took them for siblings, so disjoint, and with them `#$Meitnerium`, a kind of the constant, and the function term, whose kinds then went unlisted under it.
+
+The server:
+- answers `(#$genls A B)` for two terms a `#$rewriteOf` fact makes equal, both ways, with a `:GENLS` support (also `#$TechStock` and its `#$SubcollectionOfWithRelationToTypeFn` term): a collection is a genl of itself. It is not carried further: `(#$genls #$Meitnerium <the function term>)` has no answer, and the listing functions (`min-genls`) do not show the other term.
+- does not call two such terms disjoint.
+
+Clyc now: `removal-superset-expand` also answers for a pair `rewrite-equal?` (equals.lisp) joins, and `any-isa-common-sdct-given-genls` (sdc.lisp) leaves out of each side the genls that are equal in this way to a genl of the other side (`clyc-sdc-rewrite-equal-to-any?`; it looks at the `#$rewriteOf` index count first, since nearly no collection has such a fact). The listing is the server's 602.
+
+Two more from the forms test `djcnt` (the number of `(#$disjointWith C ?X)` answers for 60 random collections; 59 of 60 after the change above, 60 of 60 now):
+
+- Two collections that are themselves declared `#$siblingDisjointExceptions` are not sibling-disjoint (`clyc-direct-sdc-exception?`, in place of the bodiless `direct-sdc-exception?`). `#$RoundObject` and `#$PlaneFigure` are; Clyc still called them disjoint through `#$FlatSurfaceRegion`, a genl of the second that is a shape type as well and has no exception with the first. An exception between one collection and a proper genl of the other still takes away that pair only (the `#$Deer` case).
+- The listing gives, with a sibling-disjoint collection, the collections that are both a genl and a spec of it (`clyc-with-coextensional-collections`): `#$SpheroidalSurface` and `(#$CollectionUnionFn (#$TheSet #$SpheroidPatch #$Spheroid))` for `#$PlaneFigure`.
+
+`postops2` went from 670 to 672 of 676 with these.
+

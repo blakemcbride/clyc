@@ -70,7 +70,17 @@ and permission notice:
   (declare (ignore sense))
   (let ((spec (atomic-sentence-arg1 asent))
         (genl (atomic-sentence-arg2 asent)))
-    (when (inference-genl? spec genl)
+    ;; [Clyc] 2027-01-02: or the two are made equal by a #$rewriteOf fact.
+    ;; The server answers (#$genls #$ElectricalConductor
+    ;; (#$StuffTypeByResistanceFn #$ConductorResistance)) and its converse,
+    ;; as it takes a collection to be a genl of itself; a kind of the one is
+    ;; not thereby a kind of the other ((#$genls #$Meitnerium <the term>)
+    ;; has no answer).
+    (when (or (inference-genl? spec genl)
+              (and (or (fort-p spec) (consp spec))
+                   (or (fort-p genl) (consp genl))
+                   (ignore-errors (rewrite-equal? spec genl))
+                   (ignore-errors (inference-collection? spec nil))))
       (removal-add-node (make-hl-support :genls asent))))
   nil)
 

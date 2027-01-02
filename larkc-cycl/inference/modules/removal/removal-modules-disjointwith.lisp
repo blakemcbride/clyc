@@ -210,10 +210,31 @@ and permission notice:
 ;; 245 answers for #$Deer, which this gives exactly: the most general of the
 ;; asserted ones, and the most general of the sibling-disjoint ones; a
 ;; collection of one kind is not dropped for having a genl of the other.
+;; [Clyc] NEW 2027-01-02 (forms test djcnt). A collection that is a genl of a
+;; listed sibling-disjoint collection and a spec of it too is listed with it:
+;; the server gives #$SpheroidalSurface and (#$CollectionUnionFn (#$TheSet
+;; #$SpheroidPatch #$Spheroid)), each asserted a genl of the other, for
+;; #$PlaneFigure; only the first is an instance of the shape type.
+(defun clyc-with-coextensional-collections (cols)
+  (let ((result (copy-list cols)))
+    (dolist (col cols)
+      (when (fort-p col)
+        (dolist (genl (ignore-errors (all-genls col)))
+          (when (and (fort-p genl)
+                     (not (equal genl col))
+                     (not (member genl result :test #'equal))
+                     (ignore-errors (genl? genl col)))
+            (setf result (nconc result (list genl)))))))
+    result))
+
+(defun clyc-max-sibling-disjoint-collections (col)
+  (clyc-with-coextensional-collections
+   (most-general-collections (sibling-disjoint-collections col))))
+
 (defun all-disjoint-collections (col)
   (remove-duplicates
    (append (most-general-collections (asserted-disjoint-collections col))
-           (most-general-collections (sibling-disjoint-collections col)))
+           (clyc-max-sibling-disjoint-collections col))
    :test #'equal :from-end t))
 
 (defun removal-disjointwith-unify-expand (asent &optional sense)
@@ -254,7 +275,7 @@ and permission notice:
   (let ((arg1 (atomic-sentence-arg1 asent))
         (arg2 (atomic-sentence-arg2 asent)))
     (flet ((add (col argnum)
-             (removal-unify-and-add asent (most-general-collections (sibling-disjoint-collections col))
+             (removal-unify-and-add asent (clyc-max-sibling-disjoint-collections col)
                                     argnum :sibling-disjoint)))
       (cond ((fort-p arg1) (add arg1 2))
             ((fort-p arg2) (add arg2 1)))))
