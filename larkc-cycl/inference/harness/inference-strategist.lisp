@@ -899,10 +899,19 @@ and halt when done (e.g. resource constraints exhausted)
             (inference-prune-frequency-reached? inference))
     (let* ((store (inference-problem-store inference))
            (crazy (prob-store-crazy-max-problem-count store)))
+      ;; [Clyc] 2027-01-02: no error any more when the count is past the
+      ;; "crazy" mark as well. One step can make many thousands of problems
+      ;; (a join whose first literal lists every fact of a predicate), so
+      ;; the count can be far past the limit when it is next looked at; the
+      ;; error ended the inference with no halt reason (:uninitialized,
+      ;; found by swallowed-forms.sh in qprops) where :MAX-PROBLEM-COUNT is
+      ;; the plain truth. The server itself ran 57,658 problems deep with a
+      ;; limit of 20,000 and came back normally.
       (when (and (integerp crazy)
-                 (>= (problem-store-problem-count store) crazy))
-        (error "Crazy amount of problems (~a) in store ~a"
-               (problem-store-problem-count store) store))))
+                 (>= (problem-store-problem-count store) crazy)
+                 *inference-debug?*)
+        (warn "Crazy amount of problems (~a) in store ~a"
+              (problem-store-problem-count store) store))))
   nil)
 
 (defun inference-prune-frequency-reached? (inference)

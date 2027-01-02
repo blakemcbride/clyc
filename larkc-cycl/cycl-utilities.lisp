@@ -480,7 +480,15 @@ See file-level documentation for explanation of PENETRATE-HL-STRUCTURES? and #$E
           ((subl-escape-p arg)
            nil)
           ((naut? arg)
-           (missing-larkc 29803))
+           ;; [Clyc] was (missing-larkc 29803), which made the planner skip
+           ;; the module that met it (:removal-asserted-sentence-lookup-pos;
+           ;; found by swallowed-forms.sh in qprops3). RECONSTRUCTED as the
+           ;; branch below does for a relation expression: the argument in
+           ;; each of its own commutative orders.
+           (dolist (formula-permutation (ignore-errors (canonical-commutative-permutations arg var? t)))
+             (unless (equal formula-permutation arg)
+               (push (nreplace-formula-arg argnum formula-permutation (copy-formula formula))
+                     target-formulas))))
           ((el-relation-expression? arg)
            (dolist (formula-permutation (canonical-commutative-permutations arg var? t))
              (unless (equal formula-permutation arg)

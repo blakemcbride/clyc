@@ -237,7 +237,9 @@ If JUSTIFY? is non-nil, then a justification will be returned (if appropriate).
      (unify-atom obj1 obj2 v-bindings))
     (t
      ;; missing-larkc 31774 — likely unify-failure
-     (missing-larkc 31774))))
+     ;; [Clyc] 2027-01-02: was (missing-larkc 31774); the failure the note
+     ;; above expects (found by swallowed-forms.sh in qprops3)
+     (unify-failure obj1 obj2))))
 
 (defun unify-variable (variable object v-bindings)
   "[Cyc] Unify VARIABLE with OBJECT."
@@ -253,14 +255,18 @@ If JUSTIFY? is non-nil, then a justification will be returned (if appropriate).
      (unify-variable object variable v-bindings))
     ((unification-occurs-check variable object v-bindings)
      ;; missing-larkc 31775 — likely unify-failure due to occurs check
-     (missing-larkc 31775))
+     ;; [Clyc] 2027-01-02: was (missing-larkc 31775); the failure the note
+     ;; above expects (found by swallowed-forms.sh in qprops3)
+     (unify-failure variable object))
     ((and *computing-variable-map?*
           (or (not (variable-p object))
               (eq (not (base-variable-p variable))
                   (not (base-variable-p object)))))
      ;; missing-larkc 31776 — likely unify-failure because variable map
      ;; constraints not met
-     (missing-larkc 31776))
+     ;; [Clyc] 2027-01-02: was (missing-larkc 31776); the failure the note
+     ;; above expects (found by swallowed-forms.sh in qprops3)
+     (unify-failure variable object))
     (t
      (values (add-variable-binding variable object v-bindings) nil))))
 

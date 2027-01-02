@@ -780,7 +780,13 @@ tactics were not activated: a rule on the other literal of
                (tactic-p strategem)
                (simplification-tactic-p strategem)
                (tactic-possible? strategem))
-          (strategy-execute-tactic strategy strategem)
+          ;; [Clyc] 2027-01-02: not the tactic that is being executed right
+          ;; now. Its own restriction link can lead back to its problem (a
+          ;; predicate variable with rules at depth 2, forms test qprops3);
+          ;; executing it again was an error that ended the inference
+          ;; (found by swallowed-forms.sh).
+          (unless (eq strategem (currently-executing-tactic))
+            (strategy-execute-tactic strategy strategem))
           (balanced-strategy-activate-strategem-wrt-removal strategy strategem)))
     (dolist (strategem strategems-to-set-aside)
       (balanced-strategy-note-strategem-set-aside-wrt-removal strategy strategem)
