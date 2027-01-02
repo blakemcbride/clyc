@@ -628,19 +628,37 @@ no answers from lookup"
   (or (equal a b)
       (equal (nart-expand a) (nart-expand b))))
 
+;; [Clyc] 2027-01-02 (forms test setcnt): a given element is in the set when
+;; the set's sentence holds of it, whether or not the open sentence lists
+;; it. (#$arg4Genl #$executiveInOrgOfTypeSince ?Y) lists #$Organization
+;; only, and the sentence is true of #$Agent-Generic above it; the server
+;; affirms (#$elementOf #$Agent-Generic (#$TheSetOf ?Y (#$arg4Genl
+;; #$executiveInOrgOfTypeSince ?Y))).
+(defun the-set-of-member-by-query? (element set-expression mt)
+  (when (nart-p set-expression)
+    (setf set-expression (nart-el-formula set-expression)))
+  (or (member element (the-set-of-elements-by-query set-expression mt)
+              :test #'same-term-modulo-narts?)
+      (and (consp set-expression)
+           (= 3 (length set-expression))
+           (member (first set-expression) (list #$TheSetOf #$TheCollectionOf))
+           (< *removal-recursive-ask-depth* 4)
+           (let ((*removal-recursive-ask-depth* (1+ *removal-recursive-ask-depth*)))
+             (and (ignore-errors
+                   (new-cyc-query (subst element (second set-expression) (third set-expression)
+                                         :test #'equal)
+                                  mt nil))
+                  t)))))
+
 (defun removal-elementof-thesetof-check-expand (asent &optional sense)
   (declare (ignore sense))
-  (when (member (atomic-sentence-arg1 asent)
-                (the-set-of-elements-by-query (atomic-sentence-arg2 asent) *mt*)
-                :test #'same-term-modulo-narts?)
+  (when (the-set-of-member-by-query? (atomic-sentence-arg1 asent) (atomic-sentence-arg2 asent) *mt*)
     (removal-add-node (make-hl-support :opaque asent)))
   nil)
 
 (defun removal-not-elementof-thesetof-check-expand (asent &optional sense)
   (declare (ignore sense))
-  (unless (member (atomic-sentence-arg1 asent)
-                  (the-set-of-elements-by-query (atomic-sentence-arg2 asent) *mt*)
-                  :test #'same-term-modulo-narts?)
+  (unless (the-set-of-member-by-query? (atomic-sentence-arg1 asent) (atomic-sentence-arg2 asent) *mt*)
     (removal-add-node (make-hl-support :opaque (list #$not asent))))
   nil)
 
@@ -660,9 +678,7 @@ no answers from lookup"
 ;; removal-modules-isa.lisp and had no expand functions.
 (defun removal-isa-thecollectionof-check-expand (asent &optional sense)
   (declare (ignore sense))
-  (when (member (atomic-sentence-arg1 asent)
-                (the-set-of-elements-by-query (formula-arg asent 2) *mt*)
-                :test #'equal)
+  (when (the-set-of-member-by-query? (atomic-sentence-arg1 asent) (formula-arg asent 2) *mt*)
     (removal-add-node (make-hl-support :opaque asent)))
   nil)
 
