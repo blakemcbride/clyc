@@ -86,7 +86,8 @@ closed query that is true gives `(NIL)`, one answer with no bindings; a query
 with no answer gives `NIL`. The second argument is the microtheory.
 `#$EverythingPSC` asks with every microtheory in view.
 
-A third argument gives query properties as a property list:
+A third argument gives query properties as a property list. A property
+neither system knows (a misspelt `:max-numbr`) is an error, as on the server:
 
 | Property | Meaning |
 | --- | --- |

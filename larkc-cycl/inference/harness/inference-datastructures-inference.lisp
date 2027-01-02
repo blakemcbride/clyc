@@ -1689,13 +1689,15 @@ and permission notice:
               ((eq metric :new-root-times)
                (let ((strategy (simplest-inference-strategy inference)))
                  (when (balanced-strategy-p strategy)
-                   (let ((new-root-times (missing-larkc 36521)))
-                     (push (cons :new-root-times new-root-times) metrics-bindings)))))
+                   ;; [Clyc] was (missing-larkc 36521): not kept; the name
+                   ;; stays in the answer, as on the OpenCyc server
+                   nil)))
               ((eq metric :new-root-count)
                (let ((strategy (simplest-inference-strategy inference)))
                  (when (balanced-strategy-p strategy)
-                   (let ((new-root-count (missing-larkc 36520)))
-                     (push (cons :new-root-count new-root-count) metrics-bindings)))))
+                   ;; [Clyc] was (missing-larkc 36520): the same. The error
+                   ;; cost a conjunction all its metrics.
+                   nil)))
               ((eq metric :problem-creation-times)
                (let ((problem-creation-times (missing-larkc 2781)))
                  (push (cons :problem-creation-times problem-creation-times) metrics-bindings)))

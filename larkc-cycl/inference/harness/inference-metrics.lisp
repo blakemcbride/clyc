@@ -430,7 +430,7 @@ and permission notice:
   (declare-inference-metric :time-per-answer 'inference-time-per-answer :inference)
   (declare-inference-metric :steps-to-first-answer 'inference-first-answer-step-count :inference)
   (declare-inference-metric :steps-to-last-answer 'inference-last-answer-step-count :inference)
-  (declare-inference-metric :total-steps 'inference-cumulative-step-count :inference)
+  (declare-inference-metric :total-steps 'clyc-inference-total-steps :inference)
   (declare-inference-metric :steps-per-answer 'inference-steps-per-answer :inference)
   (declare-inference-metric :wasted-time-after-last-answer 'inference-wasted-time-after-last-answer :inference)
   (declare-inference-metric :latency-improvement-from-iterativity 'inference-latency-improvement-from-iterativity :inference)

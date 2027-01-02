@@ -673,8 +673,44 @@ inference.  Don't forget to @xref destroy-problem-store when you're done.
 ;; and CYC-QUERY as for FI-ASK and ASK-VARIABLE, where at its own prompt the
 ;; value is NIL with the halt reason :ILL-FORMED. So for an API request
 ;; (*CLYC-API-REQUEST?*, see the end of ke.lisp) that halt reason is an error.
+(deflexical *clyc-server-query-properties*
+  '(:abduction-allowed? :add-restriction-layer-of-indirection?
+    :allow-abnormality-checking? :allowed-modules :allowed-rules
+    :allow-evaluatable-predicate-transformation?
+    :allow-hl-predicate-transformation? :allow-indeterminate-results?
+    :allow-unbound-predicate-transformation? :answer-language :block?
+    :browsable? :cache-inference-results?
+    :completeness-minimization-allowed? :compute-answer-justifications?
+    :conditional-sentence? :continuable? :direction
+    :disjunction-free-el-vars-policy :equality-reasoning-domain
+    :equality-reasoning-method :evaluate-subl-allowed? :events
+    :forbidden-rules :forget-extra-results? :forward-max-time
+    :halt-conditions :inference-mode :intermediate-step-validation-level
+    :maintain-term-working-set? :max-number :max-problem-count
+    :max-proof-depth :max-step :max-time :max-transformation-depth
+    :metrics :min-rule-utility :negation-by-failure? :new-terms-allowed?
+    :non-explanatory-sentence :probably-approximately-done
+    :problem-store :problem-store-name :productivity-limit :proof-spec
+    :removal-allowed? :removal-backtracking-productivity-limit
+    :result-uniqueness :return :rewrite-allowed?
+    :transformation-allowed? :transitive-closure-mode)
+  "[Clyc] NEW 2027-01-02. What (all-query-properties) gives on the OpenCyc 4.0
+server.")
+
+(defun clyc-check-query-properties (query-properties)
+  "[Clyc] NEW 2027-01-02. The server refuses a query property it does not
+know (:FOO, also :MAX-PROOF-COUNT) with this error; Clyc passed it over, so
+a misspelt limit went unnoticed."
+  (when (and (listp query-properties) (evenp (or (ignore-errors (list-length query-properties)) 1)))
+    (loop for (key nil) on query-properties by #'cddr
+          do (unless (or (member key *clyc-server-query-properties*)
+                         (query-property-p key))
+               (error "Got invalid type for object: ~s. Wanted type: QUERY-PROPERTY-P Actual type: ~a"
+                      key (if (symbolp key) "SYMBOL" (type-of key)))))))
+
 (defun new-cyc-query (sentence &optional mt query-properties)
   "[Cyc] Creates, runs, and destroys an inference. Returns the results, why the query halted, the inference when it is kept, and the metrics."
+  (clyc-check-query-properties query-properties)
   (multiple-value-bind (results halt-reason inference metrics)
       ;; [Clyc] 2027-01-01 (random property scenarios rz6, rz9, rz11):
       ;; :min-rule-utility N. The server uses no rule whose historical
@@ -705,7 +741,11 @@ inference.  Don't forget to @xref destroy-problem-store when you're done.
     ;; the process times are not tracked and are reported as NIL
     (let ((complete-user-time (and (consp timing-info) (ignore-errors (getf timing-info :user-time))))
           (complete-system-time (and (consp timing-info) (ignore-errors (getf timing-info :system-time))))
-          (complete-total-time (and (consp timing-info) (ignore-errors (getf timing-info :wall-clock-time)))))
+          ;; [Clyc] 2027-01-02: always a number of seconds, as on the
+          ;; server (a quick question gave NIL, a slow one a ratio)
+          (complete-total-time (let ((time (and (consp timing-info)
+                                                (ignore-errors (getf timing-info :wall-clock-time)))))
+                                 (if (realp time) (float time 1.0d0) 0))))
       (setf metrics (nsubstitute complete-user-time :complete-user-time metrics))
       (setf metrics (nsubstitute complete-system-time :complete-system-time metrics))
       (setf metrics (nsubstitute complete-total-time :complete-total-time metrics))))

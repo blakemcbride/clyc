@@ -58,3 +58,9 @@ parts. OpenCyc gives no value for it; what is no list is refused."
 ;; The server's own answer outside a rewrite: an error.
 (clyc-hollow-error current-rewrite-mt 0 "NIL is not of type STRUCTURE.")
 (clyc-hollow-constant initialize-all-sbhl-caching 0 NIL)
+
+(defun clyc-inference-total-steps (inference)
+  "[Clyc] NEW 2027-01-02. The metric :TOTAL-STEPS. ASSUMPTION: the server
+counts one step more than the steps the strategy took (16 for 15, 10 for 9,
+662 for 661 on three questions), the last look that finds nothing to do."
+  (1+ (inference-cumulative-step-count inference)))

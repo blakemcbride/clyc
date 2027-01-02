@@ -732,10 +732,10 @@ before the lookup, where the server has the modules of one predicate.")
                                (dolist (supplanted-hl-module newly-supplanted-hl-modules)
                                  (when (or (and (not negate?)
                                                 ;; Likely checks hl-module subtypes
-                                                (member-eq? subtype (missing-larkc 36418)))
+                                                (member-eq? subtype (clyc-hl-module-subtypes supplanted-hl-module)))
                                            (and negate?
                                                 ;; Likely checks hl-module subtypes
-                                                (not (member-eq? subtype (missing-larkc 36419)))))
+                                                (not (member-eq? subtype (clyc-hl-module-subtypes supplanted-hl-module)))))
                                    (setf applicable-hl-modules
                                          (delete-first supplanted-hl-module applicable-hl-modules #'eq))))))))))
                 (let ((supplanted-hl-module (find-hl-module-by-name supplanted-hl-module-pattern)))

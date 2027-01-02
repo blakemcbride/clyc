@@ -200,6 +200,14 @@ other removal tactics on the problem.")
 
 ;; (defun hl-module-allowed? (hl-module allowed-modules-spec) ...) -- active declareFunction, no body
 
+(defun clyc-hl-module-subtypes (hl-module)
+  "[Clyc] NEW. The subtypes of HL-MODULE as a list; a module that names none
+is of the subtype :KB, the default of the module properties."
+  (let ((subtypes (ignore-errors (hl-module-property-without-values hl-module :module-subtype))))
+    (cond ((null subtypes) (list :kb))
+          ((listp subtypes) subtypes)
+          (t (list subtypes)))))
+
 (defun hl-module-allowed-by-allowed-modules-spec? (hl-module allowed-modules-spec)
   (cond
     ((eq :all allowed-modules-spec) t)
@@ -216,8 +224,11 @@ other removal tactics on the problem.")
     ((hl-module-type-spec-p allowed-modules-spec)
      (eq (second allowed-modules-spec) (hl-module-type hl-module)))
     ((hl-module-subtype-spec-p allowed-modules-spec)
+     ;; [Clyc] was (missing-larkc 36417). RECONSTRUCTED 2027-01-02: the
+     ;; module's subtypes; (:allowed-modules (:module-subtype :kb)) gave
+     ;; no answers and no halt reason.
      (member-eq? (second allowed-modules-spec)
-                 (missing-larkc 36417)))
+                 (clyc-hl-module-subtypes hl-module)))
     ((property-allowed-modules-spec-p allowed-modules-spec)
      (let* ((property (first allowed-modules-spec))
             (allowed-value (second allowed-modules-spec))
