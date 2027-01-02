@@ -1,27 +1,9 @@
-FROZEN image built at commit 5c1148ef
+FROZEN image built at commit 462078e3
 == Clyc extensions: none
-ruleq      SAME 6 of 6
-forall     SAME 22 of 28
-quoted     SAME 22 of 22
-fcp        SAME 49 of 49
-notadm     SAME 36 of 38
-typing     SAME 24 of 24
-fnvar      SAME 33 of 36
-equals     SAME 34 of 34
-negisa     SAME 30 of 30
-sentarg    SAME 42 of 44
-reflexive  SAME 34 of 36
-disjoint   SAME 24 of 24
-wide       SAME 358 of 358
-wide2      SAME 178 of 178
-collfns    SAME 27 of 30
-pairs      SAME 138 of 139
-pairs2     SAME 133 of 139
-tvap       SAME 63 of 63
 ternary    SAME 58 of 58
 negs       SAME 146 of 146
 wrules     SAME 89 of 89
-prules     SAME 74 of 78
+prules     SAME 77 of 78
 setfns     SAME 44 of 44
 timepreds  SAME 175 of 175
 timepreds2 SAME 33 of 33
@@ -36,7 +18,7 @@ rules1     SAME 181 of 181
 rules2     SAME 180 of 181
 joins      SAME 99 of 181
 triples    SAME 118 of 130
-mtrules    SAME 99 of 102
+mtrules    SAME 100 of 102
 negjoins   SAME 118 of 120
 exjoins    SAME 119 of 120
 metapreds  SAME 196 of 198
@@ -65,7 +47,7 @@ sampnegnat SAME 804 of 806
 sampr      SAME 3386 of 3386
 sampand    SAME 624 of 628
 sampand2   SAME 541 of 548
-sampandn   SAME 935 of 951
+sampandn   SAME 937 of 951
 sampandn2  SAME 946 of 951
 sampmtb    SAME 1011 of 1015
 sampmtc    SAME 1011 of 1015
@@ -128,6 +110,7 @@ admgenl    SAME 26 of 31
 binarg1    SAME 4986 of 5000
 binarg2    SAME 4988 of 5000
 binarg3    SAME 4934 of 4940
+teradm     SAME 580 of 580
 fnisa1     SAME 2486 of 2493
 fngenls1   SAME 2487 of 2493
 termq1     SAME 2200 of 2200
@@ -174,11 +157,26 @@ contq      SAME 74 of 75
 contq2     SAME 146 of 174
 contq3     SAME 28 of 28
 contq4     SAME 36 of 36
-contq5     SAME 24 of 28
-propthin   SAME 159 of 176
+contq5     SAME 25 of 28
+propthin   SAME 161 of 176
 askfam     SAME 623 of 670
 askfam2    SAME 23 of 31
-pdepth     SAME 163 of 176
+pdepth     SAME 171 of 176
+metrics    SAME 458 of 462
+apithin1   SAME 63 of 64
+regex2     SAME 105 of 105
+kapthin    SAME 57 of 57
+sublforms  SAME 128 of 128
+sublib1    SAME 299 of 299
+admcol     SAME 620 of 620
+admcol2    SAME 480 of 480
+admcol3    SAME 660 of 660
+admcol4    SAME 266 of 266
+admcol5    SAME 60 of 60
+rule1cnt   SAME 120 of 120
+rule1cnt2  SAME 119 of 119
+rule1cnt3  SAME 225 of 225
+djcnt      SAME 60 of 60
 api4       SAME 39 of 39
 api5       SAME 25 of 25
 mts        SAME 177 of 179
@@ -235,7 +233,7 @@ qtype      SAME 173 of 176
 defnfns    SAME 60 of 61
 defnall    SAME 133 of 137
 apipred    SAME 95 of 101
-apifort    SAME 1642 of 1664
+apifort    SAME 1630 of 1664
 apipair    SAME 582 of 590
 apigt      SAME 171 of 180
 apilist    SAME 252 of 252
@@ -267,8 +265,8 @@ openwff2   SAME 18 of 26
 tall       SAME 142 of 142
 gap14      SAME 68 of 70
 postops    SAME 272 of 273
-postops2   SAME 670 of 676
-qprops3    SAME 787 of 808
+postops2   SAME 672 of 676
+qprops3    SAME 786 of 808
 bookkeep   SAME 43 of 44
 unifeval   SAME 125 of 125
 apizero1   SAME 135 of 148
@@ -280,13 +278,13 @@ illops     SAME 8 of 8
 illops2    SAME 19 of 19
 illops3    SAME 33 of 35
 illq       SAME 51 of 66
-apiill1    SAME 742 of 754
+apiill1    SAME 743 of 754
 apiill2    SAME 473 of 496
 apiill3    SAME 545 of 578
 apiill4    SAME 567 of 588
 notspecs   SAME 33 of 33
 apigood3   SAME 358 of 378
-apimembers SAME 174 of 175
+apimembers SAME 168 of 175
 apisums    SAME 30 of 32
 fiapi      SAME 52 of 52
 hlmod      SAME 25 of 25
@@ -361,6 +359,8 @@ rwfam      SAME 13 of 13
 fwdnegfam  SAME 15 of 15
 fifam      SAME 6 of 6
 edfam2     SAME 16 of 16
+bkscen     SAME 22 of 22
+varadm     SAME 31 of 31
 hookfam3   SAME 8 of 8
 cachefam   SAME 29 of 31
 cachefam2  SAME 12 of 12
@@ -492,7 +492,7 @@ decon      SAME 21 of 21
 unassertsweep3 SAME 320 of 320
 argsweep1  SAME 200 of 200
 argsweep2  SAME 150 of 150
-reassertsweep1 SAME 190 of 192
+reassertsweep1 SAME 189 of 192
 assertsweep1 SAME 298 of 300
 assertsweep2 SAME 600 of 600
 rulesweep1 SAME 179 of 180
@@ -1122,7 +1122,7 @@ ruleport   SAME 122 of 123
 justport   SAME 36 of 36
 tmsport    SAME 137 of 137
 misc1port  SAME 78 of 78
-apisweep1  SAME 2012 of 2107
+apisweep1  SAME 2010 of 2107
 apisweep1n SAME 18 of 18
 apisweep2  SAME 932 of 954
 apisweep2n SAME 2 of 2
@@ -1136,7 +1136,7 @@ genfmt     SAME 80 of 163
 formfn     SAME 199 of 200
 yz1        SAME 284 of 284
 yz2        SAME 283 of 283
-ts2a       SAME 300 of 309
+ts2a       SAME 299 of 309
 ts2b       SAME 340 of 345
 ts2c       SAME 312 of 320
 ts2d       SAME 315 of 326
@@ -1179,7 +1179,7 @@ CACHESOPS sbhlcache  95363 compared, 0 differences
 CACHESOPS NEWFACTS tried 4160 found 4160 missed 0 unindexed 0
 CACHESOPS TMSCHK assertions 1883340 without-arguments 5 dead-supports 0 dead-dependents 0
 apijournal APIJOURNAL 6 of 6 (13:  1 :ADD-ARGUMENT 5 :ASSERT 3 :CREATE 1 :MERGE 1 :REMOVE-ALL 1 :RENAME 1 :TIMESTAMP  journal entries) 
-errkind    ERRKIND-SUMMARY 2096 functions in the table, 9047 calls, 0 faults, 0 timeouts 
+errkind    ERRKIND-SUMMARY 2096 functions in the table, 9069 calls, 0 faults, 0 timeouts 
 apiill     APIILL 40 of 40 
 apipar     APIPARALLEL ok: 6 clients at once, 270 questions, then 234 changes with 72 questions 
 biginput   BIGINPUT 18 of 18 
@@ -1266,6 +1266,6 @@ JOURNAL replayed 341 failed 0
 JOURNAL replayed constants 188199 narts 48239 assertions 1890130 new 208
 JOURNAL only-in-first 0 only-in-replay 0
 ;;; world started: 188,172 constants, 48,238 NARTs, 1,890,025 assertions
-;;; journal /tmp/clyc-journal.AHKAII/j.lisp: 171 changes applied
+;;; journal /tmp/clyc-journal.ZsRAen/j.lisp: 171 changes applied
 JOURNAL from-world constants 188199 narts 48239 assertions 1890130 new 208
 JOURNAL world: only-in-first 0 only-from-world 0
