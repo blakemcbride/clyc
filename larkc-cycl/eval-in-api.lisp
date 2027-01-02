@@ -259,6 +259,13 @@ place as SubL has them: REQUIRED arguments, then one for each of KEYWORDS."
        (unless ,finished (setq ,var ,value))
        ,value)))
 
+;; [Clyc] NEW 2027-01-01. SubL's HASH-TABLE-TEST gives the function
+;; (#<Function EQL> on the OpenCyc server), Lisp's the name, so a client's
+;; (eq (hash-table-test H) (function equal)) was NIL (forms test apithin1).
+(defun clyc-subl-hash-table-test (table)
+  (let ((test (hash-table-test table)))
+    (if (and (symbolp test) (fboundp test)) (symbol-function test) test)))
+
 (defparameter *clyc-subl-replacements*
   (let ((table (make-hash-table :test #'equal)))
     (loop for (name replacement)
@@ -268,7 +275,8 @@ place as SubL has them: REQUIRED arguments, then one for each of KEYWORDS."
                  "ATAN" clyc-subl-atan "ASIN" clyc-subl-asin "ACOS" clyc-subl-acos
                  "FBOUNDP" clyc-subl-fboundp "PUTF" clyc-subl-putf "CCATCH" clyc-subl-ccatch
                  "PRINC-TO-STRING" clyc-subl-princ-to-string
-                 "PRIN1-TO-STRING" clyc-subl-prin1-to-string)
+                 "PRIN1-TO-STRING" clyc-subl-prin1-to-string
+                 "HASH-TABLE-TEST" clyc-subl-hash-table-test)
           by #'cddr
           do (setf (gethash name table) replacement))
     table))

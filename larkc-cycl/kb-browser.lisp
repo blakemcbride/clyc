@@ -197,7 +197,9 @@
                                   (or type "text/html; charset=utf-8") location))))))))
 
 (defun browser-port ()
-  (+ *base-tcp-port* *browser-port-offset*))
+  ;; [Clyc] 3600 when the system parameters have not been set (a bare
+  ;; image): (http-port) was a type error there
+  (+ (if (integerp *base-tcp-port*) *base-tcp-port* 3600) *browser-port-offset*))
 
 (defun start-browser-server (&optional (port (progn (default-unset-system-parameters) (browser-port))))
   "Start the KB browser. Returns the port; open http://localhost:PORT/ ."
