@@ -975,7 +975,12 @@ REMOVAL-BINDINGS: current tactic's problem vars -> content"
     (setf supports (possibly-replace-ist-supports problem removal-bindings supports))
     (if (not (fully-bound-p supports))
         ;; Likely handles open supports by ignoring the result
-        (missing-larkc 32090)
+        ;; [Clyc] 2027-01-02: was (missing-larkc 32090), which ended the
+        ;; whole inference with no answers (found by swallowed-answers.sh in
+        ;; the question set samprix: a literal with a variable for its
+        ;; predicate and a sequence variable gave a support that still held
+        ;; a variable). The result is dropped, as the note above says.
+        nil
         (multiple-value-bind (mt asent sense)
             (mt-asent-sense-from-single-literal-problem problem)
           (with-removal-tactic-execution-assumptions (removal-tactic mt sense)
