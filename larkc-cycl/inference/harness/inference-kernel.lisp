@@ -765,7 +765,11 @@ a misspelt limit went unnoticed."
       ;; the rule has succeeded) is below N; the property was passed over
       ;; here. It is the pruning threshold that
       ;; TRANSFORMATION-RULE-HAS-INSUFFICIENT-HISTORICAL-UTILITY? reads.
-      (let ((min-utility (ignore-errors (getf query-properties :min-rule-utility))))
+      (let ((min-utility (ignore-errors (getf query-properties :min-rule-utility)))
+            ;; [Clyc] a fresh cache of the rules' requirement checks for
+            ;; this question (inference-worker-transformation.lisp)
+            (*clyc-rule-requirement-cache* nil))
+        (declare (special *clyc-rule-requirement-cache*))
         (if (realp min-utility)
             (let ((*transformation-rule-historical-utility-pruning-threshold* min-utility))
               (declare (special *transformation-rule-historical-utility-pruning-threshold*))

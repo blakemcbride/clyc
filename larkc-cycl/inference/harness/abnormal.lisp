@@ -156,6 +156,43 @@ in problem-store STORE under the assumptions of TRANSFORMATION-MT."
                             others))
               (return t))))))))
 
+;; [Clyc] NEW 2027-01-02. A rule used backward: the server merges the rule's
+;; pragmatic requirements into the problem the rule makes (stripped, 36427).
+;; Done here in part: when a requirement in view has a condition with no
+;; variable that cannot be proved, the rule is not used at all. That is the
+;; case of the KB's three rules over (?PRED . ?ARGS), #$argIsa / #$argGenl /
+;; #$argQuotedIsa and #$argN, whose requirement starts with
+;; (#$assertiveWFFEnabled), false on both systems. Without it every
+;; (#$genls T ?X) and (#$isa T ?X) question with a rule step listed the facts
+;; of every predicate that has an #$argGenl or #$argIsa: 69,251 problems for
+;; one rule, and the question ended at its problem limit with answers
+;; missing, where the server needs 29,223 problems for all rules (forms test
+;; rule1cnt). Conditions with variables are not checked backward (no case of
+;; the server's is known yet).
+(defun clyc-rule-closed-requirement-unmet? (rule mt)
+  (let ((*abnormality-checking-enabled* nil))
+    (dolist (requirement (let ((*mt* #$EverythingPSC)
+                               (*relevant-mt-function* #'relevant-mt-is-everything))
+                           (ignore-errors (gather-pragma-rule-index rule)))
+                         nil)
+      (let* ((formula (ignore-errors (assertion-el-formula requirement)))
+             (condition (and (consp formula) (eq (first formula) #$implies)
+                             (pragmatic-condition-to-ask (second formula))))
+             (conjuncts (cond ((null condition) nil)
+                              ((and (consp condition) (eq (first condition) #$and)) (rest condition))
+                              (t (list condition)))))
+        (when (and conjuncts
+                   (ignore-errors
+                    (with-inference-mt-relevance mt
+                      (relevant-mt? (assertion-mt requirement)))))
+          (dolist (conjunct conjuncts)
+            (when (and (consp conjunct)
+                       (fort-p (first conjunct))
+                       (not (eq (first conjunct) #$not))
+                       (not (expression-find-if #'el-var? conjunct nil))
+                       (not (ignore-errors (new-cyc-query conjunct mt (list :max-number 1)))))
+              (return-from clyc-rule-closed-requirement-unmet? t))))))))
+
 (defun pragmatic-condition-to-ask (condition)
   "CONDITION without its (#$forwardNonTriggerLiteral ...) parts, which mark a
 literal for forward inference and are nothing to prove (the KB's own

@@ -579,11 +579,35 @@ Creates a new transformation link iff it would be interesting to do so."
           (funcall expand-method asent rule))))
     progress-iterator))
 
+(defvar *clyc-rule-requirement-cache* :none
+  "[Clyc] An alist of (RULE . EXCLUDED?) for the question being asked
+(NEW-CYC-QUERY binds it to NIL), or :NONE outside one: nothing is kept then.")
+
+(defun clyc-rule-requirement-excludes? (rule)
+  (and (assertion-p rule)
+       (fboundp 'clyc-rule-closed-requirement-unmet?)
+       (let ((known (and (consp *clyc-rule-requirement-cache*)
+                         (assoc rule *clyc-rule-requirement-cache* :test #'eq))))
+         (if known
+             (cdr known)
+             (let ((excluded? (and (ignore-errors
+                                    (funcall 'clyc-rule-closed-requirement-unmet?
+                                             rule (or (ignore-errors (inference-relevant-mt)) *mt*)))
+                                   t)))
+               (when (and (listp *clyc-rule-requirement-cache*)
+                          (< (length *clyc-rule-requirement-cache*) 400))
+                 (push (cons rule excluded?) *clyc-rule-requirement-cache*))
+               excluded?)))))
+
 (defun handle-transformation-add-node-for-expand-results (rule-assertion rule-pivot-asent
                                                           rule-pivot-sense unification-bindings
                                                           unification-dependent-dnf more-supports)
   "[Cyc] @param UNIFICATION-BINDINGS; current tactic's problem vars -> something
 @param UNIFICATION-DEPENDENT-DNF the new transformed query"
+  ;; [Clyc] a rule whose pragmatic requirement cannot be met is not used
+  ;; (see CLYC-RULE-CLOSED-REQUIREMENT-UNMET? in abnormal.lisp)
+  (when (clyc-rule-requirement-excludes? rule-assertion)
+    (return-from handle-transformation-add-node-for-expand-results nil))
   (setf unification-bindings (inference-simplify-unification-bindings unification-bindings))
   (setf unification-bindings (possibly-optimize-bindings-wrt-equivalence unification-bindings))
   (let* ((tactic (currently-executing-tactic))

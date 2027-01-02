@@ -735,4 +735,5 @@ Later the same day, from a scenario on freshly made relations (`varadm`, 31 of 3
 
 - `#$admittedSentence` for a sentence of a variable-arity predicate is judged the same way: each argument as `#$admittedArgument` judges it (`clyc-admitted-argument?`, now shared), and the whole as an assert does. `(P a n n)`, with `n` only an `#$Individual` and the rest places asking for a collection `n` is not known to be in, is admitted; seven arguments are not.
 - A number or a string gets no such leniency: it is admitted only where the full check admits it, and at no place with an `#$argGenl`.
+- Followed from the forms tests `rule1cnt` and `admcol5` (60 of 60): a relation counts as of variable arity only when it is declared one (`#$VariableArityRelation`); `#$CopyFileFn`, with no `#$arity` at all, is checked in full. The collections of an `#$argAndRestGenl` are asked for in full from its first place on. And a relation of fixed arity that has `#$argsIsa` (four in the KB) is not asked for that collection in full either, since `arg-isa-pred` gives `#$argNIsa` for it: the server admits `#$DogLitterX` as an argument of `#$NLSimpleBinaryConjunctionFn`.
 

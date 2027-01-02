@@ -204,8 +204,38 @@
 (defvar *clyc-defn-wff-depth* 0)
 
 (defun clyc-variable-arity-relation? (relation)
-  "[Clyc] NEW. T when RELATION has no fixed #$arity."
-  (not (integerp (ignore-errors (arity relation)))))
+  "[Clyc] NEW. T when RELATION is declared a #$VariableArityRelation and has
+no fixed #$arity. A relation with no arity at all that is not so declared
+(#$CopyFileFn) is checked as one of fixed arity (forms test rule1cnt)."
+  (and (not (integerp (ignore-errors (arity relation))))
+       (ignore-errors (variable-arity? relation))
+       t))
+
+(defun clyc-place-isa-collections (relation argnum)
+  "[Clyc] NEW. The collections #$argNIsa itself names for argument ARGNUM of RELATION."
+  (let ((pred (and (<= 1 argnum 6)
+                   (nth (1- argnum) (list #$arg1Isa #$arg2Isa #$arg3Isa
+                                          #$arg4Isa #$arg5Isa #$arg6Isa)))))
+    (and pred
+         (let ((result nil))
+           (dolist (gaf (ignore-errors (gather-gaf-arg-index relation 1 pred)))
+             (pushnew (gaf-arg gaf 2) result))
+           result))))
+
+(defun clyc-place-genl-collections (relation argnum)
+  "[Clyc] NEW. The collections argument ARGNUM of RELATION must be a kind of:
+from #$argNGenl and from an #$argAndRestGenl that starts at or before it."
+  (let ((result nil)
+        (pred (and (<= 1 argnum 6)
+                   (nth (1- argnum) (list #$arg1Genl #$arg2Genl #$arg3Genl
+                                          #$arg4Genl #$arg5Genl #$arg6Genl)))))
+    (when pred
+      (setf result (copy-list (ignore-errors (pred-values-in-relevant-mts relation pred *mt*)))))
+    (dolist (gaf (ignore-errors (gather-gaf-arg-index relation 1 #$argAndRestGenl)))
+      (let ((from (ignore-errors (gaf-arg gaf 2))))
+        (when (and (integerp from) (<= from argnum))
+          (pushnew (gaf-arg gaf 3) result))))
+    result))
 
 (defun clyc-args-isa-admit? (relation term)
   "[Clyc] NEW. T when TERM is known to be an instance of every #$argsIsa collection of RELATION."
@@ -270,7 +300,7 @@ sentence of a variable-arity relation by #$admittedSentence."
                    (fort-p term)
                    (consp term)
                    (every (lambda (col) (eq col #$Thing))
-                          (ignore-errors (argn-genl relation argnum *mt*))))
+                          (clyc-place-genl-collections relation argnum)))
                ;; A number or a string gets the full check at any place
                ;; (steps test varadm: 5 and "s" are admitted nowhere a
                ;; collection of the scenario is asked for).
@@ -289,11 +319,29 @@ sentence of a variable-arity relation by #$admittedSentence."
                         (every (lambda (col)
                                  (or (eq col #$Thing)
                                      (ignore-errors (genl? term col *mt*))))
-                               (ignore-errors (argn-genl relation argnum *mt*))))
-                   (ignore-errors (let ((*wff-mode* :strict)
-                                        (*at-check-arg-format?* nil)
-                                        (*clyc-defn-wff-depth* 99))
-                                    (relation-arg-ok? relation term argnum *mt*))))
+                               (clyc-place-genl-collections relation argnum)))
+                   ;; [Clyc] 2027-01-02 (forms test admcol5): a relation
+                   ;; of fixed arity that has #$argsIsa (four in the KB).
+                   ;; ARG-ISA-PRED gives #$argNIsa for it, so its #$argsIsa
+                   ;; collection is not asked for in full either: the
+                   ;; server admits #$DogLitterX as an argument of
+                   ;; #$NLSimpleBinaryConjunctionFn (a
+                   ;; #$SententialConstituent), not #$BillClinton, whose
+                   ;; types are disjoint with it.
+                   (if (and (fort-p term)
+                            (ignore-errors (some-args-isa-assertion-somewhere? relation)))
+                       (and (every (lambda (col)
+                                     (or (eq col #$Thing)
+                                         (ignore-errors (quiet-has-type? term col *mt*))))
+                                   (clyc-place-isa-collections relation argnum))
+                            (every (lambda (col)
+                                     (or (eq col #$Thing)
+                                         (ignore-errors (genl? term col *mt*))))
+                                   (clyc-place-genl-collections relation argnum)))
+                       (ignore-errors (let ((*wff-mode* :strict)
+                                            (*at-check-arg-format?* nil)
+                                            (*clyc-defn-wff-depth* 99))
+                                        (relation-arg-ok? relation term argnum *mt*)))))
                ;; And the argument must pass the check an assert makes:
                ;; the strict one alone admitted an instance of the type
                ;; that also has a type disjoint with it (#$QueensGuard as
