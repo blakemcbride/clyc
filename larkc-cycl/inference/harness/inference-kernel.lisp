@@ -790,7 +790,16 @@ a misspelt limit went unnoticed."
               when (and (member name '(:complete-total-time :complete-user-time
                                        :complete-system-time :total-time))
                         (null (car cell)))
-                do (setf (car cell) 0))))
+                do (setf (car cell) 0)
+              ;; [Clyc] 2027-01-02: :ANSWER-COUNT counted the answers of
+              ;; the quick path before the same bindings found twice were
+              ;; dropped (21,685 for the 20,913 answers of (#$arg2Isa ?R ?C)
+              ;; with no productivity limit; the server: 20,913).
+              when (and (eq name :answer-count)
+                        (integerp (car cell))
+                        (listp results)
+                        (> (car cell) (length results)))
+                do (setf (car cell) (length results)))))
     ;; [Clyc] 2027-01-02: the halt reason :EXHAUST of a continuable question
     ;; is no longer set here (it was, for every question at depth 0): it
     ;; comes from the problems the strategy leaves set aside, see
